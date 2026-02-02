@@ -2007,3 +2007,86 @@ async def place_hold_for_patron(
         ),
         message=f"Hold placed for '{item.title}' - Position {position} in queue",
     )
+
+
+# =============================================================================
+# Family / Linked Accounts Endpoints
+# =============================================================================
+
+
+class LinkedAccountInfo(BaseModel):
+    """Brief information about a linked account (parent/guardian or child)."""
+    id: int
+    first_name: str
+    last_name: str
+    email: str
+    library_card: str | None = None
+    is_active: bool
+
+
+class PatronFamilyResponse(BaseModel):
+    """Response schema for patron family/linked accounts."""
+    patron_id: int
+    parent_guardian: LinkedAccountInfo | None = None
+    children: list[LinkedAccountInfo] = []
+
+
+@router.get("/patrons/{patron_id}/family", response_model=PatronFamilyResponse)
+async def get_patron_family(
+    patron_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get family/linked accounts for a patron.
+
+    Returns:
+    - Parent/guardian info if the patron is a minor with a linked parent
+    - Children accounts if the patron has children linked to them
+    """
+    # Verify patron exists
+    result = await db.execute(select(User).where(User.id == patron_id))
+    patron = result.scalar_one_or_none()
+
+    if not patron:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+
+    # Get parent/guardian if this patron has one linked
+    parent_guardian = None
+    if patron.parent_guardian_id:
+        parent_result = await db.execute(
+            select(User).where(User.id == patron.parent_guardian_id)
+        )
+        parent = parent_result.scalar_one_or_none()
+        if parent:
+            parent_guardian = LinkedAccountInfo(
+                id=parent.id,
+                first_name=parent.first_name,
+                last_name=parent.last_name,
+                email=parent.email,
+                library_card=parent.library_card,
+                is_active=parent.is_active,
+            )
+
+    # Get children if this patron has any linked to them
+    children_result = await db.execute(
+        select(User).where(User.parent_guardian_id == patron_id)
+    )
+    children_list = children_result.scalars().all()
+    children = [
+        LinkedAccountInfo(
+            id=child.id,
+            first_name=child.first_name,
+            last_name=child.last_name,
+            email=child.email,
+            library_card=child.library_card,
+            is_active=child.is_active,
+        )
+        for child in children_list
+    ]
+
+    return PatronFamilyResponse(
+        patron_id=patron_id,
+        parent_guardian=parent_guardian,
+        children=children,
+    )

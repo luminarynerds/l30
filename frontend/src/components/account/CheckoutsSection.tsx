@@ -12,6 +12,8 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { Checkout } from '../../services/api'
+import { useLanguage } from '../../i18n/I18nContext'
+import { formatDate as formatLocalizedDate } from '../../i18n/localization'
 
 interface CheckoutsSectionProps {
   checkouts: Checkout[]
@@ -19,17 +21,6 @@ interface CheckoutsSectionProps {
   renewingId: number | null
   onRefresh: () => void
   onRenew: (checkoutId: number) => void
-}
-
-/**
- * Formats date to localized string
- */
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
 }
 
 /**
@@ -46,6 +37,16 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
   onRefresh,
   onRenew,
 }) => {
+  const { language } = useLanguage()
+
+  const formatDate = (dateStr: string): string => {
+    return formatLocalizedDate(dateStr, language, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    })
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
