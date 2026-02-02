@@ -64,7 +64,7 @@ export default function AdminLearningPathFormPage() {
         await api.post("/learning-paths", { ...payload, courses: [] });
       }
       navigate("/admin/learning-paths");
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.response?.data?.detail || "Failed to save");
       setSaving(false);
     }

@@ -71,7 +71,7 @@ export default function BoardMembersSection({
     fetchMembers()
   }, [fetchMembers])
 
-  const handleAddMember = async (formData: any) => {
+  const handleAddMember = async (formData: unknown) => {
     if (!token) return
 
     try {
@@ -88,7 +88,7 @@ export default function BoardMembersSection({
     }
   }
 
-  const handleUpdateMember = async (formData: any) => {
+  const handleUpdateMember = async (formData: unknown) => {
     if (!token || !editingMember) return
 
     try {

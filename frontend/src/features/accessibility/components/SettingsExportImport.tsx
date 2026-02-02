@@ -172,7 +172,7 @@ export function SettingsExportImport({
           const importedSettings = data.settings as Partial<AccessibilitySettings>;
           Object.entries(importedSettings).forEach(([key, value]) => {
             if (key in DEFAULT_SETTINGS) {
-              updateSetting(key as keyof AccessibilitySettings, value as any);
+              updateSetting(key as keyof AccessibilitySettings, value as unknown);
             }
           });
 

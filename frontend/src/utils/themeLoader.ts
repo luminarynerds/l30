@@ -39,7 +39,7 @@ export async function loadTheme(theme: string): Promise<void> {
   }
 
   // Create loading promise
-  const loadPromise = new Promise<void>((resolve, reject) => {
+  const loadPromise = new Promise<void>((resolve, _reject) => {
     // Check if already loaded via link tag
     const existingLink = document.querySelector(`link[data-theme="${theme}"]`);
     if (existingLink) {
@@ -103,7 +103,7 @@ export function preloadThemes(themes: string[]): void {
   themes.forEach((theme) => {
     // Use requestIdleCallback for non-critical loading
     if ('requestIdleCallback' in window) {
-      (window as any).requestIdleCallback(() => loadTheme(theme));
+      (window as unknown as { requestIdleCallback: (callback: () => void) => void }).requestIdleCallback(() => loadTheme(theme));
     } else {
       setTimeout(() => loadTheme(theme), 100);
     }

@@ -31,7 +31,7 @@ export default function AdminLearningPathsPage() {
       await api.delete(`/learning-paths/${id}`);
       setDeleteConfirm(null);
       fetchPaths();
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.response?.data?.detail || "Failed to delete");
     }
   };
@@ -68,7 +68,7 @@ export default function AdminLearningPathsPage() {
               </tr>
             </thead>
             <tbody className="bg-lsc-white dark:bg-earth-800 divide-y divide-lsc-border dark:divide-earth-700">
-              {paths.map((path: any) => (
+              {paths.map((path: unknown) => (
                 <tr key={path.id} className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50">
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-lsc-dark dark:text-lsc-cream">{path.title}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{path.status}</td>

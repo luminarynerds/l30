@@ -42,7 +42,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
       toast.success('Successfully registered as an indie author!')
       navigate('/indie/dashboard')
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast.error(error.message || 'Registration failed')
     },
   })

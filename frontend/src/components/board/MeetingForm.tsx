@@ -5,7 +5,7 @@ import type { BoardMeeting } from './MeetingsSection'
 
 interface MeetingFormProps {
   meeting?: BoardMeeting | null
-  onSubmit: (data: any) => Promise<void>
+  onSubmit: (data: unknown) => Promise<void>
   onCancel: () => void
   loading?: boolean
 }

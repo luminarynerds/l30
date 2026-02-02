@@ -45,7 +45,7 @@ interface VoiceControlState {
 // Check for browser support
 const SpeechRecognition =
   typeof window !== 'undefined'
-    ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    ? (window as unknown).SpeechRecognition || (window as unknown).webkitSpeechRecognition
     : null;
 
 /**
@@ -226,7 +226,7 @@ export function useVoiceControl(options: UseVoiceControlOptions = {}) {
     error: null,
   });
 
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<unknown>(null);
   const commandsRef = useRef<VoiceCommand[]>([...DEFAULT_COMMANDS, ...customCommands]);
 
   // Update commands when custom commands change
@@ -289,13 +289,13 @@ export function useVoiceControl(options: UseVoiceControlOptions = {}) {
         setState((prev) => ({ ...prev, isListening: true, error: null }));
       };
 
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event: unknown) => {
         const last = event.results.length - 1;
         const transcript = event.results[last][0].transcript;
         processCommand(transcript);
       };
 
-      recognition.onerror = (event: any) => {
+      recognition.onerror = (event: unknown) => {
         const error = new Error(`Speech recognition error: ${event.error}`);
         setState((prev) => ({ ...prev, error: event.error }));
         onError?.(error);

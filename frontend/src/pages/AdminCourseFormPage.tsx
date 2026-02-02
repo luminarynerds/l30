@@ -40,7 +40,7 @@ interface Lesson {
   id?: number;
   title: string;
   lesson_type: 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
-  content: Record<string, any>;
+  content: Record<string, unknown>;
   estimated_minutes?: number;
   sensory_notes?: string;
   sort_order: number;
@@ -164,13 +164,13 @@ export default function AdminCourseFormPage() {
       // Map modules and lessons
       if (data.modules && Array.isArray(data.modules)) {
         setModules(
-          data.modules.map((m: any) => ({
+          data.modules.map((m: unknown) => ({
             id: m.id,
             title: m.title,
             description: m.description || '',
             sort_order: m.sort_order,
             isExpanded: false,
-            lessons: (m.lessons || []).map((l: any) => ({
+            lessons: (m.lessons || []).map((l: unknown) => ({
               id: l.id,
               title: l.title,
               lesson_type: l.lesson_type,
@@ -182,7 +182,7 @@ export default function AdminCourseFormPage() {
           }))
         );
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching course:', err);
       toast.error(err.message || 'Failed to load course');
       navigate('/admin/courses');
@@ -205,7 +205,7 @@ export default function AdminCourseFormPage() {
       // Filter out current course when editing
       const courses = (data.items || data || [])
         .filter((c: AvailableCourse) => !id || c.id !== parseInt(id))
-        .map((c: any) => ({
+        .map((c: unknown) => ({
           id: c.id,
           title: c.title,
           difficulty: c.difficulty || 'beginner',
@@ -241,7 +241,7 @@ export default function AdminCourseFormPage() {
   };
 
   // Update form field
-  const updateField = (field: keyof CourseFormData, value: any) => {
+  const updateField = (field: keyof CourseFormData, value: unknown) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     // Clear error when field is updated
     if (errors[field]) {
@@ -313,7 +313,7 @@ export default function AdminCourseFormPage() {
       }
 
       navigate('/admin/courses');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err.message || 'Failed to save course');
     } finally {
       setSaving(false);
@@ -333,7 +333,7 @@ export default function AdminCourseFormPage() {
     setModules([...modules, newModule]);
   };
 
-  const updateModule = (index: number, field: keyof Module, value: any) => {
+  const updateModule = (index: number, field: keyof Module, value: unknown) => {
     setModules((prev) => {
       const updated = [...prev];
       updated[index] = { ...updated[index], [field]: value };

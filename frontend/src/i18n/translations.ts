@@ -32,7 +32,7 @@ export const languages: Record<Language, LanguageInfo> = {
 export const LANGUAGES = languages
 
 // Translation storage
-type TranslationObject = Record<string, any>
+type TranslationObject = Record<string, unknown>
 
 const translations: Record<Language, TranslationObject> = {
   en: enTranslations,
@@ -47,7 +47,7 @@ const translations: Record<Language, TranslationObject> = {
 /**
  * Get a nested value from an object using dot notation
  */
-function getNestedValue(obj: any, path: string): any {
+function getNestedValue(obj: unknown, path: string): unknown {
   return path.split('.').reduce((current, key) => current?.[key], obj)
 }
 
@@ -57,7 +57,7 @@ function getNestedValue(obj: any, path: string): any {
  * - Variables: {name}, {count}
  * - Plurals: {count, plural, =0 {no items} =1 {1 item} other {# items}}
  */
-function parseICUMessage(message: string, params: Record<string, any> = {}): string {
+function parseICUMessage(message: string, params: Record<string, unknown> = {}): string {
   // Handle plurals
   const pluralRegex = /\{(\w+),\s*plural,\s*(.+?)\}/g
   message = message.replace(pluralRegex, (match, variable, cases) => {
@@ -104,7 +104,7 @@ function parseICUMessage(message: string, params: Record<string, any> = {}): str
 export function getTranslation(
   key: string,
   lang: string = 'en',
-  params?: Record<string, any>
+  params?: Record<string, unknown>
 ): string {
   const language = lang as Language
 
@@ -143,7 +143,7 @@ export function getTranslation(
  * Create a translation function bound to a specific language
  */
 export function createTranslator(lang: Language) {
-  return (key: string, params?: Record<string, any>) => getTranslation(key, lang, params)
+  return (key: string, params?: Record<string, unknown>) => getTranslation(key, lang, params)
 }
 
 /**

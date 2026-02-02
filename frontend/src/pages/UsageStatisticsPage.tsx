@@ -9,7 +9,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
-  LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ResponsiveContainer
 } from "recharts"
 import {
@@ -459,7 +459,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
   )
 }
 
-function StatCard({ icon: Icon, title, value, color }: { icon: any; title: string; value: string; color: string }) {
+function StatCard({ icon: Icon, title, value, color }: { icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; title: string; value: string; color: string }) {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
       <div className="flex items-center gap-3">

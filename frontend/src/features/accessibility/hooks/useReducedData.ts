@@ -78,9 +78,9 @@ type ResourceType =
 function getNetworkInfo(): NetworkInformation | null {
   if (typeof navigator === 'undefined') return null;
 
-  const connection = (navigator as any).connection ||
-    (navigator as any).mozConnection ||
-    (navigator as any).webkitConnection;
+  const connection = (navigator as unknown).connection ||
+    (navigator as unknown).mozConnection ||
+    (navigator as unknown).webkitConnection;
 
   if (!connection) return null;
 
@@ -174,9 +174,9 @@ export function useReducedData(): ReducedDataState {
 
     updateNetworkInfo();
 
-    const connection = (navigator as any).connection ||
-      (navigator as any).mozConnection ||
-      (navigator as any).webkitConnection;
+    const connection = (navigator as unknown).connection ||
+      (navigator as unknown).mozConnection ||
+      (navigator as unknown).webkitConnection;
 
     if (connection) {
       connection.addEventListener('change', updateNetworkInfo);

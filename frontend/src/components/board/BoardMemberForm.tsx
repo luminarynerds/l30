@@ -5,7 +5,7 @@ import type { BoardMember } from './BoardMembersSection'
 
 interface BoardMemberFormProps {
   member?: BoardMember | null
-  onSubmit: (data: any) => Promise<void>
+  onSubmit: (data: unknown) => Promise<void>
   onCancel: () => void
   loading?: boolean
 }

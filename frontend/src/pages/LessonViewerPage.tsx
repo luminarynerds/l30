@@ -32,7 +32,7 @@ interface QuizQuestion {
 interface LessonVariant {
   id: number;
   variant_type: string;
-  content: any;
+  content: unknown;
 }
 
 interface Lesson {
@@ -40,7 +40,7 @@ interface Lesson {
   module_id: number;
   title: string;
   lesson_type: 'article' | 'video' | 'quiz' | 'sandbox';
-  content: any;
+  content: unknown;
   estimated_minutes: number | null;
   sensory_notes: string | null;
   variants: LessonVariant[];
@@ -86,7 +86,7 @@ const toggleBookmark = (lessonId: number): boolean => {
   return index === -1; // returns true if added, false if removed
 };
 
-const VARIANT_ICONS: Record<string, any> = {
+const VARIANT_ICONS: Record<string, unknown> = {
   audio: Volume2,
   visual: Eye,
   text_only: Type,
@@ -360,7 +360,7 @@ export default function LessonViewerPage() {
   // Quiz state
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
-  const [quizResult, setQuizResult] = useState<any>(null);
+  const [quizResult, setQuizResult] = useState<unknown>(null);
 
   // Calculate navigation
   const allLessons = courseStructure?.modules.flatMap(m => m.lessons) || [];
@@ -463,7 +463,7 @@ export default function LessonViewerPage() {
           data.variants.some((v: LessonVariant) => v.variant_type === preferences.preferred_content_variant)) {
         setActiveVariant(preferences.preferred_content_variant);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setError(err.message || 'Unable to load lesson');
     } finally {
       setLoading(false);
@@ -787,7 +787,7 @@ export default function LessonViewerPage() {
             <div className="p-6 md:p-8">
               <div className="space-y-8">
                 {lesson.quiz_questions.map((question, qIndex) => {
-                  const feedback = quizResult?.feedback?.find((f: any) => f.question_id === question.id);
+                  const feedback = quizResult?.feedback?.find((f: unknown) => f.question_id === question.id);
                   
                   return (
                     <div key={question.id} className="border-b border-lsc-border dark:border-earth-700 pb-6 last:border-0">
