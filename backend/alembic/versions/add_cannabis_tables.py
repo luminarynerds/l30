@@ -11,7 +11,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = 'cannabis_main_tables'
-down_revision = 'add_patron_search_indexes'
+down_revision = None
 branch_labels = None
 depends_on = None
 

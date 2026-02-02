@@ -169,6 +169,7 @@ class SessionInfo(BaseModel):
     device_info: str | None
     ip_address: str | None
     created_at: datetime
+    last_active_at: datetime | None = None
     is_current: bool = False
 
     class Config:
@@ -177,6 +178,11 @@ class SessionInfo(BaseModel):
 
 class SessionList(BaseModel):
     sessions: list[SessionInfo]
+
+
+class RevokeAllSessionsResponse(BaseModel):
+    message: str
+    revoked_count: int
 
 
 # Generic response schemas

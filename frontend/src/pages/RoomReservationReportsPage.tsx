@@ -42,21 +42,12 @@ import {
   type PopularTimesResponse,
   type NoShowTrackingResponse,
 } from "../services/reports-api"
-
-const COLORS = {
-  primary: "#D97706",
-  secondary: "#4A6B5D",
-  danger: "#DC2626",
-  success: "#059669",
-  info: "#3B82F6",
-  warning: "#F59E0B",
-  purple: "#7C3AED",
-  pink: "#EC4899",
-}
+import { useRoomReservationColors } from "../hooks/useChartColors"
 
 export default function RoomReservationReportsPage(): React.ReactElement {
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
+  const COLORS = useRoomReservationColors()
   const [utilization, setUtilization] = useState<RoomUtilizationResponse | null>(null)
   const [popularTimes, setPopularTimes] = useState<PopularTimesResponse | null>(null)
   const [noShows, setNoShows] = useState<NoShowTrackingResponse | null>(null)
@@ -341,20 +332,20 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                 <div className="h-[400px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={utilization.by_room}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
+                      <CartesianGrid strokeDasharray="3 3" stroke={COLORS.grid} />
                       <XAxis
                         dataKey="room_name"
-                        stroke="#8B7B6A"
+                        stroke={COLORS.axis}
                         fontSize={12}
                         angle={-45}
                         textAnchor="end"
                         height={100}
                       />
-                      <YAxis stroke="#8B7B6A" fontSize={12} />
+                      <YAxis stroke={COLORS.axis} fontSize={12} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#F9F7F4",
-                          border: "1px solid #E5E1DB",
+                          backgroundColor: COLORS.tooltipBg,
+                          border: `1px solid ${COLORS.tooltipBorder}`,
                           borderRadius: "8px",
                         }}
                       />
@@ -389,13 +380,13 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                 <div className="h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={popularTimes.by_hour}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
-                      <XAxis dataKey="hour_label" stroke="#8B7B6A" fontSize={10} />
-                      <YAxis stroke="#8B7B6A" fontSize={12} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={COLORS.grid} />
+                      <XAxis dataKey="hour_label" stroke={COLORS.axis} fontSize={10} />
+                      <YAxis stroke={COLORS.axis} fontSize={12} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#F9F7F4",
-                          border: "1px solid #E5E1DB",
+                          backgroundColor: COLORS.tooltipBg,
+                          border: `1px solid ${COLORS.tooltipBorder}`,
                           borderRadius: "8px",
                         }}
                       />
@@ -414,13 +405,13 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                 <div className="h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={popularTimes.by_day}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
-                      <XAxis dataKey="day_name" stroke="#8B7B6A" fontSize={12} />
-                      <YAxis stroke="#8B7B6A" fontSize={12} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={COLORS.grid} />
+                      <XAxis dataKey="day_name" stroke={COLORS.axis} fontSize={12} />
+                      <YAxis stroke={COLORS.axis} fontSize={12} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#F9F7F4",
-                          border: "1px solid #E5E1DB",
+                          backgroundColor: COLORS.tooltipBg,
+                          border: `1px solid ${COLORS.tooltipBorder}`,
                           borderRadius: "8px",
                         }}
                       />
@@ -521,18 +512,18 @@ export default function RoomReservationReportsPage(): React.ReactElement {
               <div className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={noShows.weekly_trend}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F0EDE8" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={COLORS.grid} />
                     <XAxis
                       dataKey="week_start"
-                      stroke="#8B7B6A"
+                      stroke={COLORS.axis}
                       fontSize={12}
                       tickFormatter={(value) => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                     />
-                    <YAxis stroke="#8B7B6A" fontSize={12} />
+                    <YAxis stroke={COLORS.axis} fontSize={12} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#F9F7F4",
-                        border: "1px solid #E5E1DB",
+                        backgroundColor: COLORS.tooltipBg,
+                        border: `1px solid ${COLORS.tooltipBorder}`,
                         borderRadius: "8px",
                       }}
                       labelFormatter={(value) =>
