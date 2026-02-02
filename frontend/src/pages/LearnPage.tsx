@@ -244,7 +244,7 @@ export default function LearnPage() {
   const completedLessons = enrolledCourses.reduce((sum, c) => sum + c.completed_lessons, 0);
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+    <main className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
@@ -716,6 +716,6 @@ export default function LearnPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
