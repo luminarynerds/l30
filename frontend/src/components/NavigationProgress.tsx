@@ -1,0 +1,65 @@
+/**
+ * NavigationProgress Component
+ *
+ * Shows a progress bar at the top of the header during route transitions.
+ */
+
+import { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { clsx } from '@/utils/helpers'
+
+export default function NavigationProgress(): React.ReactElement | null {
+  const location = useLocation()
+  const [isNavigating, setIsNavigating] = useState(false)
+  const [progress, setProgress] = useState(0)
+
+  useEffect(() => {
+    // Start progress animation
+    setIsNavigating(true)
+    setProgress(0)
+
+    // Animate progress to 90%
+    const timer1 = setTimeout(() => setProgress(30), 50)
+    const timer2 = setTimeout(() => setProgress(60), 150)
+    const timer3 = setTimeout(() => setProgress(90), 300)
+
+    // Complete and hide
+    const timer4 = setTimeout(() => {
+      setProgress(100)
+    }, 400)
+
+    const timer5 = setTimeout(() => {
+      setIsNavigating(false)
+      setProgress(0)
+    }, 600)
+
+    return () => {
+      clearTimeout(timer1)
+      clearTimeout(timer2)
+      clearTimeout(timer3)
+      clearTimeout(timer4)
+      clearTimeout(timer5)
+    }
+  }, [location.pathname])
+
+  if (!isNavigating) return null
+
+  return (
+    <div
+      className="absolute top-0 left-0 right-0 h-0.5 bg-transparent overflow-hidden z-50"
+      role="progressbar"
+      aria-valuenow={progress}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label="Page loading"
+    >
+      <div
+        className={clsx(
+          'h-full bg-lsc-orange transition-all duration-200 ease-out',
+          progress === 100 && 'opacity-0'
+        )}
+        style={{ width: `${progress}%` }}
+      />
+    </div>
+  )
+}
