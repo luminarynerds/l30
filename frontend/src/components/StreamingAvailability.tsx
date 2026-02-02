@@ -70,13 +70,13 @@ export default function StreamingAvailability({
     setCheckingOut(item.id)
     try {
       await checkoutStreamingContent(token, item.id)
-      toast.success(`Successfully checked out "${item.title}"`)
+      toast.success(`"${item.title}" checked out successfully`)
       // Open the streaming link
       if (item.web_deep_link) {
         window.open(item.web_deep_link, '_blank')
       }
     } catch (error: unknown) {
-      toast.error(error.message || 'Checkout failed')
+      toast.error(error.message || 'Unable to check out. Please try again.')
     } finally {
       setCheckingOut(null)
     }
