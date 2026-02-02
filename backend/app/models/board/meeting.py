@@ -33,6 +33,9 @@ class BoardMeeting(Base):
     title = Column(String(500), nullable=False)
     description = Column(Text)
 
+    # Committee meeting support
+    committee_id = Column(Integer, ForeignKey("board_committees.id"), nullable=True, index=True)
+
     scheduled_date = Column(DateTime(timezone=True), nullable=False, index=True)
     start_time = Column(DateTime(timezone=True))
     end_time = Column(DateTime(timezone=True))
@@ -75,6 +78,7 @@ class BoardMeeting(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships - specify foreign_keys to avoid ambiguity
+    committee = relationship("Committee", back_populates="meetings", foreign_keys=[committee_id])
     documents = relationship(
         "BoardDocument", back_populates="meeting", cascade="all, delete-orphan", foreign_keys="[BoardDocument.meeting_id]"
     )
