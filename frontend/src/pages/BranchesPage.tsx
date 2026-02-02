@@ -5,9 +5,8 @@ import { Branch, BranchType } from '@/services/branch-api'
 export function BranchesPage() {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'bookmobile'>('all')
 
-  const handleSelectBranch = (branch: Branch) => {
-    // Could navigate to branch detail page or show modal
-    console.log('Selected branch:', branch)
+  const handleSelectBranch = (_branch: Branch) => {
+    // TODO: Navigate to branch detail page or show modal with branch info
   }
 
   return (
