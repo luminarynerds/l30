@@ -80,7 +80,7 @@ export interface VendorEDIProfileCreate {
   vendor_settings?: Record<string, unknown>
 }
 
-export interface VendorEDIProfileUpdate extends Partial<VendorEDIProfileCreate> {}
+export type VendorEDIProfileUpdate = Partial<VendorEDIProfileCreate>
 
 export interface EDITransaction {
   id: number
