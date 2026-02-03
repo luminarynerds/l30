@@ -29,6 +29,7 @@ from ...models.lost_damaged import (
 from ...models.user import User, UserRole
 from ...services.recommendation_service import get_recommendation_service
 from ...services.trending_service import get_trending_service
+from .auth import get_current_user
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-dashboard"])
