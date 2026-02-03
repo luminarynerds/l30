@@ -1,0 +1,392 @@
+"""
+Library Card Application API Endpoints
+
+Provides endpoints for:
+- Public card application submission
+- Patron application status checking
+- Staff review of applications
+- Application approval/denial workflow
+"""
+import secrets
+import string
+from datetime import datetime, timezone
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
+
+from ...core.database import get_db
+from ...models.card_application import CardApplicationStatus, LibraryCardApplication
+from ...models.user import User
+from ...schemas.card_application import (
+    CardApplicationCreate,
+    CardApplicationListResponse,
+    CardApplicationResponse,
+    CardApplicationReview,
+    CardApplicationStats,
+)
+from .dependencies import require_authenticated, require_staff
+
+router = APIRouter(prefix="/card-applications", tags=["card-applications"])
+
+
+def generate_card_number() -> str:
+    """Generate a unique library card number."""
+    # Format: LSC-XXXXXX (6 alphanumeric characters)
+    chars = string.ascii_uppercase + string.digits
+    random_part = ''.join(secrets.choice(chars) for _ in range(6))
+    return f"LSC-{random_part}"
+
+
+def _build_application_response(
+    application: LibraryCardApplication,
+    reviewer: Optional[User] = None
+) -> CardApplicationResponse:
+    """Build response from application model."""
+    reviewer_name = None
+    if reviewer:
+        reviewer_name = reviewer.full_name
+    elif application.reviewer:
+        reviewer_name = application.reviewer.full_name
+
+    return CardApplicationResponse(
+        id=application.id,
+        user_id=application.user_id,
+        first_name=application.first_name,
+        last_name=application.last_name,
+        full_name=application.full_name,
+        email=application.email,
+        phone=application.phone,
+        date_of_birth=application.date_of_birth,
+        address_line1=application.address_line1,
+        address_line2=application.address_line2,
+        city=application.city,
+        state=application.state,
+        zip_code=application.zip_code,
+        id_type=application.id_type,
+        id_number_last4=application.id_number_last4,
+        status=application.status,
+        submitted_at=application.submitted_at,
+        reviewed_by_id=application.reviewed_by_id,
+        reviewed_by_name=reviewer_name,
+        reviewed_at=application.reviewed_at,
+        review_notes=application.review_notes,
+        denial_reason=application.denial_reason,
+        assigned_card_number=application.assigned_card_number,
+    )
+
+
+# ============================================================================
+# Public Application Endpoints
+# ============================================================================
+
+@router.post("", response_model=CardApplicationResponse, status_code=status.HTTP_201_CREATED)
+async def submit_application(
+    data: CardApplicationCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = None,
+):
+    """
+    Submit a library card application.
+
+    This endpoint is public - anyone can apply for a card.
+    If the user is authenticated, the application is linked to their account.
+    """
+    # Check if there's already a pending application with this email
+    existing_result = await db.execute(
+        select(LibraryCardApplication).where(
+            LibraryCardApplication.email == data.email,
+            LibraryCardApplication.status.in_([
+                CardApplicationStatus.pending,
+                CardApplicationStatus.under_review
+            ])
+        )
+    )
+    existing = existing_result.scalar_one_or_none()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="An application with this email is already pending review"
+        )
+
+    # Create the application
+    application = LibraryCardApplication(
+        user_id=current_user.id if current_user else None,
+        first_name=data.first_name,
+        last_name=data.last_name,
+        email=data.email,
+        phone=data.phone,
+        date_of_birth=data.date_of_birth,
+        address_line1=data.address_line1,
+        address_line2=data.address_line2,
+        city=data.city,
+        state=data.state,
+        zip_code=data.zip_code,
+        id_type=data.id_type,
+        id_number_last4=data.id_number_last4,
+        status=CardApplicationStatus.pending,
+    )
+
+    db.add(application)
+    await db.commit()
+    await db.refresh(application)
+
+    return _build_application_response(application)
+
+
+@router.get("/check/{email}", response_model=CardApplicationResponse)
+async def check_application_status(
+    email: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check application status by email.
+
+    This endpoint allows applicants to check their application status
+    without requiring authentication.
+    """
+    result = await db.execute(
+        select(LibraryCardApplication)
+        .options(joinedload(LibraryCardApplication.reviewer))
+        .where(LibraryCardApplication.email == email)
+        .order_by(LibraryCardApplication.submitted_at.desc())
+    )
+    application = result.scalar_one_or_none()
+
+    if not application:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No application found with this email"
+        )
+
+    return _build_application_response(application)
+
+
+# ============================================================================
+# Authenticated User Endpoints
+# ============================================================================
+
+@router.get("/my", response_model=list[CardApplicationResponse])
+async def get_my_applications(
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all applications submitted by the current user."""
+    result = await db.execute(
+        select(LibraryCardApplication)
+        .options(joinedload(LibraryCardApplication.reviewer))
+        .where(
+            or_(
+                LibraryCardApplication.user_id == current_user.id,
+                LibraryCardApplication.email == current_user.email
+            )
+        )
+        .order_by(LibraryCardApplication.submitted_at.desc())
+    )
+    applications = result.unique().scalars().all()
+
+    return [_build_application_response(app) for app in applications]
+
+
+# ============================================================================
+# Staff Endpoints
+# ============================================================================
+
+@router.get("/staff", response_model=CardApplicationListResponse)
+async def list_applications(
+    status_filter: Optional[CardApplicationStatus] = Query(None, alias="status"),
+    search: Optional[str] = Query(None, description="Search by name or email"),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all card applications (staff-facing)."""
+    query = (
+        select(LibraryCardApplication)
+        .options(joinedload(LibraryCardApplication.reviewer))
+    )
+    count_query = select(func.count(LibraryCardApplication.id))
+
+    if status_filter:
+        query = query.where(LibraryCardApplication.status == status_filter)
+        count_query = count_query.where(LibraryCardApplication.status == status_filter)
+
+    if search:
+        search_filter = or_(
+            LibraryCardApplication.first_name.ilike(f"%{search}%"),
+            LibraryCardApplication.last_name.ilike(f"%{search}%"),
+            LibraryCardApplication.email.ilike(f"%{search}%"),
+        )
+        query = query.where(search_filter)
+        count_query = count_query.where(search_filter)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.order_by(LibraryCardApplication.submitted_at.desc()).limit(limit).offset(offset)
+    result = await db.execute(query)
+    applications = result.unique().scalars().all()
+
+    return CardApplicationListResponse(
+        applications=[_build_application_response(app) for app in applications],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/staff/stats", response_model=CardApplicationStats)
+async def get_application_stats(
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get statistics about card applications."""
+    from datetime import timedelta
+
+    now = datetime.now(timezone.utc)
+    week_ago = now - timedelta(days=7)
+    month_ago = now - timedelta(days=30)
+
+    # Count by status
+    status_counts = {}
+    for app_status in CardApplicationStatus:
+        count_result = await db.execute(
+            select(func.count(LibraryCardApplication.id))
+            .where(LibraryCardApplication.status == app_status)
+        )
+        status_counts[app_status] = count_result.scalar() or 0
+
+    # Count this week and month
+    week_result = await db.execute(
+        select(func.count(LibraryCardApplication.id))
+        .where(LibraryCardApplication.submitted_at >= week_ago)
+    )
+    total_this_week = week_result.scalar() or 0
+
+    month_result = await db.execute(
+        select(func.count(LibraryCardApplication.id))
+        .where(LibraryCardApplication.submitted_at >= month_ago)
+    )
+    total_this_month = month_result.scalar() or 0
+
+    # Calculate average review time for approved/denied applications
+    avg_result = await db.execute(
+        select(
+            func.avg(
+                func.extract('epoch', LibraryCardApplication.reviewed_at) -
+                func.extract('epoch', LibraryCardApplication.submitted_at)
+            )
+        ).where(
+            LibraryCardApplication.reviewed_at.isnot(None)
+        )
+    )
+    avg_seconds = avg_result.scalar()
+    avg_hours = round(avg_seconds / 3600, 1) if avg_seconds else None
+
+    return CardApplicationStats(
+        total_pending=status_counts.get(CardApplicationStatus.pending, 0),
+        total_under_review=status_counts.get(CardApplicationStatus.under_review, 0),
+        total_approved=status_counts.get(CardApplicationStatus.approved, 0),
+        total_denied=status_counts.get(CardApplicationStatus.denied, 0),
+        total_this_week=total_this_week,
+        total_this_month=total_this_month,
+        average_review_time_hours=avg_hours,
+    )
+
+
+@router.get("/staff/{application_id}", response_model=CardApplicationResponse)
+async def get_application(
+    application_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a specific application by ID."""
+    result = await db.execute(
+        select(LibraryCardApplication)
+        .options(joinedload(LibraryCardApplication.reviewer))
+        .where(LibraryCardApplication.id == application_id)
+    )
+    application = result.scalar_one_or_none()
+
+    if not application:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Application not found"
+        )
+
+    return _build_application_response(application)
+
+
+@router.post("/staff/{application_id}/review", response_model=CardApplicationResponse)
+async def review_application(
+    application_id: int,
+    data: CardApplicationReview,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Review and update application status (approve, deny, or mark under review)."""
+    result = await db.execute(
+        select(LibraryCardApplication)
+        .where(LibraryCardApplication.id == application_id)
+    )
+    application = result.scalar_one_or_none()
+
+    if not application:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Application not found"
+        )
+
+    # Validate state transition
+    if application.status in [CardApplicationStatus.approved, CardApplicationStatus.denied]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Application has already been {application.status.value}"
+        )
+
+    # Update application
+    application.status = data.status
+    application.review_notes = data.review_notes
+    application.reviewed_by_id = staff_user.id
+    application.reviewed_at = datetime.now(timezone.utc)
+
+    if data.status == CardApplicationStatus.denied:
+        application.denial_reason = data.denial_reason
+
+    # If approved, generate a card number
+    if data.status == CardApplicationStatus.approved:
+        # Generate unique card number
+        while True:
+            card_number = generate_card_number()
+            existing = await db.execute(
+                select(LibraryCardApplication)
+                .where(LibraryCardApplication.assigned_card_number == card_number)
+            )
+            if not existing.scalar_one_or_none():
+                break
+
+        application.assigned_card_number = card_number
+
+        # If linked to a user, update their library_card field
+        if application.user_id:
+            user_result = await db.execute(
+                select(User).where(User.id == application.user_id)
+            )
+            user = user_result.scalar_one_or_none()
+            if user and not user.library_card:
+                user.library_card = card_number
+
+    await db.commit()
+
+    # Reload with relationships
+    result = await db.execute(
+        select(LibraryCardApplication)
+        .options(joinedload(LibraryCardApplication.reviewer))
+        .where(LibraryCardApplication.id == application_id)
+    )
+    application = result.scalar_one()
+
+    return _build_application_response(application, staff_user)
