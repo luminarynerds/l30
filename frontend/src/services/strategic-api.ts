@@ -491,7 +491,7 @@ export interface CommentUserInfo {
   name?: string
 }
 
-export interface GoalComment {
+export interface Comment {
   id: number
   goal_id: number
   user_id: number
@@ -500,7 +500,7 @@ export interface GoalComment {
   created_at: string
   updated_at?: string
   user?: CommentUserInfo
-  replies: GoalComment[]
+  replies: Comment[]
 }
 
 export interface CommentCreateData {
@@ -514,10 +514,12 @@ export interface CommentUpdateData {
 
 // ==================== Notification Types ====================
 
-export interface StrategicNotification {
+export type NotificationType = 'goal_update' | 'milestone_achieved' | 'deadline_approaching' | 'comment_reply' | 'general'
+
+export interface Notification {
   id: number
   user_id: number
-  notification_type: string
+  notification_type: NotificationType
   title: string
   message?: string
   link?: string
@@ -538,7 +540,7 @@ export interface MarkAllReadResponse {
 
 // ==================== Attachment Types ====================
 
-export interface GoalAttachment {
+export interface Attachment {
   id: number
   goal_id?: number
   milestone_id?: number
@@ -1097,10 +1099,10 @@ export async function getStaffGoals(): Promise<StaffGoalsResponse> {
 
 // ==================== Comment API ====================
 
-export async function listGoalComments(goalId: number): Promise<GoalComment[]> {
+export async function listComments(goalId: number): Promise<Comment[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<GoalComment[]>(`/strategic/goals/${goalId}/comments`, {
+    return await fetchApi<Comment[]>(`/strategic/goals/${goalId}/comments`, {
       ...(token ? { token } : {}),
     })
   } catch (error) {
@@ -1111,20 +1113,20 @@ export async function listGoalComments(goalId: number): Promise<GoalComment[]> {
   }
 }
 
-export async function addGoalComment(
+export async function createComment(
   goalId: number,
   data: CommentCreateData
-): Promise<GoalComment> {
+): Promise<Comment> {
   const token = getAccessToken()
   try {
-    return await fetchApi<GoalComment>(`/strategic/goals/${goalId}/comments`, {
+    return await fetchApi<Comment>(`/strategic/goals/${goalId}/comments`, {
       method: 'POST',
       ...(token ? { token } : {}),
       body: data,
     })
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to add comment')
+      throw new Error(error.detail || 'Failed to create comment')
     }
     throw error
   }
@@ -1133,10 +1135,10 @@ export async function addGoalComment(
 export async function updateComment(
   commentId: number,
   data: CommentUpdateData
-): Promise<GoalComment> {
+): Promise<Comment> {
   const token = getAccessToken()
   try {
-    return await fetchApi<GoalComment>(`/strategic/comments/${commentId}`, {
+    return await fetchApi<Comment>(`/strategic/comments/${commentId}`, {
       method: 'PUT',
       ...(token ? { token } : {}),
       body: data,
@@ -1170,7 +1172,7 @@ export async function listNotifications(params?: {
   page?: number
   per_page?: number
   unread_only?: boolean
-}): Promise<StrategicNotification[]> {
+}): Promise<Notification[]> {
   const token = getAccessToken()
   const searchParams = new URLSearchParams()
   if (params?.page) searchParams.set('page', String(params.page))
@@ -1178,7 +1180,7 @@ export async function listNotifications(params?: {
   if (params?.unread_only) searchParams.set('unread_only', 'true')
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<StrategicNotification[]>(`/strategic/notifications${query}`, {
+    return await fetchApi<Notification[]>(`/strategic/notifications${query}`, {
       ...(token ? { token } : {}),
     })
   } catch (error) {
@@ -1212,10 +1214,13 @@ export async function markNotificationRead(
 export async function markAllNotificationsRead(): Promise<MarkAllReadResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<MarkAllReadResponse>('/strategic/notifications/mark-all-read', {
-      method: 'POST',
-      ...(token ? { token } : {}),
-    })
+    return await fetchApi<MarkAllReadResponse>(
+      '/strategic/notifications/mark-all-read',
+      {
+        method: 'POST',
+        ...(token ? { token } : {}),
+      }
+    )
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to mark all notifications as read')
@@ -1227,12 +1232,15 @@ export async function markAllNotificationsRead(): Promise<MarkAllReadResponse> {
 export async function getUnreadNotificationCount(): Promise<UnreadCountResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<UnreadCountResponse>('/strategic/notifications/unread-count', {
-      ...(token ? { token } : {}),
-    })
+    return await fetchApi<UnreadCountResponse>(
+      '/strategic/notifications/unread-count',
+      {
+        ...(token ? { token } : {}),
+      }
+    )
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch unread count')
+      throw new Error(error.detail || 'Failed to fetch unread notification count')
     }
     throw error
   }
@@ -1240,12 +1248,15 @@ export async function getUnreadNotificationCount(): Promise<UnreadCountResponse>
 
 // ==================== Attachment API ====================
 
-export async function listGoalAttachments(goalId: number): Promise<GoalAttachment[]> {
+export async function listAttachments(goalId: number): Promise<Attachment[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<GoalAttachment[]>(`/strategic/goals/${goalId}/attachments`, {
-      ...(token ? { token } : {}),
-    })
+    return await fetchApi<Attachment[]>(
+      `/strategic/goals/${goalId}/attachments`,
+      {
+        ...(token ? { token } : {}),
+      }
+    )
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch attachments')
@@ -1254,25 +1265,37 @@ export async function listGoalAttachments(goalId: number): Promise<GoalAttachmen
   }
 }
 
-export async function addGoalAttachment(
+export async function uploadAttachment(
   goalId: number,
   file: File
-): Promise<GoalAttachment> {
+): Promise<Attachment> {
   const token = getAccessToken()
   const formData = new FormData()
   formData.append('file', file)
 
   try {
-    return await fetchApi<GoalAttachment>(`/strategic/goals/${goalId}/attachments`, {
-      method: 'POST',
-      ...(token ? { token } : {}),
-      body: formData,
-    })
-  } catch (error) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to upload attachment')
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL || ''}/api/v1/strategic/goals/${goalId}/attachments`,
+      {
+        method: 'POST',
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: formData,
+      }
+    )
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      throw new Error(errorData.detail || 'Failed to upload attachment')
     }
-    throw error
+
+    return await response.json()
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error
+    }
+    throw new Error('Failed to upload attachment')
   }
 }
 
