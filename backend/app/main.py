@@ -11,7 +11,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
                      ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, board, book_challenges,
                      board_committees, board_motions, board_public_comments, cannabis_strains, catalog,
-                     cipa_compliance, circulation, content_flags,
+                     cipa_compliance, circulation, content_flags, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, gutenberg,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
                      indie_lending, indie_marc, indie_reading_lists, indie_review, inventory, knowledge_base,
@@ -218,6 +218,7 @@ app.include_router(acquisition.router, prefix="/api/v1")
 app.include_router(inventory.router, prefix="/api/v1")
 app.include_router(equipment.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
+app.include_router(financial_reports.router, prefix="/api/v1")
 app.include_router(training.router, prefix="/api/v1")
 app.include_router(ai_settings.router, prefix="/api/v1")
 app.include_router(strategic.router, prefix="/api/v1")
