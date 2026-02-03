@@ -6,10 +6,19 @@
  * - Network-first with cache fallback for API calls
  * - Offline queue for checkout/checkin operations
  * - Background sync when back online
+ *
+ * SECURITY: This service worker is designed to NOT cache sensitive data:
+ * - Patron PII (names, addresses, phone numbers, emails)
+ * - Session tokens and authentication data
+ * - Financial/payment information
+ * - Reading history and patron activity
+ *
+ * All patron-related endpoints are excluded from caching to prevent
+ * sensitive data from persisting in browser storage after logout.
  */
 
 // Cache version - increment to force cache refresh
-const CACHE_VERSION = 'v1.0.0';
+const CACHE_VERSION = 'v1.0.1';
 
 // Cache names
 const STATIC_CACHE = `lsc-static-${CACHE_VERSION}`;
@@ -36,19 +45,61 @@ const STATIC_ASSETS = [
   '/icons/icon-512x512.png',
 ];
 
-// API endpoints to cache for offline use (circulation-critical)
-const CACHEABLE_API_PATTERNS = [
-  /\/api\/v1\/staff\/patrons\/\d+$/,           // Patron details
-  /\/api\/v1\/staff\/patrons\/\d+\/checkouts$/, // Patron checkouts
-  /\/api\/v1\/staff\/dashboard\/stats$/,        // Dashboard stats
-  /\/api\/v1\/catalog\/barcode\//,              // Barcode lookups
+// SECURITY: Sensitive endpoint patterns that must NEVER be cached
+// These patterns match API endpoints that return PII, session data, or financial info
+const SENSITIVE_ENDPOINT_PATTERNS = [
+  // Authentication and session endpoints
+  /\/api\/v\d+\/auth\//,
+  // User profile endpoints (contains PII)
+  /\/api\/v\d+\/me$/,
+  /\/api\/v\d+\/users\/\d+$/,
+  // Patron data endpoints (contains PII: email, address, phone, etc.)
+  /\/api\/v\d+\/staff\/patrons/,
+  /\/api\/v\d+\/patrons/,
+  // Checkout/circulation endpoints (contains patron activity)
+  /\/api\/v\d+\/staff\/checkout/,
+  /\/api\/v\d+\/staff\/checkin/,
+  /\/api\/v\d+\/circulation/,
+  /\/api\/v\d+\/checkouts/,
+  // Financial and payment endpoints
+  /\/api\/v\d+\/fines/,
+  /\/api\/v\d+\/payments/,
+  /\/api\/v\d+\/financial/,
+  /\/api\/v\d+\/billing/,
+  // Session management
+  /\/api\/v\d+\/sessions/,
+  // Privacy-related endpoints
+  /\/api\/v\d+\/privacy/,
+  // Account settings
+  /\/api\/v\d+\/account/,
+  // Dashboard with potentially sensitive stats
+  /\/api\/v\d+\/staff\/dashboard/,
+  // Holds and reservations (tied to patron identity)
+  /\/api\/v\d+\/holds/,
+  /\/api\/v\d+\/reservations/,
+  // Reading history (sensitive patron activity)
+  /\/api\/v\d+\/reading-history/,
+  // Favorites/reading lists when authenticated
+  /\/api\/v\d+\/favorites/,
+  /\/api\/v\d+\/reading-lists/,
 ];
 
-// API endpoints for stale-while-revalidate (less critical, can be slightly stale)
+// API endpoints to cache for offline use (NON-SENSITIVE only)
+// SECURITY: These endpoints do NOT contain patron PII or sensitive data
+const CACHEABLE_API_PATTERNS = [
+  /\/api\/v1\/catalog\/barcode\//,              // Barcode lookups (item info only, no patron data)
+  /\/api\/v1\/catalog\/search/,                 // Catalog search results (public item data)
+  /\/api\/v1\/catalog\/items\/\d+$/,            // Individual catalog item details
+  /\/api\/v1\/branches/,                        // Branch locations (public data)
+  /\/api\/v1\/hours/,                           // Library hours (public data)
+];
+
+// API endpoints for stale-while-revalidate (NON-SENSITIVE only)
+// SECURITY: These endpoints do NOT contain patron PII or sensitive data
 const STALE_WHILE_REVALIDATE_PATTERNS = [
-  /\/api\/v1\/staff\/patrons\?/,                // Patron search results
-  /\/api\/v1\/staff\/dashboard\/activity/,      // Activity feed
-  /\/api\/v1\/staff\/circulation\/overdue/,     // Overdue items
+  /\/api\/v1\/catalog\/featured/,               // Featured items (public data)
+  /\/api\/v1\/events/,                          // Library events (public data)
+  /\/api\/v1\/announcements/,                   // Public announcements
 ];
 
 // Offline queue storage key
@@ -132,6 +183,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // SECURITY: Never cache sensitive endpoints containing PII, session data, or financial info
+  // Always go to network for these requests
+  if (isSensitiveEndpoint(url)) {
+    event.respondWith(fetch(request));
+    return;
+  }
+
   // Handle different request types
   if (isStaticAsset(url)) {
     event.respondWith(cacheFirstStrategy(request, STATIC_CACHE));
@@ -180,6 +238,15 @@ self.addEventListener('message', (event) => {
       });
       break;
 
+    // SECURITY: Clear all potentially sensitive data from cache on logout
+    // This ensures no patron PII or session data persists after logout
+    case 'USER_LOGOUT':
+      clearSensitiveData().then(() => {
+        console.log('[SW] Cleared sensitive data on logout');
+        event.source.postMessage({ type: 'SENSITIVE_DATA_CLEARED' });
+      });
+      break;
+
     default:
       console.log('[SW] Unknown message type:', type);
   }
@@ -196,6 +263,28 @@ self.addEventListener('sync', (event) => {
 });
 
 // ==================== Helper Functions ====================
+
+/**
+ * SECURITY: Check if the endpoint contains sensitive data that must never be cached
+ * This includes patron PII, session tokens, financial data, etc.
+ */
+function isSensitiveEndpoint(url) {
+  if (!isAPIRequest(url)) return false;
+  const fullUrl = url.pathname + url.search;
+  return SENSITIVE_ENDPOINT_PATTERNS.some((pattern) => pattern.test(fullUrl));
+}
+
+/**
+ * SECURITY: Check if response headers indicate the data should not be cached
+ * Respects Cache-Control: no-store, no-cache directives from the server
+ */
+function shouldNotCacheResponse(response) {
+  const cacheControl = response.headers.get('Cache-Control');
+  if (!cacheControl) return false;
+
+  const noCacheDirectives = ['no-store', 'no-cache', 'private'];
+  return noCacheDirectives.some((directive) => cacheControl.includes(directive));
+}
 
 /**
  * Check if the request is for a static asset
@@ -306,13 +395,17 @@ async function cacheFirstStrategy(request, cacheName) {
 /**
  * Network-first strategy: Try network, fallback to cache
  * Best for API data that should be fresh but available offline
+ *
+ * SECURITY: Respects Cache-Control headers from the server.
+ * If response includes no-store/no-cache, it will not be cached.
  */
 async function networkFirstStrategy(request) {
   try {
     const networkResponse = await fetch(request);
 
-    // Cache successful responses
-    if (networkResponse.ok) {
+    // SECURITY: Only cache if response doesn't have no-store/no-cache directives
+    // This respects server-side cache control for sensitive data
+    if (networkResponse.ok && !shouldNotCacheResponse(networkResponse)) {
       const cache = await caches.open(API_CACHE);
       cache.put(request, networkResponse.clone());
     }
@@ -343,6 +436,9 @@ async function networkFirstStrategy(request) {
 /**
  * Stale-while-revalidate strategy: Return cache immediately, update in background
  * Best for data that can be slightly stale
+ *
+ * SECURITY: Respects Cache-Control headers from the server.
+ * If response includes no-store/no-cache, it will not be cached.
  */
 async function staleWhileRevalidateStrategy(request) {
   const cache = await caches.open(API_CACHE);
@@ -351,7 +447,8 @@ async function staleWhileRevalidateStrategy(request) {
   // Start network request in background
   const networkPromise = fetch(request)
     .then((response) => {
-      if (response.ok) {
+      // SECURITY: Only cache if response doesn't have no-store/no-cache directives
+      if (response.ok && !shouldNotCacheResponse(response)) {
         cache.put(request, response.clone());
       }
       return response;
@@ -779,6 +876,69 @@ async function clearAllCaches() {
   const cacheNames = await caches.keys();
   await Promise.all(cacheNames.map((name) => caches.delete(name)));
   console.log('[SW] All caches cleared');
+}
+
+/**
+ * SECURITY: Clear sensitive data from caches on logout
+ *
+ * This function is called when the user logs out to ensure no sensitive
+ * data remains in browser storage. It clears:
+ * - All API cache entries (may contain authenticated responses)
+ * - Offline queue data (may contain patron identifiers)
+ *
+ * Static assets and fonts are preserved as they contain no sensitive data.
+ */
+async function clearSensitiveData() {
+  console.log('[SW] Clearing sensitive data from caches');
+
+  try {
+    // Clear the entire API cache (safest approach - ensures no sensitive data persists)
+    const apiCacheDeleted = await caches.delete(API_CACHE);
+    if (apiCacheDeleted) {
+      console.log('[SW] API cache cleared');
+    }
+
+    // Re-create an empty API cache for future use
+    await caches.open(API_CACHE);
+
+    // Clear offline queue which may contain patron identifiers
+    await clearOfflineQueue();
+
+    console.log('[SW] Sensitive data cleared successfully');
+  } catch (error) {
+    console.error('[SW] Error clearing sensitive data:', error);
+    // Even if there's an error, try to clear the API cache directly
+    try {
+      await caches.delete(API_CACHE);
+    } catch (e) {
+      console.error('[SW] Failed to delete API cache:', e);
+    }
+  }
+}
+
+/**
+ * Clear the offline queue
+ */
+async function clearOfflineQueue() {
+  try {
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(['offlineQueue'], 'readwrite');
+      const store = transaction.objectStore('offlineQueue');
+      const request = store.clear();
+
+      request.onsuccess = () => {
+        console.log('[SW] Offline queue cleared');
+        resolve();
+      };
+      request.onerror = () => {
+        console.error('[SW] Failed to clear offline queue:', request.error);
+        reject(request.error);
+      };
+    });
+  } catch (error) {
+    console.error('[SW] Failed to clear offline queue:', error);
+  }
 }
 
 console.log('[SW] Service worker script loaded, version:', CACHE_VERSION);
