@@ -2,8 +2,9 @@
 Trending Service for Indie Ebooks
 
 Calculates trending scores based on recent borrowing activity and ratings.
-Uses Redis caching to avoid expensive recalculations.
+Uses Redis caching with stampede protection to avoid expensive recalculations.
 """
+import asyncio
 import json
 import logging
 from datetime import datetime, timedelta, timezone
@@ -48,6 +49,10 @@ class TrendingService:
         # Cache metrics
         self._cache_hits = 0
         self._cache_misses = 0
+        # Lock configuration for stampede protection
+        self._lock_timeout = 30  # seconds
+        self._lock_retry_delay = 0.1  # seconds
+        self._lock_max_retries = 50
 
     def get_cache_metrics(self) -> dict:
         """Get cache hit/miss metrics."""
@@ -96,6 +101,9 @@ class TrendingService:
         """
         Get trending books with optional filtering.
 
+        Uses stampede protection to prevent multiple concurrent requests from
+        regenerating the cache simultaneously (thundering herd problem).
+
         Args:
             db: Database session
             limit: Number of results to return
@@ -113,15 +121,50 @@ class TrendingService:
                 logger.debug(f"Returning cached trending results for genre={genre}, period={period}")
                 return cached
 
-        # Calculate trending scores
-        logger.info(f"Calculating trending scores for genre={genre}, period={period}, limit={limit}")
-        trending_books = await self._calculate_trending(db, limit, genre, period)
+        # Stampede protection: use distributed lock when populating cache
+        redis_client = await self._get_redis_client()
+        cache_key = self._build_cache_key(genre, period, limit)
+        lock_key = f"{cache_key}:lock"
+        lock_acquired = False
 
-        # Cache the results
-        if use_cache:
-            await self._save_to_cache(trending_books, genre, period, limit)
+        if redis_client and use_cache:
+            try:
+                # Try to acquire a distributed lock (atomic SET NX with expiration)
+                lock_acquired = await redis_client.set(
+                    lock_key, "1", nx=True, ex=self._lock_timeout
+                )
 
-        return trending_books
+                if not lock_acquired:
+                    # Another process is calculating; wait and retry from cache
+                    logger.debug(f"Lock not acquired for trending {genre}/{period}, waiting for cache population")
+                    for _ in range(self._lock_max_retries):
+                        await asyncio.sleep(self._lock_retry_delay)
+                        cached = await self._get_from_cache(genre, period, limit)
+                        if cached is not None:
+                            return cached
+
+                    # If still no cache after retries, proceed to calculate anyway
+                    logger.warning(f"Cache still empty after waiting for trending {genre}/{period}, calculating")
+            except Exception as e:
+                logger.warning(f"Failed to acquire lock for trending: {e}")
+
+        try:
+            # Calculate trending scores
+            logger.info(f"Calculating trending scores for genre={genre}, period={period}, limit={limit}")
+            trending_books = await self._calculate_trending(db, limit, genre, period)
+
+            # Cache the results
+            if use_cache:
+                await self._save_to_cache(trending_books, genre, period, limit)
+
+            return trending_books
+        finally:
+            # Release the lock if we acquired it
+            if lock_acquired and redis_client:
+                try:
+                    await redis_client.delete(lock_key)
+                except Exception as e:
+                    logger.warning(f"Failed to release lock for trending: {e}")
 
     async def _calculate_trending(
         self,
