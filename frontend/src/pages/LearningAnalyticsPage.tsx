@@ -469,7 +469,7 @@ export default function LearningAnalyticsPage() {
                   You're learning at your own pace, without pressure. Great choice for sustainable progress!
                 </p>
                 <Link
-                  to="/learn/settings"
+                  to="/account"
                   className="block text-center text-sm text-lsc-orange hover:underline"
                 >
                   Adjust learning preferences
