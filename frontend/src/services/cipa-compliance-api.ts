@@ -240,7 +240,7 @@ export async function acceptInternetPolicy(
     return await fetchApi<PolicyAcceptanceResponse>('/cipa/policy/accept', {
       method: 'POST',
       body: data,
-      token,
+      ...(token && { token }),
     })
   } catch (error) {
     if (isApiError(error)) {
@@ -269,7 +269,7 @@ export async function checkPolicyAcceptance(
     const queryString = queryParams.toString()
     const url = queryString ? `/cipa/policy/check?${queryString}` : '/cipa/policy/check'
 
-    return await fetchApi<PolicyAcceptanceCheck>(url, { token })
+    return await fetchApi<PolicyAcceptanceCheck>(url, token ? { token } : {})
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check policy acceptance')
@@ -391,7 +391,7 @@ export async function startComputerSession(
     return await fetchApi<ComputerSessionResponse>('/cipa/session/start', {
       method: 'POST',
       body: data,
-      token,
+      ...(token && { token }),
     })
   } catch (error) {
     if (isApiError(error)) {
@@ -414,7 +414,7 @@ export async function endComputerSession(
     return await fetchApi<ComputerSessionResponse>(`/cipa/session/${sessionId}/end`, {
       method: 'POST',
       body: data || {},
-      token,
+      ...(token && { token }),
     })
   } catch (error) {
     if (isApiError(error)) {
