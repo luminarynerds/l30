@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
@@ -54,6 +55,9 @@ export default function StaffAuditLogPage(): React.ReactElement {
   // Selected log detail
   const [selectedLog, setSelectedLog] = useState<StaffAuditLog | null>(null)
 
+  // Ref for virtualized table
+  const auditTableRef = useRef<HTMLDivElement>(null)
+
   // Auth check
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
@@ -104,6 +108,16 @@ export default function StaffAuditLogPage(): React.ReactElement {
     setPage(1)
   }
 
+  // Virtualization for audit log table when more than 20 rows
+  const AUDIT_ROW_HEIGHT = 56 // Height of table row in pixels
+  const shouldVirtualizeAudit = logs.length > 20
+
+  const auditVirtualizer = useVirtualizer({
+    count: logs.length,
+    getScrollElement: () => auditTableRef.current,
+    estimateSize: useCallback(() => AUDIT_ROW_HEIGHT, []),
+    overscan: 5,
+  })
   // Handle opening the detail modal
   const handleSelectLog = (log: StaffAuditLog) => {
     setSelectedLog(log)
@@ -274,7 +288,97 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   No staff activity found matching your filters.
                 </p>
               </div>
+            ) : shouldVirtualizeAudit ? (
+              /* Virtualized table for large datasets */
+              <div className="overflow-x-auto">
+                {/* Fixed header */}
+                <div className="grid grid-cols-6 bg-lsc-cream dark:bg-earth-700 sticky top-0 z-10">
+                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Time</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">User</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Action</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Resource</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Change</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">IP Address</div>
+                </div>
+                {/* Virtualized rows */}
+                <div
+                  ref={auditTableRef}
+                  className="h-[400px] overflow-auto"
+                  role="table"
+                  aria-label="Audit logs"
+                >
+                  <div
+                    style={{
+                      height: `${auditVirtualizer.getTotalSize()}px`,
+                      width: '100%',
+                      position: 'relative',
+                    }}
+                  >
+                    {auditVirtualizer.getVirtualItems().map((virtualRow) => {
+                      const log = logs[virtualRow.index]
+                      return (
+                        <div
+                          key={log.id}
+                          role="row"
+                          onClick={() => handleSelectLog(log)}
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            width: '100%',
+                            height: `${virtualRow.size}px`,
+                            transform: `translateY(${virtualRow.start}px)`,
+                          }}
+                          className="grid grid-cols-6 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors border-b border-lsc-border dark:border-earth-700"
+                        >
+                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                            <Clock className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                            {formatDate(log.created_at)}
+                          </div>
+                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
+                            <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                            <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                              {log.user_email || `User #${log.user_id}`}
+                            </span>
+                          </div>
+                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
+                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                              {getActionLabel(log.action)}
+                            </span>
+                            {log.reverted_from_log_id && (
+                              <span className="flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                                <RotateCcw className="w-3 h-3" />
+                                #{log.reverted_from_log_id}
+                              </span>
+                            )}
+                          </div>
+                          <div className="px-4 py-3 whitespace-nowrap flex items-center">
+                            <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                              {getResourceTypeLabel(log.resource_type)}
+                              {log.resource_id && ` #${log.resource_id}`}
+                            </span>
+                          </div>
+                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm">
+                            <span className="px-2 py-0.5 rounded bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+                              {getPrivacyLabel(log.old_privacy)}
+                            </span>
+                            <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
+                            <span className="px-2 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                              {getPrivacyLabel(log.new_privacy)}
+                            </span>
+                          </div>
+                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            <Globe className="w-4 h-4" />
+                            {log.ip_address || "Unknown"}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
             ) : (
+              /* Standard table for small datasets */
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead className="bg-lsc-cream dark:bg-earth-700">
