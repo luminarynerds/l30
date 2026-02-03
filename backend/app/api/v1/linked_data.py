@@ -33,6 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from .auth import get_current_user
 from ...core.rate_limit import limiter
 from ...models.bibframe import (
     AuthorityLink,
@@ -46,6 +47,7 @@ from ...models.bibframe import (
     work_subjects,
 )
 from ...models.catalog import CatalogItem
+from ...models.user import User
 from ...schemas.bibframe import (
     AuthorityLinkCreate,
     AuthorityLinkResponse,
