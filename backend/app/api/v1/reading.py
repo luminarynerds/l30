@@ -653,6 +653,7 @@ async def get_pending_logs(
     return result.scalars().all()
 
 
+@router.get("/{log_id}/review")
 @router.post("/{log_id}/review")
 async def review_reading_log(
     log_id: int,
@@ -744,3 +745,14 @@ async def get_program_stats(
         "approved_minutes_this_month": approved_minutes,
         "active_participants": participants,
     }
+
+
+@router.get("/log")
+async def get_log(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /log information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

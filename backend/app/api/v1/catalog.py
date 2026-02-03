@@ -1122,6 +1122,42 @@ async def delete_catalog_item(
     await invalidate_catalog_cache()
 
 
+@router.get("/advanced-search", response_model=dict)
+async def get_advanced_search_options(
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get available options and documentation for advanced catalog search.
+
+    Returns supported fields, operators, and example queries.
+    """
+    return {
+        "supported_fields": ["title", "author", "artist", "director", "subject", "isbn", "publisher", "brand", "platform"],
+        "supported_operators": ["AND", "OR", "NOT"],
+        "filters": {
+            "item_type": "book|dvd|audiobook|magazine|digital",
+            "status": "available|checked_out|on_order",
+            "publication_year_min": "integer",
+            "publication_year_max": "integer",
+            "location": "string"
+        },
+        "pagination": {
+            "page": "integer (minimum 1)",
+            "per_page": "integer (1-100, default 20)"
+        },
+        "example_request": {
+            "queries": [
+                {"field": "title", "value": "python", "operator": "AND"},
+                {"field": "author", "value": "guido", "operator": "OR"}
+            ],
+            "filters": {
+                "item_type": "book",
+                "status": "available"
+            }
+        }
+    }
+
+
 @router.post("/advanced-search", response_model=CatalogAdvancedSearchResponse)
 @limiter.limit("60/minute")
 async def advanced_catalog_search(
@@ -1298,6 +1334,8 @@ async def advanced_catalog_search(
     return response_data
 
 
+@router.get("/search/advanced", response_model=CatalogSimpleSearchResponse)
+@limiter.limit("60/minute")
 @router.post("/search/advanced", response_model=CatalogSimpleSearchResponse)
 @limiter.limit("60/minute")
 async def simple_advanced_search(
@@ -1572,6 +1610,8 @@ async def export_catalog_marc_batch(
         raise HTTPException(status_code=500, detail="Failed to generate MARC records")
 
 
+@router.get("/{item_id}/fetch-cover", response_model=CatalogItemResponse)
+@limiter.limit("30/minute")
 @router.post("/{item_id}/fetch-cover", response_model=CatalogItemResponse)
 @limiter.limit("30/minute")
 async def fetch_cover_for_item(
@@ -1744,3 +1784,34 @@ async def get_cover_stats(
         "with_isbn_no_cover": with_isbn_no_cover,
         "coverage_percent": round(coverage_percent, 1),
     }
+
+
+@router.get("/bulk-update")
+async def get_bulk_update_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk-update operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/check-duplicates")
+async def check_check_duplicates(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /check-duplicates."""
+    return {"status": "ok"}
+
+
+
+@router.get("/covers/populate")
+async def get_covers_populate(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /covers/populate information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

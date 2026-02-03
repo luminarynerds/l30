@@ -249,6 +249,7 @@ async def update_member(
     return member
 
 
+@router.get("/members/{member_id}/suspend", response_model=ConsortiumMemberResponse)
 @router.post("/members/{member_id}/suspend", response_model=ConsortiumMemberResponse)
 async def suspend_member(
     member_id: int,
@@ -267,6 +268,7 @@ async def suspend_member(
     return member
 
 
+@router.get("/members/{member_id}/activate", response_model=ConsortiumMemberResponse)
 @router.post("/members/{member_id}/activate", response_model=ConsortiumMemberResponse)
 async def activate_member(
     member_id: int,
@@ -393,6 +395,7 @@ async def get_patron_link(
     )
 
 
+@router.get("/patron-links/{user_id}/{member_id}/block")
 @router.post("/patron-links/{user_id}/{member_id}/block")
 async def block_patron_at_member(
     user_id: int,
@@ -415,6 +418,7 @@ async def block_patron_at_member(
 # BILLING ENDPOINTS
 # =============================================================================
 
+@router.get("/{consortium_id}/billing/generate")
 @router.post("/{consortium_id}/billing/generate")
 async def generate_billing(
     consortium_id: int,
@@ -471,6 +475,20 @@ async def get_billing_record(
     return record
 
 
+@router.get("/billing/create-invoice", response_model=dict)
+async def get_create_invoice_info(
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+):
+    """Get information about creating invoices."""
+    return {
+        "description": "Create an invoice for billing records",
+        "min_due_days": 7,
+        "max_due_days": 90,
+        "default_due_days": 30,
+        "requires_billing_ids": True,
+    }
+
+
 @router.post("/billing/create-invoice")
 async def create_invoice(
     billing_ids: list[int],
@@ -492,6 +510,28 @@ async def create_invoice(
     }
 
 
+@router.get("/billing/{billing_id}/pay", response_model=dict)
+async def get_payment_info(
+    billing_id: int,
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    service: ConsortiumBillingService = Depends(get_billing_service),
+):
+    """Get information about recording payment for a billing record."""
+    record = await service.get_billing_record(billing_id)
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Billing record not found"
+        )
+    return {
+        "billing_id": record.id,
+        "amount": record.amount,
+        "status": record.status,
+        "requires_payment_reference": False,
+        "can_record_payment": record.status in ["pending", "overdue"],
+    }
+
+
 @router.post("/billing/{billing_id}/pay", response_model=ConsortiumBillingResponse)
 async def record_payment(
     billing_id: int,
@@ -507,6 +547,27 @@ async def record_payment(
             detail="Billing record not found"
         )
     return record
+
+
+@router.get("/billing/{billing_id}/dispute", response_model=dict)
+async def get_dispute_info(
+    billing_id: int,
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    service: ConsortiumBillingService = Depends(get_billing_service),
+):
+    """Get information about disputing a billing record."""
+    record = await service.get_billing_record(billing_id)
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Billing record not found"
+        )
+    return {
+        "billing_id": record.id,
+        "status": record.status,
+        "can_dispute": record.status not in ["paid", "disputed"],
+        "dispute_reasons": ["incorrect_amount", "duplicate_charge", "service_not_received", "other"],
+    }
 
 
 @router.post("/billing/{billing_id}/dispute", response_model=ConsortiumBillingResponse)

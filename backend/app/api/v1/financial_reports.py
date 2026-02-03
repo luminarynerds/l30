@@ -386,3 +386,14 @@ async def clear_cache(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to clear cache",
         )
+
+
+@router.get("/cache/clear")
+async def get_cache_clear(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /cache/clear information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

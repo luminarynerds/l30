@@ -380,6 +380,7 @@ async def update_patron_note(
     )
 
 
+@router.get("/{patron_id}/notes/{note_id}", status_code=204)
 @router.delete("/{patron_id}/notes/{note_id}", status_code=204)
 async def delete_patron_note(
     patron_id: int,

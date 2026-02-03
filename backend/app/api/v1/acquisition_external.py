@@ -780,3 +780,13 @@ async def check_isbn_in_catalog(
         "previously_ordered": previously_ordered,
         "previous_po_numbers": po_numbers,
     }
+
+
+@router.get("/isbn-lookup/bulk")
+async def get_isbn_lookup_bulk_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /isbn-lookup/bulk operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+

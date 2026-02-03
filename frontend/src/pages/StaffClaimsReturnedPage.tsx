@@ -12,8 +12,8 @@ import {
 import toast from "react-hot-toast"
 import {
   listClaims,
-  startReview,
-  startSearch,
+  startClaimReview,
+  startClaimSearch,
   resolveClaim,
   getPatronClaimsHistory,
   getOverdueDisputes,
@@ -597,7 +597,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
   const startReviewMutation = useMutation({
     mutationFn: async ({ disputeId, notes }: { disputeId: number; notes: string }) => {
       if (!token) throw new Error("Not authenticated")
-      return await startReview(token, { dispute_id: disputeId, initial_notes: notes })
+      return await startClaimReview(token, { dispute_id: disputeId, initial_notes: notes })
     },
     onSuccess: (result) => {
       toast.success(result.message || "Review started")
@@ -610,7 +610,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
   const startSearchMutation = useMutation({
     mutationFn: async ({ disputeId, locations, notes }: { disputeId: number; locations: string[]; notes: string }) => {
       if (!token) throw new Error("Not authenticated")
-      return await startSearch(token, { dispute_id: disputeId, search_locations: locations, search_notes: notes })
+      return await startClaimSearch(token, { dispute_id: disputeId, search_locations: locations, search_notes: notes })
     },
     onSuccess: (result) => {
       toast.success(result.message || "Search started")

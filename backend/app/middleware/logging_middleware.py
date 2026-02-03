@@ -1,10 +1,12 @@
-"""Request/response logging middleware for tracking API calls."""
+"""Request/response logging middleware for tracking API calls with HTTP 405 error monitoring."""
 
 import json
 import logging
 import time
 import uuid
-from typing import Any, Callable
+from datetime import datetime, timedelta, timezone
+from typing import Any, Callable, Optional
+from collections import deque, defaultdict
 
 import sentry_sdk
 from fastapi import Request
@@ -12,6 +14,124 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
 logger = logging.getLogger("app")
+
+# HTTP 405 Method Not Allowed error tracking - thread-safe circular buffer
+class HTTP405Tracker:
+    """Track HTTP 405 errors for monitoring and alerting."""
+
+    MAX_EVENTS = 10000  # Keep last 10k 405 events for analysis
+    ALERT_THRESHOLD = 50  # Alert when 50+ 405s in 1 hour
+
+    def __init__(self):
+        # Circular buffer of 405 errors: (timestamp, method, path, client_ip, user_agent, user_id)
+        self.events: deque = deque(maxlen=self.MAX_EVENTS)
+        # Track errors by endpoint for trend analysis
+        self.endpoint_errors = defaultdict(int)
+        # Track errors by client IP for pattern detection
+        self.client_errors = defaultdict(int)
+
+    def record_405(
+        self,
+        method: str,
+        path: str,
+        client_ip: Optional[str],
+        user_agent: str,
+        user_id: Optional[int] = None,
+        query_params: Optional[dict] = None,
+    ) -> None:
+        """Record a 405 Method Not Allowed error."""
+        timestamp = datetime.now(timezone.utc)
+        endpoint_key = f"{method} {path}"
+
+        event = {
+            "timestamp": timestamp,
+            "method": method,
+            "path": path,
+            "client_ip": client_ip,
+            "user_agent": user_agent,
+            "user_id": user_id,
+            "query_params": query_params or {},
+        }
+
+        self.events.append(event)
+        self.endpoint_errors[endpoint_key] += 1
+        if client_ip:
+            self.client_errors[client_ip] += 1
+
+    def get_errors_last_24h(self) -> list:
+        """Get all 405 errors from last 24 hours."""
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+        return [e for e in self.events if e["timestamp"] >= cutoff]
+
+    def get_errors_last_hour(self) -> list:
+        """Get all 405 errors from last hour."""
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=1)
+        return [e for e in self.events if e["timestamp"] >= cutoff]
+
+    def get_top_endpoints(self, limit: int = 10) -> list:
+        """Get top endpoints returning 405 errors."""
+        sorted_endpoints = sorted(
+            self.endpoint_errors.items(),
+            key=lambda x: x[1],
+            reverse=True
+        )
+        return [
+            {"endpoint": ep, "count": count}
+            for ep, count in sorted_endpoints[:limit]
+        ]
+
+    def get_top_clients(self, limit: int = 10) -> list:
+        """Get clients making most 405 requests."""
+        sorted_clients = sorted(
+            self.client_errors.items(),
+            key=lambda x: x[1],
+            reverse=True
+        )
+        return [
+            {"client_ip": ip, "count": count}
+            for ip, count in sorted_clients[:limit]
+        ]
+
+    def get_error_trend(self, hours: int = 24, bucket_minutes: int = 60) -> dict:
+        """Get 405 error trend over time."""
+        now = datetime.now(timezone.utc)
+        cutoff = now - timedelta(hours=hours)
+
+        # Initialize buckets
+        buckets = {}
+        bucket_count = (hours * 60) // bucket_minutes
+        for i in range(bucket_count):
+            bucket_time = now - timedelta(minutes=bucket_minutes * (bucket_count - i - 1))
+            bucket_key = bucket_time.strftime("%Y-%m-%d %H:%M")
+            buckets[bucket_key] = 0
+
+        # Count errors in each bucket
+        for event in self.events:
+            if event["timestamp"] >= cutoff:
+                bucket_time = event["timestamp"] - timedelta(
+                    minutes=event["timestamp"].minute % bucket_minutes,
+                    seconds=event["timestamp"].second,
+                    microseconds=event["timestamp"].microsecond
+                )
+                bucket_key = bucket_time.strftime("%Y-%m-%d %H:%M")
+                if bucket_key in buckets:
+                    buckets[bucket_key] += 1
+
+        return buckets
+
+    def should_alert(self) -> tuple[bool, int, int]:
+        """Check if alert threshold exceeded in last hour."""
+        errors_last_hour = self.get_errors_last_hour()
+        count = len(errors_last_hour)
+        should_alert = count >= self.ALERT_THRESHOLD
+        return should_alert, count, self.ALERT_THRESHOLD
+
+# Global 405 error tracker
+_405_tracker = HTTP405Tracker()
+
+def get_405_tracker() -> HTTP405Tracker:
+    """Get the global 405 error tracker instance."""
+    return _405_tracker
 
 # Fields that should never be logged - covers common variations
 SENSITIVE_FIELDS = {
@@ -159,6 +279,62 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
         # Record response time
         duration = time.time() - start_time
+
+        # Track HTTP 405 errors for monitoring and alerting
+        if response.status_code == 405:
+            tracker = get_405_tracker()
+            user_id = None
+            # Try to extract user_id from request context if available
+            if hasattr(request.state, 'user_id'):
+                user_id = request.state.user_id
+
+            tracker.record_405(
+                method=method,
+                path=path,
+                client_ip=request.client[0] if request.client else None,
+                user_agent=request.headers.get("user-agent", ""),
+                user_id=user_id,
+                query_params=query_params,
+            )
+
+            # Log 405 errors with special attention
+            logger.warning(
+                "http.405.method_not_allowed",
+                extra={
+                    "request_id": request_id,
+                    "method": method,
+                    "path": path,
+                    "client_ip": request.client[0] if request.client else None,
+                    "user_id": user_id,
+                    "user_agent": request.headers.get("user-agent", ""),
+                    "status_code": 405,
+                },
+            )
+
+            # Report to Sentry with 405 context
+            sentry_sdk.capture_message(
+                f"HTTP 405 Method Not Allowed: {method} {path}",
+                level="warning",
+                tags={
+                    "http_status": "405",
+                    "method": method,
+                    "endpoint": path,
+                    "client_ip": request.client[0] if request.client else "unknown",
+                },
+            )
+
+            # Check if alert threshold exceeded
+            should_alert, count, threshold = tracker.should_alert()
+            if should_alert:
+                sentry_sdk.capture_message(
+                    f"HTTP 405 Alert: {count} errors in last hour (threshold: {threshold})",
+                    level="error",
+                    tags={
+                        "alert_type": "http_405_threshold_exceeded",
+                        "error_count": str(count),
+                        "threshold": str(threshold),
+                    },
+                )
 
         # Log response
         logger.info(
