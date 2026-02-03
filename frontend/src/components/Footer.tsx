@@ -423,13 +423,6 @@ export default function Footer() {
     }
   })
 
-  // Section expansion state
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => ({
-    contact: !preferences.collapsedByDefault,
-    hours: !preferences.collapsedByDefault,
-    explore: !preferences.collapsedByDefault,
-    quickActions: !preferences.collapsedByDefault,
-  }))
 
   // Determine effective reduced motion (user preference OR system preference)
   const effectiveReducedMotion = preferences.reducedMotion || prefersReducedMotion()
@@ -442,24 +435,6 @@ export default function Footer() {
     savePreferences(preferences)
   }, [preferences])
 
-  // Update expanded sections when collapsedByDefault changes
-  useEffect(() => {
-    if (preferences.collapsedByDefault) {
-      setExpandedSections({
-        contact: false,
-        hours: false,
-        explore: false,
-        quickActions: false,
-      })
-    } else {
-      setExpandedSections({
-        contact: true,
-        hours: true,
-        explore: true,
-        quickActions: true,
-      })
-    }
-  }, [preferences.collapsedByDefault])
 
   // Show back to top button when scrolled down
   useEffect(() => {
@@ -505,39 +480,9 @@ export default function Footer() {
     }
   }
 
-  const toggleSection = (section: string) => {
-    setExpandedSections(prev => ({
-      ...prev,
-      [section]: !prev[section],
-    }))
-  }
-
-  const expandAllSections = () => {
-    setExpandedSections({
-      contact: true,
-      hours: true,
-      explore: true,
-      quickActions: true,
-    })
-  }
-
-  const collapseAllSections = () => {
-    setExpandedSections({
-      contact: false,
-      hours: false,
-      explore: false,
-      quickActions: false,
-    })
-  }
 
   const resetPreferences = () => {
     setPreferences(DEFAULT_PREFERENCES)
-    setExpandedSections({
-      contact: true,
-      hours: true,
-      explore: true,
-      quickActions: true,
-    })
   }
 
   const googleMapsUrl = 'https://www.google.com/maps/search/?api=1&query=123+Main+Street+Little+Schitt+Creek+SN+12345'
@@ -758,36 +703,13 @@ export default function Footer() {
             </div>
           )}
 
-          {/* Expand/Collapse All buttons */}
-          <div className="flex gap-2 mb-4">
-            <button
-              onClick={expandAllSections}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${smallTextSizeClass} hover:bg-lsc-orange/10 ${focusRingClass}`}
-            >
-              <Plus aria-hidden className="w-3.5 h-3.5" />
-              {t('footer.expandAll')}
-            </button>
-            <button
-              onClick={collapseAllSections}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${smallTextSizeClass} hover:bg-lsc-orange/10 ${focusRingClass}`}
-            >
-              <Minus aria-hidden className="w-3.5 h-3.5" />
-              {t('footer.collapseAll')}
-            </button>
-          </div>
-
-          {/* Main grid - 4 collapsible columns */}
+          {/* Main grid - 4 static columns (no collapsing) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {/* Contact */}
-            <CollapsibleSection
-              id="contact"
-              title={t('footer.contact')}
-              isExpanded={expandedSections.contact}
-              onToggle={() => toggleSection('contact')}
-              reducedMotion={effectiveReducedMotion}
-              highContrast={preferences.highContrast}
-              largerText={preferences.largerText}
-            >
+            <section aria-labelledby="footer-contact-heading">
+              <h3 id="footer-contact-heading" className={`${textSizeClass} font-semibold uppercase tracking-wider mb-4`}>
+                {t('footer.contact')}
+              </h3>
               <address className={`not-italic space-y-3 ${textSizeClass}`}>
                 <p className="flex items-start gap-3">
                   <MapPin
@@ -834,19 +756,14 @@ export default function Footer() {
                   </a>
                 </p>
               </address>
-            </CollapsibleSection>
+            </section>
 
             {/* Hours with open/closed status */}
-            <CollapsibleSection
-              id="hours"
-              title={t('footer.hours')}
-              icon={Clock}
-              isExpanded={expandedSections.hours}
-              onToggle={() => toggleSection('hours')}
-              reducedMotion={effectiveReducedMotion}
-              highContrast={preferences.highContrast}
-              largerText={preferences.largerText}
-            >
+            <section aria-labelledby="footer-hours-heading">
+              <h3 id="footer-hours-heading" className={`flex items-center gap-2 ${textSizeClass} font-semibold uppercase tracking-wider mb-4`}>
+                <Clock aria-hidden className="w-4 h-4" />
+                {t('footer.hours')}
+              </h3>
               {/* Current status badge - softer colors and language */}
               <div className="mb-4">
                 <span
@@ -882,18 +799,13 @@ export default function Footer() {
                   <dd className={mutedContrastClass}>{t('footer.timesSunday')}</dd>
                 </div>
               </dl>
-            </CollapsibleSection>
+            </section>
 
             {/* Explore */}
-            <CollapsibleSection
-              id="explore"
-              title={t('footer.explore')}
-              isExpanded={expandedSections.explore}
-              onToggle={() => toggleSection('explore')}
-              reducedMotion={effectiveReducedMotion}
-              highContrast={preferences.highContrast}
-              largerText={preferences.largerText}
-            >
+            <section aria-labelledby="footer-explore-heading">
+              <h3 id="footer-explore-heading" className={`${textSizeClass} font-semibold uppercase tracking-wider mb-4`}>
+                {t('footer.explore')}
+              </h3>
               <nav role="navigation" aria-label={t('footer.explore')}>
                 <ul className={`space-y-2.5 ${textSizeClass}`}>
                   <li>
@@ -946,18 +858,13 @@ export default function Footer() {
                   </li>
                 </ul>
               </nav>
-            </CollapsibleSection>
+            </section>
 
             {/* Quick Actions */}
-            <CollapsibleSection
-              id="quickActions"
-              title={t('footer.quickActions')}
-              isExpanded={expandedSections.quickActions}
-              onToggle={() => toggleSection('quickActions')}
-              reducedMotion={effectiveReducedMotion}
-              highContrast={preferences.highContrast}
-              largerText={preferences.largerText}
-            >
+            <section aria-labelledby="footer-quickactions-heading">
+              <h3 id="footer-quickactions-heading" className={`${textSizeClass} font-semibold uppercase tracking-wider mb-4`}>
+                {t('footer.quickActions')}
+              </h3>
               <ul className={`space-y-2.5 ${textSizeClass}`}>
                 <li>
                   <Link
@@ -1005,7 +912,7 @@ export default function Footer() {
                   </Link>
                 </li>
               </ul>
-            </CollapsibleSection>
+            </section>
           </div>
 
           {/* Social media & settings bar */}
