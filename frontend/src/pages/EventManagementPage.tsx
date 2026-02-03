@@ -144,7 +144,7 @@ export default function EventManagementPage(): React.ReactElement {
     return { label: 'Upcoming', color: 'text-lsc-orange dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown/30' }
   }
 
-  const events = eventsData?.items || []
+  const events = eventsData?.data || []
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
