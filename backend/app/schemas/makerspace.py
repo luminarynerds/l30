@@ -4,6 +4,7 @@ Pydantic schemas for makerspace resource management.
 
 from datetime import datetime, date, timezone
 from decimal import Decimal
+from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
