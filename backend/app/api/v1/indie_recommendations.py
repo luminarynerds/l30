@@ -14,6 +14,7 @@ from ...models.user import User
 from ...models.indie_author import IndieAuthor, IndieEbook
 from ...models.indie_features import IndieBorrowHistory, IndieAuthorFollow
 from ...schemas.indie_author import IndieEbookPublic
+from .auth import get_current_user
 
 router = APIRouter(prefix="/api/v1/indie", tags=["indie-recommendations"])
 
