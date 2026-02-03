@@ -84,6 +84,18 @@ class Settings(BaseSettings):
     redis_ssl_cert_reqs: str = Field(default="required", alias="REDIS_SSL_CERT_REQS")
     redis_ssl_ca_certs: str = Field(default="", alias="REDIS_SSL_CA_CERTS")
 
+    # Cache Warming (reduces cold-start latency)
+    cache_warming_enabled: bool = Field(default=True, alias="CACHE_WARMING_ENABLED")
+    cache_warming_include_recommendations: bool = Field(
+        default=True, alias="CACHE_WARMING_INCLUDE_RECOMMENDATIONS"
+    )
+    cache_warming_include_catalog: bool = Field(
+        default=True, alias="CACHE_WARMING_INCLUDE_CATALOG"
+    )
+    cache_refresh_interval_minutes: int = Field(
+        default=30, alias="CACHE_REFRESH_INTERVAL_MINUTES"
+    )
+
     # Auth (REQUIRED - no default for security)
     secret_key: str = Field(alias="SECRET_KEY")
     algorithm: str = Field(default="HS256", alias="ALGORITHM")

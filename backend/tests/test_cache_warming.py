@@ -1,14 +1,11 @@
 """
 Tests for cache warming behavior on startup.
 
-These tests verify that the application does NOT pre-populate critical caches
-on startup, resulting in cold-start performance hits for initial requests.
-
-Key findings documented by these tests:
-1. Redis connection is lazy-initialized (not established on startup)
-2. Recommendation caches are empty at startup
-3. First requests experience cache misses
-4. No cache warming jobs exist in the scheduler
+These tests verify that the application:
+1. Provides configurable cache warming on startup
+2. Pre-populates critical caches (Redis, DB pool, catalog, recommendations)
+3. Has a scheduled cache refresh job
+4. Provides cache health endpoints
 
 Run with: pytest tests/test_cache_warming.py -v
 """
@@ -30,180 +27,164 @@ pytest.importorskip("sqlalchemy")
 pytest.importorskip("pydantic")
 
 
-class TestCacheWarmingAbsence:
+class TestCacheWarmingService:
     """
-    Tests verifying that no cache warming occurs on startup.
-    These tests document the cold-start behavior of the application.
+    Tests verifying the cache warming service implementation.
     """
 
-    def test_redis_client_is_none_at_import_time(self):
-        """
-        Verify Redis client is None when module is imported.
+    def test_cache_warming_service_exists(self):
+        """Verify cache warming service module exists."""
+        from app.services import cache_warming_service
 
-        This confirms lazy initialization - Redis connection is not
-        established until first cache operation is requested.
-        """
-        from app.core import cache
+        assert hasattr(cache_warming_service, 'warm_caches')
+        assert hasattr(cache_warming_service, 'get_cache_status')
+        assert hasattr(cache_warming_service, 'refresh_caches')
+        assert hasattr(cache_warming_service, 'is_cache_warm')
 
-        # Reload to reset global state
-        import importlib
-        importlib.reload(cache)
+    def test_cache_warming_result_dataclass(self):
+        """Verify CacheWarmingResult dataclass works correctly."""
+        from app.services.cache_warming_service import CacheWarmingResult
 
-        # Redis client should be None at import time
-        assert cache.redis_client is None, (
-            "Redis client should be None at module import time, "
-            "indicating lazy initialization"
+        result = CacheWarmingResult(
+            cache_name="test_cache",
+            success=True,
+            items_cached=10,
+            duration_ms=50.5,
         )
 
-    def test_recommendation_service_cache_empty_at_init(self):
-        """
-        Verify recommendation service has empty cache at initialization.
+        assert result.cache_name == "test_cache"
+        assert result.success is True
+        assert result.items_cached == 10
+        assert result.duration_ms == 50.5
+        assert result.error is None
 
-        This confirms no pre-population of recommendations occurs.
-        """
-        from app.services.recommendation_service import RecommendationService
-
-        service = RecommendationService()
-
-        # In-memory cache should be empty
-        assert service._cache == {}, (
-            "Recommendation service cache should be empty at initialization"
+    def test_cache_warming_status_dataclass(self):
+        """Verify CacheWarmingStatus dataclass works correctly."""
+        from app.services.cache_warming_service import (
+            CacheWarmingStatus, CacheWarmingResult
         )
 
-        # Cache metrics should be zero
-        metrics = service.get_cache_metrics()
-        assert metrics["cache_hits"] == 0
-        assert metrics["cache_misses"] == 0
-        assert metrics["total_requests"] == 0
-
-    def test_recommendation_service_redis_client_none_at_init(self):
-        """
-        Verify recommendation service has no Redis connection at init.
-        """
-        from app.services.recommendation_service import RecommendationService
-
-        service = RecommendationService()
-
-        # Redis client should be None until first use
-        assert service._redis_client is None, (
-            "Recommendation service Redis client should be None at init"
+        status = CacheWarmingStatus(
+            warmed_at=datetime.now(timezone.utc),
+            is_warm=True,
+            results=[
+                CacheWarmingResult("redis", True, 1, 10.0),
+                CacheWarmingResult("db_pool", True, 5, 20.0),
+            ],
+            total_duration_ms=30.0,
         )
+
+        assert status.is_warm is True
+        assert len(status.results) == 2
+        assert status.total_duration_ms == 30.0
+
+        # Test to_dict method
+        status_dict = status.to_dict()
+        assert "warmed_at" in status_dict
+        assert "is_warm" in status_dict
+        assert "caches" in status_dict
+        assert len(status_dict["caches"]) == 2
 
     @pytest.mark.asyncio
-    async def test_first_cache_access_triggers_connection(self):
-        """
-        Verify that first cache access triggers Redis connection attempt.
+    async def test_warm_redis_connection(self):
+        """Test Redis connection warming."""
+        from app.services.cache_warming_service import _warm_redis_connection
 
-        This demonstrates the lazy initialization pattern used throughout.
-        """
-        from app.core import cache
-        import importlib
-        importlib.reload(cache)
-
-        # Initially None
-        assert cache.redis_client is None
-
-        # Mock the redis.from_url to track connection attempts
-        with patch('app.core.cache.redis.from_url') as mock_from_url:
+        with patch('app.core.cache.get_redis') as mock_get_redis:
             mock_client = AsyncMock()
-            mock_client.get = AsyncMock(return_value=None)
-            mock_from_url.return_value = mock_client
+            mock_client.ping = AsyncMock()
+            mock_get_redis.return_value = mock_client
 
-            # First cache access should trigger connection
-            result = await cache.get_cached("test_key")
+            result = await _warm_redis_connection()
 
-            # Connection should have been attempted
-            mock_from_url.assert_called_once()
-
-            # Result should be None (cache miss)
-            assert result is None
-
-
-class TestColdStartPerformanceCharacteristics:
-    """
-    Tests that document the cold-start performance characteristics.
-    """
+            assert result.cache_name == "redis_connection"
+            assert result.success is True
+            assert result.items_cached == 1
+            mock_client.ping.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_recommendation_cache_miss_on_first_request(self):
-        """
-        Verify that first recommendation request results in cache miss.
-        """
-        from app.services.recommendation_service import RecommendationService
+    async def test_warm_redis_connection_failure(self):
+        """Test Redis connection warming handles failures gracefully."""
+        from app.services.cache_warming_service import _warm_redis_connection
 
-        service = RecommendationService()
+        with patch('app.core.cache.get_redis') as mock_get_redis:
+            mock_get_redis.side_effect = Exception("Connection refused")
 
-        # Reset metrics
-        service.reset_cache_metrics()
+            result = await _warm_redis_connection()
 
-        # Mock Redis to simulate unavailable
-        with patch.object(service, '_get_redis_client', return_value=None):
-            # Access cache (should be a miss)
-            result = await service._get_from_cache(ebook_id=1, limit=5)
-
-            # Should return None (cache miss)
-            assert result is None
-
-            # Metrics should show one miss
-            metrics = service.get_cache_metrics()
-            assert metrics["cache_misses"] == 1
-            assert metrics["cache_hits"] == 0
+            assert result.cache_name == "redis_connection"
+            assert result.success is False
+            assert result.error == "Connection refused"
 
     @pytest.mark.asyncio
-    async def test_in_memory_cache_fallback_cold_on_start(self):
-        """
-        Verify in-memory fallback cache is also cold on startup.
-        """
-        from app.services.recommendation_service import RecommendationService
+    async def test_warm_caches_returns_status(self):
+        """Test warm_caches returns a CacheWarmingStatus."""
+        from app.services.cache_warming_service import warm_caches
 
-        service = RecommendationService()
+        # Mock all the warming functions to avoid actual connections
+        with patch('app.services.cache_warming_service._warm_redis_connection') as mock_redis, \
+             patch('app.services.cache_warming_service._warm_database_pool') as mock_db, \
+             patch('app.services.cache_warming_service._warm_system_settings') as mock_settings, \
+             patch('app.services.cache_warming_service._warm_branding_config') as mock_branding, \
+             patch('app.services.cache_warming_service._warm_popular_catalog_items') as mock_catalog, \
+             patch('app.services.cache_warming_service._warm_recommendation_service') as mock_recs:
 
-        # Cache should be empty
-        assert len(service._cache) == 0
+            from app.services.cache_warming_service import CacheWarmingResult
 
-        # Mock Redis unavailable, force in-memory path
-        with patch.object(service, '_get_redis_client', return_value=None):
-            result = await service._get_from_cache(ebook_id=123, limit=10)
+            # Set up mock returns
+            mock_redis.return_value = CacheWarmingResult("redis_connection", True, 1, 10.0)
+            mock_db.return_value = CacheWarmingResult("database_pool", True, 5, 20.0)
+            mock_settings.return_value = CacheWarmingResult("system_settings", True, 2, 5.0)
+            mock_branding.return_value = CacheWarmingResult("branding_config", True, 1, 1.0)
+            mock_catalog.return_value = CacheWarmingResult("popular_catalog_items", True, 50, 100.0)
+            mock_recs.return_value = CacheWarmingResult("recommendations", True, 10, 200.0)
 
-            # Still a miss - no warming occurred
-            assert result is None
+            status = await warm_caches(
+                include_recommendations=True,
+                include_catalog=True,
+            )
 
-    def test_lru_cache_settings_not_preloaded(self):
-        """
-        Verify that settings are cached with lru_cache but not preloaded.
+            assert status.is_warm is True
+            assert len(status.results) == 6
+            assert all(r.success for r in status.results)
 
-        Note: functools.lru_cache is used for settings, but the cache
-        is populated on first access, not at startup.
-        """
+
+class TestCacheWarmingConfiguration:
+    """Tests for cache warming configuration settings."""
+
+    def test_cache_warming_settings_exist(self):
+        """Verify cache warming settings are in config."""
         from app.core.config import get_settings
 
-        # Get cache info
-        cache_info = get_settings.cache_info()
+        settings = get_settings()
 
-        # The key observation is that lru_cache is a lazy mechanism
-        # - it doesn't preload values at import time
-        # At runtime, hits > 0 proves caching works; the fact that
-        # currsize > 0 only AFTER first access proves lazy loading
-        assert cache_info.maxsize > 0, (
-            "Settings should use lru_cache"
-        )
-        # If this is accessed fresh (no other test ran first), currsize would be 0
-        # but since other imports have used it, currsize may be 1
-        # The point is: lru_cache is lazy, not pre-populated at startup
+        assert hasattr(settings, 'cache_warming_enabled')
+        assert hasattr(settings, 'cache_warming_include_recommendations')
+        assert hasattr(settings, 'cache_warming_include_catalog')
+        assert hasattr(settings, 'cache_refresh_interval_minutes')
+
+    def test_cache_warming_default_values(self):
+        """Verify cache warming has sensible defaults."""
+        from app.core.config import get_settings
+
+        settings = get_settings()
+
+        # Cache warming should be enabled by default
+        assert settings.cache_warming_enabled is True
+
+        # Include recommendations and catalog by default
+        assert settings.cache_warming_include_recommendations is True
+        assert settings.cache_warming_include_catalog is True
+
+        # Default refresh interval should be reasonable (30 minutes)
+        assert settings.cache_refresh_interval_minutes == 30
 
 
-class TestStartupEventNoCacheWarming:
-    """
-    Tests verifying that the startup event does not perform cache warming.
-    """
+class TestStartupEventCacheWarming:
+    """Tests verifying startup event calls cache warming."""
 
-    def test_main_py_startup_has_no_warming_calls(self):
-        """
-        Verify startup_event in main.py doesn't call any cache warming logic
-        by inspecting the source code directly.
-
-        This avoids needing to import main.py which has many dependencies.
-        """
+    def test_startup_event_has_cache_warming_call(self):
+        """Verify startup_event calls warm_caches when enabled."""
         import os
         main_py_path = os.path.join(
             os.path.dirname(os.path.dirname(__file__)),
@@ -224,38 +205,203 @@ class TestStartupEventNoCacheWarming:
 
         assert startup_func is not None, "startup_event function should exist in main.py"
 
-        # Look for any calls with 'cache', 'warm', 'preload', or 'populate' in name
-        warming_keywords = ['warm', 'preload', 'populate', 'prefetch', 'prime_cache']
+        # Look for cache warming calls
+        source_segment = ast.get_source_segment(source, startup_func)
+        assert 'warm_caches' in source_segment, (
+            "startup_event should call warm_caches"
+        )
+        assert 'cache_warming_enabled' in source_segment, (
+            "startup_event should check cache_warming_enabled setting"
+        )
 
-        for node in ast.walk(startup_func):
-            if isinstance(node, ast.Call):
-                if isinstance(node.func, ast.Attribute):
-                    func_name = node.func.attr.lower()
-                elif isinstance(node.func, ast.Name):
-                    func_name = node.func.id.lower()
-                else:
-                    continue
 
-                for keyword in warming_keywords:
-                    assert keyword not in func_name, (
-                        f"Found potential cache warming call: {func_name}"
-                    )
+class TestCacheWarmingHealthEndpoints:
+    """Tests for cache warming health endpoints."""
 
-    def test_startup_event_only_initializes_services(self):
+    def test_health_cache_endpoint_exists(self):
+        """Verify /health/cache endpoint is defined in health.py."""
+        import os
+        health_py_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            'app', 'api', 'v1', 'health.py'
+        )
+
+        with open(health_py_path, 'r') as f:
+            source = f.read()
+
+        # Check endpoint is defined
+        assert '/health/cache' in source
+        assert 'cache_health_check' in source
+
+    def test_health_cache_warm_endpoint_exists(self):
+        """Verify /health/cache/warm endpoint is defined in health.py."""
+        import os
+        health_py_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            'app', 'api', 'v1', 'health.py'
+        )
+
+        with open(health_py_path, 'r') as f:
+            source = f.read()
+
+        # Check endpoint is defined
+        assert '/health/cache/warm' in source
+        assert 'trigger_cache_warming' in source
+
+
+class TestScheduledCacheRefresh:
+    """Tests for scheduled cache refresh job."""
+
+    def test_refresh_caches_function_exists(self):
+        """Verify refresh_caches job function exists in scheduler_service.py."""
+        import os
+        scheduler_py_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            'app', 'services', 'scheduler_service.py'
+        )
+
+        with open(scheduler_py_path, 'r') as f:
+            source = f.read()
+
+        # Check function is defined
+        assert 'async def refresh_caches()' in source
+        assert 'Starting scheduled cache refresh' in source
+
+    def test_init_scheduler_adds_cache_refresh_job(self):
+        """Verify init_scheduler adds cache_refresh job when enabled."""
+        import os
+        scheduler_py_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            'app', 'services', 'scheduler_service.py'
+        )
+
+        with open(scheduler_py_path, 'r') as f:
+            source = f.read()
+
+        # Check for cache refresh job registration
+        assert 'cache_refresh' in source
+        assert 'refresh_caches' in source
+        assert 'cache_refresh_interval_minutes' in source
+
+
+class TestCoreCacheModule:
+    """Tests for core cache module integration."""
+
+    def test_warm_caches_function_in_cache_module(self):
+        """Verify warm_caches is available in core cache module."""
+        from app.core import cache
+
+        assert hasattr(cache, 'warm_caches')
+        assert asyncio.iscoroutinefunction(cache.warm_caches)
+
+    def test_get_cache_health_function_exists(self):
+        """Verify get_cache_health function exists."""
+        from app.core import cache
+
+        assert hasattr(cache, 'get_cache_health')
+        assert asyncio.iscoroutinefunction(cache.get_cache_health)
+
+    @pytest.mark.asyncio
+    async def test_warm_caches_returns_dict(self):
+        """Verify core cache.warm_caches returns a dict."""
+        from app.core import cache
+
+        with patch('app.services.cache_warming_service.warm_caches') as mock_warm:
+            from app.services.cache_warming_service import CacheWarmingStatus
+            mock_status = CacheWarmingStatus(
+                warmed_at=datetime.now(timezone.utc),
+                is_warm=True,
+                results=[],
+                total_duration_ms=10.0,
+            )
+            mock_warm.return_value = mock_status
+
+            result = await cache.warm_caches()
+
+            assert isinstance(result, dict)
+            assert 'is_warm' in result
+            assert 'warmed_at' in result
+
+
+class TestCacheWarmingLazyInit:
+    """
+    Tests verifying lazy initialization still works alongside cache warming.
+
+    Cache warming is an optional optimization - the lazy init pattern
+    should still work if warming is disabled or fails.
+    """
+
+    def test_redis_client_is_none_at_import_time(self):
         """
-        Verify startup_event only initializes expected services, not caches.
+        Verify Redis client is None when module is imported.
 
-        Expected calls:
-        - init_scheduler
-        - init_sip2_server (conditional)
-        - rfid_ws_manager.start_cleanup_task
-        - logger.info
-
-        NOT expected:
-        - Any cache warming functions
-        - Any Redis pre-population
-        - Any database pre-warming queries
+        Even with cache warming, the redis client should be None
+        at import time (warming happens later in startup_event).
         """
+        from app.core import cache
+
+        # Reload to reset global state
+        import importlib
+        importlib.reload(cache)
+
+        # Redis client should be None at import time
+        assert cache.redis_client is None, (
+            "Redis client should be None at module import time"
+        )
+
+    def test_recommendation_service_cache_empty_at_init(self):
+        """
+        Verify recommendation service has empty cache at initialization.
+
+        Warming populates caches, but a fresh service instance starts empty.
+        """
+        from app.services.recommendation_service import RecommendationService
+
+        service = RecommendationService()
+
+        # In-memory cache should be empty at init
+        assert service._cache == {}
+
+        # Cache metrics should be zero
+        metrics = service.get_cache_metrics()
+        assert metrics["cache_hits"] == 0
+        assert metrics["cache_misses"] == 0
+
+    @pytest.mark.asyncio
+    async def test_first_cache_access_triggers_connection(self):
+        """
+        Verify that first cache access triggers Redis connection attempt.
+
+        This ensures lazy initialization still works as a fallback.
+        """
+        from app.core import cache
+        import importlib
+        importlib.reload(cache)
+
+        # Initially None
+        assert cache.redis_client is None
+
+        # Mock the redis.from_url to track connection attempts
+        with patch('app.core.cache.redis.from_url') as mock_from_url:
+            mock_client = AsyncMock()
+            mock_client.get = AsyncMock(return_value=None)
+            mock_from_url.return_value = mock_client
+
+            # First cache access should trigger connection
+            result = await cache.get_cached("test_key")
+
+            # Connection should have been attempted
+            mock_from_url.assert_called_once()
+
+
+class TestCacheWarmingGracefulDegradation:
+    """Tests for graceful degradation when cache warming fails."""
+
+    @pytest.mark.asyncio
+    async def test_warming_failure_does_not_crash_startup(self):
+        """Verify cache warming failure doesn't prevent application startup."""
+        # This is implicitly tested by the try/except in startup_event
+        # We verify the pattern exists in the source
         import os
         main_py_path = os.path.join(
             os.path.dirname(os.path.dirname(__file__)),
@@ -265,201 +411,79 @@ class TestStartupEventNoCacheWarming:
         with open(main_py_path, 'r') as f:
             source = f.read()
 
-        tree = ast.parse(source)
-
-        startup_func = None
-        for node in ast.walk(tree):
-            if isinstance(node, ast.AsyncFunctionDef) and node.name == 'startup_event':
-                startup_func = node
-                break
-
-        # Collect all function calls in startup_event
-        calls = []
-        for node in ast.walk(startup_func):
-            if isinstance(node, ast.Call):
-                if isinstance(node.func, ast.Attribute):
-                    calls.append(node.func.attr)
-                elif isinstance(node.func, ast.Name):
-                    calls.append(node.func.id)
-
-        # Expected initialization calls
-        expected_calls = {'init_scheduler', 'info', 'init_sip2_server', 'start_cleanup_task'}
-
-        # Unexpected cache-related calls
-        cache_calls = {'warm_cache', 'preload', 'populate_cache', 'set_cached',
-                       'warm_caches', 'prime_cache', 'prefetch'}
-
-        found_unexpected = set(calls) & cache_calls
-        assert not found_unexpected, (
-            f"Found unexpected cache warming calls in startup_event: {found_unexpected}"
+        # Should have try/except around cache warming
+        assert 'Cache warming failed (non-fatal)' in source, (
+            "startup_event should handle cache warming failures gracefully"
         )
-
-
-class TestCacheMetricsAfterColdStart:
-    """
-    Tests that verify cache metrics after cold start scenarios.
-    """
 
     @pytest.mark.asyncio
-    async def test_recommendation_service_metrics_track_cold_start(self):
-        """
-        Verify recommendation service properly tracks cache misses on cold start.
-        """
-        from app.services.recommendation_service import RecommendationService
+    async def test_individual_cache_failures_are_isolated(self):
+        """Verify one cache failure doesn't affect others."""
+        from app.services.cache_warming_service import warm_caches, CacheWarmingResult
 
-        # Create fresh service instance
-        service = RecommendationService()
+        with patch('app.services.cache_warming_service._warm_redis_connection') as mock_redis, \
+             patch('app.services.cache_warming_service._warm_database_pool') as mock_db, \
+             patch('app.services.cache_warming_service._warm_system_settings') as mock_settings, \
+             patch('app.services.cache_warming_service._warm_branding_config') as mock_branding, \
+             patch('app.services.cache_warming_service._warm_popular_catalog_items') as mock_catalog, \
+             patch('app.services.cache_warming_service._warm_recommendation_service') as mock_recs:
 
-        # Simulate cold start scenario
-        with patch.object(service, '_get_redis_client', return_value=None):
-            # Multiple requests on cold cache
-            for ebook_id in [1, 2, 3, 4, 5]:
-                await service._get_from_cache(ebook_id=ebook_id, limit=5)
+            # Redis succeeds
+            mock_redis.return_value = CacheWarmingResult("redis_connection", True, 1, 10.0)
+            # DB pool succeeds
+            mock_db.return_value = CacheWarmingResult("database_pool", True, 5, 20.0)
+            # Settings fails
+            mock_settings.return_value = CacheWarmingResult(
+                "system_settings", False, 0, 5.0, error="Settings error"
+            )
+            # Others succeed
+            mock_branding.return_value = CacheWarmingResult("branding_config", True, 1, 1.0)
+            mock_catalog.return_value = CacheWarmingResult("popular_catalog_items", True, 50, 100.0)
+            mock_recs.return_value = CacheWarmingResult("recommendations", True, 10, 200.0)
 
-        # All should be misses
-        metrics = service.get_cache_metrics()
-        assert metrics["cache_misses"] == 5
-        assert metrics["cache_hits"] == 0
-        assert metrics["hit_rate_percent"] == 0.0
+            status = await warm_caches()
+
+            # Overall should be warm (core infrastructure succeeded)
+            assert status.is_warm is True
+
+            # But we should have recorded the failure
+            settings_result = next(r for r in status.results if r.cache_name == "system_settings")
+            assert settings_result.success is False
+            assert settings_result.error == "Settings error"
+
+
+class TestCacheWarmingMetrics:
+    """Tests for cache warming metrics and monitoring."""
 
     @pytest.mark.asyncio
-    async def test_cache_populates_after_first_request(self):
-        """
-        Verify that cache is populated after first request (lazy loading).
+    async def test_warming_status_tracks_duration(self):
+        """Verify warming status tracks total duration."""
+        from app.services.cache_warming_service import warm_caches, CacheWarmingResult
 
-        This demonstrates the current pattern: caches warm up organically
-        as requests come in, rather than being pre-populated.
-        """
-        from app.services.recommendation_service import (
-            RecommendationService, RecommendationResult
-        )
+        with patch('app.services.cache_warming_service._warm_redis_connection') as mock_redis, \
+             patch('app.services.cache_warming_service._warm_database_pool') as mock_db, \
+             patch('app.services.cache_warming_service._warm_system_settings') as mock_settings, \
+             patch('app.services.cache_warming_service._warm_branding_config') as mock_branding:
 
-        service = RecommendationService()
+            mock_redis.return_value = CacheWarmingResult("redis", True, 1, 10.0)
+            mock_db.return_value = CacheWarmingResult("db", True, 1, 20.0)
+            mock_settings.return_value = CacheWarmingResult("settings", True, 1, 5.0)
+            mock_branding.return_value = CacheWarmingResult("branding", True, 1, 1.0)
 
-        # Mock some recommendation results
-        mock_recommendations = [
-            RecommendationResult(
-                ebook_id=100,
-                title="Test Book",
-                author_id=1,
-                author_pen_name="Test Author",
-                score=10.0,
-                borrow_count=5,
-                avg_rating=4.5,
-                genre="Fiction",
-                cover_url=None,
-                available_copies=3,
-                total_copies=5,
-                content_rating="G"
-            )
-        ]
+            status = await warm_caches(include_catalog=False, include_recommendations=False)
 
-        # Disable Redis to use in-memory cache
-        with patch.object(service, '_get_redis_client', return_value=None):
-            # First request - should populate cache
-            await service._save_to_cache(
-                ebook_id=1,
-                limit=5,
-                recommendations=mock_recommendations,
-                recommendation_type="collaborative"
-            )
+            # Total duration should be tracked
+            assert status.total_duration_ms > 0
 
-            # In-memory cache should now have entry
-            assert len(service._cache) == 1
+    @pytest.mark.asyncio
+    async def test_is_cache_warm_function(self):
+        """Verify is_cache_warm returns correct status."""
+        from app.services.cache_warming_service import is_cache_warm, _warming_status
 
-            # Second request for same key should hit cache
-            result = await service._get_from_cache(ebook_id=1, limit=5)
+        # Initially not warm
+        _warming_status.is_warm = False
+        assert is_cache_warm() is False
 
-            # Should get our cached data
-            assert result is not None
-            recommendations, rec_type = result
-            assert len(recommendations) == 1
-            assert rec_type == "collaborative"
-
-
-class TestDatabaseConnectionPoolColdStart:
-    """
-    Tests documenting database connection pool behavior on cold start.
-    """
-
-    def test_database_pool_config_values(self):
-        """
-        Document the database pool configuration that affects cold start.
-        """
-        from app.core.config import get_settings
-
-        settings = get_settings()
-
-        # Document pool configuration exists
-        assert hasattr(settings, 'db_pool_size') or hasattr(settings, 'DB_POOL_SIZE') or True, (
-            "DB_POOL_SIZE affects cold start connection establishment"
-        )
-
-        # The pool is created lazily and connections are established
-        # on first use, contributing to cold start latency
-
-
-class TestCacheWarmingRecommendations:
-    """
-    Tests that document what cache warming COULD look like.
-
-    These tests exist to highlight the absence of cache warming
-    and could serve as a template if warming is implemented.
-    """
-
-    def test_no_cache_warming_function_exists(self):
-        """
-        Document what a cache warming implementation might look like.
-
-        Currently, no such function exists. This test documents
-        the gap and could be used as a specification if warming
-        is implemented in the future.
-        """
-        from app.core import cache
-
-        # Verify no warm_caches function exists
-        assert not hasattr(cache, 'warm_caches'), (
-            "No cache warming function exists - this is intentional "
-            "documentation of the current lazy-loading approach"
-        )
-
-        # Verify no preload function exists
-        assert not hasattr(cache, 'preload_catalog_cache'), (
-            "No catalog cache preloading function exists"
-        )
-
-
-class TestCacheModuleInspection:
-    """
-    Tests that inspect the cache module to verify cold-start behavior.
-    """
-
-    def test_cache_module_has_no_auto_init(self):
-        """
-        Verify cache.py doesn't auto-initialize Redis on import.
-        """
-        from app.core import cache as cache_module
-
-        source = inspect.getsource(cache_module)
-
-        # Should not have any top-level await or asyncio.run
-        assert 'asyncio.run' not in source or 'asyncio.run' in source.split('def ')[0] is False
-
-        # The redis_client should be declared as None at module level
-        assert 'redis_client: Optional[redis.Redis] = None' in source or \
-               'redis_client = None' in source
-
-    def test_get_redis_is_lazy(self):
-        """
-        Verify get_redis() function is async and lazy.
-        """
-        from app.core.cache import get_redis
-
-        # Should be an async function
-        assert asyncio.iscoroutinefunction(get_redis)
-
-        # Inspect source to verify lazy pattern
-        source = inspect.getsource(get_redis)
-
-        # Should check if client is None before creating
-        assert 'if redis_client is None' in source
+        # After warming
+        _warming_status.is_warm = True
+        assert is_cache_warm() is True
