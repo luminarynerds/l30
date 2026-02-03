@@ -1,15 +1,18 @@
 """Redis caching utilities for search and other operations."""
+import asyncio
 import json
 import hashlib
 import logging
 import ssl
 from dataclasses import dataclass
-from typing import Optional, Any, Dict
+from typing import Optional, Any, Dict, Callable, TypeVar
 from datetime import datetime
 
 import redis.asyncio as redis
 
 from .config import get_settings
+
+T = TypeVar('T')
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -208,6 +211,98 @@ async def invalidate_catalog_cache() -> int:
     """
     return await invalidate_cache("catalog:*")
 
+
+# =============================================================================
+# Cache Stampede Protection
+# =============================================================================
+
+# Default lock configuration
+DEFAULT_LOCK_TIMEOUT = 30  # seconds
+DEFAULT_LOCK_RETRY_DELAY = 0.1  # seconds
+DEFAULT_LOCK_MAX_RETRIES = 50
+
+
+async def get_cached_with_lock(
+    key: str,
+    fetch_func: Callable[[], Any],
+    ttl_seconds: int = 300,
+    lock_timeout: int = DEFAULT_LOCK_TIMEOUT,
+    lock_retry_delay: float = DEFAULT_LOCK_RETRY_DELAY,
+    lock_max_retries: int = DEFAULT_LOCK_MAX_RETRIES,
+) -> Optional[Any]:
+    """Get value from cache with stampede protection.
+
+    Uses a distributed lock to prevent multiple concurrent requests from
+    regenerating the same cached data simultaneously (thundering herd problem).
+
+    Args:
+        key: Cache key to retrieve/store
+        fetch_func: Async function to call to generate data on cache miss
+        ttl_seconds: Time-to-live in seconds (default: 300 = 5 minutes)
+        lock_timeout: Lock expiration in seconds (default: 30)
+        lock_retry_delay: Delay between retries in seconds (default: 0.1)
+        lock_max_retries: Maximum number of retries while waiting (default: 50)
+
+    Returns:
+        Cached or freshly generated value, or None on error
+    """
+    # Try to get from cache first
+    cached = await get_cached(key)
+    if cached is not None:
+        return cached
+
+    # Cache miss - try to acquire lock for regeneration
+    client = await get_redis()
+    lock_key = f"{key}:lock"
+    lock_acquired = False
+
+    try:
+        # Try to acquire distributed lock (atomic SET NX with expiration)
+        lock_acquired = await client.set(
+            lock_key, "1", nx=True, ex=lock_timeout
+        )
+
+        if not lock_acquired:
+            # Another process is generating the cache; wait and retry from cache
+            logger.debug(f"Lock not acquired for {key}, waiting for cache population")
+            for _ in range(lock_max_retries):
+                await asyncio.sleep(lock_retry_delay)
+                cached = await get_cached(key)
+                if cached is not None:
+                    return cached
+
+            # Still no cache after waiting - generate anyway to avoid failure
+            logger.warning(f"Cache still empty after waiting for {key}, generating data")
+
+        # Generate the data
+        data = await fetch_func()
+
+        # Save to cache
+        await set_cached(key, data, ttl_seconds)
+
+        return data
+
+    except Exception as e:
+        logger.warning(f"Error in get_cached_with_lock for {key}: {str(e)}")
+        # On error, try to generate data without caching
+        try:
+            return await fetch_func()
+        except Exception as fetch_error:
+            logger.error(f"Failed to fetch data for {key}: {str(fetch_error)}")
+            return None
+
+    finally:
+        # Release the lock if we acquired it
+        if lock_acquired:
+            try:
+                await client.delete(lock_key)
+            except Exception as e:
+                logger.warning(f"Failed to release lock for {key}: {str(e)}")
+
+
+# =============================================================================
+# Redis Memory Status and Monitoring
+# =============================================================================
 
 async def get_memory_status() -> Optional[RedisMemoryStatus]:
     """Get Redis memory status information.
