@@ -10,6 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy application first (needed for hatch to find packages)
 COPY pyproject.toml .
 COPY app/ ./app/
+COPY scripts/ ./scripts/
+COPY *.py ./
 COPY alembic.ini .
 COPY alembic/ ./alembic/
 
