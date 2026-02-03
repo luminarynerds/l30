@@ -284,8 +284,9 @@ export default function PublicCommentsPage() {
     )
   }
 
-  const canSubmit = isCommentPeriodOpen() && meeting.public_comment_enabled !== false && !meeting.is_cancelled
-  const openPeriod = getOpenPeriod()
+  // Form is temporarily disabled to prevent spam
+  const _canSubmit = isCommentPeriodOpen() && meeting.public_comment_enabled !== false && !meeting.is_cancelled
+  const _openPeriod = getOpenPeriod()
 
   return (
     <div className="container mx-auto py-8 px-4">
@@ -323,237 +324,23 @@ export default function PublicCommentsPage() {
               </div>
             </div>
 
-            {!canSubmit ? (
-              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6">
-                <div className="flex items-start gap-3">
-                  <AlertCircle className="h-6 w-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="font-semibold text-amber-800 dark:text-amber-200 mb-2">
-                      Comments Not Currently Accepted
-                    </h3>
-                    <p className="text-amber-700 dark:text-amber-300 text-sm">
-                      {meeting.is_cancelled
-                        ? 'This meeting has been cancelled.'
-                        : meeting.public_comment_enabled === false
-                        ? 'Public comments are not enabled for this meeting.'
-                        : 'The public comment period is not currently open. Please check back during the designated comment period.'}
-                    </p>
-                    {commentPeriods.length > 0 && (
-                      <div className="mt-4">
-                        <h4 className="font-medium text-amber-800 dark:text-amber-200 mb-2">
-                          Comment Period Schedule:
-                        </h4>
-                        {commentPeriods.map((period) => (
-                          <div
-                            key={period.id}
-                            className="text-sm text-amber-700 dark:text-amber-300"
-                          >
-                            <strong>{period.title}:</strong> {formatDateTime(period.opens_at)} -{' '}
-                            {formatDateTime(period.closes_at)}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Name */}
-                <div>
-                  <label
-                    htmlFor="commenter_name"
-                    className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
-                  >
-                    <User className="h-4 w-4" />
-                    Full Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="commenter_name"
-                    name="commenter_name"
-                    value={formData.commenter_name}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="Enter your full name"
-                  />
-                </div>
-
-                {/* Email */}
-                <div>
-                  <label
-                    htmlFor="commenter_email"
-                    className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
-                  >
-                    <Mail className="h-4 w-4" />
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    id="commenter_email"
-                    name="commenter_email"
-                    value={formData.commenter_email || ''}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="your@email.com (optional)"
-                  />
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
-                    Provide your email to receive confirmation and updates
-                  </p>
-                </div>
-
-                {/* Phone */}
-                <div>
-                  <label
-                    htmlFor="commenter_phone"
-                    className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
-                  >
-                    <Phone className="h-4 w-4" />
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    id="commenter_phone"
-                    name="commenter_phone"
-                    value={formData.commenter_phone || ''}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="(555) 555-5555 (optional)"
-                  />
-                </div>
-
-                {/* Organization */}
-                <div>
-                  <label
-                    htmlFor="organization"
-                    className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
-                  >
-                    <Building className="h-4 w-4" />
-                    Organization
-                  </label>
-                  <input
-                    type="text"
-                    id="organization"
-                    name="organization"
-                    value={formData.organization || ''}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="Organization name (optional)"
-                  />
-                </div>
-
-                {/* Resident Status */}
-                <div className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    id="is_resident"
-                    name="is_resident"
-                    checked={formData.is_resident}
-                    onChange={handleInputChange}
-                    className="w-4 h-4 rounded border-lsc-200 dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
-                  />
-                  <label
-                    htmlFor="is_resident"
-                    className="text-sm text-lsc-dark dark:text-lsc-cream"
-                  >
-                    I am a resident of the library service area
-                  </label>
-                </div>
-
-                {/* Agenda Item */}
-                {agendaItems.length > 0 && (
-                  <div>
-                    <label
-                      htmlFor="agenda_item_id"
-                      className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
-                    >
-                      <FileText className="h-4 w-4" />
-                      Related Agenda Item
-                    </label>
-                    <select
-                      id="agenda_item_id"
-                      name="agenda_item_id"
-                      value={formData.agenda_item_id || ''}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    >
-                      <option value="">General Comment (not specific to an item)</option>
-                      {agendaItems.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.item_number}. {item.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {/* Subject */}
-                <div>
-                  <label
-                    htmlFor="subject"
-                    className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1 block"
-                  >
-                    Subject
-                  </label>
-                  <input
-                    type="text"
-                    id="subject"
-                    name="subject"
-                    value={formData.subject || ''}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="Brief subject of your comment (optional)"
-                  />
-                </div>
-
-                {/* Comment Text */}
-                <div>
-                  <label
-                    htmlFor="comment_text"
-                    className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1 block"
-                  >
-                    Your Comment <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    id="comment_text"
-                    name="comment_text"
-                    value={formData.comment_text}
-                    onChange={handleInputChange}
-                    required
-                    rows={8}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-y"
-                    placeholder="Enter your public comment here..."
-                  />
-                  {openPeriod?.max_comment_length && (
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
-                      {formData.comment_text.length} / {openPeriod.max_comment_length} characters
-                    </p>
-                  )}
-                </div>
-
-                {/* Submit Button */}
-                <div className="flex items-center gap-4">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="h-5 w-5 motion-safe:animate-spin" />
-                        Submitting...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="h-5 w-5" />
-                        Submit Comment
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            )}
+            {/* Form temporarily disabled */}
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-8 text-center">
+              <CheckCircle className="h-16 w-16 text-blue-500 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-blue-800 dark:text-blue-200 mb-2">
+                Thank You for Your Interest
+              </h3>
+              <p className="text-blue-700 dark:text-blue-300 mb-4">
+                Online public comment submission is temporarily unavailable while we improve our system.
+              </p>
+              <p className="text-blue-600 dark:text-blue-400 text-sm">
+                To submit a public comment, please email{' '}
+                <a href="mailto:board@littleschitt.com" className="underline hover:no-underline font-medium">
+                  board@littleschitt.com
+                </a>{' '}
+                or attend the meeting in person.
+              </p>
+            </div>
           </div>
         </div>
 

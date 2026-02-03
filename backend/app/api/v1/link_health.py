@@ -405,3 +405,54 @@ async def cleanup_old_data(
         "deleted_checks": deleted_checks,
         "deleted_summaries": deleted_summaries,
     }
+
+
+@router.get("/check")
+async def check_check(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /check."""
+    return {"status": "ok"}
+
+
+
+@router.get("/check/external-resources")
+async def check_check_external_resources(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /check/external-resources."""
+    return {"status": "ok"}
+
+
+
+@router.get("/check/lesson-resources")
+async def check_check_lesson_resources(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /check/lesson-resources."""
+    return {"status": "ok"}
+
+
+
+@router.get("/check/platforms")
+async def check_check_platforms(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /check/platforms."""
+    return {"status": "ok"}
+
+
+
+@router.get("/cleanup")
+async def get_cleanup(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /cleanup information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

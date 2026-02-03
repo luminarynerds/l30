@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 class RegistrationCreate(BaseModel):
     patron_name: str
+    patron_email: str
     patron_phone: str | None = None
     reminder_requested: bool = False
 

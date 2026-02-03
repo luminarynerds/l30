@@ -4,6 +4,7 @@
  * Handles GDPR-compliant data export and account deletion operations.
  */
 
+import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
 const API_BASE = '/api/v1'
@@ -246,4 +247,79 @@ export async function cancelPatronDeletion(patronId: number, reason?: string): P
     body: JSON.stringify({ reason }),
   })
   return handleResponse<DeletionCancelResponse>(res)
+}
+
+// Child account endpoints (COPPA compliance)
+
+export interface ChildRegistrationRequest {
+  child_first_name: string
+  child_last_name: string
+  child_birth_date: string
+  parent_email: string
+}
+
+export interface ChildRegistrationResponse {
+  message: string
+  child_id: number
+  consent_request_sent: boolean
+}
+
+export interface ChildConsentRequest {
+  consent_token: string
+  parent_signature: string
+}
+
+export interface ChildConsentResponse {
+  message: string
+  child_id: number
+  account_activated: boolean
+}
+
+export interface ResendConsentRequest {
+  child_id: number
+  parent_email?: string
+}
+
+export interface ResendConsentResponse {
+  message: string
+  consent_request_sent: boolean
+}
+
+/**
+ * Register a child account (requires parental consent - COPPA compliance).
+ * Sends a consent request email to the parent.
+ */
+export async function registerChild(data: ChildRegistrationRequest): Promise<ChildRegistrationResponse> {
+  const token = getAccessToken()
+  return fetchApi<ChildRegistrationResponse>('/privacy/child/register', {
+    method: 'POST',
+    body: data,
+    ...(token ? { token } : {}),
+  })
+}
+
+/**
+ * Submit parental consent for a child account (COPPA compliance).
+ * Parent must provide signature after clicking consent link in email.
+ */
+export async function giveChildConsent(data: ChildConsentRequest): Promise<ChildConsentResponse> {
+  const token = getAccessToken()
+  return fetchApi<ChildConsentResponse>('/privacy/child/consent', {
+    method: 'POST',
+    body: data,
+    ...(token ? { token } : {}),
+  })
+}
+
+/**
+ * Resend the parental consent email for a pending child account.
+ * Optionally update the parent email address.
+ */
+export async function resendChildConsent(data: ResendConsentRequest): Promise<ResendConsentResponse> {
+  const token = getAccessToken()
+  return fetchApi<ResendConsentResponse>('/privacy/child/resend-consent', {
+    method: 'POST',
+    body: data,
+    ...(token ? { token } : {}),
+  })
 }

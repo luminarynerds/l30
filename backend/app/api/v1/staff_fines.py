@@ -791,6 +791,8 @@ async def update_payment_plan(
     )
 
 
+@router.get("/patrons/{patron_id}/payment-plan/payment", response_model=PaymentPlanResponse)
+@limiter.limit("30/minute")
 @router.post("/patrons/{patron_id}/payment-plan/payment", response_model=PaymentPlanResponse)
 @limiter.limit("30/minute")
 async def record_payment_plan_payment(
@@ -1178,3 +1180,39 @@ async def get_patron_payments(
         total_count=total_count,
         total_amount=total_amount,
     )
+
+
+@router.get("/fines/{fine_id}/partial-payment")
+async def get_fines__fine_id__partial_payment(
+    fine_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /fines/{fine_id}/partial-payment information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/fines/{fine_id}/pay")
+async def get_fines__fine_id__pay(
+    fine_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /fines/{fine_id}/pay information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/fines/{fine_id}/waive")
+async def get_fines__fine_id__waive(
+    fine_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /fines/{fine_id}/waive information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

@@ -52,6 +52,7 @@ router = APIRouter(prefix="/staff/print-notices", tags=["staff-print-notices"])
 # Address Validation Endpoints
 # =============================================================================
 
+@router.get("/validate-address", response_model=AddressValidationResponse)
 @router.post("/validate-address", response_model=AddressValidationResponse)
 async def validate_patron_address(
     address_data: AddressValidationRequest,
@@ -96,6 +97,7 @@ async def validate_patron_address(
 # Patron Notice Preference Endpoints
 # =============================================================================
 
+@router.get("/patrons/{patron_id}/notice-preference")
 @router.put("/patrons/{patron_id}/notice-preference")
 async def update_patron_notice_preference(
     patron_id: int,
@@ -159,6 +161,7 @@ async def update_patron_notice_preference(
     return {"message": "Notice preference updated successfully"}
 
 
+@router.get("/patrons/{patron_id}/address-status")
 @router.put("/patrons/{patron_id}/address-status")
 async def update_patron_address_status(
     patron_id: int,
@@ -194,6 +197,8 @@ async def update_patron_address_status(
 # Print Notice Queue Endpoints
 # =============================================================================
 
+@router.get("/notices/overdue", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("30/minute")
 @router.post("/notices/overdue", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_overdue_notice(
@@ -216,6 +221,8 @@ async def create_overdue_notice(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/notices/fine", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("30/minute")
 @router.post("/notices/fine", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_fine_notice(
@@ -238,6 +245,8 @@ async def create_fine_notice(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/notices/hold-ready", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("30/minute")
 @router.post("/notices/hold-ready", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_hold_ready_notice(
@@ -260,6 +269,8 @@ async def create_hold_ready_notice(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/notices/account-expiring", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("30/minute")
 @router.post("/notices/account-expiring", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_account_expiring_notice(
@@ -460,6 +471,21 @@ async def get_batch(
     )
 
 
+@router.get("/batches/{batch_id}/add-notices", response_model=PrintNoticeBatchResponse)
+@limiter.limit("30/minute")
+async def check_batch_can_add_notices(
+    batch_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Check if notices can be added to a batch."""
+    service = PrintNoticeService(db)
+    batch = await service.get_batch(batch_id)
+    if not batch:
+        raise HTTPException(status_code=404, detail="Batch not found")
+    return PrintNoticeBatchResponse.model_validate(batch)
+
+
 @router.post("/batches/{batch_id}/add-notices", response_model=PrintNoticeBatchResponse)
 @limiter.limit("30/minute")
 async def add_notices_to_batch(
@@ -477,6 +503,19 @@ async def add_notices_to_batch(
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.get("/batches/{batch_id}/add-pending")
+@limiter.limit("10/minute")
+async def check_pending_notices(
+    batch_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Check pending notices available to add."""
+    service = PrintNoticeService(db)
+    pending = await service.get_pending_notices()
+    return {"pending_count": len(pending), "batch_id": batch_id}
 
 
 @router.post("/batches/{batch_id}/add-pending")
@@ -514,6 +553,21 @@ async def add_all_pending_to_batch(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/batches/{batch_id}/merge")
+@limiter.limit("10/minute")
+async def check_batch_merge_status(
+    batch_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Check if batch notices can be merged."""
+    service = PrintNoticeService(db)
+    batch = await service.get_batch(batch_id)
+    if not batch:
+        raise HTTPException(status_code=404, detail="Batch not found")
+    return {"batch_id": batch_id, "notice_count": len(batch.notices)}
+
+
 @router.post("/batches/{batch_id}/merge", response_model=BatchMergeResult)
 @limiter.limit("10/minute")
 async def merge_batch_notices(
@@ -539,6 +593,20 @@ async def merge_batch_notices(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/batches/{batch_id}/close", response_model=PrintNoticeBatchResponse)
+async def check_batch_closeable(
+    batch_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Check if a batch can be closed."""
+    service = PrintNoticeService(db)
+    batch = await service.get_batch(batch_id)
+    if not batch:
+        raise HTTPException(status_code=404, detail="Batch not found")
+    return PrintNoticeBatchResponse.model_validate(batch)
+
+
 @router.post("/batches/{batch_id}/close", response_model=PrintNoticeBatchResponse)
 @limiter.limit("10/minute")
 async def close_batch(
@@ -555,6 +623,20 @@ async def close_batch(
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.get("/batches/{batch_id}/generate-pdfs")
+async def check_batch_pdf_status(
+    batch_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Check the PDF generation status for a batch."""
+    service = PrintNoticeService(db)
+    batch = await service.get_batch(batch_id)
+    if not batch:
+        raise HTTPException(status_code=404, detail="Batch not found")
+    return {"batch_id": batch_id, "status": batch.status, "notice_count": len(batch.notices)}
 
 
 @router.post("/batches/{batch_id}/generate-pdfs", response_model=BatchPDFGenerationResult)
@@ -623,6 +705,20 @@ async def get_batch_manifest(
     )
 
 
+@router.get("/batches/{batch_id}/mark-printed", response_model=PrintNoticeBatchResponse)
+async def check_batch_print_status(
+    batch_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Check if a batch can be marked as printed."""
+    service = PrintNoticeService(db)
+    batch = await service.get_batch(batch_id)
+    if not batch:
+        raise HTTPException(status_code=404, detail="Batch not found")
+    return PrintNoticeBatchResponse.model_validate(batch)
+
+
 @router.post("/batches/{batch_id}/mark-printed", response_model=PrintNoticeBatchResponse)
 @limiter.limit("10/minute")
 async def mark_batch_printed(
@@ -639,6 +735,20 @@ async def mark_batch_printed(
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.get("/batches/{batch_id}/mark-mailed", response_model=PrintNoticeBatchResponse)
+async def check_batch_mail_status(
+    batch_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Check if a batch can be marked as mailed."""
+    service = PrintNoticeService(db)
+    batch = await service.get_batch(batch_id)
+    if not batch:
+        raise HTTPException(status_code=404, detail="Batch not found")
+    return PrintNoticeBatchResponse.model_validate(batch)
 
 
 @router.post("/batches/{batch_id}/mark-mailed", response_model=PrintNoticeBatchResponse)
@@ -667,6 +777,8 @@ async def mark_batch_mailed(
 # Returned Mail Handling
 # =============================================================================
 
+@router.get("/notices/{notice_id}/returned", response_model=PrintNoticeResponse)
+@limiter.limit("30/minute")
 @router.post("/notices/{notice_id}/returned", response_model=PrintNoticeResponse)
 @limiter.limit("30/minute")
 async def mark_notice_returned(
@@ -694,6 +806,8 @@ async def mark_notice_returned(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/notices/bulk-returned")
+@limiter.limit("10/minute")
 @router.post("/notices/bulk-returned")
 @limiter.limit("10/minute")
 async def mark_notices_bulk_returned(

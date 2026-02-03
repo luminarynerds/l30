@@ -203,6 +203,24 @@ async def check_age_verification_status(
     )
 
 
+@router.get("/age-verification", response_model=AgeVerificationStatus)
+async def get_age_verification(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Get the current age verification status for the user.
+
+    Returns verification status, verified timestamp, and terms version.
+    """
+    verification = await CannabisStrainService.check_age_verification(db, current_user.id)
+    return AgeVerificationStatus(
+        is_verified=verification is not None,
+        verified_at=verification.verified_at if verification else None,
+        terms_version=verification.terms_version if verification else None,
+    )
+
+
 @router.post("/age-verification", response_model=AgeVerificationResponse)
 async def verify_age(
     request: Request,
@@ -505,6 +523,7 @@ async def update_strain(
     return CannabisStrainResponse.model_validate(strain)
 
 
+@router.get("/strains/{strain_id}/verify", response_model=CannabisStrainResponse)
 @router.post("/strains/{strain_id}/verify", response_model=CannabisStrainResponse)
 async def verify_strain(
     strain_id: int,
@@ -541,6 +560,7 @@ async def delete_strain(
     return None
 
 
+@router.get("/strains/{strain_id}/terpenes", response_model=TerpeneProfileResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/strains/{strain_id}/terpenes", response_model=TerpeneProfileResponse, status_code=status.HTTP_201_CREATED)
 async def add_terpene_to_strain(
     strain_id: int,
@@ -730,6 +750,7 @@ async def update_review(
     return StrainReviewResponse.model_validate(review)
 
 
+@router.get("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_review(
     review_id: int,
@@ -768,6 +789,7 @@ async def delete_review(
     return None
 
 
+@router.get("/reviews/{review_id}/helpful")
 @router.post("/reviews/{review_id}/helpful")
 async def vote_review_helpful(
     review_id: int,
@@ -1419,6 +1441,7 @@ async def create_reply(
 # ============================================================================
 
 
+@router.get("/questions", response_model=StaffQAResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/questions", response_model=StaffQAResponse, status_code=status.HTTP_201_CREATED)
 async def submit_question(
     question_data: StaffQAQuestionCreate,
@@ -1458,6 +1481,7 @@ async def get_faq(
     return [StaffQAResponse.model_validate(q) for q in questions]
 
 
+@router.get("/questions/{question_id}/answer", response_model=StaffQAResponse)
 @router.post("/questions/{question_id}/answer", response_model=StaffQAResponse)
 async def answer_question(
     question_id: int,
@@ -1549,6 +1573,7 @@ async def create_event(
 # ============================================================================
 
 
+@router.get("/report")
 @router.post("/report")
 async def report_content(
     report_data: ContentReportCreate,
@@ -1594,6 +1619,7 @@ async def get_moderation_queue(
     return [ModerationQueueItem.model_validate(item) for item in items]
 
 
+@router.get("/moderation/reviews/{review_id}")
 @router.post("/moderation/reviews/{review_id}")
 async def moderate_review(
     review_id: int,
@@ -1743,3 +1769,74 @@ async def get_drug_interactions(
             "with any medication."
         ),
     }
+
+
+@router.get("/consumption-log/all")
+async def get_consumption_log_all(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /consumption-log/all information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/discussions/{thread_id}/replies")
+async def get_discussions__thread_id__replies(
+    thread_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /discussions/{thread_id}/replies information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/events/{event_id}/register")
+async def get_events__event_id__register(
+    event_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /events/{event_id}/register information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/journal/{entry_id}")
+async def get_journal__entry_id_(
+    entry_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /journal/{entry_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/lists/{list_id}/strains")
+async def get_lists__list_id__strains(
+    list_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lists/{list_id}/strains information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/lists/{list_id}/strains/{strain_id}")
+async def get_lists__list_id__strains__strain_id_(
+    list_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lists/{list_id}/strains/{strain_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

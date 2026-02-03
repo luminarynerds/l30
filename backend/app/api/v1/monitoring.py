@@ -4,6 +4,7 @@ Admin Monitoring and Alerting API Endpoints.
 Provides endpoints for:
 - Privacy change monitoring and alerts
 - Moderation queue status and metrics
+- HTTP 405 Method Not Allowed error tracking
 - System health checks
 - Alert management and acknowledgment
 
@@ -30,6 +31,7 @@ from ...services.monitoring_service import (
     ModerationMonitoringService, PrivacyMonitoringService,
     SystemHealthService
 )
+from ...services.http_405_monitoring_service import HTTP405MonitoringService
 from ...services.alert_notification_service import AlertNotificationService
 from ..v1.auth import get_current_user
 
@@ -162,6 +164,92 @@ class MemoryProfileResponse(BaseModel):
     total_tracked: int
     top_endpoints: List[MemoryEndpointMetric]
     focus_endpoints: List[MemoryEndpointMetric]
+
+
+# ============================================================================
+# HTTP 405 Error Monitoring Schemas
+# ============================================================================
+
+class ErrorEndpointMetric(BaseModel):
+    """Metrics for an endpoint returning 405 errors."""
+    endpoint: str
+    method: str
+    path: str
+    error_count: int
+    last_error: Optional[str] = None
+    client_ips: List[str] = []
+    sample_user_agents: List[str] = []
+
+
+class ProblematicClientMetric(BaseModel):
+    """Metrics for a client making 405 requests."""
+    client_ip: str
+    error_count: int
+    unique_endpoints_tried: int
+    unique_user_agents: int
+    last_error: Optional[str] = None
+    first_error: Optional[str] = None
+    suspected_pattern: str
+
+
+class ErrorTrendEntry(BaseModel):
+    """Single entry in error trend."""
+    timestamp: str
+    count: int
+
+
+class HTTP405AlertStatus(BaseModel):
+    """HTTP 405 alert status."""
+    status: str  # "ok", "warning", "firing"
+    severity: str  # "low", "medium", "high", "critical"
+    errors_last_hour: int
+    threshold: int
+    should_alert: bool
+    alert_message: str
+
+
+class HTTP405Summary(BaseModel):
+    """Summary of HTTP 405 errors."""
+    total_errors_24h: int
+    total_errors_1h: int
+    error_rate_per_hour: float
+    peak_hour: Optional[str] = None
+    unique_endpoints: int
+    unique_clients: int
+
+
+class HTTP405Metrics(BaseModel):
+    """Complete HTTP 405 metrics response."""
+    summary: HTTP405Summary
+    alert_status: HTTP405AlertStatus
+    top_endpoints: List[ErrorEndpointMetric]
+    problematic_clients: List[ProblematicClientMetric]
+
+
+class HTTP405DebugContext(BaseModel):
+    """Debugging context for a specific 405 endpoint."""
+    endpoint: str
+    error_count: int
+    first_occurrence: Optional[str] = None
+    last_occurrence: Optional[str] = None
+    client_ips: List[str] = []
+    user_agents: List[str] = []
+    user_ids_affected: List[int] = []
+    sample_errors: List[Dict[str, Any]] = []
+    remediation_suggestions: List[str] = []
+    message: Optional[str] = None
+
+
+class HTTP405HealthCheck(BaseModel):
+    """Health status of 405 monitoring system."""
+    system_status: str
+    events_tracked: int
+    max_capacity: int
+    capacity_utilization_percent: float
+    total_unique_endpoints: int
+    total_unique_clients: int
+    errors_24h: int
+    error_rate_per_hour: float
 
 
 class AlertAcknowledgmentRequest(BaseModel):
@@ -487,6 +575,155 @@ async def get_memory_usage(
         top_endpoints=[MemoryEndpointMetric.model_validate(item) for item in top_endpoints],
         focus_endpoints=[MemoryEndpointMetric.model_validate(item) for item in focus_endpoints],
     )
+
+
+# ============================================================================
+# HTTP 405 Error Monitoring Endpoints
+# ============================================================================
+
+@router.get(
+    "/http-405-metrics",
+    response_model=HTTP405Metrics,
+    summary="Get HTTP 405 error metrics",
+    description="Comprehensive 405 error metrics including summary, alerts, top endpoints, and problematic clients"
+)
+async def get_http_405_metrics(
+    current_user: User = Depends(_verify_admin_access),
+) -> HTTP405Metrics:
+    """
+    Get comprehensive HTTP 405 error metrics.
+
+    Returns:
+    - Summary of 405 errors (24h, 1h, rate, peak)
+    - Alert status and severity
+    - Top 10 endpoints returning 405
+    - Top 10 problematic clients
+    """
+    summary_data = HTTP405MonitoringService.get_errors_summary()
+    alert_status = HTTP405MonitoringService.get_alert_status()
+    top_endpoints = HTTP405MonitoringService.get_top_endpoints(limit=10)
+    problematic_clients = HTTP405MonitoringService.get_problematic_clients(limit=10)
+
+    summary = HTTP405Summary(**summary_data)
+    alert = HTTP405AlertStatus(**alert_status)
+
+    endpoints = [
+        ErrorEndpointMetric(
+            endpoint=ep["endpoint"],
+            method=ep["method"],
+            path=ep["path"],
+            error_count=ep["error_count"],
+            last_error=ep["last_error"],
+            client_ips=ep["client_ips"],
+            sample_user_agents=ep["sample_user_agents"],
+        )
+        for ep in top_endpoints
+    ]
+
+    clients = [
+        ProblematicClientMetric(
+            client_ip=c["client_ip"],
+            error_count=c["error_count"],
+            unique_endpoints_tried=c["unique_endpoints_tried"],
+            unique_user_agents=c["unique_user_agents"],
+            last_error=c["last_error"],
+            first_error=c["first_error"],
+            suspected_pattern=c["suspected_pattern"],
+        )
+        for c in problematic_clients
+    ]
+
+    return HTTP405Metrics(
+        summary=summary,
+        alert_status=alert,
+        top_endpoints=endpoints,
+        problematic_clients=clients,
+    )
+
+
+@router.get(
+    "/http-405-trend",
+    summary="Get HTTP 405 error trend over time"
+)
+async def get_http_405_trend(
+    hours: int = Query(24, ge=1, le=168),
+    bucket_minutes: int = Query(60, ge=5, le=1440),
+    current_user: User = Depends(_verify_admin_access),
+) -> Dict[str, Any]:
+    """Get HTTP 405 error trend bucketed by time interval."""
+    trend = HTTP405MonitoringService.get_error_trend(
+        hours=hours,
+        bucket_minutes=bucket_minutes
+    )
+
+    return {
+        "hours": hours,
+        "bucket_minutes": bucket_minutes,
+        "buckets": [
+            {
+                "timestamp": timestamp,
+                "count": count
+            }
+            for timestamp, count in trend.items()
+        ]
+    }
+
+
+@router.get(
+    "/http-405-debug/{method}/{path:path}",
+    response_model=HTTP405DebugContext,
+    summary="Get debugging context for 405 endpoint"
+)
+async def get_http_405_debug(
+    method: str = Query(..., regex="^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$"),
+    path: str = Query(...),
+    current_user: User = Depends(_verify_admin_access),
+) -> HTTP405DebugContext:
+    """
+    Get detailed debugging context for a specific endpoint returning 405.
+
+    Provides:
+    - Error history and timestamps
+    - Client IPs and user agents
+    - Sample recent errors
+    - Remediation suggestions
+    """
+    context = HTTP405MonitoringService.get_debugging_context(method, path)
+    return HTTP405DebugContext(**context)
+
+
+@router.get(
+    "/http-405-health",
+    response_model=HTTP405HealthCheck,
+    summary="Get 405 monitoring system health"
+)
+async def get_http_405_health(
+    current_user: User = Depends(_verify_admin_access),
+) -> HTTP405HealthCheck:
+    """Get health status of the 405 monitoring system."""
+    health = HTTP405MonitoringService.get_health_check()
+    return HTTP405HealthCheck(**health)
+
+
+@router.post(
+    "/http-405-test",
+    summary="Test 405 monitoring (admin only)"
+)
+async def test_http_405_monitoring(
+    current_user: User = Depends(_verify_admin_access),
+) -> Dict[str, Any]:
+    """
+    Test endpoint that simulates a 405 error for testing monitoring.
+
+    This endpoint is for testing purposes only and should only be callable
+    by admin users.
+    """
+    # This endpoint will naturally return 405 since no method is defined
+    # The middleware will catch and record it
+    return {
+        "message": "This endpoint should return 405",
+        "testing": True
+    }
 
 
 # ============================================================================

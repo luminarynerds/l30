@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
-import { useFeaturesContext } from '../contexts/OrganizationFeaturesContext'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 
 interface RequireFeatureProps {
   children: ReactNode
@@ -17,7 +17,7 @@ export default function RequireFeature({
   feature,
   redirectTo = '/404',
 }: RequireFeatureProps) {
-  const { features, loading } = useFeaturesContext()
+  const { features, loading } = useOrganizationFeatures()
 
   // Show loading state while features are being fetched
   if (loading) {
