@@ -331,12 +331,12 @@ export default function LegalResourcesPage(): React.ReactElement {
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-6 overflow-x-auto">
+          <nav className="flex gap-6 overflow-x-auto scrollbar-hide">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors whitespace-nowrap ${
+                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
