@@ -212,3 +212,612 @@ export function isBranchOpen(hours: BranchHours[]): boolean {
   const currentTime = now.toTimeString().slice(0, 5)
   return currentTime >= todayHours.open_time && currentTime <= todayHours.close_time
 }
+
+// ==================== Library System Types ====================
+
+export interface LibrarySystem {
+  id: number
+  code: string
+  name: string
+  legal_name: string | null
+  website: string | null
+  email: string | null
+  phone: string | null
+  fax: string | null
+  address_line1: string | null
+  address_line2: string | null
+  city: string | null
+  state: string | null
+  zip_code: string | null
+  country: string | null
+  tax_id: string | null
+  state_library_id: string | null
+  governance_type: string | null
+  fiscal_year_start_month: number | null
+  timezone: string | null
+  is_active: boolean
+  created_at: string
+  updated_at: string | null
+}
+
+export interface LibrarySystemCreate {
+  code: string
+  name: string
+  legal_name?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  fax?: string | null
+  address_line1?: string | null
+  address_line2?: string | null
+  city?: string | null
+  state?: string | null
+  zip_code?: string | null
+  country?: string | null
+  tax_id?: string | null
+  state_library_id?: string | null
+  governance_type?: string | null
+  fiscal_year_start_month?: number | null
+  timezone?: string | null
+}
+
+export interface LibrarySystemUpdate {
+  name?: string | null
+  legal_name?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  fax?: string | null
+  address_line1?: string | null
+  address_line2?: string | null
+  city?: string | null
+  state?: string | null
+  zip_code?: string | null
+  country?: string | null
+  tax_id?: string | null
+  state_library_id?: string | null
+  governance_type?: string | null
+  fiscal_year_start_month?: number | null
+  timezone?: string | null
+  is_active?: boolean | null
+}
+
+export interface SystemSettings {
+  id: number
+  library_system_id: number
+  default_loan_period_days: number | null
+  default_renewal_limit: number | null
+  default_hold_limit: number | null
+  default_checkout_limit: number | null
+  default_overdue_fine_per_day: string | null
+  default_max_fine: string | null
+  grace_period_days: number | null
+  fine_free_juvenile: boolean | null
+  lost_item_threshold_days: number | null
+  default_replacement_cost: string | null
+  processing_fee: string | null
+  hold_pickup_days: number | null
+  allow_hold_on_available: boolean | null
+  transit_time_estimate_days: number | null
+  auto_approve_transit: boolean | null
+  require_address_verification: boolean | null
+  allow_self_registration: boolean | null
+  card_expiry_years: number | null
+  age_transition_threshold: number | null
+  auto_transition_enabled: boolean | null
+  forgive_reading_minutes_on_transition: boolean | null
+  overdue_notice_days: number[] | null
+  courtesy_notice_days: number | null
+  enable_floating_collections: boolean | null
+  enable_reciprocal_borrowing: boolean | null
+  enable_self_checkout: boolean | null
+  updated_at: string | null
+}
+
+export interface SystemSettingsUpdate {
+  default_loan_period_days?: number | null
+  default_renewal_limit?: number | null
+  default_hold_limit?: number | null
+  default_checkout_limit?: number | null
+  default_overdue_fine_per_day?: string | null
+  default_max_fine?: string | null
+  grace_period_days?: number | null
+  fine_free_juvenile?: boolean | null
+  lost_item_threshold_days?: number | null
+  default_replacement_cost?: string | null
+  processing_fee?: string | null
+  hold_pickup_days?: number | null
+  allow_hold_on_available?: boolean | null
+  transit_time_estimate_days?: number | null
+  auto_approve_transit?: boolean | null
+  require_address_verification?: boolean | null
+  allow_self_registration?: boolean | null
+  card_expiry_years?: number | null
+  age_transition_threshold?: number | null
+  auto_transition_enabled?: boolean | null
+  forgive_reading_minutes_on_transition?: boolean | null
+  overdue_notice_days?: number[] | null
+  courtesy_notice_days?: number | null
+  enable_floating_collections?: boolean | null
+  enable_reciprocal_borrowing?: boolean | null
+  enable_self_checkout?: boolean | null
+}
+
+// ==================== Region Types ====================
+
+export interface Region {
+  id: number
+  library_system_id: number
+  code: string
+  name: string
+  description: string | null
+  manager_user_id: number | null
+  is_active: boolean
+  created_at: string
+  updated_at: string | null
+}
+
+export interface RegionCreate {
+  library_system_id: number
+  code: string
+  name: string
+  description?: string | null
+  manager_user_id?: number | null
+}
+
+export interface RegionUpdate {
+  name?: string | null
+  description?: string | null
+  manager_user_id?: number | null
+  is_active?: boolean | null
+}
+
+// ==================== Branch Update Types ====================
+
+export interface BranchUpdate {
+  name?: string | null
+  short_name?: string | null
+  branch_type?: BranchType | null
+  status?: BranchStatus | null
+  region_id?: number | null
+  phone?: string | null
+  fax?: string | null
+  email?: string | null
+  website?: string | null
+  address_line1?: string | null
+  address_line2?: string | null
+  city?: string | null
+  state?: string | null
+  zip_code?: string | null
+  country?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  square_footage?: number | null
+  parking_spaces?: number | null
+  is_ada_accessible?: boolean | null
+  has_meeting_rooms?: boolean | null
+  has_computer_lab?: boolean | null
+  has_makerspace?: boolean | null
+  has_drive_through?: boolean | null
+  has_book_drop?: boolean | null
+  has_self_checkout?: boolean | null
+  branch_manager_id?: number | null
+  ils_location_code?: string | null
+  display_order?: number | null
+  opened_date?: string | null
+  closed_date?: string | null
+}
+
+// ==================== Branch Hours Types ====================
+
+export type DayOfWeek = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
+
+export interface BranchHoursUpdate {
+  is_closed?: boolean | null
+  open_time?: string | null
+  close_time?: string | null
+  open_time_2?: string | null
+  close_time_2?: string | null
+  effective_from?: string | null
+  effective_until?: string | null
+  notes?: string | null
+}
+
+export interface BranchHoursResponse {
+  id: number
+  branch_id: number
+  day_of_week: DayOfWeek
+  is_closed: boolean
+  open_time: string | null
+  close_time: string | null
+  open_time_2: string | null
+  close_time_2: string | null
+  effective_from: string | null
+  effective_until: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string | null
+}
+
+// ==================== Branch Closure Types ====================
+
+export interface BranchClosure {
+  id: number
+  branch_id: number
+  start_date: string
+  end_date: string
+  start_time: string | null
+  end_time: string | null
+  reason: string
+  description: string | null
+  is_system_wide: boolean
+  is_annual: boolean
+  created_by_id: number | null
+  created_at: string
+}
+
+export interface BranchClosureCreate {
+  branch_id: number
+  start_date: string
+  end_date: string
+  start_time?: string | null
+  end_time?: string | null
+  reason: string
+  description?: string | null
+  is_system_wide?: boolean
+  is_annual?: boolean
+}
+
+// ==================== Branch Settings Types ====================
+
+export type FloatingCollectionType = 'no_float' | 'system_float' | 'region_float' | 'consortium_float'
+
+export interface BranchSettings {
+  id: number
+  branch_id: number
+  loan_period_days: number | null
+  renewal_limit: number | null
+  hold_limit: number | null
+  checkout_limit: number | null
+  overdue_fine_per_day: string | null
+  max_fine: string | null
+  fine_free: boolean | null
+  allow_ill_pickup: boolean | null
+  allow_hold_pickup: boolean | null
+  allow_returns: boolean | null
+  floating_type: FloatingCollectionType | null
+  default_pickup_branch: boolean | null
+  checkout_message: string | null
+  hold_pickup_message: string | null
+  print_receipt_header: string | null
+  print_receipt_footer: string | null
+  updated_at: string | null
+}
+
+export interface BranchSettingsUpdate {
+  loan_period_days?: number | null
+  renewal_limit?: number | null
+  hold_limit?: number | null
+  checkout_limit?: number | null
+  overdue_fine_per_day?: string | null
+  max_fine?: string | null
+  fine_free?: boolean | null
+  allow_ill_pickup?: boolean | null
+  allow_hold_pickup?: boolean | null
+  allow_returns?: boolean | null
+  floating_type?: FloatingCollectionType | null
+  default_pickup_branch?: boolean | null
+  checkout_message?: string | null
+  hold_pickup_message?: string | null
+  print_receipt_header?: string | null
+  print_receipt_footer?: string | null
+}
+
+// ==================== Transit Types ====================
+
+export type TransitStatus = 'requested' | 'approved' | 'picked_up' | 'in_transit' | 'received' | 'cancelled' | 'lost_in_transit'
+export type TransitPriority = 'low' | 'normal' | 'high' | 'urgent'
+export type TransitReason = 'hold_fulfillment' | 'rebalancing' | 'return_to_home' | 'collection_transfer' | 'repair' | 'weeding' | 'special_request'
+
+export interface TransitRequest {
+  id: number
+  item_copy_id: number
+  from_branch_id: number
+  to_branch_id: number
+  status: TransitStatus
+  reason: TransitReason
+  priority: TransitPriority
+  hold_id: number | null
+  notes: string | null
+  requested_at: string
+  requested_by_id: number
+  approved_at: string | null
+  approved_by_id: number | null
+  picked_up_at: string | null
+  picked_up_by_id: number | null
+  shipped_at: string | null
+  received_at: string | null
+  received_by_id: number | null
+  cancelled_at: string | null
+  cancelled_by_id: number | null
+  cancellation_reason: string | null
+  expected_arrival_date: string | null
+}
+
+export interface TransitRequestCreate {
+  item_copy_id: number
+  from_branch_id: number
+  to_branch_id: number
+  reason: TransitReason
+  priority?: TransitPriority
+  hold_id?: number | null
+  notes?: string | null
+}
+
+export interface TransitShipment {
+  id: number
+  shipment_number: string
+  from_branch_id: number
+  to_branch_id: number
+  container_count: number
+  carrier: string | null
+  tracking_number: string | null
+  notes: string | null
+  item_count: number
+  created_at: string
+  created_by_id: number
+  shipped_at: string | null
+  shipped_by_id: number | null
+  received_at: string | null
+  received_by_id: number | null
+}
+
+export interface TransitShipmentCreate {
+  from_branch_id: number
+  to_branch_id: number
+  container_count?: number
+  carrier?: string | null
+  tracking_number?: string | null
+  notes?: string | null
+}
+
+export interface TransitShipmentItem {
+  id: number
+  shipment_id: number
+  transit_request_id: number
+  scanned_in_at: string
+  scanned_in_by_id: number | null
+  received_at: string | null
+  received_by_id: number | null
+  notes: string | null
+}
+
+// ==================== Branch Item Types ====================
+
+export interface BranchItemCopy {
+  id: number
+  item_copy_id: number
+  home_branch_id: number | null
+  current_branch_id: number
+  is_floating: boolean
+  float_scope: FloatingCollectionType
+  shelving_location: string | null
+  last_seen_at: string | null
+  last_circulated_branch_id: number | null
+  assigned_at: string
+  updated_at: string | null
+}
+
+export interface BranchItemCopyCreate {
+  item_copy_id: number
+  is_floating?: boolean
+  float_scope?: FloatingCollectionType
+  shelving_location?: string | null
+}
+
+// ==================== Library System Functions ====================
+
+/**
+ * Create a new library system. Requires SUPER_ADMIN role.
+ */
+export async function createLibrarySystem(data: LibrarySystemCreate): Promise<LibrarySystem> {
+  return fetchApi<LibrarySystem>('/api/v1/branches/systems', {
+    method: 'POST',
+    body: data,
+  })
+}
+
+/**
+ * Update a library system. Requires ADMIN role.
+ */
+export async function updateLibrarySystem(systemId: number, data: LibrarySystemUpdate): Promise<LibrarySystem> {
+  return fetchApi<LibrarySystem>(`/api/v1/branches/systems/${systemId}`, {
+    method: 'PATCH',
+    body: data,
+  })
+}
+
+/**
+ * Update system settings. Requires ADMIN role.
+ */
+export async function updateSystemSettings(systemId: number, data: SystemSettingsUpdate): Promise<SystemSettings> {
+  return fetchApi<SystemSettings>(`/api/v1/branches/systems/${systemId}/settings`, {
+    method: 'PATCH',
+    body: data,
+  })
+}
+
+// ==================== Region Functions ====================
+
+/**
+ * Create a new region. Requires ADMIN role.
+ */
+export async function createRegion(data: RegionCreate): Promise<Region> {
+  return fetchApi<Region>('/api/v1/branches/regions', {
+    method: 'POST',
+    body: data,
+  })
+}
+
+/**
+ * Update a region. Requires ADMIN role.
+ */
+export async function updateRegion(regionId: number, data: RegionUpdate): Promise<Region> {
+  return fetchApi<Region>(`/api/v1/branches/regions/${regionId}`, {
+    method: 'PATCH',
+    body: data,
+  })
+}
+
+// ==================== Branch Update Functions ====================
+
+/**
+ * Update a branch. Requires ADMIN role.
+ */
+export async function updateBranch(branchId: number, data: BranchUpdate): Promise<Branch> {
+  return fetchApi<Branch>(`/api/v1/branches/${branchId}`, {
+    method: 'PATCH',
+    body: data,
+  })
+}
+
+/**
+ * Set hours for a specific day. Requires ADMIN role.
+ */
+export async function setBranchHours(
+  branchId: number,
+  dayOfWeek: DayOfWeek,
+  data: BranchHoursUpdate
+): Promise<BranchHoursResponse> {
+  return fetchApi<BranchHoursResponse>(`/api/v1/branches/${branchId}/hours/${dayOfWeek}`, {
+    method: 'PUT',
+    body: data,
+  })
+}
+
+/**
+ * Create a branch closure. Requires ADMIN role.
+ */
+export async function createBranchClosure(branchId: number, data: Omit<BranchClosureCreate, 'branch_id'>): Promise<BranchClosure> {
+  return fetchApi<BranchClosure>(`/api/v1/branches/${branchId}/closures`, {
+    method: 'POST',
+    body: { ...data, branch_id: branchId },
+  })
+}
+
+/**
+ * Update branch settings. Requires ADMIN role.
+ */
+export async function updateBranchSettings(branchId: number, data: BranchSettingsUpdate): Promise<BranchSettings> {
+  return fetchApi<BranchSettings>(`/api/v1/branches/${branchId}/settings`, {
+    method: 'PATCH',
+    body: data,
+  })
+}
+
+// ==================== Transit Request Functions ====================
+
+/**
+ * Create a transit request. Requires STAFF role.
+ */
+export async function createTransitRequest(data: TransitRequestCreate): Promise<TransitRequest> {
+  return fetchApi<TransitRequest>('/api/v1/branches/transit/requests', {
+    method: 'POST',
+    body: data,
+  })
+}
+
+/**
+ * Approve a transit request. Requires STAFF role.
+ */
+export async function approveTransitRequest(requestId: number): Promise<TransitRequest> {
+  return fetchApi<TransitRequest>(`/api/v1/branches/transit/requests/${requestId}/approve`, {
+    method: 'POST',
+  })
+}
+
+/**
+ * Mark an item as picked up. Requires STAFF role.
+ */
+export async function pickupTransitRequest(requestId: number): Promise<TransitRequest> {
+  return fetchApi<TransitRequest>(`/api/v1/branches/transit/requests/${requestId}/pickup`, {
+    method: 'POST',
+  })
+}
+
+/**
+ * Receive a transit item. Requires STAFF role.
+ */
+export async function receiveTransitRequest(requestId: number): Promise<TransitRequest> {
+  return fetchApi<TransitRequest>(`/api/v1/branches/transit/requests/${requestId}/receive`, {
+    method: 'POST',
+  })
+}
+
+/**
+ * Cancel a transit request. Requires STAFF role.
+ */
+export async function cancelTransitRequest(requestId: number, reason?: string): Promise<TransitRequest> {
+  const searchParams = new URLSearchParams()
+  if (reason) searchParams.set('reason', reason)
+  const query = searchParams.toString()
+  return fetchApi<TransitRequest>(`/api/v1/branches/transit/requests/${requestId}/cancel${query ? `?${query}` : ''}`, {
+    method: 'POST',
+  })
+}
+
+// ==================== Transit Shipment Functions ====================
+
+/**
+ * Create a transit shipment. Requires STAFF role.
+ */
+export async function createTransitShipment(data: TransitShipmentCreate): Promise<TransitShipment> {
+  return fetchApi<TransitShipment>('/api/v1/branches/transit/shipments', {
+    method: 'POST',
+    body: data,
+  })
+}
+
+/**
+ * Add an item to a shipment. Requires STAFF role.
+ */
+export async function addItemToShipment(shipmentId: number, transitRequestId: number): Promise<TransitShipmentItem> {
+  const searchParams = new URLSearchParams()
+  searchParams.set('transit_request_id', String(transitRequestId))
+  return fetchApi<TransitShipmentItem>(`/api/v1/branches/transit/shipments/${shipmentId}/items?${searchParams.toString()}`, {
+    method: 'POST',
+  })
+}
+
+/**
+ * Mark a shipment as shipped. Requires STAFF role.
+ */
+export async function shipShipment(shipmentId: number, trackingNumber?: string): Promise<TransitShipment> {
+  const searchParams = new URLSearchParams()
+  if (trackingNumber) searchParams.set('tracking_number', trackingNumber)
+  const query = searchParams.toString()
+  return fetchApi<TransitShipment>(`/api/v1/branches/transit/shipments/${shipmentId}/ship${query ? `?${query}` : ''}`, {
+    method: 'POST',
+  })
+}
+
+/**
+ * Receive a shipment. Requires STAFF role.
+ */
+export async function receiveShipment(shipmentId: number): Promise<TransitShipment> {
+  return fetchApi<TransitShipment>(`/api/v1/branches/transit/shipments/${shipmentId}/receive`, {
+    method: 'POST',
+  })
+}
+
+// ==================== Branch Item Functions ====================
+
+/**
+ * Assign an item to a branch. Requires STAFF role.
+ */
+export async function addItemToBranch(branchId: number, data: BranchItemCopyCreate): Promise<BranchItemCopy> {
+  return fetchApi<BranchItemCopy>(`/api/v1/branches/${branchId}/items`, {
+    method: 'POST',
+    body: data,
+  })
+}
