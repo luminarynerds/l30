@@ -30,6 +30,7 @@ from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
 from .core.rate_limit import limiter
 from .middleware.logging_middleware import RequestLoggingMiddleware
+from .middleware.memory_profiler import MemoryProfilerMiddleware
 from .middleware.security_headers import SecurityHeadersMiddleware
 from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
@@ -171,6 +172,14 @@ if settings.enable_endpoint_tracking:
 
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)
+
+# Memory profiling middleware (if enabled in settings)
+if settings.enable_memory_profiling:
+    app.add_middleware(
+        MemoryProfilerMiddleware,
+        sample_rate=settings.memory_profile_sample_rate,
+    )
+    logger.info("Memory profiling middleware enabled")
 
 # CORS - restricted to specific methods and headers for security
 app.add_middleware(
