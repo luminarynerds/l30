@@ -63,12 +63,17 @@ const StaffPatronsPage = lazy(() => import('../pages/StaffPatronsPage'))
 const StaffTrainingDashboard = lazy(() => import('../pages/StaffTrainingDashboard'))
 const StaffStrategicPage = lazy(() => import('../pages/StaffStrategicPage'))
 const StaffRFIDPage = lazy(() => import('../pages/StaffRFIDPage'))
+const RFIDSimulatorPage = lazy(() => import('../pages/RFIDSimulatorPage'))
 // Board pages
 const BoardMembersPage = lazy(() => import('../pages/board/BoardMembersPage'))
 const BoardMeetingsPage = lazy(() => import('../pages/board/BoardMeetingsPage'))
 const MeetingDetailPage = lazy(() => import('../pages/board/MeetingDetailPage'))
 const BoardDocumentsPage = lazy(() => import('../pages/board/BoardDocumentsPage'))
 const BoardMinutesPage = lazy(() => import('../pages/board/BoardMinutesPage'))
+const BoardMotionsPage = lazy(() => import('../pages/board/BoardMotionsPage'))
+const BoardMotionDetailPage = lazy(() => import('../pages/board/BoardMotionDetailPage'))
+const BoardCommittees = lazy(() => import('../pages/board/BoardCommittees'))
+const BoardCommitteeDetail = lazy(() => import('../pages/board/BoardCommitteeDetail'))
 const AdminAISettingsPage = lazy(() => import('../pages/AdminAISettingsPage'))
 const AdminAboutUsPage = lazy(() => import('../pages/AdminAboutUsPage'))
 const AdminOrganizationFeaturesPage = lazy(() => import('../pages/AdminOrganizationFeaturesPage'))
@@ -111,6 +116,9 @@ const StaffRoomsPage = lazy(() => import('../pages/StaffRoomsPage'))
 const StaffPatronSegmentationPage = lazy(() => import('../pages/StaffPatronSegmentationPage'))
 const StaffAuditLogPage = lazy(() => import('../pages/StaffAuditLogPage'))
 const StaffSIP2Page = lazy(() => import('../pages/StaffSIP2Page'))
+const StaffContentFlagsPage = lazy(() => import('../pages/StaffContentFlagsPage'))
+const StaffReviewResponsesPage = lazy(() => import('../pages/StaffReviewResponsesPage'))
+const StaffClaimsReturnedPage = lazy(() => import('../pages/StaffClaimsReturnedPage'))
 // Indie Public Discovery pages
 const IndieBookDetailPage = lazy(() => import('../pages/IndieBookDetailPage'))
 const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
@@ -176,6 +184,11 @@ const StaffLCSHPage = lazy(() => import('../pages/StaffLCSHPage'))
 const StaffAuditReversalPage = lazy(() => import('../pages/StaffAuditReversalPage'))
 const AdminOverDriveSettingsPage = lazy(() => import('../pages/AdminOverDriveSettingsPage'))
 const AdminEDISettingsPage = lazy(() => import('../pages/AdminEDISettingsPage'))
+const AdminRecommendationsPage = lazy(() => import('../pages/AdminRecommendationsPage'))
+const AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPage'))
+// Release Alerts Management
+const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
+const StaffPrintNoticesPage = lazy(() => import('../pages/StaffPrintNoticesPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -275,6 +288,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/training" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffTrainingDashboard /></RequireAuth>} />
               <Route path="staff/strategic" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffStrategicPage /></RequireAuth>} />
               <Route path="staff/rfid" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffRFIDPage /></RequireAuth>} />
+              <Route path="staff/rfid/simulator" element={<RequireAuth requiredRoles={['ADMIN']}><RFIDSimulatorPage /></RequireAuth>} />
               <Route path="staff/streaming" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffStreamingPage /></RequireAuth>} />
               <Route path="staff/streaming/reports" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StreamingReportsPage /></RequireAuth>} />
               {/* Board routes */}
@@ -284,6 +298,10 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="board/meetings/:meetingId" element={<MeetingDetailPage />} />
               <Route path="board/documents" element={<BoardDocumentsPage />} />
               <Route path="board/minutes" element={<BoardMinutesPage />} />
+              <Route path="board/motions" element={<BoardMotionsPage />} />
+              <Route path="board/motions/:motionId" element={<BoardMotionDetailPage />} />
+              <Route path="board/committees" element={<BoardCommittees />} />
+              <Route path="board/committees/:committeeId" element={<BoardCommitteeDetail />} />
               {/* Admin routes - require STAFF or ADMIN role */}
               <Route path="admin/ai" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminAISettingsPage /></RequireAuth>} />
               <Route path="admin/about" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminAboutUsPage /></RequireAuth>} />
@@ -329,6 +347,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/patron-segmentation" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffPatronSegmentationPage /></RequireAuth>} />
               <Route path="staff/audit-logs" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffAuditLogPage /></RequireAuth>} />
               <Route path="staff/sip2" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffSIP2Page /></RequireAuth>} />
+              <Route path="staff/content-flags" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffContentFlagsPage /></RequireAuth>} />
+              <Route path="staff/review-responses" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffReviewResponsesPage /></RequireAuth>} />
               {/* New routes for missing UI components */}
               <Route path="admin/analytics" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AnalyticsDashboardPage /></RequireAuth>} />
               <Route path="admin/analytics/sharing" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminSharingAnalyticsPage /></RequireAuth>} />
@@ -362,6 +382,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/social-sharing" element={<RequireAuth requiredRoles={['ADMIN']}><AdminSocialSharingPage /></RequireAuth>} />
               <Route path="admin/overdrive" element={<RequireAuth requiredRoles={['ADMIN']}><AdminOverDriveSettingsPage /></RequireAuth>} />
               <Route path="admin/edi" element={<RequireAuth requiredRoles={['ADMIN']}><AdminEDISettingsPage /></RequireAuth>} />
+              <Route path="admin/recommendations" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminRecommendationsPage /></RequireAuth>} />
               {/* System Monitoring routes */}
               <Route path="admin/api-status" element={<RequireAuth requiredRoles={['ADMIN']}><AdminAPIStatusPage /></RequireAuth>} />
               <Route path="admin/monitoring" element={<RequireAuth requiredRoles={['ADMIN']}><AdminMonitoringPage /></RequireAuth>} />
@@ -371,6 +392,9 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/sparql" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffSPARQLPage /></RequireAuth>} />
               <Route path="staff/lcsh" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffLCSHPage /></RequireAuth>} />
               <Route path="staff/audit-reversal" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffAuditReversalPage /></RequireAuth>} />
+                            {/* Release Alerts Management */}
+              <Route path="staff/releases" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ReleasesManagementPage /></RequireAuth>} />
+              <Route path="admin/releases" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ReleasesManagementPage /></RequireAuth>} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
