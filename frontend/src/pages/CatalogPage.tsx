@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -401,6 +402,7 @@ export default function CatalogPage(): React.ReactElement {
   const [sortDirection, setSortDirection] = useState<CatalogSortDirection>('desc')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
+  const virtualScrollRef = useRef<HTMLDivElement>(null)
 
   // Filter states
   const [filters, setFilters] = useState({
@@ -590,6 +592,18 @@ export default function CatalogPage(): React.ReactElement {
       sort_direction: sortDirection,
     }),
     enabled: true,
+  })
+
+  // Virtualization for large result sets (>20 items without pagination)
+  const items = data?.items ?? []
+  const shouldVirtualize = !preferPagination && items.length > 20
+  const ITEM_HEIGHT = 160 // Estimated height of ItemCard in pixels
+
+  const virtualizer = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => virtualScrollRef.current,
+    estimateSize: useCallback(() => ITEM_HEIGHT, []),
+    overscan: 5, // Render 5 extra items above/below viewport for smooth scrolling
   })
 
   // Announce results to screen reader
@@ -1076,21 +1090,67 @@ export default function CatalogPage(): React.ReactElement {
               )}
             </div>
 
-            {/* Results grid */}
-            <div className="grid gap-4">
-              {data.items.map((item: CatalogItem) => (
-                <ItemCard
-                  key={item.id}
-                  item={item}
-                  simplifiedView={effectiveSimplifiedView}
-                  quietMode={effectiveQuietMode}
-                  showImages={effectiveShowImages}
-                  isSpeaking={speakingItemId === item.id}
-                  onSpeak={(text) => handleSpeak(text, item.id)}
-                  onStopSpeak={handleStopSpeak}
-                />
-              ))}
-            </div>
+            {/* Results grid - virtualized for large lists */}
+            {shouldVirtualize ? (
+              <div
+                ref={virtualScrollRef}
+                className="h-[600px] overflow-auto"
+                role="list"
+                aria-label="Catalog results"
+              >
+                <div
+                  style={{
+                    height: `${virtualizer.getTotalSize()}px`,
+                    width: '100%',
+                    position: 'relative',
+                  }}
+                >
+                  {virtualizer.getVirtualItems().map((virtualRow) => {
+                    const item = items[virtualRow.index]
+                    return (
+                      <div
+                        key={item.id}
+                        role="listitem"
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          height: `${virtualRow.size}px`,
+                          transform: `translateY(${virtualRow.start}px)`,
+                        }}
+                        className="pb-4"
+                      >
+                        <ItemCard
+                          item={item}
+                          simplifiedView={effectiveSimplifiedView}
+                          quietMode={effectiveQuietMode}
+                          showImages={effectiveShowImages}
+                          isSpeaking={speakingItemId === item.id}
+                          onSpeak={(text) => handleSpeak(text, item.id)}
+                          onStopSpeak={handleStopSpeak}
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="grid gap-4">
+                {items.map((item: CatalogItem) => (
+                  <ItemCard
+                    key={item.id}
+                    item={item}
+                    simplifiedView={effectiveSimplifiedView}
+                    quietMode={effectiveQuietMode}
+                    showImages={effectiveShowImages}
+                    isSpeaking={speakingItemId === item.id}
+                    onSpeak={(text) => handleSpeak(text, item.id)}
+                    onStopSpeak={handleStopSpeak}
+                  />
+                ))}
+              </div>
+            )}
 
             {/* Pagination - when preferPagination is enabled */}
             {preferPagination && data.pages > 1 && (
