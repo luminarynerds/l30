@@ -7,6 +7,7 @@ import Layout from './Layout'
 import ScrollToTop from './ScrollToTop'
 import RouteAnnouncer from './RouteAnnouncer'
 import RequireAuth from './RequireAuth'
+import RequireFeature from './RequireFeature'
 
 // Lazy-loaded page components for code splitting
 const HomePage = lazy(() => import('../pages/HomePage'))
@@ -346,9 +347,9 @@ export default function AppRoutes(): React.ReactElement {
               {/* Seed Library (Cannabis - 21+ age verified) */}
               <Route path="seed-library" element={<SeedLibraryPage />} />
               {/* Banned Books / Intellectual Freedom */}
-              <Route path="banned-books" element={<BannedBooksPage />} />
-              <Route path="intellectual-freedom" element={<BannedBooksPage />} />
-              <Route path="staff/book-challenges" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffBookChallengesPage /></RequireAuth>} />
+              <Route path="banned-books" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
+              <Route path="intellectual-freedom" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
+              <Route path="staff/book-challenges" element={<RequireFeature feature="banned_books_tracking_enabled"><RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffBookChallengesPage /></RequireAuth></RequireFeature>} />
               {/* Compliance and Legal routes */}
               <Route path="admin/cipa" element={<RequireAuth requiredRoles={['ADMIN']}><AdminCIPACompliancePage /></RequireAuth>} />
               <Route path="admin/state-compliance" element={<RequireAuth requiredRoles={['ADMIN']}><AdminStateCompliancePage /></RequireAuth>} />
