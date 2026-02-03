@@ -17,6 +17,7 @@ import json
 import logging
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+from collections import OrderedDict
 from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import and_, func, or_, select, extract
@@ -34,14 +35,16 @@ class FinancialReportsCache:
     """Simple in-memory cache for financial reports data."""
 
     def __init__(self, ttl_seconds: int = 300):
-        self._cache: Dict[str, Tuple[Any, datetime]] = {}
+        self._cache: "OrderedDict[str, Tuple[Any, datetime]]" = OrderedDict()
         self._ttl = ttl_seconds
+        self._max_entries = 500
 
     def get(self, key: str) -> Optional[Any]:
         """Get cached value if not expired."""
         if key in self._cache:
             value, timestamp = self._cache[key]
             if (datetime.now(timezone.utc) - timestamp).total_seconds() < self._ttl:
+                self._cache.move_to_end(key)
                 return value
             else:
                 del self._cache[key]
@@ -50,10 +53,26 @@ class FinancialReportsCache:
     def set(self, key: str, value: Any) -> None:
         """Cache a value with current timestamp."""
         self._cache[key] = (value, datetime.now(timezone.utc))
+        self._cache.move_to_end(key)
+        self._prune()
 
     def clear(self) -> None:
         """Clear all cached values."""
         self._cache.clear()
+
+    def _prune(self) -> None:
+        """Remove expired entries and enforce max size."""
+        now = datetime.now(timezone.utc)
+        expired_keys = [
+            key
+            for key, (_, timestamp) in self._cache.items()
+            if (now - timestamp).total_seconds() >= self._ttl
+        ]
+        for key in expired_keys:
+            del self._cache[key]
+
+        while len(self._cache) > self._max_entries:
+            self._cache.popitem(last=False)
 
 
 # Global cache instance (5-minute TTL)
