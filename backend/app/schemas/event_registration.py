@@ -1,13 +1,25 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator, EmailStr
 
 
 class RegistrationCreate(BaseModel):
-    patron_name: str
-    patron_email: str
-    patron_phone: str | None = None
-    reminder_requested: bool = False
+    patron_name: str = Field(..., min_length=1, max_length=255, description="Patron's full name")
+    patron_email: EmailStr = Field(..., description="Patron's email address")
+    patron_phone: str | None = Field(None, max_length=20, description="Patron's phone number")
+    reminder_requested: bool = Field(False, description="Whether patron requested event reminders")
+
+    @field_validator("patron_phone", mode="before")
+    @classmethod
+    def validate_phone(cls, v: str | None) -> str | None:
+        """Validate phone number format if provided."""
+        if v is None:
+            return v
+        # Remove common formatting characters
+        cleaned = "".join(c for c in v if c.isdigit() or c in "+-() ")
+        if cleaned and len(cleaned.replace(" ", "").replace("-", "").replace("+", "").replace("(", "").replace(")", "")) < 7:
+            raise ValueError("Phone number must have at least 7 digits")
+        return v
 
 
 class RegistrationResponse(BaseModel):
