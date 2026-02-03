@@ -1,10 +1,60 @@
 """Security headers middleware for protecting against common web vulnerabilities."""
 
+import re
 from typing import Callable
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
+
+# URL patterns for endpoints that handle sensitive data (PII, session tokens, payment info)
+# These endpoints should NEVER be cached by browsers or proxies
+SENSITIVE_ENDPOINT_PATTERNS = [
+    # Authentication & session endpoints
+    r"^/api/v1/auth/",
+    r"^/api/v1/sessions",
+    # Patron PII endpoints
+    r"^/api/v1/staff/patrons",
+    r"^/api/v1/users",
+    r"^/api/v1/patron",
+    r"^/api/v1/me$",
+    # Financial/payment endpoints
+    r"^/api/v1/fines",
+    r"^/api/v1/payments",
+    r"^/api/v1/financial",
+    r"^/api/v1/staff/fines",
+    # Privacy & sensitive data endpoints
+    r"^/api/v1/privacy",
+    r"^/api/v1/gdpr",
+    r"^/api/v1/data-export",
+    # Session/token management
+    r"^/api/v1/tokens",
+    # Staff operations with sensitive data
+    r"^/api/v1/homebound",
+    r"^/api/v1/deceased",
+    r"^/api/v1/estate",
+    # Communication with PII
+    r"^/api/v1/notifications",
+    r"^/api/v1/messages",
+]
+
+# Compile patterns for efficient matching
+_SENSITIVE_PATTERNS = [re.compile(pattern) for pattern in SENSITIVE_ENDPOINT_PATTERNS]
+
+
+def _is_sensitive_endpoint(path: str) -> bool:
+    """Check if the request path matches a sensitive endpoint pattern.
+
+    Args:
+        path: The request URL path
+
+    Returns:
+        True if the endpoint handles sensitive data and should not be cached
+    """
+    for pattern in _SENSITIVE_PATTERNS:
+        if pattern.search(path):
+            return True
+    return False
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
@@ -18,11 +68,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     - Referrer-Policy: Controls referrer information sent with requests
     - Permissions-Policy: Restricts browser features
     - Content-Security-Policy: Restricts resource loading (enforcing mode)
+    - Cache-Control: Prevents caching of sensitive data (for PII, session, payment endpoints)
     """
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         """Process request and add security headers to response."""
         response = await call_next(request)
+        request_path = request.url.path
 
         # HSTS: Force all future connections to use HTTPS for 1 year
         # includeSubDomains: Apply policy to all subdomains
@@ -80,5 +132,24 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "base-uri 'self'; "
             "form-action 'self'"
         )
+
+        # CACHE CONTROL FOR SENSITIVE DATA
+        # SECURITY: Prevent browsers and proxies from caching sensitive data
+        #
+        # Sensitive endpoints (PII, session tokens, payment info) get strict no-cache headers:
+        # - no-store: Never store the response in any cache
+        # - no-cache: Must revalidate with server before using cached copy
+        # - must-revalidate: Once stale, must not use without revalidation
+        # - private: Only browser can cache (no CDN/proxy caching), though no-store overrides this
+        # - max-age=0: Immediately stale
+        #
+        # This prevents:
+        # - Browser back button revealing sensitive data to other users on shared computers
+        # - Proxy servers caching and serving PII to other users
+        # - Browser disk cache storing session tokens or payment information
+        if _is_sensitive_endpoint(request_path):
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private, max-age=0"
+            response.headers["Pragma"] = "no-cache"  # HTTP/1.0 backwards compatibility
+            response.headers["Expires"] = "0"  # HTTP/1.0 backwards compatibility
 
         return response
