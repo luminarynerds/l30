@@ -13,6 +13,7 @@ import {
   Loader2, AlertCircle, Settings, Bell, Shield, History,
   Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor, Laptop,
   CheckCircle, XCircle, MapPin, BookOpen, Accessibility, Book, Clock, Key, RefreshCw, DollarSign,
+  Calendar, Trash2,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -43,6 +44,7 @@ import {
   PasswordFormData,
 } from '../hooks/useSecurity'
 import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
+import { formatDate, isOverdue } from '../utils/helpers'
 
 type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'equipment' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'accessibility'
@@ -77,6 +79,12 @@ export default function AccountPage(): React.ReactElement {
 
   const [formData, setFormData] = useState({ email: '', password: '', first_name: '', last_name: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [passwordFormData, setPasswordFormData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
+  const [isChangingPassword, setIsChangingPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [renewingId, setRenewingId] = useState<number | null>(null)
+  const [cancellingId, setCancellingId] = useState<number | null>(null)
+  const [removingFavId, setRemovingFavId] = useState<number | null>(null)
 
   // Initial data loading
   useEffect(() => {
@@ -160,6 +168,7 @@ export default function AccountPage(): React.ReactElement {
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault()
+    setIsChangingPassword(true)
     try {
       const success = await handlePasswordChange(
         passwordFormData.currentPassword,
@@ -172,6 +181,8 @@ export default function AccountPage(): React.ReactElement {
       }
     } catch (_err) {
       toast.error(_err instanceof Error ? _err.message : 'Failed to change password')
+    } finally {
+      setIsChangingPassword(false)
     }
   }
 
@@ -179,6 +190,45 @@ export default function AccountPage(): React.ReactElement {
     const success = await notificationPrefs.update(field, value)
     if (!success) {
       toast.error('Failed to update notification preference')
+    }
+  }
+
+  const handleRenew = async (checkoutId: number) => {
+    setRenewingId(checkoutId)
+    try {
+      await checkouts.renew(checkoutId)
+      toast.success('Item renewed successfully')
+      checkouts.fetch()
+    } catch (_err) {
+      toast.error(_err instanceof Error ? _err.message : 'Failed to renew item')
+    } finally {
+      setRenewingId(null)
+    }
+  }
+
+  const handleCancelHold = async (holdId: number) => {
+    setCancellingId(holdId)
+    try {
+      await holds.cancel(holdId)
+      toast.success('Hold cancelled successfully')
+      holds.fetch()
+    } catch (_err) {
+      toast.error(_err instanceof Error ? _err.message : 'Failed to cancel hold')
+    } finally {
+      setCancellingId(null)
+    }
+  }
+
+  const handleRemoveFavorite = async (catalogItemId: number) => {
+    setRemovingFavId(catalogItemId)
+    try {
+      await favorites.remove(catalogItemId)
+      toast.success('Removed from favorites')
+      favorites.fetch()
+    } catch (_err) {
+      toast.error(_err instanceof Error ? _err.message : 'Failed to remove favorite')
+    } finally {
+      setRemovingFavId(null)
     }
   }
 
@@ -308,7 +358,7 @@ export default function AccountPage(): React.ReactElement {
     { id: 'favorites' as const, label: 'Favorites', icon: Heart, badge: undefined, urgent: false },
     { id: 'lists' as const, label: 'Lists', icon: List, badge: undefined, urgent: false },
     { id: 'history' as const, label: 'History', icon: History, badge: undefined, urgent: false },
-    { id: 'accessibility' as const, label: 'Accessibility', icon: User, badge: undefined, urgent: false },
+    { id: 'accessibility' as const, label: 'Accessibility', icon: Accessibility, badge: undefined, urgent: false },
     { id: 'settings' as const, label: 'Settings', icon: Settings, badge: undefined, urgent: false },
     { id: 'notifications' as const, label: 'Notifications', icon: Bell, badge: undefined, urgent: false },
     { id: 'security' as const, label: 'Security', icon: Shield, badge: undefined, urgent: false },
@@ -463,94 +513,6 @@ export default function AccountPage(): React.ReactElement {
                     }
                   }}
                 />
-              )}
-
-              {activeTab === 'self-checkout' && selfCheckoutEnabled && (
-                <div>
-                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Overview</h2>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                    <div className="bg-sage/10 rounded-2xl p-4">
-                      <div className="flex items-center gap-3 mb-2">
-                        <Book className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</span>
-                      </div>
-                      <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-                        {checkouts.checkouts?.filter(c => c.status === 'active' || c.status === 'overdue').length ?? 0}
-                      </p>
-                    </div>
-
-                    <div className="bg-amber/10 rounded-2xl p-4">
-                      <div className="flex items-center gap-3 mb-2">
-                        <Clock className="w-6 h-6 text-amber" />
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Holds</span>
-                      </div>
-                      <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-                        {holds.holds?.filter(h => h.status === 'pending' || h.status === 'ready').length ?? 0}
-                      </p>
-                    </div>
-                    
-                    <div className="bg-red-50 rounded-2xl p-4">
-                      <div className="flex items-center gap-3 mb-2">
-                        <DollarSign className="w-6 h-6 text-red-600" />
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding Fines</span>
-                      </div>
-                      <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">${Number(finesSummary.total_outstanding ?? 0).toFixed(2)}</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Checkouts</h3>
-                      {checkoutsLoading ? (
-                        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-                      ) : checkouts.length === 0 ? (
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
-                      ) : (
-                        <div className="space-y-2">
-                          {checkouts.slice(0, 3).map(checkout => (
-                            <div key={checkout.id} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl">
-                              <div>
-                                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{checkout.item_title}</p>
-                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Due {formatDate(checkout.due_date)}</p>
-                              </div>
-                              {isOverdue(checkout.due_date) && (
-                                <AlertCircle className="w-5 h-5 text-red-600" />
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Active Holds</h3>
-                      {holdsLoading ? (
-                        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-                      ) : holds.length === 0 ? (
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
-                      ) : (
-                        <div className="space-y-2">
-                          {holds.slice(0, 3).map(hold => (
-                            <div key={hold.id} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl">
-                              <div>
-                                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{hold.item_title}</p>
-                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                                  {hold.status === 'ready' ? 'Ready for pickup' : `Position: ${hold.position}`}
-                                </p>
-                              </div>
-                              <span className={`px-2 py-1 text-xs rounded-full ${
-                                hold.status === 'ready' ? 'bg-green-100 text-green-800' : 'bg-amber/20 text-amber'
-                              }`}>
-                                {hold.status}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
               )}
 
               {activeTab === 'self-checkout' && selfCheckoutEnabled && (
@@ -803,14 +765,14 @@ export default function AccountPage(): React.ReactElement {
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
-                  ) : checkouts.length === 0 ? (
+                  ) : (checkouts.checkouts?.length ?? 0) === 0 ? (
                     <div className="text-center py-12">
                       <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {checkouts.map(checkout => (
+                      {checkouts.checkouts?.map(checkout => (
                         <div
                           key={checkout.id}
                           className={`p-4 rounded-2xl border-2 ${
@@ -879,14 +841,14 @@ export default function AccountPage(): React.ReactElement {
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
-                  ) : holds.length === 0 ? (
+                  ) : (holds.holds?.length ?? 0) === 0 ? (
                     <div className="text-center py-12">
                       <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {holds.map(hold => (
+                      {holds.holds?.map(hold => (
                         <div key={hold.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
@@ -960,14 +922,14 @@ export default function AccountPage(): React.ReactElement {
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
-                  ) : favorites.length === 0 ? (
+                  ) : (favorites.favorites?.length ?? 0) === 0 ? (
                     <div className="text-center py-12">
                       <Heart className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No favorites yet</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {favorites.map(favorite => (
+                      {favorites.favorites?.map(favorite => (
                         <div key={favorite.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
