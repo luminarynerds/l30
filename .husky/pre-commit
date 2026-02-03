@@ -1,22 +1,95 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
+# Store the original directory
+ORIGINAL_DIR=$(pwd)
+
+# Flag to track if any checks failed
+CHECKS_FAILED=0
+
+# =============================================================================
+# Backend Route Analysis (API Consistency Check)
+# =============================================================================
+echo ""
+echo "🔍 Analyzing backend routes for 405 error risks..."
+echo ""
+
+# Check if backend files were modified
+if git diff --cached --name-only | grep -q "backend/app/"; then
+  # Run route analysis to detect new gaps
+  if [ -f "backend/app/routes_analyzer.py" ] || [ -f "analyze_routes.py" ]; then
+    echo "📊 Running route analysis to detect potential 405 gaps..."
+
+    # Try both possible locations
+    if [ -f "backend/app/routes_analyzer.py" ]; then
+      python backend/app/routes_analyzer.py --check-for-gaps
+    elif [ -f "analyze_routes.py" ]; then
+      python analyze_routes.py --check-for-gaps
+    fi
+
+    ROUTE_ANALYSIS_EXIT=$?
+
+    if [ $ROUTE_ANALYSIS_EXIT -ne 0 ]; then
+      echo "⚠️  Route analysis detected potential issues"
+      echo "    Review the analysis and ensure all endpoints are properly defined"
+      echo "    Run: python analyze_routes.py"
+      # Don't fail the commit, just warn
+    else
+      echo "✅ Route analysis passed - no new endpoint gaps detected"
+    fi
+  fi
+
+  # Check for CORS configuration changes
+  echo "🔐 Verifying CORS method allowance..."
+  if git diff --cached backend/app/main.py | grep -q "allow_methods"; then
+    echo "⚠️  CORS configuration modified - ensure all required methods are allowed"
+  fi
+fi
+
+# =============================================================================
+# Frontend Accessibility Tests
+# =============================================================================
+echo ""
 echo "🎯 Running accessibility tests on frontend changes..."
 
-# Check if we're in frontend directory or need to navigate
-if [ -f "frontend/package.json" ]; then
-  cd frontend
+# Check if frontend files were modified
+if git diff --cached --name-only | grep -q "frontend/"; then
+  # Check if we're in frontend directory or need to navigate
+  if [ -f "frontend/package.json" ]; then
+    cd frontend
+  fi
+
+  # Run unit accessibility tests
+  echo "📋 Running jest-axe unit tests..."
+  npm run test:a11y -- --run 2>&1
+
+  A11Y_TEST_EXIT=$?
+
+  if [ $A11Y_TEST_EXIT -ne 0 ]; then
+    echo "❌ Accessibility unit tests failed!"
+    CHECKS_FAILED=1
+  else
+    echo "✅ Accessibility tests passed!"
+  fi
+
+  # Return to original directory
+  cd "$ORIGINAL_DIR"
+else
+  echo "⏭️  Skipping accessibility tests (no frontend changes detected)"
 fi
 
-# Run unit accessibility tests
-echo "📋 Running jest-axe unit tests..."
-npm run test:a11y -- --run
-
-if [ $? -ne 0 ]; then
-  echo "❌ Accessibility unit tests failed!"
-  echo "Please fix the issues and try again."
+# =============================================================================
+# Summary
+# =============================================================================
+echo ""
+if [ $CHECKS_FAILED -eq 0 ]; then
+  echo "✅ All pre-commit checks passed!"
+  exit 0
+else
+  echo "❌ Pre-commit checks failed!"
+  echo ""
+  echo "Please fix the issues above and try again:"
+  echo "  - Frontend accessibility: npm run test:a11y -- --run"
+  echo "  - Backend routes: python analyze_routes.py"
   exit 1
 fi
-
-echo "✅ Accessibility tests passed!"
-exit 0

@@ -55,7 +55,7 @@ export interface ProgramProgress {
   registration: ReadingRegistration
   program: ReadingProgram
   log_entries: ReadingLogEntry[]
-  achievements: ReadingAchievement[]
+  achievements: ReadingProgramAchievement[]
   total_minutes: number
   total_books: number
   total_pages: number
@@ -77,7 +77,7 @@ export interface ReadingLogEntry {
   book_cover_url: string | null
 }
 
-export interface ReadingAchievement {
+export interface ReadingProgramAchievement {
   id: number
   user_id: number
   program_id: number
@@ -85,6 +85,24 @@ export interface ReadingAchievement {
   badge_name: string
   badge_description: string | null
   unlocked_at: string
+}
+
+export interface LogEntryWithAchievementsResponse {
+  log_entry: ReadingLogEntry
+  new_achievements: ReadingProgramAchievement[]
+  achievements_earned: number
+}
+
+export interface JoinProgramRequest {
+  program_id: number
+}
+
+export interface LogProgramReadingRequest {
+  program_id: number
+  book_title?: string
+  pages_read?: number
+  reading_minutes?: number
+  notes?: string
 }
 
 // ==================== Reading Programs Functions ====================
@@ -170,6 +188,70 @@ export async function getProgramProgress(token: string, registrationId: number):
     return await fetchApi<ProgramProgress>(`/reading-programs/progress/${registrationId}`, { token })
   } catch {
     throw new Error('Failed to fetch progress')
+  }
+}
+
+export async function createLogEntryWithAchievements(
+  token: string,
+  data: {
+    registration_id: number
+    books_read?: number
+    minutes_read?: number
+    pages_read?: number
+    title?: string
+    author?: string
+    notes?: string
+    rating?: number
+    book_cover_url?: string
+  }
+): Promise<LogEntryWithAchievementsResponse> {
+  try {
+    return await fetchApi<LogEntryWithAchievementsResponse>('/reading-programs/log-entries-with-achievements', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create log entry with achievements')
+    }
+    throw error
+  }
+}
+
+export async function joinProgram(
+  token: string,
+  data: JoinProgramRequest
+): Promise<ReadingRegistration> {
+  try {
+    return await fetchApi<ReadingRegistration>('/reading-programs/join', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to join program')
+    }
+    throw error
+  }
+}
+
+export async function logProgramReading(
+  token: string,
+  data: LogProgramReadingRequest
+): Promise<ReadingLogEntry> {
+  try {
+    return await fetchApi<ReadingLogEntry>('/reading-programs/log-reading', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to log reading')
+    }
+    throw error
   }
 }
 

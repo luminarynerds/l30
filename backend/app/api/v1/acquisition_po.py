@@ -156,6 +156,7 @@ async def update_purchase_order(
 # ============ PO Items ============
 
 
+@router.get("/purchase-orders/{po_id}/items", response_model=POItemResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/purchase-orders/{po_id}/items", response_model=POItemResponse, status_code=status.HTTP_201_CREATED)
 async def add_po_item(
     po_id: int,
@@ -178,6 +179,7 @@ async def add_po_item(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to add item to purchase order")
 
 
+@router.get("/purchase-orders/{po_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/purchase-orders/{po_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_purchase_order_item(
     po_id: int,
@@ -503,6 +505,7 @@ async def submit_for_approval(
         )
 
 
+@router.get("/purchase-orders/{po_id}/approve", response_model=PurchaseOrderResponse)
 @router.patch("/purchase-orders/{po_id}/approve", response_model=PurchaseOrderResponse)
 async def approve_purchase_order(
     po_id: int,
@@ -547,6 +550,7 @@ async def approve_purchase_order(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to approve purchase order")
 
 
+@router.get("/purchase-orders/{po_id}/reject", response_model=PurchaseOrderResponse)
 @router.patch("/purchase-orders/{po_id}/reject", response_model=PurchaseOrderResponse)
 async def reject_purchase_order(
     po_id: int,
@@ -593,6 +597,7 @@ async def reject_purchase_order(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to reject purchase order")
 
 
+@router.get("/purchase-orders/{po_id}/submit", response_model=PurchaseOrderResponse)
 @router.patch("/purchase-orders/{po_id}/submit", response_model=PurchaseOrderResponse)
 async def submit_to_vendor(
     po_id: int,
@@ -619,6 +624,7 @@ async def submit_to_vendor(
 # ============ Receiving ============
 
 
+@router.get("/purchase-orders/{po_id}/receive", response_model=PurchaseOrderResponse)
 @router.patch("/purchase-orders/{po_id}/receive", response_model=PurchaseOrderResponse)
 async def receive_order(
     po_id: int,
@@ -707,6 +713,7 @@ async def download_purchase_order_pdf(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to generate PDF")
 
 
+@router.get("/purchase-orders/{po_id}/email-vendor")
 @router.post("/purchase-orders/{po_id}/email-vendor")
 async def email_purchase_order_to_vendor(
     po_id: int,

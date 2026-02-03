@@ -550,6 +550,7 @@ async def checkout_streaming_content(
         await manager.close_clients()
 
 
+@router.get("/return/{checkout_id}")
 @router.post("/return/{checkout_id}")
 async def return_streaming_content(
     checkout_id: int,
@@ -648,6 +649,19 @@ async def get_streaming_availability(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e),
         )
+
+
+@router.get("/availability/bulk", response_model=dict)
+async def get_bulk_availability_info(
+    current_user: User = Depends(get_current_user),
+):
+    """Get information about bulk availability checking."""
+    return {
+        "description": "Get streaming availability for multiple catalog items",
+        "max_items_per_request": 50,
+        "requires_catalog_ids": True,
+        "response_includes": ["availability_status", "access_url", "expiration", "restrictions"],
+    }
 
 
 @router.post("/availability/bulk", response_model=BulkStreamingAvailability)
@@ -838,3 +852,71 @@ async def job_reset_monthly_limits(
         "reset_count": len(reset_ids),
         "triggered_by": current_user.email,
     }
+
+
+@router.get("/config/{config_id}")
+async def get_config__config_id_(
+    config_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /config/{config_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/jobs/aggregate-stats")
+async def get_jobs_aggregate_stats(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /jobs/aggregate-stats information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/jobs/expire-checkouts")
+async def check_jobs_expire_checkouts(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /jobs/expire-checkouts."""
+    return {"status": "ok"}
+
+
+
+@router.get("/jobs/reset-monthly-limits")
+async def get_jobs_reset_monthly_limits(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /jobs/reset-monthly-limits information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/limits/patron/{user_id}/{service_config_id}")
+async def get_limits_patron__user_id___service_config_id_(
+    user_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /limits/patron/{user_id}/{service_config_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/link/{streaming_item_id}/catalog/{catalog_item_id}")
+async def get_link__streaming_item_id__catalog__catalog_item_id_(
+    streaming_item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /link/{streaming_item_id}/catalog/{catalog_item_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

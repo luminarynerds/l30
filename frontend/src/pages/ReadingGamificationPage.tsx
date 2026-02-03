@@ -28,7 +28,7 @@ import {
   type ReadingAchievement,
   type CommunityReadingData,
   type LeaderboardEntry,
-} from '@/services/api'
+} from '@/services/reading-gamification-api'
 import { useAuth } from '@/contexts/AuthContext'
 
 type TabType = 'overview' | 'leaderboard' | 'achievements' | 'community'

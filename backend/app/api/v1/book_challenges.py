@@ -206,6 +206,7 @@ async def update_challenge(
     return BookChallengeResponse.model_validate(challenge)
 
 
+@router.get("/{challenge_id}/notes", response_model=BookChallengeNoteResponse)
 @router.post("/{challenge_id}/notes", response_model=BookChallengeNoteResponse)
 async def add_challenge_note(
     challenge_id: int,

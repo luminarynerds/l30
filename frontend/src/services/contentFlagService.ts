@@ -1,4 +1,4 @@
-import { apiClient } from './api';
+import { api } from './api';
 
 export interface ContentFlag {
   id: number;
@@ -107,42 +107,38 @@ export const contentFlagService = {
       params.append('min_score', filters.min_score.toString());
     }
 
-    const response = await apiClient.get<FlagListResponse>(
+    return api.get<FlagListResponse>(
       `/api/v1/admin/content-flags/?${params}`
     );
-    return response.data;
   },
 
   /**
    * Get detailed information about a specific flag
    */
   async getFlagDetails(flagId: number): Promise<ContentFlag> {
-    const response = await apiClient.get<ContentFlag>(
+    return api.get<ContentFlag>(
       `/api/v1/admin/content-flags/${flagId}`
     );
-    return response.data;
   },
 
   /**
    * Submit staff feedback and resolve a flag
    */
   async submitFeedback(flagId: number, feedback: FlagsFeedback): Promise<ContentFlag> {
-    const response = await apiClient.post<ContentFlag>(
+    return api.post<ContentFlag>(
       `/api/v1/admin/content-flags/${flagId}/feedback`,
       feedback
     );
-    return response.data;
   },
 
   /**
    * Resolve a flag with specific status
    */
   async resolveFlag(flagId: number, feedback: FlagsFeedback): Promise<ContentFlag> {
-    const response = await apiClient.patch<ContentFlag>(
+    return api.patch<ContentFlag>(
       `/api/v1/admin/content-flags/${flagId}/resolve`,
       feedback
     );
-    return response.data;
   },
 
   /**
@@ -153,11 +149,10 @@ export const contentFlagService = {
     action: 'approve' | 'reject' | 'remove',
     reason?: string
   ): Promise<EventReviewDetail> {
-    const response = await apiClient.post<EventReviewDetail>(
+    return api.post<EventReviewDetail>(
       `/api/v1/events/reviews/${reviewId}/moderate`,
       { action, reason }
     );
-    return response.data;
   },
 
   /**
@@ -167,40 +162,36 @@ export const contentFlagService = {
     reviewId: number,
     edit: EventReviewEditRequest
   ): Promise<EventReviewDetail> {
-    const response = await apiClient.patch<EventReviewDetail>(
+    return api.patch<EventReviewDetail>(
       `/api/v1/events/reviews/${reviewId}/edit`,
       edit
     );
-    return response.data;
   },
 
   /**
    * Get content flagging statistics
    */
   async getStatistics(days: number = 30): Promise<FlagStatistics> {
-    const response = await apiClient.get<FlagStatistics>(
+    return api.get<FlagStatistics>(
       `/api/v1/admin/content-flags/statistics/summary?days=${days}`
     );
-    return response.data;
   },
 
   /**
    * Get flagging statistics by flag type
    */
   async getStatisticsByType(days: number = 30): Promise<Record<string, unknown>> {
-    const response = await apiClient.get<Record<string, unknown>>(
+    return api.get<Record<string, unknown>>(
       `/api/v1/admin/content-flags/statistics/by-type?days=${days}`
     );
-    return response.data;
   },
 
   /**
    * Get flagging statistics by review type
    */
   async getStatisticsByReviewType(days: number = 30): Promise<Record<string, unknown>> {
-    const response = await apiClient.get<Record<string, unknown>>(
+    return api.get<Record<string, unknown>>(
       `/api/v1/admin/content-flags/statistics/by-review-type?days=${days}`
     );
-    return response.data;
   },
 };

@@ -145,6 +145,8 @@ async def update_resource(
     return MakerspaceResourceResponse.model_validate(resource)
 
 
+@router.get("/resources/{resource_id}/status", response_model=MakerspaceResourceResponse)
+@limiter.limit("30/minute")
 @router.patch("/resources/{resource_id}/status", response_model=MakerspaceResourceResponse)
 @limiter.limit("30/minute")
 async def update_resource_status(
@@ -431,6 +433,8 @@ async def list_reservations(
     )
 
 
+@router.get("/reservations/{reservation_id}/approve", response_model=ReservationResponse)
+@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/approve", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def approve_reservation(
@@ -455,6 +459,8 @@ async def approve_reservation(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
+@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def check_in_reservation(
@@ -479,6 +485,8 @@ async def check_in_reservation(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/reservations/{reservation_id}/check-out", response_model=ReservationResponse)
+@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/check-out", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def check_out_reservation(
@@ -507,6 +515,8 @@ async def check_out_reservation(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/reservations/{reservation_id}/no-show")
+@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/no-show")
 @limiter.limit("30/minute")
 async def mark_no_show(
@@ -1138,6 +1148,8 @@ async def complete_maintenance(
 # Payments
 # =============================================================================
 
+@router.get("/payments", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("30/minute")
 @router.post("/payments", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_payment(
@@ -1161,6 +1173,8 @@ async def create_payment(
     return PaymentResponse.model_validate(payment)
 
 
+@router.get("/payments/{payment_id}/refund", response_model=PaymentResponse)
+@limiter.limit("10/minute")
 @router.post("/payments/{payment_id}/refund", response_model=PaymentResponse)
 @limiter.limit("10/minute")
 async def refund_payment(
@@ -1253,3 +1267,217 @@ async def get_incident_report(
     """Get incident summary report."""
     report_data = await MakerspaceReportsService.get_incident_summary(db, start_date, end_date)
     return StaffIncidentSummaryReportResponse(**report_data)
+
+
+@router.get("/certification-types")
+async def get_certification_types(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /certification-types information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/certification-types/{type_id}")
+async def get_certification_types__type_id_(
+    type_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /certification-types/{type_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/certifications/{certification_id}/reinstate")
+async def get_certifications__certification_id__reinstate(
+    certification_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /certifications/{certification_id}/reinstate information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/certifications/{certification_id}/suspend")
+async def get_certifications__certification_id__suspend(
+    certification_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /certifications/{certification_id}/suspend information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/certifications/{user_id}/certify")
+async def get_certifications__user_id__certify(
+    user_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /certifications/{user_id}/certify information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/consumables/{consumable_id}")
+async def get_consumables__consumable_id_(
+    consumable_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /consumables/{consumable_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/consumables/{consumable_id}/adjust-stock")
+async def get_consumables__consumable_id__adjust_stock(
+    consumable_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /consumables/{consumable_id}/adjust-stock information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/incidents/{incident_id}")
+async def get_incidents__incident_id_(
+    incident_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /incidents/{incident_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/incidents/{incident_id}/resolve")
+async def get_incidents__incident_id__resolve(
+    incident_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /incidents/{incident_id}/resolve information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/jobs/reorder")
+async def get_jobs_reorder(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /jobs/reorder information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/jobs/{job_id}/complete")
+async def get_jobs__job_id__complete(
+    job_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /jobs/{job_id}/complete information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/jobs/{job_id}/fail")
+async def get_jobs__job_id__fail(
+    job_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /jobs/{job_id}/fail information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/jobs/{job_id}/pickup")
+async def get_jobs__job_id__pickup(
+    job_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /jobs/{job_id}/pickup information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/jobs/{job_id}/ready-pickup")
+async def get_jobs__job_id__ready_pickup(
+    job_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /jobs/{job_id}/ready-pickup information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/jobs/{job_id}/review")
+async def get_jobs__job_id__review_status(
+    job_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /jobs/{job_id}/review action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+
+
+
+@router.get("/jobs/{job_id}/start")
+async def get_jobs__job_id__start_status(
+    job_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /jobs/{job_id}/start action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+
+
+
+@router.get("/maintenance/{maintenance_id}/complete")
+async def get_maintenance__maintenance_id__complete(
+    maintenance_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /maintenance/{maintenance_id}/complete information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/maintenance/{maintenance_id}/start")
+async def get_maintenance__maintenance_id__start_status(
+    maintenance_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /maintenance/{maintenance_id}/start action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+

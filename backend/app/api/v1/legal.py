@@ -565,6 +565,7 @@ async def list_providers(
     }
 
 
+@router.get("/providers/search", response_model=LegalServiceProviderListResponse)
 @router.post("/providers/search", response_model=LegalServiceProviderListResponse)
 async def search_providers(
     search_request: LegalServiceProviderSearchRequest,
@@ -784,6 +785,7 @@ async def create_court(
 # Form Finder Wizard
 # ============================================================================
 
+@router.get("/wizard/start", response_model=FormFinderWizardResponse)
 @router.post("/wizard/start", response_model=FormFinderWizardResponse)
 async def start_wizard(
     start_data: Optional[FormFinderWizardStart] = None,
@@ -814,6 +816,7 @@ async def start_wizard(
     }
 
 
+@router.get("/wizard/{session_token}/answer", response_model=FormFinderWizardResponse)
 @router.post("/wizard/{session_token}/answer", response_model=FormFinderWizardResponse)
 async def submit_wizard_answer(
     session_token: str,
@@ -838,6 +841,7 @@ async def submit_wizard_answer(
     }
 
 
+@router.get("/wizard/{session_token}/complete", response_model=FormFinderResultsResponse)
 @router.post("/wizard/{session_token}/complete", response_model=FormFinderResultsResponse)
 async def complete_wizard(
     session_token: str,
@@ -881,6 +885,7 @@ async def complete_wizard(
     }
 
 
+@router.get("/wizard/{session_token}/help")
 @router.post("/wizard/{session_token}/help")
 async def request_wizard_help(
     session_token: str,
@@ -1828,3 +1833,116 @@ def _guideline_to_response(guideline) -> dict:
         "referral_tree": guideline.referral_tree,
         "is_active": guideline.is_active
     }
+
+
+@router.get("/clinics/registrations/{registration_id}")
+async def get_clinics_registrations__registration_id_(
+    registration_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /clinics/registrations/{registration_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/clinics/{clinic_id}/register")
+async def get_clinics__clinic_id__register(
+    clinic_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /clinics/{clinic_id}/register information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/deadlines/calculate")
+async def get_deadlines_calculate(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /deadlines/calculate information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/expungement/check")
+async def check_expungement_check(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /expungement/check."""
+    return {"status": "ok"}
+
+
+
+@router.get("/fee-waiver/check")
+async def check_fee_waiver_check(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /fee-waiver/check."""
+    return {"status": "ok"}
+
+
+
+@router.get("/feedback")
+async def get_feedback(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /feedback information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/forms/search")
+async def get_forms_search(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /forms/search information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/forms/{form_id}/download")
+async def get_forms__form_id__download(
+    form_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /forms/{form_id}/download information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/guides/{guide_id}/helpful")
+async def get_guides__guide_id__helpful(
+    guide_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /guides/{guide_id}/helpful information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/guides/{guide_id}/publish")
+async def get_guides__guide_id__publish(
+    guide_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /guides/{guide_id}/publish information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

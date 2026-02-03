@@ -10,9 +10,10 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
                      ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, board, book_challenges,
-                     board_committees, board_motions, board_public_comments, cannabis_strains, catalog,
+                     board_committees, board_motions, board_public_comments, cannabis_strains, card_applications, catalog,
                      cipa_compliance, circulation, content_flags, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, gutenberg,
+                     homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
                      indie_lending, indie_marc, indie_reading_lists, indie_review, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
@@ -22,7 +23,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_dashboard, staff_fines,
-                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, state_compliance, strategic, streaming, training,
+                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, training,
                      unified_search, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
@@ -203,6 +204,7 @@ app.add_middleware(
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(admin_analytics.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(card_applications.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
 app.include_router(circulation.router, prefix="/api/v1")
@@ -263,9 +265,10 @@ app.include_router(staff_reports.router, prefix="/api/v1")
 app.include_router(staff_dashboard.router, prefix="/api/v1")
 app.include_router(staff_patrons_account.router, prefix="/api/v1")
 app.include_router(staff_picks.router, prefix="/api/v1")
+app.include_router(staff_rooms.router, prefix="/api/v1")
 app.include_router(patron_segmentation.router, prefix="/api/v1")
 app.include_router(patron_communication.router, prefix="/api/v1")
-app.include_router(social_sharing.router)
+app.include_router(social_sharing.router, prefix="/api")
 
 # Learning modules
 app.include_router(learning_lessons.router, prefix="/api/v1")
@@ -326,6 +329,12 @@ app.include_router(gutenberg.router, prefix="/api/v1")
 # Outreach program tracking (schools, organizations, bulk checkouts)
 app.include_router(outreach.router, prefix="/api/v1")
 app.include_router(staff_outreach.router, prefix="/api/v1")
+
+# Homebound services (volunteer management, deliveries, applications, reports)
+app.include_router(homebound_volunteers.router, prefix="/api/v1")
+app.include_router(homebound_deliveries.router, prefix="/api/v1")
+app.include_router(homebound_applications.router, prefix="/api/v1")
+app.include_router(homebound_reports.router, prefix="/api/v1")
 
 # Link health monitoring
 app.include_router(link_health.router, prefix="/api/v1")

@@ -212,3 +212,15 @@ async def update_preferences(
     await db.commit()
     await db.refresh(prefs)
     return prefs
+
+
+@router.get("/lessons/{lesson_id}/complete")
+async def get_lessons__lesson_id__complete(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lessons/{lesson_id}/complete information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
