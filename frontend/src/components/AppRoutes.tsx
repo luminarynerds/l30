@@ -120,6 +120,9 @@ const StaffSIP2Page = lazy(() => import('../pages/StaffSIP2Page'))
 const StaffContentFlagsPage = lazy(() => import('../pages/StaffContentFlagsPage'))
 const StaffReviewResponsesPage = lazy(() => import('../pages/StaffReviewResponsesPage'))
 const StaffClaimsReturnedPage = lazy(() => import('../pages/StaffClaimsReturnedPage'))
+const StaffCardApplicationsPage = lazy(() => import('../pages/StaffCardApplicationsPage'))
+// Card Application page (public)
+const CardApplicationPage = lazy(() => import('../pages/CardApplicationPage'))
 // Indie Public Discovery pages
 const IndieBookDetailPage = lazy(() => import('../pages/IndieBookDetailPage'))
 const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
@@ -268,6 +271,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="about/library" element={<AboutPage />} />
               <Route path="transparency/material-costs" element={<MaterialCostComparisonPage />} />
               <Route path="contact" element={<ContactPage />} />
+              <Route path="apply-for-card" element={<CardApplicationPage />} />
+              <Route path="card-application" element={<CardApplicationPage />} />
               <Route path="donate" element={<DonatePage />} />
               <Route path="careers" element={<CareersPage />} />
               <Route path="faq" element={<FAQPage />} />
@@ -305,6 +310,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/reading-review" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ReadingLogsReviewPage /></RequireAuth>} />
               <Route path="admin/reading-programs" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminReadingProgramsPage /></RequireAuth>} />
               <Route path="staff/patrons" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffPatronsPage /></RequireAuth>} />
+              <Route path="staff/card-applications" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffCardApplicationsPage /></RequireAuth>} />
               <Route path="staff/training" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffTrainingDashboard /></RequireAuth>} />
               <Route path="staff/strategic" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffStrategicPage /></RequireAuth>} />
               <Route path="staff/rfid" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffRFIDPage /></RequireAuth>} />
