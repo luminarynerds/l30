@@ -3,7 +3,8 @@ import json
 import hashlib
 import logging
 import ssl
-from typing import Optional, Any
+from dataclasses import dataclass
+from typing import Optional, Any, Dict
 from datetime import datetime
 
 import redis.asyncio as redis
@@ -15,11 +16,49 @@ settings = get_settings()
 
 redis_client: Optional[redis.Redis] = None
 
-# Cache metrics tracking
-_cache_hits: int = 0
-_cache_misses: int = 0
-_cache_hits_by_prefix: dict[str, int] = {}
-_cache_misses_by_prefix: dict[str, int] = {}
+# Memory thresholds aligned with monitoring/alerts.yaml
+MEMORY_WARNING_THRESHOLD = 0.85  # 85% - triggers warning alert
+MEMORY_CRITICAL_THRESHOLD = 0.95  # 95% - triggers critical alert
+
+
+@dataclass
+class RedisMemoryStatus:
+    """Redis memory status information."""
+
+    used_memory: int
+    max_memory: int
+    used_memory_human: str
+    evicted_keys: int
+    memory_fragmentation_ratio: float
+    maxmemory_policy: str
+
+    @property
+    def usage_percent(self) -> float:
+        """Calculate memory usage percentage."""
+        if self.max_memory == 0:
+            return 0.0
+        return (self.used_memory / self.max_memory) * 100
+
+    @property
+    def is_warning(self) -> bool:
+        """Check if memory usage is at warning level."""
+        if self.max_memory == 0:
+            return False
+        return (self.used_memory / self.max_memory) >= MEMORY_WARNING_THRESHOLD
+
+    @property
+    def is_critical(self) -> bool:
+        """Check if memory usage is at critical level."""
+        if self.max_memory == 0:
+            return False
+        return (self.used_memory / self.max_memory) >= MEMORY_CRITICAL_THRESHOLD
+
+    @property
+    def available_memory(self) -> int:
+        """Calculate available memory in bytes."""
+        if self.max_memory == 0:
+            return -1  # Unlimited
+        return max(0, self.max_memory - self.used_memory)
 
 
 def _get_redis_ssl_context() -> Optional[ssl.SSLContext]:
@@ -90,82 +129,6 @@ def make_cache_key(prefix: str, **kwargs) -> str:
     return f"{prefix}:{param_hash}"
 
 
-def _extract_prefix(key: str) -> str:
-    """Extract the prefix from a cache key for metrics tracking.
-
-    Args:
-        key: Full cache key (e.g., "catalog:search:abc123")
-
-    Returns:
-        str: The prefix portion (e.g., "catalog:search" or "catalog")
-    """
-    parts = key.split(":")
-    if len(parts) >= 2:
-        # Return first two parts as the prefix (e.g., "catalog:search")
-        return f"{parts[0]}:{parts[1]}"
-    return parts[0]
-
-
-def _record_cache_hit(key: str) -> None:
-    """Record a cache hit for metrics."""
-    global _cache_hits, _cache_hits_by_prefix
-    _cache_hits += 1
-    prefix = _extract_prefix(key)
-    _cache_hits_by_prefix[prefix] = _cache_hits_by_prefix.get(prefix, 0) + 1
-
-
-def _record_cache_miss(key: str) -> None:
-    """Record a cache miss for metrics."""
-    global _cache_misses, _cache_misses_by_prefix
-    _cache_misses += 1
-    prefix = _extract_prefix(key)
-    _cache_misses_by_prefix[prefix] = _cache_misses_by_prefix.get(prefix, 0) + 1
-
-
-def get_cache_metrics() -> dict:
-    """Get cache hit/miss metrics for monitoring.
-
-    Returns:
-        dict: Cache metrics including hits, misses, hit rate, and breakdown by prefix
-    """
-    total = _cache_hits + _cache_misses
-    hit_rate = (_cache_hits / total * 100) if total > 0 else 0.0
-
-    # Build per-prefix metrics
-    prefixes = set(_cache_hits_by_prefix.keys()) | set(_cache_misses_by_prefix.keys())
-    by_prefix = {}
-    for prefix in prefixes:
-        hits = _cache_hits_by_prefix.get(prefix, 0)
-        misses = _cache_misses_by_prefix.get(prefix, 0)
-        prefix_total = hits + misses
-        prefix_hit_rate = (hits / prefix_total * 100) if prefix_total > 0 else 0.0
-        by_prefix[prefix] = {
-            "hits": hits,
-            "misses": misses,
-            "total": prefix_total,
-            "hit_rate_percent": round(prefix_hit_rate, 2)
-        }
-
-    return {
-        "cache_hits": _cache_hits,
-        "cache_misses": _cache_misses,
-        "total_requests": total,
-        "hit_rate_percent": round(hit_rate, 2),
-        "ttl_seconds": 300,  # Default TTL
-        "by_prefix": by_prefix
-    }
-
-
-def reset_cache_metrics() -> None:
-    """Reset all cache metrics counters."""
-    global _cache_hits, _cache_misses, _cache_hits_by_prefix, _cache_misses_by_prefix
-    _cache_hits = 0
-    _cache_misses = 0
-    _cache_hits_by_prefix = {}
-    _cache_misses_by_prefix = {}
-    logger.info("Cache metrics reset")
-
-
 def _json_serializer(obj: Any) -> Any:
     """Custom JSON serializer for objects not serializable by default json code."""
     if isinstance(obj, datetime):
@@ -186,15 +149,10 @@ async def get_cached(key: str) -> Optional[Any]:
         client = await get_redis()
         value = await client.get(key)
         if value:
-            _record_cache_hit(key)
-            logger.debug(f"Cache HIT for key {key}")
             return json.loads(value)
-        _record_cache_miss(key)
-        logger.debug(f"Cache MISS for key {key}")
         return None
     except Exception as e:
         logger.warning(f"Cache get error for key {key}: {str(e)}")
-        _record_cache_miss(key)
         return None
 
 
@@ -251,43 +209,162 @@ async def invalidate_catalog_cache() -> int:
     return await invalidate_cache("catalog:*")
 
 
-async def warm_caches() -> dict:
-    """
-    Pre-warm all critical caches to reduce cold-start latency.
-
-    This function should be called during application startup to ensure
-    caches are populated before the first user request.
+async def get_memory_status() -> Optional[RedisMemoryStatus]:
+    """Get Redis memory status information.
 
     Returns:
-        dict: Cache warming status with details about each cache
+        RedisMemoryStatus object with memory metrics, or None if unavailable
     """
-    from ..services.cache_warming_service import warm_caches as _warm_caches
-
-    status = await _warm_caches()
-    return status.to_dict()
-
-
-async def get_cache_health() -> dict:
-    """
-    Get the current cache health status.
-
-    Returns:
-        dict: Cache health information including warming status
-    """
-    from ..services.cache_warming_service import get_cache_status
-
-    status = await get_cache_status()
-
-    # Also get Redis connection status
-    redis_healthy = False
     try:
         client = await get_redis()
-        await client.ping()
-        redis_healthy = True
-    except Exception:
-        pass
+        info = await client.info("memory")
+        stats = await client.info("stats")
+
+        return RedisMemoryStatus(
+            used_memory=info.get("used_memory", 0),
+            max_memory=info.get("maxmemory", 0),
+            used_memory_human=info.get("used_memory_human", "0B"),
+            evicted_keys=stats.get("evicted_keys", 0),
+            memory_fragmentation_ratio=info.get("mem_fragmentation_ratio", 1.0),
+            maxmemory_policy=info.get("maxmemory_policy", "noeviction"),
+        )
+    except Exception as e:
+        logger.warning(f"Failed to get Redis memory status: {str(e)}")
+        return None
+
+
+async def check_memory_pressure() -> Dict[str, Any]:
+    """Check Redis memory pressure and return status.
+
+    Returns:
+        Dict with memory pressure information:
+        - status: "ok", "warning", or "critical"
+        - usage_percent: memory usage percentage
+        - evicted_keys: number of evicted keys
+        - message: human-readable status message
+    """
+    status = await get_memory_status()
+
+    if status is None:
+        return {
+            "status": "unknown",
+            "usage_percent": None,
+            "evicted_keys": None,
+            "message": "Unable to retrieve Redis memory status",
+        }
+
+    if status.max_memory == 0:
+        return {
+            "status": "warning",
+            "usage_percent": None,
+            "evicted_keys": status.evicted_keys,
+            "message": "Redis maxmemory not configured (unlimited) - recommend setting limit",
+        }
+
+    if status.is_critical:
+        return {
+            "status": "critical",
+            "usage_percent": status.usage_percent,
+            "evicted_keys": status.evicted_keys,
+            "message": f"Critical: Redis memory at {status.usage_percent:.1f}% ({status.used_memory_human})",
+        }
+
+    if status.is_warning:
+        return {
+            "status": "warning",
+            "usage_percent": status.usage_percent,
+            "evicted_keys": status.evicted_keys,
+            "message": f"Warning: Redis memory at {status.usage_percent:.1f}% ({status.used_memory_human})",
+        }
 
     return {
-        "redis_connected": redis_healthy,
-        "warming_status": status.to_dict(),
+        "status": "ok",
+        "usage_percent": status.usage_percent,
+        "evicted_keys": status.evicted_keys,
+        "message": f"Redis memory healthy at {status.usage_percent:.1f}% ({status.used_memory_human})",
     }
+
+
+async def verify_eviction_policy() -> Dict[str, Any]:
+    """Verify Redis eviction policy is configured correctly.
+
+    Returns:
+        Dict with policy verification results:
+        - configured: True if policy is set correctly
+        - policy: current maxmemory-policy value
+        - expected: expected policy (allkeys-lru)
+        - message: human-readable status message
+    """
+    expected_policy = "allkeys-lru"
+
+    try:
+        client = await get_redis()
+        config = await client.config_get("maxmemory-policy")
+        current_policy = config.get("maxmemory-policy", "noeviction")
+
+        is_correct = current_policy == expected_policy
+
+        if is_correct:
+            message = f"Eviction policy correctly set to {current_policy}"
+        else:
+            message = f"Eviction policy mismatch: got '{current_policy}', expected '{expected_policy}'"
+
+        return {
+            "configured": is_correct,
+            "policy": current_policy,
+            "expected": expected_policy,
+            "message": message,
+        }
+    except Exception as e:
+        logger.warning(f"Failed to verify eviction policy: {str(e)}")
+        return {
+            "configured": False,
+            "policy": None,
+            "expected": expected_policy,
+            "message": f"Unable to verify eviction policy: {str(e)}",
+        }
+
+
+async def get_cache_stats() -> Dict[str, Any]:
+    """Get comprehensive cache statistics.
+
+    Returns:
+        Dict with cache statistics including hit rate, memory usage, and eviction info
+    """
+    try:
+        client = await get_redis()
+        info = await client.info()
+
+        hits = info.get("keyspace_hits", 0)
+        misses = info.get("keyspace_misses", 0)
+        total = hits + misses
+        hit_rate = (hits / total * 100) if total > 0 else 0.0
+
+        return {
+            "connected": True,
+            "version": info.get("redis_version", "unknown"),
+            "uptime_days": info.get("uptime_in_days", 0),
+            "connected_clients": info.get("connected_clients", 0),
+            "memory": {
+                "used": info.get("used_memory_human", "0B"),
+                "used_bytes": info.get("used_memory", 0),
+                "max_bytes": info.get("maxmemory", 0),
+                "fragmentation_ratio": info.get("mem_fragmentation_ratio", 1.0),
+            },
+            "keyspace": {
+                "hits": hits,
+                "misses": misses,
+                "hit_rate_percent": round(hit_rate, 2),
+            },
+            "eviction": {
+                "policy": info.get("maxmemory_policy", "noeviction"),
+                "evicted_keys": info.get("evicted_keys", 0),
+                "expired_keys": info.get("expired_keys", 0),
+            },
+        }
+    except Exception as e:
+        logger.warning(f"Failed to get cache stats: {str(e)}")
+        return {
+            "connected": False,
+            "error": str(e),
+        }
