@@ -6,7 +6,8 @@ Usage:
     python scripts/seed_database_subscriptions.py --all
     python scripts/seed_database_subscriptions.py --proxy --vendors
     python scripts/seed_database_subscriptions.py --subscriptions
-    python scripts/seed_database_subscriptions.py --clear
+    SEED_CLEAR_CONFIRMED=true python scripts/seed_database_subscriptions.py --clear
+    python scripts/seed_database_subscriptions.py --clear --force-clear
 
 This script creates:
 - Proxy configuration (EZproxy example)
@@ -15,6 +16,7 @@ This script creates:
 """
 
 import argparse
+import os
 import sys
 from datetime import date, timedelta
 from decimal import Decimal
@@ -499,6 +501,11 @@ def main():
         "--clear", action="store_true", help="Clear all subscription data"
     )
     parser.add_argument(
+        "--force-clear",
+        action="store_true",
+        help="Allow destructive clear without SEED_CLEAR_CONFIRMED=true",
+    )
+    parser.add_argument(
         "--summary", action="store_true", help="Print data summary only"
     )
 
@@ -513,6 +520,10 @@ def main():
         seeder = DatabaseSubscriptionSeeder(db)
 
         if args.clear:
+            if not args.force_clear and os.getenv("SEED_CLEAR_CONFIRMED", "").lower() != "true":
+                print("❌ Refusing to clear subscription data without confirmation.")
+                print("   Set SEED_CLEAR_CONFIRMED=true or pass --force-clear to proceed.")
+                return
             seeder.clear_data()
             return
 
