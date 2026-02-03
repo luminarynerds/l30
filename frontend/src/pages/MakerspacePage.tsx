@@ -1085,8 +1085,8 @@ export default function MakerspacePage(): React.ReactElement {
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading workshops...</p>
               </div>
-            ) : eventsData?.items && eventsData.items.length > 0 ? (
-              eventsData.items.map((event) => (
+            ) : eventsData?.data && eventsData.data.length > 0 ? (
+              eventsData.data.map((event) => (
                 <div
                   key={event.id}
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
