@@ -83,6 +83,28 @@ export interface EventReviewSummary {
   rating_distribution: Record<number, number>
 }
 
+export interface ReviewModerationAction {
+  action: 'approve' | 'reject' | 'remove'
+  reason?: string
+}
+
+export interface EventReviewDetailResponse {
+  id: number
+  event_id: number
+  patron_email: string
+  rating: number
+  comment: string | null
+  created_at: string
+  moderation_status: string
+  moderated_by: string | null
+  moderated_at: string | null
+  moderation_reason: string | null
+  is_removed: number
+  removed_by: string | null
+  removed_at: string | null
+  removal_reason: string | null
+}
+
 export interface EventFilters {
   upcoming?: boolean
   category?: string
@@ -261,5 +283,24 @@ export async function getEventReviewSummary(eventId: number): Promise<EventRevie
     return await fetchApi<EventReviewSummary>(`/events/${eventId}/reviews/summary`)
   } catch {
     throw new Error('Failed to fetch review summary')
+  }
+}
+
+export async function moderateReview(
+  token: string,
+  reviewId: number,
+  action: ReviewModerationAction
+): Promise<EventReviewDetailResponse> {
+  try {
+    return await fetchApi<EventReviewDetailResponse>(`/events/reviews/${reviewId}/moderate`, {
+      method: 'POST',
+      token,
+      body: action,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to moderate review')
+    }
+    throw error
   }
 }

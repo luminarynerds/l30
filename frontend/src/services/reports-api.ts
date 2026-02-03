@@ -325,3 +325,30 @@ export async function fetchAllCirculationReports(trendDays: number = 30): Promis
     inventory,
   }
 }
+
+// Financial Reports API Functions
+
+export interface ClearCacheResponse {
+  status: string
+  message: string
+}
+
+/**
+ * Clear the financial reports cache
+ * Forces fresh data generation on next report request
+ * @returns Success status and message
+ */
+export async function clearFinancialCache(): Promise<ClearCacheResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<ClearCacheResponse>('/financial/cache/clear', {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
+}

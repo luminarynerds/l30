@@ -1,4 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { getAccessToken } from '../utils/tokenStore'
 
 // ==================== Catalog Types ====================
 
@@ -313,5 +314,197 @@ export async function bulkUpdateCatalogItems(
       throw new Error(error.detail || 'Failed to bulk update items')
     }
     throw new Error('Failed to bulk update items')
+  }
+}
+
+// ==================== Catalog Item Creation Types ====================
+
+export interface CatalogItemCreateRequest {
+  title: string
+  author?: string | null
+  item_type: ItemType
+  isbn?: string | null
+  publisher?: string | null
+  publication_year?: number | null
+  description?: string | null
+  subjects?: string | null
+  cover_url?: string | null
+  page_count?: number | null
+  location?: string | null
+  barcode?: string | null
+  // Multimedia fields
+  director?: string | null
+  actors?: string | null
+  runtime_minutes?: number | null
+  media_format?: MediaFormat | null
+  content_rating?: ContentRating | null
+  disc_count?: number | null
+  studio?: string | null
+  artist?: string | null
+  track_count?: number | null
+  music_genre?: string | null
+  platform?: string | null
+  player_count?: string | null
+  game_genre?: string | null
+  brand?: string | null
+  model_number?: string | null
+  dimensions?: string | null
+  material?: string | null
+  kit_contents?: string | null
+}
+
+// ==================== Catalog Item Creation Functions ====================
+
+/**
+ * Create a new catalog item.
+ * Requires staff or admin role.
+ */
+export async function createCatalogItem(
+  token: string,
+  item: CatalogItemCreateRequest
+): Promise<CatalogItem> {
+  try {
+    return await fetchApi<CatalogItem>('/catalog', {
+      method: 'POST',
+      token,
+      body: JSON.stringify(item),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create catalog item')
+    }
+    throw new Error('Failed to create catalog item')
+  }
+}
+
+// ==================== Advanced Search Types ====================
+
+export interface AdvancedSearchQuery {
+  field: 'title' | 'author' | 'artist' | 'director' | 'subject' | 'isbn' | 'publisher' | 'brand' | 'platform'
+  value: string
+  operator: 'AND' | 'OR' | 'NOT'
+}
+
+export interface AdvancedSearchFilters {
+  item_type?: ItemType
+  status?: string
+  publication_year_min?: number
+  publication_year_max?: number
+  location?: string
+}
+
+export interface AdvancedSearchRequest {
+  queries: AdvancedSearchQuery[]
+  filters?: AdvancedSearchFilters
+}
+
+export interface AdvancedSearchResponse {
+  items: CatalogItem[]
+  total: number
+  page: number
+  per_page: number
+  pages: number
+  search_params: AdvancedSearchRequest
+}
+
+export interface SimpleAdvancedSearchRequest {
+  title?: string
+  author?: string
+  subject?: string
+  isbn?: string
+  publisher?: string
+  operator?: 'AND' | 'OR'
+  exclude_subject?: string
+  item_type?: ItemType
+  status?: string
+  year_min?: number
+  year_max?: number
+  location?: string
+  page?: number
+  per_page?: number
+}
+
+export interface SimpleAdvancedSearchResponse {
+  results: CatalogItem[]
+  total: number
+  page: number
+  per_page: number
+  pages: number
+}
+
+// ==================== Advanced Search Functions ====================
+
+/**
+ * Advanced catalog search with Boolean operators and field-specific searches.
+ * Supports AND, OR, NOT operators.
+ */
+export async function advancedSearch(
+  request: AdvancedSearchRequest,
+  page: number = 1,
+  perPage: number = 20
+): Promise<AdvancedSearchResponse> {
+  const token = getAccessToken()
+  const params = new URLSearchParams()
+  params.set('page', page.toString())
+  params.set('per_page', perPage.toString())
+
+  try {
+    return await fetchApi<AdvancedSearchResponse>(`/catalog/advanced-search?${params}`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: JSON.stringify(request),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Advanced search failed')
+    }
+    throw new Error('Advanced search failed')
+  }
+}
+
+/**
+ * Simplified advanced catalog search endpoint.
+ * Provides a simpler interface for common search use cases.
+ */
+export async function searchAdvanced(
+  request: SimpleAdvancedSearchRequest
+): Promise<SimpleAdvancedSearchResponse> {
+  const token = getAccessToken()
+
+  try {
+    return await fetchApi<SimpleAdvancedSearchResponse>('/catalog/search/advanced', {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: JSON.stringify(request),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Search failed')
+    }
+    throw new Error('Search failed')
+  }
+}
+
+// ==================== Staff Catalog Functions ====================
+
+/**
+ * Create a new catalog item via staff endpoint.
+ * Requires staff authentication.
+ */
+export async function staffCreateCatalogItem(
+  token: string,
+  item: CatalogItemCreateRequest
+): Promise<CatalogItem> {
+  try {
+    return await fetchApi<CatalogItem>('/staff/catalog', {
+      method: 'POST',
+      token,
+      body: JSON.stringify(item),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create catalog item')
+    }
+    throw new Error('Failed to create catalog item')
   }
 }

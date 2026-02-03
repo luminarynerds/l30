@@ -285,3 +285,26 @@ export async function completeInventoryAudit(auditId: number): Promise<Inventory
     throw error
   }
 }
+
+// Repair API
+export interface RepairRequest {
+  new_condition: 'good' | 'fair' | 'poor'
+  repair_notes?: string
+  repair_cost?: number
+}
+
+export async function repairCopy(copyId: number, data: RepairRequest): Promise<ItemCopy> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<ItemCopy>(`/inventory/copies/${copyId}/repair`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
+}
