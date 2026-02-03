@@ -87,6 +87,15 @@ export * from './legal-api'
 // Book Challenges and Intellectual Freedom domain
 export * from './book-challenges-api'
 
+// Board Committees domain
+export * from './board-committees-api'
+
+// Board Motions domain (motions and resolutions)
+export * from './board-motions-api'
+
+// Recommendations and Similar Items domain
+export * from './recommendations-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'
