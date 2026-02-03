@@ -3,9 +3,16 @@
 ################################################################################
 # LSC Library System - Automated Rollback Script
 ################################################################################
-# Version: 1.0.0
+# Version: 1.1.0
 # Purpose: Rollback failed deployment to previous stable state
 # Usage: ./rollback.sh BACKUP_DIRECTORY
+#
+# WARNING: This script can cause DATA LOSS!
+# - alembic downgrade: DROPS tables and their data
+# - Full database restore: REPLACES all data with backup
+#
+# Before running, ensure you have a current backup.
+# Consider running: python scripts/verify_seed_data.py
 ################################################################################
 
 set -e  # Exit on any error
@@ -188,7 +195,9 @@ stop_services() {
     # Verify services stopped
     if docker-compose -f docker-compose.prod.yml ps | grep -q "Up"; then
         log_warning "Some services still running, forcing stop..."
-        docker-compose -f docker-compose.prod.yml down -v 2>&1 | tee -a "$LOG_FILE"
+        # NOTE: Using 'down' without '-v' to preserve database volumes
+        # The -v flag was removed to prevent accidental data loss
+        docker-compose -f docker-compose.prod.yml down 2>&1 | tee -a "$LOG_FILE"
     fi
 
     log_success "Services stopped"
