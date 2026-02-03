@@ -14,6 +14,7 @@ from ...models.staff_picks import StaffPicksList, StaffPicksItem
 from ...models.catalog import CatalogItem
 from .dependencies import require_staff, get_current_user_optional
 from ...schemas.staff_picks import (
+from .auth import get_current_user
     StaffPicksListCreate,
     StaffPicksListUpdate,
     StaffPicksListResponse,

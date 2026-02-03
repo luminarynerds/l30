@@ -30,6 +30,7 @@ from ...models.user import User, UserRole
 from ...services.recommendation_service import get_recommendation_service
 from ...services.trending_service import get_trending_service
 from .dependencies import require_staff
+from .auth import get_current_user
 
 router = APIRouter(prefix="/staff", tags=["staff-dashboard"])
 
