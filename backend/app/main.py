@@ -10,8 +10,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
                      ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, board, book_challenges,
-                     board_committees, board_motions, board_public_comments, cannabis_strains, card_applications, catalog,
-                     cipa_compliance, circulation, content_flags, financial_reports,
+                     board_committees, board_motions, board_public_comments, branches, cannabis_strains, card_applications, catalog,
+                     cipa_compliance, circulation, consortiums, content_flags, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, gutenberg,
                      homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
@@ -360,6 +360,10 @@ app.include_router(book_challenges.resources_router, prefix="/api/v1")
 
 # Legal Resources
 app.include_router(legal.router, prefix="/api/v1")
+
+# Multi-branch and consortium management
+app.include_router(branches.router, prefix="/api/v1")
+app.include_router(consortiums.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
