@@ -270,7 +270,7 @@ export default function LearnPage() {
           <div className="flex gap-3">
             {isAuthenticated ? (
               <Link
-                to="/learn/settings"
+                to="/account"
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
               >
                 <Settings aria-hidden="true" className="w-5 h-5" />
@@ -705,9 +705,9 @@ export default function LearnPage() {
                       <BarChart3 aria-hidden="true" className="w-5 h-5" />
                       Analytics
                     </Link>
-                    <Link to="/learn/settings" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                    <Link to="/account" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                       <Settings aria-hidden="true" className="w-5 h-5" />
-                      Learning Settings
+                      Account Settings
                     </Link>
                   </>
                 )}
