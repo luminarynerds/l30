@@ -72,6 +72,7 @@ export default function Layout(): React.ReactElement {
       { to: '/databases', label: t('navigation.databases'), icon: Database },
       { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
       { to: '/seed-library', label: 'Seed Library', icon: Leaf },
+      { to: '/banned-books', label: 'Banned Books', icon: BookOpen },
     ],
     [t]
   )
