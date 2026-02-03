@@ -15,6 +15,7 @@ const CatalogItemPage = lazy(() => import('../pages/CatalogItemPage'))
 const EventsPage = lazy(() => import('../pages/EventsPage'))
 const ReadingProgramsPage = lazy(() => import('../pages/ReadingProgramsPage'))
 const ReadingLogsPage = lazy(() => import('../pages/ReadingLogsPage'))
+const ReadingMinutesPage = lazy(() => import('../pages/ReadingMinutesPage'))
 const AdminReadingProgramsPage = lazy(() => import('../pages/AdminReadingProgramsPage'))
 const DigitalResourcesPage = lazy(() => import('../pages/DigitalResourcesPage'))
 const AIToolsPage = lazy(() => import('../pages/AIToolsPage'))
@@ -213,6 +214,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="events/:seriesSlug" element={<EventsPage />} />
               <Route path="programs" element={<ReadingProgramsPage />} />
               <Route path="reading-logs" element={<ReadingLogsPage />} />
+              <Route path="reading-minutes" element={<RequireAuth><ReadingMinutesPage /></RequireAuth>} />
               <Route path="releases" element={<ReleaseRadarPage />} />
               <Route path="digital" element={<DigitalResourcesPage />} />
               <Route path="streaming" element={<StreamingPage />} />
