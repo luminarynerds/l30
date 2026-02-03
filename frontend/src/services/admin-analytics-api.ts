@@ -1,0 +1,230 @@
+/**
+ * Admin Analytics API Service
+ *
+ * Provides staff/admin endpoints for accessing various analytics dashboards including
+ * sharing metrics, circulation stats, reading activity, and more.
+ *
+ * All endpoints require STAFF+ role authentication.
+ */
+
+import { fetchApi, isApiError } from '@/lib/api-client'
+import { getAccessToken } from '../utils/tokenStore'
+
+// ==================== Types ====================
+
+export type TrendDirection = 'up' | 'down' | 'stable'
+
+export interface TrendData {
+  direction: TrendDirection
+  change_percentage: number
+  previous_value: number
+  current_value: number
+}
+
+export interface StatsMetadata {
+  generated_at: string
+  cached: boolean
+  cache_ttl: number
+  time_window: string
+}
+
+export interface SharedResource {
+  resource_id: number
+  resource_type: string
+  title: string
+  author?: string | null
+  share_count: number
+}
+
+export interface PlatformBreakdown {
+  platform: string
+  share_count: number
+  percentage: number
+}
+
+export interface TopSharer {
+  user_id: number
+  user_name: string
+  email: string
+  total_shares: number
+  favorite_platform?: string | null
+}
+
+export interface ShareTrendDataPoint {
+  date: string
+  total_shares: number
+  unique_sharers: number
+}
+
+export interface SharingDashboardResponse {
+  top_shared_resources: SharedResource[]
+  platform_breakdown: PlatformBreakdown[]
+  total_shares: number
+  unique_sharers: number
+  avg_shares_per_user: number
+  top_sharers: TopSharer[]
+  share_trends: ShareTrendDataPoint[]
+  shares_trend?: TrendData | null
+  top_platform: string
+  top_platform_percentage: number
+  metadata: StatsMetadata
+}
+
+export interface GetSharingDashboardParams {
+  /** Number of days to analyze (7-365, default 30) */
+  days?: number
+}
+
+// ==================== API Functions ====================
+
+/**
+ * Get the sharing analytics dashboard with comprehensive metrics.
+ *
+ * Returns detailed sharing analytics including:
+ * - Top 10 most shared resources (books, events, reading lists)
+ * - Share count breakdown by platform (pie chart data)
+ * - Total and unique sharer metrics
+ * - Top 10 most active sharers
+ * - Share trends over the specified period
+ * - Platform usage percentages
+ * - Overall trend vs previous period
+ *
+ * @param params - Optional parameters
+ * @param params.days - Analysis period in days (default 30, range 7-365)
+ * @returns Promise with sharing dashboard data
+ *
+ * @example
+ * ```ts
+ * // Get last 30 days (default)
+ * const dashboard = await getSharingDashboard()
+ *
+ * // Get last 90 days
+ * const dashboard = await getSharingDashboard({ days: 90 })
+ * ```
+ *
+ * @requires STAFF, ADMIN, or SUPER_ADMIN role
+ */
+export async function getSharingDashboard(
+  params?: GetSharingDashboardParams
+): Promise<SharingDashboardResponse> {
+  const token = getAccessToken()
+  const searchParams = new URLSearchParams()
+
+  if (params?.days !== undefined) {
+    // Validate days parameter
+    if (params.days < 7 || params.days > 365) {
+      throw new Error('Days parameter must be between 7 and 365')
+    }
+    searchParams.set('days', params.days.toString())
+  }
+
+  const query = searchParams.toString() ? `?${searchParams}` : ''
+
+  try {
+    return await fetchApi<SharingDashboardResponse>(
+      `/admin/analytics/sharing-dashboard${query}`,
+      { ...(token ? { token } : {}) }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 403) {
+        throw new Error('Access denied. Staff or admin role required.')
+      }
+      throw new Error(error.detail || 'Failed to fetch sharing dashboard')
+    }
+    throw error
+  }
+}
+
+// ==================== Utility Functions ====================
+
+/**
+ * Format date string from ISO format to readable format
+ * @param dateStr - Date string in YYYY-MM-DD or ISO format
+ * @returns Formatted date string (e.g., "Jan 15")
+ */
+export function formatAnalyticsDate(dateStr: string): string {
+  try {
+    const date = new Date(dateStr)
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    })
+  } catch {
+    return dateStr
+  }
+}
+
+/**
+ * Get display color for a sharing platform
+ * @param platform - Platform identifier
+ * @returns Hex color code
+ */
+export function getSharingPlatformColor(platform: string): string {
+  const colors: Record<string, string> = {
+    facebook: '#1877F2',
+    twitter: '#000000',
+    linkedin: '#0A66C2',
+    reddit: '#FF4500',
+    email: '#EA4335',
+    copy_link: '#4F46E5',
+    whatsapp: '#25D366',
+    telegram: '#0088cc',
+    pinterest: '#E60023',
+    threads: '#000000',
+  }
+  return colors[platform.toLowerCase()] || '#6B7280'
+}
+
+/**
+ * Get display name for a sharing platform
+ * @param platform - Platform identifier
+ * @returns Human-readable platform name
+ */
+export function getSharingPlatformDisplayName(platform: string): string {
+  const names: Record<string, string> = {
+    facebook: 'Facebook',
+    twitter: 'Twitter/X',
+    linkedin: 'LinkedIn',
+    reddit: 'Reddit',
+    email: 'Email',
+    copy_link: 'Copy Link',
+    whatsapp: 'WhatsApp',
+    telegram: 'Telegram',
+    pinterest: 'Pinterest',
+    threads: 'Threads',
+  }
+  return names[platform.toLowerCase()] || platform.charAt(0).toUpperCase() + platform.slice(1)
+}
+
+/**
+ * Get trend indicator text
+ * @param trend - Trend data
+ * @returns Human-readable trend description
+ */
+export function getTrendDescription(trend: TrendData): string {
+  const direction = trend.direction === 'up' ? 'increased' : trend.direction === 'down' ? 'decreased' : 'remained stable'
+  const percentage = Math.abs(trend.change_percentage).toFixed(1)
+
+  if (trend.direction === 'stable') {
+    return 'Remained stable compared to previous period'
+  }
+
+  return `${direction.charAt(0).toUpperCase() + direction.slice(1)} by ${percentage}% compared to previous period`
+}
+
+/**
+ * Get trend arrow icon character
+ * @param direction - Trend direction
+ * @returns Arrow character
+ */
+export function getTrendArrow(direction: TrendDirection): string {
+  switch (direction) {
+    case 'up':
+      return '\u2191' // ↑
+    case 'down':
+      return '\u2193' // ↓
+    default:
+      return '\u2194' // ↔
+  }
+}
