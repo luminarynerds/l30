@@ -7,30 +7,38 @@ import {
   RefreshCw,
   Loader2,
   Trash2,
+  BarChart3,
+  Clock,
   Zap,
-  Shield,
-  TrendingUp,
-  BookOpen,
-  Search,
-  RotateCcw,
   CheckCircle,
-  AlertTriangle,
-  Info,
+  XCircle,
+  TrendingUp,
+  TrendingDown,
+  Layers,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
-interface CacheMetricsData {
+// Interface for individual service cache metrics
+interface ServiceCacheMetrics {
   cache_hits: number
   cache_misses: number
   total_requests: number
   hit_rate_percent: number
   ttl_seconds?: number
+  by_prefix?: Record<string, {
+    hits: number
+    misses: number
+    total: number
+    hit_rate_percent: number
+  }>
 }
 
-interface CacheStats {
-  permissions: CacheMetricsData
-  recommendations: CacheMetricsData
-  trending: CacheMetricsData
+// Interface for the full cache metrics response
+interface CacheMetricsResponse {
+  catalog: ServiceCacheMetrics
+  permissions: ServiceCacheMetrics
+  recommendations: ServiceCacheMetrics
+  trending: ServiceCacheMetrics
 }
 
 interface CacheClearResponse {
@@ -89,10 +97,9 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
-  const [stats, setStats] = useState<CacheStats | null>(null)
-  const [clearingCache, setClearingCache] = useState<string | null>(null)
-  const [lastClearResult, setLastClearResult] = useState<CacheClearResponse | null>(null)
-  const [resetMetrics, setResetMetrics] = useState(false)
+  const [stats, setStats] = useState<CacheMetricsResponse | null>(null)
+  const [viewMode, setViewMode] = useState<"overview" | "catalog" | "services">("overview")
+  const [clearingCache, setClearingCache] = useState(false)
 
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || (user && !["ADMIN", "SUPER_ADMIN", "STAFF"].includes(user.role)))) {
@@ -174,18 +181,16 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
     return "bg-red-500"
   }
 
-  const getCacheStats = (cacheId: string): CacheMetricsData | null => {
-    if (!stats) return null
-    switch (cacheId) {
-      case "permissions":
-        return stats.permissions
-      case "recommendations":
-        return stats.recommendations
-      case "trending":
-        return stats.trending
-      default:
-        return null
-    }
+  const getTotalStats = (): { hits: number; misses: number; total: number; hitRate: number } => {
+    if (!stats) return { hits: 0, misses: 0, total: 0, hitRate: 0 }
+
+    const services = [stats.catalog, stats.permissions, stats.recommendations, stats.trending]
+    const hits = services.reduce((sum, s) => sum + (s?.cache_hits || 0), 0)
+    const misses = services.reduce((sum, s) => sum + (s?.cache_misses || 0), 0)
+    const total = hits + misses
+    const hitRate = total > 0 ? (hits / total) * 100 : 0
+
+    return { hits, misses, total, hitRate }
   }
 
   if (authLoading) {
@@ -200,6 +205,8 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
     return <></>
   }
 
+  const totalStats = getTotalStats()
+
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
@@ -213,7 +220,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                 Cache Management
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Monitor cache performance and clear caches for troubleshooting
+                Monitor cache hit/miss ratios across all services
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -240,20 +247,24 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
             </div>
           </div>
 
-          {/* Info Banner */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
-            <div className="flex gap-3">
-              <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-              <div className="text-sm text-blue-800 dark:text-blue-200">
-                <p className="font-medium mb-1">When to clear caches:</p>
-                <ul className="list-disc list-inside space-y-1 text-blue-700 dark:text-blue-300">
-                  <li>After bulk data imports or updates</li>
-                  <li>When troubleshooting stale data issues</li>
-                  <li>After permission or role configuration changes</li>
-                  <li>When recommendation or trending data seems incorrect</li>
-                </ul>
-              </div>
-            </div>
+          {/* View Toggle */}
+          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+            {(["overview", "catalog", "services"] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setViewMode(mode)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
+                  viewMode === mode
+                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                }`}
+              >
+                {mode === "overview" && <BarChart3 className="w-4 h-4" />}
+                {mode === "catalog" && <Database className="w-4 h-4" />}
+                {mode === "services" && <Layers className="w-4 h-4" />}
+                {mode}
+              </button>
+            ))}
           </div>
 
           {/* Reset Metrics Toggle */}
@@ -311,31 +322,234 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
             </div>
           ) : (
             <>
-              {/* Cache Types Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {CACHE_TYPES.map((cacheType) => {
-                  const cacheStats = getCacheStats(cacheType.id)
-                  const isClearing = clearingCache === cacheType.prefix
+              {viewMode === "overview" && (
+                <>
+                  {/* Overall Metrics */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                        <Zap className="w-4 h-4" />
+                        <span className="text-xs uppercase">Overall Hit Rate</span>
+                      </div>
+                      <p className={`text-2xl font-bold ${getHitRateColor(totalStats.hitRate)}`}>
+                        {totalStats.hitRate.toFixed(1)}%
+                      </p>
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        Across all services
+                      </p>
+                    </div>
 
-                  return (
-                    <div
-                      key={cacheType.id}
-                      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
-                    >
-                      <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className={`p-2 rounded-lg bg-${cacheType.color}-100 dark:bg-${cacheType.color}-900/30 text-${cacheType.color}-600 dark:text-${cacheType.color}-400`}>
-                              {cacheType.icon}
-                            </div>
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                        <CheckCircle className="w-4 h-4 text-green-500" />
+                        <span className="text-xs uppercase">Cache Hits</span>
+                      </div>
+                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                        {totalStats.hits.toLocaleString()}
+                      </p>
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        Served from cache
+                      </p>
+                    </div>
+
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                        <XCircle className="w-4 h-4 text-red-500" />
+                        <span className="text-xs uppercase">Cache Misses</span>
+                      </div>
+                      <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                        {totalStats.misses.toLocaleString()}
+                      </p>
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        Fetched from database
+                      </p>
+                    </div>
+
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                        <BarChart3 className="w-4 h-4" />
+                        <span className="text-xs uppercase">Total Requests</span>
+                      </div>
+                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                        {totalStats.total.toLocaleString()}
+                      </p>
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        Since last restart
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Service Comparison */}
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                      Cache Performance by Service
+                    </h3>
+                    <div className="space-y-4">
+                      {[
+                        { name: "Catalog", data: stats.catalog, description: "Search, books, materials" },
+                        { name: "Permissions", data: stats.permissions, description: "User authorization" },
+                        { name: "Recommendations", data: stats.recommendations, description: "Book recommendations" },
+                        { name: "Trending", data: stats.trending, description: "Popular items" },
+                      ].map((service) => (
+                        <div key={service.name} className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                          <div className="flex items-center justify-between mb-2">
                             <div>
-                              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                                {cacheType.name}
-                              </h3>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
-                                {cacheType.description}
+                              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                                {service.name}
+                              </p>
+                              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                {service.description}
                               </p>
                             </div>
+                            <div className="text-right">
+                              <p className={`text-lg font-bold ${getHitRateColor(service.data?.hit_rate_percent || 0)}`}>
+                                {(service.data?.hit_rate_percent || 0).toFixed(1)}%
+                              </p>
+                              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                {(service.data?.total_requests || 0).toLocaleString()} requests
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="flex-1 bg-lsc-cream dark:bg-earth-600 rounded-full h-2">
+                              <div
+                                className={`h-2 rounded-full ${getHitRateBgColor(service.data?.hit_rate_percent || 0)}`}
+                                style={{ width: `${service.data?.hit_rate_percent || 0}%` }}
+                              />
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                            <span className="text-green-600 dark:text-green-400">
+                              {(service.data?.cache_hits || 0).toLocaleString()} hits
+                            </span>
+                            <span className="text-red-600 dark:text-red-400">
+                              {(service.data?.cache_misses || 0).toLocaleString()} misses
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {viewMode === "catalog" && (
+                <div className="space-y-6">
+                  {/* Catalog Cache Summary */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                        <Zap className="w-4 h-4" />
+                        <span className="text-xs uppercase">Catalog Hit Rate</span>
+                      </div>
+                      <p className={`text-2xl font-bold ${getHitRateColor(stats.catalog?.hit_rate_percent || 0)}`}>
+                        {(stats.catalog?.hit_rate_percent || 0).toFixed(1)}%
+                      </p>
+                    </div>
+
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                        <CheckCircle className="w-4 h-4 text-green-500" />
+                        <span className="text-xs uppercase">Hits</span>
+                      </div>
+                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                        {(stats.catalog?.cache_hits || 0).toLocaleString()}
+                      </p>
+                    </div>
+
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                        <XCircle className="w-4 h-4 text-red-500" />
+                        <span className="text-xs uppercase">Misses</span>
+                      </div>
+                      <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                        {(stats.catalog?.cache_misses || 0).toLocaleString()}
+                      </p>
+                    </div>
+
+                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                        <Clock className="w-4 h-4" />
+                        <span className="text-xs uppercase">TTL</span>
+                      </div>
+                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                        {Math.floor((stats.catalog?.ttl_seconds || 300) / 60)}m
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Catalog Cache by Prefix */}
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                      Catalog Cache by Endpoint
+                    </h3>
+                    {!stats.catalog?.by_prefix || Object.keys(stats.catalog.by_prefix).length === 0 ? (
+                      <div className="text-center py-8">
+                        <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No cache data yet</p>
+                        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+                          Metrics will appear after catalog requests are made
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {Object.entries(stats.catalog.by_prefix)
+                          .sort((a, b) => b[1].total - a[1].total)
+                          .map(([prefix, data]) => (
+                          <div key={prefix} className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <div>
+                                <p className="font-mono text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                                  {prefix}
+                                </p>
+                                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                  {data.total.toLocaleString()} total requests
+                                </p>
+                              </div>
+                              <div className="text-right">
+                                <p className={`text-lg font-bold ${getHitRateColor(data.hit_rate_percent)}`}>
+                                  {data.hit_rate_percent.toFixed(1)}%
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="flex-1 bg-lsc-cream dark:bg-earth-600 rounded-full h-2">
+                                <div
+                                  className={`h-2 rounded-full ${getHitRateBgColor(data.hit_rate_percent)}`}
+                                  style={{ width: `${data.hit_rate_percent}%` }}
+                                />
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between mt-2 text-xs">
+                              <span className="text-green-600 dark:text-green-400">
+                                {data.hits.toLocaleString()} hits
+                              </span>
+                              <span className="text-red-600 dark:text-red-400">
+                                {data.misses.toLocaleString()} misses
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Cache Health Indicators */}
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                      Cache Health Analysis
+                    </h3>
+                    <div className="space-y-3">
+                      {(stats.catalog?.hit_rate_percent || 0) >= 70 ? (
+                        <div className="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                          <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
+                          <div>
+                            <p className="font-medium text-green-800 dark:text-green-300">
+                              Good cache performance
+                            </p>
+                            <p className="text-sm text-green-700 dark:text-green-400">
+                              Frequently accessed catalog items are being served from cache effectively.
+                            </p>
                           </div>
                           <button
                             onClick={() => handleClearCache(cacheType.prefix)}
@@ -350,150 +564,119 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                             Clear
                           </button>
                         </div>
-                      </div>
-
-                      {cacheStats ? (
-                        <div className="p-4 space-y-3">
-                          {/* Hit Rate */}
+                      ) : (stats.catalog?.hit_rate_percent || 0) >= 40 ? (
+                        <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+                          <TrendingDown className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5" />
                           <div>
-                            <div className="flex items-center justify-between mb-1">
-                              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                                Hit Rate
-                              </span>
-                              <span className={`text-sm font-bold ${getHitRateColor(cacheStats.hit_rate_percent)}`}>
-                                {cacheStats.hit_rate_percent.toFixed(1)}%
-                              </span>
-                            </div>
-                            <div className="h-2 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
-                              <div
-                                className={`h-full ${getHitRateBgColor(cacheStats.hit_rate_percent)} transition-all`}
-                                style={{ width: `${Math.min(100, cacheStats.hit_rate_percent)}%` }}
-                              />
-                            </div>
-                          </div>
-
-                          {/* Stats Grid */}
-                          <div className="grid grid-cols-3 gap-2 text-center">
-                            <div className="p-2 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                              <p className="text-lg font-bold text-green-600 dark:text-green-400">
-                                {cacheStats.cache_hits.toLocaleString()}
-                              </p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Hits</p>
-                            </div>
-                            <div className="p-2 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                              <p className="text-lg font-bold text-red-600 dark:text-red-400">
-                                {cacheStats.cache_misses.toLocaleString()}
-                              </p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Misses</p>
-                            </div>
-                            <div className="p-2 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                              <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
-                                {cacheStats.total_requests.toLocaleString()}
-                              </p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Total</p>
-                            </div>
-                          </div>
-
-                          {/* TTL if available */}
-                          {cacheStats.ttl_seconds && (
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-center">
-                              TTL: {Math.floor(cacheStats.ttl_seconds / 60)} minutes
+                            <p className="font-medium text-amber-800 dark:text-amber-300">
+                              Moderate cache performance
                             </p>
-                          )}
+                            <p className="text-sm text-amber-700 dark:text-amber-400">
+                              Consider if TTL is too short or if cache is being invalidated too frequently.
+                            </p>
+                          </div>
+                        </div>
+                      ) : (stats.catalog?.total_requests || 0) > 0 ? (
+                        <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                          <TrendingDown className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
+                          <div>
+                            <p className="font-medium text-red-800 dark:text-red-300">
+                              Low cache performance
+                            </p>
+                            <p className="text-sm text-red-700 dark:text-red-400">
+                              Most requests are hitting the database. Review cache invalidation patterns.
+                            </p>
+                          </div>
                         </div>
                       ) : (
-                        <div className="p-4 text-center text-lsc-dark/50 dark:text-lsc-cream/50">
-                          <Database className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                          <p className="text-sm">No metrics available</p>
+                        <div className="flex items-start gap-3 p-3 bg-gray-50 dark:bg-gray-900/20 rounded-lg">
+                          <Database className="w-5 h-5 text-gray-600 dark:text-gray-400 mt-0.5" />
+                          <div>
+                            <p className="font-medium text-gray-800 dark:text-gray-300">
+                              No data yet
+                            </p>
+                            <p className="text-sm text-gray-700 dark:text-gray-400">
+                              Cache metrics will appear after catalog requests are made.
+                            </p>
+                          </div>
                         </div>
                       )}
-                    </div>
-                  )
-                })}
-              </div>
-
-              {/* Overall Summary */}
-              {stats && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <Zap className="w-5 h-5 text-lsc-orange" />
-                    Overall Cache Performance
-                  </h3>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {/* Total Hits */}
-                    <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-xl">
-                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                        {(
-                          stats.permissions.cache_hits +
-                          stats.recommendations.cache_hits +
-                          stats.trending.cache_hits
-                        ).toLocaleString()}
-                      </p>
-                      <p className="text-sm text-green-700 dark:text-green-300">Total Hits</p>
-                    </div>
-
-                    {/* Total Misses */}
-                    <div className="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-xl">
-                      <p className="text-2xl font-bold text-red-600 dark:text-red-400">
-                        {(
-                          stats.permissions.cache_misses +
-                          stats.recommendations.cache_misses +
-                          stats.trending.cache_misses
-                        ).toLocaleString()}
-                      </p>
-                      <p className="text-sm text-red-700 dark:text-red-300">Total Misses</p>
-                    </div>
-
-                    {/* Total Requests */}
-                    <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-                      <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                        {(
-                          stats.permissions.total_requests +
-                          stats.recommendations.total_requests +
-                          stats.trending.total_requests
-                        ).toLocaleString()}
-                      </p>
-                      <p className="text-sm text-blue-700 dark:text-blue-300">Total Requests</p>
-                    </div>
-
-                    {/* Average Hit Rate */}
-                    <div className="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
-                      {(() => {
-                        const totalHits = stats.permissions.cache_hits + stats.recommendations.cache_hits + stats.trending.cache_hits
-                        const totalRequests = stats.permissions.total_requests + stats.recommendations.total_requests + stats.trending.total_requests
-                        const avgRate = totalRequests > 0 ? (totalHits / totalRequests) * 100 : 0
-                        return (
-                          <>
-                            <p className={`text-2xl font-bold ${getHitRateColor(avgRate)}`}>
-                              {avgRate.toFixed(1)}%
-                            </p>
-                            <p className="text-sm text-purple-700 dark:text-purple-300">Avg Hit Rate</p>
-                          </>
-                        )
-                      })()}
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Warning for Low Hit Rates */}
-              {stats && (
-                stats.permissions.hit_rate_percent < 50 ||
-                stats.recommendations.hit_rate_percent < 50 ||
-                stats.trending.hit_rate_percent < 50
-              ) && (
-                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-                  <div className="flex gap-3">
-                    <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                    <div className="text-sm text-amber-800 dark:text-amber-200">
-                      <p className="font-medium mb-1">Low cache hit rate detected</p>
-                      <p className="text-amber-700 dark:text-amber-300">
-                        One or more caches have a hit rate below 50%. This may indicate cache configuration issues
-                        or that caches are being cleared too frequently. Consider investigating if this persists.
-                      </p>
+              {viewMode === "services" && (
+                <div className="grid gap-6 md:grid-cols-2">
+                  {[
+                    { name: "Catalog", data: stats.catalog, icon: Database, description: "Search, books, materials, individual items" },
+                    { name: "Permissions", data: stats.permissions, icon: CheckCircle, description: "User authorization and role checks" },
+                    { name: "Recommendations", data: stats.recommendations, icon: TrendingUp, description: "Book recommendations engine" },
+                    { name: "Trending", data: stats.trending, icon: Zap, description: "Popular and trending items" },
+                  ].map((service) => (
+                    <div key={service.name} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
+                          <service.icon className="w-5 h-5 text-lsc-orange" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                            {service.name}
+                          </h3>
+                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                            {service.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Hit Rate</span>
+                            <span className={`font-bold ${getHitRateColor(service.data?.hit_rate_percent || 0)}`}>
+                              {(service.data?.hit_rate_percent || 0).toFixed(1)}%
+                            </span>
+                          </div>
+                          <div className="bg-lsc-cream dark:bg-earth-600 rounded-full h-2">
+                            <div
+                              className={`h-2 rounded-full ${getHitRateBgColor(service.data?.hit_rate_percent || 0)}`}
+                              style={{ width: `${service.data?.hit_rate_percent || 0}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 text-center">
+                          <div className="p-2 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                            <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                              {(service.data?.total_requests || 0).toLocaleString()}
+                            </p>
+                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Total</p>
+                          </div>
+                          <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <p className="text-lg font-bold text-green-600 dark:text-green-400">
+                              {(service.data?.cache_hits || 0).toLocaleString()}
+                            </p>
+                            <p className="text-xs text-green-700 dark:text-green-400">Hits</p>
+                          </div>
+                          <div className="p-2 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                            <p className="text-lg font-bold text-red-600 dark:text-red-400">
+                              {(service.data?.cache_misses || 0).toLocaleString()}
+                            </p>
+                            <p className="text-xs text-red-700 dark:text-red-400">Misses</p>
+                          </div>
+                        </div>
+
+                        {service.data?.ttl_seconds && (
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Cache TTL</span>
+                            <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                              {Math.floor(service.data.ttl_seconds / 60)} minutes
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
               )}
             </>
