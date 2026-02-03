@@ -92,6 +92,7 @@ from ...services.bibframe_rdf_service import bibframe_rdf_service
 from ...services.loc_bibframe_service import loc_bibframe_service
 from ...services.marc_to_bibframe_service import marc_to_bibframe_service
 from ...services.schema_org_service import schema_org_service
+from .auth import get_current_user
 
 router = APIRouter(prefix="/linked-data", tags=["Linked Data"])
 

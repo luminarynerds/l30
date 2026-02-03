@@ -32,6 +32,7 @@ from ...schemas.indie_author import (
 from ...services.indie_ebook_service import get_file_service
 from ...services.virus_scanner import get_virus_scanner, ScanResult
 from ..v1.auth import get_current_user
+from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
 

@@ -19,6 +19,7 @@ from ...core.database import get_db
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.user import User, UserRole
 from ..v1.auth import get_current_user
+from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
 

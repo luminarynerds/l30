@@ -32,6 +32,7 @@ from ...schemas.indie_author import (
     AuthorDashboardStats
 )
 from ..v1.auth import get_current_user
+from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
 
