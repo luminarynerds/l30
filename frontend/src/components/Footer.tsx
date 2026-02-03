@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import { useTranslation } from '../i18n/I18nContext'
+import { subscribeToNewsletter } from '../services/marketing-api'
 
 // Custom X (Twitter) icon since lucide doesn't have the new X logo
 function XIcon({ className }: { className?: string }) {
@@ -157,9 +158,11 @@ export default function Footer() {
     setIsSubscribing(true)
     setSubscribeStatus('idle')
 
-    // Simulate API call - replace with actual implementation
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      await subscribeToNewsletter({
+        email,
+        consent_source: 'newsletter_form',
+      })
       setSubscribeStatus('success')
       setEmail('')
     } catch {
