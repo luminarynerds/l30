@@ -26,18 +26,11 @@ export interface Event {
   review_count: number
 }
 
-export interface PaginationInfo {
+export interface EventsResult {
+  items: Event[]
+  total: number
   page: number
   per_page: number
-  total: number
-  total_pages: number
-  has_next: boolean
-  has_previous: boolean
-}
-
-export interface EventsResult {
-  data: Event[]
-  pagination: PaginationInfo
 }
 
 export interface RegistrationCreate {
@@ -83,26 +76,32 @@ export interface EventReviewSummary {
   rating_distribution: Record<number, number>
 }
 
-export interface ReviewModerationAction {
-  action: 'approve' | 'reject' | 'remove'
-  reason?: string
-}
-
 export interface EventReviewDetailResponse {
   id: number
   event_id: number
   patron_email: string
   rating: number
   comment: string | null
-  created_at: string
   moderation_status: string
   moderated_by: string | null
   moderated_at: string | null
   moderation_reason: string | null
   is_removed: number
+  removal_reason: string | null
   removed_by: string | null
   removed_at: string | null
-  removal_reason: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ReviewModerationAction {
+  action: 'approve' | 'reject' | 'remove'
+  reason?: string
+}
+
+export interface EventReviewEditRequest {
+  comment: string
+  reason?: string
 }
 
 export interface EventFilters {
@@ -156,7 +155,6 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
     if (filters.tag) params.set('tag', filters.tag)
     if (filters.featured_only) params.set('featured_only', 'true')
     if (filters.series_id) params.set('series_id', filters.series_id)
-    if (filters.search) params.set('search', filters.search)
     if (filters.page) params.set('page', String(filters.page))
     if (filters.per_page) params.set('per_page', String(filters.per_page))
 
@@ -286,7 +284,30 @@ export async function getEventReviewSummary(eventId: number): Promise<EventRevie
   }
 }
 
-export async function moderateReview(
+// ==================== Admin Registration Functions ====================
+
+export async function adminCancelRegistration(
+  token: string,
+  eventId: number,
+  registrationId: number
+): Promise<void> {
+  try {
+    await fetchApi<void>(`/events/${eventId}/registrations/${registrationId}/admin`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to cancel registration')
+    }
+    throw error
+  }
+}
+
+// ==================== Review Moderation Functions ====================
+
+export async function moderateEventReview(
   token: string,
   reviewId: number,
   action: ReviewModerationAction
@@ -300,6 +321,40 @@ export async function moderateReview(
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to moderate review')
+    }
+    throw error
+  }
+}
+
+export async function editEventReview(
+  token: string,
+  reviewId: number,
+  data: EventReviewEditRequest
+): Promise<EventReviewDetailResponse> {
+  try {
+    return await fetchApi<EventReviewDetailResponse>(`/events/reviews/${reviewId}/edit`, {
+      method: 'PATCH',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to edit review')
+    }
+    throw error
+  }
+}
+
+export async function deleteEventReview(token: string, reviewId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/events/reviews/${reviewId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete review')
     }
     throw error
   }

@@ -180,6 +180,52 @@ export interface StaffEquipmentCreate {
 
 export type StaffEquipmentUpdate = Partial<StaffEquipmentCreate>
 
+// Patron Reservation Types (for public room booking endpoints)
+export interface PatronReservationCreate {
+  room_id: number
+  start_time: string
+  end_time: string
+  purpose: string
+  attendee_count: number
+  equipment_requested?: string[]
+  contact_name?: string
+  contact_email?: string
+  contact_phone?: string
+  is_recurring?: boolean
+  recurrence_pattern?: 'weekly' | 'biweekly' | 'monthly'
+  recurrence_end_date?: string
+}
+
+export type PatronReservationUpdate = Partial<PatronReservationCreate>
+
+export interface PatronReservation {
+  id: number
+  room_id: number
+  patron_id?: number
+  start_time: string
+  end_time: string
+  status: string
+  purpose?: string
+  attendee_count?: number
+  equipment_requested?: string[]
+  contact_name?: string
+  contact_email?: string
+  contact_phone?: string
+  room_name?: string
+  patron_name?: string
+  is_recurring?: boolean
+  recurrence_pattern?: string
+  checked_in_at?: string
+  created_at?: string
+}
+
+export interface PatronReservationListResponse {
+  items: PatronReservation[]
+  total: number
+  page: number
+  per_page: number
+}
+
 // Report Types
 export interface RoomUtilizationReport {
   room_id: number
@@ -634,37 +680,20 @@ export async function getNoShowReport(
   }
 }
 
-// ==================== Public Room Reservations ====================
-
-export interface PublicReservationCreate {
-  room_id: number
-  start_time: string
-  end_time: string
-  purpose: string
-  attendee_count: number
-  equipment_requested?: string[]
-  contact_name?: string
-  contact_email?: string
-  contact_phone?: string
-  is_recurring?: boolean
-  recurrence_pattern?: string
-  recurrence_end_date?: string
-}
+// ==================== Patron Reservation Functions ====================
 
 /**
- * Create a public room reservation (patron-facing).
- *
+ * Create a new room reservation (patron endpoint).
  * Study rooms and computer labs are auto-approved.
  * Meeting rooms and event spaces require staff approval.
- * Recurring reservations always require staff approval.
  */
-export async function createPublicReservation(
+export async function createPatronReservation(
   token: string,
   roomId: number,
-  data: PublicReservationCreate
-): Promise<StaffReservation> {
+  data: PatronReservationCreate
+): Promise<PatronReservation> {
   try {
-    return await fetchApi<StaffReservation>(`/rooms/${roomId}/reservations`, {
+    return await fetchApi<PatronReservation>(`/rooms/${roomId}/reservations`, {
       method: 'POST',
       token,
       body: { ...data, room_id: roomId },
@@ -678,17 +707,76 @@ export async function createPublicReservation(
 }
 
 /**
- * Check in to a confirmed reservation (patron self-service).
- *
+ * Update a reservation owned by the current user.
+ * Only pending or confirmed reservations can be modified.
+ * Modifying a confirmed meeting room reservation will set it back to pending.
+ */
+export async function updatePatronReservation(
+  token: string,
+  reservationId: number,
+  data: PatronReservationUpdate
+): Promise<PatronReservation> {
+  try {
+    return await fetchApi<PatronReservation>(
+      `/rooms/my/reservations/${reservationId}`,
+      {
+        method: 'PUT',
+        token,
+        body: data,
+      }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update reservation')
+    }
+    throw error
+  }
+}
+
+/**
+ * Cancel a reservation owned by the current user.
+ * For recurring reservations, optionally cancel all future occurrences.
+ */
+export async function cancelPatronReservation(
+  token: string,
+  reservationId: number,
+  options?: {
+    reason?: string
+    cancel_future?: boolean
+  }
+): Promise<void> {
+  try {
+    const params = new URLSearchParams()
+    if (options?.reason) params.set('reason', options.reason)
+    if (options?.cancel_future) params.set('cancel_future', 'true')
+
+    const queryString = params.toString()
+    const url = `/rooms/my/reservations/${reservationId}${queryString ? `?${queryString}` : ''}`
+
+    await fetchApi<void>(url, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to cancel reservation')
+    }
+    throw error
+  }
+}
+
+/**
+ * Check in to a confirmed reservation.
  * Check-in is available starting 15 minutes before the reservation start time.
  * Reservations not checked in within 15 minutes of start time will be marked as no-show.
  */
-export async function patronCheckIn(
+export async function checkInPatronReservation(
   token: string,
   reservationId: number
-): Promise<StaffReservation> {
+): Promise<PatronReservation> {
   try {
-    return await fetchApi<StaffReservation>(
+    return await fetchApi<PatronReservation>(
       `/rooms/my/reservations/${reservationId}/check-in`,
       {
         method: 'POST',
