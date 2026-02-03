@@ -227,6 +227,57 @@ class TestCertificationVerification:
 
         assert sample_certification.status == CertificationStatus.active
 
+    @pytest.mark.asyncio
+    async def test_complete_training_records_timestamp(self, mock_db):
+        """Record completed training for a patron certification."""
+        certification = MagicMock(spec=MakerspaceCertification)
+        certification.training_completed_at = None
+
+        completed_at = datetime(2024, 5, 10, 15, 30, tzinfo=timezone.utc)
+        with patch("app.services.makerspace_service.datetime") as datetime_mock:
+            datetime_mock.now.return_value = completed_at
+            datetime_mock.side_effect = datetime
+
+            result = await CertificationService.complete_training(mock_db, certification)
+
+        assert result.training_completed_at == completed_at
+        mock_db.commit.assert_awaited_once()
+        mock_db.refresh.assert_awaited_once_with(certification)
+
+
+class TestTrainingVerification:
+    """Tests for verifying training before equipment use."""
+
+    @pytest.mark.asyncio
+    async def test_reservation_requires_training_completion(
+        self, mock_db, sample_user, sample_resource
+    ):
+        """Verify training is checked before allowing equipment use."""
+        start_time = datetime.now(timezone.utc) + timedelta(days=1)
+        end_time = start_time + timedelta(hours=2)
+
+        with patch.object(
+            MakerspaceResourceService,
+            "get_by_id",
+            AsyncMock(return_value=sample_resource),
+        ), patch.object(
+            CertificationService,
+            "check_user_certified",
+            AsyncMock(return_value=False),
+        ) as check_certified:
+            with pytest.raises(ValueError, match="not certified"):
+                await ReservationService.create(
+                    mock_db,
+                    user_id=sample_user.id,
+                    resource_id=sample_resource.id,
+                    start_time=start_time,
+                    end_time=end_time,
+                )
+
+        check_certified.assert_awaited_once_with(
+            mock_db, sample_user.id, sample_resource.certification_type_id
+        )
+
 
 # =============================================================================
 # Reservation Approval Workflow Tests
