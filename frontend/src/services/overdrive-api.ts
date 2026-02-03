@@ -491,3 +491,192 @@ export function isOverDriveCheckout(
 export function isOverDriveHold(item: UnifiedHold | OverDriveHold): item is OverDriveHold {
   return 'overdrive_hold_id' in item
 }
+
+// ==================== Webhook Types ====================
+
+export interface WebhookConfig {
+  enabled: boolean
+  endpoint_url: string
+  secret_configured: boolean
+  signature_verification: boolean
+  retry_enabled: boolean
+  retry_max_attempts: number
+  retry_delay_seconds: number
+  event_types_enabled: string[]
+  created_at?: string
+  updated_at?: string
+}
+
+export interface WebhookHealth {
+  ok: boolean
+  overdrive_enabled: boolean
+  webhook_configured: boolean
+  last_received?: string
+  last_processed?: string
+  error_rate_24h?: number
+}
+
+export interface WebhookEvent {
+  id: number
+  event_type: string
+  payload_preview?: string
+  signature_valid: boolean
+  processed: boolean
+  processed_at?: string
+  error?: string
+  retry_count: number
+  created_at: string
+}
+
+export interface WebhookStats {
+  events_received_24h: number
+  events_processed_24h: number
+  events_failed_24h: number
+  avg_processing_time_ms: number
+  event_type_breakdown: Record<string, number>
+}
+
+export interface WebhookEventsResponse {
+  events: WebhookEvent[]
+  total: number
+  offset: number
+  limit: number
+}
+
+// ==================== Webhook API Functions ====================
+
+export async function getWebhookConfig(token: string): Promise<WebhookConfig> {
+  try {
+    return await fetchApi<WebhookConfig>('/overdrive-webhooks/config', { token })
+  } catch {
+    return {
+      enabled: false,
+      endpoint_url: `${window.location.origin}/api/v1/webhooks/overdrive/notify`,
+      secret_configured: false,
+      signature_verification: true,
+      retry_enabled: true,
+      retry_max_attempts: 3,
+      retry_delay_seconds: 60,
+      event_types_enabled: [],
+    }
+  }
+}
+
+export async function updateWebhookConfig(
+  token: string,
+  config: Partial<WebhookConfig> & { webhook_secret?: string }
+): Promise<WebhookConfig> {
+  return await fetchApi<WebhookConfig>('/overdrive-webhooks/config', {
+    method: 'PUT',
+    token,
+    body: config,
+  })
+}
+
+export async function getWebhookHealth(): Promise<WebhookHealth> {
+  try {
+    return await fetchApi<WebhookHealth>('/webhooks/overdrive/health')
+  } catch {
+    return {
+      ok: false,
+      overdrive_enabled: false,
+      webhook_configured: false,
+    }
+  }
+}
+
+export async function getWebhookEvents(
+  token: string,
+  options?: {
+    limit?: number
+    offset?: number
+    status?: 'all' | 'processed' | 'failed' | 'pending'
+    event_type?: string
+  }
+): Promise<WebhookEventsResponse> {
+  const params = new URLSearchParams()
+  if (options?.limit) params.append('limit', String(options.limit))
+  if (options?.offset) params.append('offset', String(options.offset))
+  if (options?.status && options.status !== 'all') params.append('status', options.status)
+  if (options?.event_type) params.append('event_type', options.event_type)
+
+  try {
+    return await fetchApi<WebhookEventsResponse>(
+      `/overdrive-webhooks/events?${params}`,
+      { token }
+    )
+  } catch {
+    return { events: [], total: 0, offset: 0, limit: 50 }
+  }
+}
+
+export async function getWebhookStats(token: string): Promise<WebhookStats> {
+  try {
+    return await fetchApi<WebhookStats>('/overdrive-webhooks/stats', { token })
+  } catch {
+    return {
+      events_received_24h: 0,
+      events_processed_24h: 0,
+      events_failed_24h: 0,
+      avg_processing_time_ms: 0,
+      event_type_breakdown: {},
+    }
+  }
+}
+
+export async function testWebhook(token: string): Promise<{ success: boolean; message?: string }> {
+  try {
+    return await fetchApi<{ success: boolean; message?: string }>(
+      '/overdrive-webhooks/test',
+      {
+        method: 'POST',
+        token,
+      }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      return { success: false, message: error.detail || 'Test failed' }
+    }
+    return { success: false, message: 'Test failed' }
+  }
+}
+
+export async function retryWebhookEvent(
+  token: string,
+  eventId: number
+): Promise<{ ok: boolean; message: string }> {
+  try {
+    return await fetchApi<{ ok: boolean; message: string }>(
+      `/overdrive-webhooks/events/${eventId}/retry`,
+      {
+        method: 'POST',
+        token,
+      }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Retry failed')
+    }
+    throw error
+  }
+}
+
+export async function deleteWebhookEvent(
+  token: string,
+  eventId: number
+): Promise<{ ok: boolean; message: string }> {
+  try {
+    return await fetchApi<{ ok: boolean; message: string }>(
+      `/overdrive-webhooks/events/${eventId}`,
+      {
+        method: 'DELETE',
+        token,
+      }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Delete failed')
+    }
+    throw error
+  }
+}
