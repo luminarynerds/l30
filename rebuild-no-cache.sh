@@ -1,7 +1,18 @@
 #!/bin/bash
+################################################################################
 # Script to rebuild and restart LSC containers without cache
+#
+# NOTE: This script uses 'docker compose down' WITHOUT the -v flag,
+# which means your database volume (and seeded data) will be preserved.
+#
+# If you need to reset the database completely, manually run:
+#   docker compose down -v  # WARNING: Destroys all data!
+#   docker compose up -d
+#   python scripts/seed_comprehensive.py
+################################################################################
 
 echo "[*] Rebuilding LSC containers without cache..."
+echo "[!] Note: Database volume will be preserved (no -v flag)"
 
 # Change to LSC directory
 cd /opt/lsc
