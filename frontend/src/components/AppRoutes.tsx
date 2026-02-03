@@ -158,6 +158,23 @@ const MaterialCostComparisonPage = lazy(() => import('../pages/MaterialCostCompa
 // Banned Books / Intellectual Freedom pages
 const BannedBooksPage = lazy(() => import('../pages/BannedBooksPage'))
 const StaffBookChallengesPage = lazy(() => import('../pages/StaffBookChallengesPage'))
+// New admin/staff pages for compliance, settings, and monitoring
+const AdminCIPACompliancePage = lazy(() => import('../pages/AdminCIPACompliancePage'))
+const AdminStateCompliancePage = lazy(() => import('../pages/AdminStateCompliancePage'))
+const AdminLawEnforcementPage = lazy(() => import('../pages/AdminLawEnforcementPage'))
+const AdminPublicRecordsPage = lazy(() => import('../pages/AdminPublicRecordsPage'))
+const AdminSMSSettingsPage = lazy(() => import('../pages/AdminSMSSettingsPage'))
+const AdminMetaTagsPage = lazy(() => import('../pages/AdminMetaTagsPage'))
+const AdminSocialSharingPage = lazy(() => import('../pages/AdminSocialSharingPage'))
+const AdminAPIStatusPage = lazy(() => import('../pages/AdminAPIStatusPage'))
+const AdminMonitoringPage = lazy(() => import('../pages/AdminMonitoringPage'))
+const AdminCacheMetricsPage = lazy(() => import('../pages/AdminCacheMetricsPage'))
+const StaffLinkedDataPage = lazy(() => import('../pages/StaffLinkedDataPage'))
+const StaffSPARQLPage = lazy(() => import('../pages/StaffSPARQLPage'))
+const StaffLCSHPage = lazy(() => import('../pages/StaffLCSHPage'))
+const StaffAuditReversalPage = lazy(() => import('../pages/StaffAuditReversalPage'))
+const AdminOverDriveSettingsPage = lazy(() => import('../pages/AdminOverDriveSettingsPage'))
+const AdminEDISettingsPage = lazy(() => import('../pages/AdminEDISettingsPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -332,6 +349,26 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="banned-books" element={<BannedBooksPage />} />
               <Route path="intellectual-freedom" element={<BannedBooksPage />} />
               <Route path="staff/book-challenges" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffBookChallengesPage /></RequireAuth>} />
+              {/* Compliance and Legal routes */}
+              <Route path="admin/cipa" element={<RequireAuth requiredRoles={['ADMIN']}><AdminCIPACompliancePage /></RequireAuth>} />
+              <Route path="admin/state-compliance" element={<RequireAuth requiredRoles={['ADMIN']}><AdminStateCompliancePage /></RequireAuth>} />
+              <Route path="admin/law-enforcement" element={<RequireAuth requiredRoles={['ADMIN']}><AdminLawEnforcementPage /></RequireAuth>} />
+              <Route path="admin/public-records" element={<RequireAuth requiredRoles={['ADMIN']}><AdminPublicRecordsPage /></RequireAuth>} />
+              {/* Admin Settings routes */}
+              <Route path="admin/sms" element={<RequireAuth requiredRoles={['ADMIN']}><AdminSMSSettingsPage /></RequireAuth>} />
+              <Route path="admin/meta-tags" element={<RequireAuth requiredRoles={['ADMIN']}><AdminMetaTagsPage /></RequireAuth>} />
+              <Route path="admin/social-sharing" element={<RequireAuth requiredRoles={['ADMIN']}><AdminSocialSharingPage /></RequireAuth>} />
+              <Route path="admin/overdrive" element={<RequireAuth requiredRoles={['ADMIN']}><AdminOverDriveSettingsPage /></RequireAuth>} />
+              <Route path="admin/edi" element={<RequireAuth requiredRoles={['ADMIN']}><AdminEDISettingsPage /></RequireAuth>} />
+              {/* System Monitoring routes */}
+              <Route path="admin/api-status" element={<RequireAuth requiredRoles={['ADMIN']}><AdminAPIStatusPage /></RequireAuth>} />
+              <Route path="admin/monitoring" element={<RequireAuth requiredRoles={['ADMIN']}><AdminMonitoringPage /></RequireAuth>} />
+              <Route path="admin/cache" element={<RequireAuth requiredRoles={['ADMIN']}><AdminCacheMetricsPage /></RequireAuth>} />
+              {/* Cataloging and Linked Data routes */}
+              <Route path="staff/linked-data" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffLinkedDataPage /></RequireAuth>} />
+              <Route path="staff/sparql" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffSPARQLPage /></RequireAuth>} />
+              <Route path="staff/lcsh" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffLCSHPage /></RequireAuth>} />
+              <Route path="staff/audit-reversal" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffAuditReversalPage /></RequireAuth>} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
