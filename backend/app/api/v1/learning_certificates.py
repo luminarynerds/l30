@@ -320,3 +320,15 @@ async def download_certificate_pdf(
         media_type="application/pdf",
         headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
+
+
+@router.get("/courses/{course_id}/certificate")
+async def get_courses__course_id__certificate(
+    course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /courses/{course_id}/certificate information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

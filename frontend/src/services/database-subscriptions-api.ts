@@ -541,7 +541,7 @@ export async function listVendors(): Promise<DatabaseVendor[]> {
  * Create a new database vendor (staff only).
  * POST /databases/vendors
  */
-export async function createVendor(
+export async function createDatabaseVendor(
   data: DatabaseVendorCreate
 ): Promise<DatabaseVendor> {
   return fetchApi<DatabaseVendor>('/databases/vendors', {
@@ -554,7 +554,7 @@ export async function createVendor(
  * Update an existing database vendor (staff only).
  * PUT /databases/vendors/{vendorId}
  */
-export async function updateVendor(
+export async function updateDatabaseVendor(
   vendorId: number,
   data: DatabaseVendorUpdate
 ): Promise<DatabaseVendor> {
@@ -568,7 +568,7 @@ export async function updateVendor(
  * Delete a database vendor (admin only).
  * DELETE /databases/vendors/{vendorId}
  */
-export async function deleteVendor(vendorId: number): Promise<void> {
+export async function deleteDatabaseVendor(vendorId: number): Promise<void> {
   return fetchApi<void>(`/databases/vendors/${vendorId}`, {
     method: 'DELETE',
     skipJsonParse: true,

@@ -376,7 +376,7 @@ export interface LawEnforcementRequestFilters {
 
 // ==================== API Functions ====================
 
-const BASE_PATH = '/law-enforcement'
+const BASE_PATH = '/api/v1/law-enforcement'
 
 /**
  * Create a new law enforcement request

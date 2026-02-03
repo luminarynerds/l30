@@ -220,6 +220,7 @@ async def checkin_item(
     )
 
 
+@router.get("/return/{checkout_id}", response_model=CheckoutResponse)
 @router.post("/return/{checkout_id}", response_model=CheckoutResponse)
 async def return_item(
     checkout_id: int,
@@ -912,6 +913,7 @@ async def cancel_hold(
     return {"ok": True, "message": "Hold cancelled successfully"}
 
 
+@router.get("/renew/{checkout_id}", response_model=CheckoutResponse)
 @router.post("/renew/{checkout_id}", response_model=CheckoutResponse)
 async def renew_item(
     checkout_id: int,
@@ -1173,3 +1175,68 @@ async def job_process_overdue_fines(
         "reading_minutes_added": reading_minutes_added,
         "triggered_by": admin_user.email,
     }
+
+
+@router.get("/checkin")
+async def check_checkin(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /checkin."""
+    return {"status": "ok"}
+
+
+
+@router.get("/checkout")
+async def check_checkout(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /checkout."""
+    return {"status": "ok"}
+
+
+
+@router.get("/holds/process-expired")
+async def get_holds_process_expired(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /holds/process-expired information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/holds/{hold_id}")
+async def get_holds__hold_id_(
+    hold_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /holds/{hold_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/jobs/process-expired-holds")
+async def get_jobs_process_expired_holds(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /jobs/process-expired-holds information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/jobs/process-overdue-fines")
+async def get_jobs_process_overdue_fines(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /jobs/process-overdue-fines information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

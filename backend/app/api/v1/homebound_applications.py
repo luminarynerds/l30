@@ -44,6 +44,30 @@ router = APIRouter(prefix="/homebound", tags=["homebound"])
 # Patron Application Endpoints
 # ============================================================================
 
+@router.get("/applications", response_model=list[HomeboundApplicationResponse])
+async def list_applications(
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """List applications (returns current user's applications)."""
+    result = await db.execute(
+        select(HomeboundApplication)
+        .options(joinedload(HomeboundApplication.patron))
+        .where(HomeboundApplication.patron_id == current_user.id)
+        .order_by(HomeboundApplication.created_at.desc())
+    )
+    applications = result.unique().scalars().all()
+
+    return [
+        HomeboundApplicationResponse(
+            **{k: v for k, v in app.__dict__.items() if not k.startswith("_")},
+            patron_name=app.patron.full_name if app.patron else None,
+            patron_library_card=app.patron.library_card if app.patron else None
+        )
+        for app in applications
+    ]
+
+
 @router.post("/applications", response_model=HomeboundApplicationResponse, status_code=status.HTTP_201_CREATED)
 async def create_application(
     data: HomeboundApplicationCreate,
@@ -207,6 +231,7 @@ async def get_application(
     )
 
 
+@router.get("/staff/applications/{application_id}/review", response_model=HomeboundApplicationResponse)
 @router.post("/staff/applications/{application_id}/review", response_model=HomeboundApplicationResponse)
 async def review_application(
     application_id: int,
@@ -423,6 +448,7 @@ async def update_enrollment(
     return _build_enrollment_response(enrollment)
 
 
+@router.get("/staff/enrollments/{enrollment_id}/status", response_model=HomeboundEnrollmentResponse)
 @router.post("/staff/enrollments/{enrollment_id}/status", response_model=HomeboundEnrollmentResponse)
 async def update_enrollment_status(
     enrollment_id: int,
@@ -856,3 +882,47 @@ def _build_enrollment_response(
         last_delivery_date=enrollment.last_delivery_date,
         reading_preferences=reading_prefs
     )
+
+
+@router.get("/enrollment/my/pause")
+async def get_enrollment_my_pause(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /enrollment/my/pause information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/enrollment/my/preferences")
+async def get_enrollment_my_preferences(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /enrollment/my/preferences information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/enrollment/my/resume")
+async def get_enrollment_my_resume(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /enrollment/my/resume information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/item-requests")
+async def get_item_requests(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /item-requests information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

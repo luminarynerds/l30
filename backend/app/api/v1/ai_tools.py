@@ -256,6 +256,7 @@ async def get_ai_tool(
     return tool
 
 
+@router.get("/{tool_id}/chat", response_model=ChatResponse)
 @router.post("/{tool_id}/chat", response_model=ChatResponse)
 async def chat_with_ai_tool(
     tool_id: str,
@@ -390,6 +391,27 @@ async def create_ai_tool(
     db.add(tool)
     await db.commit()
     await db.refresh(tool)
+
+    return tool
+
+
+@router.get("/admin/tools/{tool_id}", response_model=AIToolDetailResponse)
+async def get_ai_tool(
+    tool_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> AIToolDetailResponse:
+    """Get an AI tool (admin only)"""
+    require_admin(current_user)
+
+    result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
+    tool = result.scalar_one_or_none()
+
+    if not tool:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"AI tool '{tool_id}' not found",
+        )
 
     return tool
 

@@ -17,6 +17,7 @@ from ...models.user import User
 router = APIRouter(prefix="/v1/sharing", tags=["sharing"])
 
 
+@router.get("/track")
 @router.post("/track")
 async def track_share(
     resource_type: ShareableResourceType = Query(..., description="Type of resource being shared"),

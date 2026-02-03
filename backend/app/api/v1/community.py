@@ -234,6 +234,26 @@ async def create_staff_bio(
     return staff
 
 
+@router.get("/admin/staff/{staff_id}", response_model=StaffBioResponse)
+async def get_staff_bio(
+    staff_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> StaffBioResponse:
+    """Get a staff bio (admin only)"""
+    require_admin(current_user)
+
+    result = await db.execute(select(StaffBio).where(StaffBio.id == staff_id))
+    staff = result.scalar_one_or_none()
+
+    if not staff:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Staff bio not found"
+        )
+
+    return staff
+
+
 @router.put("/admin/staff/{staff_id}", response_model=StaffBioResponse)
 async def update_staff_bio(
     staff_id: int,

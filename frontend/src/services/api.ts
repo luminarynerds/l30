@@ -136,7 +136,28 @@ export * from './indie-api'
 export * from './organization-features-api'
 
 // Database Subscriptions domain (proxy configs, vendors, subscriptions, usage stats)
-export * from './database-subscriptions-api'
+export {
+  getDashboard,
+  getSubscriptions,
+  getProxyConfigs,
+  deleteSubscription,
+  getCategoryDisplayName,
+  getStatusColor,
+  listVendors,
+  createDatabaseVendor,
+  updateDatabaseVendor,
+  deleteDatabaseVendor,
+  getUsageStats,
+  type DatabaseSubscription,
+  type SubscriptionDashboard,
+  type SubscriptionStatus,
+  type DatabaseCategory,
+  type DatabaseVendor,
+  type DatabaseVendorCreate,
+  type DatabaseVendorUpdate,
+  type ProxyConfig,
+  type UsageStats,
+} from './database-subscriptions-api'
 
 // Public Reading Lists domain (discovery and browse)
 export * from './reading-lists-public-api'
@@ -200,6 +221,19 @@ const api = {
     }
     return res.json()
   },
+  async patch<T = unknown, D = unknown>(url: string, data: D): Promise<T> {
+    const token = getAccessToken()
+    const res = await fetch(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(data),
+    })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Request failed' }))
+      throw { status: res.status, message: err.detail || 'Request failed' }
+    }
+    return res.json()
+  },
   async delete(url: string) {
     const token = getAccessToken()
     const res = await fetch(url, {
@@ -214,4 +248,5 @@ const api = {
   },
 }
 
+export { api }
 export default api

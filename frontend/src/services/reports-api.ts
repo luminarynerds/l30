@@ -352,3 +352,240 @@ export async function clearFinancialCache(): Promise<ClearCacheResponse> {
     throw error
   }
 }
+
+// Lost & Damaged Reports Types and Functions
+
+export interface FinancialSummary {
+  total_loss_amount: number
+  pending_amount: number
+  approved_amount: number
+  denied_amount: number
+}
+
+export interface ChargesByType {
+  [key: string]: number
+}
+
+export interface LostByCategory {
+  category: string
+  count: number
+  value: number
+}
+
+export interface LostByLocation {
+  location: string
+  count: number
+  value: number
+}
+
+export interface MonthlyTrend {
+  month: string
+  count: number
+  value: number
+}
+
+export interface PatronRisk {
+  patron_id: number
+  patron_name: string
+  loss_count: number
+  total_loss_value: number
+  risk_score: number
+}
+
+/**
+ * Fetch all lost and damaged reports
+ * @param startDate Optional start date for filtering
+ * @param endDate Optional end date for filtering
+ * @param location Optional location for filtering
+ * @returns Combined lost and damaged reports data
+ */
+export async function fetchAllLostDamagedReports(
+  startDate?: string,
+  endDate?: string,
+  location?: string
+): Promise<{
+  financialSummary: FinancialSummary
+  chargesByType: ChargesByType
+  inventorySummary: Record<string, unknown>
+  lostByCategory: LostByCategory[]
+  lostByLocation: LostByLocation[]
+  monthlyTrend: MonthlyTrend[]
+  patronRisk: PatronRisk[]
+}> {
+  const token = getAccessToken()
+  const params = new URLSearchParams()
+  if (startDate) params.append('start_date', startDate)
+  if (endDate) params.append('end_date', endDate)
+  if (location) params.append('location', location)
+
+  const query = params.toString() ? `?${params.toString()}` : ''
+
+  try {
+    return await fetchApi<{
+      financialSummary: FinancialSummary
+      chargesByType: ChargesByType
+      inventorySummary: Record<string, unknown>
+      lostByCategory: LostByCategory[]
+      lostByLocation: LostByLocation[]
+      monthlyTrend: MonthlyTrend[]
+      patronRisk: PatronRisk[]
+    }>(`/reports/lost-damaged${query}`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
+}
+
+// Makerspace Reports Types and Functions
+
+export interface ResourceUtilizationItem {
+  resource_id: number
+  resource_name: string
+  total_checkouts: number
+  total_hours: number
+  unique_users: number
+  utilization_rate: number
+}
+
+export interface RevenueReport {
+  total_revenue: number
+  revenue_by_category: Record<string, number>
+  monthly_trend: Array<{
+    month: string
+    revenue: number
+  }>
+}
+
+export interface PopularEquipmentItem {
+  equipment_id: number
+  equipment_name: string
+  checkout_count: number
+  total_hours: number
+  popularity_score: number
+}
+
+export interface IncidentSummaryReport {
+  total_incidents: number
+  incidents_by_severity: Record<string, number>
+  recent_incidents: Array<{
+    incident_id: number
+    description: string
+    severity: string
+    date: string
+  }>
+}
+
+/**
+ * Fetch all makerspace reports
+ * @param startDate Optional start date for filtering
+ * @param endDate Optional end date for filtering
+ * @param resourceType Optional resource type for filtering
+ * @returns Combined makerspace reports data
+ */
+export async function fetchAllMakerspaceReports(
+  startDate?: string,
+  endDate?: string,
+  resourceType?: string
+): Promise<{
+  utilization: ResourceUtilizationItem[]
+  revenue: RevenueReport
+  popular: PopularEquipmentItem[]
+  incidents: IncidentSummaryReport
+}> {
+  const token = getAccessToken()
+  const params = new URLSearchParams()
+  if (startDate) params.append('start_date', startDate)
+  if (endDate) params.append('end_date', endDate)
+  if (resourceType) params.append('resource_type', resourceType)
+
+  const query = params.toString() ? `?${params.toString()}` : ''
+
+  try {
+    return await fetchApi<{
+      utilization: ResourceUtilizationItem[]
+      revenue: RevenueReport
+      popular: PopularEquipmentItem[]
+      incidents: IncidentSummaryReport
+    }>(`/reports/makerspace${query}`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
+}
+
+// Room Reservation Reports Types and Functions
+
+export interface RoomUtilizationResponse {
+  room_id: number
+  room_name: string
+  total_reservations: number
+  utilization_rate: number
+  peak_times: string[]
+  monthly_data: Array<{
+    month: string
+    reservations: number
+  }>
+}
+
+export interface PopularTimesResponse {
+  most_popular_hours: Array<{
+    hour: string
+    reservation_count: number
+    average_attendees: number
+  }>
+  most_popular_days: Array<{
+    day: string
+    reservation_count: number
+  }>
+}
+
+export interface NoShowTrackingResponse {
+  total_reservations: number
+  total_no_shows: number
+  no_show_rate: number
+  no_show_by_patron: Array<{
+    patron_id: number
+    patron_name: string
+    no_show_count: number
+  }>
+}
+
+/**
+ * Fetch all room reservation reports
+ * @param params Report parameters
+ * @returns Combined room reservation reports data
+ */
+export async function fetchAllRoomReports(params?: {
+  startDate?: string
+  endDate?: string
+  roomId?: number
+}): Promise<{
+  utilization: RoomUtilizationResponse
+  popularTimes: PopularTimesResponse
+  noShows: NoShowTrackingResponse
+}> {
+  const token = getAccessToken()
+  const queryParams = new URLSearchParams()
+  if (params?.startDate) queryParams.append('start_date', params.startDate)
+  if (params?.endDate) queryParams.append('end_date', params.endDate)
+  if (params?.roomId) queryParams.append('room_id', params.roomId.toString())
+
+  const query = queryParams.toString() ? `?${queryParams.toString()}` : ''
+
+  try {
+    return await fetchApi<{
+      utilization: RoomUtilizationResponse
+      popularTimes: PopularTimesResponse
+      noShows: NoShowTrackingResponse
+    }>(`/reports/room-reservations${query}`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || `Request failed with status ${error.status}`)
+    }
+    throw error
+  }
+}
