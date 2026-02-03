@@ -1,0 +1,361 @@
+import { Link } from 'react-router-dom'
+import {
+  Heart,
+  Gift,
+  BookOpen,
+  Users,
+  Laptop,
+  Baby,
+  Building2,
+  HandHeart,
+  Mail,
+  Phone,
+  CreditCard,
+  Banknote,
+  CircleDollarSign,
+  CheckCircle2
+} from 'lucide-react'
+
+interface DonationTier {
+  name: string
+  amount: string
+  description: string
+  benefits: string[]
+  icon: React.ReactNode
+}
+
+const donationTiers: DonationTier[] = [
+  {
+    name: 'Friend',
+    amount: '$25',
+    description: 'Perfect for showing your support',
+    benefits: [
+      'Recognition on our donor wall',
+      'Quarterly newsletter',
+    ],
+    icon: <Heart className="w-6 h-6" />,
+  },
+  {
+    name: 'Supporter',
+    amount: '$50',
+    description: 'Help us expand our collection',
+    benefits: [
+      'All Friend benefits',
+      'Invitation to donor appreciation events',
+      'Early access to program registration',
+    ],
+    icon: <BookOpen className="w-6 h-6" />,
+  },
+  {
+    name: 'Patron',
+    amount: '$100',
+    description: 'Make a meaningful impact',
+    benefits: [
+      'All Supporter benefits',
+      'Name on a bookplate in a new book',
+      'Private library tour',
+    ],
+    icon: <Gift className="w-6 h-6" />,
+  },
+  {
+    name: 'Benefactor',
+    amount: '$250+',
+    description: 'Transform our community',
+    benefits: [
+      'All Patron benefits',
+      'Recognition at annual gala',
+      'Meet with library director',
+      'Input on collection development',
+    ],
+    icon: <HandHeart className="w-6 h-6" />,
+  },
+]
+
+interface ImpactArea {
+  title: string
+  description: string
+  icon: React.ReactNode
+}
+
+const impactAreas: ImpactArea[] = [
+  {
+    title: 'Children\'s Programs',
+    description: 'Fund storytime sessions, summer reading programs, and early literacy initiatives that help kids develop a love for reading.',
+    icon: <Baby className="w-6 h-6" />,
+  },
+  {
+    title: 'Technology Access',
+    description: 'Support public computer access, WiFi infrastructure, and digital literacy classes for community members.',
+    icon: <Laptop className="w-6 h-6" />,
+  },
+  {
+    title: 'Collection Expansion',
+    description: 'Help us add new books, audiobooks, DVDs, and digital resources to serve diverse community interests.',
+    icon: <BookOpen className="w-6 h-6" />,
+  },
+  {
+    title: 'Community Events',
+    description: 'Enable author visits, workshops, book clubs, and cultural programs that bring our community together.',
+    icon: <Users className="w-6 h-6" />,
+  },
+]
+
+export default function DonatePage(): React.ReactElement {
+  return (
+    <main className="space-y-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Header */}
+      <section className="text-center py-6">
+        <div className="flex items-center justify-center gap-3 mb-4">
+          <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
+            <Heart aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Support the Library
+          </h1>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
+          Your generosity helps us serve our community with free access to books, programs, technology, and so much more. Every donation makes a difference.
+        </p>
+      </section>
+
+      {/* Why Donate Banner */}
+      <section className="bg-gradient-to-r from-lsc-orange/10 to-amber-100 dark:from-lsc-orange/20 dark:to-amber-900/20 border border-lsc-orange/20 dark:border-lsc-orange/30 rounded-xl p-6">
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center flex-shrink-0">
+            <CircleDollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <div>
+            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Why Your Support Matters</h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              While the library receives public funding, donations allow us to go beyond the basics—expanding our collection, offering more programs, and serving more people. As a 501(c)(3) nonprofit, all donations are tax-deductible.
+            </p>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <span>Tax-deductible</span>
+              </div>
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <span>100% stays local</span>
+              </div>
+              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <span>Immediate impact</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Donation Tiers */}
+      <section>
+        <h2 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-6 text-center">
+          Giving Levels
+        </h2>
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {donationTiers.map((tier) => (
+            <div
+              key={tier.name}
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50 dark:hover:border-lsc-orange/50 transition-colors"
+            >
+              <div className="w-10 h-10 rounded-2xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4 text-lsc-orange dark:text-lsc-orange-light">
+                {tier.icon}
+              </div>
+              <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-1">
+                {tier.name}
+              </h3>
+              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+                {tier.amount}
+              </p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                {tier.description}
+              </p>
+              <ul className="space-y-2">
+                {tier.benefits.map((benefit, index) => (
+                  <li key={index} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* How to Donate */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
+          How to Donate
+        </h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          {/* Online */}
+          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-5">
+            <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-800 flex items-center justify-center mb-4">
+              <CreditCard aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            </div>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Online</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              Make a secure online donation using credit card, debit card, or PayPal. One-time or monthly giving options available.
+            </p>
+            <a
+              href="https://donate.littleschitt.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors text-sm"
+            >
+              <Heart aria-hidden="true" className="w-4 h-4" />
+              Donate Now
+            </a>
+          </div>
+
+          {/* By Mail */}
+          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-5">
+            <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-800 flex items-center justify-center mb-4">
+              <Mail aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            </div>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">By Mail</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              Send a check payable to "Little Schitt Creek Library Foundation" to:
+            </p>
+            <address className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 not-italic">
+              123 Main Street<br />
+              Little Schitt Creek, SN 12345
+            </address>
+          </div>
+
+          {/* In Person */}
+          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-5">
+            <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-800 flex items-center justify-center mb-4">
+              <Building2 aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            </div>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">In Person</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              Visit the circulation desk during library hours to make a donation by cash, check, or card.
+            </p>
+            <Link
+              to="/contact"
+              className="text-sm text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
+            >
+              View hours & location
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Impact Areas */}
+      <section>
+        <h2 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-2 text-center">
+          Where Your Donation Goes
+        </h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-6 max-w-2xl mx-auto">
+          Choose to direct your gift to a specific area, or let us use it where it's needed most.
+        </p>
+        <div className="grid md:grid-cols-2 gap-6">
+          {impactAreas.map((area) => (
+            <div
+              key={area.title}
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm flex gap-4"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light">
+                {area.icon}
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                  {area.title}
+                </h3>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  {area.description}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Other Ways to Give */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
+          Other Ways to Give
+        </h2>
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-2xl p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <Banknote aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Planned Giving</h3>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Include the library in your will or estate plan to leave a lasting legacy for future generations. Contact us to discuss options.
+            </p>
+          </div>
+          <div className="border border-lsc-border dark:border-earth-700 rounded-2xl p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <Gift aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">In-Kind Donations</h3>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Donate gently used books, technology equipment, or supplies. Please call ahead to confirm we can accept your items.
+            </p>
+          </div>
+          <div className="border border-lsc-border dark:border-earth-700 rounded-2xl p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <Users aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Corporate Sponsorship</h3>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Partner with us to sponsor programs, events, or facility improvements. We offer recognition opportunities at various levels.
+            </p>
+          </div>
+          <div className="border border-lsc-border dark:border-earth-700 rounded-2xl p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <HandHeart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Volunteer</h3>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Give the gift of time! Help with shelving, programs, events, or special projects. Your time makes a real difference.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-6">
+        <div className="text-center max-w-2xl mx-auto">
+          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-4">
+            Questions About Giving?
+          </h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            We're happy to discuss giving options, memorial gifts, matching programs, or any other questions you have.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a
+              href="tel:5551234567"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
+            >
+              <Phone aria-hidden="true" className="w-4 h-4" />
+              (555) 123-4567
+            </a>
+            <a
+              href="mailto:giving@littleschitt.com"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
+            >
+              <Mail aria-hidden="true" className="w-4 h-4" />
+              giving@littleschitt.com
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Thank You */}
+      <section className="text-center py-6">
+        <Heart aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-4" />
+        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-2">
+          Thank You for Your Support
+        </h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto">
+          Every gift, no matter the size, helps us continue serving Little Schitt Creek and surrounding communities. We are grateful for your generosity.
+        </p>
+      </section>
+    </main>
+  )
+}
