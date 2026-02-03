@@ -3,16 +3,10 @@ import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
-  getPrivacyAuditLogs,
-  getActionLabel,
-  getResourceTypeLabel,
-  getPrivacyLabel,
-  checkCanRevert,
-  revertAuditAction,
-  RESOURCE_TYPES,
-  AUDIT_ACTIONS,
-  PrivacyAuditLog,
-  CanRevertResponse,
+  getStaffAuditLogs,
+  getStaffActionLabel,
+  STAFF_AUDIT_ACTIONS,
+  StaffAuditLog,
 } from "../services/audit-log-api"
 import {
   FileText,
@@ -24,21 +18,26 @@ import {
   ChevronRight,
   User,
   Globe,
-  ArrowRight,
   Clock,
   X,
-  Undo2,
-  RotateCcw,
-  AlertTriangle,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
 export default function StaffAuditLogPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
+  const defaultDateRange = (() => {
+    const end = new Date()
+    const start = new Date()
+    start.setDate(end.getDate() - 30)
+    return {
+      start: start.toISOString().slice(0, 10),
+      end: end.toISOString().slice(0, 10),
+    }
+  })()
 
   // Data state
-  const [logs, setLogs] = useState<PrivacyAuditLog[]>([])
+  const [logs, setLogs] = useState<StaffAuditLog[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [total, setTotal] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
@@ -46,20 +45,14 @@ export default function StaffAuditLogPage(): React.ReactElement {
   // Filters
   const [page, setPage] = useState(1)
   const [pageSize] = useState(20)
-  const [userEmail, setUserEmail] = useState("")
-  const [resourceType, setResourceType] = useState("")
+  const [staffEmail, setStaffEmail] = useState("")
   const [action, setAction] = useState("")
-  const [daysBack, setDaysBack] = useState(30)
+  const [startDate, setStartDate] = useState(defaultDateRange.start)
+  const [endDate, setEndDate] = useState(defaultDateRange.end)
   const [showFilters, setShowFilters] = useState(false)
 
   // Selected log detail
-  const [selectedLog, setSelectedLog] = useState<PrivacyAuditLog | null>(null)
-
-  // Revert functionality state
-  const [revertStatus, setRevertStatus] = useState<CanRevertResponse | null>(null)
-  const [isCheckingRevert, setIsCheckingRevert] = useState(false)
-  const [isReverting, setIsReverting] = useState(false)
-  const [showRevertConfirm, setShowRevertConfirm] = useState(false)
+  const [selectedLog, setSelectedLog] = useState<StaffAuditLog | null>(null)
 
   // Auth check
   useEffect(() => {
@@ -74,11 +67,11 @@ export default function StaffAuditLogPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await getPrivacyAuditLogs(token, {
-        user_email: userEmail || undefined,
-        resource_type: resourceType || undefined,
+      const response = await getStaffAuditLogs(token, {
+        admin_email: staffEmail || undefined,
         action: action || undefined,
-        days_back: daysBack,
+        start_date: startDate || undefined,
+        end_date: endDate || undefined,
         page,
         page_size: pageSize,
       })
@@ -90,7 +83,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, userEmail, resourceType, action, daysBack, page, pageSize])
+  }, [token, staffEmail, action, startDate, endDate, page, pageSize])
 
   useEffect(() => {
     if (token && isAuthenticated) {
@@ -104,67 +97,21 @@ export default function StaffAuditLogPage(): React.ReactElement {
   }
 
   const clearFilters = () => {
-    setUserEmail("")
-    setResourceType("")
+    setStaffEmail("")
     setAction("")
-    setDaysBack(30)
+    setStartDate(defaultDateRange.start)
+    setEndDate(defaultDateRange.end)
     setPage(1)
   }
 
-  // Check if current user is an admin (can revert actions)
-  const isAdmin = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN"
-
-  // Check if selected log can be reverted when modal opens
-  const checkRevertStatus = useCallback(async (logId: number) => {
-    if (!token || !isAdmin) return
-    setIsCheckingRevert(true)
-    setRevertStatus(null)
-    try {
-      const status = await checkCanRevert(token, logId)
-      setRevertStatus(status)
-    } catch (error) {
-      setRevertStatus({ can_revert: false, reason: "Failed to check revert status" })
-    } finally {
-      setIsCheckingRevert(false)
-    }
-  }, [token, isAdmin])
-
   // Handle opening the detail modal
-  const handleSelectLog = (log: PrivacyAuditLog) => {
+  const handleSelectLog = (log: StaffAuditLog) => {
     setSelectedLog(log)
-    setShowRevertConfirm(false)
-    setRevertStatus(null)
-    if (isAdmin) {
-      checkRevertStatus(log.id)
-    }
   }
 
   // Handle closing the detail modal
   const handleCloseModal = () => {
     setSelectedLog(null)
-    setShowRevertConfirm(false)
-    setRevertStatus(null)
-  }
-
-  // Handle revert action
-  const handleRevert = async () => {
-    if (!token || !selectedLog) return
-    setIsReverting(true)
-    try {
-      const result = await revertAuditAction(token, selectedLog.id)
-      if (result.success) {
-        toast.success(result.message || "Action reverted successfully")
-        handleCloseModal()
-        fetchLogs() // Refresh the log list
-      } else {
-        toast.error(result.message || "Failed to revert action")
-      }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to revert action")
-    } finally {
-      setIsReverting(false)
-      setShowRevertConfirm(false)
-    }
   }
 
   const formatDate = (dateStr: string) => {
@@ -199,10 +146,10 @@ export default function StaffAuditLogPage(): React.ReactElement {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                Privacy Audit Logs
+                Staff Activity Audit
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Track privacy setting changes across the system
+                View staff actions across the system and when they occurred
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -233,35 +180,18 @@ export default function StaffAuditLogPage(): React.ReactElement {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    User Email
+                    Staff Member (Email)
                   </label>
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                     <input
                       type="text"
-                      value={userEmail}
-                      onChange={(e) => setUserEmail(e.target.value)}
-                      placeholder="Search by email..."
+                      value={staffEmail}
+                      onChange={(e) => setStaffEmail(e.target.value)}
+                      placeholder="Search by staff email..."
                       className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     />
                   </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Resource Type
-                  </label>
-                  <select
-                    value={resourceType}
-                    onChange={(e) => setResourceType(e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                  >
-                    <option value="">All Types</option>
-                    {RESOURCE_TYPES.map((type) => (
-                      <option key={type.value} value={type.value}>
-                        {type.label}
-                      </option>
-                    ))}
-                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -273,7 +203,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
                     <option value="">All Actions</option>
-                    {AUDIT_ACTIONS.map((a) => (
+                    {STAFF_AUDIT_ACTIONS.map((a) => (
                       <option key={a.value} value={a.value}>
                         {a.label}
                       </option>
@@ -282,19 +212,25 @@ export default function StaffAuditLogPage(): React.ReactElement {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Days Back
+                    Start Date
                   </label>
-                  <select
-                    value={daysBack}
-                    onChange={(e) => setDaysBack(parseInt(e.target.value))}
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                  >
-                    <option value={7}>Last 7 days</option>
-                    <option value={30}>Last 30 days</option>
-                    <option value={90}>Last 90 days</option>
-                    <option value={180}>Last 180 days</option>
-                    <option value={365}>Last year</option>
-                  </select>
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    End Date
+                  </label>
+                  <input
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  />
                 </div>
               </div>
               <div className="flex justify-end gap-3 mt-4">
@@ -335,7 +271,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   No Audit Logs Found
                 </h3>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                  No privacy changes found matching your filters.
+                  No staff activity found matching your filters.
                 </p>
               </div>
             ) : (
@@ -347,16 +283,13 @@ export default function StaffAuditLogPage(): React.ReactElement {
                         Time
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                        User
+                        Staff Member
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
                         Action
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                        Resource
-                      </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                        Change
+                        Target User
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
                         IP Address
@@ -380,39 +313,21 @@ export default function StaffAuditLogPage(): React.ReactElement {
                           <div className="flex items-center gap-2">
                             <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                             <span className="text-sm text-lsc-dark dark:text-lsc-cream">
-                              {log.user_email || `User #${log.user_id}`}
+                              {log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}
                             </span>
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2">
                             <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
-                              {getActionLabel(log.action)}
+                              {getStaffActionLabel(log.action)}
                             </span>
-                            {log.reverted_from_log_id && (
-                              <span className="flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
-                                <RotateCcw className="w-3 h-3" />
-                                Reverted #{log.reverted_from_log_id}
-                              </span>
-                            )}
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span className="text-sm text-lsc-dark dark:text-lsc-cream">
-                            {getResourceTypeLabel(log.resource_type)}
-                            {log.resource_id && ` #${log.resource_id}`}
+                            {log.target_user_email || (log.target_user_id ? `User #${log.target_user_id}` : "N/A")}
                           </span>
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center gap-2 text-sm">
-                            <span className="px-2 py-0.5 rounded bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
-                              {getPrivacyLabel(log.old_privacy)}
-                            </span>
-                            <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
-                            <span className="px-2 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
-                              {getPrivacyLabel(log.new_privacy)}
-                            </span>
-                          </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -461,7 +376,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                Audit Log Details
+                Staff Activity Details
               </h3>
               <button
                 onClick={handleCloseModal}
@@ -485,14 +400,14 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">User</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Staff Member</p>
                 <div className="flex items-center gap-2 mt-1">
                   <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                   <span className="text-sm text-lsc-dark dark:text-lsc-cream">
-                    {selectedLog.user_email || "Unknown"}
+                    {selectedLog.admin_email || "Unknown"}
                   </span>
                   <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                    (ID: {selectedLog.user_id})
+                    (ID: {selectedLog.admin_id ?? "N/A"})
                   </span>
                 </div>
               </div>
@@ -501,46 +416,21 @@ export default function StaffAuditLogPage(): React.ReactElement {
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Action</p>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="inline-block px-3 py-1 text-sm font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
-                    {getActionLabel(selectedLog.action)}
+                    {getStaffActionLabel(selectedLog.action)}
                   </span>
-                  {selectedLog.reverted_from_log_id && (
-                    <span className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
-                      <RotateCcw className="w-3 h-3" />
-                      Reverted from #{selectedLog.reverted_from_log_id}
-                    </span>
-                  )}
                 </div>
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Resource</p>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Target User</p>
                 <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">
-                  {getResourceTypeLabel(selectedLog.resource_type)}
-                  {selectedLog.resource_id && (
+                  {selectedLog.target_user_email || "N/A"}
+                  {selectedLog.target_user_id && (
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                      {" "}(ID: {selectedLog.resource_id})
+                      {" "}(ID: {selectedLog.target_user_id})
                     </span>
                   )}
                 </p>
-              </div>
-
-              <div>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Privacy Change</p>
-                <div className="flex items-center gap-3 mt-2 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-lg">
-                  <div className="text-center">
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Before</p>
-                    <span className="inline-block mt-1 px-3 py-1 text-sm font-medium rounded bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
-                      {getPrivacyLabel(selectedLog.old_privacy)}
-                    </span>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
-                  <div className="text-center">
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">After</p>
-                    <span className="inline-block mt-1 px-3 py-1 text-sm font-medium rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
-                      {getPrivacyLabel(selectedLog.new_privacy)}
-                    </span>
-                  </div>
-                </div>
               </div>
 
               <div>
@@ -554,106 +444,12 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </div>
             </div>
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-between items-center">
-              {/* Revert button - only shown for ADMIN and SUPER_ADMIN */}
-              {isAdmin && (
-                <div className="relative group">
-                  <button
-                    onClick={() => setShowRevertConfirm(true)}
-                    disabled={isCheckingRevert || !revertStatus?.can_revert}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                      isCheckingRevert || !revertStatus?.can_revert
-                        ? "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed"
-                        : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/50"
-                    }`}
-                  >
-                    {isCheckingRevert ? (
-                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                    ) : (
-                      <Undo2 className="w-4 h-4" />
-                    )}
-                    Undo This Change
-                  </button>
-                  {/* Tooltip for disabled state */}
-                  {!isCheckingRevert && revertStatus && !revertStatus.can_revert && (
-                    <div className="absolute bottom-full left-0 mb-2 hidden group-hover:block z-10">
-                      <div className="bg-gray-900 text-white text-xs rounded-lg px-3 py-2 max-w-xs whitespace-nowrap shadow-lg">
-                        {revertStatus.reason || "This action cannot be reverted"}
-                        <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900" />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-              {!isAdmin && <div />}
+              <div />
               <button
                 onClick={handleCloseModal}
                 className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
               >
                 Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Revert Confirmation Modal */}
-      {showRevertConfirm && selectedLog && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
-                  <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                </div>
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Confirm Revert
-                </h3>
-              </div>
-            </div>
-            <div className="p-4 space-y-4">
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                Are you sure you want to undo this privacy change?
-              </p>
-              <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-lg">
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase mb-2">This will change</p>
-                <div className="flex items-center gap-3 text-sm">
-                  <span className="px-2 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
-                    {getPrivacyLabel(selectedLog.new_privacy)}
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
-                  <span className="px-2 py-0.5 rounded bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
-                    {getPrivacyLabel(selectedLog.old_privacy)}
-                  </span>
-                </div>
-              </div>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                This action will create a new audit log entry recording the revert.
-              </p>
-            </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
-              <button
-                onClick={() => setShowRevertConfirm(false)}
-                disabled={isReverting}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleRevert}
-                disabled={isReverting}
-                className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50"
-              >
-                {isReverting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                    Reverting...
-                  </>
-                ) : (
-                  <>
-                    <Undo2 className="w-4 h-4" />
-                    Yes, Revert
-                  </>
-                )}
               </button>
             </div>
           </div>

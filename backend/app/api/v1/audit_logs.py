@@ -7,7 +7,7 @@ All endpoints require STAFF, ADMIN, or SUPER_ADMIN role.
 """
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -56,6 +56,32 @@ class PrivacyAuditLogsResponse(BaseModel):
     page_size: int
     total_pages: int
     logs: List[PrivacyAuditLogResponse]
+
+
+class StaffAuditLogResponse(BaseModel):
+    """Response model for staff activity audit log entries."""
+
+    id: int
+    admin_id: Optional[int] = None
+    admin_email: Optional[str] = None
+    action: str
+    target_user_id: Optional[int] = None
+    target_user_email: Optional[str] = None
+    ip_address: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class StaffAuditLogsResponse(BaseModel):
+    """Paginated response for staff activity audit logs."""
+
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+    logs: List[StaffAuditLogResponse]
 
 
 # =============================================================================
@@ -110,6 +136,32 @@ def _extract_details(audit_log: AuditLog) -> tuple:
         details.get("old_privacy"),
         details.get("new_privacy"),
     )
+
+
+def _normalize_date_range(
+    start_date: Optional[date],
+    end_date: Optional[date],
+) -> tuple[datetime, datetime]:
+    """Normalize date inputs into an inclusive UTC datetime range."""
+    now = datetime.now(timezone.utc)
+    default_start = now - timedelta(days=30)
+
+    if start_date is None and end_date is None:
+        return default_start, now
+
+    if start_date is None:
+        start_date = end_date
+    if end_date is None:
+        end_date = start_date
+
+    start_dt = datetime.combine(start_date, time.min, tzinfo=timezone.utc)
+    end_dt = datetime.combine(end_date, time.max, tzinfo=timezone.utc)
+    if start_dt > end_dt:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="start_date must be on or before end_date",
+        )
+    return start_dt, end_dt
 
 
 # =============================================================================
@@ -422,6 +474,112 @@ async def get_privacy_changes_by_type(
     total_pages = (total + page_size - 1) // page_size
 
     return PrivacyAuditLogsResponse(
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages,
+        logs=log_items,
+    )
+
+
+@router.get(
+    "/staff-activity",
+    response_model=StaffAuditLogsResponse,
+    summary="Get staff activity audit logs",
+    description="Retrieve staff activity audit logs with optional filtering. "
+    "Requires staff access.",
+)
+async def get_staff_activity_audit_logs(
+    admin_id: Optional[int] = Query(None, description="Filter by staff (admin) user ID"),
+    admin_email: Optional[str] = Query(None, description="Filter by staff email"),
+    action: Optional[str] = Query(
+        None, description="Filter by audit action (CREATE_USER, UPDATE_USER, etc)"
+    ),
+    start_date: Optional[date] = Query(
+        None, description="Start date (YYYY-MM-DD)"
+    ),
+    end_date: Optional[date] = Query(
+        None, description="End date (YYYY-MM-DD)"
+    ),
+    page: int = Query(1, ge=1, description="Page number (1-indexed)"),
+    page_size: int = Query(20, ge=1, le=100, description="Results per page"),
+    current_user: User = Depends(verify_staff_access),
+    db: AsyncSession = Depends(get_db),
+) -> StaffAuditLogsResponse:
+    """
+    Get staff activity audit logs with optional filtering.
+
+    Filters:
+    - admin_id: Filter by staff member ID
+    - admin_email: Filter by staff email (partial match)
+    - action: Filter by audit action type
+    - start_date/end_date: Inclusive date range (defaults to last 30 days)
+    """
+    start_dt, end_dt = _normalize_date_range(start_date, end_date)
+
+    query = select(AuditLog).where(
+        AuditLog.created_at >= start_dt,
+        AuditLog.created_at <= end_dt,
+    )
+
+    if admin_id is not None:
+        query = query.where(AuditLog.admin_id == admin_id)
+
+    if admin_email is not None:
+        query = query.where(
+            AuditLog.admin.has(User.email.ilike(f"%{admin_email}%"))  # type: ignore
+        )
+
+    if action is not None:
+        try:
+            audit_action = AuditAction[action]
+            query = query.where(AuditLog.action == audit_action)
+        except KeyError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid action: {action}",
+            )
+
+    count_query = select(func.count(AuditLog.id)).where(
+        AuditLog.created_at >= start_dt,
+        AuditLog.created_at <= end_dt,
+    )
+    if admin_id is not None:
+        count_query = count_query.where(AuditLog.admin_id == admin_id)
+    if admin_email is not None:
+        count_query = count_query.where(
+            AuditLog.admin.has(User.email.ilike(f"%{admin_email}%"))  # type: ignore
+        )
+    if action is not None:
+        count_query = count_query.where(AuditLog.action == audit_action)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.order_by(desc(AuditLog.created_at))
+    offset = (page - 1) * page_size
+    query = query.offset(offset).limit(page_size)
+
+    result = await db.execute(query)
+    logs = result.scalars().all()
+
+    log_items = [
+        StaffAuditLogResponse(
+            id=log.id,
+            admin_id=log.admin_id,
+            admin_email=log.admin.email if log.admin else None,
+            action=log.action.value,
+            target_user_id=log.target_user_id,
+            target_user_email=log.target_user.email if log.target_user else None,
+            ip_address=log.ip_address,
+            created_at=log.created_at,
+        )
+        for log in logs
+    ]
+
+    total_pages = (total + page_size - 1) // page_size
+
+    return StaffAuditLogsResponse(
         total=total,
         page=page,
         page_size=page_size,
