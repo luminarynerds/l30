@@ -85,3 +85,12 @@ export function isEmpty(value: unknown): boolean {
   if (typeof value === 'object') return Object.keys(value).length === 0
   return false
 }
+
+/**
+ * Check if a date is overdue (in the past)
+ */
+export function isOverdue(dateString: string | Date): boolean {
+  const date = typeof dateString === 'string' ? new Date(dateString) : dateString
+  if (isNaN(date.getTime())) return false
+  return date < new Date()
+}
