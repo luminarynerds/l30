@@ -12,7 +12,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, desc, select
+from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -198,7 +198,7 @@ async def get_privacy_audit_logs(
             )
 
     # Get total count
-    count_query = select(AuditLog).where(
+    count_query = select(func.count(AuditLog.id)).where(
         AuditLog.action.in_(privacy_actions),
         AuditLog.created_at >= cutoff_date,
     )
@@ -207,8 +207,8 @@ async def get_privacy_audit_logs(
     if action is not None:
         count_query = count_query.where(AuditLog.action == audit_action)
 
-    total_result = await db.execute(select(AuditLog).from_statement(count_query.statement).statement.with_only_columns(AuditLog))
-    total = len(total_result.scalars().all())
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
 
     # Order by most recent first
     query = query.order_by(desc(AuditLog.created_at))
@@ -295,12 +295,12 @@ async def get_user_privacy_changes(
 
     # Get total count
     count_result = await db.execute(
-        select(AuditLog)
+        select(func.count(AuditLog.id))
         .where(AuditLog.action.in_(privacy_actions))
         .where(AuditLog.target_user_id == user_id)
         .where(AuditLog.created_at >= cutoff_date)
     )
-    total = len(count_result.scalars().all())
+    total = count_result.scalar() or 0
 
     # Order by most recent first
     query = query.order_by(desc(AuditLog.created_at))
@@ -383,25 +383,21 @@ async def get_privacy_changes_by_type(
     query = query.where(AuditLog.created_at >= cutoff_date)
 
     # Filter by resource type (in JSON details field)
-    # This is a bit tricky with SQLAlchemy, so we'll fetch and filter in Python
-    result = await db.execute(query)
-    all_logs = result.scalars().all()
-
-    filtered_logs = [
-        log
-        for log in all_logs
-        if log.details and log.details.get("resource_type") == resource_type
-    ]
+    query = query.where(AuditLog.details["resource_type"].astext == resource_type)
 
     # Get total count
-    total = len(filtered_logs)
+    count_result = await db.execute(
+        select(func.count()).select_from(query.subquery())
+    )
+    total = count_result.scalar() or 0
 
     # Sort by most recent first
-    filtered_logs.sort(key=lambda x: x.created_at, reverse=True)
+    query = query.order_by(desc(AuditLog.created_at))
 
     # Apply pagination
     offset = (page - 1) * page_size
-    paginated_logs = filtered_logs[offset : offset + page_size]
+    paginated_result = await db.execute(query.offset(offset).limit(page_size))
+    paginated_logs = paginated_result.scalars().all()
 
     # Build response
     log_items = []
