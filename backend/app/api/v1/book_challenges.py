@@ -19,10 +19,23 @@ from ...schemas.book_challenge import (
 from ...services.book_challenge_service import (
     BookChallengeService, IntellectualFreedomService
 )
+from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user, get_optional_user
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/book-challenges", tags=["book-challenges"])
+
+
+async def _check_banned_books_feature(db: AsyncSession) -> None:
+    """Check if banned books tracking feature is enabled."""
+    is_enabled = await OrganizationFeaturesService.is_feature_enabled(
+        db, "banned_books_tracking_enabled"
+    )
+    if not is_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Banned books tracking feature is not enabled",
+        )
 
 
 def _ensure_staff(current_user: User) -> None:
@@ -49,6 +62,7 @@ async def list_public_challenges(
     This endpoint is public and returns sanitized challenge information
     that the library has chosen to share.
     """
+    await _check_banned_books_feature(db)
     challenges = await BookChallengeService.list_public_challenges(db, limit=limit)
     return [
         BookChallengePublicResponse(
@@ -76,6 +90,7 @@ async def get_public_stats(
 
     Returns aggregate data about challenges without exposing sensitive details.
     """
+    await _check_banned_books_feature(db)
     stats = await BookChallengeService.get_statistics(db)
     return BookChallengeStats(**stats)
 
@@ -97,6 +112,7 @@ async def list_challenges(
 
     Returns full challenge information including challenger details.
     """
+    await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
     challenges, total = await BookChallengeService.list_challenges(
@@ -123,6 +139,7 @@ async def create_challenge(
 
     Used when a formal reconsideration request is received.
     """
+    await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
     challenge = await BookChallengeService.create_challenge(
@@ -137,6 +154,7 @@ async def get_stats(
     db: AsyncSession = Depends(get_db),
 ):
     """Get detailed statistics about book challenges (staff only)."""
+    await _check_banned_books_feature(db)
     _ensure_staff(current_user)
     stats = await BookChallengeService.get_statistics(db)
     return BookChallengeStats(**stats)
@@ -149,6 +167,7 @@ async def get_challenge(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a specific book challenge with full details (staff only)."""
+    await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
     challenge = await BookChallengeService.get_challenge(
@@ -171,6 +190,7 @@ async def update_challenge(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a book challenge (staff only)."""
+    await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
     challenge = await BookChallengeService.update_challenge(
@@ -194,6 +214,7 @@ async def add_challenge_note(
     db: AsyncSession = Depends(get_db),
 ):
     """Add a note to a book challenge (staff only)."""
+    await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
     # Verify challenge exists
@@ -233,6 +254,7 @@ async def list_resources(
 
     Public endpoint for the banned books information page.
     """
+    await _check_banned_books_feature(db)
     resources = await IntellectualFreedomService.list_resources(
         db, active_only=True, resource_type=resource_type
     )
@@ -250,6 +272,7 @@ async def create_resource(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new intellectual freedom resource (staff only)."""
+    await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
     resource = await IntellectualFreedomService.create_resource(
@@ -264,6 +287,7 @@ async def get_resource(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a specific intellectual freedom resource."""
+    await _check_banned_books_feature(db)
     resource = await IntellectualFreedomService.get_resource(db, resource_id)
     if not resource:
         raise HTTPException(
@@ -281,6 +305,7 @@ async def update_resource(
     db: AsyncSession = Depends(get_db),
 ):
     """Update an intellectual freedom resource (staff only)."""
+    await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
     resource = await IntellectualFreedomService.update_resource(
@@ -301,6 +326,7 @@ async def delete_resource(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete an intellectual freedom resource (staff only)."""
+    await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
     success = await IntellectualFreedomService.delete_resource(db, resource_id)
