@@ -55,6 +55,7 @@ from ...schemas.fine import (
     PaymentPlanUpdate,
     ReceiptData,
 )
+from .auth import get_current_user
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-fines"])
