@@ -152,10 +152,18 @@ class StrategicGoal(Base):
     owner_user = relationship("User", foreign_keys=[owner_id])
     approved_by = relationship("User", foreign_keys=[approved_by_id])
     milestones = relationship("StrategicMilestone", back_populates="goal")
+    # Self-referential relationship with lazy loading to prevent circular reference GC issues
     parent_goal = relationship(
-        "StrategicGoal", remote_side="StrategicGoal.id", back_populates="sub_goals"
+        "StrategicGoal",
+        remote_side="StrategicGoal.id",
+        back_populates="sub_goals",
+        lazy="select"
     )
-    sub_goals = relationship("StrategicGoal", back_populates="parent_goal")
+    sub_goals = relationship(
+        "StrategicGoal",
+        back_populates="parent_goal",
+        lazy="select"
+    )
     comments = relationship(
         "StrategicComment", back_populates="goal", cascade="all, delete-orphan"
     )
@@ -252,11 +260,18 @@ class StrategicComment(Base):
     # Relationships
     goal = relationship("StrategicGoal", back_populates="comments")
     user = relationship("User", foreign_keys=[user_id])
+    # Self-referential relationship with lazy loading to prevent circular reference GC issues
     parent = relationship(
-        "StrategicComment", remote_side="StrategicComment.id", back_populates="replies"
+        "StrategicComment",
+        remote_side="StrategicComment.id",
+        back_populates="replies",
+        lazy="select"
     )
     replies = relationship(
-        "StrategicComment", back_populates="parent", cascade="all, delete-orphan"
+        "StrategicComment",
+        back_populates="parent",
+        cascade="all, delete-orphan",
+        lazy="select"
     )
 
     def __repr__(self):
