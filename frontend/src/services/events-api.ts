@@ -76,6 +76,34 @@ export interface EventReviewSummary {
   rating_distribution: Record<number, number>
 }
 
+export interface EventReviewDetailResponse {
+  id: number
+  event_id: number
+  patron_email: string
+  rating: number
+  comment: string | null
+  moderation_status: string
+  moderated_by: string | null
+  moderated_at: string | null
+  moderation_reason: string | null
+  is_removed: number
+  removal_reason: string | null
+  removed_by: string | null
+  removed_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ReviewModerationAction {
+  action: 'approve' | 'reject' | 'remove'
+  reason?: string
+}
+
+export interface EventReviewEditRequest {
+  comment: string
+  reason?: string
+}
+
 export interface EventFilters {
   upcoming?: boolean
   category?: string
@@ -253,5 +281,81 @@ export async function getEventReviewSummary(eventId: number): Promise<EventRevie
     return await fetchApi<EventReviewSummary>(`/events/${eventId}/reviews/summary`)
   } catch {
     throw new Error('Failed to fetch review summary')
+  }
+}
+
+// ==================== Admin Registration Functions ====================
+
+export async function adminCancelRegistration(
+  token: string,
+  eventId: number,
+  registrationId: number
+): Promise<void> {
+  try {
+    await fetchApi<void>(`/events/${eventId}/registrations/${registrationId}/admin`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to cancel registration')
+    }
+    throw error
+  }
+}
+
+// ==================== Review Moderation Functions ====================
+
+export async function moderateReview(
+  token: string,
+  reviewId: number,
+  action: ReviewModerationAction
+): Promise<EventReviewDetailResponse> {
+  try {
+    return await fetchApi<EventReviewDetailResponse>(`/events/reviews/${reviewId}/moderate`, {
+      method: 'POST',
+      token,
+      body: action,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to moderate review')
+    }
+    throw error
+  }
+}
+
+export async function editReview(
+  token: string,
+  reviewId: number,
+  data: EventReviewEditRequest
+): Promise<EventReviewDetailResponse> {
+  try {
+    return await fetchApi<EventReviewDetailResponse>(`/events/reviews/${reviewId}/edit`, {
+      method: 'PATCH',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to edit review')
+    }
+    throw error
+  }
+}
+
+export async function deleteReview(token: string, reviewId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/events/reviews/${reviewId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete review')
+    }
+    throw error
   }
 }

@@ -93,6 +93,18 @@ export type EducationTopic =
 
 export type EducationResourceType = 'article' | 'video' | 'infographic' | 'quiz' | 'guide'
 
+export type ConsumptionMethod =
+  | 'smoking'
+  | 'vaping'
+  | 'edibles'
+  | 'tinctures'
+  | 'topicals'
+  | 'concentrates'
+  | 'capsules'
+  | 'beverages'
+  | 'sublinguals'
+  | 'transdermal'
+
 // ==================== Schema Types ====================
 
 export interface TerpeneProfile {
@@ -213,6 +225,124 @@ export interface DiscussionReply {
 
 export interface DiscussionThreadDetail extends DiscussionThread {
   replies: DiscussionReply[]
+}
+
+// ==================== Review Update Types ====================
+
+export interface StrainReviewUpdate {
+  rating?: number
+  effects_experienced?: StrainEffect[]
+  medical_benefits?: MedicalUse[]
+  consumption_method?: ConsumptionMethod
+  review_text?: string
+  title?: string
+  pros?: string[]
+  cons?: string[]
+  is_anonymous?: boolean
+}
+
+export interface ReviewDeleteRequest {
+  reason?: string
+}
+
+// ==================== Journal Types ====================
+
+export interface JournalEntryCreate {
+  strain_id: number
+  consumption_date: string // ISO date string
+  consumption_method?: ConsumptionMethod
+  dosage?: string
+  effects_experienced?: StrainEffect[]
+  intensity_rating?: number
+  duration_minutes?: number
+  notes?: string
+  would_use_again?: boolean
+  personal_rating?: number
+  symptoms_before?: string[]
+  symptoms_after?: string[]
+  symptom_relief_rating?: number
+}
+
+export interface JournalEntryUpdate {
+  consumption_date?: string
+  consumption_method?: ConsumptionMethod
+  dosage?: string
+  effects_experienced?: StrainEffect[]
+  intensity_rating?: number
+  duration_minutes?: number
+  notes?: string
+  would_use_again?: boolean
+  personal_rating?: number
+  symptoms_before?: string[]
+  symptoms_after?: string[]
+  symptom_relief_rating?: number
+}
+
+export interface JournalEntryResponse {
+  id: number
+  user_id: number
+  strain_id: number
+  strain_name: string | null
+  consumption_date: string
+  consumption_method: ConsumptionMethod | null
+  dosage: string | null
+  effects_experienced: string[]
+  intensity_rating: number | null
+  duration_minutes: number | null
+  notes: string | null
+  would_use_again: boolean | null
+  personal_rating: number | null
+  symptoms_before: string[]
+  symptoms_after: string[]
+  symptom_relief_rating: number | null
+  created_at: string
+  updated_at: string | null
+}
+
+export interface PaginatedJournalResponse {
+  items: JournalEntryResponse[]
+  total: number
+  page: number
+  per_page: number
+}
+
+// ==================== Consumption Log Types ====================
+
+export interface ConsumptionLogCreate {
+  strain_id?: number
+  consumption_method?: ConsumptionMethod
+  dosage?: string
+  product_name?: string
+  notes?: string
+}
+
+export interface ConsumptionLogResponse {
+  id: number
+  strain_id: number | null
+  strain_name: string | null
+  consumed_at: string
+  consumption_method: ConsumptionMethod | null
+  dosage: string | null
+  product_name: string | null
+  notes: string | null
+}
+
+// ==================== Q&A Types ====================
+
+export interface StaffQAQuestionCreate {
+  question: string
+  is_anonymous?: boolean
+}
+
+export interface StaffQAResponse {
+  id: number
+  question: string
+  is_anonymous: boolean
+  answer: string | null
+  answered_at: string | null
+  is_published: boolean
+  is_resolved: boolean
+  created_at: string
 }
 
 // ==================== Request/Response Types ====================
@@ -366,6 +496,44 @@ export async function submitStrainReview(
 }
 
 /**
+ * Update a review (author only)
+ */
+export async function updateReview(
+  reviewId: number,
+  data: StrainReviewUpdate
+): Promise<StrainReview> {
+  return fetchApi<StrainReview>(`/cannabis/reviews/${reviewId}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  })
+}
+
+/**
+ * Delete a review (author or staff)
+ */
+export async function deleteReview(
+  reviewId: number,
+  reason?: string
+): Promise<void> {
+  const body = reason ? JSON.stringify({ reason }) : undefined
+  return fetchApi<void>(`/cannabis/reviews/${reviewId}`, {
+    method: 'DELETE',
+    body,
+  })
+}
+
+/**
+ * Mark a review as helpful
+ */
+export async function voteReviewHelpful(
+  reviewId: number
+): Promise<{ message: string }> {
+  return fetchApi<{ message: string }>(`/cannabis/reviews/${reviewId}/helpful`, {
+    method: 'POST',
+  })
+}
+
+/**
  * Get educational resources
  */
 export async function getEducationResources(
@@ -442,6 +610,126 @@ export async function replyToDiscussion(
     method: 'POST',
     body: JSON.stringify({ content }),
   })
+}
+
+// ==================== Journal API Functions ====================
+
+/**
+ * Create a personal strain journal entry
+ */
+export async function createJournalEntry(
+  data: JournalEntryCreate
+): Promise<JournalEntryResponse> {
+  return fetchApi<JournalEntryResponse>('/cannabis/journal', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+/**
+ * Get journal entries
+ */
+export async function getJournalEntries(
+  strainId?: number,
+  startDate?: string,
+  endDate?: string,
+  page = 1,
+  perPage = 20
+): Promise<PaginatedJournalResponse> {
+  const params = new URLSearchParams()
+  if (strainId !== undefined) params.set('strain_id', strainId.toString())
+  if (startDate) params.set('start_date', startDate)
+  if (endDate) params.set('end_date', endDate)
+  params.set('page', page.toString())
+  params.set('per_page', perPage.toString())
+
+  const queryString = params.toString()
+  return fetchApi<PaginatedJournalResponse>(`/cannabis/journal${queryString ? `?${queryString}` : ''}`)
+}
+
+/**
+ * Update a journal entry
+ */
+export async function updateJournalEntry(
+  entryId: number,
+  data: JournalEntryUpdate
+): Promise<JournalEntryResponse> {
+  return fetchApi<JournalEntryResponse>(`/cannabis/journal/${entryId}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  })
+}
+
+/**
+ * Delete a journal entry
+ */
+export async function deleteJournalEntry(entryId: number): Promise<void> {
+  return fetchApi<void>(`/cannabis/journal/${entryId}`, {
+    method: 'DELETE',
+  })
+}
+
+// ==================== Consumption Log API Functions ====================
+
+/**
+ * Log a quick consumption entry
+ */
+export async function logConsumption(
+  data: ConsumptionLogCreate
+): Promise<ConsumptionLogResponse> {
+  return fetchApi<ConsumptionLogResponse>('/cannabis/consumption-log', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+/**
+ * Get consumption logs
+ */
+export async function getConsumptionLogs(
+  page = 1,
+  perPage = 50
+): Promise<ConsumptionLogResponse[]> {
+  const params = new URLSearchParams()
+  params.set('page', page.toString())
+  params.set('per_page', perPage.toString())
+  return fetchApi<ConsumptionLogResponse[]>(`/cannabis/consumption-log?${params.toString()}`)
+}
+
+/**
+ * Delete all consumption logs (privacy feature)
+ */
+export async function clearConsumptionLog(): Promise<void> {
+  return fetchApi<void>('/cannabis/consumption-log/all', {
+    method: 'DELETE',
+  })
+}
+
+// ==================== Q&A API Functions ====================
+
+/**
+ * Submit a question to library staff
+ */
+export async function submitQuestion(
+  data: StaffQAQuestionCreate
+): Promise<StaffQAResponse> {
+  return fetchApi<StaffQAResponse>('/cannabis/questions', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+/**
+ * Get published FAQ
+ */
+export async function getFAQ(
+  page = 1,
+  perPage = 20
+): Promise<StaffQAResponse[]> {
+  const params = new URLSearchParams()
+  params.set('page', page.toString())
+  params.set('per_page', perPage.toString())
+  return fetchApi<StaffQAResponse[]>(`/cannabis/questions/faq?${params.toString()}`)
 }
 
 /**
