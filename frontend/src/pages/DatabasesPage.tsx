@@ -388,14 +388,14 @@ function DatabaseListItem({
               <Star className="h-4 w-4 text-yellow-500 fill-current" />
             )}
           </div>
-          <div className="flex items-center gap-2 mt-1">
-            <span className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded">
+          <div className="flex flex-wrap items-center gap-2 mt-1">
+            <span className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded whitespace-nowrap flex-shrink-0">
               {getCategoryDisplayName(database.category)}
             </span>
             {database.subjects.slice(0, 2).map((subject) => (
               <span
                 key={subject}
-                className="text-xs text-gray-500 dark:text-gray-400"
+                className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap flex-shrink-0"
               >
                 {subject}
               </span>
