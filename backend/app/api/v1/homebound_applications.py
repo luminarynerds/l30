@@ -36,6 +36,7 @@ from ...services.homebound_service import (
     HomeboundApplicationService, HomeboundEnrollmentService
 )
 from .dependencies import require_authenticated, require_staff
+from .auth import get_current_user
 
 router = APIRouter(prefix="/homebound", tags=["homebound"])
 

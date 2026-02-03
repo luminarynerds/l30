@@ -18,6 +18,7 @@ from ...core.database import get_db
 from ...models.link_health import LinkSource, LinkStatus
 from ...services.link_health_service import LinkHealthService, get_link_health_service
 from .dependencies import require_admin, require_staff
+from .auth import get_current_user
 
 router = APIRouter(prefix="/link-health", tags=["link-health"])
 
