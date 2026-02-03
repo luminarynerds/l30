@@ -78,6 +78,7 @@ const BoardCommitteeDetail = lazy(() => import('../pages/board/BoardCommitteeDet
 const AdminAISettingsPage = lazy(() => import('../pages/AdminAISettingsPage'))
 const AdminAboutUsPage = lazy(() => import('../pages/AdminAboutUsPage'))
 const AdminOrganizationFeaturesPage = lazy(() => import('../pages/AdminOrganizationFeaturesPage'))
+const AdminSiteSettingsPage = lazy(() => import('../pages/AdminSiteSettingsPage'))
 const AdminUsersPage = lazy(() => import('../pages/AdminUsersPage'))
 const EventManagementPage = lazy(() => import('../pages/EventManagementPage'))
 const LearningPathsPage = lazy(() => import('../pages/LearningPathsPage'))
@@ -333,6 +334,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/ai" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminAISettingsPage /></RequireAuth>} />
               <Route path="admin/about" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminAboutUsPage /></RequireAuth>} />
               <Route path="admin/features" element={<RequireAuth requiredRoles={['ADMIN']}><AdminOrganizationFeaturesPage /></RequireAuth>} />
+              <Route path="admin/site-settings" element={<RequireAuth requiredRoles={['ADMIN']}><AdminSiteSettingsPage /></RequireAuth>} />
               <Route path="admin/learning-paths" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminLearningPathsPage /></RequireAuth>} />
               <Route path="admin/learning-paths/new" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminLearningPathFormPage /></RequireAuth>} />
               <Route path="admin/learning-paths/:id/edit" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminLearningPathFormPage /></RequireAuth>} />
