@@ -258,13 +258,15 @@ async def seed_indie_content():
             existing = result.scalar_one_or_none()
 
             if not existing:
-                # Use raw string values directly - SQLAlchemy will handle enum conversion
+                # Convert string values to enums
                 content_rating_str = ebook_data.pop("content_rating")
+                content_rating = ContentRating(content_rating_str)
+                submission_status = EbookSubmissionStatus.APPROVED
 
                 ebook = IndieEbook(
                     author_id=author.id,
-                    submission_status="approved",  # Raw string
-                    content_rating=content_rating_str,  # Raw string
+                    submission_status=submission_status,
+                    content_rating=content_rating,
                     lending_enabled=True,
                     approved_at=datetime.now(timezone.utc) - timedelta(days=20),
                     created_at=datetime.now(timezone.utc) - timedelta(days=45),
