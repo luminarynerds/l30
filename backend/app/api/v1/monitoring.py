@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, desc, select
+from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -217,24 +217,25 @@ async def get_privacy_alerts(
     alerts = result.scalars().all()
 
     # Count by severity
-    count_query = select(PrivacyAlert).where(
-        PrivacyAlert.detected_at >= cutoff_time
+    count_query = (
+        select(PrivacyAlert.severity, func.count(PrivacyAlert.id))
+        .where(PrivacyAlert.detected_at >= cutoff_time)
+        .group_by(PrivacyAlert.severity)
     )
     count_result = await db.execute(count_query)
-    all_alerts = count_result.scalars().all()
-
     severity_counts = {
         AlertSeverity.CRITICAL: 0,
         AlertSeverity.HIGH: 0,
         AlertSeverity.MEDIUM: 0,
         AlertSeverity.LOW: 0,
     }
-
-    for alert in all_alerts:
-        severity_counts[alert.severity] += 1
+    total_alerts = 0
+    for severity, count in count_result.all():
+        severity_counts[severity] = count
+        total_alerts += count
 
     return PrivacyAlertsResponse(
-        total_alerts=len(all_alerts),
+        total_alerts=total_alerts,
         critical_alerts=severity_counts[AlertSeverity.CRITICAL],
         high_alerts=severity_counts[AlertSeverity.HIGH],
         medium_alerts=severity_counts[AlertSeverity.MEDIUM],
