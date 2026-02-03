@@ -168,13 +168,12 @@ export default function Layout(): React.ReactElement {
                 className="flex items-center gap-3 flex-shrink-0"
                 aria-label={`${t('header.libraryFullName')} - ${t('navigation.home')}`}
               >
-                {/* Logo placeholder - replace with actual logo */}
-                <div
-                  className="w-10 h-10 rounded-xl bg-lsc-orange/20 flex items-center justify-center flex-shrink-0"
+                <img
+                  src="/logo.svg"
+                  alt=""
+                  className="w-10 h-10 rounded-lg flex-shrink-0 object-contain"
                   aria-hidden="true"
-                >
-                  <BookOpen className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-                </div>
+                />
                 <div className="hidden sm:block">
                   <span className="text-lg font-serif font-bold leading-tight block">
                     {t('header.libraryName')}
