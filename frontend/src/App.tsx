@@ -10,7 +10,8 @@ import AppRoutes from './components/AppRoutes'
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5,
+      staleTime: 1000 * 60 * 5, // 5 minutes - data considered fresh
+      gcTime: 1000 * 60 * 15, // 15 minutes - keep in cache for stale-while-revalidate
       retry: 1,
       refetchOnWindowFocus: false,
     },
