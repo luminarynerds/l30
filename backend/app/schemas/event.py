@@ -52,10 +52,47 @@ class EventCreate(EventBase):
     pass
 
 
-class EventUpdate(EventBase):
-    """Schema for updating events - same validation as create."""
+class EventUpdate(BaseModel):
+    """Schema for updating events - all fields optional for partial updates."""
 
-    pass
+    title: str | None = Field(None, min_length=1, max_length=500)
+    description: str | None = Field(None, max_length=10000)
+    start_time: datetime | None = None
+    end_time: datetime | None = None
+    location: str | None = Field(None, max_length=500)
+    is_virtual: bool | None = None
+    virtual_link: str | None = Field(None, max_length=2048)
+    audience: str | None = Field(None, max_length=255)
+    category: str | None = Field(None, max_length=100)
+    tags: list[str] | None = Field(None, description="Tags for granular filtering")
+    max_attendees: int | None = Field(None, gt=0)
+    registration_required: bool | None = None
+    image_url: str | None = Field(None, max_length=2048)
+    is_featured: bool | None = None
+    series_id: str | None = Field(None, max_length=100)
+    series_name: str | None = Field(None, max_length=255)
+    is_published: bool | None = None
+
+    @field_validator("start_time", mode="after")
+    @classmethod
+    def validate_start_time_tz(cls, v: datetime | None) -> datetime | None:
+        if v is None:
+            return v
+        return ensure_timezone_aware(v)
+
+    @field_validator("end_time", mode="after")
+    @classmethod
+    def validate_end_time_tz(cls, v: datetime | None) -> datetime | None:
+        if v is None:
+            return v
+        return ensure_timezone_aware(v)
+
+    @model_validator(mode="after")
+    def validate_times(self) -> "EventUpdate":
+        # Only validate if both times are provided
+        if self.start_time is not None and self.end_time is not None and self.end_time <= self.start_time:
+            raise ValueError("end_time must be after start_time")
+        return self
 
 
 class EventResponse(EventBase):
