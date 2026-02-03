@@ -1,8 +1,9 @@
 """
 Authorization module for LSC Library.
-Provides permission and role settings checking.
+Provides permission and role settings checking with stampede protection.
 """
 
+import asyncio
 import logging
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
@@ -21,7 +22,7 @@ from ..models.user import User, UserRole
 logger = logging.getLogger(__name__)
 
 # =============================================================================
-# Permission Caching with TTL
+# Permission Caching with TTL and Stampede Protection
 # =============================================================================
 
 # Cache TTL in seconds (5 minutes)
@@ -30,6 +31,10 @@ PERMISSION_CACHE_TTL = 300
 # Cache data structure: {role: (permissions_set, timestamp)}
 _permissions_cache: dict[UserRole, tuple[set[str], datetime]] = {}
 _role_settings_cache: dict[UserRole, tuple[RoleSettings, datetime]] = {}
+
+# Locks for stampede protection
+_permissions_cache_lock = asyncio.Lock()
+_role_settings_cache_lock = asyncio.Lock()
 
 # Cache metrics
 _permission_cache_hits = 0
@@ -118,7 +123,11 @@ async def load_role_settings_cache(db: AsyncSession) -> None:
 
 
 async def get_user_permissions(user: User, db: AsyncSession) -> set[str]:
-    """Get all permission codes for a user based on their role."""
+    """Get all permission codes for a user based on their role.
+
+    Uses stampede protection to prevent multiple concurrent requests from
+    reloading the cache simultaneously (thundering herd problem).
+    """
     global _permission_cache_hits, _permission_cache_misses
 
     # Check if we have cached data and if it's still valid
@@ -129,10 +138,20 @@ async def get_user_permissions(user: User, db: AsyncSession) -> set[str]:
             logger.debug(f"Permission cache HIT for role {user.role}")
             return perms
 
-    # Cache miss or expired - reload cache
-    _permission_cache_misses += 1
-    logger.debug(f"Permission cache MISS for role {user.role}")
-    await load_permissions_cache(db)
+    # Cache miss or expired - acquire lock to prevent stampede
+    async with _permissions_cache_lock:
+        # Double-check cache after acquiring lock (another request may have populated it)
+        if user.role in _permissions_cache:
+            perms, cached_time = _permissions_cache[user.role]
+            if _is_cache_valid(cached_time):
+                _permission_cache_hits += 1
+                logger.debug(f"Permission cache HIT (after lock) for role {user.role}")
+                return perms
+
+        # Cache miss or expired - reload cache
+        _permission_cache_misses += 1
+        logger.debug(f"Permission cache MISS for role {user.role}")
+        await load_permissions_cache(db)
 
     # Return permissions (may be empty set if role has no permissions)
     if user.role in _permissions_cache:
@@ -218,7 +237,11 @@ def require_all_permissions(*permission_codes: str) -> Callable:
 
 
 async def get_role_settings(role: UserRole, db: AsyncSession) -> RoleSettings | None:
-    """Get settings for a specific role with TTL-based caching."""
+    """Get settings for a specific role with TTL-based caching.
+
+    Uses stampede protection to prevent multiple concurrent requests from
+    reloading the cache simultaneously (thundering herd problem).
+    """
     # Check if we have cached data and if it's still valid
     if role in _role_settings_cache:
         settings, cached_time = _role_settings_cache[role]
@@ -226,9 +249,18 @@ async def get_role_settings(role: UserRole, db: AsyncSession) -> RoleSettings | 
             logger.debug(f"Role settings cache HIT for role {role}")
             return settings
 
-    # Cache miss or expired - reload cache
-    logger.debug(f"Role settings cache MISS for role {role}")
-    await load_role_settings_cache(db)
+    # Cache miss or expired - acquire lock to prevent stampede
+    async with _role_settings_cache_lock:
+        # Double-check cache after acquiring lock (another request may have populated it)
+        if role in _role_settings_cache:
+            settings, cached_time = _role_settings_cache[role]
+            if _is_cache_valid(cached_time):
+                logger.debug(f"Role settings cache HIT (after lock) for role {role}")
+                return settings
+
+        # Cache miss or expired - reload cache
+        logger.debug(f"Role settings cache MISS for role {role}")
+        await load_role_settings_cache(db)
 
     # Return settings (may be None if role has no settings)
     if role in _role_settings_cache:
