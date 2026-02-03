@@ -9,8 +9,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, ai_settings,
-                     ai_tools, announcements, auth, board, book_drop, catalog, circulation,
-                     cohorts, community, edi, equipment, events, favorites, homebound_applications,
+                     ai_tools, announcements, auth, board, book_drop, branches, catalog, circulation,
+                     cohorts, community, consortiums, edi, equipment, events, favorites, homebound_applications,
                      homebound_deliveries, homebound_reports, homebound_volunteers, indie_authors,
                      indie_catalog, indie_discovery, indie_ebooks, indie_lending,
                      indie_marc, indie_review, inventory, knowledge_base, lcsh,
@@ -277,6 +277,10 @@ app.include_router(rfid_simulator.router, prefix="/api/v1")
 
 # Usage Statistics for IMLS/PLA reporting
 app.include_router(usage_statistics.router, prefix="/api/v1")
+
+# Multi-branch and consortium management
+app.include_router(branches.router, prefix="/api/v1")
+app.include_router(consortiums.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
