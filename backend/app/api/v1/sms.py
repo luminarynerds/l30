@@ -8,11 +8,13 @@ Provides endpoints for:
 - Staff ad-hoc SMS sending
 - SMS statistics and cost tracking
 """
-import hmac
+import base64
 import hashlib
+import hmac
 import logging
 from datetime import datetime, time, timezone
 from typing import Optional
+from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Form
 from fastapi.responses import Response
@@ -389,9 +391,23 @@ def verify_twilio_signature(request: Request, body: bytes) -> bool:
     # Build validation URL
     url = str(request.url)
 
-    # In production, use twilio.request_validator.validate()
-    # For now, we'll do basic validation
-    return True  # TODO: Implement proper signature verification
+    params = []
+    if body:
+        try:
+            params = parse_qsl(body.decode("utf-8"), keep_blank_values=True)
+        except UnicodeDecodeError:
+            return False
+
+    sorted_params = sorted(params, key=lambda pair: (pair[0], pair[1]))
+    data = url + "".join(f"{key}{value}" for key, value in sorted_params)
+    digest = hmac.new(
+        settings.twilio_auth_token.encode("utf-8"),
+        data.encode("utf-8"),
+        hashlib.sha1,
+    ).digest()
+    expected_signature = base64.b64encode(digest).decode("utf-8")
+
+    return hmac.compare_digest(expected_signature, signature)
 
 
 @router.post("/webhook/status")
@@ -410,6 +426,10 @@ async def twilio_status_callback(
 
     Called by Twilio when message status changes (sent, delivered, failed, etc.)
     """
+    body = await request.body()
+    if not verify_twilio_signature(request, body):
+        raise HTTPException(status_code=403, detail="Invalid Twilio signature")
+
     logger.info(
         "Twilio status callback",
         extra={
@@ -453,6 +473,10 @@ async def twilio_incoming_message(
 
     Handles STOP/START messages for opt-out/opt-in.
     """
+    body = await request.body()
+    if not verify_twilio_signature(request, body):
+        raise HTTPException(status_code=403, detail="Invalid Twilio signature")
+
     logger.info(
         "Twilio incoming message",
         extra={
