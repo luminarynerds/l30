@@ -61,6 +61,40 @@ class BookRatingResponse(BaseModel):
 # Author Following Endpoints
 # ============================================================================
 
+@router.get("/authors/{author_id}/follow", response_model=dict)
+async def get_follow_status(
+    author_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get follow status for an indie author
+    """
+    # Check if author exists
+    author_result = await db.execute(
+        select(IndieAuthor).where(IndieAuthor.id == author_id)
+    )
+    author = author_result.scalars().first()
+
+    if not author:
+        raise HTTPException(status_code=404, detail="Author not found")
+
+    # Check if already following
+    following = await db.execute(
+        select(IndieAuthorFollow).where(
+            IndieAuthorFollow.user_id == current_user.id,
+            IndieAuthorFollow.author_id == author_id,
+        )
+    )
+
+    return {
+        "author_id": author_id,
+        "is_following": following.scalars().first() is not None,
+        "author_name": author.pen_name,
+        "total_followers": author.total_followers or 0,
+    }
+
+
 @router.post("/authors/{author_id}/follow", status_code=status.HTTP_201_CREATED)
 async def follow_author(
     author_id: int,
@@ -203,6 +237,46 @@ async def get_author_profile(
 # ============================================================================
 # Book Rating/Review Endpoints
 # ============================================================================
+
+@router.get("/books/{ebook_id}/rate", response_model=dict)
+async def get_rating_info(
+    ebook_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get rating information for an indie ebook
+    """
+    # Check if book exists
+    book_result = await db.execute(
+        select(IndieEbook).where(IndieEbook.id == ebook_id)
+    )
+    book = book_result.scalars().first()
+
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+
+    # Check user's current rating
+    rating_result = await db.execute(
+        select(IndieBookRating).where(
+            IndieBookRating.user_id == current_user.id,
+            IndieBookRating.ebook_id == ebook_id,
+        )
+    )
+    user_rating = rating_result.scalars().first()
+
+    return {
+        "ebook_id": ebook_id,
+        "book_title": book.title,
+        "average_rating": book.average_rating or 0,
+        "total_ratings": book.total_ratings or 0,
+        "user_rating": user_rating.rating if user_rating else None,
+        "user_has_rated": user_rating is not None,
+        "can_rate": True,
+        "min_rating": 1,
+        "max_rating": 5,
+    }
+
 
 @router.post("/books/{ebook_id}/rate", response_model=BookRatingResponse)
 async def rate_book(

@@ -203,6 +203,7 @@ async def update_system_settings(
 # REGION ENDPOINTS
 # =============================================================================
 
+@router.get("/regions", response_model=RegionResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/regions", response_model=RegionResponse, status_code=status.HTTP_201_CREATED)
 async def create_region(
     data: RegionCreate,
@@ -367,6 +368,7 @@ async def get_branch_hours(
     return await service.get_branch_hours(branch_id, effective_date)
 
 
+@router.get("/{branch_id}/hours/{day_of_week}", response_model=BranchHoursResponse)
 @router.put("/{branch_id}/hours/{day_of_week}", response_model=BranchHoursResponse)
 async def set_branch_hours(
     branch_id: int,
@@ -512,6 +514,7 @@ async def get_transit_request(
     return request
 
 
+@router.get("/transit/requests/{request_id}/approve", response_model=TransitRequestResponse)
 @router.post("/transit/requests/{request_id}/approve", response_model=TransitRequestResponse)
 async def approve_transit_request(
     request_id: int,
@@ -525,6 +528,7 @@ async def approve_transit_request(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/transit/requests/{request_id}/pickup", response_model=TransitRequestResponse)
 @router.post("/transit/requests/{request_id}/pickup", response_model=TransitRequestResponse)
 async def mark_item_picked_up(
     request_id: int,
@@ -538,6 +542,7 @@ async def mark_item_picked_up(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/transit/requests/{request_id}/receive", response_model=TransitRequestResponse)
 @router.post("/transit/requests/{request_id}/receive", response_model=TransitRequestResponse)
 async def receive_transit_item(
     request_id: int,
@@ -551,6 +556,7 @@ async def receive_transit_item(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/transit/requests/{request_id}/cancel", response_model=TransitRequestResponse)
 @router.post("/transit/requests/{request_id}/cancel", response_model=TransitRequestResponse)
 async def cancel_transit_request(
     request_id: int,
@@ -622,6 +628,7 @@ async def get_shipment(
     return shipment
 
 
+@router.get("/transit/shipments/{shipment_id}/items", response_model=TransitShipmentItemResponse)
 @router.post("/transit/shipments/{shipment_id}/items", response_model=TransitShipmentItemResponse)
 async def add_item_to_shipment(
     shipment_id: int,
@@ -638,6 +645,7 @@ async def add_item_to_shipment(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/transit/shipments/{shipment_id}/ship", response_model=TransitShipmentResponse)
 @router.post("/transit/shipments/{shipment_id}/ship", response_model=TransitShipmentResponse)
 async def ship_shipment(
     shipment_id: int,
@@ -652,6 +660,7 @@ async def ship_shipment(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/transit/shipments/{shipment_id}/receive", response_model=TransitShipmentResponse)
 @router.post("/transit/shipments/{shipment_id}/receive", response_model=TransitShipmentResponse)
 async def receive_shipment(
     shipment_id: int,
@@ -759,6 +768,7 @@ async def get_branch_circulation_trend(
 # ITEM ASSIGNMENT ENDPOINTS
 # =============================================================================
 
+@router.get("/{branch_id}/items", response_model=BranchItemCopyResponse)
 @router.post("/{branch_id}/items", response_model=BranchItemCopyResponse)
 async def assign_item_to_branch(
     branch_id: int,

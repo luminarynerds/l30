@@ -1,0 +1,212 @@
+
+====================================================================================================
+HTTP 405 PREVENTION REPORT - ENDPOINT METHOD GAPS
+====================================================================================================
+
+Total Endpoints Analyzed: 1226
+Total Potential Gaps Found: 521
+  ⚠️  High Priority: 490 endpoints
+  ⚠️  Medium Priority: 5 endpoints
+  ℹ️  Low Priority: 26 endpoints
+
+====================================================================================================
+METHOD USAGE STATISTICS
+====================================================================================================
+  GET   :  718 endpoints ( 58.6%)
+  POST  :  550 endpoints ( 44.9%)
+  PUT   :   73 endpoints (  6.0%)
+  PATCH :   60 endpoints (  4.9%)
+  DELETE:   96 endpoints (  7.8%)
+
+====================================================================================================
+🔴 HIGH PRIORITY - Missing GET for modification endpoints
+====================================================================================================
+
+1. /access/{database_id}
+   Files: database_subscriptions.py
+   Current: POST
+   Add: GET
+
+2. /account
+   Files: privacy.py
+   Current: DELETE
+   Add: GET
+
+3. /account/cancel-deletion
+   Files: privacy.py
+   Current: POST
+   Add: GET
+
+4. /account/request-deletion
+   Files: privacy.py
+   Current: POST
+   Add: GET
+
+5. /action-items/{action_item_id}
+   Files: board.py
+   Current: DELETE, PUT
+   Add: GET, GET
+
+6. /action-items/{action_item_id}/status
+   Files: board.py
+   Current: POST
+   Add: GET
+
+7. /advanced-search
+   Files: catalog.py
+   Current: POST
+   Add: GET
+
+8. /age-verification
+   Files: cannabis_strains.py
+   Current: DELETE, POST
+   Add: GET, GET
+
+9. /agreements
+   Files: equipment.py
+   Current: POST
+   Add: GET
+
+10. /agreements/{agreement_id}/revoke
+   Files: equipment.py
+   Current: POST
+   Add: GET
+
+11. /agreements/{agreement_id}/sign
+   Files: equipment.py
+   Current: POST
+   Add: GET
+
+12. /alerts/process-overdue
+   Files: equipment.py
+   Current: POST
+   Add: GET
+
+13. /alerts/{alert_id}
+   Files: marketing.py
+   Current: DELETE
+   Add: GET
+
+14. /alerts/{alert_id}/acknowledge
+   Files: equipment.py, link_health.py
+   Current: POST
+   Add: GET
+
+15. /alerts/{alert_id}/resolve
+   Files: equipment.py, link_health.py, state_compliance.py
+   Current: POST
+   Add: GET
+
+16. /applications
+   Files: homebound_applications.py
+   Current: POST
+   Add: GET
+
+17. /attachments/{attachment_id}
+   Files: strategic.py
+   Current: DELETE
+   Add: GET
+
+18. /audits/{audit_id}/complete
+   Files: inventory.py
+   Current: POST
+   Add: GET
+
+19. /audits/{audit_id}/scan
+   Files: inventory.py
+   Current: POST
+   Add: GET
+
+20. /auth
+   Files: overdrive.py
+   Current: POST
+   Add: GET
+
+21. /authority-links
+   Files: linked_data.py
+   Current: POST
+   Add: GET
+
+22. /authors/create-and-follow
+   Files: releases.py
+   Current: POST
+   Add: GET
+
+23. /authors/register
+   Files: indie_authors.py, indie_content.py
+   Current: POST
+   Add: GET
+
+24. /authors/{author_id}/follow
+   Files: indie_engagement.py, releases.py
+   Current: DELETE, POST
+   Add: GET, GET
+
+25. /auto-scan/start
+   Files: rfid_simulator.py
+   Current: POST
+   Add: GET
+
+26. /auto-scan/stop-all
+   Files: rfid_simulator.py
+   Current: POST
+   Add: GET
+
+27. /auto-scan/stop/{session_id}
+   Files: rfid_simulator.py
+   Current: POST
+   Add: GET
+
+28. /availability/bulk
+   Files: streaming.py
+   Current: POST
+   Add: GET
+
+29. /batch-checkin
+   Files: rfid.py
+   Current: POST
+   Add: GET
+
+30. /batch-checkout
+   Files: rfid.py
+   Current: POST
+   Add: GET
+
+... and 460 more high priority gaps
+
+====================================================================================================
+🟡 MEDIUM PRIORITY - Admin/Special endpoints
+====================================================================================================
+Total medium priority gaps: 5
+Run with --show-all to see all issues
+
+====================================================================================================
+RECOMMENDATIONS
+====================================================================================================
+
+1. IMMEDIATE ACTIONS (High Priority):
+   - Add GET endpoints for all POST/PUT/DELETE endpoints that lack GET
+   - This prevents users from checking if they can perform an action before attempting it
+   - Pattern: If @router.post("/resource") exists, add @router.get("/resource") or @router.get("/resource/{id}")
+
+2. TESTING STRATEGY:
+   - Add integration tests that verify all CRUD operations have proper method support
+   - Use pytest.mark.parametrize to test all methods for each endpoint
+   - Flag 405 responses as test failures
+
+3. CODE REVIEW CHECKLIST:
+   - When adding POST/PUT/DELETE endpoints, ensure corresponding GET exists
+   - Document expected methods for each endpoint in OpenAPI/Swagger docs
+   - Add pre-commit hooks to catch missing methods
+
+4. MONITORING:
+   - Set up Sentry alerts for 405 errors in production
+   - Create a dashboard showing 405 error trends by endpoint
+   - Require fixes before merging PRs that generate 405s
+
+5. LONG-TERM:
+   - Consider a decorator pattern: @ensure_methods(["GET", "DELETE"]) to validate routes
+   - Generate endpoint documentation from routes automatically
+   - Run this analysis in CI/CD pipeline
+
+====================================================================================================

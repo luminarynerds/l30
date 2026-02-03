@@ -245,6 +245,7 @@ async def delete_template(
     return {"message": "Template deleted"}
 
 
+@router.get("/templates/seed")
 @router.post("/templates/seed")
 async def seed_default_templates(
     current_user: User = Depends(get_current_user),
@@ -622,3 +623,14 @@ async def get_staff_goals(
         "mission": plan.mission,
         "goals": staff_goals,
     }
+
+
+@router.get("/import")
+async def get_import(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /import information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

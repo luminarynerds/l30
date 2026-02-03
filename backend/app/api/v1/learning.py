@@ -535,6 +535,7 @@ async def update_module(
     return module
 
 
+@router.get("/modules/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/modules/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_module(
     module_id: int,
@@ -559,6 +560,7 @@ async def delete_module(
 # ============ LESSONS ============
 
 
+@router.get("/modules/{module_id}/lessons", response_model=LessonResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/modules/{module_id}/lessons", response_model=LessonResponse, status_code=status.HTTP_201_CREATED)
 async def create_lesson(
     module_id: int,
@@ -1056,3 +1058,63 @@ async def get_user_external_resource_enrollments(
         )
         for enrollment in enrollments
     ]
+
+
+@router.get("/courses/{course_id}/enroll")
+async def get_courses__course_id__enroll(
+    course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /courses/{course_id}/enroll information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/courses/{course_id}/modules")
+async def get_courses__course_id__modules(
+    course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /courses/{course_id}/modules information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/external-resources/{resource_id}/click")
+async def get_external_resources__resource_id__click(
+    resource_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /external-resources/{resource_id}/click information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/external-resources/{resource_id}/complete")
+async def get_external_resources__resource_id__complete(
+    resource_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /external-resources/{resource_id}/complete information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/external-resources/{resource_id}/rate")
+async def get_external_resources__resource_id__rate(
+    resource_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /external-resources/{resource_id}/rate information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

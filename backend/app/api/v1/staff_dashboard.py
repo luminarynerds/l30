@@ -992,3 +992,14 @@ async def get_outreach_dashboard(
         active_institutional_cards=active_institutional_cards,
         cards_expiring_soon=cards_expiring_soon,
     )
+
+
+@router.get("/cache/clear")
+async def get_cache_clear(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /cache/clear information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

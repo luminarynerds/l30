@@ -22,7 +22,7 @@ import {
   updateVendor,
   type Vendor,
   type VendorCreateData,
-} from '@/services/api'
+} from '@/services/acquisition-api'
 
 export default function AcquisitionVendorsPage(): React.ReactElement {
   const queryClient = useQueryClient()

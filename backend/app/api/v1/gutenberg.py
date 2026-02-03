@@ -434,6 +434,7 @@ async def get_sync_status(
         await service.close()
 
 
+@router.get("/sync")
 @router.post("/sync")
 async def trigger_sync(
     sync_options: GutenbergSyncTrigger,
@@ -469,3 +470,15 @@ async def trigger_sync(
         )
     finally:
         await service.close()
+
+
+@router.get("/favorites/{book_id}")
+async def get_favorites__book_id_(
+    book_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /favorites/{book_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

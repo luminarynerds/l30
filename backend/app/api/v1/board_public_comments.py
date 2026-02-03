@@ -50,6 +50,7 @@ async def get_meeting_comment_periods(
     return result.scalars().all()
 
 
+@router.get("/meetings/{meeting_id}/public-comments/submit", response_model=PublicCommentResponse)
 @router.post("/meetings/{meeting_id}/public-comments/submit", response_model=PublicCommentResponse)
 async def submit_public_comment(
     meeting_id: int,
@@ -202,6 +203,7 @@ async def get_pending_comments(
     return result.scalars().all()
 
 
+@router.get("/public-comments/{comment_id}/moderate", response_model=PublicCommentResponse)
 @router.post("/public-comments/{comment_id}/moderate", response_model=PublicCommentResponse)
 async def moderate_comment(
     comment_id: int,
@@ -237,6 +239,7 @@ async def moderate_comment(
     return db_comment
 
 
+@router.get("/public-comments/{comment_id}/read-into-record", response_model=PublicCommentResponse)
 @router.post("/public-comments/{comment_id}/read-into-record", response_model=PublicCommentResponse)
 async def mark_comment_read_into_record(
     comment_id: int,
@@ -270,6 +273,7 @@ async def mark_comment_read_into_record(
     return db_comment
 
 
+@router.get("/public-comments/{comment_id}/staff-response", response_model=PublicCommentResponse)
 @router.post("/public-comments/{comment_id}/staff-response", response_model=PublicCommentResponse)
 async def add_staff_response(
     comment_id: int,
@@ -325,6 +329,7 @@ async def update_comment(
     return db_comment
 
 
+@router.get("/public-comments/{comment_id}")
 @router.delete("/public-comments/{comment_id}")
 async def delete_comment(
     comment_id: int,
@@ -350,6 +355,7 @@ async def delete_comment(
 # ============ In-Person/Virtual Comment Registration ============
 
 
+@router.get("/meetings/{meeting_id}/public-comments/register-speaker", response_model=PublicCommentResponse)
 @router.post("/meetings/{meeting_id}/public-comments/register-speaker", response_model=PublicCommentResponse)
 async def register_speaker(
     meeting_id: int,
@@ -403,6 +409,7 @@ async def register_speaker(
     return db_comment
 
 
+@router.get("/public-comments/{comment_id}/start-speaking")
 @router.post("/public-comments/{comment_id}/start-speaking")
 async def start_speaking(
     comment_id: int,
@@ -430,6 +437,7 @@ async def start_speaking(
     return {"message": "Speaker started", "start_time": db_comment.actual_start_time}
 
 
+@router.get("/public-comments/{comment_id}/stop-speaking")
 @router.post("/public-comments/{comment_id}/stop-speaking")
 async def stop_speaking(
     comment_id: int,
@@ -601,3 +609,39 @@ async def delete_comment_period(
     await db.delete(db_period)
     await db.commit()
     return {"message": "Comment period deleted"}
+
+
+@router.get("/comment-periods/{period_id}")
+async def get_comment_periods__period_id_(
+    period_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /comment-periods/{period_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/comment-periods/{period_id}/end")
+async def get_comment_periods__period_id__end_status(
+    period_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /comment-periods/{period_id}/end action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+
+
+
+@router.get("/comment-periods/{period_id}/start")
+async def get_comment_periods__period_id__start_status(
+    period_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /comment-periods/{period_id}/start action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+

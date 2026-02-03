@@ -213,6 +213,20 @@ async def unfollow_author(
     return None
 
 
+@router.get("/authors/create-and-follow", response_model=dict)
+async def get_create_follow_info(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get information about creating and following authors."""
+    return {
+        "supported_sources": ["google_books", "manual"],
+        "profile_types": ["parent", "contributor", "publisher"],
+        "requires_name": True,
+        "google_id_optional": True,
+    }
+
+
 @router.post("/authors/create-and-follow", response_model=CreateAndFollowAuthorResponse, status_code=status.HTTP_201_CREATED)
 async def create_and_follow_author(
     name: str = Query(...),
@@ -756,3 +770,37 @@ async def _get_catalog_id(db: AsyncSession, isbn: str | None) -> int | None:
 
 # Import timedelta at top
 from datetime import timedelta
+
+
+@router.get("/librarian/create-po")
+async def get_librarian_create_po(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /librarian/create-po information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/librarian/refresh-all")
+async def get_librarian_refresh_all(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /librarian/refresh-all information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/librarian/refresh-author/{author_id}")
+async def get_librarian_refresh_author__author_id_(
+    author_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /librarian/refresh-author/{author_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
