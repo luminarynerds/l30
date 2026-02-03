@@ -2,15 +2,23 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr, field_validator
 
 
 class EventReviewCreate(BaseModel):
     """Schema for creating a new event review."""
 
-    patron_email: str = Field(..., description="Email used when registering for the event")
+    patron_email: EmailStr = Field(..., description="Email used when registering for the event")
     rating: int = Field(..., ge=1, le=5, description="Rating from 1 to 5 stars")
-    comment: str | None = Field(None, max_length=2000, description="Optional review comment")
+    comment: str | None = Field(None, min_length=10, max_length=2000, description="Review comment (10-2000 chars if provided)")
+
+    @field_validator("comment", mode="before")
+    @classmethod
+    def validate_comment(cls, v: str | None) -> str | None:
+        """Ensure comment is not just whitespace if provided."""
+        if v and not v.strip():
+            raise ValueError("Comment cannot be empty or whitespace only")
+        return v
 
 
 class EventReviewResponse(BaseModel):
