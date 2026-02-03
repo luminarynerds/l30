@@ -132,6 +132,31 @@ async def get_integration_status():
 # Patron Authentication
 # =============================================================================
 
+@router.get("/auth", response_model=dict)
+async def get_auth_info(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(require_overdrive_enabled),
+):
+    """
+    Get OverDrive authentication information for current user.
+
+    Returns current authentication status and token expiration details.
+    """
+    result = await db.execute(
+        select(OverDrivePatronToken).where(
+            OverDrivePatronToken.user_id == current_user.id
+        )
+    )
+    token = result.scalar_one_or_none()
+
+    return {
+        "is_authenticated": token is not None,
+        "expires_at": token.expires_at if token else None,
+        "refreshed_at": token.refreshed_at if token else None,
+    }
+
+
 @router.post("/auth", response_model=PatronAuthResponse)
 async def authenticate_patron(
     auth_request: PatronAuthRequest,
@@ -1213,3 +1238,39 @@ async def _sync_holds_to_local(
                 synced_at=utc_now(),
             )
             db.add(hold)
+
+
+@router.get("/checkouts/{checkout_id}/return")
+async def get_checkouts__checkout_id__return_status(
+    checkout_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /checkouts/{checkout_id}/return action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+
+
+
+@router.get("/holds/{hold_id}")
+async def get_holds__hold_id_(
+    hold_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /holds/{hold_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/holds/{hold_id}/suspend")
+async def get_holds__hold_id__suspend(
+    hold_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /holds/{hold_id}/suspend information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

@@ -206,3 +206,136 @@ export async function selfCheckoutItem(token: string, itemId: number): Promise<C
     throw error
   }
 }
+
+// ==================== Checkin/Return Functions ====================
+
+export interface CheckinRequest {
+  checkout_id?: number
+  barcode?: string
+}
+
+export interface CheckinResponse {
+  message: string
+  checkout: Checkout
+}
+
+export async function checkinItem(token: string, request: CheckinRequest): Promise<CheckinResponse> {
+  try {
+    return await fetchApi<CheckinResponse>('/circulation/checkin', {
+      method: 'POST',
+      token,
+      body: request,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to check in items.')
+      }
+      if (error.status === 404) {
+        throw new Error('Item or checkout not found.')
+      }
+      if (error.status === 422) {
+        throw new Error(error.detail || 'Invalid request. Please provide checkout_id or barcode.')
+      }
+      throw new Error(error.detail || 'Checkin failed')
+    }
+    throw error
+  }
+}
+
+export interface ReturnResponse {
+  message: string
+  checkout: Checkout
+}
+
+export async function returnItem(token: string, checkoutId: number): Promise<ReturnResponse> {
+  try {
+    return await fetchApi<ReturnResponse>(`/circulation/return/${checkoutId}`, {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to return items.')
+      }
+      if (error.status === 404) {
+        throw new Error('Checkout not found.')
+      }
+      throw new Error(error.detail || 'Return failed')
+    }
+    throw error
+  }
+}
+
+// ==================== Admin Job Functions ====================
+
+export interface ProcessExpiredHoldsResponse {
+  message: string
+  expired_count: number
+}
+
+export async function processExpiredHolds(token: string): Promise<ProcessExpiredHoldsResponse> {
+  try {
+    return await fetchApi<ProcessExpiredHoldsResponse>('/circulation/holds/process-expired', {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to perform this action.')
+      }
+      if (error.status === 403) {
+        throw new Error('You do not have permission to process expired holds.')
+      }
+      throw new Error(error.detail || 'Failed to process expired holds')
+    }
+    throw error
+  }
+}
+
+export interface JobResponse {
+  message: string
+  processed_count: number
+}
+
+export async function jobProcessExpiredHolds(token: string): Promise<JobResponse> {
+  try {
+    return await fetchApi<JobResponse>('/circulation/jobs/process-expired-holds', {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to run this job.')
+      }
+      if (error.status === 403) {
+        throw new Error('You do not have admin permission to run this job.')
+      }
+      throw new Error(error.detail || 'Failed to run expired holds job')
+    }
+    throw error
+  }
+}
+
+export async function jobProcessOverdueFines(token: string): Promise<JobResponse> {
+  try {
+    return await fetchApi<JobResponse>('/circulation/jobs/process-overdue-fines', {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to run this job.')
+      }
+      if (error.status === 403) {
+        throw new Error('You do not have admin permission to run this job.')
+      }
+      throw new Error(error.detail || 'Failed to run overdue fines job')
+    }
+    throw error
+  }
+}

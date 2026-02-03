@@ -108,8 +108,11 @@ class LoginRequest(BaseModel):
         return identifier
 
 
-class UserResponse(UserBase):
+class UserResponse(BaseModel):
     id: int
+    email: TestableEmail  # Use TestableEmail instead of EmailStr to allow .test domains
+    first_name: str
+    last_name: str
     role: UserRole
     is_active: bool
     library_card: str | None
@@ -245,3 +248,11 @@ class RevokeAllSessionsResponse(BaseModel):
 # Generic response schemas
 class MessageResponse(BaseModel):
     message: str
+
+
+# List response schemas
+class UserListResponse(BaseModel):
+    users: list[UserResponse]
+    total: int
+    page: int
+    limit: int

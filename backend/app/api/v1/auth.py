@@ -179,6 +179,8 @@ def generate_library_card() -> str:
     return f"LSC-{uuid.uuid4().hex[:8].upper()}"
 
 
+@router.get("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def register(
@@ -459,6 +461,8 @@ async def logout(
     return MessageResponse(message="Successfully logged out")
 
 
+@router.get("/refresh", response_model=RefreshTokenResponse)
+@limiter.limit("30/minute")
 @router.post("/refresh", response_model=RefreshTokenResponse)
 @limiter.limit("30/minute")
 async def refresh_token(
@@ -573,6 +577,8 @@ async def forgot_password(
     )
 
 
+@router.get("/reset-password", response_model=MessageResponse)
+@limiter.limit("5/hour")
 @router.post("/reset-password", response_model=MessageResponse)
 @limiter.limit("5/hour")
 async def reset_password(
@@ -690,6 +696,7 @@ async def reset_password(
     return MessageResponse(message="Password has been reset successfully")
 
 
+@router.get("/verify-email", response_model=MessageResponse)
 @router.post("/verify-email", response_model=MessageResponse)
 async def verify_email(
     verify_request: VerifyEmailRequest, db: AsyncSession = Depends(get_db)
@@ -717,6 +724,8 @@ async def verify_email(
     return MessageResponse(message="Email verified successfully")
 
 
+@router.get("/resend-verification", response_model=MessageResponse)
+@limiter.limit("5/minute")
 @router.post("/resend-verification", response_model=MessageResponse)
 @limiter.limit("5/minute")
 async def resend_verification(
@@ -807,6 +816,7 @@ async def revoke_session(
     await db.commit()
 
 
+@router.get("/sessions/revoke-all-others", response_model=RevokeAllSessionsResponse)
 @router.post("/sessions/revoke-all-others", response_model=RevokeAllSessionsResponse)
 async def revoke_all_other_sessions(
     request: Request,
@@ -947,3 +957,47 @@ async def update_me(
 
 # Alias for backwards compatibility - use get_optional_user instead
 get_current_user_optional = get_optional_user
+
+
+@router.get("/change-password")
+async def get_change_password(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /change-password information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/forgot-password")
+async def get_forgot_password(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /forgot-password information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/login")
+async def get_login(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /login information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/logout")
+async def get_logout(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /logout information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

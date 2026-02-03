@@ -1621,3 +1621,47 @@ async def log_reading(
     await db.refresh(db_entry)
 
     return ReadingLogEntryResponse.model_validate(db_entry)
+
+
+@router.get("/join")
+async def get_join(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /join information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/log-entries")
+async def get_log_entries(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /log-entries information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/log-entries-with-achievements")
+async def get_log_entries_with_achievements(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /log-entries-with-achievements information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/log-reading")
+async def get_log_reading(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /log-reading information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

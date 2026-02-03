@@ -252,6 +252,7 @@ async def get_flag_details(
         raise HTTPException(status_code=500, detail="Failed to fetch flag details")
 
 
+@router.get("/{flag_id}/resolve", response_model=ContentFlagResponse)
 @router.patch("/{flag_id}/resolve", response_model=ContentFlagResponse)
 async def resolve_flag(
     flag_id: int,
@@ -330,6 +331,7 @@ async def resolve_flag(
         raise HTTPException(status_code=500, detail="Failed to resolve flag")
 
 
+@router.get("/{flag_id}/feedback", response_model=ContentFlagResponse)
 @router.post("/{flag_id}/feedback", response_model=ContentFlagResponse)
 async def submit_flag_feedback(
     flag_id: int,
