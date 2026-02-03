@@ -47,10 +47,21 @@ class EbookFormat(str, Enum):
 
 
 class ContentRating(str, Enum):
-    """Content rating for age-appropriateness"""
-    GENERAL = "general"  # All ages
-    TEEN = "teen"  # 13+
-    MATURE = "mature"  # 18+ (separate section, age-gated)
+    """Content rating for age-appropriateness - uses standard MPAA-style ratings"""
+    G = "g"              # General Audiences - All ages
+    PG = "pg"            # Parental Guidance - Some material may not be suitable for children
+    PG13 = "pg13"        # Parents Strongly Cautioned - Some material may be inappropriate for children under 13
+    R = "r"              # Restricted - Under 17 requires parent/guardian
+    NC17 = "nc17"        # No one 17 and under admitted
+    E = "e"              # Everyone (alternate)
+    E10 = "e10"          # Everyone 10+ (alternate)
+    T = "t"              # Teen (alternate)
+    M = "m"              # Mature (alternate)
+    AO = "ao"            # Adults Only (alternate)
+    EXPLICIT = "explicit"  # Explicit content
+    CLEAN = "clean"      # Clean/edited version
+    UNRATED = "unrated"  # No rating assigned
+    NOT_RATED = "not_rated"  # Explicitly not rated
 
 
 class ReviewDecision(str, Enum):
