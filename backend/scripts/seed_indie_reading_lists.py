@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timezone
 
-from app.core.database import async_session_maker
+from app.core.database import AsyncSessionLocal
 from app.models.user import User
 from app.models.indie_author import IndieAuthor, IndieEbook, EbookSubmissionStatus
 from app.models.indie_reading_list import IndieReadingList, IndieReadingListItem
@@ -23,7 +23,7 @@ from app.models.indie_reading_list import IndieReadingList, IndieReadingListItem
 async def seed_reading_lists():
     """Create sample reading lists with books"""
 
-    async with async_session_maker() as db:
+    async with AsyncSessionLocal() as db:
         print("Starting to seed indie reading lists...")
 
         # Get some patrons (non-author users)
