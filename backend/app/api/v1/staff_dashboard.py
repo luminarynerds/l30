@@ -14,12 +14,8 @@ from pydantic import BaseModel
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...core.authorization import (
-    get_permission_cache_metrics,
-    clear_permissions_cache,
-    reset_permission_cache_metrics,
-)
-from ...core.cache import invalidate_cache
+from ...core.authorization import get_permission_cache_metrics
+from ...core.cache import get_cache_metrics as get_catalog_cache_metrics
 from ...core.database import get_db
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
@@ -428,6 +424,7 @@ async def get_all_cache_metrics(
     Get all cache metrics for monitoring cache effectiveness.
 
     Returns metrics for:
+    - Catalog cache (search, books, materials, items)
     - Permission cache (authorization)
     - Recommendation service cache
     - Trending service cache
@@ -438,6 +435,7 @@ async def get_all_cache_metrics(
     trending_service = get_trending_service()
 
     return {
+        "catalog": get_catalog_cache_metrics(),
         "permissions": get_permission_cache_metrics(),
         "recommendations": recommendation_service.get_cache_metrics(),
         "trending": trending_service.get_cache_metrics()
