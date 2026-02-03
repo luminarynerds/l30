@@ -272,8 +272,8 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setSelectedPO(detail)
       setShowEditModal(true)
       toast.success('New purchase order created')
-    } catch (err: unknown) {
-      toast.error(err.message)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create order")
     }
   }
 
@@ -283,8 +283,8 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       const detail = await apiFetch<PurchaseOrderDetail>(token, `/purchase-orders/${po.id}`)
       setSelectedPO(detail)
       setShowEditModal(true)
-    } catch (err: unknown) {
-      toast.error(err.message)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to edit order")
     }
   }
 
@@ -303,8 +303,8 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       a.click()
       window.URL.revokeObjectURL(url)
       toast.success("PDF downloaded")
-    } catch (err: unknown) {
-      toast.error(err.message)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to download PDF")
     }
   }
 
@@ -313,8 +313,8 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     try {
       await apiFetch(token, `/purchase-orders/${poId}/email-vendor`, { method: "POST" })
       toast.success("PO emailed to vendor")
-    } catch (err: unknown) {
-      toast.error(err.message)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to email vendor")
     }
   }
 
@@ -324,8 +324,8 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       await apiFetch(token, `/purchase-orders/${poId}/approve`, { method: "PATCH" })
       toast.success("Purchase order approved")
       loadData()
-    } catch (err: unknown) {
-      toast.error(err.message)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to approve order")
     }
   }
 
@@ -358,8 +358,8 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       setShowRejectModal(false)
       setSelectedPO(null)
       loadData()
-    } catch (err: unknown) {
-      toast.error(err.message)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to reject order")
     }
   }
 
