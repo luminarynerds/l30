@@ -1,0 +1,351 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  Code,
+  Play,
+  RefreshCw,
+  Loader2,
+  Copy,
+  Download,
+  AlertCircle,
+  CheckCircle,
+  HelpCircle,
+  Database,
+  BookOpen,
+} from "lucide-react"
+import toast from "react-hot-toast"
+
+interface SPARQLResults {
+  head: { vars: string[] }
+  results: { bindings: Array<Record<string, { type: string; value: string }>> }
+  error?: string
+}
+
+interface ExampleQuery {
+  name: string
+  description: string
+  query: string
+}
+
+export default function StaffSPARQLPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  const [query, setQuery] = useState(`PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?work ?title ?type
+WHERE {
+  ?work a bf:Work ;
+        bf:title/bf:mainTitle ?title ;
+        bf:content ?type .
+}
+LIMIT 10`)
+  const [results, setResults] = useState<SPARQLResults | null>(null)
+  const [isExecuting, setIsExecuting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [prefixes, setPrefixes] = useState<Record<string, string>>({})
+  const [examples, setExamples] = useState<ExampleQuery[]>([])
+  const [showExamples, setShowExamples] = useState(false)
+
+  useEffect(() => {
+    if (!authLoading && (!isAuthenticated || (user && !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)))) {
+      toast.error("Staff access required")
+      navigate("/account")
+    }
+  }, [authLoading, isAuthenticated, user, navigate])
+
+  const fetchPrefixes = useCallback(async () => {
+    try {
+      const response = await fetch("/api/v1/sparql/prefixes")
+      if (!response.ok) throw new Error("Failed to fetch prefixes")
+      const data = await response.json()
+      setPrefixes(data.prefixes || {})
+    } catch (error) {
+      console.error("Failed to fetch prefixes:", error)
+    }
+  }, [])
+
+  const fetchExamples = useCallback(async () => {
+    try {
+      const response = await fetch("/api/v1/sparql/examples")
+      if (!response.ok) throw new Error("Failed to fetch examples")
+      const data = await response.json()
+      setExamples(data.examples || [])
+    } catch (error) {
+      console.error("Failed to fetch examples:", error)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (token && isAuthenticated) {
+      fetchPrefixes()
+      fetchExamples()
+    }
+  }, [token, isAuthenticated, fetchPrefixes, fetchExamples])
+
+  const executeQuery = async () => {
+    if (!query.trim()) {
+      toast.error("Please enter a SPARQL query")
+      return
+    }
+
+    setIsExecuting(true)
+    setError(null)
+    setResults(null)
+
+    try {
+      const response = await fetch("/api/v1/sparql/query?format=json", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/sparql-query",
+        },
+        body: query,
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ detail: "Query failed" }))
+        throw new Error(errorData.detail || "Query failed")
+      }
+
+      const data = await response.json()
+      setResults(data)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Query execution failed"
+      setError(message)
+      toast.error(message)
+    } finally {
+      setIsExecuting(false)
+    }
+  }
+
+  const handleCopyQuery = () => {
+    navigator.clipboard.writeText(query)
+    toast.success("Query copied to clipboard")
+  }
+
+  const handleDownloadResults = () => {
+    if (!results) return
+    const blob = new Blob([JSON.stringify(results, null, 2)], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "sparql-results.json"
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const handleLoadExample = (example: ExampleQuery) => {
+    setQuery(example.query)
+    setShowExamples(false)
+    toast.success(`Loaded: ${example.name}`)
+  }
+
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (!isAuthenticated || !user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+    return <></>
+  }
+
+  return (
+    <div className="min-h-screen">
+      <div className="flex flex-col lg:flex-row gap-6">
+        <StaffSidebar activeTab="sparql" />
+
+        <section className="flex-1 min-w-0 space-y-6">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                SPARQL Query Interface
+              </h1>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                Query linked data using SPARQL
+              </p>
+            </div>
+            <button
+              onClick={() => setShowExamples(!showExamples)}
+              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+            >
+              <BookOpen className="w-4 h-4" />
+              Examples
+            </button>
+          </div>
+
+          {/* Examples Panel */}
+          {showExamples && examples.length > 0 && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+                Example Queries
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {examples.map((example, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleLoadExample(example)}
+                    className="p-3 text-left border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors"
+                  >
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">
+                      {example.name}
+                    </p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                      {example.description}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Query Editor */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <Code className="w-4 h-4" />
+                Query Editor
+              </h3>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleCopyQuery}
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                  title="Copy query"
+                >
+                  <Copy className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={executeQuery}
+                  disabled={isExecuting}
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                >
+                  {isExecuting ? (
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                  ) : (
+                    <Play className="w-4 h-4" />
+                  )}
+                  Execute
+                </button>
+              </div>
+            </div>
+            <textarea
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Enter your SPARQL query here..."
+              className="w-full h-64 p-4 font-mono text-sm bg-gray-50 dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border-0 focus:outline-none resize-none"
+              spellCheck={false}
+            />
+          </div>
+
+          {/* Error Message */}
+          {error && (
+            <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl p-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-red-500 mt-0.5" />
+                <div>
+                  <p className="font-medium text-red-800 dark:text-red-300">Query Error</p>
+                  <p className="text-sm text-red-700 dark:text-red-400 mt-1">{error}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Results */}
+          {results && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  Results ({results.results.bindings.length} rows)
+                </h3>
+                <button
+                  onClick={handleDownloadResults}
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                >
+                  <Download className="w-4 h-4" />
+                  Download JSON
+                </button>
+              </div>
+              {results.results.bindings.length === 0 ? (
+                <div className="p-8 text-center">
+                  <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No results found</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-lsc-cream dark:bg-earth-700">
+                      <tr>
+                        {results.head.vars.map((variable) => (
+                          <th
+                            key={variable}
+                            className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase"
+                          >
+                            ?{variable}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                      {results.results.bindings.map((binding, index) => (
+                        <tr key={index} className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20">
+                          {results.head.vars.map((variable) => (
+                            <td
+                              key={variable}
+                              className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream"
+                            >
+                              {binding[variable] ? (
+                                binding[variable].type === "uri" ? (
+                                  <a
+                                    href={binding[variable].value}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-lsc-orange hover:underline break-all"
+                                  >
+                                    {binding[variable].value}
+                                  </a>
+                                ) : (
+                                  <span className="break-all">{binding[variable].value}</span>
+                                )
+                              ) : (
+                                <span className="text-lsc-dark/30 dark:text-lsc-cream/30">-</span>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Prefixes Reference */}
+          {Object.keys(prefixes).length > 0 && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                <HelpCircle className="w-4 h-4" />
+                Available Prefixes
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-xs font-mono">
+                {Object.entries(prefixes).map(([prefix, uri]) => (
+                  <div key={prefix} className="text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                    <span className="text-lsc-orange">{prefix}:</span>{" "}
+                    <span className="text-lsc-dark/50 dark:text-lsc-cream/50">&lt;{uri}&gt;</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
