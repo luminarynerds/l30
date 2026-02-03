@@ -12,6 +12,8 @@ import logging
 
 from app.core.database import get_db
 from app.core.config import get_settings
+from app.models.user import User
+from .auth import get_current_user
 
 settings = get_settings()
 
