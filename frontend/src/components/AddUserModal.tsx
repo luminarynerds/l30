@@ -11,7 +11,7 @@ interface AddUserModalProps {
   onSuccess: () => void
 }
 
-const ROLES = ['SUPER_ADMIN', 'ADMIN', 'STAFF', 'PATRON']
+const ROLES = ['PATRON', 'STAFF', 'ADMIN', 'SUPER_ADMIN']
 
 export default function AddUserModal({
   isOpen,
