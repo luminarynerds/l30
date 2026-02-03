@@ -189,6 +189,25 @@ const AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPag
 // Release Alerts Management
 const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
 const StaffPrintNoticesPage = lazy(() => import('../pages/StaffPrintNoticesPage'))
+// New routes batch - API-UI gap pages
+const AdminLinkHealthPage = lazy(() => import('../pages/AdminLinkHealthPage'))
+const AdminOverDriveWebhooksPage = lazy(() => import('../pages/AdminOverDriveWebhooksPage'))
+const AdminSeedLibraryPage = lazy(() => import('../pages/AdminSeedLibraryPage'))
+const BookDropManagementPage = lazy(() => import('../pages/BookDropManagementPage'))
+const ConsortiumManagementPage = lazy(() => import('../pages/ConsortiumManagementPage'))
+const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
+const LostDamagedReportsPage = lazy(() => import('../pages/LostDamagedReportsPage'))
+const MakerspaceReportsPage = lazy(() => import('../pages/MakerspaceReportsPage'))
+const MarketingCampaignsPage = lazy(() => import('../pages/MarketingCampaignsPage'))
+const NotificationsPage = lazy(() => import('../pages/NotificationsPage'))
+const RoomReservationReportsPage = lazy(() => import('../pages/RoomReservationReportsPage'))
+const StaffEquipmentPage = lazy(() => import('../pages/StaffEquipmentPage'))
+const StaffLifecycleManagementPage = lazy(() => import('../pages/StaffLifecycleManagementPage'))
+const StaffOutreachPage = lazy(() => import('../pages/StaffOutreachPage'))
+const StrategicAnalyticsPage = lazy(() => import('../pages/StrategicAnalyticsPage'))
+const UsageStatisticsPage = lazy(() => import('../pages/UsageStatisticsPage'))
+const BoardPublicCommentsAdminPage = lazy(() => import('../pages/board/BoardPublicCommentsAdminPage'))
+const PublicCommentsPage = lazy(() => import('../pages/board/PublicCommentsPage'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -302,6 +321,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="board/motions/:motionId" element={<BoardMotionDetailPage />} />
               <Route path="board/committees" element={<BoardCommittees />} />
               <Route path="board/committees/:committeeId" element={<BoardCommitteeDetail />} />
+              <Route path="board/public-comments" element={<PublicCommentsPage />} />
               {/* Admin routes - require STAFF or ADMIN role */}
               <Route path="admin/ai" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminAISettingsPage /></RequireAuth>} />
               <Route path="admin/about" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminAboutUsPage /></RequireAuth>} />
@@ -321,6 +341,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="strategic-plan" element={<StrategicPlanPage />} />
               <Route path="ask-librarian" element={<AskLibrarianPage />} />
               <Route path="admin/board" element={<RequireAuth requiredRoles={['ADMIN']}><BoardManagementPage /></RequireAuth>} />
+              <Route path="admin/board/public-comments" element={<RequireAuth requiredRoles={['ADMIN']}><BoardPublicCommentsAdminPage /></RequireAuth>} />
               <Route path="admin/staff" element={<RequireAuth requiredRoles={['ADMIN']}><StaffManagementPage /></RequireAuth>} />
               <Route path="admin/financial" element={<RequireAuth requiredRoles={['ADMIN']}><FinancialReportsPage /></RequireAuth>} />
               <Route path="admin/acquisition" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AcquisitionManagementPage /></RequireAuth>} />
@@ -349,18 +370,28 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/sip2" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffSIP2Page /></RequireAuth>} />
               <Route path="staff/content-flags" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffContentFlagsPage /></RequireAuth>} />
               <Route path="staff/review-responses" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffReviewResponsesPage /></RequireAuth>} />
+              <Route path="staff/book-drop" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><BookDropManagementPage /></RequireAuth>} />
+              <Route path="staff/reports/lost-damaged" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><LostDamagedReportsPage /></RequireAuth>} />
+              <Route path="staff/reports/makerspace" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><MakerspaceReportsPage /></RequireAuth>} />
+              <Route path="staff/reports/rooms" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><RoomReservationReportsPage /></RequireAuth>} />
+              <Route path="staff/marketing" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><MarketingCampaignsPage /></RequireAuth>} />
+              <Route path="staff/equipment" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffEquipmentPage /></RequireAuth>} />
+              <Route path="staff/lifecycle" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffLifecycleManagementPage /></RequireAuth>} />
+              <Route path="staff/outreach" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffOutreachPage /></RequireAuth>} />
+              <Route path="staff/usage-statistics" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><UsageStatisticsPage /></RequireAuth>} />
               {/* New routes for missing UI components */}
               <Route path="admin/analytics" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AnalyticsDashboardPage /></RequireAuth>} />
               <Route path="admin/analytics/sharing" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminSharingAnalyticsPage /></RequireAuth>} />
               <Route path="staff/inventory-management" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><InventoryManagementPage /></RequireAuth>} />
               <Route path="announcements" element={<AnnouncementsPage />} />
+              <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
               <Route path="help" element={<KnowledgeBasePage />} />
               <Route path="knowledge-base" element={<KnowledgeBasePage />} />
               <Route path="staff/funds" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AcquisitionFundsPage /></RequireAuth>} />
               <Route path="staff/vendors" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AcquisitionVendorsPage /></RequireAuth>} />
               <Route path="staff/selection-list" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><SelectionListPage /></RequireAuth>} />
               <Route path="staff/cohorts" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><TrainingCohortsPage /></RequireAuth>} />
-              <Route path="staff/homebound" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffHomeboundPage /></RequireAuth>} />
+              <Route path="staff/homebound" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><HomeboundManagementPage /></RequireAuth>} />
               <Route path="reading-challenge" element={<ReadingGamificationPage />} />
               <Route path="certificates" element={<CertificateVerificationPage />} />
               <Route path="certificates/verify" element={<CertificateVerificationPage />} />
@@ -381,12 +412,17 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/meta-tags" element={<RequireAuth requiredRoles={['ADMIN']}><AdminMetaTagsPage /></RequireAuth>} />
               <Route path="admin/social-sharing" element={<RequireAuth requiredRoles={['ADMIN']}><AdminSocialSharingPage /></RequireAuth>} />
               <Route path="admin/overdrive" element={<RequireAuth requiredRoles={['ADMIN']}><AdminOverDriveSettingsPage /></RequireAuth>} />
+              <Route path="admin/overdrive/webhooks" element={<RequireAuth requiredRoles={['ADMIN']}><AdminOverDriveWebhooksPage /></RequireAuth>} />
               <Route path="admin/edi" element={<RequireAuth requiredRoles={['ADMIN']}><AdminEDISettingsPage /></RequireAuth>} />
               <Route path="admin/recommendations" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminRecommendationsPage /></RequireAuth>} />
               {/* System Monitoring routes */}
               <Route path="admin/api-status" element={<RequireAuth requiredRoles={['ADMIN']}><AdminAPIStatusPage /></RequireAuth>} />
               <Route path="admin/monitoring" element={<RequireAuth requiredRoles={['ADMIN']}><AdminMonitoringPage /></RequireAuth>} />
               <Route path="admin/cache" element={<RequireAuth requiredRoles={['ADMIN']}><AdminCacheMetricsPage /></RequireAuth>} />
+              <Route path="admin/link-health" element={<RequireAuth requiredRoles={['ADMIN']}><AdminLinkHealthPage /></RequireAuth>} />
+              <Route path="admin/seed-library" element={<RequireAuth requiredRoles={['ADMIN']}><AdminSeedLibraryPage /></RequireAuth>} />
+              <Route path="admin/consortium" element={<RequireAuth requiredRoles={['ADMIN']}><ConsortiumManagementPage /></RequireAuth>} />
+              <Route path="admin/strategic/analytics" element={<RequireAuth requiredRoles={['ADMIN']}><StrategicAnalyticsPage /></RequireAuth>} />
               {/* Cataloging and Linked Data routes */}
               <Route path="staff/linked-data" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffLinkedDataPage /></RequireAuth>} />
               <Route path="staff/sparql" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffSPARQLPage /></RequireAuth>} />

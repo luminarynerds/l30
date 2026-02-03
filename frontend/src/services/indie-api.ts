@@ -998,3 +998,448 @@ export function generateSlug(title: string, id: number): string {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50)
   return `${slug}-${id}`
 }
+
+// ==================== Ebook Version History API ====================
+
+export interface EbookVersion {
+  id: number
+  ebook_id: number
+  version_number: number
+  snapshot: Record<string, unknown>
+  changed_fields: string[]
+  changed_by_id: number
+  change_reason: string | null
+  created_at: string
+}
+
+export interface EbookVersionListResponse {
+  items: EbookVersion[]
+  total: number
+  ebook_id: number
+  current_version: number
+}
+
+export interface EbookRevertResponse {
+  success: boolean
+  reverted_to_version: number
+  new_version_number: number
+  restored_fields: string[]
+  message: string
+}
+
+export async function getEbookVersions(ebookId: number): Promise<EbookVersionListResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<EbookVersionListResponse>(`/indie/ebooks/mine/${ebookId}/versions`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch ebook versions')
+    }
+    throw error
+  }
+}
+
+export async function getEbookVersion(ebookId: number, versionId: number): Promise<EbookVersion> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<EbookVersion>(`/indie/ebooks/mine/${ebookId}/versions/${versionId}`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch ebook version')
+    }
+    throw error
+  }
+}
+
+export async function revertEbookToVersion(ebookId: number, versionId: number, reason?: string): Promise<EbookRevertResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<EbookRevertResponse>(`/indie/ebooks/mine/${ebookId}/versions/revert`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: { version_id: versionId, reason },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to revert ebook')
+    }
+    throw error
+  }
+}
+
+// ==================== Ebook Deletion API ====================
+
+export interface FileCleanupDetail {
+  ebook_file_deleted: boolean
+  cover_file_deleted: boolean
+  version_files_deleted: number
+  files_moved_to_trash: number
+  deleted_paths: string[]
+  trash_paths: string[]
+  errors: string[]
+}
+
+export interface EbookDeleteResponse {
+  success: boolean
+  ebook_id: number
+  title: string
+  message: string
+  soft_delete: boolean
+  file_cleanup: FileCleanupDetail
+}
+
+export async function deleteEbook(ebookId: number, softDelete: boolean = false): Promise<EbookDeleteResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<EbookDeleteResponse>(`/indie/ebooks/mine/${ebookId}`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+      body: { soft_delete: softDelete, confirm: true },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete ebook')
+    }
+    throw error
+  }
+}
+
+// ==================== Author Engagement API ====================
+
+export interface IndieAuthorWithStats {
+  id: number
+  pen_name: string
+  bio: string | null
+  profile_image_url: string | null
+  website_url: string | null
+  total_followers: number
+  average_rating: number | null
+  rating_count: number
+  monthly_borrows: number
+  approved_books: number
+  is_followed: boolean
+}
+
+export interface BookRatingResponse {
+  ebook_id: number
+  rating: number
+  review_text: string | null
+  rated_at: string
+}
+
+export interface BookReview {
+  user_id: number
+  rating: number
+  review_text: string | null
+  rated_at: string
+}
+
+export async function followAuthor(authorId: number): Promise<{ message: string }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ message: string }>(`/api/v1/indie/authors/${authorId}/follow`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to follow author')
+    }
+    throw error
+  }
+}
+
+export async function unfollowAuthor(authorId: number): Promise<{ message: string }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ message: string }>(`/api/v1/indie/authors/${authorId}/follow`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to unfollow author')
+    }
+    throw error
+  }
+}
+
+export async function getFollowedAuthors(): Promise<IndieAuthorWithStats[]> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<IndieAuthorWithStats[]>('/api/v1/indie/authors/followed', { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch followed authors')
+    }
+    throw error
+  }
+}
+
+export async function getAuthorWithStats(authorId: number): Promise<IndieAuthorWithStats> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<IndieAuthorWithStats>(`/api/v1/indie/authors/${authorId}`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch author')
+    }
+    throw error
+  }
+}
+
+export async function rateBook(ebookId: number, rating: number, reviewText?: string): Promise<BookRatingResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<BookRatingResponse>(`/api/v1/indie/books/${ebookId}/rate`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: { rating, review_text: reviewText },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to rate book')
+    }
+    throw error
+  }
+}
+
+export async function getBookReviews(ebookId: number, limit: number = 10): Promise<BookReview[]> {
+  try {
+    return await fetchApi<BookReview[]>(`/api/v1/indie/books/${ebookId}/reviews?limit=${limit}`)
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch reviews')
+    }
+    throw error
+  }
+}
+
+// ==================== Review Management API ====================
+
+export async function deleteReview(borrowId: number, reason?: string): Promise<void> {
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/indie/borrows/${borrowId}/review`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+      body: { reason },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete review')
+    }
+    throw error
+  }
+}
+
+export async function restoreReview(borrowId: number): Promise<{ message: string; borrow_id: number }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ message: string; borrow_id: number }>(`/indie/borrows/${borrowId}/review/restore`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: {},
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to restore review')
+    }
+    throw error
+  }
+}
+
+// ==================== Indie Reading Lists API ====================
+
+export interface IndieReadingList {
+  id: number
+  user_id: number
+  title: string
+  description: string | null
+  is_public: boolean
+  item_count: number
+  created_at: string
+  updated_at: string | null
+}
+
+export interface IndieReadingListItem {
+  id: number
+  list_id: number
+  ebook_id: number
+  notes: string | null
+  display_order: number
+  added_at: string
+  ebook: IndieEbookPublic
+}
+
+export interface IndieReadingListDetail extends IndieReadingList {
+  items: IndieReadingListItem[]
+}
+
+export async function getMyIndieLists(): Promise<IndieReadingList[]> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<IndieReadingList[]>('/indie-lists', { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch reading lists')
+    }
+    throw error
+  }
+}
+
+export async function createIndieList(data: {
+  title: string
+  description?: string
+  is_public?: boolean
+}): Promise<IndieReadingList> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<IndieReadingList>('/indie-lists', {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create reading list')
+    }
+    throw error
+  }
+}
+
+export async function getIndieList(listId: number): Promise<IndieReadingListDetail> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<IndieReadingListDetail>(`/indie-lists/${listId}`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch reading list')
+    }
+    throw error
+  }
+}
+
+export async function updateIndieList(listId: number, data: {
+  title?: string
+  description?: string
+  is_public?: boolean
+}): Promise<IndieReadingList> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<IndieReadingList>(`/indie-lists/${listId}`, {
+      method: 'PATCH',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update reading list')
+    }
+    throw error
+  }
+}
+
+export async function deleteIndieList(listId: number): Promise<void> {
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/indie-lists/${listId}`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete reading list')
+    }
+    throw error
+  }
+}
+
+export async function addToIndieList(listId: number, ebookId: number, notes?: string, displayOrder?: number): Promise<IndieReadingListItem> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<IndieReadingListItem>(`/indie-lists/${listId}/items`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: { ebook_id: ebookId, notes, display_order: displayOrder },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to add to reading list')
+    }
+    throw error
+  }
+}
+
+export async function removeFromIndieList(listId: number, ebookId: number): Promise<void> {
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/indie-lists/${listId}/items/${ebookId}`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to remove from reading list')
+    }
+    throw error
+  }
+}
+
+// ==================== Personalized Recommendations API ====================
+
+export async function getPersonalizedRecommendations(limit: number = 10): Promise<IndieEbookPublic[]> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<IndieEbookPublic[]>(`/api/v1/indie/recommendations?limit=${limit}`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch recommendations')
+    }
+    throw error
+  }
+}
+
+export async function getTrendingIndieBooks(limit: number = 20): Promise<IndieEbookPublic[]> {
+  try {
+    return await fetchApi<IndieEbookPublic[]>(`/api/v1/indie/trending?limit=${limit}`)
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch trending books')
+    }
+    throw error
+  }
+}
+
+export async function getTopRatedIndieBooks(limit: number = 20, minRatings: number = 5): Promise<IndieEbookPublic[]> {
+  try {
+    return await fetchApi<IndieEbookPublic[]>(`/api/v1/indie/top-rated?limit=${limit}&min_ratings=${minRatings}`)
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch top-rated books')
+    }
+    throw error
+  }
+}
+
+export async function getIndieBooksByGenre(genre: string, limit: number = 20, sortBy: 'rating' | 'popular' | 'new' = 'rating'): Promise<IndieEbookPublic[]> {
+  try {
+    return await fetchApi<IndieEbookPublic[]>(`/api/v1/indie/by-genre/${encodeURIComponent(genre)}?limit=${limit}&sort_by=${sortBy}`)
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch books by genre')
+    }
+    throw error
+  }
+}
+
+export async function getSimilarIndieBooks(ebookId: number, limit: number = 10): Promise<IndieEbookPublic[]> {
+  try {
+    return await fetchApi<IndieEbookPublic[]>(`/api/v1/indie/similar-to/${ebookId}?limit=${limit}`)
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch similar books')
+    }
+    throw error
+  }
+}
