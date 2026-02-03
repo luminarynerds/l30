@@ -10,10 +10,12 @@ Simple script to populate test data for Little Schitt Creek Library:
 Usage:
     python scripts/seed_lsc_data.py --patrons --checkouts --holds
     python scripts/seed_lsc_data.py --all
-    python scripts/seed_lsc_data.py --clear  # Clear test data
+    SEED_CLEAR_CONFIRMED=true python scripts/seed_lsc_data.py --clear  # Clear test data
+    python scripts/seed_lsc_data.py --clear --force-clear  # Clear test data (explicit flag)
 """
 
 import argparse
+import os
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -252,6 +254,11 @@ def main():
     parser.add_argument("--checkouts", action="store_true", help="Create test checkouts")
     parser.add_argument("--holds", action="store_true", help="Create test holds")
     parser.add_argument("--clear", action="store_true", help="Clear all test data")
+    parser.add_argument(
+        "--force-clear",
+        action="store_true",
+        help="Allow destructive clear without SEED_CLEAR_CONFIRMED=true",
+    )
     parser.add_argument("--patron-count", type=int, default=10, help="Number of patrons to create")
     parser.add_argument("--checkout-count", type=int, default=5, help="Number of checkouts to create")
     parser.add_argument("--hold-count", type=int, default=3, help="Number of holds to create")
@@ -264,6 +271,10 @@ def main():
 
     try:
         if args.clear:
+            if not args.force_clear and os.getenv("SEED_CLEAR_CONFIRMED", "").lower() != "true":
+                print("❌ Refusing to clear test data without confirmation.")
+                print("   Set SEED_CLEAR_CONFIRMED=true or pass --force-clear to proceed.")
+                return
             seeder.clear_test_data()
             return
 
