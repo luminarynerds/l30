@@ -36,7 +36,7 @@ class PublicComment(Base):
     # Optional - comment may be related to specific agenda item
     agenda_item_id = Column(
         Integer,
-        ForeignKey("board_agenda_items.id", ondelete="SET NULL"),
+        ForeignKey("agenda_items.id", ondelete="SET NULL"),
         nullable=True,
         index=True
     )
@@ -143,7 +143,7 @@ class PublicCommentPeriod(Base):
     require_advance_signup = Column(Boolean, default=False)
 
     # Specific agenda item (if comment period is for specific item)
-    agenda_item_id = Column(Integer, ForeignKey("board_agenda_items.id"))
+    agenda_item_id = Column(Integer, ForeignKey("agenda_items.id"))
 
     is_active = Column(Boolean, default=True)
 
