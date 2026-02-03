@@ -390,6 +390,10 @@ async def shutdown_event():
     # Dispose database connection pool
     from .core.database import dispose_engine
     await dispose_engine()
+    # Close LOC BIBFRAME HTTP client
+    from .services.loc_bibframe_service import loc_bibframe_service
+    await loc_bibframe_service.close()
+    logger.info("LOC BIBFRAME client closed")
     logger.info("LSC Library API shutting down")
 
 
