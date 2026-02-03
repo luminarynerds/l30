@@ -54,6 +54,7 @@ class StateComplianceService:
     def __init__(self, db: AsyncSession):
         self.db = db
         self._config_cache: dict[str, StateComplianceConfig] = {}
+        self._config_cache_max_entries = 100
 
     # =========================================================================
     # Configuration Management
@@ -87,6 +88,9 @@ class StateComplianceService:
 
         if config:
             self._config_cache[state_code] = config
+            if len(self._config_cache) > self._config_cache_max_entries:
+                oldest_key = next(iter(self._config_cache))
+                del self._config_cache[oldest_key]
 
         return config
 
