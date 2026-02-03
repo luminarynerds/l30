@@ -12,7 +12,7 @@
  * - ARIA attributes
  */
 
-import { describe, it, vi, beforeEach, beforeAll } from "vitest"
+import { describe, it, vi, beforeEach, beforeAll, afterAll } from "vitest"
 import { render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter, Routes, Route } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -128,12 +128,21 @@ vi.mock("../../services/makerspace-api", () => ({
   getQueueStatus: vi.fn().mockResolvedValue({}),
 }))
 
+let originalFetch: typeof global.fetch | undefined
+
 // Mock fetch for any API calls
 beforeAll(() => {
+  originalFetch = global.fetch
   global.fetch = vi.fn().mockResolvedValue({
     ok: true,
     json: () => Promise.resolve([]),
   })
+})
+
+afterAll(() => {
+  if (originalFetch) {
+    global.fetch = originalFetch
+  }
 })
 
 beforeEach(() => {
