@@ -304,6 +304,9 @@ function ItemCard({
                 {complexity.label}
               </span>
             )}
+
+            {/* Streaming badge */}
+            <StreamingBadge catalogItemId={item.id} />
           </div>
 
           {/* Sensory warnings */}
