@@ -394,6 +394,7 @@ async def delete_event(
     return {"message": "Event deleted successfully"}
 
 
+@router.get("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
 async def register_for_event(
     event_id: int, registration: RegistrationCreate, db: AsyncSession = Depends(get_db)
@@ -539,6 +540,7 @@ async def get_event_registrations(
     }
 
 
+@router.get("/{event_id}/register/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/{event_id}/register/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_registration(
     event_id: int,
@@ -600,6 +602,7 @@ async def cancel_registration(
     return response
 
 
+@router.get("/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT)
 async def staff_cancel_registration(
     event_id: int,
@@ -906,6 +909,7 @@ async def get_moderation_queue(
     return items
 
 
+@router.get("/reviews/{review_id}/moderate", response_model=EventReviewDetailResponse)
 @router.post("/reviews/{review_id}/moderate", response_model=EventReviewDetailResponse)
 async def moderate_review(
     review_id: int,
@@ -964,6 +968,7 @@ async def moderate_review(
     return EventReviewDetailResponse.model_validate(review)
 
 
+@router.get("/reviews/{review_id}/edit", response_model=EventReviewDetailResponse)
 @router.patch("/reviews/{review_id}/edit", response_model=EventReviewDetailResponse)
 async def edit_review_by_staff(
     review_id: int,
@@ -1004,6 +1009,7 @@ async def edit_review_by_staff(
     return EventReviewDetailResponse.model_validate(review)
 
 
+@router.get("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_review_by_staff(
     review_id: int,

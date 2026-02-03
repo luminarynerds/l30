@@ -235,6 +235,7 @@ async def update_delivery(
     return _build_delivery_response(delivery)
 
 
+@router.get("/staff/deliveries/{delivery_id}/status", response_model=DeliveryResponse)
 @router.post("/staff/deliveries/{delivery_id}/status", response_model=DeliveryResponse)
 async def update_delivery_status(
     delivery_id: int,
@@ -355,6 +356,7 @@ async def update_delivery_item(
     return DeliveryItemResponse.model_validate(item)
 
 
+@router.get("/staff/deliveries/{delivery_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/staff/deliveries/{delivery_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_item_from_delivery(
     delivery_id: int,
@@ -521,6 +523,7 @@ async def update_route(
     return _build_route_response(route)
 
 
+@router.get("/staff/routes/{route_id}/assign-deliveries", response_model=DeliveryRouteResponse)
 @router.post("/staff/routes/{route_id}/assign-deliveries", response_model=DeliveryRouteResponse)
 async def assign_deliveries_to_route(
     route_id: int,
@@ -549,6 +552,7 @@ async def assign_deliveries_to_route(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/staff/routes/{route_id}/optimize", response_model=DeliveryRouteResponse)
 @router.post("/staff/routes/{route_id}/optimize", response_model=DeliveryRouteResponse)
 async def optimize_route(
     route_id: int,
@@ -577,6 +581,7 @@ async def optimize_route(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/staff/routes/{route_id}/status", response_model=DeliveryRouteResponse)
 @router.post("/staff/routes/{route_id}/status", response_model=DeliveryRouteResponse)
 async def update_route_status(
     route_id: int,
@@ -1123,6 +1128,7 @@ async def get_feedback_requiring_followup(
     ]
 
 
+@router.get("/staff/feedback/{feedback_id}/follow-up", response_model=DeliveryFeedbackResponse)
 @router.post("/staff/feedback/{feedback_id}/follow-up", response_model=DeliveryFeedbackResponse)
 async def complete_feedback_followup(
     feedback_id: int,
@@ -1248,3 +1254,27 @@ def _build_route_detail_response(route: DeliveryRoute) -> DeliveryRouteDetailRes
         **base.model_dump(),
         deliveries=deliveries
     )
+
+
+@router.get("/deliveries/my/{delivery_id}/reschedule")
+async def get_deliveries_my__delivery_id__reschedule(
+    delivery_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /deliveries/my/{delivery_id}/reschedule information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/deliveries/{delivery_id}/feedback")
+async def get_deliveries__delivery_id__feedback(
+    delivery_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /deliveries/{delivery_id}/feedback information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

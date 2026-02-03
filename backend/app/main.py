@@ -13,6 +13,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      board_committees, board_motions, board_public_comments, cannabis_strains, card_applications, catalog,
                      cipa_compliance, circulation, content_flags, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, gutenberg,
+                     homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
                      indie_lending, indie_marc, indie_reading_lists, indie_review, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
@@ -328,6 +329,12 @@ app.include_router(gutenberg.router, prefix="/api/v1")
 # Outreach program tracking (schools, organizations, bulk checkouts)
 app.include_router(outreach.router, prefix="/api/v1")
 app.include_router(staff_outreach.router, prefix="/api/v1")
+
+# Homebound services (volunteer management, deliveries, applications, reports)
+app.include_router(homebound_volunteers.router, prefix="/api/v1")
+app.include_router(homebound_deliveries.router, prefix="/api/v1")
+app.include_router(homebound_applications.router, prefix="/api/v1")
+app.include_router(homebound_reports.router, prefix="/api/v1")
 
 # Link health monitoring
 app.include_router(link_health.router, prefix="/api/v1")

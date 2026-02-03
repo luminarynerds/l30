@@ -57,6 +57,30 @@ async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
 # Author Profile Endpoints
 # ============================================================================
 
+@router.get("/authors/register", response_model=dict)
+async def get_registration_info(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get indie author registration information and status.
+
+    Returns registration requirements and current user's author status.
+    """
+    existing = await db.execute(
+        select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
+    )
+    author = existing.scalar_one_or_none()
+
+    return {
+        "can_register": author is None,
+        "is_registered": author is not None,
+        "registration_status": author.verification_status if author else None,
+        "agreement_version": "1.0",
+        "agreement_accepted": author.agreement_accepted if author else False,
+    }
+
+
 @router.post("/authors/register", response_model=IndieAuthorResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("5/hour")
 async def register_as_author(

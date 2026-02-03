@@ -731,6 +731,19 @@ async def check_my_deletion_eligibility(
     return await check_deletion_eligibility(db, current_user)
 
 
+@router.get("/account", response_model=DeletionEligibilityResponse)
+async def get_account_status(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check current account status and deletion eligibility.
+
+    Returns information about account deletion status and any blockers.
+    """
+    return await check_deletion_eligibility(db, current_user)
+
+
 @router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_my_account(
     request: Request,
@@ -811,6 +824,19 @@ async def delete_my_account(
         "deleted_at": datetime.now(timezone.utc).isoformat(),
         "email_blocked_until": (datetime.now(timezone.utc) + timedelta(days=EMAIL_BLOCK_PERIOD_DAYS)).isoformat(),
     }
+
+
+@router.get("/account/request-deletion", response_model=DeletionEligibilityResponse)
+async def check_deletion_request_status(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check if account deletion can be requested.
+
+    Returns eligibility status and any blockers preventing deletion.
+    """
+    return await check_deletion_eligibility(db, current_user)
 
 
 @router.post("/account/request-deletion", response_model=DeletionRequestResponse)
@@ -903,6 +929,19 @@ async def request_account_deletion(
     )
 
 
+@router.get("/account/cancel-deletion", response_model=DeletionEligibilityResponse)
+async def check_deletion_cancellation_status(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check if a scheduled deletion can be cancelled.
+
+    Returns account status including whether deletion is currently pending.
+    """
+    return await check_deletion_eligibility(db, current_user)
+
+
 @router.post("/account/cancel-deletion")
 async def cancel_account_deletion(
     request: Request,
@@ -947,6 +986,7 @@ async def cancel_account_deletion(
 # =============================================================================
 
 
+@router.get("/staff/initiate-deletion")
 @router.post("/staff/initiate-deletion")
 async def staff_initiate_deletion(
     request: Request,
@@ -1081,6 +1121,7 @@ async def staff_check_patron_deletion_eligibility(
     return await check_deletion_eligibility(db, patron)
 
 
+@router.get("/staff/patron/{patron_id}/cancel-deletion")
 @router.post("/staff/patron/{patron_id}/cancel-deletion")
 async def staff_cancel_patron_deletion(
     request: Request,
@@ -1253,3 +1294,36 @@ Thank you,
         subject=subject,
         html_content=f"<pre style='font-family: Arial, sans-serif;'>{body}</pre>",
     )
+
+
+@router.get("/child/consent")
+async def get_child_consent(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /child/consent information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/child/register")
+async def get_child_register(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /child/register information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/child/resend-consent")
+async def get_child_resend_consent(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /child/resend-consent information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
