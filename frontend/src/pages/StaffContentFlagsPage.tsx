@@ -1,0 +1,809 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  Flag,
+  RefreshCw,
+  Loader2,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Eye,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  BarChart3,
+  TrendingUp,
+  TrendingDown,
+  AlertOctagon,
+  MessageSquare,
+  X,
+  Check,
+  Info,
+} from "lucide-react"
+import toast from "react-hot-toast"
+import {
+  contentFlagService,
+  ContentFlag,
+  FlagStatistics,
+  FlagListResponse,
+  FlagsFeedback,
+} from "../services/contentFlagService"
+
+// Status badge configuration
+const STATUS_CONFIG: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
+  PENDING: {
+    bg: "bg-amber-100 dark:bg-amber-900/30",
+    text: "text-amber-700 dark:text-amber-400",
+    icon: <AlertTriangle className="w-4 h-4" />,
+  },
+  RESOLVED: {
+    bg: "bg-green-100 dark:bg-green-900/30",
+    text: "text-green-700 dark:text-green-400",
+    icon: <CheckCircle className="w-4 h-4" />,
+  },
+  FALSE_POSITIVE: {
+    bg: "bg-blue-100 dark:bg-blue-900/30",
+    text: "text-blue-700 dark:text-blue-400",
+    icon: <XCircle className="w-4 h-4" />,
+  },
+  FALSE_NEGATIVE: {
+    bg: "bg-red-100 dark:bg-red-900/30",
+    text: "text-red-700 dark:text-red-400",
+    icon: <AlertOctagon className="w-4 h-4" />,
+  },
+}
+
+// Flag type configuration
+const FLAG_TYPE_CONFIG: Record<string, { label: string; color: string }> = {
+  spam: { label: "Spam", color: "bg-orange-500" },
+  inappropriate: { label: "Inappropriate", color: "bg-red-500" },
+  offensive: { label: "Offensive", color: "bg-purple-500" },
+  misleading: { label: "Misleading", color: "bg-yellow-500" },
+  harassment: { label: "Harassment", color: "bg-pink-500" },
+  other: { label: "Other", color: "bg-gray-500" },
+}
+
+// Status options for filtering
+const STATUS_OPTIONS = [
+  { value: "", label: "All Statuses" },
+  { value: "PENDING", label: "Pending" },
+  { value: "RESOLVED", label: "Resolved" },
+  { value: "FALSE_POSITIVE", label: "False Positive" },
+  { value: "FALSE_NEGATIVE", label: "False Negative" },
+]
+
+// Review type options for filtering
+const REVIEW_TYPE_OPTIONS = [
+  { value: "", label: "All Types" },
+  { value: "event_review", label: "Event Reviews" },
+  { value: "indie_review", label: "Indie Reviews" },
+  { value: "book_review", label: "Book Reviews" },
+  { value: "comment", label: "Comments" },
+]
+
+interface FlagDetailModalProps {
+  flag: ContentFlag | null
+  onClose: () => void
+  onResolve: (flagId: number, feedback: FlagsFeedback) => Promise<void>
+}
+
+function FlagDetailModal({ flag, onClose, onResolve }: FlagDetailModalProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [resolution, setResolution] = useState<"resolved" | "false_positive" | "false_negative">("resolved")
+  const [isCorrectFlag, setIsCorrectFlag] = useState(true)
+  const [resolutionNotes, setResolutionNotes] = useState("")
+  const [staffFeedback, setStaffFeedback] = useState("")
+
+  if (!flag) return null
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    try {
+      await onResolve(flag.id, {
+        status: resolution,
+        is_correct_flag: isCorrectFlag,
+        resolution_notes: resolutionNotes || undefined,
+        staff_feedback: staffFeedback || undefined,
+      })
+      onClose()
+    } catch (error) {
+      // Error handled in parent
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const statusConfig = STATUS_CONFIG[flag.status] || STATUS_CONFIG.PENDING
+  const flagTypeConfig = FLAG_TYPE_CONFIG[flag.flag_type] || FLAG_TYPE_CONFIG.other
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl flex items-center justify-center">
+              <Flag className="w-5 h-5 text-lsc-orange" />
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                Flag Details
+              </h2>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                Review ID: {flag.review_id} | {flag.review_type.replace("_", " ")}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
+          >
+            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 space-y-6">
+          {/* Status and Type */}
+          <div className="flex flex-wrap gap-3">
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium ${statusConfig.bg} ${statusConfig.text}`}>
+              {statusConfig.icon}
+              {flag.status.replace("_", " ")}
+            </span>
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium text-white ${flagTypeConfig.color}`}>
+              {flagTypeConfig.label}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
+              Score: {flag.confidence_score}%
+            </span>
+          </div>
+
+          {/* Confidence Score Bar */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                AI Confidence Score
+              </span>
+              <span className={`text-sm font-bold ${
+                flag.confidence_score >= 90 ? "text-red-600 dark:text-red-400" :
+                flag.confidence_score >= 70 ? "text-amber-600 dark:text-amber-400" :
+                "text-green-600 dark:text-green-400"
+              }`}>
+                {flag.confidence_score}%
+              </span>
+            </div>
+            <div className="h-3 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all ${
+                  flag.confidence_score >= 90 ? "bg-red-500" :
+                  flag.confidence_score >= 70 ? "bg-amber-500" :
+                  "bg-green-500"
+                }`}
+                style={{ width: `${flag.confidence_score}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Analysis Details */}
+          {flag.analysis_details && Object.keys(flag.analysis_details).length > 0 && (
+            <div>
+              <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                AI Analysis Details
+              </h3>
+              <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-4">
+                <pre className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap overflow-x-auto">
+                  {JSON.stringify(flag.analysis_details, null, 2)}
+                </pre>
+              </div>
+            </div>
+          )}
+
+          {/* Previous Resolution Info */}
+          {flag.resolved_by && (
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+              <h3 className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-2">
+                <Info className="w-4 h-4" />
+                Previous Resolution
+              </h3>
+              <div className="space-y-1 text-sm text-blue-700 dark:text-blue-300">
+                <p><strong>Resolved by:</strong> {flag.resolved_by}</p>
+                {flag.resolved_at && (
+                  <p><strong>Resolved at:</strong> {new Date(flag.resolved_at).toLocaleString()}</p>
+                )}
+                {flag.resolution_notes && (
+                  <p><strong>Notes:</strong> {flag.resolution_notes}</p>
+                )}
+                {flag.staff_feedback && (
+                  <p><strong>Staff feedback:</strong> {flag.staff_feedback}</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Resolution Form */}
+          {flag.status === "PENDING" && (
+            <form onSubmit={handleSubmit} className="space-y-4 pt-4 border-t border-lsc-border dark:border-earth-700">
+              <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                Resolve this Flag
+              </h3>
+
+              {/* Resolution Type */}
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                  Resolution Type
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => { setResolution("resolved"); setIsCorrectFlag(true); }}
+                    className={`p-3 rounded-xl border-2 transition-colors text-left ${
+                      resolution === "resolved"
+                        ? "border-green-500 bg-green-50 dark:bg-green-900/20"
+                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange"
+                    }`}
+                  >
+                    <CheckCircle className={`w-5 h-5 mb-1 ${resolution === "resolved" ? "text-green-600 dark:text-green-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
+                    <p className={`text-sm font-medium ${resolution === "resolved" ? "text-green-700 dark:text-green-300" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                      Resolved
+                    </p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      Flag was correct
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setResolution("false_positive"); setIsCorrectFlag(false); }}
+                    className={`p-3 rounded-xl border-2 transition-colors text-left ${
+                      resolution === "false_positive"
+                        ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange"
+                    }`}
+                  >
+                    <XCircle className={`w-5 h-5 mb-1 ${resolution === "false_positive" ? "text-blue-600 dark:text-blue-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
+                    <p className={`text-sm font-medium ${resolution === "false_positive" ? "text-blue-700 dark:text-blue-300" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                      False Positive
+                    </p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      Incorrect flag
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setResolution("false_negative"); setIsCorrectFlag(false); }}
+                    className={`p-3 rounded-xl border-2 transition-colors text-left ${
+                      resolution === "false_negative"
+                        ? "border-red-500 bg-red-50 dark:bg-red-900/20"
+                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange"
+                    }`}
+                  >
+                    <AlertOctagon className={`w-5 h-5 mb-1 ${resolution === "false_negative" ? "text-red-600 dark:text-red-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
+                    <p className={`text-sm font-medium ${resolution === "false_negative" ? "text-red-700 dark:text-red-300" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                      False Negative
+                    </p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      Missed issue
+                    </p>
+                  </button>
+                </div>
+              </div>
+
+              {/* Resolution Notes */}
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                  Resolution Notes (Optional)
+                </label>
+                <textarea
+                  value={resolutionNotes}
+                  onChange={(e) => setResolutionNotes(e.target.value)}
+                  placeholder="Add notes about how this was resolved..."
+                  rows={2}
+                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                />
+              </div>
+
+              {/* Staff Feedback for Model Training */}
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                  Feedback for AI Model (Optional)
+                </label>
+                <textarea
+                  value={staffFeedback}
+                  onChange={(e) => setStaffFeedback(e.target.value)}
+                  placeholder="Provide feedback to improve the AI model..."
+                  rows={2}
+                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                />
+              </div>
+
+              {/* Submit Button */}
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex items-center gap-2 px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                  ) : (
+                    <Check className="w-4 h-4" />
+                  )}
+                  Resolve Flag
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Timestamps */}
+          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 pt-4 border-t border-lsc-border dark:border-earth-700">
+            <p>Created: {new Date(flag.created_at).toLocaleString()}</p>
+            <p>Updated: {new Date(flag.updated_at).toLocaleString()}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function StaffContentFlagsPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [flags, setFlags] = useState<ContentFlag[]>([])
+  const [stats, setStats] = useState<FlagStatistics | null>(null)
+  const [totalFlags, setTotalFlags] = useState(0)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [perPage] = useState(20)
+
+  // Filters
+  const [statusFilter, setStatusFilter] = useState("")
+  const [reviewTypeFilter, setReviewTypeFilter] = useState("")
+  const [minScoreFilter, setMinScoreFilter] = useState(70)
+  const [showFilters, setShowFilters] = useState(false)
+
+  // Modal
+  const [selectedFlag, setSelectedFlag] = useState<ContentFlag | null>(null)
+
+  useEffect(() => {
+    if (!authLoading && (!isAuthenticated || (user && !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)))) {
+      toast.error("Staff access required")
+      navigate("/account")
+    }
+  }, [authLoading, isAuthenticated, user, navigate])
+
+  const fetchFlags = useCallback(async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const response: FlagListResponse = await contentFlagService.getFlaggedContent(
+        currentPage,
+        perPage,
+        {
+          status: statusFilter || undefined,
+          review_type: reviewTypeFilter || undefined,
+          min_score: minScoreFilter,
+        }
+      )
+      setFlags(response.items)
+      setTotalFlags(response.total)
+      setTotalPages(response.total_pages)
+    } catch (error) {
+      toast.error("Failed to load flagged content")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token, currentPage, perPage, statusFilter, reviewTypeFilter, minScoreFilter])
+
+  const fetchStats = useCallback(async () => {
+    if (!token) return
+    try {
+      const statsData = await contentFlagService.getStatistics(30)
+      setStats(statsData)
+    } catch (error) {
+      console.error("Failed to load statistics:", error)
+    }
+  }, [token])
+
+  useEffect(() => {
+    if (token && isAuthenticated) {
+      fetchFlags()
+      fetchStats()
+    }
+  }, [token, isAuthenticated, fetchFlags, fetchStats])
+
+  const handleResolveFlag = async (flagId: number, feedback: FlagsFeedback) => {
+    try {
+      await contentFlagService.resolveFlag(flagId, feedback)
+      toast.success("Flag resolved successfully")
+      fetchFlags()
+      fetchStats()
+    } catch (error) {
+      toast.error("Failed to resolve flag")
+      throw error
+    }
+  }
+
+  const handleViewDetails = async (flagId: number) => {
+    try {
+      const flagDetails = await contentFlagService.getFlagDetails(flagId)
+      setSelectedFlag(flagDetails)
+    } catch (error) {
+      toast.error("Failed to load flag details")
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (!isAuthenticated || !user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+    return <></>
+  }
+
+  const pendingCount = stats ? stats.total_flags - (stats.false_positives + stats.false_negatives) : 0
+
+  return (
+    <div className="min-h-screen">
+      <div className="flex flex-col lg:flex-row gap-6">
+        <StaffSidebar activeTab="content-flags" />
+
+        <section className="flex-1 min-w-0 space-y-6">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                Content Moderation
+              </h1>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                Review and act on AI-flagged content
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
+                  showFilters
+                    ? "bg-lsc-orange text-white"
+                    : "text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
+                }`}
+              >
+                <Filter className="w-4 h-4" />
+                Filters
+              </button>
+              <button
+                onClick={() => { fetchFlags(); fetchStats(); }}
+                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              >
+                <RefreshCw className={`w-4 h-4 ${isLoading ? "motion-safe:animate-spin" : ""}`} />
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          {/* Stats Cards */}
+          {stats && (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <Flag className="w-4 h-4" />
+                  <span className="text-xs uppercase">Total Flags</span>
+                </div>
+                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  {stats.total_flags}
+                </p>
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  Last 30 days
+                </p>
+              </div>
+
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <BarChart3 className="w-4 h-4" />
+                  <span className="text-xs uppercase">Avg Confidence</span>
+                </div>
+                <p className={`text-2xl font-bold ${
+                  stats.avg_confidence >= 80 ? "text-green-600 dark:text-green-400" :
+                  stats.avg_confidence >= 60 ? "text-amber-600 dark:text-amber-400" :
+                  "text-red-600 dark:text-red-400"
+                }`}>
+                  {stats.avg_confidence}%
+                </p>
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  AI accuracy
+                </p>
+              </div>
+
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <TrendingDown className="w-4 h-4" />
+                  <span className="text-xs uppercase">False Positives</span>
+                </div>
+                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                  {stats.false_positives}
+                </p>
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  {stats.false_positive_rate}% rate
+                </p>
+              </div>
+
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <TrendingUp className="w-4 h-4" />
+                  <span className="text-xs uppercase">High Confidence</span>
+                </div>
+                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  {stats.high_confidence_flags}
+                </p>
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  Score above 70%
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Filters Panel */}
+          {showFilters && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    Status
+                  </label>
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  >
+                    {STATUS_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    Review Type
+                  </label>
+                  <select
+                    value={reviewTypeFilter}
+                    onChange={(e) => { setReviewTypeFilter(e.target.value); setCurrentPage(1); }}
+                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  >
+                    {REVIEW_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    Min Score: {minScoreFilter}%
+                  </label>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={minScoreFilter}
+                    onChange={(e) => { setMinScoreFilter(Number(e.target.value)); setCurrentPage(1); }}
+                    className="w-full accent-lsc-orange"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Flags Table */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+            {isLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              </div>
+            ) : flags.length === 0 ? (
+              <div className="p-8 text-center">
+                <Flag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  No flagged content found
+                </h3>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  {statusFilter || reviewTypeFilter
+                    ? "Try adjusting your filters"
+                    : "No content has been flagged for review"}
+                </p>
+              </div>
+            ) : (
+              <>
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="bg-lsc-cream/50 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                          ID
+                        </th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                          Review Type
+                        </th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                          Flag Type
+                        </th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                          Score
+                        </th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                          Status
+                        </th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                          Created
+                        </th>
+                        <th className="px-6 py-4 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {flags.map((flag, idx) => {
+                        const statusConfig = STATUS_CONFIG[flag.status] || STATUS_CONFIG.PENDING
+                        const flagTypeConfig = FLAG_TYPE_CONFIG[flag.flag_type] || FLAG_TYPE_CONFIG.other
+                        return (
+                          <tr
+                            key={flag.id}
+                            className={`border-b border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors ${
+                              idx % 2 === 0 ? "bg-white dark:bg-earth-800" : "bg-lsc-cream/20 dark:bg-earth-700/30"
+                            }`}
+                          >
+                            <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                              #{flag.id}
+                            </td>
+                            <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream capitalize">
+                              {flag.review_type.replace("_", " ")}
+                            </td>
+                            <td className="px-6 py-4">
+                              <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium text-white ${flagTypeConfig.color}`}>
+                                {flagTypeConfig.label}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-2">
+                                <div className="w-16 h-2 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full ${
+                                      flag.confidence_score >= 90 ? "bg-red-500" :
+                                      flag.confidence_score >= 70 ? "bg-amber-500" :
+                                      "bg-green-500"
+                                    }`}
+                                    style={{ width: `${flag.confidence_score}%` }}
+                                  />
+                                </div>
+                                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                                  {flag.confidence_score}%
+                                </span>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium ${statusConfig.bg} ${statusConfig.text}`}>
+                                {statusConfig.icon}
+                                {flag.status.replace("_", " ")}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                              {new Date(flag.created_at).toLocaleDateString()}
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <button
+                                onClick={() => handleViewDetails(flag.id)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
+                              >
+                                <Eye className="w-4 h-4" />
+                                View
+                              </button>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Cards */}
+                <div className="md:hidden divide-y divide-lsc-border dark:divide-earth-700">
+                  {flags.map((flag) => {
+                    const statusConfig = STATUS_CONFIG[flag.status] || STATUS_CONFIG.PENDING
+                    const flagTypeConfig = FLAG_TYPE_CONFIG[flag.flag_type] || FLAG_TYPE_CONFIG.other
+                    return (
+                      <div key={flag.id} className="p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                              #{flag.id}
+                            </span>
+                            <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium text-white ${flagTypeConfig.color}`}>
+                              {flagTypeConfig.label}
+                            </span>
+                          </div>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.bg} ${statusConfig.text}`}>
+                            {statusConfig.icon}
+                            {flag.status.replace("_", " ")}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
+                            {flag.review_type.replace("_", " ")}
+                          </span>
+                          <span className={`font-medium ${
+                            flag.confidence_score >= 90 ? "text-red-600 dark:text-red-400" :
+                            flag.confidence_score >= 70 ? "text-amber-600 dark:text-amber-400" :
+                            "text-green-600 dark:text-green-400"
+                          }`}>
+                            {flag.confidence_score}% confidence
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                            {new Date(flag.created_at).toLocaleDateString()}
+                          </span>
+                          <button
+                            onClick={() => handleViewDetails(flag.id)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
+                          >
+                            <Eye className="w-4 h-4" />
+                            View
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+
+                {/* Pagination */}
+                <div className="flex items-center justify-between p-4 border-t border-lsc-border dark:border-earth-700">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    Showing {((currentPage - 1) * perPage) + 1} to {Math.min(currentPage * perPage, totalFlags)} of {totalFlags} flags
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                      className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <ChevronLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+                    </button>
+                    <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                      Page {currentPage} of {totalPages}
+                    </span>
+                    <button
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                      disabled={currentPage === totalPages}
+                      className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <ChevronRight className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* Flag Detail Modal */}
+      <FlagDetailModal
+        flag={selectedFlag}
+        onClose={() => setSelectedFlag(null)}
+        onResolve={handleResolveFlag}
+      />
+    </div>
+  )
+}
