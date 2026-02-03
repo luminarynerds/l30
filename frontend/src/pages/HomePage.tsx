@@ -128,7 +128,7 @@ export default function HomePage(): React.ReactElement {
     queryFn: () => searchCatalog({ is_new: true, per_page: 3 })
   })
 
-  const upcomingEvent = eventsData?.items?.[0]
+  const upcomingEvent = eventsData?.data?.[0]
 
   return (
     <div className="space-y-10">

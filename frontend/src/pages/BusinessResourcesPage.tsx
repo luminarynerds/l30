@@ -773,8 +773,8 @@ export default function BusinessResourcesPage(): React.ReactElement {
           <div className="space-y-4">
             {eventsLoading ? (
               <WorkshopCardSkeletonList count={3} />
-            ) : eventsData?.items && eventsData.items.length > 0 ? (
-              eventsData.items.map((event) => (
+            ) : eventsData?.data && eventsData.data.length > 0 ? (
+              eventsData.data.map((event) => (
                 <div
                   key={event.id}
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"

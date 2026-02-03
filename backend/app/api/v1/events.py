@@ -75,6 +75,7 @@ async def list_events(
     tag: str | None = Query(None, description="Filter by tag"),
     featured_only: bool = Query(False, description="Only show featured events"),
     series_id: str | None = Query(None, description="Filter by series ID"),
+    search: str | None = Query(None, description="Search in title and description"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -107,6 +108,16 @@ async def list_events(
     if series_id:
         query = query.where(Event.series_id == series_id)
         count_query = count_query.where(Event.series_id == series_id)
+
+    if search:
+        # Case-insensitive search in title and description
+        search_pattern = f"%{search}%"
+        search_filter = or_(
+            Event.title.ilike(search_pattern),
+            Event.description.ilike(search_pattern)
+        )
+        query = query.where(search_filter)
+        count_query = count_query.where(search_filter)
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
