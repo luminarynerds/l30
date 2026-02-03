@@ -267,7 +267,7 @@ app.include_router(staff_picks.router, prefix="/api/v1")
 app.include_router(staff_rooms.router, prefix="/api/v1")
 app.include_router(patron_segmentation.router, prefix="/api/v1")
 app.include_router(patron_communication.router, prefix="/api/v1")
-app.include_router(social_sharing.router)
+app.include_router(social_sharing.router, prefix="/api")
 
 # Learning modules
 app.include_router(learning_lessons.router, prefix="/api/v1")
