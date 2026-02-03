@@ -55,4 +55,4 @@ Disallow: /events?*
 Disallow: /learn/catalog?*
 
 # Sitemap location
-Sitemap: https://littleschittcreeklibrary.org/sitemap.xml
+Sitemap: https://littleschitt.com/sitemap.xml
