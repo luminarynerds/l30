@@ -82,16 +82,16 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d' | 'year'>('30d')
   const [activeTab, setActiveTab] = useState<'overview' | 'circulation' | 'collection' | 'patrons' | 'reading' | 'fines'>('overview')
 
-  const dateParams = {
-    '7d': { start_date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] },
-    '30d': { start_date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] },
-    '90d': { start_date: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] },
-    'year': { start_date: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] },
+  const daysParams = {
+    '7d': { days: 7 },
+    '30d': { days: 30 },
+    '90d': { days: 90 },
+    'year': { days: 365 },
   }
 
   const { data: circulation, isLoading: loadingCirculation } = useQuery({
     queryKey: ['analytics', 'circulation', dateRange],
-    queryFn: () => getCirculationAnalytics(dateParams[dateRange]),
+    queryFn: () => getCirculationAnalytics(daysParams[dateRange]),
   })
 
   const { data: collectionHealth, isLoading: loadingCollection } = useQuery({
@@ -101,12 +101,12 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
 
   const { data: driftingItems } = useQuery({
     queryKey: ['analytics', 'drifting-items'],
-    queryFn: () => getDriftingItems({ per_page: 10 }),
+    queryFn: () => getDriftingItems({ limit: 10 }),
   })
 
   const { data: patronEngagement, isLoading: loadingPatrons } = useQuery({
     queryKey: ['analytics', 'patron-engagement', dateRange],
-    queryFn: () => getPatronEngagement(dateParams[dateRange]),
+    queryFn: () => getPatronEngagement(daysParams[dateRange]),
   })
 
   const { data: topReaders } = useQuery({
@@ -116,12 +116,12 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
 
   const { data: readingAnalytics, isLoading: loadingReading } = useQuery({
     queryKey: ['analytics', 'reading', dateRange],
-    queryFn: () => getReadingAnalytics(dateParams[dateRange]),
+    queryFn: () => getReadingAnalytics(daysParams[dateRange]),
   })
 
   const { data: fineAnalytics, isLoading: loadingFines } = useQuery({
     queryKey: ['analytics', 'fines', dateRange],
-    queryFn: () => getFineAnalytics(dateParams[dateRange]),
+    queryFn: () => getFineAnalytics(daysParams[dateRange]),
   })
 
   const { data: popularItems } = useQuery({
@@ -220,7 +220,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                   />
                   <StatCard
                     title="Reading Minutes"
-                    value={readingAnalytics?.total_minutes_logged?.toLocaleString() ?? 0}
+                    value={readingAnalytics?.total_minutes_read?.toLocaleString() ?? 0}
                     icon={Clock}
                     color="orange"
                   />
@@ -232,28 +232,28 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
                     <SectionHeader title="Attention Required" icon={AlertTriangle} />
                     <div className="space-y-3">
-                      {(circulation?.overdue_items ?? 0) > 0 && (
+                      {(circulation?.overdue_count ?? 0) > 0 && (
                         <div className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
                           <span className="text-red-700 dark:text-red-400">Overdue Items</span>
-                          <span className="font-bold text-red-700 dark:text-red-400">{circulation?.overdue_items}</span>
+                          <span className="font-bold text-red-700 dark:text-red-400">{circulation?.overdue_count}</span>
                         </div>
                       )}
-                      {(collectionHealth?.items_needing_repair ?? 0) > 0 && (
+                      {(collectionHealth?.damaged_items ?? 0) > 0 && (
                         <div className="flex items-center justify-between p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                          <span className="text-orange-700 dark:text-orange-400">Items Needing Repair</span>
-                          <span className="font-bold text-orange-700 dark:text-orange-400">{collectionHealth?.items_needing_repair}</span>
+                          <span className="text-orange-700 dark:text-orange-400">Damaged Items</span>
+                          <span className="font-bold text-orange-700 dark:text-orange-400">{collectionHealth?.damaged_items}</span>
                         </div>
                       )}
                       {(driftingItems?.items?.length ?? 0) > 0 && (
                         <div className="flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
                           <span className="text-yellow-700 dark:text-yellow-400">Drifting Items (90+ days)</span>
-                          <span className="font-bold text-yellow-700 dark:text-yellow-400">{driftingItems?.total}</span>
+                          <span className="font-bold text-yellow-700 dark:text-yellow-400">{driftingItems?.total_drifting}</span>
                         </div>
                       )}
-                      {(fineAnalytics?.outstanding_balance ?? 0) > 0 && (
+                      {(fineAnalytics?.outstanding_total ?? 0) > 0 && (
                         <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                           <span className="text-blue-700 dark:text-blue-400">Outstanding Fines</span>
-                          <span className="font-bold text-blue-700 dark:text-blue-400">${(fineAnalytics?.outstanding_balance ?? 0).toFixed(2)}</span>
+                          <span className="font-bold text-blue-700 dark:text-blue-400">${(fineAnalytics?.outstanding_total ?? 0).toFixed(2)}</span>
                         </div>
                       )}
                     </div>
@@ -263,8 +263,8 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
                     <SectionHeader title="Popular Items" icon={TrendingUp} />
                     <div className="space-y-3">
-                      {popularItems?.slice(0, 5).map((item, index) => (
-                        <div key={item.id} className="flex items-center justify-between">
+                      {popularItems?.items?.slice(0, 5).map((item, index) => (
+                        <div key={item.catalog_item_id} className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <span className="w-6 h-6 rounded-full bg-lsc-orange/20 text-lsc-orange text-sm flex items-center justify-center font-medium">
                               {index + 1}
@@ -285,15 +285,15 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                 <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
                   <SectionHeader title="Top Readers" icon={Award} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                    {topReaders?.slice(0, 5).map((reader, index) => (
+                    {topReaders?.readers?.slice(0, 5).map((reader, index) => (
                       <div key={reader.user_id} className="text-center p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                         <div className={`w-12 h-12 mx-auto rounded-full flex items-center justify-center text-white font-bold ${
                           index === 0 ? 'bg-yellow-500' : index === 1 ? 'bg-gray-400' : index === 2 ? 'bg-amber-600' : 'bg-earth-400'
                         }`}>
                           {index + 1}
                         </div>
-                        <p className="mt-2 font-medium text-earth-900 dark:text-earth-100 text-sm">{reader.name}</p>
-                        <p className="text-xs text-earth-500 dark:text-earth-400">{reader.minutes_read.toLocaleString()} min</p>
+                        <p className="mt-2 font-medium text-earth-900 dark:text-earth-100 text-sm">{reader.user_name}</p>
+                        <p className="text-xs text-earth-500 dark:text-earth-400">{reader.total_minutes.toLocaleString()} min</p>
                       </div>
                     ))}
                   </div>
@@ -306,41 +306,63 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <StatCard title="Total Checkouts" value={circulation.total_checkouts} icon={BookOpen} color="blue" />
-                  <StatCard title="Total Returns" value={circulation.total_returns} icon={BookOpen} color="green" />
+                  <StatCard title="Returns Today" value={circulation.returns_today} icon={BookOpen} color="green" />
                   <StatCard title="Active Checkouts" value={circulation.active_checkouts} icon={Clock} color="orange" />
-                  <StatCard title="Overdue Items" value={circulation.overdue_items} icon={AlertTriangle} color="red" />
+                  <StatCard title="Overdue Items" value={circulation.overdue_count} icon={AlertTriangle} color="red" />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
-                    <SectionHeader title="Checkouts by Type" icon={BarChart3} />
+                    <SectionHeader title="Circulation Metrics" icon={BarChart3} />
                     <div className="space-y-3">
-                      {Object.entries(circulation.checkouts_by_type ?? {}).map(([type, count]) => (
-                        <div key={type} className="flex items-center justify-between">
-                          <span className="text-earth-600 dark:text-earth-400 capitalize">{type.replace('_', ' ')}</span>
-                          <span className="font-medium text-earth-900 dark:text-earth-100">{count}</span>
-                        </div>
-                      ))}
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Checkouts Today</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{circulation.checkouts_today}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Unique Patrons</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{circulation.unique_patrons}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Avg Daily Checkouts</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{circulation.avg_daily_checkouts.toFixed(1)}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Turnover Rate</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{circulation.turnover_rate.toFixed(1)}%</span>
+                      </div>
                     </div>
                   </div>
 
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
-                    <SectionHeader title="Daily Checkouts" icon={Calendar} />
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
-                      {circulation.checkouts_by_day?.slice(-10).map((day) => (
-                        <div key={day.date} className="flex items-center justify-between">
-                          <span className="text-sm text-earth-600 dark:text-earth-400">{new Date(day.date).toLocaleDateString()}</span>
-                          <div className="flex items-center gap-2">
-                            <div className="w-32 bg-earth-200 dark:bg-earth-700 rounded-full h-2">
-                              <div
-                                className="bg-lsc-orange h-2 rounded-full"
-                                style={{ width: `${Math.min(100, (day.count / Math.max(...circulation.checkouts_by_day.map(d => d.count))) * 100)}%` }}
-                              />
-                            </div>
-                            <span className="text-sm font-medium text-earth-900 dark:text-earth-100 w-8 text-right">{day.count}</span>
+                    <SectionHeader title="Trends" icon={TrendingUp} />
+                    <div className="space-y-4">
+                      {circulation.checkout_trend && (
+                        <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                          <div className="flex items-center justify-between">
+                            <span className="text-earth-600 dark:text-earth-400">Checkout Trend</span>
+                            <span className={`font-medium ${
+                              circulation.checkout_trend.direction === 'up' ? 'text-green-600' :
+                              circulation.checkout_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                            }`}>
+                              {circulation.checkout_trend.direction === 'up' ? '↑' : circulation.checkout_trend.direction === 'down' ? '↓' : '→'} {circulation.checkout_trend.change_percentage.toFixed(1)}%
+                            </span>
                           </div>
                         </div>
-                      ))}
+                      )}
+                      {circulation.overdue_trend && (
+                        <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                          <div className="flex items-center justify-between">
+                            <span className="text-earth-600 dark:text-earth-400">Overdue Trend</span>
+                            <span className={`font-medium ${
+                              circulation.overdue_trend.direction === 'down' ? 'text-green-600' :
+                              circulation.overdue_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600'
+                            }`}>
+                              {circulation.overdue_trend.direction === 'up' ? '↑' : circulation.overdue_trend.direction === 'down' ? '↓' : '→'} {circulation.overdue_trend.change_percentage.toFixed(1)}%
+                            </span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -352,33 +374,49 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <StatCard title="Total Items" value={collectionHealth.total_items} icon={BookOpen} color="blue" />
-                  <StatCard title="Available" value={collectionHealth.available_items} icon={BookOpen} color="green" />
-                  <StatCard title="Checked Out" value={collectionHealth.checked_out_items} icon={Clock} color="orange" />
-                  <StatCard title="Needs Repair" value={collectionHealth.items_needing_repair} icon={AlertTriangle} color="red" />
+                  <StatCard title="Available" value={collectionHealth.total_available} icon={BookOpen} color="green" />
+                  <StatCard title="Checked Out" value={collectionHealth.total_items - collectionHealth.total_available} icon={Clock} color="orange" />
+                  <StatCard title="Damaged" value={collectionHealth.damaged_items} icon={AlertTriangle} color="red" />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
-                    <SectionHeader title="Items by Condition" icon={BarChart3} />
+                    <SectionHeader title="Collection Status" icon={BarChart3} />
                     <div className="space-y-3">
-                      {Object.entries(collectionHealth.items_by_condition ?? {}).map(([condition, count]) => (
-                        <div key={condition} className="flex items-center justify-between">
-                          <span className="text-earth-600 dark:text-earth-400 capitalize">{condition}</span>
-                          <span className="font-medium text-earth-900 dark:text-earth-100">{count}</span>
-                        </div>
-                      ))}
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Never Checked Out</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.never_checked_out}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Missing Items</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.missing_items}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Utilization Rate</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.utilization_rate.toFixed(1)}%</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Avg Checkouts/Item</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.avg_checkouts_per_item.toFixed(1)}</span>
+                      </div>
                     </div>
                   </div>
 
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
-                    <SectionHeader title="Items by Category" icon={BarChart3} />
+                    <SectionHeader title="Dormancy Breakdown" icon={BarChart3} />
                     <div className="space-y-3">
-                      {Object.entries(collectionHealth.items_by_category ?? {}).slice(0, 8).map(([category, count]) => (
-                        <div key={category} className="flex items-center justify-between">
-                          <span className="text-earth-600 dark:text-earth-400 capitalize">{category.replace('_', ' ')}</span>
-                          <span className="font-medium text-earth-900 dark:text-earth-100">{count}</span>
-                        </div>
-                      ))}
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Active (&lt;90 days)</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.dormancy.active_count} ({collectionHealth.dormancy.active_percentage.toFixed(1)}%)</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Drifting (90-180 days)</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.dormancy.drifting_count} ({collectionHealth.dormancy.drifting_percentage.toFixed(1)}%)</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Dormant (180+ days)</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.dormancy.dormant_count} ({collectionHealth.dormancy.dormant_percentage.toFixed(1)}%)</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -393,19 +431,17 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           <tr className="border-b border-earth-200 dark:border-earth-700">
                             <th className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Title</th>
                             <th className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Author</th>
-                            <th className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Location</th>
-                            <th className="text-right py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Days</th>
-                            <th className="text-right py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Total Checkouts</th>
+                            <th className="text-right py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Days Since Checkout</th>
+                            <th className="text-right py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Copies</th>
                           </tr>
                         </thead>
                         <tbody>
                           {driftingItems.items.map((item) => (
-                            <tr key={item.id} className="border-b border-earth-100 dark:border-earth-700/50">
+                            <tr key={item.catalog_item_id} className="border-b border-earth-100 dark:border-earth-700/50">
                               <td className="py-2 text-sm text-earth-900 dark:text-earth-100">{item.title}</td>
                               <td className="py-2 text-sm text-earth-600 dark:text-earth-400">{item.author ?? '-'}</td>
-                              <td className="py-2 text-sm text-earth-600 dark:text-earth-400">{item.location}</td>
                               <td className="py-2 text-sm text-right text-earth-900 dark:text-earth-100">{item.days_since_checkout}</td>
-                              <td className="py-2 text-sm text-right text-earth-900 dark:text-earth-100">{item.total_checkouts}</td>
+                              <td className="py-2 text-sm text-right text-earth-900 dark:text-earth-100">{item.copy_count}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -421,38 +457,59 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <StatCard title="Active Patrons" value={patronEngagement.active_patrons} icon={Users} color="blue" />
-                  <StatCard title="New This Month" value={patronEngagement.new_patrons_this_month} icon={Users} color="green" />
-                  <StatCard title="With Checkouts" value={patronEngagement.patrons_with_checkouts} icon={BookOpen} color="orange" />
+                  <StatCard title="New Patrons" value={patronEngagement.new_patrons} icon={Users} color="green" />
+                  <StatCard title="Dormant Patrons" value={patronEngagement.dormant_patrons} icon={Clock} color="orange" />
                   <StatCard title="Avg Checkouts/Patron" value={patronEngagement.avg_checkouts_per_patron.toFixed(1)} icon={TrendingUp} color="purple" />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
-                    <SectionHeader title="Top Borrowers" icon={Award} />
+                    <SectionHeader title="Patron Metrics" icon={BarChart3} />
                     <div className="space-y-3">
-                      {patronEngagement.top_borrowers?.slice(0, 10).map((borrower, index) => (
-                        <div key={borrower.patron_id} className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded-full bg-lsc-orange/20 text-lsc-orange text-sm flex items-center justify-center font-medium">
-                              {index + 1}
-                            </span>
-                            <span className="text-earth-900 dark:text-earth-100">{borrower.name}</span>
-                          </div>
-                          <span className="text-earth-600 dark:text-earth-400">{borrower.checkouts} checkouts</span>
-                        </div>
-                      ))}
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Total Patrons</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{patronEngagement.total_patrons.toLocaleString()}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Engagement Rate</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{patronEngagement.engagement_rate.toFixed(1)}%</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Retention Rate</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{patronEngagement.retention_rate.toFixed(1)}%</span>
+                      </div>
                     </div>
                   </div>
 
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
-                    <SectionHeader title="Daily Activity" icon={Calendar} />
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
-                      {patronEngagement.patron_activity_by_day?.slice(-10).map((day) => (
-                        <div key={day.date} className="flex items-center justify-between">
-                          <span className="text-sm text-earth-600 dark:text-earth-400">{new Date(day.date).toLocaleDateString()}</span>
-                          <span className="font-medium text-earth-900 dark:text-earth-100">{day.active} active</span>
+                    <SectionHeader title="Trends" icon={TrendingUp} />
+                    <div className="space-y-4">
+                      {patronEngagement.engagement_trend && (
+                        <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                          <div className="flex items-center justify-between">
+                            <span className="text-earth-600 dark:text-earth-400">Engagement Trend</span>
+                            <span className={`font-medium ${
+                              patronEngagement.engagement_trend.direction === 'up' ? 'text-green-600' :
+                              patronEngagement.engagement_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                            }`}>
+                              {patronEngagement.engagement_trend.direction === 'up' ? '↑' : patronEngagement.engagement_trend.direction === 'down' ? '↓' : '→'} {patronEngagement.engagement_trend.change_percentage.toFixed(1)}%
+                            </span>
+                          </div>
                         </div>
-                      ))}
+                      )}
+                      {patronEngagement.new_patrons_trend && (
+                        <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                          <div className="flex items-center justify-between">
+                            <span className="text-earth-600 dark:text-earth-400">New Patrons Trend</span>
+                            <span className={`font-medium ${
+                              patronEngagement.new_patrons_trend.direction === 'up' ? 'text-green-600' :
+                              patronEngagement.new_patrons_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                            }`}>
+                              {patronEngagement.new_patrons_trend.direction === 'up' ? '↑' : patronEngagement.new_patrons_trend.direction === 'down' ? '↓' : '→'} {patronEngagement.new_patrons_trend.change_percentage.toFixed(1)}%
+                            </span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -463,29 +520,63 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {activeTab === 'reading' && readingAnalytics && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <StatCard title="Total Minutes" value={readingAnalytics.total_minutes_logged.toLocaleString()} icon={Clock} color="blue" />
+                  <StatCard title="Total Minutes" value={readingAnalytics.total_minutes_read.toLocaleString()} icon={Clock} color="blue" />
                   <StatCard title="Books Completed" value={readingAnalytics.total_books_completed} icon={BookOpen} color="green" />
-                  <StatCard title="Active Readers" value={readingAnalytics.active_readers} icon={Users} color="orange" />
-                  <StatCard title="Avg Min/Reader" value={readingAnalytics.avg_minutes_per_reader.toFixed(0)} icon={TrendingUp} color="purple" />
+                  <StatCard title="Total Participants" value={readingAnalytics.total_participants} icon={Users} color="orange" />
+                  <StatCard title="Avg Min/Session" value={readingAnalytics.avg_minutes_per_session.toFixed(0)} icon={TrendingUp} color="purple" />
                 </div>
 
-                <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
-                  <SectionHeader title="Daily Reading" icon={Calendar} />
-                  <div className="space-y-2 max-h-64 overflow-y-auto">
-                    {readingAnalytics.reading_by_day?.slice(-14).map((day) => (
-                      <div key={day.date} className="flex items-center justify-between">
-                        <span className="text-sm text-earth-600 dark:text-earth-400">{new Date(day.date).toLocaleDateString()}</span>
-                        <div className="flex items-center gap-2">
-                          <div className="w-32 bg-earth-200 dark:bg-earth-700 rounded-full h-2">
-                            <div
-                              className="bg-lsc-orange h-2 rounded-full"
-                              style={{ width: `${Math.min(100, (day.minutes / Math.max(...readingAnalytics.reading_by_day.map(d => d.minutes))) * 100)}%` }}
-                            />
-                          </div>
-                          <span className="text-sm font-medium text-earth-900 dark:text-earth-100 w-16 text-right">{day.minutes.toLocaleString()} min</span>
-                        </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                    <SectionHeader title="Reading Metrics" icon={BarChart3} />
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Total Pages Read</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{readingAnalytics.total_pages_read.toLocaleString()}</span>
                       </div>
-                    ))}
+                      <div className="flex items-center justify-between">
+                        <span className="text-earth-600 dark:text-earth-400">Avg Pages/Session</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{readingAnalytics.avg_pages_per_session.toFixed(1)}</span>
+                      </div>
+                      {readingAnalytics.avg_rating && (
+                        <div className="flex items-center justify-between">
+                          <span className="text-earth-600 dark:text-earth-400">Avg Rating</span>
+                          <span className="font-medium text-earth-900 dark:text-earth-100">{readingAnalytics.avg_rating.toFixed(1)} / 5</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                    <SectionHeader title="Trends" icon={TrendingUp} />
+                    <div className="space-y-4">
+                      {readingAnalytics.minutes_trend && (
+                        <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                          <div className="flex items-center justify-between">
+                            <span className="text-earth-600 dark:text-earth-400">Minutes Trend</span>
+                            <span className={`font-medium ${
+                              readingAnalytics.minutes_trend.direction === 'up' ? 'text-green-600' :
+                              readingAnalytics.minutes_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                            }`}>
+                              {readingAnalytics.minutes_trend.direction === 'up' ? '↑' : readingAnalytics.minutes_trend.direction === 'down' ? '↓' : '→'} {readingAnalytics.minutes_trend.change_percentage.toFixed(1)}%
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                      {readingAnalytics.books_trend && (
+                        <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                          <div className="flex items-center justify-between">
+                            <span className="text-earth-600 dark:text-earth-400">Books Completed Trend</span>
+                            <span className={`font-medium ${
+                              readingAnalytics.books_trend.direction === 'up' ? 'text-green-600' :
+                              readingAnalytics.books_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                            }`}>
+                              {readingAnalytics.books_trend.direction === 'up' ? '↑' : readingAnalytics.books_trend.direction === 'down' ? '↓' : '→'} {readingAnalytics.books_trend.change_percentage.toFixed(1)}%
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -495,25 +586,13 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {activeTab === 'fines' && fineAnalytics && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <StatCard title="Total Issued" value={`$${fineAnalytics.total_fines_issued.toFixed(2)}`} icon={DollarSign} color="blue" />
-                  <StatCard title="Total Collected" value={`$${fineAnalytics.total_fines_collected.toFixed(2)}`} icon={DollarSign} color="green" />
-                  <StatCard title="Total Waived" value={`$${fineAnalytics.total_fines_waived.toFixed(2)}`} icon={DollarSign} color="orange" />
-                  <StatCard title="Outstanding" value={`$${fineAnalytics.outstanding_balance.toFixed(2)}`} icon={AlertTriangle} color="red" />
+                  <StatCard title="Outstanding" value={`$${fineAnalytics.outstanding_total.toFixed(2)}`} icon={DollarSign} color="red" />
+                  <StatCard title="Paid This Month" value={`$${fineAnalytics.paid_this_month.toFixed(2)}`} icon={DollarSign} color="green" />
+                  <StatCard title="Waived This Month" value={`$${fineAnalytics.waived_this_month.toFixed(2)}`} icon={DollarSign} color="orange" />
+                  <StatCard title="Patrons with Fines" value={fineAnalytics.patrons_with_fines} icon={Users} color="blue" />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
-                    <SectionHeader title="Fines by Reason" icon={BarChart3} />
-                    <div className="space-y-3">
-                      {Object.entries(fineAnalytics.fines_by_reason ?? {}).map(([reason, amount]) => (
-                        <div key={reason} className="flex items-center justify-between">
-                          <span className="text-earth-600 dark:text-earth-400 capitalize">{reason.replace('_', ' ')}</span>
-                          <span className="font-medium text-earth-900 dark:text-earth-100">${(amount as number).toFixed(2)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
                     <SectionHeader title="Collection Rate" icon={TrendingUp} />
                     <div className="flex items-center justify-center h-48">
@@ -521,6 +600,30 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                         <div className="text-5xl font-bold text-lsc-orange">{(fineAnalytics.collection_rate * 100).toFixed(1)}%</div>
                         <p className="mt-2 text-earth-600 dark:text-earth-400">of fines collected</p>
                       </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+                    <SectionHeader title="Outstanding Trend" icon={TrendingUp} />
+                    <div className="space-y-4">
+                      {fineAnalytics.outstanding_trend ? (
+                        <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                          <div className="flex items-center justify-between">
+                            <span className="text-earth-600 dark:text-earth-400">Outstanding Fines</span>
+                            <span className={`font-medium ${
+                              fineAnalytics.outstanding_trend.direction === 'down' ? 'text-green-600' :
+                              fineAnalytics.outstanding_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600'
+                            }`}>
+                              {fineAnalytics.outstanding_trend.direction === 'up' ? '↑' : fineAnalytics.outstanding_trend.direction === 'down' ? '↓' : '→'} {fineAnalytics.outstanding_trend.change_percentage.toFixed(1)}%
+                            </span>
+                          </div>
+                          <div className="mt-2 text-sm text-earth-500 dark:text-earth-400">
+                            Previous: ${fineAnalytics.outstanding_trend.previous_value.toFixed(2)} → Current: ${fineAnalytics.outstanding_trend.current_value.toFixed(2)}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-earth-500 dark:text-earth-400 text-center py-8">No trend data available</p>
+                      )}
                     </div>
                   </div>
                 </div>
