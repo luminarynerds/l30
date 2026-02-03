@@ -96,6 +96,9 @@ export * from './board-motions-api'
 // Recommendations and Similar Items domain
 export * from './recommendations-api'
 
+// CIPA Compliance domain (Internet Safety Policy, Filter Bypass, Computer Sessions)
+export * from './cipa-compliance-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'
