@@ -53,9 +53,14 @@ async def require_staff(user: User = Depends(get_current_user)) -> User:
 async def get_flagged_content(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
-    review_type: Optional[str] = Query(None),
-    status: Optional[str] = Query(None),
-    min_score: int = Query(70, ge=0, le=100),
+    review_type: Optional[str] = Query(None, description="Filter by review type (event_review, indie_review, etc.)"),
+    status: Optional[str] = Query(None, description="Filter by status (PENDING, RESOLVED, FALSE_POSITIVE, FALSE_NEGATIVE)"),
+    min_score: int = Query(70, ge=0, le=100, description="Minimum confidence score (flag severity)"),
+    max_score: Optional[int] = Query(None, ge=0, le=100, description="Maximum confidence score"),
+    flag_type: Optional[str] = Query(None, description="Filter by flag type (SPAM, HATE_SPEECH, EXCESSIVE_CAPS, etc.)"),
+    date_from: Optional[datetime] = Query(None, description="Filter flags created on or after this date"),
+    date_to: Optional[datetime] = Query(None, description="Filter flags created on or before this date"),
+    resolved_by: Optional[str] = Query(None, description="Filter by assigned moderator (staff email)"),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db)
 ):
@@ -68,6 +73,11 @@ async def get_flagged_content(
     - review_type: Filter by review type (event_review, indie_review, etc.)
     - status: Filter by status (PENDING, RESOLVED, FALSE_POSITIVE, FALSE_NEGATIVE)
     - min_score: Minimum confidence score to include (default: 70)
+    - max_score: Maximum confidence score to include
+    - flag_type: Filter by flag type (SPAM, HATE_SPEECH, EXCESSIVE_CAPS, SUSPICIOUS_PATTERN, OFF_TOPIC, DUPLICATE)
+    - date_from: Filter flags created on or after this date (ISO format)
+    - date_to: Filter flags created on or before this date (ISO format)
+    - resolved_by: Filter by assigned moderator (staff email who resolved/is assigned)
 
     Returns:
     - items: List of flagged content with AI scores and details
@@ -89,7 +99,27 @@ async def get_flagged_content(
         if review_type:
             filters.append(ContentFlag.review_type == review_type)
 
+        if flag_type:
+            try:
+                from ...models.content_flag import FlagType as ModelFlagType
+                filters.append(ContentFlag.flag_type == ModelFlagType(flag_type))
+            except ValueError:
+                raise HTTPException(status_code=400, detail=f"Invalid flag_type: {flag_type}")
+
         filters.append(ContentFlag.confidence_score >= min_score)
+
+        if max_score is not None:
+            filters.append(ContentFlag.confidence_score <= max_score)
+
+        # Date range filters
+        if date_from:
+            filters.append(ContentFlag.created_at >= date_from)
+        if date_to:
+            filters.append(ContentFlag.created_at <= date_to)
+
+        # Assigned moderator filter
+        if resolved_by:
+            filters.append(ContentFlag.resolved_by == resolved_by)
 
         if filters:
             from sqlalchemy import and_
