@@ -34,6 +34,7 @@ from ...schemas.financial_reports import (
 )
 from ...services.financial_reports_service import FinancialReportsService
 from .dependencies import require_admin
+from .auth import get_current_user
 
 router = APIRouter(prefix="/financial", tags=["financial-reports"])
 logger = logging.getLogger(__name__)

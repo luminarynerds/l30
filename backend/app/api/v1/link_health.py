@@ -16,7 +16,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.link_health import LinkSource, LinkStatus
+from ...models.user import User
 from ...services.link_health_service import LinkHealthService, get_link_health_service
+from .auth import get_current_user
 from .dependencies import require_admin, require_staff
 
 router = APIRouter(prefix="/link-health", tags=["link-health"])

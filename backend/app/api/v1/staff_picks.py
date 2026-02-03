@@ -12,6 +12,7 @@ from ...core.database import get_db
 from ...models.user import User
 from ...models.staff_picks import StaffPicksList, StaffPicksItem
 from ...models.catalog import CatalogItem
+from .auth import get_current_user
 from .dependencies import require_staff, get_current_user_optional
 from ...schemas.staff_picks import (
     StaffPicksListCreate,
