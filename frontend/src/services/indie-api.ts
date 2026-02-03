@@ -443,7 +443,7 @@ export async function getIndieCatalogEbook(ebookId: number): Promise<IndieEbookP
 export async function borrowEbook(ebookId: number): Promise<BorrowResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<BorrowResponse>('/indie/borrow', {
+    return await fetchApi<BorrowResponse>('/indie/lending/borrow', {
       method: 'POST',
       ...(token ? { token } : {}),
       body: { ebook_id: ebookId },
@@ -459,7 +459,7 @@ export async function borrowEbook(ebookId: number): Promise<BorrowResponse> {
 export async function getActiveBorrows(): Promise<EbookBorrow[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<EbookBorrow[]>('/indie/borrows/active', { ...(token ? { token } : {}) })
+    return await fetchApi<EbookBorrow[]>('/indie/lending/borrows/active', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch borrows')
@@ -471,7 +471,7 @@ export async function getActiveBorrows(): Promise<EbookBorrow[]> {
 export async function returnEbook(borrowId: number, rating?: number): Promise<EbookBorrow> {
   const token = getAccessToken()
   try {
-    return await fetchApi<EbookBorrow>(`/indie/borrows/${borrowId}/return`, {
+    return await fetchApi<EbookBorrow>(`/indie/lending/borrows/${borrowId}/return`, {
       method: 'POST',
       ...(token ? { token } : {}),
       body: { rating },
@@ -487,7 +487,7 @@ export async function returnEbook(borrowId: number, rating?: number): Promise<Eb
 export async function joinWaitlist(ebookId: number): Promise<WaitlistResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<WaitlistResponse>(`/indie/waitlist/${ebookId}`, {
+    return await fetchApi<WaitlistResponse>(`/indie/lending/waitlist/${ebookId}`, {
       method: 'POST',
       ...(token ? { token } : {}),
     })
@@ -518,7 +518,7 @@ export async function getStaffReviewQueue(page: number = 1, perPage: number = 20
       total: number
       page: number
       per_page: number
-    }>(`/indie/staff/review-queue?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
+    }>(`/indie/review/staff/review-queue?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch review queue')
@@ -530,7 +530,7 @@ export async function getStaffReviewQueue(page: number = 1, perPage: number = 20
 export async function getEbookForReview(ebookId: number): Promise<IndieEbook> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieEbook>(`/indie/staff/ebooks/${ebookId}`, { ...(token ? { token } : {}) })
+    return await fetchApi<IndieEbook>(`/indie/review/staff/ebooks/${ebookId}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch ebook for review')
@@ -546,7 +546,7 @@ export async function submitStaffReview(ebookId: number, data: {
 }): Promise<IndieEbook> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieEbook>(`/indie/staff/ebooks/${ebookId}/review`, {
+    return await fetchApi<IndieEbook>(`/indie/review/staff/ebooks/${ebookId}/review`, {
       method: 'POST',
       ...(token ? { token } : {}),
       body: data,
@@ -562,7 +562,7 @@ export async function submitStaffReview(ebookId: number, data: {
 export async function getPendingAuthorVerifications(): Promise<IndieAuthor[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieAuthor[]>('/indie/staff/authors/pending', { ...(token ? { token } : {}) })
+    return await fetchApi<IndieAuthor[]>('/indie/review/staff/authors/pending', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch pending verifications')
@@ -577,7 +577,7 @@ export async function verifyAuthor(authorId: number, data: {
 }): Promise<IndieAuthor> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieAuthor>(`/indie/staff/authors/${authorId}/verify`, {
+    return await fetchApi<IndieAuthor>(`/indie/review/staff/authors/${authorId}/verify`, {
       method: 'POST',
       ...(token ? { token } : {}),
       body: data,
@@ -628,7 +628,7 @@ export interface PendingCatalogingItem {
 export async function getEbookMARCData(ebookId: number): Promise<MARCDataResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<MARCDataResponse>(`/indie/staff/ebooks/${ebookId}/marc`, { ...(token ? { token } : {}) })
+    return await fetchApi<MARCDataResponse>(`/indie/marc/staff/ebooks/${ebookId}/marc`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch MARC data')
@@ -645,7 +645,7 @@ export async function updateEbookMARCData(ebookId: number, data: {
 }): Promise<MARCDataResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<MARCDataResponse>(`/indie/staff/ebooks/${ebookId}/marc`, {
+    return await fetchApi<MARCDataResponse>(`/indie/marc/staff/ebooks/${ebookId}/marc`, {
       method: 'PATCH',
       ...(token ? { token } : {}),
       body: data,
@@ -659,12 +659,12 @@ export async function updateEbookMARCData(ebookId: number, data: {
 }
 
 export function getExportMARCUrl(ebookId: number, format: 'marc21' | 'marcxml' | 'dublin_core' = 'marc21'): string {
-  return `/api/v1/indie/staff/ebooks/${ebookId}/marc/export?format=${format}`
+  return `/api/v1/indie/marc/staff/ebooks/${ebookId}/marc/export?format=${format}`
 }
 
 export async function exportBatchMARC(ebookIds: number[], format: 'marc21' | 'marcxml' | 'dublin_core' = 'marc21'): Promise<Blob> {
   const token = getAccessToken()
-  const res = await fetch('/api/v1/indie/staff/marc/export-batch', {
+  const res = await fetch('/api/v1/indie/marc/staff/marc/export-batch', {
     method: 'POST',
     headers: token ? {
       'Content-Type': 'application/json',
@@ -694,7 +694,7 @@ export async function getPendingCataloging(page: number = 1, perPage: number = 2
       page: number
       per_page: number
       pages: number
-    }>(`/indie/staff/marc/pending-cataloging?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
+    }>(`/indie/marc/staff/marc/pending-cataloging?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch pending cataloging')
@@ -1220,7 +1220,7 @@ export async function getBookReviews(ebookId: number, limit: number = 10): Promi
 export async function deleteReview(borrowId: number, reason?: string): Promise<void> {
   const token = getAccessToken()
   try {
-    await fetchApi<void>(`/indie/borrows/${borrowId}/review`, {
+    await fetchApi<void>(`/indie/lending/borrows/${borrowId}/review`, {
       method: 'DELETE',
       ...(token ? { token } : {}),
       body: { reason },
@@ -1236,7 +1236,7 @@ export async function deleteReview(borrowId: number, reason?: string): Promise<v
 export async function restoreReview(borrowId: number): Promise<{ message: string; borrow_id: number }> {
   const token = getAccessToken()
   try {
-    return await fetchApi<{ message: string; borrow_id: number }>(`/indie/borrows/${borrowId}/review/restore`, {
+    return await fetchApi<{ message: string; borrow_id: number }>(`/indie/lending/borrows/${borrowId}/review/restore`, {
       method: 'POST',
       ...(token ? { token } : {}),
       body: {},
@@ -1279,7 +1279,7 @@ export interface IndieReadingListDetail extends IndieReadingList {
 export async function getMyIndieLists(): Promise<IndieReadingList[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieReadingList[]>('/indie-lists', { ...(token ? { token } : {}) })
+    return await fetchApi<IndieReadingList[]>('/indie/reading-lists', { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch reading lists')
@@ -1295,7 +1295,7 @@ export async function createIndieList(data: {
 }): Promise<IndieReadingList> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieReadingList>('/indie-lists', {
+    return await fetchApi<IndieReadingList>('/indie/reading-lists', {
       method: 'POST',
       ...(token ? { token } : {}),
       body: data,
@@ -1311,7 +1311,7 @@ export async function createIndieList(data: {
 export async function getIndieList(listId: number): Promise<IndieReadingListDetail> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieReadingListDetail>(`/indie-lists/${listId}`, { ...(token ? { token } : {}) })
+    return await fetchApi<IndieReadingListDetail>(`/indie/reading-lists/${listId}`, { ...(token ? { token } : {}) })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch reading list')
@@ -1327,7 +1327,7 @@ export async function updateIndieList(listId: number, data: {
 }): Promise<IndieReadingList> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieReadingList>(`/indie-lists/${listId}`, {
+    return await fetchApi<IndieReadingList>(`/indie/reading-lists/${listId}`, {
       method: 'PATCH',
       ...(token ? { token } : {}),
       body: data,
@@ -1343,7 +1343,7 @@ export async function updateIndieList(listId: number, data: {
 export async function deleteIndieList(listId: number): Promise<void> {
   const token = getAccessToken()
   try {
-    await fetchApi<void>(`/indie-lists/${listId}`, {
+    await fetchApi<void>(`/indie/reading-lists/${listId}`, {
       method: 'DELETE',
       ...(token ? { token } : {}),
     })
@@ -1358,7 +1358,7 @@ export async function deleteIndieList(listId: number): Promise<void> {
 export async function addToIndieList(listId: number, ebookId: number, notes?: string, displayOrder?: number): Promise<IndieReadingListItem> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieReadingListItem>(`/indie-lists/${listId}/items`, {
+    return await fetchApi<IndieReadingListItem>(`/indie/reading-lists/${listId}/items`, {
       method: 'POST',
       ...(token ? { token } : {}),
       body: { ebook_id: ebookId, notes, display_order: displayOrder },
@@ -1374,7 +1374,7 @@ export async function addToIndieList(listId: number, ebookId: number, notes?: st
 export async function removeFromIndieList(listId: number, ebookId: number): Promise<void> {
   const token = getAccessToken()
   try {
-    await fetchApi<void>(`/indie-lists/${listId}/items/${ebookId}`, {
+    await fetchApi<void>(`/indie/reading-lists/${listId}/items/${ebookId}`, {
       method: 'DELETE',
       ...(token ? { token } : {}),
     })

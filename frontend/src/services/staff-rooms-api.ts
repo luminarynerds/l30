@@ -633,3 +633,72 @@ export async function getNoShowReport(
     throw error
   }
 }
+
+// ==================== Public Room Reservations ====================
+
+export interface PublicReservationCreate {
+  room_id: number
+  start_time: string
+  end_time: string
+  purpose: string
+  attendee_count: number
+  equipment_requested?: string[]
+  contact_name?: string
+  contact_email?: string
+  contact_phone?: string
+  is_recurring?: boolean
+  recurrence_pattern?: string
+  recurrence_end_date?: string
+}
+
+/**
+ * Create a public room reservation (patron-facing).
+ *
+ * Study rooms and computer labs are auto-approved.
+ * Meeting rooms and event spaces require staff approval.
+ * Recurring reservations always require staff approval.
+ */
+export async function createPublicReservation(
+  token: string,
+  roomId: number,
+  data: PublicReservationCreate
+): Promise<StaffReservation> {
+  try {
+    return await fetchApi<StaffReservation>(`/rooms/${roomId}/reservations`, {
+      method: 'POST',
+      token,
+      body: { ...data, room_id: roomId },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create reservation')
+    }
+    throw error
+  }
+}
+
+/**
+ * Check in to a confirmed reservation (patron self-service).
+ *
+ * Check-in is available starting 15 minutes before the reservation start time.
+ * Reservations not checked in within 15 minutes of start time will be marked as no-show.
+ */
+export async function patronCheckIn(
+  token: string,
+  reservationId: number
+): Promise<StaffReservation> {
+  try {
+    return await fetchApi<StaffReservation>(
+      `/rooms/my/reservations/${reservationId}/check-in`,
+      {
+        method: 'POST',
+        token,
+      }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to check in to reservation')
+    }
+    throw error
+  }
+}
