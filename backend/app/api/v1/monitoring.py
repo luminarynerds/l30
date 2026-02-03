@@ -20,6 +20,7 @@ from sqlalchemy import and_, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.performance_monitoring import get_monitor
 from ...models.monitoring import (
     AlertSeverity, AlertThreshold, ModerationAlert, PrivacyAlert,
     PrivacyChangeType, SystemHealth
@@ -134,6 +135,33 @@ class SystemHealthResponse(BaseModel):
     """System health response."""
     current: Optional[SystemHealthSnapshot] = None
     trend_24h: List[SystemHealthSnapshot] = []
+
+
+class MemoryEndpointMetric(BaseModel):
+    """Memory profiling metric for a single endpoint."""
+    endpoint: str
+    method: str
+    count: int
+    avg_delta_bytes: float
+    avg_delta_mb: Optional[float]
+    min_delta_bytes: float
+    min_delta_mb: Optional[float]
+    max_delta_bytes: int
+    max_delta_mb: Optional[float]
+    max_peak_bytes: int
+    max_peak_mb: Optional[float]
+    p95_delta_bytes: Optional[float] = None
+    p95_delta_mb: Optional[float] = None
+    p99_delta_bytes: Optional[float] = None
+    p99_delta_mb: Optional[float] = None
+    error_count: int
+
+
+class MemoryProfileResponse(BaseModel):
+    """Response for memory profiling endpoint."""
+    total_tracked: int
+    top_endpoints: List[MemoryEndpointMetric]
+    focus_endpoints: List[MemoryEndpointMetric]
 
 
 class AlertAcknowledgmentRequest(BaseModel):
@@ -399,6 +427,64 @@ async def get_system_health(
     return SystemHealthResponse(
         current=SystemHealthSnapshot.model_validate(current_health),
         trend_24h=[SystemHealthSnapshot.model_validate(h) for h in trend]
+    )
+
+
+# ============================================================================
+# Memory Profiling Endpoints
+# ============================================================================
+
+@router.get(
+    "/memory-usage",
+    response_model=MemoryProfileResponse,
+    summary="Get endpoint memory allocation metrics",
+)
+async def get_memory_usage(
+    limit: int = Query(20, ge=1, le=100),
+    min_samples: int = Query(3, ge=1, le=1000),
+    sort_by: str = Query("avg_delta_bytes", pattern="^(avg_delta_bytes|max_delta_bytes|max_peak_bytes)$"),
+    current_user: User = Depends(_verify_admin_access),
+) -> MemoryProfileResponse:
+    """
+    Get memory allocation metrics for endpoints.
+
+    Focus list highlights common high-memory areas:
+    - Catalog search
+    - Reports
+    - Bulk operations
+    """
+    monitor = get_monitor()
+    focus_prefixes = [
+        "/api/v1/catalog",
+        "/api/v1/unified_search",
+        "/api/v1/indie_discovery_search",
+        "/api/v1/reports",
+        "/api/v1/staff_reports",
+        "/api/v1/financial_reports",
+        "/api/v1/homebound_reports",
+        "/api/v1/print_notices",
+        "/api/v1/staff",
+        "/api/v1/outreach",
+        "/api/v1/patron_segmentation",
+        "/api/v1/users",
+    ]
+
+    top_endpoints = monitor.get_top_memory_endpoints(
+        limit=limit,
+        min_samples=min_samples,
+        sort_by=sort_by,
+    )
+    focus_endpoints = monitor.get_top_memory_endpoints(
+        limit=limit,
+        min_samples=min_samples,
+        sort_by=sort_by,
+        path_prefixes=focus_prefixes,
+    )
+
+    return MemoryProfileResponse(
+        total_tracked=monitor.get_memory_endpoint_count(),
+        top_endpoints=[MemoryEndpointMetric.model_validate(item) for item in top_endpoints],
+        focus_endpoints=[MemoryEndpointMetric.model_validate(item) for item in focus_endpoints],
     )
 
 
