@@ -75,6 +75,12 @@ export * from './notifications-api'
 // Cataloging domain (Z39.50 copy cataloging)
 export * from './cataloging-api'
 
+// Z39.50 Cataloging domain (dedicated Z39.50 copy cataloging service)
+export * from './z3950-cataloging-api'
+
+// LCSH domain (Library of Congress Subject Headings)
+export * from './lcsh-api'
+
 // Patron Segmentation domain (tags, groups)
 export * from './patron-segmentation-api'
 
@@ -134,6 +140,21 @@ export * from './database-subscriptions-api'
 
 // Public Reading Lists domain (discovery and browse)
 export * from './reading-lists-public-api'
+
+// SPARQL Endpoint domain (SPARQL queries, service description, prefixes, examples)
+export * from './sparql-api'
+
+// Social Sharing domain (track, stats, analytics)
+export * from './social-sharing-api'
+
+// Law Enforcement domain (restricted access - DIRECTOR, LEGAL, ADMIN, SUPER_ADMIN only)
+export * from './law-enforcement-api'
+
+// Strategic Planning domain (plans, goals, milestones, templates, analytics)
+export * from './strategic-api'
+
+// SMS Notification domain (phone verification, SMS preferences, staff messaging)
+export * from './sms-api'
 
 // ==================== Default Export Helper ====================
 
