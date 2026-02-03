@@ -1,211 +1,245 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
-// ==================== Types ====================
-
-// Board Member Types
-export interface BoardMemberCreateData {
-  full_name: string
-  email?: string
-  phone?: string
-  position?: string
-  term_start_date: string
-  term_end_date?: string
-  is_current?: boolean
-  bio?: string
-  photo_url?: string
-  public_email?: string
-  office_hours?: string
-}
+// ==================== Board Member Types ====================
 
 export interface BoardMember {
   id: number
+  user_id: number | null
   full_name: string
-  email?: string
-  phone?: string
+  email: string | null
+  phone: string | null
   position: string
   term_start_date: string
-  term_end_date?: string
+  term_end_date: string | null
   is_current: boolean
-  bio?: string
-  photo_url?: string
-  public_email?: string
-  office_hours?: string
-  user_id?: number
+  bio: string | null
+  photo_url: string | null
+  public_email: string | null
+  office_hours: string | null
   created_at: string
-  updated_at?: string
+  updated_at: string | null
 }
 
-// Board Meeting Types
-export interface BoardMeetingCreateData {
-  meeting_type?: string
-  title: string
-  description?: string
-  scheduled_date: string
-  start_time?: string
-  end_time?: string
-  location?: string
-  is_virtual?: boolean
-  virtual_meeting_url?: string
-  public_comment_enabled?: boolean
-  public_comment_instructions?: string
-  accessibility_info?: string
-  has_executive_session?: boolean
-  executive_session_reason?: string
-  notice_lead_days_required?: number
+export interface BoardMemberCreate {
+  full_name: string
+  email?: string | null
+  phone?: string | null
+  position?: string
+  term_start_date: string
+  term_end_date?: string | null
+  is_current?: boolean
+  bio?: string | null
+  photo_url?: string | null
+  public_email?: string | null
+  office_hours?: string | null
 }
+
+export interface BoardMemberUpdate {
+  full_name?: string
+  email?: string | null
+  phone?: string | null
+  position?: string
+  term_start_date?: string
+  term_end_date?: string | null
+  is_current?: boolean
+  bio?: string | null
+  photo_url?: string | null
+  public_email?: string | null
+  office_hours?: string | null
+}
+
+// ==================== Board Meeting Types ====================
 
 export interface BoardMeeting {
   id: number
   meeting_type: string
   title: string
-  description?: string
+  description: string | null
   scheduled_date: string
-  start_time?: string
-  end_time?: string
-  location?: string
+  start_time: string | null
+  end_time: string | null
+  location: string | null
   is_virtual: boolean
-  virtual_meeting_url?: string
-  public_comment_enabled: boolean
-  public_comment_instructions?: string
-  accessibility_info?: string
-  has_executive_session: boolean
-  executive_session_reason?: string
-  notice_lead_days_required: number
+  virtual_meeting_url: string | null
   is_cancelled: boolean
-  cancellation_reason?: string
-  quorum_met?: boolean
+  cancellation_reason: string | null
+  quorum_met: boolean | null
   minutes_approved: boolean
-  agenda_published_at?: string
-  agenda_published_by_id?: number
+  public_comment_enabled: boolean
+  public_comment_instructions: string | null
+  accessibility_info: string | null
+  has_executive_session: boolean
+  executive_session_reason: string | null
+  notice_lead_days_required: number
   notice_status: string
-  notice_posted_at?: string
-  notice_posted_by_id?: number
-  notice_posting_locations?: NoticePostingLocation[]
-  notice_document_id?: number
+  notice_posted_at: string | null
+  notice_posted_by_id: number | null
+  notice_posting_locations: NoticePostingLocation[]
+  notice_document_id: number | null
+  agenda_published_at: string | null
+  agenda_published_by_id: number | null
   created_at: string
   created_by_id: number
-  updated_at?: string
+  updated_at: string | null
 }
 
-// Agenda Item Types
-export interface AgendaItemCreateData {
-  item_number: string
+export interface BoardMeetingCreate {
+  meeting_type?: string
   title: string
-  description?: string
-  presenter?: string
-  estimated_duration_minutes?: number
-  sort_order?: number
-  requires_action?: boolean
-  action_type?: string
+  description?: string | null
+  scheduled_date: string
+  start_time?: string | null
+  end_time?: string | null
+  location?: string | null
+  is_virtual?: boolean
+  virtual_meeting_url?: string | null
+  public_comment_enabled?: boolean
+  public_comment_instructions?: string | null
+  accessibility_info?: string | null
+  has_executive_session?: boolean
+  executive_session_reason?: string | null
+  notice_lead_days_required?: number
 }
+
+export interface BoardMeetingUpdate {
+  meeting_type?: string
+  title?: string
+  description?: string | null
+  scheduled_date?: string
+  start_time?: string | null
+  end_time?: string | null
+  location?: string | null
+  is_virtual?: boolean
+  virtual_meeting_url?: string | null
+  public_comment_enabled?: boolean
+  public_comment_instructions?: string | null
+  accessibility_info?: string | null
+  has_executive_session?: boolean
+  executive_session_reason?: string | null
+  notice_lead_days_required?: number
+}
+
+// ==================== Agenda Item Types ====================
 
 export interface AgendaItem {
   id: number
   meeting_id: number
   item_number: string
   title: string
-  description?: string
-  presenter?: string
-  estimated_duration_minutes?: number
+  description: string | null
+  presenter: string | null
+  estimated_duration_minutes: number | null
   sort_order: number
   requires_action: boolean
-  action_type?: string
-  action_taken?: string
-  vote_result?: string
+  action_type: string | null
+  action_taken: string | null
+  vote_result: string | null
   created_at: string
-  updated_at?: string
+  updated_at: string | null
 }
 
-// Board Minutes Types
-export interface BoardMinutesCreateData {
-  meeting_id: number
-  status?: string
-  sections?: unknown[]
-  meeting_called_to_order_at?: string
-  meeting_adjourned_at?: string
-  members_present?: unknown[]
-  members_absent?: unknown[]
-  members_excused?: unknown[]
-  guests_present?: unknown[]
-  quorum_met?: boolean
-  quorum_count?: string
-  recording_url?: string
-  notes?: string
-  public_notes?: string
+export interface AgendaItemCreate {
+  item_number: string
+  title: string
+  description?: string | null
+  presenter?: string | null
+  estimated_duration_minutes?: number | null
+  sort_order?: number
+  requires_action?: boolean
+  action_type?: string | null
 }
+
+// ==================== Board Minutes Types ====================
 
 export interface BoardMinutes {
   id: number
   meeting_id: number
   status: string
+  sections: unknown[]
+  meeting_called_to_order_at: string | null
+  meeting_adjourned_at: string | null
+  members_present: unknown[]
+  members_absent: unknown[]
+  members_excused: unknown[]
+  guests_present: unknown[]
+  quorum_met: boolean | null
+  quorum_count: string | null
+  recording_url: string | null
+  notes: string | null
+  public_notes: string | null
+  approved: boolean
+  approved_at: string | null
+  approved_by_id: number | null
+  approval_vote_result: string | null
+  published_at: string | null
+  published_by_id: number | null
+  created_at: string
+  updated_at: string | null
+}
+
+export interface BoardMinutesCreate {
+  status?: string
   sections?: unknown[]
-  meeting_called_to_order_at?: string
-  meeting_adjourned_at?: string
+  meeting_called_to_order_at?: string | null
+  meeting_adjourned_at?: string | null
   members_present?: unknown[]
   members_absent?: unknown[]
   members_excused?: unknown[]
   guests_present?: unknown[]
-  quorum_met?: boolean
-  quorum_count?: string
-  recording_url?: string
-  notes?: string
-  public_notes?: string
-  approved: boolean
-  approved_at?: string
-  approved_by_id?: number
-  approval_vote_result?: string
-  published_at?: string
-  published_by_id?: number
-  created_at: string
-  updated_at?: string
+  quorum_met?: boolean | null
+  quorum_count?: string | null
+  recording_url?: string | null
+  notes?: string | null
+  public_notes?: string | null
 }
 
-// Board Vote Types
-export interface BoardVoteCreateData {
-  title: string
-  description: string
-  vote_type?: string
-  opens_at: string
-  closes_at: string
-  quorum_required?: number
-  meeting_id?: number
-}
+// ==================== Board Vote Types ====================
 
 export interface BoardVote {
   id: number
+  meeting_id: number | null
   title: string
   description: string
   vote_type: string
   opens_at: string
   closes_at: string
   quorum_required: number
-  meeting_id?: number
   status: string
-  passed?: boolean
+  passed: boolean | null
   final_tally_yes: number
   final_tally_no: number
   final_tally_abstain: number
-  closed_at_actual?: string
-  closed_by_id?: number
+  closed_at_actual: string | null
+  closed_by_id: number | null
   created_at: string
   created_by_id: number
-  updated_at?: string
+  updated_at: string | null
+}
+
+export interface BoardVoteCreate {
+  title: string
+  description: string
+  vote_type?: string
+  opens_at: string
+  closes_at: string
+  quorum_required?: number
+  meeting_id?: number | null
 }
 
 export type VoteChoice = 'yes' | 'no' | 'abstain'
 
-export interface VoteCastData {
+export interface VoteCastCreate {
   choice: VoteChoice
-  comment?: string
+  comment?: string | null
 }
 
-export interface VoteCast {
+export interface VoteCastResponse {
   id: number
   vote_id: number
   board_member_id: number
   choice: string
-  comment?: string
+  comment: string | null
   cast_at: string
 }
 
@@ -219,140 +253,165 @@ export interface VoteCloseResult {
   abstain: number
 }
 
-// Board Document Types
-export interface BoardDocumentCreateData {
-  document_type: string
-  title: string
-  description?: string
-  filename: string
-  file_path: string
-  file_size_bytes?: number
-  mime_type?: string
-  is_public?: boolean
-  meeting_id?: number
-}
+// ==================== Board Document Types ====================
 
 export interface BoardDocument {
   id: number
+  meeting_id: number | null
   document_type: string
   title: string
-  description?: string
+  description: string | null
   filename: string
   file_path: string
-  file_size_bytes?: number
-  mime_type?: string
+  file_size_bytes: number | null
+  mime_type: string | null
   is_public: boolean
-  meeting_id?: number
   status: string
-  published_date?: string
-  published_by_id?: number
+  published_date: string | null
+  published_by_id: number | null
   view_count: number
   download_count: number
   created_at: string
-  updated_at?: string
+  updated_at: string | null
 }
 
-// Meeting Brief Types
+export interface BoardDocumentCreate {
+  document_type: string
+  title: string
+  description?: string | null
+  filename: string
+  file_path: string
+  file_size_bytes?: number | null
+  mime_type?: string | null
+  is_public?: boolean
+  meeting_id?: number | null
+}
+
+// ==================== Meeting Brief Types ====================
+
 export interface MeetingBrief {
   id: number
   meeting_id: number
   status: string
-  brief_content?: string
-  key_discussion_points?: unknown[]
-  recommended_questions?: unknown[]
-  background_context?: string
-  model_used?: string
-  generation_time_ms?: number
-  error_message?: string
+  brief_content: string | null
+  key_discussion_points: unknown[] | null
+  recommended_questions: unknown[] | null
+  background_context: string | null
+  model_used: string | null
+  generation_time_ms: number | null
+  error_message: string | null
   created_at: string
 }
 
-// Attendance Types
+// ==================== Attendance Types ====================
+
 export type AttendanceStatus = 'present' | 'tardy' | 'left_early' | 'absent' | 'excused'
-
-export interface AttendanceCreateData {
-  user_id: number
-  rsvp_status?: string
-  rsvp_notes?: string
-  is_voting_member?: boolean
-  is_guest?: boolean
-  guest_affiliation?: string
-}
-
-export interface AttendanceCheckInData {
-  attendance_status?: AttendanceStatus
-  attended_remotely?: boolean
-  remote_connection_method?: string
-}
+export type RsvpStatus = 'no_response' | 'attending' | 'not_attending' | 'tentative'
 
 export interface Attendance {
   id: number
   meeting_id: number
   user_id: number
-  rsvp_status: string
-  rsvp_notes?: string
+  rsvp_status: RsvpStatus
+  rsvp_notes: string | null
   is_voting_member: boolean
   is_guest: boolean
-  guest_affiliation?: string
-  attendance_status?: string
-  checked_in_at?: string
-  checked_out_at?: string
+  guest_affiliation: string | null
+  attendance_status: AttendanceStatus | null
+  checked_in_at: string | null
+  checked_out_at: string | null
   attended_remotely: boolean
-  remote_connection_method?: string
-  absence_reason?: string
-  rsvp_at?: string
+  remote_connection_method: string | null
+  absence_reason: string | null
+  rsvp_at: string | null
   created_at: string
-  updated_at?: string
+  updated_at: string | null
 }
 
-// Action Item Types
-export type ActionItemPriority = 'low' | 'medium' | 'high' | 'critical'
+export interface AttendanceCreate {
+  user_id: number
+  rsvp_status?: RsvpStatus
+  rsvp_notes?: string | null
+  is_voting_member?: boolean
+  is_guest?: boolean
+  guest_affiliation?: string | null
+}
+
+export interface AttendanceCheckIn {
+  attendance_status?: 'present' | 'tardy' | 'left_early'
+  attended_remotely?: boolean
+  remote_connection_method?: string | null
+}
+
+// ==================== Action Item Types ====================
+
 export type ActionItemStatus = 'not_started' | 'in_progress' | 'completed' | 'cancelled' | 'on_hold'
-
-export interface ActionItemCreateData {
-  title: string
-  description?: string
-  assigned_to_name?: string
-  priority?: ActionItemPriority
-  due_date?: string
-  requires_board_update?: boolean
-  agenda_item_id?: number
-  assigned_to_id?: number
-}
-
-export interface ActionItemStatusUpdateData {
-  status: ActionItemStatus
-  notes?: string
-}
+export type ActionItemPriority = 'low' | 'medium' | 'high' | 'critical'
 
 export interface ActionItem {
   id: number
   meeting_id: number
+  agenda_item_id: number | null
   title: string
-  description?: string
-  assigned_to_name?: string
-  priority: string
-  due_date?: string
-  requires_board_update: boolean
-  agenda_item_id?: number
-  assigned_to_id?: number
-  assigned_by_id?: number
-  status: string
+  description: string | null
+  assigned_to_id: number | null
+  assigned_to_name: string | null
+  assigned_by_id: number | null
+  priority: ActionItemPriority
+  due_date: string | null
+  status: ActionItemStatus
   progress_percentage: number
-  notes?: string
-  completed_at?: string
+  notes: string | null
+  requires_board_update: boolean
   board_update_provided: boolean
-  board_update_meeting_id?: number
+  board_update_meeting_id: number | null
+  completed_at: string | null
   created_at: string
-  updated_at?: string
+  updated_at: string | null
 }
 
-// Notice Types
-export interface NoticeGenerateData {
+export interface ActionItemCreate {
+  title: string
+  description?: string | null
+  assigned_to_name?: string | null
+  priority?: ActionItemPriority
+  due_date?: string | null
+  requires_board_update?: boolean
+  agenda_item_id?: number | null
+  assigned_to_id?: number | null
+}
+
+export interface ActionItemUpdate {
+  title?: string
+  description?: string | null
+  assigned_to_id?: number | null
+  assigned_to_name?: string | null
+  priority?: ActionItemPriority
+  due_date?: string | null
+  progress_percentage?: number
+  notes?: string | null
+  requires_board_update?: boolean
+}
+
+export interface ActionItemStatusUpdate {
+  status: ActionItemStatus
+  notes?: string | null
+}
+
+// ==================== Notice Types ====================
+
+export interface NoticePostingLocation {
+  location: string
+  url?: string | null
+  posted_at?: string | null
+  notes?: string | null
+}
+
+export interface NoticeGenerateRequest {
   include_agenda?: boolean
   include_accessibility_info?: boolean
-  custom_header?: string
-  custom_footer?: string
+  custom_header?: string | null
+  custom_footer?: string | null
 }
 
 export interface NoticeResponse {
@@ -363,17 +422,10 @@ export interface NoticeResponse {
   includes_accessibility_info: boolean
 }
 
-export interface NoticePostData {
+export interface NoticePostRequest {
   location: string
-  url?: string
-  notes?: string
-}
-
-export interface NoticePostingLocation {
-  location: string
-  url?: string
-  posted_at?: string
-  notes?: string
+  url?: string | null
+  notes?: string | null
 }
 
 export interface NoticePostResult {
@@ -388,16 +440,12 @@ export interface NoticePublishResult {
   notice_posted_at: string
 }
 
-// Generic message response
-export interface MessageResponse {
-  message: string
-}
+// ==================== Board Member Functions ====================
 
-// ==================== Board Member API ====================
-
-export async function createBoardMember(
-  data: BoardMemberCreateData
-): Promise<BoardMember> {
+/**
+ * Create a new board member (admin only)
+ */
+export async function createBoardMember(data: BoardMemberCreate): Promise<BoardMember> {
   const token = getAccessToken()
   try {
     return await fetchApi<BoardMember>('/board/members', {
@@ -413,11 +461,53 @@ export async function createBoardMember(
   }
 }
 
-// ==================== Board Meeting API ====================
+/**
+ * Update a board member (admin only)
+ */
+export async function updateBoardMember(
+  memberId: number,
+  data: BoardMemberUpdate
+): Promise<BoardMember> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<BoardMember>(`/board/members/${memberId}`, {
+      method: 'PUT',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update board member')
+    }
+    throw error
+  }
+}
 
-export async function createMeeting(
-  data: BoardMeetingCreateData
-): Promise<BoardMeeting> {
+/**
+ * Delete a board member (admin only)
+ */
+export async function deleteBoardMember(memberId: number): Promise<void> {
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/board/members/${memberId}`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete board member')
+    }
+    throw error
+  }
+}
+
+// ==================== Board Meeting Functions ====================
+
+/**
+ * Create a new board meeting (staff/admin)
+ */
+export async function createMeeting(data: BoardMeetingCreate): Promise<BoardMeeting> {
   const token = getAccessToken()
   try {
     return await fetchApi<BoardMeeting>('/board/meetings', {
@@ -433,16 +523,39 @@ export async function createMeeting(
   }
 }
 
+/**
+ * Update a board meeting (staff/admin)
+ */
+export async function updateMeeting(
+  meetingId: number,
+  data: BoardMeetingUpdate
+): Promise<BoardMeeting> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<BoardMeeting>(`/board/meetings/${meetingId}`, {
+      method: 'PUT',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update meeting')
+    }
+    throw error
+  }
+}
+
+/**
+ * Cancel a board meeting (staff/admin)
+ */
 export async function cancelMeeting(
   meetingId: number,
   reason: string
-): Promise<MessageResponse> {
+): Promise<{ message: string }> {
   const token = getAccessToken()
-  const params = new URLSearchParams()
-  params.set('reason', reason)
   try {
-    return await fetchApi<MessageResponse>(
-      `/board/meetings/${meetingId}/cancel?${params}`,
+    return await fetchApi<{ message: string }>(
+      `/board/meetings/${meetingId}/cancel?reason=${encodeURIComponent(reason)}`,
       {
         method: 'POST',
         ...(token ? { token } : {}),
@@ -456,11 +569,31 @@ export async function cancelMeeting(
   }
 }
 
-// ==================== Agenda Item API ====================
+/**
+ * Delete a board meeting (admin only)
+ */
+export async function deleteMeeting(meetingId: number): Promise<void> {
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/board/meetings/${meetingId}`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete meeting')
+    }
+    throw error
+  }
+}
 
-export async function createAgendaItem(
+/**
+ * Add an agenda item to a meeting (staff/admin)
+ */
+export async function addAgendaItem(
   meetingId: number,
-  data: AgendaItemCreateData
+  data: AgendaItemCreate
 ): Promise<AgendaItem> {
   const token = getAccessToken()
   try {
@@ -471,17 +604,18 @@ export async function createAgendaItem(
     })
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to create agenda item')
+      throw new Error(error.detail || 'Failed to add agenda item')
     }
     throw error
   }
 }
 
-// ==================== Board Minutes API ====================
-
+/**
+ * Create or update meeting minutes (staff/admin)
+ */
 export async function createMinutes(
   meetingId: number,
-  data: Omit<BoardMinutesCreateData, 'meeting_id'>
+  data: BoardMinutesCreate
 ): Promise<BoardMinutes> {
   const token = getAccessToken()
   try {
@@ -498,16 +632,17 @@ export async function createMinutes(
   }
 }
 
+/**
+ * Approve meeting minutes (admin only)
+ */
 export async function approveMinutes(
   meetingId: number,
   voteResult: string
-): Promise<MessageResponse> {
+): Promise<{ message: string }> {
   const token = getAccessToken()
-  const params = new URLSearchParams()
-  params.set('vote_result', voteResult)
   try {
-    return await fetchApi<MessageResponse>(
-      `/board/meetings/${meetingId}/minutes/approve?${params}`,
+    return await fetchApi<{ message: string }>(
+      `/board/meetings/${meetingId}/minutes/approve?vote_result=${encodeURIComponent(voteResult)}`,
       {
         method: 'POST',
         ...(token ? { token } : {}),
@@ -521,11 +656,12 @@ export async function approveMinutes(
   }
 }
 
-// ==================== Board Vote API ====================
+// ==================== Board Vote Functions ====================
 
-export async function createVote(
-  data: BoardVoteCreateData
-): Promise<BoardVote> {
+/**
+ * Create a new board vote (admin only)
+ */
+export async function createVote(data: BoardVoteCreate): Promise<BoardVote> {
   const token = getAccessToken()
   try {
     return await fetchApi<BoardVote>('/board/votes', {
@@ -541,13 +677,16 @@ export async function createVote(
   }
 }
 
+/**
+ * Cast a vote (board members only)
+ */
 export async function castVote(
   voteId: number,
-  data: VoteCastData
-): Promise<VoteCast> {
+  data: VoteCastCreate
+): Promise<VoteCastResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<VoteCast>(`/board/votes/${voteId}/cast`, {
+    return await fetchApi<VoteCastResponse>(`/board/votes/${voteId}/cast`, {
       method: 'POST',
       ...(token ? { token } : {}),
       body: data,
@@ -560,22 +699,28 @@ export async function castVote(
   }
 }
 
-export async function openVoting(voteId: number): Promise<MessageResponse> {
+/**
+ * Open a vote for voting (admin only)
+ */
+export async function openVote(voteId: number): Promise<{ message: string }> {
   const token = getAccessToken()
   try {
-    return await fetchApi<MessageResponse>(`/board/votes/${voteId}/open`, {
+    return await fetchApi<{ message: string }>(`/board/votes/${voteId}/open`, {
       method: 'POST',
       ...(token ? { token } : {}),
     })
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to open voting')
+      throw new Error(error.detail || 'Failed to open vote')
     }
     throw error
   }
 }
 
-export async function closeVoting(voteId: number): Promise<VoteCloseResult> {
+/**
+ * Close a vote and tally results (admin only)
+ */
+export async function closeVote(voteId: number): Promise<VoteCloseResult> {
   const token = getAccessToken()
   try {
     return await fetchApi<VoteCloseResult>(`/board/votes/${voteId}/close`, {
@@ -584,17 +729,37 @@ export async function closeVoting(voteId: number): Promise<VoteCloseResult> {
     })
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to close voting')
+      throw new Error(error.detail || 'Failed to close vote')
     }
     throw error
   }
 }
 
-// ==================== Board Document API ====================
+/**
+ * Delete a vote (admin only). Cannot delete closed votes.
+ */
+export async function deleteVote(voteId: number): Promise<void> {
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/board/votes/${voteId}`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete vote')
+    }
+    throw error
+  }
+}
 
-export async function createDocument(
-  data: BoardDocumentCreateData
-): Promise<BoardDocument> {
+// ==================== Board Document Functions ====================
+
+/**
+ * Upload a board document (staff/admin)
+ */
+export async function createDocument(data: BoardDocumentCreate): Promise<BoardDocument> {
   const token = getAccessToken()
   try {
     return await fetchApi<BoardDocument>('/board/documents', {
@@ -610,18 +775,16 @@ export async function createDocument(
   }
 }
 
-export async function publishDocument(
-  documentId: number
-): Promise<MessageResponse> {
+/**
+ * Publish a document (admin only)
+ */
+export async function publishDocument(documentId: number): Promise<{ message: string }> {
   const token = getAccessToken()
   try {
-    return await fetchApi<MessageResponse>(
-      `/board/documents/${documentId}/publish`,
-      {
-        method: 'POST',
-        ...(token ? { token } : {}),
-      }
-    )
+    return await fetchApi<{ message: string }>(`/board/documents/${documentId}/publish`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to publish document')
@@ -630,18 +793,16 @@ export async function publishDocument(
   }
 }
 
-export async function archiveDocument(
-  documentId: number
-): Promise<MessageResponse> {
+/**
+ * Archive a document (admin only)
+ */
+export async function archiveDocument(documentId: number): Promise<{ message: string }> {
   const token = getAccessToken()
   try {
-    return await fetchApi<MessageResponse>(
-      `/board/documents/${documentId}/archive`,
-      {
-        method: 'POST',
-        ...(token ? { token } : {}),
-      }
-    )
+    return await fetchApi<{ message: string }>(`/board/documents/${documentId}/archive`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to archive document')
@@ -650,9 +811,31 @@ export async function archiveDocument(
   }
 }
 
-// ==================== Meeting Brief API ====================
+/**
+ * Delete a document (admin only)
+ */
+export async function deleteDocument(documentId: number): Promise<void> {
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/board/documents/${documentId}`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete document')
+    }
+    throw error
+  }
+}
 
-export async function createBrief(meetingId: number): Promise<MeetingBrief> {
+// ==================== Meeting Brief Functions ====================
+
+/**
+ * Generate an AI brief for a meeting (staff/admin/board members)
+ */
+export async function generateMeetingBrief(meetingId: number): Promise<MeetingBrief> {
   const token = getAccessToken()
   try {
     return await fetchApi<MeetingBrief>(`/board/meetings/${meetingId}/brief`, {
@@ -667,22 +850,41 @@ export async function createBrief(meetingId: number): Promise<MeetingBrief> {
   }
 }
 
-// ==================== Attendance API ====================
+/**
+ * Delete a meeting brief to allow regeneration (admin only)
+ */
+export async function deleteMeetingBrief(meetingId: number): Promise<void> {
+  const token = getAccessToken()
+  try {
+    await fetchApi<void>(`/board/meetings/${meetingId}/brief`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete meeting brief')
+    }
+    throw error
+  }
+}
 
+// ==================== Attendance Functions ====================
+
+/**
+ * Add an attendance record for a meeting (staff/admin)
+ */
 export async function recordAttendance(
   meetingId: number,
-  data: AttendanceCreateData
+  data: AttendanceCreate
 ): Promise<Attendance> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Attendance>(
-      `/board/meetings/${meetingId}/attendance`,
-      {
-        method: 'POST',
-        ...(token ? { token } : {}),
-        body: data,
-      }
-    )
+    return await fetchApi<Attendance>(`/board/meetings/${meetingId}/attendance`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data,
+    })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record attendance')
@@ -691,10 +893,13 @@ export async function recordAttendance(
   }
 }
 
-export async function checkinAttendance(
+/**
+ * Check in an attendee (staff/admin)
+ */
+export async function checkInAttendee(
   meetingId: number,
   attendanceId: number,
-  data: AttendanceCheckInData
+  data: AttendanceCheckIn
 ): Promise<Attendance> {
   const token = getAccessToken()
   try {
@@ -714,7 +919,10 @@ export async function checkinAttendance(
   }
 }
 
-export async function checkoutAttendance(
+/**
+ * Check out an attendee (staff/admin)
+ */
+export async function checkOutAttendee(
   meetingId: number,
   attendanceId: number
 ): Promise<Attendance> {
@@ -735,20 +943,22 @@ export async function checkoutAttendance(
   }
 }
 
+/**
+ * Mark an attendee as absent (staff/admin)
+ */
 export async function markAbsent(
   meetingId: number,
   attendanceId: number,
-  excused?: boolean,
+  excused: boolean = false,
   reason?: string
-): Promise<MessageResponse> {
+): Promise<{ message: string }> {
   const token = getAccessToken()
   const params = new URLSearchParams()
-  if (excused !== undefined) params.set('excused', String(excused))
+  params.set('excused', String(excused))
   if (reason) params.set('reason', reason)
-  const query = params.toString() ? `?${params}` : ''
   try {
-    return await fetchApi<MessageResponse>(
-      `/board/meetings/${meetingId}/attendance/${attendanceId}/absent${query}`,
+    return await fetchApi<{ message: string }>(
+      `/board/meetings/${meetingId}/attendance/${attendanceId}/absent?${params}`,
       {
         method: 'POST',
         ...(token ? { token } : {}),
@@ -762,22 +972,22 @@ export async function markAbsent(
   }
 }
 
-// ==================== Action Item API ====================
+// ==================== Action Item Functions ====================
 
+/**
+ * Create an action item for a meeting (staff/admin)
+ */
 export async function createActionItem(
   meetingId: number,
-  data: ActionItemCreateData
+  data: ActionItemCreate
 ): Promise<ActionItem> {
   const token = getAccessToken()
   try {
-    return await fetchApi<ActionItem>(
-      `/board/meetings/${meetingId}/action-items`,
-      {
-        method: 'POST',
-        ...(token ? { token } : {}),
-        body: data,
-      }
-    )
+    return await fetchApi<ActionItem>(`/board/meetings/${meetingId}/action-items`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data,
+    })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create action item')
@@ -786,20 +996,42 @@ export async function createActionItem(
   }
 }
 
-export async function updateActionItemStatus(
+/**
+ * Update an action item (staff/admin)
+ */
+export async function updateActionItem(
   actionItemId: number,
-  data: ActionItemStatusUpdateData
+  data: ActionItemUpdate
 ): Promise<ActionItem> {
   const token = getAccessToken()
   try {
-    return await fetchApi<ActionItem>(
-      `/board/action-items/${actionItemId}/status`,
-      {
-        method: 'POST',
-        ...(token ? { token } : {}),
-        body: data,
-      }
-    )
+    return await fetchApi<ActionItem>(`/board/action-items/${actionItemId}`, {
+      method: 'PUT',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update action item')
+    }
+    throw error
+  }
+}
+
+/**
+ * Update action item status with validation (staff/admin/assignee)
+ */
+export async function updateActionItemStatus(
+  actionItemId: number,
+  data: ActionItemStatusUpdate
+): Promise<ActionItem> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<ActionItem>(`/board/action-items/${actionItemId}/status`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data,
+    })
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update action item status')
@@ -808,67 +1040,108 @@ export async function updateActionItemStatus(
   }
 }
 
-// ==================== Notice API ====================
-
-export async function generateNotice(
-  meetingId: number,
-  data?: NoticeGenerateData
-): Promise<NoticeResponse> {
+/**
+ * Delete an action item (admin only)
+ */
+export async function deleteActionItem(actionItemId: number): Promise<void> {
   const token = getAccessToken()
   try {
-    return await fetchApi<NoticeResponse>(
-      `/board/meetings/${meetingId}/notice/generate`,
-      {
-        method: 'POST',
-        ...(token ? { token } : {}),
-        body: data || {},
-      }
-    )
+    await fetchApi<void>(`/board/action-items/${actionItemId}`, {
+      method: 'DELETE',
+      ...(token ? { token } : {}),
+      skipJsonParse: true,
+    })
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to generate notice')
+      throw new Error(error.detail || 'Failed to delete action item')
     }
     throw error
   }
 }
 
-export async function postNotice(
+// ==================== Notice Compliance Functions ====================
+
+/**
+ * Generate a public meeting notice (staff/admin)
+ */
+export async function generateMeetingNotice(
   meetingId: number,
-  data: NoticePostData
+  data: NoticeGenerateRequest = {}
+): Promise<NoticeResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<NoticeResponse>(`/board/meetings/${meetingId}/notice/generate`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to generate meeting notice')
+    }
+    throw error
+  }
+}
+
+/**
+ * Record that a meeting notice has been posted to a location (staff/admin)
+ */
+export async function postMeetingNotice(
+  meetingId: number,
+  data: NoticePostRequest
+): Promise<NoticePostResult> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<NoticePostResult>(`/board/meetings/${meetingId}/notice/post`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to post meeting notice')
+    }
+    throw error
+  }
+}
+
+/**
+ * Mark meeting notice as officially published (admin only)
+ */
+export async function publishMeetingNotice(meetingId: number): Promise<NoticePublishResult> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<NoticePublishResult>(`/board/meetings/${meetingId}/notice/publish`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to publish meeting notice')
+    }
+    throw error
+  }
+}
+
+/**
+ * Remove a posting location from a meeting notice (staff/admin)
+ */
+export async function removePostingLocation(
+  meetingId: number,
+  location: string
 ): Promise<NoticePostResult> {
   const token = getAccessToken()
   try {
     return await fetchApi<NoticePostResult>(
-      `/board/meetings/${meetingId}/notice/post`,
+      `/board/meetings/${meetingId}/notice/posting/${encodeURIComponent(location)}`,
       {
-        method: 'POST',
-        ...(token ? { token } : {}),
-        body: data,
-      }
-    )
-  } catch (error) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to post notice')
-    }
-    throw error
-  }
-}
-
-export async function publishNotice(
-  meetingId: number
-): Promise<NoticePublishResult> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<NoticePublishResult>(
-      `/board/meetings/${meetingId}/notice/publish`,
-      {
-        method: 'POST',
+        method: 'DELETE',
         ...(token ? { token } : {}),
       }
     )
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to publish notice')
+      throw new Error(error.detail || 'Failed to remove posting location')
     }
     throw error
   }
