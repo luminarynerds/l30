@@ -80,8 +80,8 @@ export default function BoardMembersPage() {
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-cream">Board of Trustees</h1>
-        <p className="text-gray-200 mt-2">
+        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board of Trustees</h1>
+        <p className="text-gray-600 dark:text-gray-200 mt-2">
           The Little Schitt Creek Library is governed by a Board of Trustees who
           volunteer their time to oversee library operations and ensure the
           library serves our community effectively.
