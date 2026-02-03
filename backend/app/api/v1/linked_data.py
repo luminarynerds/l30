@@ -46,6 +46,7 @@ from ...models.bibframe import (
     work_subjects,
 )
 from ...models.catalog import CatalogItem
+from ...models.user import User
 from ...schemas.bibframe import (
     AuthorityLinkCreate,
     AuthorityLinkResponse,
