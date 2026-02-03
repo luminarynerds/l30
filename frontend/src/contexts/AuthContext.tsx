@@ -126,6 +126,33 @@ export function clearSessionEventLog(): void {
   sessionEventLog.length = 0
 }
 
+/**
+ * SECURITY: Notify service worker to clear sensitive data from cache on logout
+ *
+ * This ensures no patron PII, session tokens, or other sensitive data
+ * persists in browser storage after the user logs out.
+ */
+async function notifyServiceWorkerLogout(): Promise<void> {
+  if (!('serviceWorker' in navigator)) {
+    return
+  }
+
+  try {
+    const registration = await navigator.serviceWorker.ready
+    if (registration.active) {
+      registration.active.postMessage({ type: 'USER_LOGOUT' })
+      if (import.meta.env.DEV) {
+        console.log('[Auth] Notified service worker to clear sensitive data')
+      }
+    }
+  } catch (error) {
+    // Log but don't fail logout if service worker notification fails
+    if (import.meta.env.DEV) {
+      console.warn('[Auth] Failed to notify service worker:', error)
+    }
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }): React.ReactElement {
   // Access token stored in memory only (not localStorage) for XSS protection
   // Refresh token is handled via httpOnly cookie by the browser
@@ -156,6 +183,10 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     setSessionStartTime(null)
     clearAccessToken() // Clear token from memory store
     setShowTimeoutWarning(false)
+
+    // SECURITY: Notify service worker to clear any cached sensitive data
+    // This ensures no patron PII persists in browser storage after logout
+    notifyServiceWorkerLogout()
 
     if (wasAbsoluteTimeout) {
       setSessionExpired(true)
