@@ -309,14 +309,14 @@ export const AccessibilitySettingsSection: React.FC = () => {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
             Choose a text size that is comfortable for you to read.
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {(['small', 'medium', 'large'] as const).map((size) => (
               <button
                 key={size}
                 onClick={() => handlePreferenceChange('font_size', size)}
                 disabled={saving}
                 className={`
-                  flex-1 py-3 px-4 rounded-xl font-medium transition-colors
+                  flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors whitespace-nowrap
                   ${preferences.font_size === size
                     ? 'bg-lsc-orange text-white'
                     : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
