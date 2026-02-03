@@ -1256,16 +1256,9 @@ export default function EventsPage(): React.ReactElement {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-        <EventFilters
-          filters={filters}
-          onChange={setFilters}
-          showPastEvents={showPastEvents}
-          onTogglePastEvents={setShowPastEvents}
-          availableTags={availableTags}
-        />
-
-        <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+      {/* View controls row */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
           {/* Mini calendar toggle for calendar views */}
           {isCalendarView && (
             <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer mr-2">
@@ -1279,11 +1272,20 @@ export default function EventsPage(): React.ReactElement {
               <span className="sm:hidden">{t('events.miniCalShort')}</span>
             </label>
           )}
-
-          {/* View toggle */}
-          <ViewToggle viewMode={viewMode} onChange={setViewMode} />
         </div>
+
+        {/* View toggle */}
+        <ViewToggle viewMode={viewMode} onChange={setViewMode} />
       </div>
+
+      {/* Filters */}
+      <EventFilters
+        filters={filters}
+        onChange={setFilters}
+        showPastEvents={showPastEvents}
+        onTogglePastEvents={setShowPastEvents}
+        availableTags={availableTags}
+      />
 
       {/* Personalized Sections - only show when not viewing past events */}
       {!showPastEvents && !isLoading && data && (
