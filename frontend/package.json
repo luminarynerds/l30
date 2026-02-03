@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.17.19",
+    "@tanstack/react-virtual": "^3.13.18",
     "@vitest/coverage-v8": "^4.0.18",
     "clsx": "^2.1.0",
     "date-fns": "^3.0.0",
