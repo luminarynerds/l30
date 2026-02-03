@@ -260,3 +260,68 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str,
             await redis_client.close()
 
     return health_info
+
+
+@router.get("/health/cache", tags=["health"], summary="Cache warming status")
+async def cache_health_check() -> Dict[str, Any]:
+    """
+    Cache warming status endpoint.
+
+    Returns information about:
+    - Whether caches have been warmed on startup
+    - Status of individual caches (Redis, DB pool, catalog, recommendations)
+    - Cache warming duration and timing
+
+    Use for:
+    - Monitoring cache warming effectiveness
+    - Debugging cold-start performance issues
+    - Verifying deployment cache warmup completed
+    """
+    from app.core.cache import get_cache_health
+
+    try:
+        cache_status = await get_cache_health()
+        return {
+            "status": "ok" if cache_status.get("redis_connected") else "degraded",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            **cache_status,
+        }
+    except Exception as e:
+        logger.error(f"Cache health check failed: {e}")
+        return {
+            "status": "error",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "error": str(e),
+        }
+
+
+@router.post("/health/cache/warm", tags=["health"], summary="Trigger cache warming")
+async def trigger_cache_warming() -> Dict[str, Any]:
+    """
+    Manually trigger cache warming.
+
+    This endpoint allows operators to:
+    - Force cache warming after deployment
+    - Refresh stale caches
+    - Warm caches after a cache flush
+
+    Returns the cache warming status with timing information.
+
+    Note: This operation may take several seconds depending on data volume.
+    """
+    from app.core.cache import warm_caches
+
+    try:
+        result = await warm_caches()
+        return {
+            "status": "completed",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            **result,
+        }
+    except Exception as e:
+        logger.error(f"Manual cache warming failed: {e}")
+        return {
+            "status": "failed",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "error": str(e),
+        }

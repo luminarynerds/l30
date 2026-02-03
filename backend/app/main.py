@@ -345,7 +345,7 @@ app.include_router(legal.router, prefix="/api/v1")
 
 @app.on_event("startup")
 async def startup_event():
-    """Log application startup and initialize background scheduler."""
+    """Log application startup, warm caches, and initialize background scheduler."""
     logger.info(
         "LSC Library API starting up",
         extra={
@@ -354,6 +354,28 @@ async def startup_event():
             "debug": settings.debug,
         },
     )
+
+    # Warm caches to reduce cold-start latency for first requests
+    # This pre-populates Redis, database pool, and frequently accessed data
+    if settings.cache_warming_enabled:
+        try:
+            from .services.cache_warming_service import warm_caches
+            warming_status = await warm_caches(
+                include_recommendations=settings.cache_warming_include_recommendations,
+                include_catalog=settings.cache_warming_include_catalog,
+            )
+            logger.info(
+                "Cache warming completed",
+                extra={
+                    "total_duration_ms": warming_status.total_duration_ms,
+                    "is_warm": warming_status.is_warm,
+                    "caches_warmed": len([r for r in warming_status.results if r.success]),
+                },
+            )
+        except Exception as e:
+            # Cache warming failure should not prevent startup
+            logger.warning(f"Cache warming failed (non-fatal): {e}")
+
     # Initialize background job scheduler
     init_scheduler()
 
