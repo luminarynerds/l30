@@ -9,27 +9,15 @@ import {
   Instagram,
   Clock,
   ChevronUp,
-  ChevronDown,
   Heart,
   CreditCard,
   Shield,
   FileText,
   ExternalLink,
-  Accessibility,
-  Globe,
   Send,
-  Settings,
   X,
-  Minus,
-  Plus,
-  RotateCcw,
-  Eye,
-  EyeOff,
-  Type,
-  Sparkles,
 } from 'lucide-react'
 import { useTranslation } from '../i18n/I18nContext'
-import LanguageSwitcher from './LanguageSwitcher'
 
 // Custom X (Twitter) icon since lucide doesn't have the new X logo
 function XIcon({ className }: { className?: string }) {
@@ -114,123 +102,8 @@ function getLibraryStatus(): { isOpen: boolean; statusText: string; statusKey: s
   }
 }
 
-// Footer preferences interface
-interface FooterPreferences {
-  simplifiedView: boolean
-  collapsedByDefault: boolean
-  reducedMotion: boolean
-  highContrast: boolean
-  largerText: boolean
-}
-
-const DEFAULT_PREFERENCES: FooterPreferences = {
-  simplifiedView: false,
-  collapsedByDefault: false,
-  reducedMotion: false,
-  highContrast: false,
-  largerText: false,
-}
-
-// Load preferences from localStorage
-function loadPreferences(): FooterPreferences {
-  try {
-    const saved = localStorage.getItem('footerPreferences')
-    if (saved) {
-      return { ...DEFAULT_PREFERENCES, ...JSON.parse(saved) }
-    }
-  } catch {
-    // Ignore errors
-  }
-  return DEFAULT_PREFERENCES
-}
-
-// Save preferences to localStorage
-function savePreferences(prefs: FooterPreferences) {
-  try {
-    localStorage.setItem('footerPreferences', JSON.stringify(prefs))
-  } catch {
-    // Ignore errors
-  }
-}
-
-// Check system preference for reduced motion
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined') return false
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 // Enhanced focus ring style for better visibility (4px ring)
 const focusRingClass = 'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lsc-orange focus-visible:ring-offset-4 focus-visible:ring-offset-lsc-cream dark:focus-visible:ring-offset-lsc-brown'
-
-// Collapsible section component
-function CollapsibleSection({
-  id,
-  title,
-  icon: Icon,
-  isExpanded,
-  onToggle,
-  children,
-  reducedMotion,
-  highContrast,
-  largerText,
-}: {
-  id: string
-  title: string
-  icon?: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
-  isExpanded: boolean
-  onToggle: () => void
-  children: React.ReactNode
-  reducedMotion: boolean
-  highContrast: boolean
-  largerText: boolean
-}) {
-  const { t } = useTranslation()
-  const headingId = `footer-${id}-heading`
-  const contentId = `footer-${id}-content`
-
-  const textSizeClass = largerText ? 'text-base' : 'text-sm'
-  const contrastClass = highContrast ? 'text-lsc-dark dark:text-white' : ''
-
-  return (
-    <section aria-labelledby={headingId}>
-      <button
-        id={headingId}
-        onClick={onToggle}
-        aria-expanded={isExpanded}
-        aria-controls={contentId}
-        className={`w-full flex items-center justify-between gap-2 py-3 px-2 -mx-2 rounded-lg ${textSizeClass} font-semibold uppercase tracking-wider ${contrastClass} hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors ${focusRingClass}`}
-      >
-        <span className="flex items-center gap-2">
-          {Icon && <Icon aria-hidden className="w-4 h-4" />}
-          {title}
-        </span>
-        {isExpanded ? (
-          <ChevronUp aria-hidden className="w-5 h-5" />
-        ) : (
-          <ChevronDown aria-hidden className="w-5 h-5" />
-        )}
-        <span className="sr-only">
-          {isExpanded ? t('footer.collapseSection', { section: title }) : t('footer.expandSection', { section: title })}
-        </span>
-      </button>
-      <div
-        id={contentId}
-        role="region"
-        aria-labelledby={headingId}
-        className={reducedMotion ? '' : 'transition-all duration-200'}
-        style={{
-          maxHeight: isExpanded ? '500px' : '0',
-          opacity: isExpanded ? 1 : 0,
-          overflow: 'hidden',
-        }}
-      >
-        <div className="pt-2 pb-4">
-          {children}
-        </div>
-      </div>
-    </section>
-  )
-}
 
 // External link badge component
 function ExternalLinkBadge({ className }: { className?: string }) {
@@ -243,178 +116,13 @@ function ExternalLinkBadge({ className }: { className?: string }) {
   )
 }
 
-// Settings panel component
-function SettingsPanel({
-  isOpen,
-  onClose,
-  preferences,
-  onPreferencesChange,
-  onReset,
-}: {
-  isOpen: boolean
-  onClose: () => void
-  preferences: FooterPreferences
-  onPreferencesChange: (prefs: FooterPreferences) => void
-  onReset: () => void
-}) {
-  const { t } = useTranslation()
-
-  if (!isOpen) return null
-
-  const togglePreference = (key: keyof FooterPreferences) => {
-    onPreferencesChange({ ...preferences, [key]: !preferences[key] })
-  }
-
-  return (
-    <div
-      role="dialog"
-      aria-labelledby="footer-settings-title"
-      aria-describedby="footer-settings-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 id="footer-settings-title" className="text-xl font-bold flex items-center gap-2">
-              <Settings aria-hidden className="w-5 h-5" />
-              {t('footer.footerSettings')}
-            </h2>
-            <button
-              onClick={onClose}
-              className={`p-2 rounded-lg hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 ${focusRingClass}`}
-              aria-label={t('common.close')}
-            >
-              <X aria-hidden className="w-5 h-5" />
-            </button>
-          </div>
-
-          <p id="footer-settings-desc" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-            {t('footer.footerSettingsDesc')}
-          </p>
-
-          <div className="space-y-4">
-            {/* Simplified View */}
-            <label className="flex items-start gap-4 p-4 rounded-xl bg-lsc-orange/5 dark:bg-lsc-orange/10 cursor-pointer hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20">
-              <input
-                type="checkbox"
-                checked={preferences.simplifiedView}
-                onChange={() => togglePreference('simplifiedView')}
-                className="mt-1 w-5 h-5 rounded border-2 border-lsc-orange text-lsc-orange focus:ring-lsc-orange focus:ring-offset-2"
-              />
-              <div>
-                <div className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream">
-                  <EyeOff aria-hidden className="w-4 h-4" />
-                  {t('footer.showSimplified')}
-                </div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  {t('footer.showSimplifiedDesc')}
-                </p>
-              </div>
-            </label>
-
-            {/* Collapse by Default */}
-            <label className="flex items-start gap-4 p-4 rounded-xl bg-lsc-orange/5 dark:bg-lsc-orange/10 cursor-pointer hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20">
-              <input
-                type="checkbox"
-                checked={preferences.collapsedByDefault}
-                onChange={() => togglePreference('collapsedByDefault')}
-                className="mt-1 w-5 h-5 rounded border-2 border-lsc-orange text-lsc-orange focus:ring-lsc-orange focus:ring-offset-2"
-              />
-              <div>
-                <div className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream">
-                  <Minus aria-hidden className="w-4 h-4" />
-                  {t('footer.collapseSections')}
-                </div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  {t('footer.collapseSectionsDesc')}
-                </p>
-              </div>
-            </label>
-
-            {/* Reduced Motion */}
-            <label className="flex items-start gap-4 p-4 rounded-xl bg-lsc-orange/5 dark:bg-lsc-orange/10 cursor-pointer hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20">
-              <input
-                type="checkbox"
-                checked={preferences.reducedMotion}
-                onChange={() => togglePreference('reducedMotion')}
-                className="mt-1 w-5 h-5 rounded border-2 border-lsc-orange text-lsc-orange focus:ring-lsc-orange focus:ring-offset-2"
-              />
-              <div>
-                <div className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream">
-                  <Sparkles aria-hidden className="w-4 h-4" />
-                  {t('footer.reducedMotion')}
-                </div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  {t('footer.reducedMotionDesc')}
-                </p>
-              </div>
-            </label>
-
-            {/* High Contrast */}
-            <label className="flex items-start gap-4 p-4 rounded-xl bg-lsc-orange/5 dark:bg-lsc-orange/10 cursor-pointer hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20">
-              <input
-                type="checkbox"
-                checked={preferences.highContrast}
-                onChange={() => togglePreference('highContrast')}
-                className="mt-1 w-5 h-5 rounded border-2 border-lsc-orange text-lsc-orange focus:ring-lsc-orange focus:ring-offset-2"
-              />
-              <div>
-                <div className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream">
-                  <Eye aria-hidden className="w-4 h-4" />
-                  {t('footer.highContrast')}
-                </div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  {t('footer.highContrastDesc')}
-                </p>
-              </div>
-            </label>
-
-            {/* Larger Text */}
-            <label className="flex items-start gap-4 p-4 rounded-xl bg-lsc-orange/5 dark:bg-lsc-orange/10 cursor-pointer hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20">
-              <input
-                type="checkbox"
-                checked={preferences.largerText}
-                onChange={() => togglePreference('largerText')}
-                className="mt-1 w-5 h-5 rounded border-2 border-lsc-orange text-lsc-orange focus:ring-lsc-orange focus:ring-offset-2"
-              />
-              <div>
-                <div className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream">
-                  <Type aria-hidden className="w-4 h-4" />
-                  {t('footer.largerText')}
-                </div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  {t('footer.largerTextDesc')}
-                </p>
-              </div>
-            </label>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-lsc-border dark:border-lsc-dark/30">
-            <button
-              onClick={onReset}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 ${focusRingClass}`}
-            >
-              <RotateCcw aria-hidden className="w-4 h-4" />
-              {t('footer.resetPreferences')}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 export default function Footer() {
   const { t } = useTranslation()
 
-  // Load preferences on mount
-  const [preferences, setPreferences] = useState<FooterPreferences>(() => loadPreferences())
   const [showBackToTop, setShowBackToTop] = useState(false)
   const [email, setEmail] = useState('')
   const [isSubscribing, setIsSubscribing] = useState(false)
   const [subscribeStatus, setSubscribeStatus] = useState<'idle' | 'success' | 'error'>('idle')
-  const [showSettings, setShowSettings] = useState(false)
   const [newsletterDismissed, setNewsletterDismissed] = useState(() => {
     try {
       return localStorage.getItem('newsletterDismissed') === 'true'
@@ -423,18 +131,8 @@ export default function Footer() {
     }
   })
 
-
-  // Determine effective reduced motion (user preference OR system preference)
-  const effectiveReducedMotion = preferences.reducedMotion || prefersReducedMotion()
-
   // Get current library status with softer language
   const libraryStatus = useMemo(() => getLibraryStatus(), [])
-
-  // Save preferences when they change
-  useEffect(() => {
-    savePreferences(preferences)
-  }, [preferences])
-
 
   // Show back to top button when scrolled down
   useEffect(() => {
@@ -448,9 +146,9 @@ export default function Footer() {
   const scrollToTop = useCallback(() => {
     window.scrollTo({
       top: 0,
-      behavior: effectiveReducedMotion ? 'auto' : 'smooth',
+      behavior: 'smooth',
     })
-  }, [effectiveReducedMotion])
+  }, [])
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -480,139 +178,15 @@ export default function Footer() {
     }
   }
 
-
-  const resetPreferences = () => {
-    setPreferences(DEFAULT_PREFERENCES)
-  }
-
   const googleMapsUrl = 'https://www.google.com/maps/search/?api=1&query=123+Main+Street+Little+Schitt+Creek+SN+12345'
 
-  // Dynamic classes based on preferences
-  const textSizeClass = preferences.largerText ? 'text-base' : 'text-sm'
-  const smallTextSizeClass = preferences.largerText ? 'text-sm' : 'text-xs'
-  const headingTextSizeClass = preferences.largerText ? 'text-lg' : 'text-base'
-  const contrastClass = preferences.highContrast
-    ? 'text-lsc-dark dark:text-white'
-    : 'text-lsc-dark dark:text-lsc-cream'
-  const mutedContrastClass = preferences.highContrast
-    ? 'text-lsc-dark/90 dark:text-white/90'
-    : 'text-lsc-dark/80 dark:text-lsc-cream/80'
+  // Static text and contrast classes
+  const textSizeClass = 'text-sm'
+  const smallTextSizeClass = 'text-xs'
+  const headingTextSizeClass = 'text-base'
+  const contrastClass = 'text-lsc-dark dark:text-lsc-cream'
+  const mutedContrastClass = 'text-lsc-dark/80 dark:text-lsc-cream/80'
 
-  // Simplified view shows only essential links
-  if (preferences.simplifiedView) {
-    return (
-      <>
-        <footer
-          id="footer"
-          className={`bg-lsc-cream dark:bg-lsc-brown ${contrastClass} py-8`}
-          role="contentinfo"
-          aria-label={t('footer.footerNavigation')}
-        >
-          <div className="max-w-7xl mx-auto px-4">
-            {/* Simplified logo and essential info */}
-            <div className="flex flex-col items-center text-center gap-6">
-              <Link
-                to="/"
-                className={`inline-flex items-center gap-3 rounded-lg ${focusRingClass}`}
-              >
-                <BookOpen aria-hidden className="w-6 h-6 text-lsc-orange" />
-                <span className={`${headingTextSizeClass} font-serif font-bold`}>
-                  {t('header.libraryFullName')}
-                </span>
-              </Link>
-
-              {/* Library Status */}
-              <div className="flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full ${textSizeClass} font-medium ${
-                    libraryStatus.isOpen
-                      ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-                      : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-                  }`}
-                >
-                  <span
-                    className={`w-2.5 h-2.5 rounded-full ${
-                      libraryStatus.isOpen ? 'bg-green-500' : 'bg-amber-500'
-                    }`}
-                    aria-hidden
-                  />
-                  {libraryStatus.isOpen ? t('footer.openNow') : t('footer.closedNow')}
-                  <span className="mx-1">·</span>
-                  {t(libraryStatus.statusKey, libraryStatus.statusParams)}
-                </span>
-              </div>
-
-              {/* Essential links */}
-              <nav aria-label={t('footer.quickActions')} className="flex flex-wrap justify-center gap-4">
-                <a
-                  href="tel:5551234567"
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-orange/10 hover:bg-lsc-orange/20 ${focusRingClass}`}
-                >
-                  <Phone aria-hidden className="w-4 h-4" />
-                  {t('footer.phone')}
-                </a>
-                <a
-                  href="mailto:howdy@littleschitt.com"
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-orange/10 hover:bg-lsc-orange/20 ${focusRingClass}`}
-                >
-                  <Mail aria-hidden className="w-4 h-4" />
-                  {t('footer.email')}
-                </a>
-                <Link
-                  to="/accessibility"
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-orange/10 hover:bg-lsc-orange/20 ${focusRingClass}`}
-                >
-                  <Accessibility aria-hidden className="w-4 h-4" />
-                  {t('accessibility.title')}
-                </Link>
-              </nav>
-
-              {/* Settings toggle */}
-              <button
-                onClick={() => setShowSettings(true)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm hover:bg-lsc-orange/10 ${focusRingClass}`}
-                aria-label={t('footer.footerPreferences')}
-              >
-                <Settings aria-hidden className="w-4 h-4" />
-                {t('footer.fullView')}
-              </button>
-
-              {/* Copyright */}
-              <p className={`${smallTextSizeClass} ${mutedContrastClass}`}>
-                {t('footer.copyright')}
-              </p>
-            </div>
-          </div>
-        </footer>
-
-        {/* Settings Panel */}
-        <SettingsPanel
-          isOpen={showSettings}
-          onClose={() => setShowSettings(false)}
-          preferences={preferences}
-          onPreferencesChange={setPreferences}
-          onReset={resetPreferences}
-        />
-
-        {/* Back to Top Button */}
-        <button
-          onClick={scrollToTop}
-          className={`fixed bottom-20 lg:bottom-8 right-4 p-3 rounded-full bg-lsc-orange text-white shadow-lg z-30 ${focusRingClass} ${
-            effectiveReducedMotion ? '' : 'transition-all duration-300'
-          } ${
-            showBackToTop
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 translate-y-4 pointer-events-none'
-          }`}
-          aria-label={t('footer.backToTop')}
-        >
-          <ChevronUp aria-hidden className="w-5 h-5" />
-        </button>
-      </>
-    )
-  }
-
-  // Full view
   return (
     <>
       <footer
@@ -678,7 +252,7 @@ export default function Footer() {
                   <button
                     type="submit"
                     disabled={isSubscribing}
-                    className={`px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl ${textSizeClass} font-medium ${effectiveReducedMotion ? '' : 'transition-colors'} flex items-center gap-2 disabled:opacity-50 ${focusRingClass}`}
+                    className={`px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl ${textSizeClass} font-medium transition-colors flex items-center gap-2 disabled:opacity-50 ${focusRingClass}`}
                   >
                     <Send aria-hidden className="w-4 h-4" />
                     <span className="hidden sm:inline">
@@ -720,7 +294,7 @@ export default function Footer() {
                     href={googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                    className={`hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                   >
                     {t('footer.address')}
                     <br />
@@ -736,7 +310,7 @@ export default function Footer() {
                   />
                   <a
                     href="tel:5551234567"
-                    className={`hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                    className={`hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                   >
                     {t('footer.phone')}
                     <span className="sr-only"> ({t('footer.phoneCallsApp')})</span>
@@ -749,7 +323,7 @@ export default function Footer() {
                   />
                   <a
                     href="mailto:howdy@littleschitt.com"
-                    className={`hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                    className={`hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                   >
                     {t('footer.email')}
                     <span className="sr-only"> ({t('footer.emailOpensApp')})</span>
@@ -811,7 +385,7 @@ export default function Footer() {
                   <li>
                     <Link
                       to="/catalog"
-                      className={`inline-block hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                      className={`inline-block hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       {t('navigation.catalog')}
                     </Link>
@@ -819,7 +393,7 @@ export default function Footer() {
                   <li>
                     <Link
                       to="/events"
-                      className={`inline-block hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                      className={`inline-block hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       {t('navigation.events')}
                     </Link>
@@ -827,7 +401,7 @@ export default function Footer() {
                   <li>
                     <Link
                       to="/digital"
-                      className={`inline-block hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                      className={`inline-block hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       {t('navigation.digitalResources')}
                     </Link>
@@ -835,7 +409,7 @@ export default function Footer() {
                   <li>
                     <Link
                       to="/about"
-                      className={`inline-block hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                      className={`inline-block hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       {t('common.about')}
                     </Link>
@@ -843,7 +417,7 @@ export default function Footer() {
                   <li>
                     <Link
                       to="/board"
-                      className={`inline-block hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                      className={`inline-block hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       {t('navigation.boardOfDirectors')}
                     </Link>
@@ -851,7 +425,7 @@ export default function Footer() {
                   <li>
                     <Link
                       to="/faq"
-                      className={`inline-block hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                      className={`inline-block hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       {t('navigation.faq')}
                     </Link>
@@ -869,7 +443,7 @@ export default function Footer() {
                 <li>
                   <Link
                     to="/register"
-                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                   >
                     <CreditCard aria-hidden className="w-5 h-5" />
                     {t('footer.getLibraryCard')}
@@ -878,7 +452,7 @@ export default function Footer() {
                 <li>
                   <Link
                     to="/donate"
-                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                   >
                     <Heart aria-hidden className="w-5 h-5" />
                     {t('footer.supportLibrary')}
@@ -887,7 +461,7 @@ export default function Footer() {
                 <li>
                   <Link
                     to="/contact"
-                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                   >
                     <Mail aria-hidden className="w-5 h-5" />
                     {t('footer.contactUs')}
@@ -896,7 +470,7 @@ export default function Footer() {
                 <li>
                   <Link
                     to="/privacy"
-                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                   >
                     <Shield aria-hidden className="w-5 h-5" />
                     {t('footer.privacyPolicy')}
@@ -905,7 +479,7 @@ export default function Footer() {
                 <li>
                   <Link
                     to="/terms"
-                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange ${effectiveReducedMotion ? '' : 'transition-colors'} rounded ${focusRingClass}`}
+                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                   >
                     <FileText aria-hidden className="w-5 h-5" />
                     {t('footer.termsOfService')}
@@ -915,9 +489,9 @@ export default function Footer() {
             </section>
           </div>
 
-          {/* Social media & settings bar */}
+          {/* Social media bar */}
           <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-6 pb-6">
-            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
               {/* Social media links with external badges */}
               <div className="flex items-center gap-2">
                 <span className={`${textSizeClass} font-medium mr-2`}>{t('footer.followUs')}</span>
@@ -925,7 +499,7 @@ export default function Footer() {
                   href="https://facebook.com/littleschittcreeklibrary"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`p-2.5 rounded-full bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 ${effectiveReducedMotion ? '' : 'transition-colors'} ${focusRingClass}`}
+                  className={`p-2.5 rounded-full bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 transition-colors ${focusRingClass}`}
                   aria-label={`${t('footer.followOnFacebook')} (${t('footer.externalLink')}, ${t('footer.opensInNewTab')})`}
                 >
                   <Facebook aria-hidden className="w-5 h-5" />
@@ -934,7 +508,7 @@ export default function Footer() {
                   href="https://instagram.com/littleschittcreeklibrary"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`p-2.5 rounded-full bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 ${effectiveReducedMotion ? '' : 'transition-colors'} ${focusRingClass}`}
+                  className={`p-2.5 rounded-full bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 transition-colors ${focusRingClass}`}
                   aria-label={`${t('footer.followOnInstagram')} (${t('footer.externalLink')}, ${t('footer.opensInNewTab')})`}
                 >
                   <Instagram aria-hidden className="w-5 h-5" />
@@ -943,38 +517,11 @@ export default function Footer() {
                   href="https://x.com/lsclibrary"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`p-2.5 rounded-full bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 ${effectiveReducedMotion ? '' : 'transition-colors'} ${focusRingClass}`}
+                  className={`p-2.5 rounded-full bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 transition-colors ${focusRingClass}`}
                   aria-label={`${t('footer.followOnX')} (${t('footer.externalLink')}, ${t('footer.opensInNewTab')})`}
                 >
                   <XIcon className="w-5 h-5" />
                 </a>
-              </div>
-
-              {/* Accessibility, Language & Settings */}
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  to="/accessibility"
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 ${effectiveReducedMotion ? '' : 'transition-colors'} ${textSizeClass} ${focusRingClass}`}
-                  aria-label={t('header.accessibilitySettings')}
-                >
-                  <Accessibility aria-hidden className="w-5 h-5" />
-                  <span>{t('accessibility.title')}</span>
-                </Link>
-
-                <div className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-lsc-orange/10 dark:bg-lsc-orange-light/20 ${textSizeClass}`}>
-                  <Globe aria-hidden className="w-5 h-5" />
-                  <LanguageSwitcher inline />
-                </div>
-
-                {/* Footer Settings Button */}
-                <button
-                  onClick={() => setShowSettings(true)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-lsc-orange/10 hover:bg-lsc-orange/20 dark:bg-lsc-orange-light/20 dark:hover:bg-lsc-orange/30 ${effectiveReducedMotion ? '' : 'transition-colors'} ${textSizeClass} ${focusRingClass}`}
-                  aria-label={t('footer.footerPreferences')}
-                >
-                  <Settings aria-hidden className="w-5 h-5" />
-                  <span>{t('footer.footerSettings')}</span>
-                </button>
               </div>
             </div>
           </div>
@@ -988,21 +535,10 @@ export default function Footer() {
         </div>
       </footer>
 
-      {/* Settings Panel */}
-      <SettingsPanel
-        isOpen={showSettings}
-        onClose={() => setShowSettings(false)}
-        preferences={preferences}
-        onPreferencesChange={setPreferences}
-        onReset={resetPreferences}
-      />
-
       {/* Back to Top Button */}
       <button
         onClick={scrollToTop}
-        className={`fixed bottom-20 lg:bottom-8 right-4 p-3 rounded-full bg-lsc-orange text-white shadow-lg z-30 ${focusRingClass} ${
-          effectiveReducedMotion ? '' : 'transition-all duration-300'
-        } ${
+        className={`fixed bottom-20 lg:bottom-8 right-4 p-3 rounded-full bg-lsc-orange text-white shadow-lg z-30 ${focusRingClass} transition-all duration-300 ${
           showBackToTop
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-4 pointer-events-none'
