@@ -162,3 +162,45 @@ async def invalidate_catalog_cache() -> int:
         Number of keys deleted
     """
     return await invalidate_cache("catalog:*")
+
+
+async def warm_caches() -> dict:
+    """
+    Pre-warm all critical caches to reduce cold-start latency.
+
+    This function should be called during application startup to ensure
+    caches are populated before the first user request.
+
+    Returns:
+        dict: Cache warming status with details about each cache
+    """
+    from ..services.cache_warming_service import warm_caches as _warm_caches
+
+    status = await _warm_caches()
+    return status.to_dict()
+
+
+async def get_cache_health() -> dict:
+    """
+    Get the current cache health status.
+
+    Returns:
+        dict: Cache health information including warming status
+    """
+    from ..services.cache_warming_service import get_cache_status
+
+    status = await get_cache_status()
+
+    # Also get Redis connection status
+    redis_healthy = False
+    try:
+        client = await get_redis()
+        await client.ping()
+        redis_healthy = True
+    except Exception:
+        pass
+
+    return {
+        "redis_connected": redis_healthy,
+        "warming_status": status.to_dict(),
+    }
