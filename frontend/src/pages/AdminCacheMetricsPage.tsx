@@ -4,58 +4,85 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
   Database,
-  HardDrive,
   RefreshCw,
   Loader2,
   Trash2,
-  BarChart3,
-  Clock,
-  Activity,
   Zap,
-  AlertTriangle,
-  CheckCircle,
+  Shield,
   TrendingUp,
-  TrendingDown,
+  BookOpen,
+  Search,
+  RotateCcw,
+  CheckCircle,
+  AlertTriangle,
+  Info,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
-interface CacheMetrics {
-  hit_rate_percent: number
-  miss_rate_percent: number
+interface CacheMetricsData {
+  cache_hits: number
+  cache_misses: number
   total_requests: number
-  hits: number
-  misses: number
-  evictions: number
-  memory_used_mb: number
-  memory_limit_mb: number
-  keys_count: number
-  avg_ttl_seconds: number
-  uptime_seconds: number
-}
-
-interface CacheEntry {
-  key: string
-  size_bytes: number
-  ttl_seconds: number
-  hits: number
-  created_at: string
-  expires_at: string
+  hit_rate_percent: number
+  ttl_seconds?: number
 }
 
 interface CacheStats {
-  current: CacheMetrics
-  by_prefix: Record<string, {
-    keys: number
-    memory_mb: number
-    hit_rate: number
-  }>
-  top_keys: CacheEntry[]
-  history_24h: Array<{
-    timestamp: string
-    hit_rate: number
-    memory_percent: number
-  }>
+  permissions: CacheMetricsData
+  recommendations: CacheMetricsData
+  trending: CacheMetricsData
 }
+
+interface CacheClearResponse {
+  status: string
+  message: string
+  caches_cleared: string[]
+  keys_deleted: number
+}
+
+interface CacheTypeConfig {
+  id: string
+  name: string
+  description: string
+  icon: React.ReactNode
+  prefix: string
+  color: string
+}
+
+const CACHE_TYPES: CacheTypeConfig[] = [
+  {
+    id: "catalog",
+    name: "Catalog Search",
+    description: "Search results and catalog queries (Redis)",
+    icon: <Search className="w-5 h-5" />,
+    prefix: "catalog",
+    color: "blue",
+  },
+  {
+    id: "recommendations",
+    name: "Recommendations",
+    description: "Ebook recommendations (Redis + in-memory)",
+    icon: <BookOpen className="w-5 h-5" />,
+    prefix: "recommendations",
+    color: "purple",
+  },
+  {
+    id: "trending",
+    name: "Trending",
+    description: "Trending ebooks cache (Redis + in-memory)",
+    icon: <TrendingUp className="w-5 h-5" />,
+    prefix: "trending",
+    color: "orange",
+  },
+  {
+    id: "permissions",
+    name: "Permissions",
+    description: "Role permissions and settings (in-memory)",
+    icon: <Shield className="w-5 h-5" />,
+    prefix: "permissions",
+    color: "green",
+  },
+]
 
 export default function AdminCacheMetricsPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -63,12 +90,13 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
 
   const [isLoading, setIsLoading] = useState(true)
   const [stats, setStats] = useState<CacheStats | null>(null)
-  const [viewMode, setViewMode] = useState<"overview" | "keys" | "history">("overview")
-  const [clearingCache, setClearingCache] = useState(false)
+  const [clearingCache, setClearingCache] = useState<string | null>(null)
+  const [lastClearResult, setLastClearResult] = useState<CacheClearResponse | null>(null)
+  const [resetMetrics, setResetMetrics] = useState(false)
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !["ADMIN", "SUPER_ADMIN"].includes(user.role)))) {
-      toast.error("Admin access required")
+    if (!authLoading && (!isAuthenticated || (user && !["ADMIN", "SUPER_ADMIN", "STAFF"].includes(user.role)))) {
+      toast.error("Staff access required")
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -98,40 +126,66 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
 
   const handleClearCache = async (prefix?: string) => {
     if (!token) return
-    if (!confirm(prefix ? `Clear all cache keys with prefix "${prefix}"?` : "Clear entire cache? This cannot be undone.")) return
 
-    setClearingCache(true)
+    const confirmMessage = prefix
+      ? `Clear ${prefix} cache? This will force data to be reloaded from the database.`
+      : "Clear ALL caches? This will temporarily increase database load."
+
+    if (!confirm(confirmMessage)) return
+
+    setClearingCache(prefix || "all")
+    setLastClearResult(null)
+
     try {
-      const url = prefix
-        ? `/api/v1/staff/cache/clear?prefix=${encodeURIComponent(prefix)}`
-        : "/api/v1/staff/cache/clear"
+      const params = new URLSearchParams()
+      if (prefix) params.append("prefix", prefix)
+      if (resetMetrics) params.append("reset_metrics", "true")
+
+      const url = `/api/v1/staff/cache/clear${params.toString() ? `?${params.toString()}` : ""}`
+
       const response = await fetch(url, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       })
+
       if (!response.ok) throw new Error("Failed to clear cache")
-      toast.success(prefix ? `Cache cleared for prefix: ${prefix}` : "Cache cleared")
+
+      const result: CacheClearResponse = await response.json()
+      setLastClearResult(result)
+
+      toast.success(result.message)
       fetchStats()
     } catch (error) {
       toast.error("Failed to clear cache")
     } finally {
-      setClearingCache(false)
+      setClearingCache(null)
     }
   }
 
-  const formatBytes = (bytes: number): string => {
-    if (bytes === 0) return "0 B"
-    const k = 1024
-    const sizes = ["B", "KB", "MB", "GB"]
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i]
+  const getHitRateColor = (rate: number): string => {
+    if (rate >= 80) return "text-green-600 dark:text-green-400"
+    if (rate >= 50) return "text-amber-600 dark:text-amber-400"
+    return "text-red-600 dark:text-red-400"
   }
 
-  const formatDuration = (seconds: number): string => {
-    if (seconds < 60) return `${seconds}s`
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m`
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`
-    return `${Math.floor(seconds / 86400)}d`
+  const getHitRateBgColor = (rate: number): string => {
+    if (rate >= 80) return "bg-green-500"
+    if (rate >= 50) return "bg-amber-500"
+    return "bg-red-500"
+  }
+
+  const getCacheStats = (cacheId: string): CacheMetricsData | null => {
+    if (!stats) return null
+    switch (cacheId) {
+      case "permissions":
+        return stats.permissions
+      case "recommendations":
+        return stats.recommendations
+      case "trending":
+        return stats.trending
+      default:
+        return null
+    }
   }
 
   if (authLoading) {
@@ -142,7 +196,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!isAuthenticated || !user || !["ADMIN", "SUPER_ADMIN", "STAFF"].includes(user.role)) {
     return <></>
   }
 
@@ -156,236 +210,294 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                Cache Metrics
+                Cache Management
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Monitor and manage application cache performance
+                Monitor cache performance and clear caches for troubleshooting
               </p>
             </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={fetchStats}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                disabled={isLoading}
+                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors disabled:opacity-50"
               >
-                <RefreshCw className="w-4 h-4" />
+                <RefreshCw className={`w-4 h-4 ${isLoading ? "motion-safe:animate-spin" : ""}`} />
                 Refresh
               </button>
               <button
                 onClick={() => handleClearCache()}
-                disabled={clearingCache}
+                disabled={clearingCache !== null}
                 className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
               >
-                {clearingCache ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                Clear All
+                {clearingCache === "all" ? (
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                ) : (
+                  <Trash2 className="w-4 h-4" />
+                )}
+                Clear All Caches
               </button>
             </div>
           </div>
 
-          {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
-            {(["overview", "keys", "history"] as const).map((mode) => (
-              <button
-                key={mode}
-                onClick={() => setViewMode(mode)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
-                  viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
-                }`}
-              >
-                {mode === "overview" && <BarChart3 className="w-4 h-4" />}
-                {mode === "keys" && <Database className="w-4 h-4" />}
-                {mode === "history" && <Activity className="w-4 h-4" />}
-                {mode}
-              </button>
-            ))}
+          {/* Info Banner */}
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+            <div className="flex gap-3">
+              <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+              <div className="text-sm text-blue-800 dark:text-blue-200">
+                <p className="font-medium mb-1">When to clear caches:</p>
+                <ul className="list-disc list-inside space-y-1 text-blue-700 dark:text-blue-300">
+                  <li>After bulk data imports or updates</li>
+                  <li>When troubleshooting stale data issues</li>
+                  <li>After permission or role configuration changes</li>
+                  <li>When recommendation or trending data seems incorrect</li>
+                </ul>
+              </div>
+            </div>
           </div>
+
+          {/* Reset Metrics Toggle */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={resetMetrics}
+                onChange={(e) => setResetMetrics(e.target.checked)}
+                className="w-4 h-4 rounded border-gray-300 text-lsc-orange focus:ring-lsc-orange"
+              />
+              <div>
+                <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  Reset metrics when clearing
+                </span>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  Also reset hit/miss counters to start fresh statistics
+                </p>
+              </div>
+            </label>
+          </div>
+
+          {/* Last Clear Result */}
+          {lastClearResult && (
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
+              <div className="flex items-start gap-3">
+                <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-green-800 dark:text-green-200">
+                    {lastClearResult.message}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {lastClearResult.caches_cleared.map((cache) => (
+                      <span
+                        key={cache}
+                        className="px-2 py-1 text-xs bg-green-100 dark:bg-green-800 text-green-700 dark:text-green-300 rounded"
+                      >
+                        {cache}
+                      </span>
+                    ))}
+                  </div>
+                  {lastClearResult.keys_deleted > 0 && (
+                    <p className="mt-2 text-sm text-green-700 dark:text-green-300">
+                      {lastClearResult.keys_deleted} Redis keys deleted
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>
-          ) : stats ? (
+          ) : (
             <>
-              {viewMode === "overview" && (
-                <>
-                  {/* Key Metrics */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                        <Zap className="w-4 h-4" />
-                        <span className="text-xs uppercase">Hit Rate</span>
-                      </div>
-                      <p className={`text-2xl font-bold ${
-                        stats.current.hit_rate_percent >= 90
-                          ? "text-green-600 dark:text-green-400"
-                          : stats.current.hit_rate_percent >= 70
-                          ? "text-amber-600 dark:text-amber-400"
-                          : "text-red-600 dark:text-red-400"
-                      }`}>
-                        {stats.current.hit_rate_percent.toFixed(1)}%
-                      </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-                        {stats.current.hits.toLocaleString()} hits / {stats.current.total_requests.toLocaleString()} requests
-                      </p>
-                    </div>
+              {/* Cache Types Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {CACHE_TYPES.map((cacheType) => {
+                  const cacheStats = getCacheStats(cacheType.id)
+                  const isClearing = clearingCache === cacheType.prefix
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                        <HardDrive className="w-4 h-4" />
-                        <span className="text-xs uppercase">Memory Usage</span>
-                      </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                        {stats.current.memory_used_mb.toFixed(1)} MB
-                      </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-                        of {stats.current.memory_limit_mb} MB ({((stats.current.memory_used_mb / stats.current.memory_limit_mb) * 100).toFixed(1)}%)
-                      </p>
-                    </div>
-
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                        <Database className="w-4 h-4" />
-                        <span className="text-xs uppercase">Keys</span>
-                      </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                        {stats.current.keys_count.toLocaleString()}
-                      </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-                        {stats.current.evictions.toLocaleString()} evictions
-                      </p>
-                    </div>
-
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                        <Clock className="w-4 h-4" />
-                        <span className="text-xs uppercase">Avg TTL</span>
-                      </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                        {formatDuration(stats.current.avg_ttl_seconds)}
-                      </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-                        Uptime: {formatDuration(stats.current.uptime_seconds)}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Cache by Prefix */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-                      Cache by Prefix
-                    </h3>
-                    {Object.keys(stats.by_prefix).length === 0 ? (
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No cache data available</p>
-                    ) : (
-                      <div className="space-y-3">
-                        {Object.entries(stats.by_prefix).map(([prefix, data]) => (
-                          <div key={prefix} className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                  return (
+                    <div
+                      key={cacheType.id}
+                      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
+                    >
+                      <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className={`p-2 rounded-lg bg-${cacheType.color}-100 dark:bg-${cacheType.color}-900/30 text-${cacheType.color}-600 dark:text-${cacheType.color}-400`}>
+                              {cacheType.icon}
+                            </div>
                             <div>
-                              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-                                {prefix}
-                              </p>
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                                {data.keys.toLocaleString()} keys | {data.memory_mb.toFixed(2)} MB | {data.hit_rate.toFixed(1)}% hit rate
+                              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                                {cacheType.name}
+                              </h3>
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                                {cacheType.description}
                               </p>
                             </div>
-                            <button
-                              onClick={() => handleClearCache(prefix)}
-                              disabled={clearingCache}
-                              className="px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
-                            >
-                              Clear
-                            </button>
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {viewMode === "keys" && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                  <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                      Top Cache Keys
-                    </h3>
-                  </div>
-                  {stats.top_keys.length === 0 ? (
-                    <div className="p-8 text-center">
-                      <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No cache keys found</p>
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-lsc-border dark:divide-earth-700">
-                      {stats.top_keys.map((entry, index) => (
-                        <div key={entry.key} className="p-4 flex items-center justify-between">
-                          <div>
-                            <p className="font-mono text-sm text-lsc-dark dark:text-lsc-cream truncate max-w-md">
-                              {entry.key}
-                            </p>
-                            <div className="flex items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
-                              <span>{formatBytes(entry.size_bytes)}</span>
-                              <span>TTL: {formatDuration(entry.ttl_seconds)}</span>
-                              <span>{entry.hits} hits</span>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                              Expires: {new Date(entry.expires_at).toLocaleString()}
-                            </p>
-                          </div>
+                          <button
+                            onClick={() => handleClearCache(cacheType.prefix)}
+                            disabled={clearingCache !== null}
+                            className="flex items-center gap-2 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors disabled:opacity-50"
+                          >
+                            {isClearing ? (
+                              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                            ) : (
+                              <Trash2 className="w-4 h-4" />
+                            )}
+                            Clear
+                          </button>
                         </div>
-                      ))}
+                      </div>
+
+                      {cacheStats ? (
+                        <div className="p-4 space-y-3">
+                          {/* Hit Rate */}
+                          <div>
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                                Hit Rate
+                              </span>
+                              <span className={`text-sm font-bold ${getHitRateColor(cacheStats.hit_rate_percent)}`}>
+                                {cacheStats.hit_rate_percent.toFixed(1)}%
+                              </span>
+                            </div>
+                            <div className="h-2 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full ${getHitRateBgColor(cacheStats.hit_rate_percent)} transition-all`}
+                                style={{ width: `${Math.min(100, cacheStats.hit_rate_percent)}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Stats Grid */}
+                          <div className="grid grid-cols-3 gap-2 text-center">
+                            <div className="p-2 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                              <p className="text-lg font-bold text-green-600 dark:text-green-400">
+                                {cacheStats.cache_hits.toLocaleString()}
+                              </p>
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Hits</p>
+                            </div>
+                            <div className="p-2 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                              <p className="text-lg font-bold text-red-600 dark:text-red-400">
+                                {cacheStats.cache_misses.toLocaleString()}
+                              </p>
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Misses</p>
+                            </div>
+                            <div className="p-2 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                              <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                                {cacheStats.total_requests.toLocaleString()}
+                              </p>
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Total</p>
+                            </div>
+                          </div>
+
+                          {/* TTL if available */}
+                          {cacheStats.ttl_seconds && (
+                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-center">
+                              TTL: {Math.floor(cacheStats.ttl_seconds / 60)} minutes
+                            </p>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="p-4 text-center text-lsc-dark/50 dark:text-lsc-cream/50">
+                          <Database className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                          <p className="text-sm">No metrics available</p>
+                        </div>
+                      )}
                     </div>
-                  )}
+                  )
+                })}
+              </div>
+
+              {/* Overall Summary */}
+              {stats && (
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                    <Zap className="w-5 h-5 text-lsc-orange" />
+                    Overall Cache Performance
+                  </h3>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {/* Total Hits */}
+                    <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-xl">
+                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                        {(
+                          stats.permissions.cache_hits +
+                          stats.recommendations.cache_hits +
+                          stats.trending.cache_hits
+                        ).toLocaleString()}
+                      </p>
+                      <p className="text-sm text-green-700 dark:text-green-300">Total Hits</p>
+                    </div>
+
+                    {/* Total Misses */}
+                    <div className="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-xl">
+                      <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                        {(
+                          stats.permissions.cache_misses +
+                          stats.recommendations.cache_misses +
+                          stats.trending.cache_misses
+                        ).toLocaleString()}
+                      </p>
+                      <p className="text-sm text-red-700 dark:text-red-300">Total Misses</p>
+                    </div>
+
+                    {/* Total Requests */}
+                    <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                      <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                        {(
+                          stats.permissions.total_requests +
+                          stats.recommendations.total_requests +
+                          stats.trending.total_requests
+                        ).toLocaleString()}
+                      </p>
+                      <p className="text-sm text-blue-700 dark:text-blue-300">Total Requests</p>
+                    </div>
+
+                    {/* Average Hit Rate */}
+                    <div className="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
+                      {(() => {
+                        const totalHits = stats.permissions.cache_hits + stats.recommendations.cache_hits + stats.trending.cache_hits
+                        const totalRequests = stats.permissions.total_requests + stats.recommendations.total_requests + stats.trending.total_requests
+                        const avgRate = totalRequests > 0 ? (totalHits / totalRequests) * 100 : 0
+                        return (
+                          <>
+                            <p className={`text-2xl font-bold ${getHitRateColor(avgRate)}`}>
+                              {avgRate.toFixed(1)}%
+                            </p>
+                            <p className="text-sm text-purple-700 dark:text-purple-300">Avg Hit Rate</p>
+                          </>
+                        )
+                      })()}
+                    </div>
+                  </div>
                 </div>
               )}
 
-              {viewMode === "history" && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-                    Cache Performance (24h)
-                  </h3>
-                  {stats.history_24h.length === 0 ? (
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No historical data available</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {stats.history_24h.slice(-12).map((point, index) => (
-                        <div key={index} className="flex items-center gap-4">
-                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 w-20">
-                            {new Date(point.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                          </span>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <div className="flex-1 bg-lsc-cream dark:bg-earth-700 rounded-full h-2">
-                                <div
-                                  className={`h-2 rounded-full ${
-                                    point.hit_rate >= 90
-                                      ? "bg-green-500"
-                                      : point.hit_rate >= 70
-                                      ? "bg-amber-500"
-                                      : "bg-red-500"
-                                  }`}
-                                  style={{ width: `${point.hit_rate}%` }}
-                                />
-                              </div>
-                              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 w-12">
-                                {point.hit_rate.toFixed(0)}%
-                              </span>
-                            </div>
-                          </div>
-                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 w-16 text-right">
-                            {point.memory_percent.toFixed(0)}% mem
-                          </span>
-                        </div>
-                      ))}
+              {/* Warning for Low Hit Rates */}
+              {stats && (
+                stats.permissions.hit_rate_percent < 50 ||
+                stats.recommendations.hit_rate_percent < 50 ||
+                stats.trending.hit_rate_percent < 50
+              ) && (
+                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+                  <div className="flex gap-3">
+                    <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                    <div className="text-sm text-amber-800 dark:text-amber-200">
+                      <p className="font-medium mb-1">Low cache hit rate detected</p>
+                      <p className="text-amber-700 dark:text-amber-300">
+                        One or more caches have a hit rate below 50%. This may indicate cache configuration issues
+                        or that caches are being cleared too frequently. Consider investigating if this persists.
+                      </p>
                     </div>
-                  )}
+                  </div>
                 </div>
               )}
             </>
-          ) : null}
+          )}
         </section>
       </div>
     </div>
