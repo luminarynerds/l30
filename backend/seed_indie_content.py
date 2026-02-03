@@ -63,7 +63,7 @@ EBOOKS = [
         "title": "Echoes of Schitt Creek: A Local History",
         "description": "A comprehensive look at our town's fascinating past, from its founding in 1847 to the present day. Filled with stories from longtime residents and rare photographs from the town archives.",
         "genre": "Local History",
-        "content_rating": "general",
+        "content_rating": "g",  # General Audiences
         "total_copies": 3,
         "borrow_duration_days": 14,
         "content_warnings": [],
@@ -74,7 +74,7 @@ EBOOKS = [
         "title": "Murder at the Maple Syrup Festival",
         "description": "When the town's annual festival turns deadly, retired librarian Detective Frank Walsh must navigate small-town secrets to find the killer. A cozy mystery set right here in Schitt Creek.",
         "genre": "Mystery",
-        "content_rating": "teen",
+        "content_rating": "pg13",  # PG-13
         "total_copies": 5,
         "borrow_duration_days": 21,
         "content_warnings": ["Violence", "Death"],
@@ -85,7 +85,7 @@ EBOOKS = [
         "title": "The Case of the Missing Manuscripts",
         "description": "Detective Walsh returns! When rare books start disappearing from the library, he must solve the case before the collection is lost forever. Second in the Schitt Creek Mysteries series.",
         "genre": "Mystery",
-        "content_rating": "teen",
+        "content_rating": "pg13",  # PG-13
         "total_copies": 4,
         "borrow_duration_days": 21,
         "content_warnings": ["Mild language"],
@@ -96,7 +96,7 @@ EBOOKS = [
         "title": "Colony 7: First Winter",
         "description": "When humanity's first colony ship reaches a distant world, they discover they're not alone. A gripping sci-fi thriller about survival, first contact, and what it means to be human.",
         "genre": "Science Fiction",
-        "content_rating": "mature",
+        "content_rating": "r",  # Restricted
         "total_copies": 3,
         "current_borrows": 3,
         "borrow_duration_days": 21,
@@ -108,7 +108,7 @@ EBOOKS = [
         "title": "The Quantum Garden",
         "description": "A botanist discovers that plants in her greenhouse are quantum-entangled with flora on other planets. A thoughtful exploration of connection and consciousness.",
         "genre": "Science Fiction",
-        "content_rating": "general",
+        "content_rating": "g",  # General Audiences
         "total_copies": 2,
         "current_borrows": 1,
         "borrow_duration_days": 14,
@@ -120,7 +120,7 @@ EBOOKS = [
         "title": "Harvest Moon: Poems from the Farm",
         "description": "A collection of poems celebrating rural life, the changing seasons, and the quiet wisdom found in working the land. Written from the heart of our farming community.",
         "genre": "Poetry",
-        "content_rating": "general",
+        "content_rating": "g",  # General Audiences
         "total_copies": 2,
         "borrow_duration_days": 14,
         "content_warnings": [],
@@ -131,7 +131,7 @@ EBOOKS = [
         "title": "Love Brews at The Cozy Corner",
         "description": "When city lawyer Amanda returns to Schitt Creek to settle her grandmother's estate, she never expected to fall for Jake, the charming café owner next door. A sweet small-town romance.",
         "genre": "Romance",
-        "content_rating": "general",
+        "content_rating": "pg",  # PG
         "total_copies": 6,
         "current_borrows": 5,
         "borrow_duration_days": 14,
@@ -143,7 +143,7 @@ EBOOKS = [
         "title": "Second Chances at Sunset Lodge",
         "description": "Two former high school sweethearts reunite at a friend's wedding and get a second chance at love. Book 2 in the Schitt Creek Romance series.",
         "genre": "Romance",
-        "content_rating": "teen",
+        "content_rating": "pg13",  # PG-13
         "total_copies": 4,
         "current_borrows": 2,
         "borrow_duration_days": 14,
@@ -155,7 +155,7 @@ EBOOKS = [
         "title": "Tales from Main Street: Voices of Our Neighbors",
         "description": "Oral histories collected from 50 years of conversations with Schitt Creek residents. Their stories, struggles, triumphs, and the threads that bind our community together.",
         "genre": "Non-Fiction",
-        "content_rating": "general",
+        "content_rating": "g",  # General Audiences
         "total_copies": 2,
         "current_borrows": 1,
         "borrow_duration_days": 21,
@@ -167,7 +167,7 @@ EBOOKS = [
         "title": "Growing Season: A Farmer's Memoir",
         "description": "Fifty years of farming in Schitt Creek. A memoir about family, land, loss, and the lessons learned from a lifetime of growing things.",
         "genre": "Biography",
-        "content_rating": "general",
+        "content_rating": "pg",  # PG
         "total_copies": 3,
         "borrow_duration_days": 21,
         "content_warnings": [],
