@@ -44,6 +44,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { clsx } from '@/utils/helpers'
+import StreamingAvailability from '@/components/StreamingAvailability'
 
 // Format icons mapping
 const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
@@ -935,6 +936,12 @@ export default function CatalogItemPage(): React.ReactElement {
           </dl>
         </div>
       </div>
+
+      {/* Streaming availability section */}
+      <StreamingAvailability
+        catalogItemId={item.id}
+        catalogItemTitle={item.title}
+      />
 
       {/* Similar items section */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
