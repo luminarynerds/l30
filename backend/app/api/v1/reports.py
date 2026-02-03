@@ -95,45 +95,132 @@ async def get_daily_stats(
 async def get_overdue_items(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
+    min_days_overdue: int | None = Query(None, ge=0, description="Minimum days overdue filter"),
+    max_days_overdue: int | None = Query(None, ge=0, description="Maximum days overdue filter"),
+    patron_type: str | None = Query(None, description="Filter by patron type (adult, teen, child)"),
+    patron_id: int | None = Query(None, description="Filter by specific patron ID"),
+    sort_by: str = Query("due_date", description="Sort field: days_overdue, patron_name, due_date, item_title"),
+    sort_order: str = Query("asc", description="Sort order: asc or desc"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get list of overdue items"""
+    """Get list of overdue items with patron contact info, filter and sort options"""
     check_staff_access(current_user)
 
+    now = datetime.now(timezone.utc)
+
+    # Base query with eager loading of user and item
     query = (
         select(Checkout)
         .where(
             Checkout.status == CheckoutStatus.active,
-            Checkout.due_date < datetime.now(timezone.utc),
+            Checkout.due_date < now,
         )
         .options(selectinload(Checkout.user), selectinload(Checkout.item))
     )
 
+    # Apply days overdue filters using date math
+    if min_days_overdue is not None:
+        max_due_date = now - timedelta(days=min_days_overdue)
+        query = query.where(Checkout.due_date <= max_due_date)
+
+    if max_days_overdue is not None:
+        min_due_date = now - timedelta(days=max_days_overdue)
+        query = query.where(Checkout.due_date >= min_due_date)
+
+    # Apply patron type filter
+    if patron_type is not None:
+        query = query.join(User, Checkout.user_id == User.id).where(User.patron_type == patron_type)
+
+    # Apply patron ID filter
+    if patron_id is not None:
+        query = query.where(Checkout.user_id == patron_id)
+
+    # Build count query with same filters
     count_query = select(func.count(Checkout.id)).where(
-        Checkout.status == CheckoutStatus.active, Checkout.due_date < datetime.now(timezone.utc)
+        Checkout.status == CheckoutStatus.active, Checkout.due_date < now
     )
+    if min_days_overdue is not None:
+        max_due_date = now - timedelta(days=min_days_overdue)
+        count_query = count_query.where(Checkout.due_date <= max_due_date)
+    if max_days_overdue is not None:
+        min_due_date = now - timedelta(days=max_days_overdue)
+        count_query = count_query.where(Checkout.due_date >= min_due_date)
+    if patron_type is not None:
+        count_query = count_query.join(User, Checkout.user_id == User.id).where(User.patron_type == patron_type)
+    if patron_id is not None:
+        count_query = count_query.where(Checkout.user_id == patron_id)
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
+    # Apply sorting
+    # Note: days_overdue sort is equivalent to due_date sort (inversely)
+    sort_ascending = sort_order.lower() != "desc"
+    if sort_by == "days_overdue":
+        # More days overdue = older due_date, so invert the sort
+        order_col = Checkout.due_date.asc() if not sort_ascending else Checkout.due_date.desc()
+        # Actually: days_overdue asc means least overdue first = newest due_date first = due_date desc
+        # days_overdue desc means most overdue first = oldest due_date first = due_date asc
+        order_col = Checkout.due_date.desc() if sort_ascending else Checkout.due_date.asc()
+    elif sort_by == "due_date":
+        order_col = Checkout.due_date.asc() if sort_ascending else Checkout.due_date.desc()
+    elif sort_by == "patron_name":
+        # Join User if not already joined for patron_type filter
+        if patron_type is None:
+            query = query.join(User, Checkout.user_id == User.id, isouter=True)
+        order_col = User.last_name.asc() if sort_ascending else User.last_name.desc()
+    elif sort_by == "item_title":
+        query = query.join(CatalogItem, Checkout.item_id == CatalogItem.id, isouter=True)
+        order_col = CatalogItem.title.asc() if sort_ascending else CatalogItem.title.desc()
+    else:
+        # Default to due_date
+        order_col = Checkout.due_date.asc()
+
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(Checkout.due_date)
+    query = query.offset(offset).limit(per_page).order_by(order_col)
 
     result = await db.execute(query)
     checkouts = result.scalars().all()
 
     items = []
     for c in checkouts:
-        days_overdue = (datetime.now(timezone.utc) - c.due_date).days
+        days_overdue = (now - c.due_date).days if c.due_date else 0
+        user = c.user
+
+        # Build full address string if available
+        address_parts = []
+        if user:
+            if user.address_line1:
+                address_parts.append(user.address_line1)
+            if user.address_line2:
+                address_parts.append(user.address_line2)
+            city_state_zip = []
+            if user.city:
+                city_state_zip.append(user.city)
+            if user.state:
+                city_state_zip.append(user.state)
+            if user.zip_code:
+                city_state_zip.append(user.zip_code)
+            if city_state_zip:
+                address_parts.append(", ".join(city_state_zip))
+
         items.append(
             {
                 "checkout_id": c.id,
-                "patron_name": c.user.full_name if c.user else None,
-                "patron_email": c.user.email if c.user else None,
+                "patron_id": user.id if user else None,
+                "patron_name": user.full_name if user else None,
+                "patron_email": user.email if user else None,
+                "patron_phone": user.phone if user else None,
+                "patron_address": "\n".join(address_parts) if address_parts else None,
+                "patron_library_card": user.library_card if user else None,
+                "patron_type": user.patron_type if user else None,
+                "notice_preference": user.notice_preference.value if user and user.notice_preference else None,
                 "item_title": c.item.title if c.item else None,
+                "item_author": c.item.author if c.item else None,
                 "due_date": c.due_date.isoformat() if c.due_date else None,
                 "days_overdue": days_overdue,
+                "checked_out_at": c.checked_out_at.isoformat() if c.checked_out_at else None,
             }
         )
 
