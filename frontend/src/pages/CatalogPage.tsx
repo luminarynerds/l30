@@ -31,6 +31,7 @@ import { type CatalogItem } from '@/services/api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { clsx } from '@/utils/helpers'
 import { CatalogItemSkeletonList } from '@/components/skeletons/CatalogItemSkeleton'
+import { StreamingBadge } from '@/components/StreamingAvailability'
 
 // Storage key for search preferences
 const SEARCH_PREFS_KEY = 'lsc-catalog-search-prefs'
@@ -258,6 +259,9 @@ function ItemCard({
                 {complexity.label}
               </span>
             )}
+
+            {/* Streaming badge */}
+            <StreamingBadge catalogItemId={item.id} />
           </div>
 
           {/* Sensory warnings */}
