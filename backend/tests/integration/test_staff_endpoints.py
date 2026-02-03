@@ -580,3 +580,167 @@ class TestStaffCheckouts:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
+
+
+@pytest.mark.integration
+class TestCacheManagement:
+    """Test cache management endpoints for staff/admin troubleshooting."""
+
+    def test_cache_metrics_requires_auth(self, client):
+        """Test that cache metrics requires authentication."""
+        response = client.get("/api/v1/staff/cache/metrics")
+        assert response.status_code == 401
+
+    async def test_cache_metrics_as_patron_forbidden(
+        self, client, test_patron, test_user_data
+    ):
+        """Test that patrons cannot access cache metrics."""
+        token = get_patron_token(client, test_user_data)
+        response = client.get(
+            "/api/v1/staff/cache/metrics",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 403
+
+    async def test_cache_metrics_as_staff(
+        self, client, test_staff, test_staff_data
+    ):
+        """Test staff can access cache metrics."""
+        token = get_staff_token(client, test_staff_data)
+        response = client.get(
+            "/api/v1/staff/cache/metrics",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        # Verify response structure
+        assert "permissions" in data
+        assert "recommendations" in data
+        assert "trending" in data
+        # Check permission cache metrics structure
+        assert "cache_hits" in data["permissions"]
+        assert "cache_misses" in data["permissions"]
+        assert "hit_rate_percent" in data["permissions"]
+
+    def test_cache_clear_requires_auth(self, client):
+        """Test that cache clear requires authentication."""
+        response = client.post("/api/v1/staff/cache/clear")
+        assert response.status_code == 401
+
+    async def test_cache_clear_as_patron_forbidden(
+        self, client, test_patron, test_user_data
+    ):
+        """Test that patrons cannot clear cache."""
+        token = get_patron_token(client, test_user_data)
+        response = client.post(
+            "/api/v1/staff/cache/clear",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 403
+
+    async def test_cache_clear_all_as_staff(
+        self, client, test_staff, test_staff_data
+    ):
+        """Test staff can clear all caches."""
+        token = get_staff_token(client, test_staff_data)
+        response = client.post(
+            "/api/v1/staff/cache/clear",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "success"
+        assert "caches_cleared" in data
+        assert len(data["caches_cleared"]) > 0
+        # Should clear all main caches
+        assert "catalog" in data["caches_cleared"]
+        assert "recommendations" in data["caches_cleared"]
+        assert "trending" in data["caches_cleared"]
+        assert "permissions" in data["caches_cleared"]
+
+    async def test_cache_clear_with_prefix_catalog(
+        self, client, test_staff, test_staff_data
+    ):
+        """Test staff can clear specific cache by prefix."""
+        token = get_staff_token(client, test_staff_data)
+        response = client.post(
+            "/api/v1/staff/cache/clear?prefix=catalog",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "success"
+        assert "catalog" in data["caches_cleared"]
+        # Should only clear catalog, not others
+        assert "permissions" not in data["caches_cleared"]
+
+    async def test_cache_clear_with_prefix_recommendations(
+        self, client, test_staff, test_staff_data
+    ):
+        """Test staff can clear recommendations cache."""
+        token = get_staff_token(client, test_staff_data)
+        response = client.post(
+            "/api/v1/staff/cache/clear?prefix=recommendations",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "success"
+        assert "recommendations" in data["caches_cleared"]
+
+    async def test_cache_clear_with_prefix_trending(
+        self, client, test_staff, test_staff_data
+    ):
+        """Test staff can clear trending cache."""
+        token = get_staff_token(client, test_staff_data)
+        response = client.post(
+            "/api/v1/staff/cache/clear?prefix=trending",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "success"
+        assert "trending" in data["caches_cleared"]
+
+    async def test_cache_clear_with_prefix_permissions(
+        self, client, test_staff, test_staff_data
+    ):
+        """Test staff can clear permissions cache."""
+        token = get_staff_token(client, test_staff_data)
+        response = client.post(
+            "/api/v1/staff/cache/clear?prefix=permissions",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "success"
+        assert "permissions" in data["caches_cleared"]
+
+    async def test_cache_clear_with_reset_metrics(
+        self, client, test_staff, test_staff_data
+    ):
+        """Test staff can clear cache and reset metrics."""
+        token = get_staff_token(client, test_staff_data)
+        response = client.post(
+            "/api/v1/staff/cache/clear?reset_metrics=true",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "success"
+        assert "metrics_reset" in data["caches_cleared"]
+
+    async def test_cache_clear_unknown_prefix(
+        self, client, test_staff, test_staff_data
+    ):
+        """Test cache clear with unknown prefix returns appropriate response."""
+        token = get_staff_token(client, test_staff_data)
+        response = client.post(
+            "/api/v1/staff/cache/clear?prefix=nonexistent",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "success"
+        # Should still succeed but may report no keys found
+        assert "message" in data
