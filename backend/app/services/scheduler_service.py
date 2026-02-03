@@ -1915,6 +1915,36 @@ async def cleanup_job_logs() -> None:
             raise
 
 
+async def refresh_caches() -> None:
+    """Refresh all critical caches periodically.
+
+    This job runs at a configurable interval (default: every 30 minutes) to ensure
+    caches stay warm and contain fresh data. This prevents cache staleness and
+    maintains optimal performance for frequently accessed data.
+
+    Caches refreshed:
+    - Popular catalog items
+    - System settings
+    - Recommendation service data
+    - Database connection pool health
+
+    The job is non-blocking and failures are logged but don't affect other operations.
+    """
+    logger.info("Starting scheduled cache refresh")
+    try:
+        from .cache_warming_service import refresh_caches as do_refresh
+
+        status = await do_refresh()
+        success_count = len([r for r in status.results if r.success])
+        logger.info(
+            f"Cache refresh completed: {success_count}/{len(status.results)} caches refreshed "
+            f"in {status.total_duration_ms:.2f}ms"
+        )
+    except Exception as e:
+        # Cache refresh failures should not crash the scheduler
+        logger.warning(f"Cache refresh failed (non-fatal): {e}")
+
+
 def init_scheduler() -> None:
     """Initialize and start the background job scheduler.
 
@@ -2189,6 +2219,17 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
+    # Cache refresh job (configurable interval, default 30 minutes)
+    if settings.cache_warming_enabled:
+        scheduler.add_job(
+            refresh_caches,
+            CronTrigger(minute=f"*/{settings.cache_refresh_interval_minutes}"),
+            id="cache_refresh",
+            name="Cache Refresh",
+            replace_existing=True,
+            misfire_grace_time=300,  # 5 minute grace period
+        )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
@@ -2221,6 +2262,7 @@ def init_scheduler() -> None:
                 "outreach_expired_cards (5:30 AM)",
                 "failed_job_retries (every 10 minutes)" if settings.scheduler_retry_enabled else None,
                 "job_log_cleanup (4:00 AM)",
+                f"cache_refresh (every {settings.cache_refresh_interval_minutes} minutes)" if settings.cache_warming_enabled else None,
             ],
         },
     )
