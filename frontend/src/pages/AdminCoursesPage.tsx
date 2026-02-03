@@ -113,8 +113,8 @@ export default function AdminCoursesPage() {
   const fetchCourses = useCallback(async () => {
     try {
       setLoading(true);
-      // Use admin=true to get all courses including unpublished
-      const data = await api.get('/api/v1/learning/courses?admin=true');
+      // Use admin endpoint to get all courses including unpublished
+      const data = await api.get('/api/v1/learning/admin/courses');
       setCourses(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
       console.error('Error fetching courses:', err);
