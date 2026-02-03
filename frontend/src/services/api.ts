@@ -54,6 +54,9 @@ export * from './training-api'
 // Reading Gamification domain (leaderboard, achievements, community)
 export * from './reading-gamification-api'
 
+// Reading Minutes domain (children's reading time tracking)
+export * from './reading-minutes-api'
+
 // Learning Paths domain
 export * from './learning-paths-api'
 
