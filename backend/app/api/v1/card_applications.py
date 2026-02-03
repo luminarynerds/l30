@@ -27,6 +27,7 @@ from ...schemas.card_application import (
     CardApplicationReview,
     CardApplicationStats,
 )
+from .auth import get_optional_user
 from .dependencies import require_authenticated, require_staff
 
 router = APIRouter(prefix="/card-applications", tags=["card-applications"])
@@ -86,7 +87,7 @@ def _build_application_response(
 async def submit_application(
     data: CardApplicationCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = None,
+    current_user: Optional[User] = Depends(get_optional_user),
 ):
     """
     Submit a library card application.
