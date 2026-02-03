@@ -1,0 +1,467 @@
+import { useEffect, useState, useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  Gavel,
+  FileText,
+  Search,
+  Filter,
+  ChevronRight,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  MessageSquare,
+  Pause,
+  ArrowRight,
+  Ban,
+  AlertCircle,
+} from "lucide-react";
+import api from "../../services/api";
+
+interface BoardMotion {
+  id: number;
+  meeting_id: number;
+  motion_type: string;
+  motion_number: string;
+  title: string;
+  motion_text: string;
+  rationale?: string;
+  moved_by_id: number;
+  moved_by_name?: string;
+  seconded_by_id?: number;
+  seconded_by_name?: string;
+  status: string;
+  moved_at?: string;
+  seconded_at?: string;
+  tabled_reason?: string;
+  referred_to_committee_name?: string;
+  withdrawn_reason?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface BoardMeeting {
+  id: number;
+  title: string;
+  scheduled_date: string;
+  meeting_type: string;
+}
+
+const statusLabels: Record<string, string> = {
+  draft: "Draft",
+  pending: "Pending Second",
+  seconded: "Seconded",
+  under_discussion: "Under Discussion",
+  called_to_vote: "Called to Vote",
+  passed: "Passed",
+  failed: "Failed",
+  tabled: "Tabled",
+  referred: "Referred to Committee",
+  withdrawn: "Withdrawn",
+};
+
+const statusColors: Record<string, string> = {
+  draft: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
+  pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+  seconded: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+  under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
+  called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
+  passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+  failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  tabled: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
+  referred: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
+  withdrawn: "bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300",
+};
+
+const motionTypeLabels: Record<string, string> = {
+  main: "Main Motion",
+  amendment: "Amendment",
+  subsidiary: "Subsidiary Motion",
+  privileged: "Privileged Motion",
+  incidental: "Incidental Motion",
+};
+
+const StatusIcon = ({ status }: { status: string }) => {
+  switch (status) {
+    case "passed":
+      return <CheckCircle2 className="h-4 w-4" />;
+    case "failed":
+      return <XCircle className="h-4 w-4" />;
+    case "pending":
+    case "seconded":
+      return <Clock className="h-4 w-4" />;
+    case "under_discussion":
+      return <MessageSquare className="h-4 w-4" />;
+    case "tabled":
+      return <Pause className="h-4 w-4" />;
+    case "referred":
+      return <ArrowRight className="h-4 w-4" />;
+    case "withdrawn":
+      return <Ban className="h-4 w-4" />;
+    case "called_to_vote":
+      return <Gavel className="h-4 w-4" />;
+    default:
+      return <FileText className="h-4 w-4" />;
+  }
+};
+
+export default function BoardMotionsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [motions, setMotions] = useState<BoardMotion[]>([]);
+  const [meetings, setMeetings] = useState<BoardMeeting[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Filter state
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
+  const [statusFilter, setStatusFilter] = useState(searchParams.get("status") || "all");
+  const [meetingFilter, setMeetingFilter] = useState(searchParams.get("meeting") || "all");
+  const [typeFilter, setTypeFilter] = useState(searchParams.get("type") || "all");
+  const [sortBy, setSortBy] = useState<"date" | "status" | "meeting">(
+    (searchParams.get("sort") as "date" | "status" | "meeting") || "date"
+  );
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Fetch meetings first
+        const meetingsData = await api.get("/api/v1/board/meetings?limit=100");
+        const meetingsList = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || []);
+        setMeetings(meetingsList);
+
+        // Fetch motions for all meetings
+        const allMotions: BoardMotion[] = [];
+        for (const meeting of meetingsList) {
+          try {
+            const motionsData = await api.get(`/api/v1/board/meetings/${meeting.id}/motions`);
+            const motionsList = Array.isArray(motionsData) ? motionsData : [];
+            allMotions.push(...motionsList);
+          } catch {
+            // Skip meetings that return errors (e.g., permission denied)
+          }
+        }
+        setMotions(allMotions);
+      } catch (err) {
+        console.error(err);
+        setError("Unable to load motions. Please ensure you have the required permissions.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  // Update URL params when filters change
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (searchQuery) params.set("q", searchQuery);
+    if (statusFilter !== "all") params.set("status", statusFilter);
+    if (meetingFilter !== "all") params.set("meeting", meetingFilter);
+    if (typeFilter !== "all") params.set("type", typeFilter);
+    if (sortBy !== "date") params.set("sort", sortBy);
+    setSearchParams(params, { replace: true });
+  }, [searchQuery, statusFilter, meetingFilter, typeFilter, sortBy, setSearchParams]);
+
+  // Filter and sort motions
+  const filteredMotions = useMemo(() => {
+    let result = [...motions];
+
+    // Text search
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter(
+        (m) =>
+          m.title.toLowerCase().includes(query) ||
+          m.motion_text.toLowerCase().includes(query) ||
+          m.motion_number.toLowerCase().includes(query)
+      );
+    }
+
+    // Status filter
+    if (statusFilter !== "all") {
+      result = result.filter((m) => m.status === statusFilter);
+    }
+
+    // Meeting filter
+    if (meetingFilter !== "all") {
+      result = result.filter((m) => m.meeting_id === parseInt(meetingFilter));
+    }
+
+    // Type filter
+    if (typeFilter !== "all") {
+      result = result.filter((m) => m.motion_type === typeFilter);
+    }
+
+    // Sort
+    result.sort((a, b) => {
+      switch (sortBy) {
+        case "status":
+          return a.status.localeCompare(b.status);
+        case "meeting":
+          return a.meeting_id - b.meeting_id;
+        case "date":
+        default:
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      }
+    });
+
+    return result;
+  }, [motions, searchQuery, statusFilter, meetingFilter, typeFilter, sortBy]);
+
+  const getMeetingTitle = (meetingId: number) => {
+    const meeting = meetings.find((m) => m.id === meetingId);
+    return meeting ? meeting.title : `Meeting #${meetingId}`;
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  // Count motions by status for summary
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    motions.forEach((m) => {
+      counts[m.status] = (counts[m.status] || 0) + 1;
+    });
+    return counts;
+  }, [motions]);
+
+  if (loading) {
+    return (
+      <div className="container mx-auto py-8 px-4">
+        <div className="motion-safe:animate-pulse space-y-4">
+          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
+          <div className="h-12 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+          <div className="space-y-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-32 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-8 px-4">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-2">
+          <Gavel className="h-8 w-8 text-lsc-orange" />
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Motions</h1>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          View and track motions from board meetings. Motions follow parliamentary procedure
+          and progress through various stages before final resolution.
+        </p>
+      </div>
+
+      {error ? (
+        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-2xl p-6 mb-6">
+          <div className="flex items-center gap-2 text-yellow-700 dark:text-yellow-300">
+            <AlertCircle className="h-5 w-5" />
+            <span>{error}</span>
+          </div>
+          <p className="text-sm text-yellow-600 dark:text-yellow-400 mt-2">
+            Board members and staff can view motion details by logging in.
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Summary Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{motions.length}</div>
+              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Motions</div>
+            </div>
+            <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-green-700 dark:text-green-400">{statusCounts.passed || 0}</div>
+              <div className="text-sm text-green-600 dark:text-green-400">Passed</div>
+            </div>
+            <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-red-700 dark:text-red-400">{statusCounts.failed || 0}</div>
+              <div className="text-sm text-red-600 dark:text-red-400">Failed</div>
+            </div>
+            <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-yellow-700 dark:text-yellow-400">
+                {(statusCounts.pending || 0) + (statusCounts.seconded || 0) + (statusCounts.under_discussion || 0)}
+              </div>
+              <div className="text-sm text-yellow-600 dark:text-yellow-400">In Progress</div>
+            </div>
+            <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-slate-700 dark:text-slate-300">{statusCounts.tabled || 0}</div>
+              <div className="text-sm text-slate-600 dark:text-slate-400">Tabled</div>
+            </div>
+            <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">{statusCounts.referred || 0}</div>
+              <div className="text-sm text-indigo-600 dark:text-indigo-400">Referred</div>
+            </div>
+          </div>
+
+          {/* Filters */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-4 mb-6">
+            <div className="flex flex-wrap gap-4">
+              {/* Search */}
+              <div className="flex-1 min-w-[200px]">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/50" />
+                  <input
+                    type="text"
+                    placeholder="Search motions..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  />
+                </div>
+              </div>
+
+              {/* Status Filter */}
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4 text-lsc-dark/50" />
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                >
+                  <option value="all">All Statuses</option>
+                  {Object.entries(statusLabels).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Meeting Filter */}
+              <select
+                value={meetingFilter}
+                onChange={(e) => setMeetingFilter(e.target.value)}
+                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              >
+                <option value="all">All Meetings</option>
+                {meetings.map((meeting) => (
+                  <option key={meeting.id} value={meeting.id}>
+                    {meeting.title} ({formatDate(meeting.scheduled_date)})
+                  </option>
+                ))}
+              </select>
+
+              {/* Type Filter */}
+              <select
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value)}
+                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              >
+                <option value="all">All Types</option>
+                {Object.entries(motionTypeLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+
+              {/* Sort */}
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as "date" | "status" | "meeting")}
+                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              >
+                <option value="date">Sort by Date</option>
+                <option value="status">Sort by Status</option>
+                <option value="meeting">Sort by Meeting</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Motions List */}
+          {filteredMotions.length === 0 ? (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-12 text-center">
+              <Gavel className="h-12 w-12 text-lsc-border mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Motions Found</h3>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                {searchQuery || statusFilter !== "all" || meetingFilter !== "all" || typeFilter !== "all"
+                  ? "Try adjusting your filters to see more results."
+                  : "No motions have been recorded yet."}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredMotions.map((motion) => (
+                <Link
+                  key={motion.id}
+                  to={`/board/motions/${motion.id}`}
+                  className="block bg-lsc-white dark:bg-earth-800 rounded-2xl shadow hover:shadow-md transition-shadow"
+                >
+                  <div className="p-6">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-3 mb-2 flex-wrap">
+                          <span className="text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
+                            {motion.motion_number}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                              statusColors[motion.status] || statusColors.draft
+                            }`}
+                          >
+                            <StatusIcon status={motion.status} />
+                            {statusLabels[motion.status] || motion.status}
+                          </span>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+                            {motionTypeLabels[motion.motion_type] || motion.motion_type}
+                          </span>
+                        </div>
+                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-1">
+                          {motion.title}
+                        </h3>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3">
+                          {motion.motion_text}
+                        </p>
+                        <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex-wrap">
+                          <span>Meeting: {getMeetingTitle(motion.meeting_id)}</span>
+                          {motion.moved_by_name && <span>Moved by: {motion.moved_by_name}</span>}
+                          {motion.seconded_by_name && <span>Seconded by: {motion.seconded_by_name}</span>}
+                          <span>{formatDate(motion.created_at)}</span>
+                        </div>
+                      </div>
+                      <ChevronRight className="h-5 w-5 text-lsc-dark/30 dark:text-lsc-cream/30 shrink-0 mt-2" />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Info Section */}
+      <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-2xl p-6">
+        <h2 className="text-xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About Board Motions</h2>
+        <div className="grid md:grid-cols-2 gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Motion Process</h3>
+            <ol className="list-decimal list-inside space-y-1">
+              <li>A board member moves (proposes) a motion</li>
+              <li>Another member seconds the motion</li>
+              <li>The motion is opened for discussion</li>
+              <li>Discussion is closed and a vote is called</li>
+              <li>The outcome (passed/failed) is recorded</li>
+            </ol>
+          </div>
+          <div>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Other Outcomes</h3>
+            <ul className="list-disc list-inside space-y-1">
+              <li><strong>Tabled:</strong> Postponed for later consideration</li>
+              <li><strong>Referred:</strong> Sent to a committee for review</li>
+              <li><strong>Withdrawn:</strong> Removed by the mover before a vote</li>
+              <li><strong>Amended:</strong> Modified during discussion</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

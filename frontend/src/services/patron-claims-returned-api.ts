@@ -1,0 +1,298 @@
+/**
+ * Patron Claims Returned API Service
+ *
+ * Allows patrons to:
+ * - File claims returned disputes for items they believe they've returned
+ * - View their dispute history and status
+ * - View claims returned policies
+ */
+
+import { fetchApi, isApiError } from '@/lib/api-client'
+
+// ==================== Types ====================
+
+export type ClaimDisputeStatus =
+  | 'pending'
+  | 'under_review'
+  | 'search_in_progress'
+  | 'approved'
+  | 'denied'
+  | 'item_found'
+
+/**
+ * Request to file a claims returned dispute
+ */
+export interface PatronFileClaimRequest {
+  checkout_id: number
+  statement: string
+  return_date?: string | null
+  return_location?: string | null
+}
+
+/**
+ * Response for a patron's claims returned dispute
+ */
+export interface PatronClaimResponse {
+  id: number
+  checkout_id: number
+  item_title: string
+  item_author: string | null
+  status: ClaimDisputeStatus
+  status_display: string
+  patron_statement: string
+  claimed_return_date: string | null
+  claimed_return_location: string | null
+  filed_at: string
+  resolution: string | null
+  resolution_reason: string | null
+  credit_amount: string | null
+}
+
+/**
+ * Response for listing patron's claims
+ */
+export interface PatronClaimsListResponse {
+  claims: PatronClaimResponse[]
+  total: number
+}
+
+/**
+ * Response with claims returned policy information
+ */
+export interface ClaimsReturnedPolicyResponse {
+  max_claims_per_year: number
+  review_period_days: number
+  claims_this_year: number
+  claims_remaining: number
+  is_eligible_to_file: boolean
+  message: string
+}
+
+/**
+ * Checkout eligible for claims returned dispute
+ */
+export interface EligibleCheckout {
+  checkout_id: number
+  item_title: string
+  item_author: string | null
+  due_date: string
+  status: string
+  has_active_dispute: boolean
+}
+
+// ==================== API Functions ====================
+
+/**
+ * Get claims returned policy and patron's current eligibility.
+ *
+ * Returns information about:
+ * - Maximum claims allowed per year
+ * - How many claims the patron has filed this year
+ * - Whether they can file additional claims
+ */
+export async function getClaimsReturnedPolicy(
+  token: string
+): Promise<ClaimsReturnedPolicyResponse> {
+  try {
+    return await fetchApi<ClaimsReturnedPolicyResponse>(
+      '/patron/claims-returned/policy',
+      { token }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to view claims policy.')
+      }
+      throw new Error(error.detail || 'Failed to fetch claims returned policy')
+    }
+    throw new Error('Failed to fetch claims returned policy')
+  }
+}
+
+/**
+ * File a claims returned dispute for a checkout.
+ *
+ * Use this when you believe you've returned an item but it still shows
+ * as checked out on your account. Provide as much detail as possible
+ * about when and where you returned the item.
+ *
+ * The library will investigate your claim and contact you with the resolution.
+ */
+export async function fileClaim(
+  token: string,
+  request: PatronFileClaimRequest
+): Promise<PatronClaimResponse> {
+  try {
+    return await fetchApi<PatronClaimResponse>(
+      '/patron/claims-returned/file',
+      {
+        method: 'POST',
+        token,
+        body: request,
+      }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to file a claim.')
+      }
+      if (error.status === 403) {
+        throw new Error('You can only file claims for your own checkouts.')
+      }
+      if (error.status === 404) {
+        throw new Error('Checkout not found.')
+      }
+      if (error.status === 400) {
+        throw new Error(error.detail || 'Unable to file claim for this checkout.')
+      }
+      throw new Error(error.detail || 'Failed to file claims returned dispute')
+    }
+    throw new Error('Failed to file claims returned dispute')
+  }
+}
+
+/**
+ * List all claims returned disputes filed by the current patron.
+ *
+ * By default, only shows active (unresolved) claims. Set includeResolved=true
+ * to see all claims including those that have been approved, denied, or resolved.
+ */
+export async function listMyClaims(
+  token: string,
+  params?: {
+    include_resolved?: boolean
+    limit?: number
+    offset?: number
+  }
+): Promise<PatronClaimsListResponse> {
+  const searchParams = new URLSearchParams()
+  if (params?.include_resolved) {
+    searchParams.set('include_resolved', 'true')
+  }
+  if (params?.limit !== undefined) {
+    searchParams.set('limit', String(params.limit))
+  }
+  if (params?.offset !== undefined) {
+    searchParams.set('offset', String(params.offset))
+  }
+
+  const queryString = searchParams.toString()
+  try {
+    return await fetchApi<PatronClaimsListResponse>(
+      `/patron/claims-returned${queryString ? '?' + queryString : ''}`,
+      { token }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to view your claims.')
+      }
+      throw new Error(error.detail || 'Failed to fetch your claims')
+    }
+    throw new Error('Failed to fetch your claims')
+  }
+}
+
+/**
+ * Get details of a specific claims returned dispute.
+ *
+ * Only shows claims that belong to the current patron.
+ */
+export async function getClaimDetails(
+  token: string,
+  claimId: number
+): Promise<PatronClaimResponse> {
+  try {
+    return await fetchApi<PatronClaimResponse>(
+      `/patron/claims-returned/${claimId}`,
+      { token }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to view claim details.')
+      }
+      if (error.status === 403) {
+        throw new Error('You can only view your own claims.')
+      }
+      if (error.status === 404) {
+        throw new Error('Claim not found.')
+      }
+      throw new Error(error.detail || 'Failed to fetch claim details')
+    }
+    throw new Error('Failed to fetch claim details')
+  }
+}
+
+/**
+ * Get checkouts that are eligible for claims returned disputes.
+ *
+ * Returns checkouts that are active, overdue, or lost, and don't already
+ * have an active dispute.
+ */
+export async function getEligibleCheckouts(
+  token: string
+): Promise<EligibleCheckout[]> {
+  try {
+    return await fetchApi<EligibleCheckout[]>(
+      '/patron/claims-returned/eligible-checkouts',
+      { token }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      if (error.status === 401) {
+        throw new Error('You must be signed in to view eligible checkouts.')
+      }
+      throw new Error(error.detail || 'Failed to fetch eligible checkouts')
+    }
+    throw new Error('Failed to fetch eligible checkouts')
+  }
+}
+
+// ==================== Helper Functions ====================
+
+/**
+ * Format claim status for display
+ */
+export function formatClaimStatus(status: ClaimDisputeStatus): string {
+  const statusLabels: Record<ClaimDisputeStatus, string> = {
+    pending: 'Pending Review',
+    under_review: 'Under Review',
+    search_in_progress: 'Search in Progress',
+    approved: 'Approved',
+    denied: 'Denied',
+    item_found: 'Item Found',
+  }
+  return statusLabels[status] || status
+}
+
+/**
+ * Get status color class for claim status
+ */
+export function getClaimStatusColor(status: ClaimDisputeStatus): string {
+  const colors: Record<ClaimDisputeStatus, string> = {
+    pending: 'bg-yellow-100 text-yellow-700',
+    under_review: 'bg-blue-100 text-blue-700',
+    search_in_progress: 'bg-purple-100 text-purple-700',
+    approved: 'bg-green-100 text-green-700',
+    denied: 'bg-red-100 text-red-700',
+    item_found: 'bg-green-100 text-green-700',
+  }
+  return colors[status] || 'bg-gray-100 text-gray-700'
+}
+
+/**
+ * Check if a claim is resolved (no longer active)
+ */
+export function isClaimResolved(status: ClaimDisputeStatus): boolean {
+  return ['approved', 'denied', 'item_found'].includes(status)
+}
+
+/**
+ * Check if a claim is still being processed
+ */
+export function isClaimPending(status: ClaimDisputeStatus): boolean {
+  return ['pending', 'under_review', 'search_in_progress'].includes(status)
+}
+
+export { isApiError }
