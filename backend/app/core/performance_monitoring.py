@@ -21,6 +21,13 @@ from threading import Lock
 logger = logging.getLogger("app")
 
 
+def _bytes_to_mb(value: Optional[float]) -> Optional[float]:
+    """Convert bytes to megabytes with rounding."""
+    if value is None:
+        return None
+    return round(value / (1024 * 1024), 3)
+
+
 @dataclass
 class QueryMetrics:
     """Metrics for a single database query."""
@@ -102,6 +109,68 @@ class EndpointMetrics:
         }
 
 
+@dataclass
+class EndpointMemoryMetrics:
+    """Memory allocation metrics aggregated for an API endpoint."""
+
+    endpoint: str
+    method: str
+    count: int = 0
+    total_delta_bytes: int = 0
+    min_delta_bytes: float = float('inf')
+    max_delta_bytes: int = 0
+    max_peak_bytes: int = 0
+    error_count: int = 0
+
+    @property
+    def avg_delta_bytes(self) -> float:
+        """Calculate average memory delta."""
+        return self.total_delta_bytes / self.count if self.count > 0 else 0.0
+
+    @property
+    def p95_delta_bytes(self) -> Optional[float]:
+        """P95 memory delta (approximate, based on samples)."""
+        if not hasattr(self, '_deltas'):
+            return None
+        if len(self._deltas) < 2:
+            return max(self._deltas) if self._deltas else None
+        sorted_deltas = sorted(self._deltas)
+        idx = int(len(sorted_deltas) * 0.95)
+        return sorted_deltas[idx]
+
+    @property
+    def p99_delta_bytes(self) -> Optional[float]:
+        """P99 memory delta (approximate, based on samples)."""
+        if not hasattr(self, '_deltas'):
+            return None
+        if len(self._deltas) < 2:
+            return max(self._deltas) if self._deltas else None
+        sorted_deltas = sorted(self._deltas)
+        idx = int(len(sorted_deltas) * 0.99)
+        return sorted_deltas[idx]
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Convert to dictionary for JSON serialization."""
+        return {
+            'endpoint': self.endpoint,
+            'method': self.method,
+            'count': self.count,
+            'avg_delta_bytes': round(self.avg_delta_bytes, 2),
+            'avg_delta_mb': _bytes_to_mb(self.avg_delta_bytes),
+            'min_delta_bytes': round(self.min_delta_bytes, 2) if self.count > 0 else 0.0,
+            'min_delta_mb': _bytes_to_mb(self.min_delta_bytes) if self.count > 0 else 0.0,
+            'max_delta_bytes': self.max_delta_bytes,
+            'max_delta_mb': _bytes_to_mb(self.max_delta_bytes),
+            'max_peak_bytes': self.max_peak_bytes,
+            'max_peak_mb': _bytes_to_mb(self.max_peak_bytes),
+            'p95_delta_bytes': round(self.p95_delta_bytes, 2) if self.p95_delta_bytes else None,
+            'p95_delta_mb': _bytes_to_mb(self.p95_delta_bytes),
+            'p99_delta_bytes': round(self.p99_delta_bytes, 2) if self.p99_delta_bytes else None,
+            'p99_delta_mb': _bytes_to_mb(self.p99_delta_bytes),
+            'error_count': self.error_count,
+        }
+
+
 class PerformanceMonitor:
     """Thread-safe performance monitoring system."""
 
@@ -134,6 +203,10 @@ class PerformanceMonitor:
         # Endpoint metrics - use key of "METHOD /path"
         self._endpoint_metrics: Dict[str, EndpointMetrics] = {}
         self._endpoint_durations: Dict[str, List[float]] = defaultdict(list)
+
+        # Endpoint memory metrics
+        self._endpoint_memory_metrics: Dict[str, EndpointMemoryMetrics] = {}
+        self._endpoint_memory_deltas: Dict[str, List[int]] = defaultdict(list)
 
         # Startup time for uptime calculation
         self._start_time = datetime.utcnow()
@@ -239,6 +312,98 @@ class PerformanceMonitor:
 
             # Store duration samples on metrics object for percentile calculation
             metrics._durations = self._endpoint_durations[key].copy()
+
+    def record_endpoint_memory(
+        self,
+        endpoint: str,
+        method: str,
+        delta_bytes: int,
+        peak_bytes: int,
+        error: bool = False,
+    ) -> None:
+        """
+        Record memory allocations for an API endpoint.
+
+        Args:
+            endpoint: The endpoint path
+            method: HTTP method
+            delta_bytes: Change in traced memory during request
+            peak_bytes: Increase in peak traced memory during request
+            error: Whether the request resulted in an error
+        """
+        key = f"{method} {endpoint}"
+
+        with self._lock:
+            if key not in self._endpoint_memory_metrics:
+                self._endpoint_memory_metrics[key] = EndpointMemoryMetrics(
+                    endpoint=endpoint,
+                    method=method,
+                )
+
+            metrics = self._endpoint_memory_metrics[key]
+            metrics.count += 1
+            metrics.total_delta_bytes += delta_bytes
+            metrics.min_delta_bytes = min(metrics.min_delta_bytes, delta_bytes)
+            metrics.max_delta_bytes = max(metrics.max_delta_bytes, delta_bytes)
+            metrics.max_peak_bytes = max(metrics.max_peak_bytes, peak_bytes)
+
+            if error:
+                metrics.error_count += 1
+
+            self._endpoint_memory_deltas[key].append(delta_bytes)
+            if len(self._endpoint_memory_deltas[key]) > self.max_samples_per_endpoint:
+                self._endpoint_memory_deltas[key] = self._endpoint_memory_deltas[key][-self.max_samples_per_endpoint:]
+
+            metrics._deltas = self._endpoint_memory_deltas[key].copy()
+
+    def get_top_memory_endpoints(
+        self,
+        limit: int = 20,
+        min_samples: int = 1,
+        path_prefixes: Optional[List[str]] = None,
+        sort_by: str = "avg_delta_bytes",
+    ) -> List[Dict[str, Any]]:
+        """
+        Get endpoints sorted by memory allocation.
+
+        Args:
+            limit: Maximum number of endpoints to return
+            min_samples: Minimum number of samples required
+            path_prefixes: Optional list of path prefixes to filter by
+            sort_by: Metric to sort by (avg_delta_bytes, max_delta_bytes, max_peak_bytes)
+        """
+        with self._lock:
+            metrics_list = list(self._endpoint_memory_metrics.values())
+
+        if path_prefixes:
+            metrics_list = [
+                metric for metric in metrics_list
+                if any(metric.endpoint.startswith(prefix) for prefix in path_prefixes)
+            ]
+
+        metrics_list = [metric for metric in metrics_list if metric.count >= min_samples]
+
+        sort_key_map = {
+            "avg_delta_bytes": lambda metric: metric.avg_delta_bytes,
+            "max_delta_bytes": lambda metric: metric.max_delta_bytes,
+            "max_peak_bytes": lambda metric: metric.max_peak_bytes,
+        }
+        sort_key = sort_key_map.get(sort_by, sort_key_map["avg_delta_bytes"])
+
+        sorted_metrics = sorted(metrics_list, key=sort_key, reverse=True)
+        return [metric.to_dict() for metric in sorted_metrics[:limit]]
+
+    def get_memory_endpoint_count(self, path_prefixes: Optional[List[str]] = None) -> int:
+        """Return count of tracked endpoints with memory metrics."""
+        with self._lock:
+            metrics_list = list(self._endpoint_memory_metrics.values())
+
+        if path_prefixes:
+            metrics_list = [
+                metric for metric in metrics_list
+                if any(metric.endpoint.startswith(prefix) for prefix in path_prefixes)
+            ]
+        return len(metrics_list)
 
     def get_slow_queries(
         self,
