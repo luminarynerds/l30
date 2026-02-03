@@ -1,16 +1,15 @@
 """Security headers middleware for protecting against common web vulnerabilities."""
 
 import re
-from typing import Callable, List, Pattern
+from typing import Callable
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
-
 # Patterns for endpoints that contain sensitive data and must NEVER be cached
 # These patterns match API endpoints that return PII, session data, or financial info
-SENSITIVE_ENDPOINT_PATTERNS: List[Pattern] = [
+SENSITIVE_ENDPOINT_PATTERNS = [
     # Authentication and session endpoints
     re.compile(r"^/api/v\d+/auth/"),
     # User profile endpoints (contains PII)
@@ -74,13 +73,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     - Referrer-Policy: Controls referrer information sent with requests
     - Permissions-Policy: Restricts browser features
     - Content-Security-Policy: Restricts resource loading (enforcing mode)
-    - Cache-Control: Prevents caching of sensitive data (for authenticated endpoints)
+    - Cache-Control: Prevents caching of sensitive data (for PII, session, payment endpoints)
     """
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         """Process request and add security headers to response."""
         response = await call_next(request)
-        path = request.url.path
+        request_path = request.url.path
 
         # HSTS: Force all future connections to use HTTPS for 1 year
         # includeSubDomains: Apply policy to all subdomains
@@ -139,29 +138,23 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "form-action 'self'"
         )
 
-        # Cache-Control headers for sensitive endpoints
-        # SECURITY: Prevent browsers and proxies from caching sensitive data like:
-        # - Patron PII (names, addresses, phone numbers, emails)
-        # - Session tokens and authentication data
-        # - Financial/payment information
-        # - Reading history and patron activity
+        # CACHE CONTROL FOR SENSITIVE DATA
+        # SECURITY: Prevent browsers and proxies from caching sensitive data
         #
-        # For sensitive endpoints, we use strict no-cache directives:
-        # - no-store: Don't store in any cache (browser, proxy, CDN)
-        # - no-cache: Must revalidate before using cached response
-        # - must-revalidate: Cache must obey freshness info
-        # - private: Only browser can cache, not shared caches/proxies
-        # - max-age=0: Treat as immediately stale
+        # Sensitive endpoints (PII, session tokens, payment info) get strict no-cache headers:
+        # - no-store: Never store the response in any cache
+        # - no-cache: Must revalidate with server before using cached copy
+        # - must-revalidate: Once stale, must not use without revalidation
+        # - private: Only browser can cache (no CDN/proxy caching), though no-store overrides this
+        # - max-age=0: Immediately stale
         #
-        # For non-sensitive API endpoints, we allow private caching with short TTL
-        # For static assets, we don't set Cache-Control (let default behavior apply)
-        if _is_sensitive_endpoint(path):
+        # This prevents:
+        # - Browser back button revealing sensitive data to other users on shared computers
+        # - Proxy servers caching and serving PII to other users
+        # - Browser disk cache storing session tokens or payment information
+        if _is_sensitive_endpoint(request_path):
             response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private, max-age=0"
             response.headers["Pragma"] = "no-cache"  # HTTP/1.0 backwards compatibility
             response.headers["Expires"] = "0"  # HTTP/1.0 backwards compatibility
-        elif path.startswith("/api/"):
-            # Non-sensitive API endpoints: allow private caching with short TTL
-            # This helps with performance while still protecting shared caches
-            response.headers["Cache-Control"] = "private, max-age=60"
 
         return response
