@@ -170,6 +170,12 @@ class Settings(BaseSettings):
     enable_endpoint_tracking: bool = Field(
         default=True, alias="ENABLE_ENDPOINT_TRACKING"
     )
+    enable_memory_profiling: bool = Field(
+        default=False, alias="ENABLE_MEMORY_PROFILING"
+    )
+    memory_profile_sample_rate: float = Field(
+        default=1.0, alias="MEMORY_PROFILE_SAMPLE_RATE"
+    )
 
     # Lost Item Detection
     lost_item_threshold_days: int = Field(
