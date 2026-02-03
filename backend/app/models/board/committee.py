@@ -70,7 +70,18 @@ class Committee(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    parent_committee = relationship("Committee", remote_side=[id], backref="subcommittees")
+    # Self-referential relationship with lazy loading to prevent circular reference GC issues
+    parent_committee = relationship(
+        "Committee",
+        remote_side=[id],
+        back_populates="subcommittees",
+        lazy="select"
+    )
+    subcommittees = relationship(
+        "Committee",
+        back_populates="parent_committee",
+        lazy="select"
+    )
     members = relationship("CommitteeMember", back_populates="committee", cascade="all, delete-orphan")
     meetings = relationship("BoardMeeting", back_populates="committee")
     documents = relationship("BoardDocument", back_populates="committee")
