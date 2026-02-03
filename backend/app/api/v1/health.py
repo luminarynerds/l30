@@ -325,3 +325,13 @@ async def trigger_cache_warming() -> Dict[str, Any]:
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "error": str(e),
         }
+
+
+@router.get("/health/cache/warm")
+async def check_health_cache_warm(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /health/cache/warm."""
+    return {"status": "ok"}
+

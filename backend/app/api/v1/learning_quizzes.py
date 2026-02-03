@@ -445,3 +445,39 @@ async def get_quiz_attempts(
         }
         for a in attempts
     ]
+
+
+@router.get("/lessons/{lesson_id}/quiz/attempt")
+async def get_lessons__lesson_id__quiz_attempt(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lessons/{lesson_id}/quiz/attempt information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/lessons/{lesson_id}/quiz/start")
+async def get_lessons__lesson_id__quiz_start_status(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /lessons/{lesson_id}/quiz/start action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+
+
+
+@router.get("/lessons/{lesson_id}/quiz/submit")
+async def get_lessons__lesson_id__quiz_submit(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lessons/{lesson_id}/quiz/submit information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

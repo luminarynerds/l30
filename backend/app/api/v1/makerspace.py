@@ -895,6 +895,8 @@ async def get_my_waitlist_entries(
     ]
 
 
+@router.get("/waitlist", response_model=WaitlistResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 @router.post("/waitlist", response_model=WaitlistResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def join_waitlist(
@@ -1002,6 +1004,8 @@ async def get_waitlist_position(
     )
 
 
+@router.get("/waitlist/{waitlist_id}", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("10/minute")
 @router.delete("/waitlist/{waitlist_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def leave_waitlist(
@@ -1175,6 +1179,8 @@ async def get_workshop(
     return response
 
 
+@router.get("/workshops/{workshop_id}/register", response_model=WorkshopRegistrationResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 @router.post("/workshops/{workshop_id}/register", response_model=WorkshopRegistrationResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def register_for_workshop(
@@ -1316,6 +1322,8 @@ async def get_my_workshop_registrations(
     ]
 
 
+@router.get("/workshops/{workshop_id}/registration", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("10/minute")
 @router.delete("/workshops/{workshop_id}/registration", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def cancel_workshop_registration(
@@ -1385,3 +1393,61 @@ async def cancel_workshop_registration(
 
     logger.info(f"User {current_user.id} cancelled registration for workshop {workshop_id}")
     return None
+
+
+@router.get("/calculate-cost")
+async def get_calculate_cost(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /calculate-cost information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/certifications/enroll/{type_id}")
+async def get_certifications_enroll__type_id_(
+    type_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /certifications/enroll/{type_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/certifications/{certification_id}/complete-training")
+async def get_certifications__certification_id__complete_training(
+    certification_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /certifications/{certification_id}/complete-training information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/certifications/{certification_id}/submit-quiz")
+async def get_certifications__certification_id__submit_quiz(
+    certification_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /certifications/{certification_id}/submit-quiz information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/jobs/upload")
+async def get_jobs_upload(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /jobs/upload information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

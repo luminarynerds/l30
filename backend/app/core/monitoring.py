@@ -41,4 +41,33 @@ def setup_sentry() -> None:
             "starlette.exceptions.HTTPException",
             "fastapi.exceptions.RequestValidationError",
         ],
+        # Custom before_send hook for processing events
+        before_send=_before_send_sentry,
     )
+
+
+def _before_send_sentry(event, hint):
+    """Process Sentry events before sending.
+
+    This hook allows us to:
+    - Enhance events with custom context
+    - Filter certain events
+    - Add alert routing information
+    """
+    # Check if this is a 405 event
+    if event.get("tags", {}).get("http_status") == "405":
+        # Add custom fingerprint for 405 grouping by endpoint
+        endpoint = event.get("tags", {}).get("endpoint", "unknown")
+        event["fingerprint"] = ["http_405", endpoint]
+
+        # Ensure 405 errors route to correct alerts
+        event.setdefault("tags", {})["alert_routing"] = "http_405_errors"
+
+    # Check for 405 alert threshold exceeded
+    if event.get("tags", {}).get("alert_type") == "http_405_threshold_exceeded":
+        # Mark as critical for alert routing
+        event["level"] = "error"
+        event.setdefault("tags", {})["alert_routing"] = "http_405_critical"
+        event.setdefault("tags", {})["alert_severity"] = "critical"
+
+    return event

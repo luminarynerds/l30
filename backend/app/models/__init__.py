@@ -100,6 +100,9 @@ from .book_drop import (
     CheckInStatistic, CheckInException,
     ExceptionType, SortDestination
 )
+from .card_application import (
+    LibraryCardApplication, CardApplicationStatus
+)
 from .edi import (
     EDIStandard, EDIMessageType, TransportProtocol, EDITransactionStatus,
     EDIInvoiceStatus, VendorEDIProfile, EDITransaction, EDIInvoice,
