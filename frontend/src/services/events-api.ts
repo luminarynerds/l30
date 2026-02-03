@@ -307,7 +307,7 @@ export async function adminCancelRegistration(
 
 // ==================== Review Moderation Functions ====================
 
-export async function moderateReview(
+export async function moderateEventReview(
   token: string,
   reviewId: number,
   action: ReviewModerationAction
@@ -326,7 +326,7 @@ export async function moderateReview(
   }
 }
 
-export async function editReview(
+export async function editEventReview(
   token: string,
   reviewId: number,
   data: EventReviewEditRequest
@@ -345,7 +345,7 @@ export async function editReview(
   }
 }
 
-export async function deleteReview(token: string, reviewId: number): Promise<void> {
+export async function deleteEventReview(token: string, reviewId: number): Promise<void> {
   try {
     await fetchApi<void>(`/events/reviews/${reviewId}`, {
       method: 'DELETE',
