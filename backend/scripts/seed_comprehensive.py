@@ -217,6 +217,39 @@ EVENTS = [
      "description": "Learn to spot AI-generated content, verify information, and use AI responsibly. Essential skills for navigating the modern information landscape.",
      "is_published": True, "requires_registration": True,
      "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
+
+    # Sports Cards & WNBA Events
+    {"title": "Sports Cards Collectors Meetup", "event_type": "social", "category": "Sports Cards",
+     "start_time": datetime.now(timezone.utc) + timedelta(days=3, hours=15),
+     "end_time": datetime.now(timezone.utc) + timedelta(days=3, hours=17),
+     "location": "Main Branch Community Room", "max_participants": 40,
+     "audience": "All Ages",
+     "description": "Connect with other sports card collectors! Buy, sell, and trade cards. Bring your collections and negotiate your best deals. No professional dealers please.",
+     "is_published": True, "requires_registration": False},
+
+    {"title": "WNBA Watch Party: Championship Game", "event_type": "social", "category": "WNBA",
+     "start_time": datetime.now(timezone.utc) + timedelta(days=8, hours=19),
+     "end_time": datetime.now(timezone.utc) + timedelta(days=8, hours=22),
+     "location": "Main Branch Theater", "max_participants": 100,
+     "audience": "Adults",
+     "description": "Join us for the WNBA Championship game! Snacks provided. Come early for good seating. Let's celebrate the best basketball on earth!",
+     "is_published": True, "requires_registration": False},
+
+    {"title": "Sports Card Grading Workshop", "event_type": "workshop", "category": "Sports Cards",
+     "start_time": datetime.now(timezone.utc) + timedelta(days=15, hours=14),
+     "end_time": datetime.now(timezone.utc) + timedelta(days=15, hours=16),
+     "location": "Main Branch Meeting Room", "max_participants": 20,
+     "audience": "Adults",
+     "description": "Learn the basics of card grading! Understand condition grades (PSA, Beckett standards) and how they affect card value. Bring cards to evaluate.",
+     "is_published": True, "requires_registration": True},
+
+    {"title": "WNBA Trivia Night", "event_type": "social", "category": "WNBA",
+     "start_time": datetime.now(timezone.utc) + timedelta(days=22, hours=18),
+     "end_time": datetime.now(timezone.utc) + timedelta(days=22, hours=20),
+     "location": "Main Branch", "max_participants": 50,
+     "audience": "All Ages",
+     "description": "Test your WNBA knowledge! Teams compete for prizes. Hosted by a librarian who's been watching since the league began. All skill levels welcome.",
+     "is_published": True, "requires_registration": True},
 ]
 
 ANNOUNCEMENTS = [
@@ -312,10 +345,10 @@ async def seed_all():
                     "st": event_data["start_time"],
                     "et": event_data["end_time"],
                     "l": event_data["location"],
-                    "a": event_data.get("audience", "all"),
-                    "c": event_data["event_type"],
+                    "a": event_data.get("audience", "All Ages"),
+                    "c": event_data.get("category", event_data["event_type"]),  # Use category field if provided, otherwise use event_type
                     "m": event_data["max_participants"],
-                    "r": event_data["requires_registration"],
+                    "r": event_data.get("requires_registration", False),
                     "sid": event_data.get("series_id"),
                     "sn": event_data.get("series_name")
                 })
