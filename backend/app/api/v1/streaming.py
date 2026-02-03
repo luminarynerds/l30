@@ -70,6 +70,17 @@ def require_admin(current_user: User) -> None:
         )
 
 
+async def get_streaming_manager(
+    db: AsyncSession = Depends(get_db),
+) -> StreamingServiceManager:
+    """Provide a streaming service manager and ensure clients are closed."""
+    manager = StreamingServiceManager(db)
+    try:
+        yield manager
+    finally:
+        await manager.close_clients()
+
+
 # =============================================================================
 # Service Configuration Endpoints (Admin only)
 # =============================================================================
@@ -79,11 +90,11 @@ def require_admin(current_user: User) -> None:
 async def get_service_configs(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get all streaming service configurations. Staff and above."""
     require_staff(current_user)
 
-    manager = StreamingServiceManager(db)
     configs = await manager.get_service_configs()
 
     return [
@@ -108,11 +119,10 @@ async def create_service_config(
     config_in: StreamingServiceConfigCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Create a new streaming service configuration. Admin only."""
     require_admin(current_user)
-
-    manager = StreamingServiceManager(db)
 
     try:
         config = await manager.create_service_config(
@@ -154,11 +164,11 @@ async def update_service_config(
     config_update: StreamingServiceConfigUpdate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Update a streaming service configuration. Admin only."""
     require_admin(current_user)
 
-    manager = StreamingServiceManager(db)
 
     try:
         config = await manager.update_service_config(
@@ -208,11 +218,11 @@ async def get_budgets(
     fiscal_year: int | None = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get streaming budgets with optional filtering. Staff and above."""
     require_staff(current_user)
 
-    manager = StreamingServiceManager(db)
     budgets = await manager.get_budgets(
         service_config_id=service_config_id,
         fiscal_year=fiscal_year,
@@ -225,11 +235,11 @@ async def create_budget(
     budget_in: StreamingBudgetCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Create a new streaming budget. Admin only."""
     require_admin(current_user)
 
-    manager = StreamingServiceManager(db)
 
     try:
         budget = await manager.create_budget(
@@ -280,6 +290,7 @@ async def get_default_limits(
     service_config_id: int | None = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get default streaming limits by role. Staff and above."""
     require_staff(current_user)
@@ -311,11 +322,11 @@ async def set_default_limit(
     limit_in: DefaultPatronStreamingLimitCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Set default streaming limit for a user role. Admin only."""
     require_admin(current_user)
 
-    manager = StreamingServiceManager(db)
 
     try:
         default = await manager.set_default_patron_limit(
@@ -346,6 +357,7 @@ async def get_patron_limits(
     patron_id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get a patron's streaming limits. Staff can view any patron, patrons can view their own."""
     if current_user.id != patron_id:
@@ -384,6 +396,7 @@ async def update_patron_limit(
     limit_update: PatronStreamingLimitUpdate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Update a patron's streaming limit. Staff and above."""
     require_staff(current_user)
@@ -436,9 +449,9 @@ async def unified_search(
     search_query: UnifiedSearchQuery,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Search across all streaming services."""
-    manager = StreamingServiceManager(db)
 
     try:
         result = await manager.unified_search(
@@ -468,9 +481,9 @@ async def search_streaming(
     per_page: int = Query(20, ge=1, le=100, description="Results per page"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Search streaming services with query parameters."""
-    manager = StreamingServiceManager(db)
 
     content_types = [content_type] if content_type else None
     services = [service] if service else None
@@ -503,9 +516,9 @@ async def checkout_streaming_content(
     checkout_in: StreamingCheckoutCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Check out streaming content."""
-    manager = StreamingServiceManager(db)
 
     try:
         checkout = await manager.checkout_content(
@@ -542,9 +555,9 @@ async def return_streaming_content(
     checkout_id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Return streaming content early."""
-    manager = StreamingServiceManager(db)
 
     try:
         success = await manager.return_content(
@@ -568,9 +581,9 @@ async def get_my_checkouts(
     status_filter: StreamingCheckoutStatus | None = Query(None, alias="status"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get current user's streaming checkouts."""
-    manager = StreamingServiceManager(db)
     checkouts = await manager.get_patron_checkouts(
         user_id=current_user.id,
         status=status_filter,
@@ -584,12 +597,12 @@ async def get_user_checkouts(
     status_filter: StreamingCheckoutStatus | None = Query(None, alias="status"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get a patron's streaming checkouts. Staff and above."""
     if current_user.id != patron_id:
         require_staff(current_user)
 
-    manager = StreamingServiceManager(db)
     checkouts = await manager.get_patron_checkouts(
         user_id=patron_id,
         status=status_filter,
@@ -606,9 +619,9 @@ async def get_user_checkouts(
 async def get_patron_dashboard(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get patron's streaming dashboard with limits and active checkouts."""
-    manager = StreamingServiceManager(db)
     dashboard = await manager.get_patron_dashboard(current_user)
     return dashboard
 
@@ -623,9 +636,9 @@ async def get_streaming_availability(
     catalog_item_id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get streaming availability for a catalog item."""
-    manager = StreamingServiceManager(db)
 
     try:
         availability = await manager.get_streaming_availability(catalog_item_id)
@@ -642,9 +655,9 @@ async def get_bulk_streaming_availability(
     catalog_item_ids: List[int],
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get streaming availability for multiple catalog items."""
-    manager = StreamingServiceManager(db)
     availability = await manager.get_bulk_streaming_availability(catalog_item_ids)
     return availability
 
@@ -655,11 +668,11 @@ async def link_streaming_to_catalog(
     catalog_item_id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Link a streaming item to a catalog item. Staff and above."""
     require_staff(current_user)
 
-    manager = StreamingServiceManager(db)
 
     try:
         await manager.link_to_catalog(streaming_item_id, catalog_item_id)
@@ -683,9 +696,9 @@ async def get_deep_link(
     streaming_item_id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get deep links for streaming content."""
-    manager = StreamingServiceManager(db)
 
     try:
         deep_link = await manager.get_deep_link(streaming_item_id, current_user)
@@ -708,11 +721,11 @@ async def get_dashboard_stats(
     end_date: datetime | None = Query(None, description="End date for stats"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get streaming dashboard statistics. Staff and above."""
     require_staff(current_user)
 
-    manager = StreamingServiceManager(db)
     stats = await manager.get_dashboard_stats(start_date, end_date)
     return stats
 
@@ -723,6 +736,7 @@ async def get_collection_development_report(
     end_date: datetime = Query(..., description="Report end date"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get collection development report. Staff and above."""
     require_staff(current_user)
@@ -733,7 +747,6 @@ async def get_collection_development_report(
             detail="Start date must be before end date",
         )
 
-    manager = StreamingServiceManager(db)
     report = await manager.get_collection_development_report(start_date, end_date)
     return report
 
@@ -747,11 +760,11 @@ async def get_collection_development_report(
 async def job_expire_checkouts(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Background job to expire old streaming checkouts. Admin only."""
     require_admin(current_user)
 
-    manager = StreamingServiceManager(db)
     expired_count = await manager.expire_checkouts()
     await db.commit()
 
@@ -768,11 +781,11 @@ async def job_aggregate_stats(
     stat_date: datetime = Query(..., description="Date to aggregate stats for"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Background job to aggregate daily usage stats. Admin only."""
     require_admin(current_user)
 
-    manager = StreamingServiceManager(db)
     await manager.aggregate_daily_stats(stat_date)
     await db.commit()
 
@@ -788,6 +801,7 @@ async def job_aggregate_stats(
 async def job_reset_monthly_limits(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Background job to reset monthly patron limits. Admin only.
 
