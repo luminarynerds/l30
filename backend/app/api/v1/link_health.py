@@ -20,6 +20,7 @@ from ...models.user import User
 from ...services.link_health_service import LinkHealthService, get_link_health_service
 from .auth import get_current_user
 from .dependencies import require_admin, require_staff
+from .auth import get_current_user
 
 router = APIRouter(prefix="/link-health", tags=["link-health"])
 

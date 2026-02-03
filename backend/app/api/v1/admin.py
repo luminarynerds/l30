@@ -20,6 +20,7 @@ from ...middleware.endpoint_tracker import get_endpoint_tracker
 from ..v1.auth import get_current_user
 from ...models.user import User
 from ...core.config import get_settings
+from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
