@@ -24,8 +24,11 @@ from ...schemas.event_review import (
     ContentFlagResponse,
     ContentFlagListResponse,
     ContentFlagFeedbackRequest,
-    ContentFlagStatisticsResponse
+    ContentFlagStatisticsResponse,
+    ContentFlagReviewContent,
 )
+from ...models.event_review import EventReview
+from ...models.event import Event
 from ...services.content_flagging_service import ContentFlaggingService
 from ..v1.auth import get_current_user
 
@@ -43,6 +46,36 @@ async def require_staff(user: User = Depends(get_current_user)) -> User:
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
     return user
+
+
+async def build_review_content(flag: ContentFlag, db: AsyncSession) -> Optional[ContentFlagReviewContent]:
+    """Load review content details for a flag when available."""
+    if flag.review_type != "event_review":
+        return None
+
+    result = await db.execute(
+        select(EventReview, Event.title)
+        .join(Event, EventReview.event_id == Event.id, isouter=True)
+        .where(EventReview.id == flag.review_id)
+    )
+    row = result.first()
+    if not row:
+        return None
+
+    review, event_title = row
+    return ContentFlagReviewContent(
+        review_id=review.id,
+        review_type=flag.review_type,
+        comment=review.comment,
+        rating=review.rating,
+        patron_email=review.patron_email,
+        moderation_status=review.moderation_status,
+        is_removed=review.is_removed,
+        event_id=review.event_id,
+        event_title=event_title,
+        created_at=review.created_at,
+        updated_at=review.updated_at,
+    )
 
 
 # =============================================================================
@@ -162,6 +195,8 @@ async def get_flag_details(
         if not flag:
             raise HTTPException(status_code=404, detail="Flag not found")
 
+        review_content = await build_review_content(flag, db)
+
         return ContentFlagResponse(
             id=flag.id,
             review_id=flag.review_id,
@@ -176,7 +211,8 @@ async def get_flag_details(
             is_correct_flag=flag.is_correct_flag,
             staff_feedback=flag.staff_feedback,
             created_at=flag.created_at,
-            updated_at=flag.updated_at
+            updated_at=flag.updated_at,
+            review_content=review_content,
         )
 
     except HTTPException:

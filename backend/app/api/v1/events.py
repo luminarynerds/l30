@@ -26,7 +26,8 @@ from ...schemas.event_registration import (RegistrationCreate,
                                            RegistrationResponse)
 from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
                                      EventReviewSummary, EventReviewDetailResponse,
-                                     ReviewModerationAction, ReviewModerationQueue)
+                                     ReviewModerationAction, ReviewModerationQueue,
+                                     EventReviewEditRequest)
 from .auth import get_current_user
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -948,6 +949,46 @@ async def moderate_review(
 
     await db.commit()
     await db.refresh(review)
+
+    return EventReviewDetailResponse.model_validate(review)
+
+
+@router.patch("/reviews/{review_id}/edit", response_model=EventReviewDetailResponse)
+async def edit_review_by_staff(
+    review_id: int,
+    edit: EventReviewEditRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Edit a review comment as part of moderation workflow.
+    This action approves the review after edits unless removed separately.
+    """
+    result = await db.execute(select(EventReview).where(EventReview.id == review_id))
+    review = result.scalar_one_or_none()
+    if not review:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
+
+    now = datetime.now(timezone.utc)
+
+    review.comment = edit.comment
+    review.moderation_status = ReviewModerationStatus.APPROVED.value
+    review.moderated_by = current_user.email
+    review.moderated_at = now
+    if edit.reason:
+        review.moderation_reason = f"Edited by staff: {edit.reason}"
+    else:
+        review.moderation_reason = "Edited by staff"
+
+    review.is_removed = 0
+    review.removal_reason = None
+    review.removed_by = None
+    review.removed_at = None
+
+    await db.commit()
+    await db.refresh(review)
+
+    logger.info(f"Review {review_id} edited by {current_user.email}")
 
     return EventReviewDetailResponse.model_validate(review)
 
