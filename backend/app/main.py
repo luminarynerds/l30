@@ -17,7 +17,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      indie_lending, indie_marc, indie_reading_lists, indie_review, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
-                     learning_quizzes, library_agents, lifecycle, link_health, linked_data, marketing, material_cost, meta_tags, monitoring,
+                     learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, marketing, material_cost, meta_tags, monitoring,
                      notifications, organization_features, outreach, patron_communication,
                      patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
@@ -338,6 +338,9 @@ app.include_router(cannabis_strains.router, prefix="/api/v1")
 # Book challenges and intellectual freedom resources
 app.include_router(book_challenges.router, prefix="/api/v1")
 app.include_router(book_challenges.resources_router, prefix="/api/v1")
+
+# Legal Resources
+app.include_router(legal.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
