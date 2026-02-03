@@ -210,10 +210,18 @@ class LegalTopic(Base):
     )
 
     # Relationships
+    # Self-referential relationship with lazy loading to prevent circular reference GC issues
     parent = relationship(
-        "LegalTopic", remote_side="LegalTopic.id", back_populates="children"
+        "LegalTopic",
+        remote_side="LegalTopic.id",
+        back_populates="children",
+        lazy="select"
     )
-    children = relationship("LegalTopic", back_populates="parent")
+    children = relationship(
+        "LegalTopic",
+        back_populates="parent",
+        lazy="select"
+    )
     created_by = relationship("User", foreign_keys=[created_by_id])
     forms = relationship("LegalForm", back_populates="topic")
     guides = relationship("LegalGuide", back_populates="topic")

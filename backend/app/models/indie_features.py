@@ -27,9 +27,9 @@ class IndieAuthorFollow(Base):
     author_id = Column(Integer, ForeignKey('indie_author.id', ondelete='CASCADE'), nullable=False, index=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
 
-    # Relationships
-    user = relationship('User', backref='indie_author_follows')
-    author = relationship('IndieAuthor', backref='followers')
+    # Relationships - using lazy="select" to prevent circular reference GC issues
+    user = relationship('User', backref='indie_author_follows', lazy='select')
+    author = relationship('IndieAuthor', backref='followers', lazy='select')
 
     __table_args__ = (
         UniqueConstraint('user_id', 'author_id', name='uq_user_author_follow'),
@@ -43,12 +43,18 @@ class IndieBorrowHistory(Base):
     """
     Tracks patron borrowing history for indie ebooks
     Used for recommendations, analytics, and engagement tracking
+
+    NOTE: author_id is intentionally denormalized (could be obtained via ebook.author_id)
+    for query performance. However, this creates an additional circular reference.
+    Use lazy loading to prevent garbage collection issues.
     """
     __tablename__ = 'indie_borrow_history'
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     ebook_id = Column(Integer, ForeignKey('indie_ebook.id', ondelete='CASCADE'), nullable=False, index=True)
+    # NOTE: author_id is denormalized for query performance (avoids joining through ebook)
+    # Consider using ebook.author_id for new code to reduce circular reference complexity
     author_id = Column(Integer, ForeignKey('indie_author.id', ondelete='CASCADE'), nullable=False, index=True)
 
     # Borrow details
@@ -60,10 +66,10 @@ class IndieBorrowHistory(Base):
     rating = Column(Integer, nullable=True)  # 1-5 star rating
     review_text = Column(Text, nullable=True)
 
-    # Relationships
-    user = relationship('User', backref='indie_borrow_history')
-    ebook = relationship('IndieEbook', backref='borrow_history')
-    author = relationship('IndieAuthor', backref='borrow_history')
+    # Relationships - using lazy="select" to prevent circular reference GC issues
+    user = relationship('User', backref='indie_borrow_history', lazy='select')
+    ebook = relationship('IndieEbook', backref='borrow_history', lazy='select')
+    author = relationship('IndieAuthor', backref='borrow_history', lazy='select')
 
     def __repr__(self):
         return f'<IndieBorrowHistory user_id={self.user_id} ebook_id={self.ebook_id}>'
