@@ -14,7 +14,12 @@ from pydantic import BaseModel
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...core.authorization import get_permission_cache_metrics
+from ...core.authorization import (
+    get_permission_cache_metrics,
+    clear_permissions_cache,
+    reset_permission_cache_metrics,
+)
+from ...core.cache import invalidate_cache
 from ...core.database import get_db
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
@@ -437,6 +442,145 @@ async def get_all_cache_metrics(
         "recommendations": recommendation_service.get_cache_metrics(),
         "trending": trending_service.get_cache_metrics()
     }
+
+
+class CacheClearResponse(BaseModel):
+    """Response for cache clear operation"""
+    status: str
+    message: str
+    caches_cleared: list[str]
+    keys_deleted: int = 0
+
+
+class CacheClearRequest(BaseModel):
+    """Optional request body for cache clear with specific options"""
+    reset_metrics: bool = False
+
+
+@router.post("/cache/clear", response_model=CacheClearResponse)
+async def clear_cache(
+    prefix: Optional[str] = Query(
+        None,
+        description="Cache prefix to clear (e.g., 'catalog', 'recommendations', 'trending', 'permissions'). "
+                    "If not specified, clears all caches."
+    ),
+    reset_metrics: bool = Query(
+        False,
+        description="Also reset cache metrics counters"
+    ),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Clear application caches for troubleshooting without restarting services.
+
+    Available cache prefixes:
+    - `catalog`: Catalog search cache (Redis)
+    - `recommendations`: Ebook recommendation cache (Redis + in-memory)
+    - `trending`: Trending ebooks cache (Redis + in-memory)
+    - `permissions`: Permission and role settings cache (in-memory)
+    - No prefix: Clears ALL caches
+
+    Staff/Admin only endpoint. Use with caution in production as clearing
+    caches may temporarily increase database load.
+
+    **Examples:**
+    - Clear all caches: `POST /api/v1/staff/cache/clear`
+    - Clear catalog cache: `POST /api/v1/staff/cache/clear?prefix=catalog`
+    - Clear and reset metrics: `POST /api/v1/staff/cache/clear?reset_metrics=true`
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+
+    caches_cleared = []
+    total_keys_deleted = 0
+    recommendation_service = get_recommendation_service()
+    trending_service = get_trending_service()
+
+    logger.info(
+        f"Cache clear requested by {current_user.email} "
+        f"(prefix={prefix}, reset_metrics={reset_metrics})"
+    )
+
+    if prefix is None:
+        # Clear ALL caches
+        # 1. Clear Redis catalog cache
+        keys_deleted = await invalidate_cache("catalog:*")
+        total_keys_deleted += keys_deleted
+        caches_cleared.append("catalog")
+
+        # 2. Clear recommendation cache (Redis + in-memory)
+        await recommendation_service.clear_cache()
+        caches_cleared.append("recommendations")
+
+        # 3. Clear trending cache (Redis + in-memory)
+        await trending_service.invalidate_cache()
+        caches_cleared.append("trending")
+
+        # 4. Clear permission cache (in-memory)
+        clear_permissions_cache()
+        caches_cleared.append("permissions")
+
+        # 5. Reset metrics if requested
+        if reset_metrics:
+            reset_permission_cache_metrics()
+            recommendation_service.reset_cache_metrics()
+            trending_service.reset_cache_metrics()
+            caches_cleared.append("metrics_reset")
+
+        message = "All caches cleared successfully"
+
+    elif prefix.lower() == "catalog":
+        keys_deleted = await invalidate_cache("catalog:*")
+        total_keys_deleted += keys_deleted
+        caches_cleared.append("catalog")
+        message = f"Catalog cache cleared ({keys_deleted} keys)"
+
+    elif prefix.lower() in ("recommendations", "recommendation", "indie:recommendations"):
+        await recommendation_service.clear_cache()
+        caches_cleared.append("recommendations")
+        if reset_metrics:
+            recommendation_service.reset_cache_metrics()
+            caches_cleared.append("recommendation_metrics_reset")
+        message = "Recommendation cache cleared"
+
+    elif prefix.lower() in ("trending", "indie_trending"):
+        await trending_service.invalidate_cache()
+        caches_cleared.append("trending")
+        if reset_metrics:
+            trending_service.reset_cache_metrics()
+            caches_cleared.append("trending_metrics_reset")
+        message = "Trending cache cleared"
+
+    elif prefix.lower() in ("permissions", "permission", "auth"):
+        clear_permissions_cache()
+        caches_cleared.append("permissions")
+        if reset_metrics:
+            reset_permission_cache_metrics()
+            caches_cleared.append("permission_metrics_reset")
+        message = "Permission cache cleared"
+
+    else:
+        # Try to clear as a Redis key pattern
+        pattern = f"{prefix}:*" if not prefix.endswith("*") else prefix
+        keys_deleted = await invalidate_cache(pattern)
+        total_keys_deleted += keys_deleted
+        if keys_deleted > 0:
+            caches_cleared.append(prefix)
+            message = f"Cache pattern '{pattern}' cleared ({keys_deleted} keys)"
+        else:
+            message = f"No cache keys found matching pattern '{pattern}'"
+
+    logger.info(
+        f"Cache clear completed: cleared={caches_cleared}, "
+        f"keys_deleted={total_keys_deleted}"
+    )
+
+    return CacheClearResponse(
+        status="success",
+        message=message,
+        caches_cleared=caches_cleared,
+        keys_deleted=total_keys_deleted
+    )
 
 
 # ============================================================================
