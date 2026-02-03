@@ -1,10 +1,66 @@
 """Security headers middleware for protecting against common web vulnerabilities."""
 
-from typing import Callable
+import re
+from typing import Callable, List, Pattern
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
+
+
+# Patterns for endpoints that contain sensitive data and must NEVER be cached
+# These patterns match API endpoints that return PII, session data, or financial info
+SENSITIVE_ENDPOINT_PATTERNS: List[Pattern] = [
+    # Authentication and session endpoints
+    re.compile(r"^/api/v\d+/auth/"),
+    # User profile endpoints (contains PII)
+    re.compile(r"^/api/v\d+/me$"),
+    re.compile(r"^/api/v\d+/users/\d+$"),
+    # Patron data endpoints (contains PII: email, address, phone, etc.)
+    re.compile(r"^/api/v\d+/staff/patrons"),
+    re.compile(r"^/api/v\d+/patrons"),
+    # Checkout/circulation endpoints (contains patron activity)
+    re.compile(r"^/api/v\d+/staff/checkout"),
+    re.compile(r"^/api/v\d+/staff/checkin"),
+    re.compile(r"^/api/v\d+/circulation"),
+    re.compile(r"^/api/v\d+/checkouts"),
+    # Financial and payment endpoints
+    re.compile(r"^/api/v\d+/fines"),
+    re.compile(r"^/api/v\d+/payments"),
+    re.compile(r"^/api/v\d+/financial"),
+    re.compile(r"^/api/v\d+/billing"),
+    # Session management
+    re.compile(r"^/api/v\d+/sessions"),
+    # Privacy-related endpoints
+    re.compile(r"^/api/v\d+/privacy"),
+    # Account settings
+    re.compile(r"^/api/v\d+/account"),
+    # Dashboard with potentially sensitive stats
+    re.compile(r"^/api/v\d+/staff/dashboard"),
+    # Holds and reservations (tied to patron identity)
+    re.compile(r"^/api/v\d+/holds"),
+    re.compile(r"^/api/v\d+/reservations"),
+    # Reading history (sensitive patron activity)
+    re.compile(r"^/api/v\d+/reading-history"),
+    # Favorites/reading lists when authenticated
+    re.compile(r"^/api/v\d+/favorites"),
+    re.compile(r"^/api/v\d+/reading-lists"),
+]
+
+
+def _is_sensitive_endpoint(path: str) -> bool:
+    """Check if the request path matches a sensitive endpoint pattern.
+
+    Args:
+        path: The request URL path
+
+    Returns:
+        True if the endpoint handles sensitive data, False otherwise
+    """
+    for pattern in SENSITIVE_ENDPOINT_PATTERNS:
+        if pattern.match(path):
+            return True
+    return False
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
@@ -18,11 +74,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     - Referrer-Policy: Controls referrer information sent with requests
     - Permissions-Policy: Restricts browser features
     - Content-Security-Policy: Restricts resource loading (enforcing mode)
+    - Cache-Control: Prevents caching of sensitive data (for authenticated endpoints)
     """
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         """Process request and add security headers to response."""
         response = await call_next(request)
+        path = request.url.path
 
         # HSTS: Force all future connections to use HTTPS for 1 year
         # includeSubDomains: Apply policy to all subdomains
@@ -80,5 +138,30 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "base-uri 'self'; "
             "form-action 'self'"
         )
+
+        # Cache-Control headers for sensitive endpoints
+        # SECURITY: Prevent browsers and proxies from caching sensitive data like:
+        # - Patron PII (names, addresses, phone numbers, emails)
+        # - Session tokens and authentication data
+        # - Financial/payment information
+        # - Reading history and patron activity
+        #
+        # For sensitive endpoints, we use strict no-cache directives:
+        # - no-store: Don't store in any cache (browser, proxy, CDN)
+        # - no-cache: Must revalidate before using cached response
+        # - must-revalidate: Cache must obey freshness info
+        # - private: Only browser can cache, not shared caches/proxies
+        # - max-age=0: Treat as immediately stale
+        #
+        # For non-sensitive API endpoints, we allow private caching with short TTL
+        # For static assets, we don't set Cache-Control (let default behavior apply)
+        if _is_sensitive_endpoint(path):
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private, max-age=0"
+            response.headers["Pragma"] = "no-cache"  # HTTP/1.0 backwards compatibility
+            response.headers["Expires"] = "0"  # HTTP/1.0 backwards compatibility
+        elif path.startswith("/api/"):
+            # Non-sensitive API endpoints: allow private caching with short TTL
+            # This helps with performance while still protecting shared caches
+            response.headers["Cache-Control"] = "private, max-age=60"
 
         return response
