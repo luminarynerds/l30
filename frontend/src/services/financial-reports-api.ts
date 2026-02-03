@@ -323,7 +323,7 @@ function buildQueryString(params?: Record<string, unknown>): string {
  */
 export async function getRevenueSummary(params?: RevenueSummaryParams): Promise<RevenueSummaryResponse> {
   const token = getAccessToken()
-  const query = buildQueryString(params)
+  const query = buildQueryString(params as Record<string, unknown>)
   try {
     return await fetchApi<RevenueSummaryResponse>(`/financial/reports/revenue-summary${query}`, {
       ...(token ? { token } : {}),
