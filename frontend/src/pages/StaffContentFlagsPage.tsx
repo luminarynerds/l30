@@ -58,10 +58,16 @@ const STATUS_CONFIG: Record<string, { bg: string; text: string; icon: React.Reac
 // Flag type configuration
 const FLAG_TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   spam: { label: "Spam", color: "bg-orange-500" },
+  SPAM: { label: "Spam", color: "bg-orange-500" },
   inappropriate: { label: "Inappropriate", color: "bg-red-500" },
   offensive: { label: "Offensive", color: "bg-purple-500" },
   misleading: { label: "Misleading", color: "bg-yellow-500" },
   harassment: { label: "Harassment", color: "bg-pink-500" },
+  HATE_SPEECH: { label: "Hate Speech", color: "bg-red-600" },
+  EXCESSIVE_CAPS: { label: "Excessive Caps", color: "bg-amber-500" },
+  SUSPICIOUS_PATTERN: { label: "Suspicious Pattern", color: "bg-yellow-600" },
+  OFF_TOPIC: { label: "Off Topic", color: "bg-blue-500" },
+  DUPLICATE: { label: "Duplicate", color: "bg-slate-500" },
   other: { label: "Other", color: "bg-gray-500" },
 }
 
@@ -87,14 +93,30 @@ interface FlagDetailModalProps {
   flag: ContentFlag | null
   onClose: () => void
   onResolve: (flagId: number, feedback: FlagsFeedback) => Promise<void>
+  onModerateReview: (reviewId: number, action: "approve" | "reject" | "remove", reason?: string) => Promise<void>
+  onEditReview: (reviewId: number, comment: string, reason?: string) => Promise<void>
 }
 
-function FlagDetailModal({ flag, onClose, onResolve }: FlagDetailModalProps) {
+function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditReview }: FlagDetailModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [resolution, setResolution] = useState<"resolved" | "false_positive" | "false_negative">("resolved")
   const [isCorrectFlag, setIsCorrectFlag] = useState(true)
   const [resolutionNotes, setResolutionNotes] = useState("")
   const [staffFeedback, setStaffFeedback] = useState("")
+  const [isActionSubmitting, setIsActionSubmitting] = useState(false)
+  const [actionReason, setActionReason] = useState("")
+  const [isEditing, setIsEditing] = useState(false)
+  const [editedComment, setEditedComment] = useState("")
+
+  useEffect(() => {
+    if (flag?.review_content?.comment !== undefined) {
+      setEditedComment(flag.review_content.comment || "")
+    } else {
+      setEditedComment("")
+    }
+    setActionReason("")
+    setIsEditing(false)
+  }, [flag])
 
   if (!flag) return null
 
@@ -118,6 +140,35 @@ function FlagDetailModal({ flag, onClose, onResolve }: FlagDetailModalProps) {
 
   const statusConfig = STATUS_CONFIG[flag.status] || STATUS_CONFIG.PENDING
   const flagTypeConfig = FLAG_TYPE_CONFIG[flag.flag_type] || FLAG_TYPE_CONFIG.other
+  const hasEventReview = flag.review_type === "event_review" && flag.review_content
+  const analysisSummary =
+    typeof flag.analysis_details?.summary === "string" ? flag.analysis_details.summary : null
+
+  const handleModerationAction = async (action: "approve" | "reject" | "remove") => {
+    if (!flag.review_id || !hasEventReview) return
+    setIsActionSubmitting(true)
+    try {
+      await onModerateReview(flag.review_id, action, actionReason || undefined)
+      setIsEditing(false)
+    } catch (error) {
+      // Error handled in parent
+    } finally {
+      setIsActionSubmitting(false)
+    }
+  }
+
+  const handleEditSubmit = async () => {
+    if (!flag.review_id || !hasEventReview) return
+    setIsActionSubmitting(true)
+    try {
+      await onEditReview(flag.review_id, editedComment, actionReason || undefined)
+      setIsEditing(false)
+    } catch (error) {
+      // Error handled in parent
+    } finally {
+      setIsActionSubmitting(false)
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
@@ -187,6 +238,23 @@ function FlagDetailModal({ flag, onClose, onResolve }: FlagDetailModalProps) {
             </div>
           </div>
 
+          {/* Flag Reason */}
+          <div>
+            <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Flag Reason
+            </h3>
+            <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-4 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                {flagTypeConfig.label}
+              </p>
+              {analysisSummary && (
+                <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  {analysisSummary}
+                </p>
+              )}
+            </div>
+          </div>
+
           {/* Analysis Details */}
           {flag.analysis_details && Object.keys(flag.analysis_details).length > 0 && (
             <div>
@@ -197,6 +265,123 @@ function FlagDetailModal({ flag, onClose, onResolve }: FlagDetailModalProps) {
                 <pre className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap overflow-x-auto">
                   {JSON.stringify(flag.analysis_details, null, 2)}
                 </pre>
+              </div>
+            </div>
+          )}
+
+          {/* Review Content */}
+          <div>
+            <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Review Content
+            </h3>
+            {hasEventReview ? (
+              <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center gap-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                  <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    {flag.review_content?.event_title || "Event"}
+                  </span>
+                  {flag.review_content?.rating !== null && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-xs">
+                      Rating: {flag.review_content?.rating}
+                    </span>
+                  )}
+                  {flag.review_content?.moderation_status && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-xs">
+                      Status: {flag.review_content.moderation_status}
+                    </span>
+                  )}
+                  {flag.review_content?.is_removed === 1 && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs">
+                      Removed
+                    </span>
+                  )}
+                </div>
+                <div className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">
+                  {flag.review_content?.comment || "No comment provided."}
+                </div>
+                {flag.review_content?.patron_email && (
+                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    Patron: {flag.review_content.patron_email}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                Review details are not available for this content type.
+              </div>
+            )}
+          </div>
+
+          {/* Moderation Actions */}
+          {hasEventReview && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  Moderation Actions
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsEditing((prev) => !prev)}
+                  className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                >
+                  {isEditing ? "Cancel edit" : "Edit comment"}
+                </button>
+              </div>
+              {isEditing && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                    Edited comment
+                  </label>
+                  <textarea
+                    value={editedComment}
+                    onChange={(e) => setEditedComment(e.target.value)}
+                    rows={3}
+                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  />
+                </div>
+              )}
+              <div>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  Action reason (optional)
+                </label>
+                <input
+                  type="text"
+                  value={actionReason}
+                  onChange={(e) => setActionReason(e.target.value)}
+                  placeholder="Provide context for your action..."
+                  className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleModerationAction("approve")}
+                  disabled={isActionSubmitting}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-green-500 text-white text-sm font-medium hover:bg-green-600 disabled:opacity-50"
+                >
+                  <CheckCircle className="w-4 h-4" />
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleModerationAction("remove")}
+                  disabled={isActionSubmitting}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500 text-white text-sm font-medium hover:bg-red-600 disabled:opacity-50"
+                >
+                  <XCircle className="w-4 h-4" />
+                  Remove
+                </button>
+                {isEditing && (
+                  <button
+                    type="button"
+                    onClick={handleEditSubmit}
+                    disabled={isActionSubmitting || editedComment.trim().length === 0}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-orange text-white text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50"
+                  >
+                    <Check className="w-4 h-4" />
+                    Save Edit
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -430,6 +615,40 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       fetchStats()
     } catch (error) {
       toast.error("Failed to resolve flag")
+      throw error
+    }
+  }
+
+  const handleModerateReview = async (
+    reviewId: number,
+    action: "approve" | "reject" | "remove",
+    reason?: string
+  ) => {
+    try {
+      await contentFlagService.moderateEventReview(reviewId, action, reason)
+      toast.success(`Review ${action}d successfully`)
+      await fetchFlags()
+      await fetchStats()
+      if (selectedFlag) {
+        await handleViewDetails(selectedFlag.id)
+      }
+    } catch (error) {
+      toast.error(`Failed to ${action} review`)
+      throw error
+    }
+  }
+
+  const handleEditReview = async (reviewId: number, comment: string, reason?: string) => {
+    try {
+      await contentFlagService.editEventReview(reviewId, { comment, reason })
+      toast.success("Review updated successfully")
+      await fetchFlags()
+      await fetchStats()
+      if (selectedFlag) {
+        await handleViewDetails(selectedFlag.id)
+      }
+    } catch (error) {
+      toast.error("Failed to update review")
       throw error
     }
   }
@@ -803,6 +1022,8 @@ export default function StaffContentFlagsPage(): React.ReactElement {
         flag={selectedFlag}
         onClose={() => setSelectedFlag(null)}
         onResolve={handleResolveFlag}
+        onModerateReview={handleModerateReview}
+        onEditReview={handleEditReview}
       />
     </div>
   )

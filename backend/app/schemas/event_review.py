@@ -115,6 +115,25 @@ class ContentFlagListResponse(BaseModel):
         from_attributes = True
 
 
+class ContentFlagReviewContent(BaseModel):
+    """Review content details associated with a content flag."""
+
+    review_id: int
+    review_type: str
+    comment: str | None
+    rating: int | None
+    patron_email: str | None
+    moderation_status: str | None
+    is_removed: int | None
+    event_id: int | None = None
+    event_title: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
 class ContentFlagResponse(BaseModel):
     """Complete response for a single flag with all details."""
 
@@ -132,6 +151,7 @@ class ContentFlagResponse(BaseModel):
     staff_feedback: str | None
     created_at: datetime
     updated_at: datetime
+    review_content: ContentFlagReviewContent | None = None
 
     class Config:
         from_attributes = True
@@ -172,3 +192,10 @@ class ContentFlagStatisticsResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class EventReviewEditRequest(BaseModel):
+    """Request for staff editing event review content."""
+
+    comment: str = Field(..., max_length=2000, description="Updated review comment")
+    reason: str | None = Field(None, max_length=1000, description="Reason for edit")
