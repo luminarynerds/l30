@@ -30,6 +30,7 @@ from ...schemas.homebound import (
     VolunteerScheduleCreate, VolunteerScheduleResponse
 )
 from ...services.homebound_service import DeliveryVolunteerService
+from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
 
 router = APIRouter(prefix="/homebound/volunteers", tags=["homebound-volunteers"])
