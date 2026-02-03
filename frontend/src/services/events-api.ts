@@ -26,11 +26,18 @@ export interface Event {
   review_count: number
 }
 
-export interface EventsResult {
-  items: Event[]
-  total: number
+export interface PaginationInfo {
   page: number
   per_page: number
+  total: number
+  total_pages: number
+  has_next: boolean
+  has_previous: boolean
+}
+
+export interface EventsResult {
+  data: Event[]
+  pagination: PaginationInfo
 }
 
 export interface RegistrationCreate {
@@ -127,6 +134,7 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
     if (filters.tag) params.set('tag', filters.tag)
     if (filters.featured_only) params.set('featured_only', 'true')
     if (filters.series_id) params.set('series_id', filters.series_id)
+    if (filters.search) params.set('search', filters.search)
     if (filters.page) params.set('page', String(filters.page))
     if (filters.per_page) params.set('per_page', String(filters.per_page))
 
