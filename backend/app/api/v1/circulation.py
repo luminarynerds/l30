@@ -301,6 +301,10 @@ async def get_active_checkouts(
     except Exception as e:
         await db.rollback()
         logger.error(f"Failed to commit overdue fine updates: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to process checkout overdue fines. Please try again."
+        )
 
     return [
         CheckoutResponse(
@@ -354,6 +358,10 @@ async def get_user_checkouts(
     except Exception as e:
         await db.rollback()
         logger.error(f"Failed to commit overdue fine updates: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to process checkout overdue fines. Please try again."
+        )
 
     return [
         CheckoutResponse(
@@ -439,6 +447,10 @@ async def get_user_fines(
     except Exception as e:
         await db.rollback()
         logger.error(f"Failed to commit overdue fine updates: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to process checkout overdue fines. Please try again."
+        )
 
     # Build query for fines
     offset = (page - 1) * per_page
