@@ -15,6 +15,12 @@ settings = get_settings()
 
 redis_client: Optional[redis.Redis] = None
 
+# Cache metrics tracking
+_cache_hits: int = 0
+_cache_misses: int = 0
+_cache_hits_by_prefix: dict[str, int] = {}
+_cache_misses_by_prefix: dict[str, int] = {}
+
 
 def _get_redis_ssl_context() -> Optional[ssl.SSLContext]:
     """Create SSL context for Redis connection if SSL is enabled.
@@ -84,6 +90,82 @@ def make_cache_key(prefix: str, **kwargs) -> str:
     return f"{prefix}:{param_hash}"
 
 
+def _extract_prefix(key: str) -> str:
+    """Extract the prefix from a cache key for metrics tracking.
+
+    Args:
+        key: Full cache key (e.g., "catalog:search:abc123")
+
+    Returns:
+        str: The prefix portion (e.g., "catalog:search" or "catalog")
+    """
+    parts = key.split(":")
+    if len(parts) >= 2:
+        # Return first two parts as the prefix (e.g., "catalog:search")
+        return f"{parts[0]}:{parts[1]}"
+    return parts[0]
+
+
+def _record_cache_hit(key: str) -> None:
+    """Record a cache hit for metrics."""
+    global _cache_hits, _cache_hits_by_prefix
+    _cache_hits += 1
+    prefix = _extract_prefix(key)
+    _cache_hits_by_prefix[prefix] = _cache_hits_by_prefix.get(prefix, 0) + 1
+
+
+def _record_cache_miss(key: str) -> None:
+    """Record a cache miss for metrics."""
+    global _cache_misses, _cache_misses_by_prefix
+    _cache_misses += 1
+    prefix = _extract_prefix(key)
+    _cache_misses_by_prefix[prefix] = _cache_misses_by_prefix.get(prefix, 0) + 1
+
+
+def get_cache_metrics() -> dict:
+    """Get cache hit/miss metrics for monitoring.
+
+    Returns:
+        dict: Cache metrics including hits, misses, hit rate, and breakdown by prefix
+    """
+    total = _cache_hits + _cache_misses
+    hit_rate = (_cache_hits / total * 100) if total > 0 else 0.0
+
+    # Build per-prefix metrics
+    prefixes = set(_cache_hits_by_prefix.keys()) | set(_cache_misses_by_prefix.keys())
+    by_prefix = {}
+    for prefix in prefixes:
+        hits = _cache_hits_by_prefix.get(prefix, 0)
+        misses = _cache_misses_by_prefix.get(prefix, 0)
+        prefix_total = hits + misses
+        prefix_hit_rate = (hits / prefix_total * 100) if prefix_total > 0 else 0.0
+        by_prefix[prefix] = {
+            "hits": hits,
+            "misses": misses,
+            "total": prefix_total,
+            "hit_rate_percent": round(prefix_hit_rate, 2)
+        }
+
+    return {
+        "cache_hits": _cache_hits,
+        "cache_misses": _cache_misses,
+        "total_requests": total,
+        "hit_rate_percent": round(hit_rate, 2),
+        "ttl_seconds": 300,  # Default TTL
+        "by_prefix": by_prefix
+    }
+
+
+def reset_cache_metrics() -> None:
+    """Reset all cache metrics counters."""
+    global _cache_hits, _cache_misses, _cache_hits_by_prefix, _cache_misses_by_prefix
+    _cache_hits = 0
+    _cache_misses = 0
+    _cache_hits_by_prefix = {}
+    _cache_misses_by_prefix = {}
+    logger.info("Cache metrics reset")
+
+
 def _json_serializer(obj: Any) -> Any:
     """Custom JSON serializer for objects not serializable by default json code."""
     if isinstance(obj, datetime):
@@ -104,10 +186,15 @@ async def get_cached(key: str) -> Optional[Any]:
         client = await get_redis()
         value = await client.get(key)
         if value:
+            _record_cache_hit(key)
+            logger.debug(f"Cache HIT for key {key}")
             return json.loads(value)
+        _record_cache_miss(key)
+        logger.debug(f"Cache MISS for key {key}")
         return None
     except Exception as e:
         logger.warning(f"Cache get error for key {key}: {str(e)}")
+        _record_cache_miss(key)
         return None
 
 
