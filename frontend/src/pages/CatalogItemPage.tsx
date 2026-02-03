@@ -1363,6 +1363,12 @@ export default function CatalogItemPage(): React.ReactElement {
         </div>
       </div>
 
+      {/* Streaming availability section */}
+      <StreamingAvailability
+        catalogItemId={item.id}
+        catalogItemTitle={item.title}
+      />
+
       {/* Similar items section */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
