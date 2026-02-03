@@ -80,8 +80,8 @@ export default function BoardMembersPage() {
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Board of Trustees</h1>
-        <p className="text-gray-600 mt-2">
+        <h1 className="text-3xl font-bold text-lsc-cream">Board of Trustees</h1>
+        <p className="text-gray-200 mt-2">
           The Little Schitt Creek Library is governed by a Board of Trustees who
           volunteer their time to oversee library operations and ensure the
           library serves our community effectively.
@@ -112,7 +112,7 @@ export default function BoardMembersPage() {
                 )}
                 <h3 className="text-lg font-semibold text-center">{member.full_name}</h3>
                 <div className="text-center mt-1">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-orange">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
                     {positionLabels[member.position] || member.position}
                   </span>
                 </div>
