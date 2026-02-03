@@ -211,38 +211,61 @@ class User(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
+    # NOTE: Using lazy="select" on relationships that could form circular reference chains
+    # to prevent garbage collection issues. This ensures related objects are only loaded
+    # when explicitly accessed, rather than eagerly loaded.
     refresh_tokens = relationship(
-        "RefreshToken", back_populates="user", cascade="all, delete-orphan"
+        "RefreshToken",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
     )
     favorites = relationship(
-        "Favorite", back_populates="user", cascade="all, delete-orphan"
+        "Favorite",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
     )
     reading_lists = relationship(
-        "ReadingList", back_populates="user", cascade="all, delete-orphan"
+        "ReadingList",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
     )
     password_history = relationship(
-        "PasswordHistory", back_populates="user", cascade="all, delete-orphan"
+        "PasswordHistory",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
     )
-    # COPPA - Parent/guardian relationship
+    # COPPA - Parent/guardian relationship (self-referential with lazy loading)
     parent_guardian = relationship(
-        "User", remote_side="User.id", foreign_keys=[parent_guardian_id]
+        "User",
+        remote_side="User.id",
+        foreign_keys=[parent_guardian_id],
+        back_populates="children",
+        lazy="select"
     )
     children = relationship(
-        "User", foreign_keys="User.parent_guardian_id", back_populates="parent_guardian"
+        "User",
+        foreign_keys="User.parent_guardian_id",
+        back_populates="parent_guardian",
+        lazy="select"
     )
     # Multi-branch relationships
     home_branch = relationship("Branch", foreign_keys=[home_branch_id])
     home_library_system = relationship("LibrarySystem", foreign_keys=[home_library_system_id])
     work_branch = relationship("Branch", foreign_keys=[work_branch_id])
     # Circulation relationships
-    checkouts = relationship("Checkout", back_populates="user")
-    holds = relationship("Hold", back_populates="user")
+    checkouts = relationship("Checkout", back_populates="user", lazy="select")
+    holds = relationship("Hold", back_populates="user", lazy="select")
     # Marketing/Newsletter relationship
     newsletter_subscription = relationship(
         "NewsletterSubscription",
         back_populates="user",
         uselist=False,
         cascade="all, delete-orphan",
+        lazy="select"
     )
     # Privacy monitoring alerts
     privacy_alerts = relationship(
@@ -250,6 +273,7 @@ class User(Base):
         back_populates="user",
         foreign_keys="PrivacyAlert.user_id",
         cascade="all, delete-orphan",
+        lazy="select"
     )
 
     @property
