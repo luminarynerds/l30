@@ -14,7 +14,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      cipa_compliance, circulation, consortiums, content_flags, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
                      homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
-                     indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
+                     indie_admin_advanced, indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
                      indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties, indie_stripe_connect, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
@@ -251,6 +251,7 @@ app.include_router(indie_reading_lists.router, prefix="/api/v1")
 app.include_router(indie_royalties.router, prefix="/api/v1")
 app.include_router(indie_stripe_connect.router, prefix="/api/v1")
 app.include_router(indie_author_dashboard.router, prefix="/api/v1")
+app.include_router(indie_admin_advanced.router, prefix="/api/v1")
 
 # Acquisition modules
 app.include_router(acquisition_vendors.router, prefix="/api/v1")
