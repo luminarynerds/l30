@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -40,6 +40,7 @@ from ...services.hold_service import (
     process_expired_holds,
     get_next_hold_position,
 )
+from ...services.hold_jobs import _send_hold_ready_notification
 from ...services.fine_service import (
     check_and_create_overdue_fine,
     get_user_fines_summary,
@@ -997,13 +998,13 @@ async def get_holds_pull_list(
     Staff/Admin only endpoint.
 
     Returns all holds with status='ready' grouped by pickup location,
-    sorted by shelf location for efficient picking.
+    sorted by pickup deadline (most urgent first) for efficient processing.
 
     Args:
         location: Optional filter by shelf location/branch
 
     Returns:
-        Pull list with items grouped by location
+        Pull list with items grouped by location, sorted by expiration date
     """
     # Build query for ready holds with item and user info
     query = (
@@ -1017,15 +1018,18 @@ async def get_holds_pull_list(
     if location:
         query = query.where(CatalogItem.location == location)
 
-    # Sort by location for efficient shelf picking, then by call_number
+    # Sort by location, then by expiration date (most urgent first)
     query = query.order_by(
         CatalogItem.location.nulls_last(),
-        CatalogItem.call_number.nulls_last(),
+        Hold.expires_at.nulls_last(),  # Sort by deadline to prioritize urgent holds
         Hold.created_at,
     )
 
     result = await db.execute(query)
     rows = result.all()
+
+    # Calculate days until expiry for each hold
+    now = utc_now()
 
     # Group items by location
     location_groups: dict[str, list[PullListItem]] = {}
@@ -1033,6 +1037,24 @@ async def get_holds_pull_list(
     for hold, item, patron in rows:
         # Use location or "Unassigned" for items without location
         loc = item.location or "Unassigned"
+
+        # Calculate patron initials from first and last name
+        patron_initials = ""
+        if patron.first_name:
+            patron_initials += patron.first_name[0].upper()
+        if patron.last_name:
+            patron_initials += patron.last_name[0].upper()
+        patron_initials = patron_initials or "?"
+
+        # Calculate days until expiry
+        days_until_expiry = None
+        if hold.expires_at:
+            if hold.expires_at.tzinfo is None:
+                expires_at = hold.expires_at.replace(tzinfo=timezone.utc)
+            else:
+                expires_at = hold.expires_at
+            delta = expires_at - now
+            days_until_expiry = delta.days
 
         pull_item = PullListItem(
             hold_id=hold.id,
@@ -1043,9 +1065,11 @@ async def get_holds_pull_list(
             shelf_location=item.location,
             barcode=item.barcode,
             patron_name=patron.full_name,
+            patron_initials=patron_initials,
             patron_library_card=patron.library_card,
             hold_expires_at=hold.expires_at,
             hold_created_at=hold.created_at,
+            days_until_expiry=days_until_expiry,
         )
 
         if loc not in location_groups:
@@ -1067,6 +1091,192 @@ async def get_holds_pull_list(
         total_items=len(rows),
         generated_at=utc_now(),
     )
+
+
+@router.get("/holds/shelf-capacity/{branch_id}")
+async def get_hold_shelf_capacity(
+    branch_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get hold shelf capacity status for a specific branch.
+
+    Staff/Admin only endpoint.
+
+    Returns:
+    - Current ready holds count
+    - Hold shelf capacity limit
+    - Capacity percentage
+    - Warning status if near capacity
+    """
+    from ...models.multi_branch import Branch, BranchSettings
+
+    # Get branch and its settings
+    result = await db.execute(
+        select(Branch).where(Branch.id == branch_id)
+    )
+    branch = result.scalar_one_or_none()
+
+    if not branch:
+        raise HTTPException(status_code=404, detail="Branch not found")
+
+    # Get branch settings or use defaults
+    settings_result = await db.execute(
+        select(BranchSettings).where(BranchSettings.branch_id == branch_id)
+    )
+    settings = settings_result.scalar_one_or_none()
+
+    # Get count of ready holds for this branch
+    count_result = await db.execute(
+        select(func.count(Hold.id))
+        .join(CatalogItem, Hold.item_id == CatalogItem.id)
+        .where(
+            and_(
+                Hold.status == HoldStatus.ready,
+                CatalogItem.location == branch.code,  # Match by branch code
+            )
+        )
+    )
+    ready_holds_count = count_result.scalar() or 0
+
+    # Calculate capacity metrics
+    capacity_limit = settings.hold_shelf_capacity if settings else 500
+    warning_threshold = settings.hold_shelf_warning_threshold if settings else 80
+    capacity_percentage = (ready_holds_count / capacity_limit * 100) if capacity_limit > 0 else 0
+    is_at_capacity = ready_holds_count >= capacity_limit
+    is_over_warning = capacity_percentage >= warning_threshold
+
+    return {
+        "branch_id": branch_id,
+        "branch_name": branch.name,
+        "ready_holds_count": ready_holds_count,
+        "capacity_limit": capacity_limit,
+        "capacity_percentage": round(capacity_percentage, 2),
+        "is_at_capacity": is_at_capacity,
+        "is_over_warning": is_over_warning,
+        "warning_threshold_percentage": warning_threshold,
+        "available_slots": max(0, capacity_limit - ready_holds_count),
+    }
+
+
+@router.post("/holds/{hold_id}/mark-not-picked-up")
+async def mark_hold_not_picked_up(
+    hold_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Staff quick action to mark a hold as expired (not picked up).
+
+    This immediately expires the hold and advances the queue to the next patron.
+    Use this when staff confirms a patron will not pick up their ready hold.
+
+    Staff/Admin only endpoint.
+
+    Returns:
+        Updated hold status and next hold info if queue advanced
+    """
+    # Lock the hold for update
+    result = await db.execute(
+        select(Hold)
+        .where(Hold.id == hold_id)
+        .with_for_update()
+    )
+    hold = result.scalar_one_or_none()
+
+    if not hold:
+        raise HTTPException(status_code=404, detail="Hold not found")
+
+    if hold.status not in [HoldStatus.ready, HoldStatus.pending]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot mark hold as not picked up - hold is {hold.status}",
+        )
+
+    # Mark hold as expired
+    hold.status = HoldStatus.expired
+    now = utc_now()
+
+    # Try to advance next hold in queue
+    next_hold_stmt = (
+        select(Hold)
+        .where(
+            and_(
+                Hold.item_id == hold.item_id,
+                Hold.status == HoldStatus.pending,
+            )
+        )
+        .order_by(Hold.position)
+        .limit(1)
+        .with_for_update()
+    )
+    next_hold_result = await db.execute(next_hold_stmt)
+    next_hold = next_hold_result.scalar_one_or_none()
+
+    next_hold_info = None
+    if next_hold:
+        # Promote next pending hold to ready
+        next_hold.status = HoldStatus.ready
+        next_hold.notified_at = now
+        next_hold.expires_at = now + timedelta(
+            days=await get_user_hold_expiry(next_hold.user, db)
+        )
+
+        # Load user and item for response
+        user_result = await db.execute(
+            select(User).where(User.id == next_hold.user_id)
+        )
+        next_user = user_result.scalar_one_or_none()
+
+        item_result = await db.execute(
+            select(CatalogItem).where(CatalogItem.id == next_hold.item_id)
+        )
+        next_item = item_result.scalar_one_or_none()
+
+        next_hold_info = {
+            "hold_id": next_hold.id,
+            "patron_name": next_user.full_name if next_user else None,
+            "item_title": next_item.title if next_item else None,
+            "expires_at": next_hold.expires_at,
+        }
+
+        # Send notification to next patron
+        if next_user and next_item:
+            try:
+                await _send_hold_ready_notification(next_user, next_item, db)
+            except Exception as e:
+                logger.warning(
+                    f"Failed to send hold ready notification",
+                    extra={
+                        "user_id": next_user.id,
+                        "hold_id": next_hold.id,
+                        "error": str(e),
+                    },
+                )
+    else:
+        # No more holds - release item back to available
+        if hold.item_id:
+            item_stmt = (
+                update(CatalogItem)
+                .where(CatalogItem.id == hold.item_id)
+                .values(status="available")
+            )
+            await db.execute(item_stmt)
+
+    await db.commit()
+
+    # Invalidate cache
+    await invalidate_catalog_cache()
+
+    return {
+        "ok": True,
+        "message": "Hold marked as not picked up",
+        "expired_hold_id": hold_id,
+        "next_hold_promoted": next_hold_info is not None,
+        "next_hold": next_hold_info,
+        "staff_user": current_user.email,
+    }
 
 
 # =============================================================================
