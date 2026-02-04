@@ -16,10 +16,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from app.api.v1.circulation import (
-    OVERDUE_FINE_PER_DAY,
-    check_and_create_overdue_fine,
-)
+from app.core.circulation_config import OVERDUE_FINE_PER_DAY
+from app.services.fine_service import check_and_create_overdue_fine
 from app.models.circulation import Checkout, CheckoutStatus
 from app.models.fine import Fine, FineStatus, FineType
 from app.models.permission import RoleSettings
