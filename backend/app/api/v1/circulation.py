@@ -647,9 +647,13 @@ async def place_hold(
     existing_holds = existing_holds_result.scalars().all()
     max_position = max((h.position for h in existing_holds), default=0)
 
+    # Default pickup location to user's home branch if not specified
+    pickup_location_id = hold_in.pickup_location_id or current_user.home_branch_id
+
     hold = Hold(
         user_id=current_user.id,
         item_id=hold_in.item_id,
+        pickup_location_id=pickup_location_id,
         position=max_position + 1,
         status=HoldStatus.pending,
     )
@@ -674,6 +678,7 @@ async def place_hold(
         item_id=hold.item_id,
         status=hold.status,
         position=hold.position,
+        pickup_location_id=hold.pickup_location_id,
         created_at=hold.created_at,
         notified_at=hold.notified_at,
         expires_at=hold.expires_at,

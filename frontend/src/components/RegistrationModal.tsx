@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { X, Loader2, CheckCircle, Bell } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { registerForEvent, type Event, type RegistrationCreate, type Registration } from '@/services/api'
+import { useAuth } from '@/hooks/useAuth'
 
 interface RegistrationModalProps {
   event: Event
@@ -12,12 +13,14 @@ interface RegistrationModalProps {
 
 export default function RegistrationModal({ event, onClose, onRegistrationSuccess }: RegistrationModalProps): React.ReactElement {
   const queryClient = useQueryClient()
-  const [formData, setFormData] = useState<RegistrationCreate>({
-    patron_name: '',
-    patron_email: '',
-    patron_phone: '',
+  const { user } = useAuth()
+
+  const [formData, setFormData] = useState<RegistrationCreate>(() => ({
+    patron_name: user?.full_name || '',
+    patron_email: user?.email || '',
+    patron_phone: user?.phone || '',
     reminder_requested: false,
-  })
+  }))
   const [success, setSuccess] = useState(false)
   const [registrationStatus, setRegistrationStatus] = useState<string>('')
   const [waitlistPosition, setWaitlistPosition] = useState<number | null>(null)

@@ -104,6 +104,10 @@ class Hold(Base):
     item_id = Column(
         Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True
     )
+    # Pickup location - defaults to user's home branch
+    pickup_location_id = Column(
+        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True
+    )
 
     status = Column(
         SQLEnum(HoldStatus, name="holdstatus", create_type=False),
@@ -122,6 +126,7 @@ class Hold(Base):
     # Relationships
     user = relationship("User", back_populates="holds")
     item = relationship("CatalogItem", back_populates="holds")
+    pickup_location = relationship("Branch", foreign_keys=[pickup_location_id])
 
     # Partial unique index: only prevent duplicate active holds (pending/ready)
     # This allows users to place new holds on items they previously held
