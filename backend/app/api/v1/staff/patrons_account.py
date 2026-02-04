@@ -367,6 +367,116 @@ async def get_patron_password_info(
 
 
 # =============================================================================
+# Staff Access Control - Privacy Consent Verification
+# =============================================================================
+
+
+async def check_staff_access_permission(
+    patron_id: int,
+    staff_user: User,
+    db: AsyncSession,
+    require_consent: bool = True
+) -> dict:
+    """
+    Check if staff member can access patron's history based on patron's privacy consent.
+
+    Args:
+        patron_id: Patron whose history is being accessed
+        staff_user: Staff member accessing the history
+        db: Database session
+        require_consent: If True, raise HTTPException if access denied. If False, return status.
+
+    Returns:
+        Dict with access status: {"allowed": bool, "consent_given": bool, "requires_consent": bool}
+
+    Raises:
+        HTTPException 403 if access denied and require_consent=True
+    """
+    result = await db.execute(select(User).where(User.id == patron_id))
+    patron = result.scalar_one_or_none()
+
+    if not patron:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+
+    # Admins/Directors can always view with notification
+    if staff_user.role in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.DIRECTOR]:
+        return {
+            "allowed": True,
+            "consent_given": patron.allow_staff_access_to_history,
+            "requires_consent": True,
+            "override_reason": "Administrator access"
+        }
+
+    # Regular staff must have patron consent
+    if not patron.allow_staff_access_to_history:
+        if require_consent:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied: Patron has opted out of staff viewing history. "
+                       "Patron must enable 'allow_staff_access_to_history' in privacy settings."
+            )
+        return {
+            "allowed": False,
+            "consent_given": False,
+            "requires_consent": True,
+        }
+
+    return {
+        "allowed": True,
+        "consent_given": True,
+        "requires_consent": True,
+    }
+
+
+class StaffAccessConsentResponse(BaseModel):
+    """Response indicating staff access permission status."""
+    patron_id: int
+    patron_name: str
+    allow_staff_access_to_history: bool
+    staff_member_id: int
+    staff_member_name: str
+    access_granted: bool
+    message: str
+
+
+@router.get("/{patron_id}/staff-access-status")
+async def get_staff_access_status(
+    patron_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check if staff member can access patron's history based on privacy consent.
+    """
+    access_check = await check_staff_access_permission(
+        patron_id, staff_user, db, require_consent=False
+    )
+
+    result = await db.execute(select(User).where(User.id == patron_id))
+    patron = result.scalar_one_or_none()
+
+    if not patron:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+
+    access_granted = access_check.get("allowed", False)
+    message = (
+        "Staff access allowed. Patron has enabled history viewing."
+        if access_granted
+        else "Access denied: Patron has opted out of staff viewing history."
+    )
+
+    return StaffAccessConsentResponse(
+        patron_id=patron_id,
+        patron_name=patron.full_name,
+        allow_staff_access_to_history=patron.allow_staff_access_to_history,
+        staff_member_id=staff_user.id,
+        staff_member_name=staff_user.full_name,
+        access_granted=access_granted,
+        message=message,
+    )
+
+
+# =============================================================================
 # Duplicate Detection Endpoints
 # =============================================================================
 
