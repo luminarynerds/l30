@@ -1,6 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
-import type { Checkout, Hold } from './circulation-api'
-import type { CatalogItem } from './catalog-api'
+import type { Checkout, Hold } from '../circulation-api'
+import type { CatalogItem } from '../catalog-api'
 // ==================== Bulk Operations Types ====================
 
 export interface BulkBlockRequest {
