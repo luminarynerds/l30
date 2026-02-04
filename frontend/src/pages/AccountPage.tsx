@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
-import { NeurodivergentSettingsProvider } from '../contexts/NeurodivergentSettingsContext'
 import {
   lookupItemByBarcode,
   selfCheckoutItem,
@@ -402,8 +401,7 @@ export default function AccountPage(): React.ReactElement {
   }
 
   return (
-    <NeurodivergentSettingsProvider>
-      <div className="min-h-screen bg-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-cream dark:bg-lsc-dark">
         <div className="max-w-7xl mx-auto py-8 px-4">
           <div className="flex justify-between items-center mb-8">
             <div>
@@ -1488,23 +1486,21 @@ export default function AccountPage(): React.ReactElement {
             </div>
           </div>
         </div>
+
+        {/* Destructive Action Confirmation Dialog */}
+        {confirmConfig && (
+          <DestructiveActionDialog
+            isOpen={showConfirmDialog}
+            title={confirmConfig.title}
+            message={confirmConfig.message}
+            type={confirmConfig.type}
+            isDangerous={confirmConfig.isDangerous}
+            isLoading={isDestructiveLoading}
+            onConfirm={handleConfirm}
+            onCancel={handleCancel}
+          />
+        )}
       </div>
     </div>
-
-    {/* Destructive Action Confirmation Dialog */}
-    {confirmConfig && (
-      <DestructiveActionDialog
-        isOpen={showConfirmDialog}
-        title={confirmConfig.title}
-        message={confirmConfig.message}
-        type={confirmConfig.type}
-        isDangerous={confirmConfig.isDangerous}
-        isLoading={isDestructiveLoading}
-        onConfirm={handleConfirm}
-        onCancel={handleCancel}
-      />
-    )}
-
-    </NeurodivergentSettingsProvider>
   )
 }
