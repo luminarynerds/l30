@@ -28,7 +28,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { usePreferences } from '../../contexts/PreferencesContext'
-import { useNeurodivergentSettings } from '../../contexts/NeurodivergentSettingsContext'
+import { useUnifiedAccessibility } from '../../features/accessibility'
 import { PRESETS } from '../../lib/neurodivergent-presets'
 import type { SettingsPreset } from '../../types/neurodivergent-settings'
 import toast from 'react-hot-toast'
@@ -180,7 +180,13 @@ const presetIcons: Record<string, React.ReactNode> = {
 
 export const AccessibilitySettingsSection: React.FC = () => {
   const { preferences, updatePreferences, loading } = usePreferences()
-  const { settings, updateCategory, applyPreset, resetToDefaults } = useNeurodivergentSettings()
+  const {
+    settings,
+    updateCategory,
+    applyLegacyPreset,
+    resetSettings,
+    announceToScreenReader,
+  } = useUnifiedAccessibility()
   const [saving, setSaving] = useState(false)
 
   const handlePreferenceChange = async (key: string, value: boolean | string) => {
@@ -188,6 +194,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
     try {
       await updatePreferences({ [key]: value })
       toast.success('Settings updated')
+      announceToScreenReader(`${key} setting updated`)
     } catch {
       toast.error('Could not save settings. Please try again.')
     } finally {
@@ -196,13 +203,16 @@ export const AccessibilitySettingsSection: React.FC = () => {
   }
 
   const handlePresetSelect = (presetId: SettingsPreset) => {
-    applyPreset(presetId)
-    toast.success(`Applied "${PRESETS.find(p => p.id === presetId)?.name}" settings`)
+    applyLegacyPreset(presetId)
+    const presetName = PRESETS.find(p => p.id === presetId)?.name
+    toast.success(`Applied "${presetName}" settings`)
+    announceToScreenReader(`Applied ${presetName} preset`)
   }
 
   const handleReset = () => {
-    resetToDefaults()
+    resetSettings()
     toast.success('Settings reset to defaults')
+    announceToScreenReader('All settings reset to defaults')
   }
 
   if (loading) {

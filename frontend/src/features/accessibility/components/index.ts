@@ -66,3 +66,33 @@ export { default as AccessibilityOnboardingDefault } from './AccessibilityOnboar
 // Contrast checker
 export { ContrastChecker } from './ContrastChecker';
 export { default as ContrastCheckerDefault } from './ContrastChecker';
+
+// Neurodivergent-first components
+export { BreakReminder, useBreakReminder } from './BreakReminder';
+export { default as BreakReminderDefault } from './BreakReminder';
+export type { BreakReminderProps } from './BreakReminder';
+
+export { ReadingRuler, useReadingRuler } from './ReadingRuler';
+export { default as ReadingRulerDefault } from './ReadingRuler';
+export type { ReadingRulerProps } from './ReadingRuler';
+
+export { BlindersOverlay, useBlinders } from './BlindersOverlay';
+export { default as BlindersOverlayDefault } from './BlindersOverlay';
+export type { BlindersOverlayProps } from './BlindersOverlay';
+
+export { TaskBreakdownForm } from './TaskBreakdownForm';
+export { default as TaskBreakdownFormDefault } from './TaskBreakdownForm';
+export type { TaskBreakdownFormProps, FormStep } from './TaskBreakdownForm';
+
+export { DecisionHelpHint, FieldWithHint } from './DecisionHelpHint';
+export { default as DecisionHelpHintDefault } from './DecisionHelpHint';
+export type { DecisionHelpHintProps, FieldWithHintProps, HintType } from './DecisionHelpHint';
+
+export {
+  PlainLanguageText,
+  PlainLanguageHeading,
+  PlainLanguageParagraph,
+  withPlainLanguage,
+} from './PlainLanguageText';
+export { default as PlainLanguageTextDefault } from './PlainLanguageText';
+export type { PlainLanguageTextProps } from './PlainLanguageText';
