@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import api from '../services/api';
 
 export interface OrganizationFeatures {
@@ -29,10 +29,34 @@ export interface OrganizationFeatures {
 interface OrganizationFeaturesContextType {
   features: OrganizationFeatures | null;
   loading: boolean;
-  error: Error | null;
   refetch: () => Promise<void>;
   isFeatureEnabled: (featureName: keyof OrganizationFeatures) => boolean;
 }
+
+const DEFAULT_FEATURES: OrganizationFeatures = {
+  id: 1,
+  gamification_enabled: true,
+  reading_programs_enabled: true,
+  board_features_enabled: true,
+  training_modules_enabled: true,
+  community_features_enabled: true,
+  email_notifications_enabled: true,
+  ernie_sightings_enabled: true,
+  cookie_of_week_enabled: true,
+  banned_books_tracking_enabled: true,
+  patron_portal_enabled: true,
+  self_checkout_enabled: true,
+  enabled_focus_modes: [],
+  enabled_themes: [],
+  enabled_fonts: [],
+  default_daily_goal_minutes: 30,
+  max_holds_per_patron: 10,
+  max_checkouts_per_patron: 5,
+  configuration: null,
+  created_at: new Date().toISOString(),
+  updated_at: null,
+  updated_by_id: null,
+};
 
 const OrganizationFeaturesContext = createContext<OrganizationFeaturesContextType | undefined>(
   undefined
@@ -41,53 +65,24 @@ const OrganizationFeaturesContext = createContext<OrganizationFeaturesContextTyp
 export function OrganizationFeaturesProvider({ children }: { children: ReactNode }) {
   const [features, setFeatures] = useState<OrganizationFeatures | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
 
-  const fetchFeatures = useCallback(async () => {
+  const fetchFeatures = async () => {
     try {
       setLoading(true);
-      setError(null);
       const response = await api.get<OrganizationFeatures>('/api/v1/organization-features');
       setFeatures(response);
     } catch (_err) {
       if (import.meta.env.DEV) {
         console.error('Failed to fetch organization features', _err);
       }
-      setError(_err as Error);
-      // Set default features on error
-      setFeatures({
-        id: 1,
-        gamification_enabled: true,
-        reading_programs_enabled: true,
-        board_features_enabled: true,
-        training_modules_enabled: true,
-        community_features_enabled: true,
-        email_notifications_enabled: true,
-        ernie_sightings_enabled: true,
-        cookie_of_week_enabled: true,
-        banned_books_tracking_enabled: true,
-        patron_portal_enabled: true,
-        self_checkout_enabled: true,
-        enabled_focus_modes: [],
-        enabled_themes: [],
-        enabled_fonts: [],
-        default_daily_goal_minutes: 30,
-        max_holds_per_patron: 10,
-        max_checkouts_per_patron: 5,
-        configuration: null,
-        created_at: new Date().toISOString(),
-        updated_at: null,
-        updated_by_id: null,
-      });
+      setFeatures(DEFAULT_FEATURES);
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
     fetchFeatures();
-    // Only run on mount - fetchFeatures is stable with empty deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const isFeatureEnabled = (featureName: keyof OrganizationFeatures): boolean => {
@@ -101,7 +96,6 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
       value={{
         features,
         loading,
-        error,
         refetch: fetchFeatures,
         isFeatureEnabled,
       }}
