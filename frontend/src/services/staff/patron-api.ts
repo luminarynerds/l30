@@ -41,6 +41,53 @@ export interface ActivityItem {
   timestamp: string
 }
 
+// Enhanced Dashboard Stats for Real-time Situational Awareness
+export interface HourlyStats {
+  hour: number
+  checkouts: number
+  returns: number
+  total_activity: number
+}
+
+export interface ItemTrend {
+  item_id: number
+  title: string
+  author?: string
+  checkouts_today: number
+  holds_current: number
+  trend_score: number
+}
+
+export interface ComparisonStats {
+  checkouts_today: number
+  checkouts_last_week_same_day: number
+  checkouts_last_year_same_day: number
+  returns_today: number
+  returns_last_week_same_day: number
+  returns_last_year_same_day: number
+  percent_change_from_last_week: number
+  percent_change_from_last_year: number
+}
+
+export interface EnhancedDashboardStats {
+  checkouts_today: number
+  returns_today: number
+  total_transactions_today: number
+  pending_holds: number
+  ready_holds: number
+  items_on_hold_shelf: number
+  total_items_on_hold: number
+  active_checkouts: number
+  overdue_count: number
+  busiest_hour: number
+  busiest_hour_activity: number
+  hourly_breakdown: HourlyStats[]
+  comparison: ComparisonStats
+  trending_items: ItemTrend[]
+  total_patrons: number
+  active_patrons_30d: number
+}
+
 // Patron lifecycle status type
 export type PatronStatus = 'active' | 'suspended' | 'blocked' | 'deceased'
 
