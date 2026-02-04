@@ -37,6 +37,7 @@ from .indie import review as indie_review
 # Staff modules
 from .staff import catalog as staff_catalog
 from .staff import circulation as staff_circulation
+from .staff import collection_alerts as staff_collection_alerts
 from .staff import dashboard as staff_dashboard
 from .staff import fines as staff_fines
 from .staff import lost_damaged as staff_lost_damaged
@@ -175,6 +176,7 @@ __all__ = [
     # Staff sub-modules (backward compatibility)
     "staff_catalog",
     "staff_circulation",
+    "staff_collection_alerts",
     "staff_dashboard",
     "staff_fines",
     "staff_lost_damaged",
