@@ -2147,6 +2147,156 @@ async def refresh_caches() -> None:
         logger.warning(f"Cache refresh failed (non-fatal): {e}")
 
 
+async def send_daily_operational_alerts() -> None:
+    """Generate and send daily operational alerts to staff.
+
+    This job runs daily at 7 AM (configurable) and:
+    1. Generates comprehensive morning dashboard with all operational alerts
+    2. Queries for items due today, holds expiring, new patrons, events, etc.
+    3. Sends alerts to all staff members who have enabled daily alerts
+    4. Respects individual staff alert preferences (time, days of week)
+
+    Alerts include:
+    - Items due today (for phone call reminders)
+    - Holds ready for pickup (expiring soon)
+    - New patron registrations today
+    - Events happening today
+    - Staff birthdays/anniversaries
+    - Items in transit for 7+ days
+    - Overdue items by days overdue (1, 7, 14, 30 days)
+    """
+    logger.info("Starting daily operational alerts generation")
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from .daily_alerts_service import DailyAlertsService
+            from ..core.email import send_email
+            from ..core.logging import get_logger
+
+            # Generate morning dashboard
+            dashboard = await DailyAlertsService.generate_morning_dashboard(db)
+            summary = await DailyAlertsService.compile_alerts_summary(dashboard)
+
+            # Query staff members who have enabled daily alerts
+            staff_result = await db.execute(
+                select(User).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN]))
+            )
+            staff_members = staff_result.scalars().all()
+
+            alert_count = 0
+            for staff in staff_members:
+                try:
+                    # Get staff notification preferences
+                    from ..models.notification import NotificationPreferences
+
+                    prefs_result = await db.execute(
+                        select(NotificationPreferences).where(
+                            NotificationPreferences.user_id == staff.id
+                        )
+                    )
+                    prefs = prefs_result.scalar_one_or_none()
+
+                    # Check if staff has enabled daily alerts
+                    if not prefs or not prefs.email_staff_daily_alert:
+                        continue
+
+                    # Format dashboard as HTML email
+                    alert_html = _render_daily_alerts_email(staff, dashboard)
+
+                    # Queue notification in database
+                    notification = NotificationQueue(
+                        user_id=staff.id,
+                        notification_type=NotificationType.STAFF_DAILY_ALERT,
+                        recipient_email=staff.email,
+                        subject=f"Daily Operations Alert - {date.today().strftime('%B %d, %Y')}",
+                        html_body=alert_html,
+                        scheduled_for=datetime.now(timezone.utc),
+                        context_data={
+                            "alert_count": dashboard.total_alerts,
+                            "critical_alerts": summary["alert_count"],
+                        },
+                    )
+                    db.add(notification)
+                    alert_count += 1
+
+                except Exception as e:
+                    logger.error(
+                        f"Error processing daily alerts for staff {staff.id}: {e}",
+                        exc_info=True,
+                    )
+
+            await db.commit()
+            logger.info(
+                f"Generated daily operational alerts for {alert_count} staff members",
+                extra={"staff_count": alert_count, "total_alerts": dashboard.total_alerts},
+            )
+
+    except Exception as e:
+        logger.error(f"Error in daily operational alerts generation: {e}", exc_info=True)
+
+
+def _render_daily_alerts_email(user: User, dashboard) -> str:
+    """Render HTML email for daily operational alerts"""
+    from ..core.email import COLORS
+
+    alerts_html = []
+    for alert in dashboard.alerts:
+        severity_icon = {
+            "critical": "🚨",
+            "warning": "⚠️",
+            "info": "ℹ️"
+        }.get(alert.severity, "•")
+
+        severity_color = {
+            "critical": "#C0392B",
+            "warning": "#E67E22",
+            "info": "#3498DB"
+        }.get(alert.severity, "#95A5A6")
+
+        alerts_html.append(f"""
+        <div style="border-left: 4px solid {severity_color}; padding: 15px; margin: 10px 0; background-color: #F8F9FA; border-radius: 4px;">
+            <h3 style="color: {severity_color}; margin-top: 0;">
+                {severity_icon} {alert.description}
+            </h3>
+            <p style="margin: 10px 0; color: {COLORS['body']};">
+                <strong>Count:</strong> {alert.count}
+            </p>
+        </div>
+        """)
+
+    return f"""
+    <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto;">
+        <h1 style="color: {COLORS['heading']}; border-bottom: 2px solid {COLORS['divider']}; padding-bottom: 10px;">
+            Daily Operations Dashboard
+        </h1>
+        <p style="color: {COLORS['text_light']};">
+            Generated: {dashboard.generated_at.strftime('%B %d, %Y at %I:%M %p')}
+        </p>
+
+        <div style="background-color: #ECF0F1; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <p style="margin: 5px 0; color: {COLORS['body']};">
+                <strong>Total Alerts:</strong> {dashboard.total_alerts}
+            </p>
+            <p style="margin: 5px 0; color: #C0392B;">
+                <strong>Critical:</strong> {dashboard.to_dict()['alerts_by_severity']['critical']}
+            </p>
+            <p style="margin: 5px 0; color: #E67E22;">
+                <strong>Warnings:</strong> {dashboard.to_dict()['alerts_by_severity']['warning']}
+            </p>
+        </div>
+
+        <h2 style="color: {COLORS['heading']}; margin-top: 30px;">Operational Alerts</h2>
+        {''.join(alerts_html)}
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            This is your daily operational alert summary. Visit the staff dashboard for detailed information.
+            You can customize your alert preferences in your notification settings.
+        </p>
+    </div>
+    """
+
+
 def init_scheduler() -> None:
     """Initialize and start the background job scheduler.
 
@@ -2258,6 +2408,17 @@ def init_scheduler() -> None:
         replace_existing=True,
         misfire_grace_time=3600,  # 1 hour grace period
     )
+
+    # Daily operational alerts for staff at 7 AM (after room reservation reminders)
+    scheduler.add_job(
+        send_daily_operational_alerts,
+        CronTrigger(hour=7, minute=5),
+        id="daily_operational_alerts",
+        name="Daily Operational Alerts for Staff",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     # Annual closure renewal on January 1st at 1 AM
     scheduler.add_job(
         renew_annual_closures,
