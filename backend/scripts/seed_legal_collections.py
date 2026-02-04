@@ -22,12 +22,14 @@ from app.core.database import Base
 
 
 # Example collections data
+# Note: related_collection_slugs are used for demo linking
 COLLECTIONS_DATA = [
     {
         "title": "I'm Facing Eviction",
         "slug": "facing-eviction",
         "description": "Step-by-step guidance for renters facing eviction. Learn your rights, understand the eviction process, find legal help, and access forms you may need.",
         "situation": "eviction",
+        "related_collection_slugs": ["small-claims-court", "employment-wages"],
         "guide_ids": [],  # Will be populated with actual guide IDs
         "form_ids": [],  # Will be populated with actual form IDs
         "clinic_ids": [],
@@ -68,6 +70,7 @@ COLLECTIONS_DATA = [
         "slug": "immigration-help",
         "description": "Navigate immigration legal issues with guidance on visa applications, green cards, citizenship, and your rights. Access forms and connect with immigration legal services.",
         "situation": "immigration",
+        "related_collection_slugs": ["employment-wages"],
         "guide_ids": [],
         "form_ids": [],
         "clinic_ids": [],
@@ -107,6 +110,7 @@ COLLECTIONS_DATA = [
         "slug": "custody-family-law",
         "description": "Navigate family law matters including custody, visitation, child support, and divorce. Get plain-language guidance and access forms for family court proceedings.",
         "situation": "family",
+        "related_collection_slugs": ["small-claims-court"],
         "guide_ids": [],
         "form_ids": [],
         "clinic_ids": [],
@@ -146,6 +150,7 @@ COLLECTIONS_DATA = [
         "slug": "employment-wages",
         "description": "Understand your employment rights, wage theft, wrongful termination, and workplace discrimination. Access resources and guides for employment disputes.",
         "situation": "employment",
+        "related_collection_slugs": ["small-claims-court", "facing-eviction"],
         "guide_ids": [],
         "form_ids": [],
         "clinic_ids": [],
@@ -185,6 +190,7 @@ COLLECTIONS_DATA = [
         "slug": "small-claims-court",
         "description": "Use small claims court to recover money for disputes under your jurisdiction's limit. Step-by-step guidance on filing and presenting your case.",
         "situation": "small_claims",
+        "related_collection_slugs": ["employment-wages", "facing-eviction"],
         "guide_ids": [],
         "form_ids": [],
         "clinic_ids": [],
