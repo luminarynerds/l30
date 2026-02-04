@@ -524,6 +524,10 @@ class BranchSettings(Base):
     # Notification settings
     default_pickup_branch = Column(Boolean, default=True)  # Default pickup for web holds
 
+    # Hold shelf capacity management
+    hold_shelf_capacity = Column(Integer, default=500)  # Max items that can be on hold shelf
+    hold_shelf_warning_threshold = Column(Integer, default=80)  # Percentage: warn when shelf is 80% full
+
     # Custom messaging
     checkout_message = Column(Text)  # Displayed at checkout
     hold_pickup_message = Column(Text)  # For hold pickup notices
