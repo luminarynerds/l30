@@ -180,6 +180,13 @@ class ReadingProgram(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
+    # School partnership fields
+    is_school_program = Column(Boolean, default=False, nullable=False)  # Is this a school-specific program?
+    partner_id = Column(Integer, ForeignKey("outreach_partners.id", ondelete="SET NULL"), nullable=True, index=True)  # Specific school if applicable
+    curriculum_alignment = Column(String(100), nullable=True)  # e.g., "Language Arts", "STEM", "Social Studies"
+    grade_levels = Column(JSONB, default=list, nullable=False)  # e.g., ["3", "4", "5"] for school programs
+    reading_levels = Column(JSONB, default=list, nullable=False)  # e.g., ["2.5", "3.0", "3.5"] for grade-level reading levels
+
     # Metadata
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
@@ -189,6 +196,7 @@ class ReadingProgram(Base):
         "ReadingRegistration", back_populates="program", cascade="all, delete-orphan"
     )
     created_by = relationship("User", foreign_keys=[created_by_id])
+    partner = relationship("OutreachPartner", foreign_keys=[partner_id], backref="reading_programs")
 
 
 class ReadingRegistration(Base):
@@ -280,3 +288,129 @@ class ReadingAchievement(Base):
     # Relationships
     user = relationship("User", backref="reading_achievements")
     program = relationship("ReadingProgram", backref="achievements")
+
+
+class SharedReadingList(Base):
+    """Shared reading lists curated between librarians and teachers."""
+
+    __tablename__ = "shared_reading_lists"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(300), nullable=False)
+    description = Column(Text, nullable=True)
+
+    # School/program linkage
+    partner_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    program_id = Column(
+        Integer, ForeignKey("reading_programs.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
+    # Metadata
+    curriculum_alignment = Column(String(100), nullable=True)  # e.g., "Language Arts", "Unit 3: Westward Expansion"
+    grade_levels = Column(JSONB, default=list)  # Grades applicable
+    reading_levels = Column(JSONB, default=list)  # Lexile/level ranges
+    topics = Column(JSONB, default=list)  # Subjects/themes
+
+    # Status
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Audit
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    # Relationships
+    partner = relationship("OutreachPartner", backref="shared_reading_lists")
+    program = relationship("ReadingProgram")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
+    items = relationship(
+        "SharedReadingListItem", back_populates="reading_list", cascade="all, delete-orphan"
+    )
+
+
+class SharedReadingListItem(Base):
+    """Individual book/item in a shared reading list."""
+
+    __tablename__ = "shared_reading_list_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    reading_list_id = Column(
+        Integer, ForeignKey("shared_reading_lists.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Book reference
+    isbn = Column(String(20), nullable=True)
+    title = Column(String(500), nullable=False)
+    author = Column(String(200), nullable=True)
+    reading_level = Column(String(20), nullable=True)  # Lexile, grade level, etc.
+
+    # Metadata
+    description = Column(Text, nullable=True)
+    book_cover_url = Column(String(500), nullable=True)
+    tags = Column(JSONB, default=list)  # Custom tags
+
+    # School context
+    librarian_notes = Column(Text, nullable=True)  # Notes from librarian
+    teacher_notes = Column(Text, nullable=True)  # Notes from teacher
+    suggested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    reading_list = relationship("SharedReadingList", back_populates="items")
+    suggested_by = relationship("User", foreign_keys=[suggested_by_id])
+
+
+class SchoolBadge(Base):
+    """School-specific badges/achievements for reading programs."""
+
+    __tablename__ = "school_badges"
+
+    id = Column(Integer, primary_key=True, index=True)
+    partner_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Badge details
+    badge_name = Column(String(200), nullable=False)  # e.g., "Lincoln School Champion Reader"
+    badge_description = Column(Text, nullable=True)
+    badge_icon_url = Column(String(500), nullable=True)
+
+    # Badge criteria
+    threshold_type = Column(String(20), nullable=False)  # "minutes", "books", "pages", "achievement_count", "streak"
+    threshold_value = Column(Integer, nullable=False)  # e.g., 50 books
+
+    # Status
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    partner = relationship("OutreachPartner", backref="school_badges")
+    earned = relationship(
+        "SchoolBadgeEarned", back_populates="badge", cascade="all, delete-orphan"
+    )
+
+
+class SchoolBadgeEarned(Base):
+    """Tracks when a student earns a school-specific badge."""
+
+    __tablename__ = "school_badges_earned"
+
+    id = Column(Integer, primary_key=True, index=True)
+    badge_id = Column(
+        Integer, ForeignKey("school_badges.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Timestamp
+    earned_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    badge = relationship("SchoolBadge", back_populates="earned")
+    user = relationship("User", backref="school_badges_earned")
