@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.security import hash_password
 from app.models.user import User, UserRole
 from app.models.catalog import CatalogItem, ItemStatus, ItemType
-from app.models.circulation import Checkout, Hold, Fine
+from app.models.circulation import Checkout, Hold
 
 
 # ==================== Factory Fixtures ====================
@@ -302,26 +302,6 @@ class CirculationFactory:
         await db.refresh(hold)
         return hold
 
-    @staticmethod
-    async def create_fine(
-        db: AsyncSession,
-        user: User,
-        amount: Decimal = Decimal("10.00"),
-        reason: str = "overdue",
-        **kwargs
-    ) -> Fine:
-        """Create a fine record."""
-        fine = Fine(
-            user_id=user.id,
-            amount=amount,
-            reason=reason,
-            created_at=datetime.utcnow(),
-            **kwargs
-        )
-        db.add(fine)
-        await db.commit()
-        await db.refresh(fine)
-        return fine
 
 
 # ==================== Composite Fixtures ====================

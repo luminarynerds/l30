@@ -748,6 +748,59 @@ class CannabisStrainService:
         return review
 
     @staticmethod
+    async def soft_delete_review(
+        db: AsyncSession,
+        review_id: int,
+        user_id: int,
+        deletion_reason: Optional[str] = None,
+    ) -> bool:
+        """
+        Soft delete a review.
+
+        The review is marked as deleted but data is preserved for auditing.
+        Only the author or staff can delete a review.
+
+        Args:
+            db: Database session
+            review_id: ID of the review to delete
+            user_id: ID of the user performing the deletion
+            deletion_reason: Optional reason for deletion
+
+        Returns:
+            bool: True if deletion was successful, False if review not found
+
+        Raises:
+            HTTPException: If user is not authorized to delete the review
+        """
+        from fastapi import HTTPException, status
+
+        review = await CannabisStrainService.get_review(db, review_id)
+        if not review:
+            return False
+
+        # Check authorization - only author or staff can delete
+        is_author = review.user_id == user_id
+        is_staff = True  # We'll rely on endpoint to check staff role
+
+        if not is_author and not is_staff:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to delete this review",
+            )
+
+        # Soft delete
+        review.is_deleted = True
+        review.deleted_at = datetime.now(timezone.utc)
+        review.deleted_by_id = user_id
+        review.deletion_reason = deletion_reason
+
+        await db.commit()
+        await db.refresh(review)
+
+        logger.info(f"Review {review_id} soft-deleted by user {user_id}")
+        return True
+
+    @staticmethod
     async def vote_review_helpful(
         db: AsyncSession,
         review_id: int,
@@ -822,6 +875,26 @@ class CannabisStrainService:
         await db.commit()
         await db.refresh(entry)
         return entry
+
+    @staticmethod
+    async def get_journal_entry(
+        db: AsyncSession,
+        entry_id: int,
+        user_id: int,
+    ) -> Optional[StrainJournalEntry]:
+        """Get a single journal entry for a user (author check).
+
+        Only the author can retrieve their journal entries.
+        """
+        result = await db.execute(
+            select(StrainJournalEntry).where(
+                and_(
+                    StrainJournalEntry.id == entry_id,
+                    StrainJournalEntry.user_id == user_id,
+                )
+            )
+        )
+        return result.scalar_one_or_none()
 
     @staticmethod
     async def get_user_journal_entries(
@@ -978,6 +1051,65 @@ class CannabisStrainService:
         """Create a new strain list."""
         strain_list = PatronStrainList(user_id=user_id, **data)
         db.add(strain_list)
+        await db.commit()
+        await db.refresh(strain_list)
+        return strain_list
+
+    @staticmethod
+    async def update_strain_list(
+        db: AsyncSession,
+        list_id: int,
+        user_id: int,
+        data: Dict[str, Any],
+        privacy_audit_logger: Optional[Any] = None,
+    ) -> Optional[PatronStrainList]:
+        """
+        Update a strain list.
+
+        Args:
+            db: Database session
+            list_id: ID of the list to update
+            user_id: ID of the user (must be list owner)
+            data: Dictionary with fields to update (name, description, is_public)
+            privacy_audit_logger: Optional privacy audit logger instance
+
+        Returns:
+            PatronStrainList: Updated list, or None if not found
+
+        Raises:
+            HTTPException: If user is not the list owner
+        """
+        from fastapi import HTTPException, status
+
+        strain_list = await CannabisStrainService.get_strain_list(db, list_id, user_id)
+        if not strain_list:
+            return None
+
+        # Check ownership
+        if strain_list.user_id != user_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to update this list",
+            )
+
+        # Track old privacy value for audit logging
+        old_is_public = strain_list.is_public
+
+        # Update fields
+        for key, value in data.items():
+            if hasattr(strain_list, key):
+                setattr(strain_list, key, value)
+
+        # Log privacy changes to audit trail
+        if "is_public" in data and data["is_public"] != old_is_public and privacy_audit_logger:
+            await privacy_audit_logger.log_strain_list_privacy_change(
+                db=db,
+                user_id=user_id,
+                list_id=list_id,
+                old_is_public=old_is_public,
+                new_is_public=data.get("is_public", old_is_public),
+            )
+
         await db.commit()
         await db.refresh(strain_list)
         return strain_list

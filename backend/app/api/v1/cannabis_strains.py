@@ -84,7 +84,9 @@ from ...schemas.cannabis_strain import (
 )
 from ...services.cannabis_strain_service import CannabisStrainService
 from ...services.privacy_audit import PrivacyAuditLogger
+from ...utils.pagination_utils import PaginationHelper
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import get_age_verified_user, verify_age_for_user
 
 router = APIRouter(prefix="/cannabis", tags=["cannabis-strains"])
 
@@ -104,17 +106,6 @@ def require_admin(user: User):
     """Require admin access."""
     if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
-
-
-async def require_age_verified(db: AsyncSession, user: User):
-    """Require the user has verified their age (21+)."""
-    verification = await CannabisStrainService.check_age_verification(db, user.id)
-    if not verification:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Age verification required. You must confirm you are 21+ to access cannabis strain information."
-        )
-    return verification
 
 
 # ============================================================================
@@ -192,10 +183,10 @@ async def get_legal_disclaimers():
 @router.get("/age-verification/status", response_model=AgeVerificationStatus)
 async def check_age_verification_status(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Check if the current user has verified their age."""
-    verification = await CannabisStrainService.check_age_verification(db, current_user.id)
+    verification = await CannabisStrainService.check_age_verification(db, verified_user.id)
     return AgeVerificationStatus(
         is_verified=verification is not None,
         verified_at=verification.verified_at if verification else None,
@@ -206,14 +197,14 @@ async def check_age_verification_status(
 @router.get("/age-verification", response_model=AgeVerificationStatus)
 async def get_age_verification(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get the current age verification status for the user.
 
     Returns verification status, verified timestamp, and terms version.
     """
-    verification = await CannabisStrainService.check_age_verification(db, current_user.id)
+    verification = await CannabisStrainService.check_age_verification(db, verified_user.id)
     return AgeVerificationStatus(
         is_verified=verification is not None,
         verified_at=verification.verified_at if verification else None,
@@ -226,7 +217,7 @@ async def verify_age(
     request: Request,
     verification_data: AgeVerificationRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Verify that the user is 21 years of age or older.
@@ -239,7 +230,7 @@ async def verify_age(
     """
     verification = await CannabisStrainService.verify_age(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         ip_address=request.client.host if request.client else None,
         user_agent=request.headers.get("user-agent"),
     )
@@ -252,14 +243,14 @@ async def verify_age(
 @router.delete("/age-verification", status_code=status.HTTP_204_NO_CONTENT)
 async def revoke_age_verification(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Revoke age verification.
 
     This will prevent access to strain information until re-verified.
     """
-    success = await CannabisStrainService.revoke_age_verification(db, current_user.id)
+    success = await CannabisStrainService.revoke_age_verification(db, verified_user.id)
     if not success:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No age verification found")
     return None
@@ -288,14 +279,14 @@ async def list_strains(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Search and filter cannabis strains.
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     strains, total = await CannabisStrainService.search_strains(
         db=db,
@@ -324,7 +315,7 @@ async def list_strains(
         total=total,
         page=page,
         per_page=per_page,
-        total_pages=(total + per_page - 1) // per_page,
+        total_pages=PaginationHelper.calculate_total_pages(total, per_page),
     )
 
 
@@ -334,21 +325,21 @@ async def get_strain(
     request: Request,
     strain_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get detailed information about a specific strain.
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     strain = await CannabisStrainService.get_strain(db, strain_id)
     if not strain:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
 
     if not strain.is_published:
-        require_staff(current_user)
+        require_staff(verified_user)
 
     # Record anonymized view
     await CannabisStrainService.record_strain_view(db, strain_id)
@@ -386,21 +377,21 @@ async def get_strain_by_slug(
     request: Request,
     slug: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get strain by URL slug.
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     strain = await CannabisStrainService.get_strain_by_slug(db, slug)
     if not strain:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
 
     if not strain.is_published:
-        require_staff(current_user)
+        require_staff(verified_user)
 
     await CannabisStrainService.record_strain_view(db, strain.id)
 
@@ -414,14 +405,14 @@ async def get_similar_strains(
     strain_id: int,
     limit: int = Query(5, ge=1, le=20),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get strains similar to the given strain based on terpenes and effects.
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     similar = await CannabisStrainService.get_similar_strains(db, strain_id, limit)
 
@@ -444,14 +435,14 @@ async def get_strain_lineage(
     strain_id: int,
     depth: int = Query(3, ge=1, le=5),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get strain genetics/lineage tree.
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     lineage = await CannabisStrainService.get_strain_lineage(db, strain_id, depth)
     if not lineage:
@@ -464,7 +455,7 @@ async def get_strain_lineage(
 async def get_strain_dispensary_links(
     strain_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get local dispensary links for strain availability.
@@ -474,7 +465,7 @@ async def get_strain_dispensary_links(
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     links = await CannabisStrainService.get_dispensary_links(db, strain_id)
     return [DispensaryLinkResponse.model_validate(link) for link in links]
@@ -489,7 +480,7 @@ async def get_strain_dispensary_links(
 async def create_strain(
     strain_data: CannabisStrainCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Create a new cannabis strain (staff only)."""
     require_staff(current_user)
@@ -507,10 +498,10 @@ async def update_strain(
     strain_id: int,
     strain_data: CannabisStrainUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Update a cannabis strain (staff only)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     strain = await CannabisStrainService.update_strain(
         db=db,
@@ -528,7 +519,7 @@ async def update_strain(
 async def verify_strain(
     strain_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Mark a strain as verified (staff only)."""
     require_staff(current_user)
@@ -548,10 +539,10 @@ async def verify_strain(
 async def delete_strain(
     strain_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Delete a cannabis strain (admin only)."""
-    require_admin(current_user)
+    require_admin(verified_user)
 
     success = await CannabisStrainService.delete_strain(db, strain_id)
     if not success:
@@ -566,7 +557,7 @@ async def add_terpene_to_strain(
     strain_id: int,
     terpene_data: TerpeneProfileCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Add a terpene profile to a strain (staff only)."""
     require_staff(current_user)
@@ -595,14 +586,14 @@ async def list_terpenes(
     request: Request,
     query: Optional[str] = Query(None, max_length=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get terpene educational information.
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     terpenes = await CannabisStrainService.get_terpene_education(db, query)
     return [TerpeneEducationResponse.model_validate(t) for t in terpenes]
@@ -616,14 +607,14 @@ async def get_strains_by_terpene(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get strains containing a specific terpene.
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     strains, total = await CannabisStrainService.get_strains_by_terpene(
         db=db,
@@ -637,7 +628,7 @@ async def get_strains_by_terpene(
         total=total,
         page=page,
         per_page=per_page,
-        total_pages=(total + per_page - 1) // per_page,
+        total_pages=PaginationHelper.calculate_total_pages(total, per_page),
     )
 
 
@@ -651,7 +642,7 @@ async def create_review(
     strain_id: int,
     review_data: StrainReviewCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Submit a strain review.
@@ -659,7 +650,7 @@ async def create_review(
     Reviews are moderated before publication.
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     # Ensure strain exists
     strain = await CannabisStrainService.get_strain(db, strain_id, load_relationships=False)
@@ -685,14 +676,14 @@ async def get_strain_reviews(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get approved reviews for a strain.
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     reviews, total = await CannabisStrainService.get_strain_reviews(
         db=db,
@@ -714,14 +705,14 @@ async def get_my_reviews(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get the current user's reviews."""
-    await require_age_verified(db, current_user)
+    
 
     reviews, _ = await CannabisStrainService.get_user_reviews(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         page=page,
         per_page=per_page,
     )
@@ -733,10 +724,10 @@ async def update_review(
     review_id: int,
     review_data: StrainReviewUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Update your own review."""
-    await require_age_verified(db, current_user)
+    
 
     review = await CannabisStrainService.update_review(
         db=db,
@@ -756,36 +747,27 @@ async def delete_review(
     review_id: int,
     delete_data: ReviewDeleteRequest = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Delete a review (author or staff only)."""
-    from sqlalchemy import select
-    from ...models.cannabis_strain import StrainReview
-    from datetime import datetime, timezone
-
-    await require_age_verified(db, current_user)
-
-    # Fetch the review
-    result = await db.execute(select(StrainReview).filter(StrainReview.id == review_id))
-    review = result.scalar_one_or_none()
-
+    # Check authorization
+    review = await CannabisStrainService.get_review(db, review_id)
     if not review:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
 
-    # Check authorization
-    is_author = review.user_id == current_user.id
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
+    is_author = review.user_id == verified_user.id
+    is_staff = verified_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
 
     if not (is_author or is_staff):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to delete this review")
 
-    # Soft delete the review
-    review.is_deleted = True
-    review.deleted_at = datetime.now(timezone.utc)
-    review.deleted_by_id = current_user.id
-    review.deletion_reason = delete_data.reason if delete_data else None
-
-    await db.commit()
+    # Use service method for soft delete
+    await CannabisStrainService.soft_delete_review(
+        db=db,
+        review_id=review_id,
+        user_id=verified_user.id,
+        deletion_reason=delete_data.reason if delete_data else None,
+    )
     return None
 
 
@@ -794,10 +776,10 @@ async def delete_review(
 async def vote_review_helpful(
     review_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Mark a review as helpful."""
-    await require_age_verified(db, current_user)
+    
 
     success = await CannabisStrainService.vote_review_helpful(
         db=db,
@@ -819,7 +801,7 @@ async def vote_review_helpful(
 async def create_journal_entry(
     entry_data: JournalEntryCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Create a personal strain journal entry.
@@ -827,7 +809,7 @@ async def create_journal_entry(
     This is private data that is never shared or used for analytics.
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     entry = await CannabisStrainService.create_journal_entry(
         db=db,
@@ -845,14 +827,14 @@ async def get_journal_entries(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get your personal journal entries."""
-    await require_age_verified(db, current_user)
+    
 
     entries, total = await CannabisStrainService.get_user_journal_entries(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         strain_id=strain_id,
         start_date=start_date,
         end_date=end_date,
@@ -873,10 +855,10 @@ async def update_journal_entry(
     entry_id: int,
     entry_data: JournalEntryUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Update a journal entry."""
-    await require_age_verified(db, current_user)
+    
 
     entry = await CannabisStrainService.update_journal_entry(
         db=db,
@@ -894,15 +876,15 @@ async def update_journal_entry(
 async def delete_journal_entry(
     entry_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Delete a journal entry."""
-    await require_age_verified(db, current_user)
+    
 
     success = await CannabisStrainService.delete_journal_entry(
         db=db,
         entry_id=entry_id,
-        user_id=current_user.id,
+        user_id=verified_user.id,
     )
     if not success:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Journal entry not found")
@@ -919,7 +901,7 @@ async def delete_journal_entry(
 async def log_consumption(
     log_data: ConsumptionLogCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Quick consumption log.
@@ -927,11 +909,11 @@ async def log_consumption(
     This is private data that can be deleted at any time.
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     log = await CannabisStrainService.log_consumption(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         data=log_data.model_dump(),
     )
     return ConsumptionLogResponse.model_validate(log)
@@ -942,10 +924,10 @@ async def get_consumption_logs(
     page: int = Query(1, ge=1),
     per_page: int = Query(50, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get your consumption logs."""
-    await require_age_verified(db, current_user)
+    
 
     logs, _ = await CannabisStrainService.get_consumption_logs(
         db=db,
@@ -959,14 +941,14 @@ async def get_consumption_logs(
 @router.delete("/consumption-log/all", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_all_consumption_logs(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Delete all consumption logs (privacy feature)."""
-    await require_age_verified(db, current_user)
+    
 
     await CannabisStrainService.delete_all_consumption_logs(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
     )
     return None
 
@@ -980,10 +962,10 @@ async def delete_all_consumption_logs(
 async def create_strain_list(
     list_data: StrainListCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Create a new strain list."""
-    await require_age_verified(db, current_user)
+    
 
     strain_list = await CannabisStrainService.create_strain_list(
         db=db,
@@ -996,12 +978,12 @@ async def create_strain_list(
 @router.get("/lists", response_model=List[StrainListResponse])
 async def get_my_strain_lists(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get your strain lists."""
-    await require_age_verified(db, current_user)
+    
 
-    lists = await CannabisStrainService.get_user_strain_lists(db, current_user.id)
+    lists = await CannabisStrainService.get_user_strain_lists(db, verified_user.id)
     return [StrainListResponse.model_validate(lst) for lst in lists]
 
 
@@ -1009,10 +991,10 @@ async def get_my_strain_lists(
 async def get_strain_list(
     list_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get a strain list by ID."""
-    await require_age_verified(db, current_user)
+    
 
     strain_list = await CannabisStrainService.get_strain_list(
         db=db,
@@ -1031,51 +1013,23 @@ async def update_strain_list(
     data: StrainListCreate,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Update a strain list (name, description, privacy settings).
 
     Privacy changes are logged in the audit trail for compliance.
     """
-    from sqlalchemy import select
-    from ...models.cannabis_strain import PatronStrainList
-
-    await require_age_verified(db, current_user)
-
-    # Get the list
-    result = await db.execute(
-        select(PatronStrainList).where(
-            PatronStrainList.id == list_id,
-            PatronStrainList.user_id == current_user.id,
-        )
+    # Use service method for update
+    strain_list = await CannabisStrainService.update_strain_list(
+        db=db,
+        list_id=list_id,
+        user_id=verified_user.id,
+        data=data.model_dump(),
+        privacy_audit_logger=PrivacyAuditLogger,
     )
-    strain_list = result.scalar_one_or_none()
 
     if not strain_list:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
-
-    # Track old privacy value for audit logging
-    old_is_public = strain_list.is_public
-
-    # Update fields
-    strain_list.name = data.name
-    strain_list.description = data.description
-    strain_list.is_public = data.is_public
-
-    # Log privacy changes to audit trail
-    if data.is_public != old_is_public:
-        await PrivacyAuditLogger.log_strain_list_privacy_change(
-            db=db,
-            user_id=current_user.id,
-            list_id=list_id,
-            old_is_public=old_is_public,
-            new_is_public=data.is_public,
-            ip_address=request.client.host if request.client else None,
-            user_agent=request.headers.get("User-Agent", "")[:500],
-        )
-
-    await db.commit()
-    await db.refresh(strain_list)
 
     return StrainListResponse.model_validate(strain_list)
 
@@ -1085,15 +1039,15 @@ async def add_strain_to_list(
     list_id: int,
     item_data: StrainListItemAdd,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Add a strain to a list."""
-    await require_age_verified(db, current_user)
+    
 
     item = await CannabisStrainService.add_strain_to_list(
         db=db,
         list_id=list_id,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         strain_id=item_data.strain_id,
         notes=item_data.notes,
     )
@@ -1108,10 +1062,10 @@ async def remove_strain_from_list(
     list_id: int,
     strain_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Remove a strain from a list."""
-    await require_age_verified(db, current_user)
+    
 
     success = await CannabisStrainService.remove_strain_from_list(
         db=db,
@@ -1133,12 +1087,12 @@ async def remove_strain_from_list(
 @router.get("/preferences", response_model=TolerancePreferencesResponse)
 async def get_preferences(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get your tolerance and preference settings."""
-    await require_age_verified(db, current_user)
+    
 
-    prefs = await CannabisStrainService.get_tolerance_preferences(db, current_user.id)
+    prefs = await CannabisStrainService.get_tolerance_preferences(db, verified_user.id)
     if not prefs:
         # Return empty preferences
         return TolerancePreferencesResponse(
@@ -1163,10 +1117,10 @@ async def get_preferences(
 async def update_preferences(
     prefs_data: TolerancePreferencesUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Update your tolerance and preference settings."""
-    await require_age_verified(db, current_user)
+    
 
     prefs = await CannabisStrainService.update_tolerance_preferences(
         db=db,
@@ -1201,11 +1155,7 @@ async def list_education_resources(
     """
     # If requesting non-youth content, require age verification
     if youth_appropriate is not True and current_user:
-        try:
-            await require_age_verified(db, current_user)
-            age_verified = True
-        except HTTPException:
-            age_verified = False
+        age_verified = await verify_age_for_user(db, current_user)
     else:
         age_verified = False
 
@@ -1241,13 +1191,19 @@ async def get_education_resource(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     # Check age verification if required
-    if resource.age_verification_required and current_user:
-        await require_age_verified(db, current_user)
-    elif resource.age_verification_required:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Age verification required to access this content"
-        )
+    if resource.age_verification_required:
+        if verified_user:
+            is_age_verified = await verify_age_for_user(db, verified_user)
+            if not is_age_verified:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Age verification required to access this content"
+                )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Age verification required to access this content"
+            )
 
     # Increment view count
     await CannabisStrainService.increment_resource_view(db, resource_id)
@@ -1259,7 +1215,7 @@ async def get_education_resource(
 async def create_education_resource(
     resource_data: EducationResourceCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Create educational content (staff only)."""
     require_staff(current_user)
@@ -1282,7 +1238,7 @@ async def create_education_resource(
 async def list_medical_conditions(
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get medical condition resources.
@@ -1290,7 +1246,7 @@ async def list_medical_conditions(
     Includes disclaimers that this is not medical advice.
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     conditions = await CannabisStrainService.get_medical_conditions(db)
     return [MedicalConditionResponse.model_validate(c) for c in conditions]
@@ -1300,10 +1256,10 @@ async def list_medical_conditions(
 async def get_medical_condition(
     condition_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get a medical condition resource with suggested strains."""
-    await require_age_verified(db, current_user)
+    
 
     condition = await CannabisStrainService.get_medical_condition(db, condition_id)
     if not condition:
@@ -1321,10 +1277,10 @@ async def get_strains_for_condition(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get suggested strains for a medical condition."""
-    await require_age_verified(db, current_user)
+    
 
     strains, total = await CannabisStrainService.get_strains_for_condition(
         db=db,
@@ -1338,7 +1294,7 @@ async def get_strains_for_condition(
         total=total,
         page=page,
         per_page=per_page,
-        total_pages=(total + per_page - 1) // per_page,
+        total_pages=PaginationHelper.calculate_total_pages(total, per_page),
     )
 
 
@@ -1355,14 +1311,14 @@ async def list_discussions(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     List discussion threads.
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     threads, total = await CannabisStrainService.get_discussion_threads(
         db=db,
@@ -1383,7 +1339,7 @@ async def list_discussions(
 async def create_discussion(
     thread_data: DiscussionThreadCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Create a discussion thread.
@@ -1391,7 +1347,7 @@ async def create_discussion(
     Threads are moderated before publication.
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     thread = await CannabisStrainService.create_discussion_thread(
         db=db,
@@ -1405,10 +1361,10 @@ async def create_discussion(
 async def get_discussion(
     thread_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get a discussion thread with replies."""
-    await require_age_verified(db, current_user)
+    
 
     thread = await CannabisStrainService.get_discussion_thread(db, thread_id)
     if not thread:
@@ -1422,10 +1378,10 @@ async def create_reply(
     thread_id: int,
     reply_data: DiscussionReplyCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Reply to a discussion thread."""
-    await require_age_verified(db, current_user)
+    
 
     reply = await CannabisStrainService.create_discussion_reply(
         db=db,
@@ -1446,7 +1402,7 @@ async def create_reply(
 async def submit_question(
     question_data: StaffQAQuestionCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Submit a question to library staff.
@@ -1454,7 +1410,7 @@ async def submit_question(
     Staff provide general informational answers, not recommendations.
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     question = await CannabisStrainService.create_question(
         db=db,
@@ -1487,7 +1443,7 @@ async def answer_question(
     question_id: int,
     answer_data: StaffQAAnswer,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Answer a patron question (staff only)."""
     require_staff(current_user)
@@ -1534,7 +1490,7 @@ async def list_upcoming_events(
 async def register_for_event(
     event_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Register for an event."""
     # Check age verification if event requires it
@@ -1555,15 +1511,15 @@ async def register_for_event(
 async def create_event(
     event_data: CannabisEventCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Create a cannabis education event (staff only)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     event = await CannabisStrainService.create_event(
         db=db,
         data=event_data.model_dump(),
-        created_by=current_user,
+        created_by=verified_user,
     )
     return CannabisEventResponse.model_validate(event)
 
@@ -1578,10 +1534,10 @@ async def create_event(
 async def report_content(
     report_data: ContentReportCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Report content for moderation."""
-    await require_age_verified(db, current_user)
+    
 
     await CannabisStrainService.report_content(
         db=db,
@@ -1605,10 +1561,10 @@ async def get_moderation_queue(
     page: int = Query(1, ge=1),
     per_page: int = Query(50, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get content moderation queue (staff only)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     items, _ = await CannabisStrainService.get_moderation_queue(
         db=db,
@@ -1625,7 +1581,7 @@ async def moderate_review(
     review_id: int,
     action_data: ReviewModerationAction,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Moderate a review (staff only)."""
     require_staff(current_user)
@@ -1654,10 +1610,10 @@ async def get_popular_strains(
     days: int = Query(30, ge=1, le=365),
     limit: int = Query(10, ge=1, le=50),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get most viewed strains (staff only, anonymized data)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     popular = await CannabisStrainService.get_popular_strains(
         db=db,
@@ -1702,14 +1658,14 @@ async def list_research_references(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get peer-reviewed research references.
 
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     references, _ = await CannabisStrainService.get_research_references(
         db=db,
@@ -1730,7 +1686,7 @@ async def list_research_references(
 async def get_staff_training_resources(
     category: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """Get staff training resources (staff only)."""
     require_staff(current_user)
@@ -1750,7 +1706,7 @@ async def get_drug_interactions(
     request: Request,
     drug_name: Optional[str] = Query(None, max_length=200),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get drug interaction warnings.
@@ -1758,7 +1714,7 @@ async def get_drug_interactions(
     Important: Always consult a pharmacist or doctor about drug interactions.
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     interactions = await CannabisStrainService.get_drug_interactions(db, drug_name)
     return {
@@ -1774,7 +1730,7 @@ async def get_drug_interactions(
 @router.get("/consumption-log/all", response_model=List[ConsumptionLogResponse])
 async def get_consumption_log_all(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get all consumption logs for the current user.
@@ -1783,7 +1739,7 @@ async def get_consumption_log_all(
     Private data that is never shared or used for analytics.
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     logs, _ = await CannabisStrainService.get_consumption_logs(
         db=db,
@@ -1801,7 +1757,7 @@ async def get_discussions__thread_id__replies(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get all replies to a discussion thread.
@@ -1809,7 +1765,7 @@ async def get_discussions__thread_id__replies(
     Returns paginated list of approved replies to the specified thread.
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     # Verify thread exists first
     thread = await CannabisStrainService.get_discussion_thread(db, thread_id)
@@ -1855,13 +1811,19 @@ async def get_events__event_id__register(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     # Check age verification if event requires it
-    if event.requires_age_verification and current_user:
-        await require_age_verified(db, current_user)
-    elif event.requires_age_verification and not current_user:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Age verification required to view this event"
-        )
+    if event.requires_age_verification:
+        if current_user:
+            is_age_verified = await verify_age_for_user(db, current_user)
+            if not is_age_verified:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Age verification required to view this event"
+                )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Age verification required to view this event"
+            )
 
     return CannabisEventResponse.model_validate(event)
 
@@ -1871,7 +1833,7 @@ async def get_events__event_id__register(
 async def get_journal__entry_id_(
     entry_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get a specific journal entry by ID.
@@ -1880,19 +1842,12 @@ async def get_journal__entry_id_(
     This is private data that is never shared or used for analytics.
     Requires age verification (21+).
     """
-    from sqlalchemy import select
-    from ...models.cannabis_strain import StrainJournalEntry
-
-    await require_age_verified(db, current_user)
-
-    # Fetch the journal entry
-    result = await db.execute(
-        select(StrainJournalEntry).where(
-            StrainJournalEntry.id == entry_id,
-            StrainJournalEntry.user_id == current_user.id,
-        )
+    # Use service method to fetch the journal entry
+    entry = await CannabisStrainService.get_journal_entry(
+        db=db,
+        entry_id=entry_id,
+        user_id=verified_user.id,
     )
-    entry = result.scalar_one_or_none()
 
     if not entry:
         raise HTTPException(
@@ -1910,7 +1865,7 @@ async def get_lists__list_id__strains(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get all strains in a strain list.
@@ -1919,13 +1874,13 @@ async def get_lists__list_id__strains(
     Accessible to list owner or if list is public.
     Requires age verification (21+).
     """
-    await require_age_verified(db, current_user)
+    
 
     # Get the list with strains
     strain_list = await CannabisStrainService.get_strain_list(
         db=db,
         list_id=list_id,
-        user_id=current_user.id,
+        user_id=verified_user.id,
     )
     if not strain_list:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
@@ -1947,7 +1902,7 @@ async def get_lists__list_id__strains__strain_id_(
     list_id: int,
     strain_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    verified_user: User = Depends(get_age_verified_user),
 ):
     """
     Get a specific strain from a strain list.
@@ -1957,26 +1912,18 @@ async def get_lists__list_id__strains__strain_id_(
     Accessible to list owner or if list is public.
     Requires age verification (21+).
     """
-    from sqlalchemy import select
-    from ...models.cannabis_strain import PatronStrainList, PatronStrainListItem
-
-    await require_age_verified(db, current_user)
-
-    # Verify list exists and user has access
-    list_result = await db.execute(
-        select(PatronStrainList).where(
-            PatronStrainList.id == list_id
-        ).options(
-            selectinload(PatronStrainList.items).selectinload(PatronStrainListItem.strain)
-        )
+    # Use service method to get the strain list
+    strain_list = await CannabisStrainService.get_strain_list(
+        db=db,
+        list_id=list_id,
+        user_id=verified_user.id,
     )
-    strain_list = list_result.scalar_one_or_none()
 
     if not strain_list:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
 
     # Check access: must be owner or list must be public
-    if strain_list.user_id != current_user.id and not strain_list.is_public:
+    if strain_list.user_id != verified_user.id and not strain_list.is_public:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to this list")
 
     # Find the strain in the list
