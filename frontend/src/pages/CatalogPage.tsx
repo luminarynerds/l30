@@ -30,7 +30,7 @@ import {
   ArrowUpDown,
 } from 'lucide-react'
 import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection, searchCatalog } from '@/services/api'
-import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 import { CatalogItemSkeletonList } from '@/components/skeletons/CatalogItemSkeleton'
@@ -390,7 +390,7 @@ export default function CatalogPage(): React.ReactElement {
     preferPagination,
     noFOMO,
     announceToScreenReader,
-  } = useAccessibility()
+  } = useUnifiedAccessibility()
 
   const [searchParams] = useSearchParams()
   const [searchQuery, setSearchQuery] = useState('')

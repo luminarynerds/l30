@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { AlertCircle, CheckCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
-import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
+import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnifiedAccessibility'
 
 interface ConfirmDialogProps {
   isOpen: boolean
@@ -31,14 +31,8 @@ export default function ConfirmDialog({
   const previousActiveElement = useRef<HTMLElement | null>(null)
 
   // Access accessibility settings for reduce motion
-  let reduceMotion = false
-  try {
-    const accessibility = useAccessibility()
-    reduceMotion = accessibility.reduceMotion
-  } catch {
-    // If not wrapped in AccessibilityProvider, use browser preference
-    reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  }
+  const { settings } = useUnifiedAccessibility()
+  const reduceMotion = settings.sensory?.reduceMotion || false
 
   // Store the previously focused element and restore on close
   useEffect(() => {
