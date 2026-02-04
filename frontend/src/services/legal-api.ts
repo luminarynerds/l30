@@ -1280,6 +1280,13 @@ export interface LegalCollection {
   icon: string | null
   color_code: string | null
   available_languages: string[]
+  // Librarian recommendations - Priority 1
+  estimated_cost_min: number
+  estimated_cost_max: number | null
+  cost_description: string | null
+  fee_waiver_available: boolean
+  resource_details: Record<string, unknown>[]
+  last_reviewed_date: string | null
   view_count: number
   click_through_count: number
   completion_count: number

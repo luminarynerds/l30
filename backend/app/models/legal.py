@@ -1819,6 +1819,12 @@ class LegalCollection(Base):
     success_outcomes = Column(JSONB, default=list)  # What user should accomplish
     reading_level = Column(String(50), default="college")  # Reading level of content
 
+    # Cost information (Librarian recommendation - Priority 1)
+    estimated_cost_min = Column(Integer, default=0)  # Min cost in dollars
+    estimated_cost_max = Column(Integer)  # Max cost in dollars (null = no cost)
+    cost_description = Column(String(255))  # e.g., "Court filing fee only"
+    fee_waiver_available = Column(Boolean, default=True)  # Can costs be waived?
+
     # Content fields
     step_by_step_summary = Column(JSONB, default=list)  # Array of step summaries
     icon = Column(String(50))  # Icon identifier (e.g., "home", "briefcase")
@@ -1833,6 +1839,12 @@ class LegalCollection(Base):
     completion_count = Column(Integer, default=0)
     helpful_count = Column(Integer, default=0)
     unhelpful_count = Column(Integer, default=0)
+
+    # Resource details (Librarian recommendation - Priority 1)
+    resource_details = Column(JSONB, default=list)  # Detailed list of what's inside
+
+    # Trust & maintenance (Librarian recommendation - Priority 1)
+    last_reviewed_date = Column(DateTime(timezone=True))  # When content was last verified
 
     # Status & publishing
     is_published = Column(Boolean, default=False, nullable=False)
