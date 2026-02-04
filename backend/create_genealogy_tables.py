@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
-"""Create genealogy tables directly using SQLAlchemy."""
+"""Create genealogy tables directly using SQLAlchemy.
+
+Required environment variables:
+- DATABASE_URL: PostgreSQL connection string (required - no default hardcoded value)
+"""
 import asyncio
 import os
+import sys
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 async def create_tables():
     """Create genealogy tables."""
-    database_url = os.getenv('DATABASE_URL', 'postgresql://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library')
+    # DATABASE_URL must be provided - no hardcoded fallback for security
+    database_url = os.getenv('DATABASE_URL')
+    if not database_url:
+        print("ERROR: DATABASE_URL environment variable is required")
+        print("Please set DATABASE_URL before running this script")
+        sys.exit(1)
 
     # Convert to async URL
     async_url = database_url.replace('postgresql://', 'postgresql+asyncpg://')

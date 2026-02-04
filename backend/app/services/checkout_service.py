@@ -7,6 +7,8 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+# From circulation_config - uses time_config
+from ..core.circulation_config import LOAN_PERIOD_DAYS
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.lifecycle import LifecycleEventType
@@ -24,8 +26,8 @@ from ..core.error_codes import ErrorCode
 
 logger = logging.getLogger(__name__)
 
-# Configuration constants
-LOAN_PERIOD_DAYS = 21
+# Configuration constants (From circulation_config -> time_config.circulation)
+# LOAN_PERIOD_DAYS imported from circulation_config
 
 
 def utc_now() -> datetime:

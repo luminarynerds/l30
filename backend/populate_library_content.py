@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+"""Populate library content (books, audiobooks, DVDs, events).
+
+Required environment variables:
+- DATABASE_URL: PostgreSQL connection string (required - no default hardcoded value)
+"""
 import sys, os
 sys.path.insert(0, "/app")
 from datetime import datetime, timedelta
@@ -7,7 +12,12 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@database:5432/lsc_library")
+# DATABASE_URL must be provided - no hardcoded fallback for security
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    print("ERROR: DATABASE_URL environment variable is required")
+    print("Please set DATABASE_URL before running this script")
+    sys.exit(1)
 engine = create_async_engine(DATABASE_URL)
 async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
