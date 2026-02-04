@@ -7,7 +7,7 @@
 
 import { useState, useCallback, useRef } from 'react';
 import { Download, Upload, Copy, Check, AlertCircle, Share2 } from 'lucide-react';
-import { useAccessibility } from '../hooks/useAccessibility';
+import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
 
@@ -114,7 +114,7 @@ export function SettingsExportImport({
   variant = 'panel',
   className = '',
 }: SettingsExportImportProps) {
-  const { settings, updateSetting } = useAccessibility();
+  const { settings, updateSetting } = useUnifiedAccessibility();
   const [importError, setImportError] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState(false);
   const [copied, setCopied] = useState(false);

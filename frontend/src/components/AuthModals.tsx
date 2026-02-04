@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { validateEmailLogin, validateCardLogin, validateRegistration } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
-import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
+import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnifiedAccessibility'
 import ConfirmDialog from './ConfirmDialog'
 
 interface AuthModalsProps {
@@ -27,9 +27,9 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
   const { login, register } = useAuth()
 
   // Access accessibility settings for reduce motion
-  // Hook must be called at the top level, not inside try-catch
-  // The hook will throw an error if provider is missing, which is intentional
-  const { reduceMotion } = useAccessibility()
+  // Using unified hook that works with UnifiedAccessibilityProvider
+  const { settings } = useUnifiedAccessibility()
+  const reduceMotion = settings.sensory?.reduceMotion || false
 
   // Store the previously focused element and restore on close
   useEffect(() => {
