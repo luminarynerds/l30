@@ -8,19 +8,18 @@ from . import (
     staff,
 )
 
-# Sub-module references for backward compatibility
+# Acquisition sub-modules
 from .acquisition import external as acquisition_external
-from .acquisition import main as acquisition
 from .acquisition import po as acquisition_po
 from .acquisition import selection as acquisition_selection
 from .acquisition import vendors as acquisition_vendors
 
+# Board sub-modules
 from .board import committees as board_committees
-from .board import main as board
 from .board import motions as board_motions
 from .board import public_comments as board_public_comments
 
-# Indie modules (note: no renaming needed, they're already clean)
+# Indie modules
 from .indie import authors as indie_authors
 from .indie import catalog as indie_catalog
 from .indie import content as indie_content
@@ -41,7 +40,6 @@ from .staff import circulation as staff_circulation
 from .staff import dashboard as staff_dashboard
 from .staff import fines as staff_fines
 from .staff import lost_damaged as staff_lost_damaged
-from .staff import main as staff
 from .staff import makerspace as staff_makerspace
 from .staff import outreach as staff_outreach
 from .staff import patrons_account as staff_patrons_account

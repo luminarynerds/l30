@@ -1,7 +1,12 @@
 # Acquisition API sub-routers
 from . import external, main, po, selection, vendors
 
+# Expose main router for backward compatibility
+# Usage: acquisition.router (as before) OR acquisition.main.router (new structure)
+router = main.router
+
 __all__ = [
+    "router",  # Main router for FastAPI include_router
     "external",
     "main",
     "po",
