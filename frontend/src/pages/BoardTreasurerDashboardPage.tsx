@@ -380,6 +380,24 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
     staleTime: 5 * 60 * 1000,
   })
 
+  const { data: funds, isLoading: fundsLoading } = useQuery({
+    queryKey: ['board-funds'],
+    queryFn: async () => {
+      const res = await fetchApi('/financial/board/funds')
+      return res.json() as Promise<any>
+    },
+    staleTime: 10 * 60 * 1000,
+  })
+
+  const { data: acquisitionSpending, isLoading: acquisitionLoading } = useQuery({
+    queryKey: ['board-acquisition-spending'],
+    queryFn: async () => {
+      const res = await fetchApi(`/financial/board/acquisition-spending?year=${new Date().getFullYear()}`)
+      return res.json() as Promise<any>
+    },
+    staleTime: 10 * 60 * 1000,
+  })
+
   // ==================== Export Handlers ====================
 
   const handleExport = useCallback(
@@ -607,6 +625,57 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
           }
           loading={budgetLoading}
           onExport={() => handleExport('budget_vs_actual')}
+        />
+
+        {/* Fund Management */}
+        <DataTable
+          title="Fund Management & Allocations"
+          headers={['Fund Name', 'Balance', 'Allocated', 'Spent', 'Utilization']}
+          rows={
+            funds?.funds
+              ? funds.funds.map((fund: any) => ({
+                  'Fund Name': fund.name,
+                  Balance: hideSensitiveData ? '••••••' : fund.balance,
+                  Allocated: hideSensitiveData ? '••••••' : fund.allocated,
+                  Spent: hideSensitiveData ? '••••••' : fund.spent,
+                  Utilization: `${fund.utilization_percentage.toFixed(1)}%`,
+                }))
+              : []
+          }
+          loading={fundsLoading}
+        />
+
+        {/* Acquisition Spending */}
+        <DataTable
+          title="Acquisition Spending by Category"
+          headers={['Category', 'Spent', 'Budget', 'Utilization']}
+          rows={
+            acquisitionSpending?.by_category
+              ? acquisitionSpending.by_category.map((cat: any) => ({
+                  Category: cat.category,
+                  Spent: hideSensitiveData ? '••••••' : cat.spent,
+                  Budget: hideSensitiveData ? '••••••' : cat.budget,
+                  Utilization: `${((cat.spent / cat.budget) * 100).toFixed(1)}%`,
+                }))
+              : []
+          }
+          loading={acquisitionLoading}
+        />
+
+        {/* Top Vendors */}
+        <DataTable
+          title="Top Acquisition Vendors"
+          headers={['Vendor', 'Spending', 'Orders']}
+          rows={
+            acquisitionSpending?.top_vendors
+              ? acquisitionSpending.top_vendors.map((vendor: any) => ({
+                  Vendor: vendor.name,
+                  Spending: hideSensitiveData ? '••••••' : vendor.spending,
+                  Orders: vendor.orders,
+                }))
+              : []
+          }
+          loading={acquisitionLoading}
         />
 
         {/* Summary Statistics */}

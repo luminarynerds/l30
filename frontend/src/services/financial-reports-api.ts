@@ -319,3 +319,155 @@ export async function downloadReport(
   document.body.removeChild(link)
   window.URL.revokeObjectURL(url)
 }
+
+// ==================== Board-Specific Functions ====================
+
+export interface BoardDashboardSummary {
+  total_revenue: number
+  total_collected: number
+  total_outstanding: number
+  collection_rate: number
+  collection_rate_percentage: number
+  outstanding_balance: number
+  delinquent_count: number
+  budget_variance: number
+  budget_variance_percentage: number
+}
+
+export interface Fund {
+  id: number
+  name: string
+  description: string
+  balance: number
+  allocated: number
+  spent: number
+  remaining: number
+  utilization_percentage: number
+}
+
+export interface FundOverview {
+  funds: Fund[]
+  total_balance: number
+  total_allocated: number
+  total_spent: number
+}
+
+export interface AcquisitionSpending {
+  year: number
+  total_spending: number
+  by_category: Array<{
+    category: string
+    spent: number
+    budget: number
+  }>
+  top_vendors: Array<{
+    name: string
+    spending: number
+    orders: number
+  }>
+  budget_utilization: number
+}
+
+export interface FinancialHealth {
+  collection_effectiveness: {
+    rate: number
+    status: string
+  }
+  days_sales_outstanding: number
+  cash_flow_status: {
+    collected: number
+    outstanding: number
+    receivables: number
+  }
+  liquidity_indicators: {
+    current_ratio: number
+    quick_ratio: number
+  }
+  delinquency_status: {
+    accounts_30_days: number
+    accounts_60_days: number
+    accounts_90_plus_days: number
+  }
+  overall_health_score: number
+}
+
+/**
+ * Get board dashboard summary
+ *
+ * @param token - Authentication token
+ * @returns Dashboard summary with key metrics
+ */
+export async function getBoardDashboardSummary(
+  token: string
+): Promise<BoardDashboardSummary> {
+  const response = await fetchApi('/financial/board/dashboard-summary', {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch dashboard summary: ${response.statusText}`)
+  }
+
+  return response.json()
+}
+
+/**
+ * Get board funds overview
+ *
+ * @param token - Authentication token
+ * @returns Fund balances and allocations
+ */
+export async function getBoardFunds(token: string): Promise<FundOverview> {
+  const response = await fetchApi('/financial/board/funds', {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch board funds: ${response.statusText}`)
+  }
+
+  return response.json()
+}
+
+/**
+ * Get acquisition spending analysis
+ *
+ * @param token - Authentication token
+ * @param year - Year to analyze (optional)
+ * @returns Acquisition spending data
+ */
+export async function getAcquisitionSpending(
+  token: string,
+  year?: number
+): Promise<AcquisitionSpending> {
+  const params = new URLSearchParams()
+  if (year) params.append('year', year.toString())
+
+  const response = await fetchApi(`/financial/board/acquisition-spending?${params}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch acquisition spending: ${response.statusText}`)
+  }
+
+  return response.json()
+}
+
+/**
+ * Get financial health metrics
+ *
+ * @param token - Authentication token
+ * @returns Financial health indicators
+ */
+export async function getFinancialHealth(token: string): Promise<FinancialHealth> {
+  const response = await fetchApi('/financial/board/financial-health', {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch financial health: ${response.statusText}`)
+  }
+
+  return response.json()
+}
