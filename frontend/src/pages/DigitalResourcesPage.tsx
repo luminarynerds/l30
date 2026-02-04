@@ -520,14 +520,20 @@ export default function DigitalResourcesPage(): React.ReactElement {
           Movies, magazines, genealogy, language learning, music, and professional development.
         </p>
         <div className="space-y-3">
-          {otherResources.map(resource => (
-            <ResourceCard
-              key={resource.name}
-              resource={resource}
-              expanded={expandedItems.has(resource.name)}
-              onToggle={() => toggleItem(resource.name)}
-            />
-          ))}
+          {otherResources.length > 0 ? (
+            otherResources.map(resource => (
+              <ResourceCard
+                key={resource.name}
+                resource={resource}
+                expanded={expandedItems.has(resource.name)}
+                onToggle={() => toggleItem(resource.name)}
+              />
+            ))
+          ) : (
+            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+              No resources found in this category.
+            </div>
+          )}
         </div>
       </section>
 
