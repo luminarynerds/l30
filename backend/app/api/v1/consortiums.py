@@ -51,8 +51,8 @@ from ...schemas.multi_branch import (
     ConsortiumPatronLinkCreate,
     ConsortiumPatronLinkResponse,
 )
-from ...core.services.consortium_service import ConsortiumService
-from ...core.services.consortium_billing_service import ConsortiumBillingService
+from ...services.consortium_service import ConsortiumService
+from ...services.consortium_billing_service import ConsortiumBillingService
 
 
 router = APIRouter(prefix="/consortiums", tags=["consortiums"])
