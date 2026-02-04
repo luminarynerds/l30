@@ -75,6 +75,12 @@ class ReadingProgramCreate(BaseModel):
     )  # "minutes", "books", "pages"
     reading_goal_value: Optional[int] = Field(None, ge=1)
     is_active: bool = True
+    # School partnership fields
+    is_school_program: bool = False
+    partner_id: Optional[int] = None
+    curriculum_alignment: Optional[str] = Field(None, max_length=100)
+    grade_levels: List[str] = []
+    reading_levels: List[str] = []
 
 
 class ReadingProgramResponse(BaseModel):
@@ -92,6 +98,12 @@ class ReadingProgramResponse(BaseModel):
     reading_goal_type: Optional[str]
     reading_goal_value: Optional[int]
     is_active: bool
+    # School partnership fields
+    is_school_program: bool
+    partner_id: Optional[int]
+    curriculum_alignment: Optional[str]
+    grade_levels: List[str]
+    reading_levels: List[str]
     created_at: datetime
     created_by_id: Optional[int]
 
@@ -263,3 +275,119 @@ class LogEntryWithAchievementsResponse(BaseModel):
     log_entry: ReadingLogEntryResponse
     new_achievements: List[ReadingAchievementResponse]
     achievements_earned: int
+
+
+# ============================================================================
+# School Reading Partnership Schemas
+# ============================================================================
+
+
+class SharedReadingListItemCreate(BaseModel):
+    """Schema for adding item to shared reading list."""
+
+    isbn: Optional[str] = None
+    title: str = Field(..., min_length=1, max_length=500)
+    author: Optional[str] = Field(None, max_length=200)
+    reading_level: Optional[str] = None
+    description: Optional[str] = None
+    book_cover_url: Optional[str] = None
+    tags: List[str] = []
+    librarian_notes: Optional[str] = None
+    teacher_notes: Optional[str] = None
+
+
+class SharedReadingListItemResponse(BaseModel):
+    """Schema for shared reading list item response."""
+
+    id: int
+    reading_list_id: int
+    isbn: Optional[str]
+    title: str
+    author: Optional[str]
+    reading_level: Optional[str]
+    description: Optional[str]
+    book_cover_url: Optional[str]
+    tags: List[str]
+    librarian_notes: Optional[str]
+    teacher_notes: Optional[str]
+    suggested_by_id: Optional[int]
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class SharedReadingListCreate(BaseModel):
+    """Schema for creating a shared reading list."""
+
+    name: str = Field(..., min_length=1, max_length=300)
+    description: Optional[str] = None
+    partner_id: int
+    program_id: Optional[int] = None
+    curriculum_alignment: Optional[str] = Field(None, max_length=100)
+    grade_levels: List[str] = []
+    reading_levels: List[str] = []
+    topics: List[str] = []
+    is_active: bool = True
+
+
+class SharedReadingListResponse(BaseModel):
+    """Schema for shared reading list response."""
+
+    id: int
+    name: str
+    description: Optional[str]
+    partner_id: int
+    program_id: Optional[int]
+    curriculum_alignment: Optional[str]
+    grade_levels: List[str]
+    reading_levels: List[str]
+    topics: List[str]
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
+    created_by_id: Optional[int]
+    items: List[SharedReadingListItemResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class SchoolBadgeCreate(BaseModel):
+    """Schema for creating a school-specific badge."""
+
+    badge_name: str = Field(..., min_length=1, max_length=200)
+    badge_description: Optional[str] = None
+    badge_icon_url: Optional[str] = None
+    threshold_type: str = Field(..., pattern="^(minutes|books|pages|achievement_count|streak)$")
+    threshold_value: int = Field(..., ge=1)
+    is_active: bool = True
+
+
+class SchoolBadgeResponse(BaseModel):
+    """Schema for school badge response."""
+
+    id: int
+    partner_id: int
+    badge_name: str
+    badge_description: Optional[str]
+    badge_icon_url: Optional[str]
+    threshold_type: str
+    threshold_value: int
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class SchoolBadgeEarnedResponse(BaseModel):
+    """Schema for earned school badge."""
+
+    id: int
+    badge_id: int
+    user_id: int
+    earned_at: datetime
+
+    class Config:
+        from_attributes = True

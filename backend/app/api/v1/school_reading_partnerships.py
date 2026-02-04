@@ -1,0 +1,460 @@
+"""
+School Reading Partnerships API.
+Manages reading programs tied to schools, shared reading lists, and teacher dashboards.
+"""
+
+from datetime import datetime
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel
+from sqlalchemy import and_, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from ...core.database import get_db
+from ...core.rate_limit import limiter
+from ...models.outreach import OutreachPartner
+from ...models.reading import (
+    ReadingLogEntry,
+    ReadingProgram,
+    ReadingRegistration,
+    SchoolBadge,
+    SchoolBadgeEarned,
+    SharedReadingList,
+    SharedReadingListItem,
+)
+from ...models.user import User, UserRole
+from ...schemas.reading import (
+    SchoolBadgeCreate,
+    SchoolBadgeResponse,
+    SharedReadingListCreate,
+    SharedReadingListItemCreate,
+    SharedReadingListItemResponse,
+    SharedReadingListResponse,
+)
+from .auth import get_current_user
+
+router = APIRouter(prefix="/school-partnerships", tags=["school-partnerships"])
+
+
+def require_staff(user: User):
+    """Require staff access."""
+    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
+
+
+def require_teacher_or_staff(user: User):
+    """Require teacher or staff access."""
+    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        # Check if user is associated with a school as a teacher
+        if not user.metadata or "school_id" not in user.metadata:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="Teacher or staff access required"
+            )
+
+
+# ============================================================================
+# Shared Reading Lists - for librarian/teacher collaboration
+# ============================================================================
+
+
+@router.post(
+    "/schools/{school_id}/reading-lists", response_model=SharedReadingListResponse, status_code=status.HTTP_201_CREATED
+)
+@limiter.limit("60/minute")
+async def create_shared_reading_list(
+    request: Request,
+    school_id: int,
+    list_data: SharedReadingListCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a shared reading list for a school. Staff only."""
+    require_staff(current_user)
+
+    # Verify school exists
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
+    school = school_result.scalar_one_or_none()
+    if not school:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    # Create reading list
+    reading_list = SharedReadingList(
+        name=list_data.name,
+        description=list_data.description,
+        partner_id=school_id,
+        program_id=list_data.program_id,
+        curriculum_alignment=list_data.curriculum_alignment,
+        grade_levels=list_data.grade_levels,
+        reading_levels=list_data.reading_levels,
+        topics=list_data.topics,
+        is_active=list_data.is_active,
+        created_by_id=current_user.id,
+    )
+
+    db.add(reading_list)
+    await db.commit()
+    await db.refresh(reading_list)
+
+    return reading_list
+
+
+@router.get("/schools/{school_id}/reading-lists", response_model=List[SharedReadingListResponse])
+@limiter.limit("120/minute")
+async def list_school_reading_lists(
+    request: Request,
+    school_id: int,
+    active_only: bool = Query(False),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all reading lists for a school."""
+    # Verify school exists
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
+    school = school_result.scalar_one_or_none()
+    if not school:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    # Fetch reading lists
+    conditions = [SharedReadingList.partner_id == school_id]
+    if active_only:
+        conditions.append(SharedReadingList.is_active == True)
+
+    query = (
+        select(SharedReadingList)
+        .where(*conditions)
+        .options(selectinload(SharedReadingList.items))
+        .order_by(SharedReadingList.created_at.desc())
+    )
+
+    result = await db.execute(query)
+    reading_lists = result.scalars().unique().all()
+
+    return reading_lists
+
+
+@router.get("/reading-lists/{list_id}", response_model=SharedReadingListResponse)
+@limiter.limit("120/minute")
+async def get_reading_list(
+    request: Request,
+    list_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a specific reading list with all items."""
+    query = select(SharedReadingList).where(SharedReadingList.id == list_id).options(selectinload(SharedReadingList.items))
+
+    result = await db.execute(query)
+    reading_list = result.scalar_one_or_none()
+
+    if not reading_list:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading list not found")
+
+    return reading_list
+
+
+@router.post("/reading-lists/{list_id}/items", response_model=SharedReadingListItemResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("60/minute")
+async def add_item_to_reading_list(
+    request: Request,
+    list_id: int,
+    item_data: SharedReadingListItemCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Add a book item to a reading list. Staff or teacher."""
+    require_teacher_or_staff(current_user)
+
+    # Verify reading list exists
+    list_result = await db.execute(select(SharedReadingList).where(SharedReadingList.id == list_id))
+    reading_list = list_result.scalar_one_or_none()
+    if not reading_list:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading list not found")
+
+    # Create list item
+    list_item = SharedReadingListItem(
+        reading_list_id=list_id,
+        isbn=item_data.isbn,
+        title=item_data.title,
+        author=item_data.author,
+        reading_level=item_data.reading_level,
+        description=item_data.description,
+        book_cover_url=item_data.book_cover_url,
+        tags=item_data.tags,
+        librarian_notes=item_data.librarian_notes,
+        teacher_notes=item_data.teacher_notes,
+        suggested_by_id=current_user.id,
+    )
+
+    db.add(list_item)
+    await db.commit()
+    await db.refresh(list_item)
+
+    return list_item
+
+
+@router.delete("/reading-lists/{list_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("60/minute")
+async def remove_item_from_reading_list(
+    request: Request,
+    list_id: int,
+    item_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Remove an item from a reading list. Staff only."""
+    require_staff(current_user)
+
+    # Verify list item exists
+    item_result = await db.execute(
+        select(SharedReadingListItem).where(
+            and_(SharedReadingListItem.id == item_id, SharedReadingListItem.reading_list_id == list_id)
+        )
+    )
+    list_item = item_result.scalar_one_or_none()
+    if not list_item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List item not found")
+
+    await db.delete(list_item)
+    await db.commit()
+
+
+# ============================================================================
+# School Badges - school-specific achievements
+# ============================================================================
+
+
+@router.post(
+    "/schools/{school_id}/badges", response_model=SchoolBadgeResponse, status_code=status.HTTP_201_CREATED
+)
+@limiter.limit("60/minute")
+async def create_school_badge(
+    request: Request,
+    school_id: int,
+    badge_data: SchoolBadgeCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a school-specific badge. Staff only."""
+    require_staff(current_user)
+
+    # Verify school exists
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
+    school = school_result.scalar_one_or_none()
+    if not school:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    # Create badge
+    badge = SchoolBadge(
+        partner_id=school_id,
+        badge_name=badge_data.badge_name,
+        badge_description=badge_data.badge_description,
+        badge_icon_url=badge_data.badge_icon_url,
+        threshold_type=badge_data.threshold_type,
+        threshold_value=badge_data.threshold_value,
+        is_active=badge_data.is_active,
+    )
+
+    db.add(badge)
+    await db.commit()
+    await db.refresh(badge)
+
+    return badge
+
+
+@router.get("/schools/{school_id}/badges", response_model=List[SchoolBadgeResponse])
+@limiter.limit("120/minute")
+async def list_school_badges(
+    request: Request,
+    school_id: int,
+    active_only: bool = Query(False),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all badges for a school."""
+    # Verify school exists
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
+    school = school_result.scalar_one_or_none()
+    if not school:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    # Fetch badges
+    conditions = [SchoolBadge.partner_id == school_id]
+    if active_only:
+        conditions.append(SchoolBadge.is_active == True)
+
+    query = select(SchoolBadge).where(*conditions).order_by(SchoolBadge.created_at.desc())
+
+    result = await db.execute(query)
+    badges = result.scalars().all()
+
+    return badges
+
+
+# ============================================================================
+# Teacher Dashboard Data
+# ============================================================================
+
+
+class TeacherDashboardData(BaseModel):
+    """Teacher dashboard data model."""
+    school_id: int
+    school_name: str
+    active_reading_programs: List[dict]
+    student_registration_count: int
+    recent_reading_activity: List[dict]
+    class_progress_summary: dict
+    school_badges_available: List[SchoolBadgeResponse]
+
+
+@router.get("/teacher-dashboard/{school_id}", response_model=dict)
+@limiter.limit("120/minute")
+async def get_teacher_dashboard(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get teacher dashboard data for a school."""
+    require_teacher_or_staff(current_user)
+
+    # Get school
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
+    school = school_result.scalar_one_or_none()
+    if not school:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    # Get reading programs for this school
+    programs_result = await db.execute(
+        select(ReadingProgram).where(
+            and_(ReadingProgram.partner_id == school_id, ReadingProgram.is_active == True)
+        )
+    )
+    programs = programs_result.scalars().all()
+
+    # Count student registrations
+    reg_count_result = await db.execute(
+        select(func.count(ReadingRegistration.id)).where(ReadingRegistration.program_id.in_([p.id for p in programs]))
+    )
+    student_count = reg_count_result.scalar() or 0
+
+    # Get recent reading activity
+    activity_result = await db.execute(
+        select(ReadingLogEntry)
+        .join(ReadingRegistration)
+        .where(ReadingRegistration.program_id.in_([p.id for p in programs]))
+        .order_by(ReadingLogEntry.logged_at.desc())
+        .limit(10)
+    )
+    recent_activity = activity_result.scalars().all()
+
+    # Get school badges
+    badges_result = await db.execute(select(SchoolBadge).where(SchoolBadge.partner_id == school_id))
+    badges = badges_result.scalars().all()
+
+    # Calculate class progress
+    total_minutes = 0
+    total_books = 0
+    for log in recent_activity:
+        total_minutes += log.minutes_read
+        total_books += log.books_read
+
+    return {
+        "school_id": school_id,
+        "school_name": school.name,
+        "active_programs_count": len(programs),
+        "student_registration_count": student_count,
+        "total_reading_activity": len(recent_activity),
+        "total_minutes_read": total_minutes,
+        "total_books_read": total_books,
+        "school_badges": badges,
+        "recent_activity_count": len(recent_activity),
+    }
+
+
+# ============================================================================
+# School Programs Management
+# ============================================================================
+
+
+@router.post("/schools/{school_id}/programs", status_code=status.HTTP_201_CREATED)
+@limiter.limit("60/minute")
+async def create_school_reading_program(
+    request: Request,
+    school_id: int,
+    program_data: dict,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a reading program for a school. Staff only."""
+    require_staff(current_user)
+
+    # Verify school exists
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
+    school = school_result.scalar_one_or_none()
+    if not school:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    # Create reading program tied to school
+    program = ReadingProgram(
+        name=program_data.get("name"),
+        description=program_data.get("description"),
+        program_type=program_data.get("program_type", "special"),
+        start_date=program_data.get("start_date"),
+        end_date=program_data.get("end_date"),
+        reading_goal_type=program_data.get("reading_goal_type"),
+        reading_goal_value=program_data.get("reading_goal_value"),
+        is_active=program_data.get("is_active", True),
+        is_school_program=True,
+        partner_id=school_id,
+        curriculum_alignment=program_data.get("curriculum_alignment"),
+        grade_levels=program_data.get("grade_levels", []),
+        reading_levels=program_data.get("reading_levels", []),
+        created_by_id=current_user.id,
+    )
+
+    db.add(program)
+    await db.commit()
+    await db.refresh(program)
+
+    return program
+
+
+@router.get("/schools/{school_id}/programs", response_model=List[dict])
+@limiter.limit("120/minute")
+async def list_school_programs(
+    request: Request,
+    school_id: int,
+    active_only: bool = Query(False),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all reading programs for a school."""
+    # Verify school exists
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
+    school = school_result.scalar_one_or_none()
+    if not school:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    # Fetch programs
+    conditions = [ReadingProgram.partner_id == school_id]
+    if active_only:
+        conditions.append(ReadingProgram.is_active == True)
+
+    query = select(ReadingProgram).where(*conditions).order_by(ReadingProgram.created_at.desc())
+
+    result = await db.execute(query)
+    programs = result.scalars().all()
+
+    return [
+        {
+            "id": p.id,
+            "name": p.name,
+            "description": p.description,
+            "program_type": p.program_type,
+            "curriculum_alignment": p.curriculum_alignment,
+            "grade_levels": p.grade_levels,
+            "reading_levels": p.reading_levels,
+            "start_date": p.start_date,
+            "end_date": p.end_date,
+            "is_active": p.is_active,
+        }
+        for p in programs
+    ]
