@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, HelpCircle, Phone, AlertCircle, CheckCircle } from 'lucide-react'
+import { ChevronLeft, ChevronRight, HelpCircle, Phone, AlertCircle, CheckCircle, Printer } from 'lucide-react'
 import EscalationModal from './EscalationModal'
+import RelatedGuides from './RelatedGuides'
+import GuideFeedback from './GuideFeedback'
 
 export interface WalkthroughStep {
   id: string
@@ -12,6 +14,7 @@ export interface WalkthroughStep {
 }
 
 interface GuidedWalkthroughProps {
+  guideId: string
   title: string
   description: string
   steps: WalkthroughStep[]
@@ -19,6 +22,7 @@ interface GuidedWalkthroughProps {
 }
 
 export default function GuidedWalkthrough({
+  guideId,
   title,
   description,
   steps,
@@ -101,13 +105,22 @@ export default function GuidedWalkthrough({
       <div className="max-w-3xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <button
-            onClick={() => window.history.back()}
-            className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline mb-4"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Back
-          </button>
+          <div className="flex items-center justify-between mb-4">
+            <button
+              onClick={() => window.history.back()}
+              className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Back
+            </button>
+            <button
+              onClick={() => window.print()}
+              className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors print:hidden"
+            >
+              <Printer className="w-4 h-4" />
+              Print Guide
+            </button>
+          </div>
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-2">{title}</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{description}</p>
         </div>
@@ -241,7 +254,7 @@ export default function GuidedWalkthrough({
         </div>
 
         {/* Restart Button */}
-        <div className="mt-6 text-center">
+        <div className="mt-6 text-center print:hidden">
           <button
             onClick={handleRestart}
             className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
@@ -249,7 +262,46 @@ export default function GuidedWalkthrough({
             Start Over
           </button>
         </div>
+
+        {/* Feedback & Related Guides - Only show on completion */}
+        {currentStepIndex === steps.length - 1 && (
+          <div className="print:hidden">
+            <GuideFeedback
+              guideId={guideId}
+              guideTitle={title}
+              onSubmitFeedback={() => {
+                // Feedback submitted
+              }}
+            />
+
+            <RelatedGuides currentGuideId={guideId} />
+          </div>
+        )}
       </div>
+
+      {/* Print Styles */}
+      <style>{`
+        @media print {
+          body {
+            background: white;
+            color: black;
+          }
+          .print\\:hidden {
+            display: none !important;
+          }
+          h1, h2, h3 {
+            break-after: avoid;
+            page-break-after: avoid;
+          }
+          .bg-lsc-cream,
+          .bg-lsc-white,
+          .bg-earth-800,
+          .border {
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+        }
+      `}</style>
     </div>
   )
 }
