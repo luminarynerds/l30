@@ -471,3 +471,136 @@ export async function getFinancialHealth(token: string): Promise<FinancialHealth
 
   return response.json()
 }
+
+// ==================== Monthly Reports Functions ====================
+
+export interface MonthlyReport {
+  report_id: string
+  year: number
+  month: number
+  generated_date: string
+  file_size: number
+}
+
+export interface MonthlyReportList {
+  reports: MonthlyReport[]
+  total_count: number
+  limit: number
+  offset: number
+}
+
+/**
+ * Generate a monthly financial report
+ *
+ * @param token - Authentication token
+ * @param year - Year for the report
+ * @param month - Month for the report (1-12)
+ * @returns Report metadata including report ID
+ */
+export async function generateMonthlyReport(
+  token: string,
+  year: number,
+  month: number
+): Promise<any> {
+  const params = new URLSearchParams()
+  params.append('year', year.toString())
+  params.append('month', month.toString())
+
+  const response = await fetchApi(`/financial/board/reports/monthly/generate?${params}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to generate monthly report: ${response.statusText}`)
+  }
+
+  return response.json()
+}
+
+/**
+ * List monthly financial reports
+ *
+ * @param token - Authentication token
+ * @param year - Filter by year (optional)
+ * @param limit - Maximum records to return (default: 12)
+ * @param offset - Pagination offset (default: 0)
+ * @returns List of monthly reports
+ */
+export async function listMonthlyReports(
+  token: string,
+  year?: number,
+  limit = 12,
+  offset = 0
+): Promise<MonthlyReportList> {
+  const params = new URLSearchParams()
+  if (year) params.append('year', year.toString())
+  params.append('limit', limit.toString())
+  params.append('offset', offset.toString())
+
+  const response = await fetchApi(`/financial/board/reports/monthly?${params}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to list monthly reports: ${response.statusText}`)
+  }
+
+  return response.json()
+}
+
+/**
+ * Download a monthly financial report
+ *
+ * @param token - Authentication token
+ * @param reportId - ID of the report to download
+ * @param format - Download format (pdf, csv, or json)
+ * @returns Blob of the report content
+ */
+export async function downloadMonthlyReport(
+  token: string,
+  reportId: string,
+  format: 'pdf' | 'csv' | 'json' = 'pdf'
+): Promise<Blob> {
+  const params = new URLSearchParams()
+  params.append('format', format)
+
+  const response = await fetchApi(
+    `/financial/board/reports/monthly/${reportId}/download?${params}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  )
+
+  if (!response.ok) {
+    throw new Error(`Failed to download monthly report: ${response.statusText}`)
+  }
+
+  return response.blob()
+}
+
+/**
+ * Download monthly report as file
+ *
+ * @param token - Authentication token
+ * @param reportId - ID of the report
+ * @param format - Download format
+ */
+export async function saveMonthlyReportAsFile(
+  token: string,
+  reportId: string,
+  format: 'pdf' | 'csv' | 'json' = 'pdf'
+): Promise<void> {
+  const blob = await downloadMonthlyReport(token, reportId, format)
+  const url = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+
+  const extension = format === 'pdf' ? 'pdf' : format === 'csv' ? 'csv' : 'json'
+  link.download = `monthly_report_${reportId}.${extension}`
+
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  window.URL.revokeObjectURL(url)
+}
