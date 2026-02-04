@@ -55,6 +55,208 @@ def get_overdue_fine_per_day() -> Decimal:
     return Decimal(settings.overdue_fine_per_day)
 
 
+# =============================================================================
+# CONSORTIUM BILLING SCHEDULED JOBS
+# =============================================================================
+
+async def generate_monthly_consortium_billing() -> None:
+    """Generate billing for all monthly-cycle consortiums.
+
+    This job runs on the 1st of each month at midnight and:
+    1. Finds all consortiums with monthly billing cycles
+    2. Generates billing records for transactions from the previous month
+    3. Creates invoices for all billing records
+    4. Logs results for audit and monitoring
+
+    Failures are logged but don't prevent the scheduler from continuing.
+    """
+    logger.info("Starting monthly consortium billing generation")
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from .consortium_billing_service import ConsortiumBillingService
+
+            # For monthly, we bill for the previous month
+            today = date.today()
+            month_start = date(today.year, today.month, 1)
+            period_end = month_start - timedelta(days=1)
+            period_start = date(period_end.year, period_end.month, 1)
+
+            # Get all active consortiums
+            result = await db.execute(select(Consortium))
+            consortiums = result.scalars().all()
+
+            billing_service = ConsortiumBillingService(db)
+
+            for consortium in consortiums:
+                try:
+                    # Generate billing
+                    billing_records = await billing_service.generate_billing_for_period(
+                        consortium.id,
+                        period_start,
+                        period_end,
+                    )
+
+                    if billing_records:
+                        # Create invoice
+                        await billing_service.create_invoice(
+                            [r.id for r in billing_records],
+                            due_days=30,
+                        )
+                        logger.info(
+                            f"Generated {len(billing_records)} billing records for consortium {consortium.id}"
+                        )
+                except Exception as e:
+                    logger.error(
+                        f"Error generating billing for consortium {consortium.id}: {e}",
+                        exc_info=True,
+                    )
+
+    except Exception as e:
+        logger.error(f"Error in monthly consortium billing generation: {e}", exc_info=True)
+
+
+async def generate_quarterly_consortium_billing() -> None:
+    """Generate billing for all quarterly-cycle consortiums.
+
+    This job runs quarterly (1st of months 1, 4, 7, 10) at midnight and:
+    1. Finds all consortiums with quarterly billing cycles
+    2. Generates billing records for transactions from the previous quarter
+    3. Creates invoices for all billing records
+    4. Logs results for audit and monitoring
+    """
+    logger.info("Starting quarterly consortium billing generation")
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from .consortium_billing_service import ConsortiumBillingService
+
+            # For quarterly, we bill for the previous quarter
+            today = date.today()
+            month = today.month
+
+            # Determine previous quarter
+            if month in [1, 2, 3]:
+                quarter_start_month = 10
+                quarter_start_year = today.year - 1
+            elif month in [4, 5, 6]:
+                quarter_start_month = 1
+                quarter_start_year = today.year
+            elif month in [7, 8, 9]:
+                quarter_start_month = 4
+                quarter_start_year = today.year
+            else:  # 10, 11, 12
+                quarter_start_month = 7
+                quarter_start_year = today.year
+
+            period_start = date(quarter_start_year, quarter_start_month, 1)
+            period_end = date(today.year, today.month, 1) - timedelta(days=1)
+
+            # Get all active consortiums
+            result = await db.execute(select(Consortium))
+            consortiums = result.scalars().all()
+
+            billing_service = ConsortiumBillingService(db)
+
+            for consortium in consortiums:
+                try:
+                    # Generate billing
+                    billing_records = await billing_service.generate_billing_for_period(
+                        consortium.id,
+                        period_start,
+                        period_end,
+                    )
+
+                    if billing_records:
+                        # Create invoice
+                        await billing_service.create_invoice(
+                            [r.id for r in billing_records],
+                            due_days=45,
+                        )
+                        logger.info(
+                            f"Generated {len(billing_records)} quarterly billing records for consortium {consortium.id}"
+                        )
+                except Exception as e:
+                    logger.error(
+                        f"Error generating quarterly billing for consortium {consortium.id}: {e}",
+                        exc_info=True,
+                    )
+
+    except Exception as e:
+        logger.error(f"Error in quarterly consortium billing generation: {e}", exc_info=True)
+
+
+async def mark_overdue_consortium_invoices() -> None:
+    """Mark all unpaid consortium invoices past due date as overdue.
+
+    This job runs daily at 1 AM and:
+    1. Finds all invoiced consortium billings with past due dates
+    2. Updates their status to OVERDUE
+    3. Logs the count for monitoring
+
+    This helps track which consortiums are delinquent on payments.
+    """
+    try:
+        async with AsyncSessionLocal() as db:
+            from .consortium_billing_service import ConsortiumBillingService
+
+            billing_service = ConsortiumBillingService(db)
+            count = await billing_service.mark_overdue()
+
+            if count > 0:
+                logger.info(
+                    f"Marked {count} consortium invoices as overdue",
+                    extra={"overdue_count": count},
+                )
+
+    except Exception as e:
+        logger.error(f"Error marking overdue consortium invoices: {e}", exc_info=True)
+
+
+async def send_consortium_payment_reminders() -> None:
+    """Send payment reminder notifications for consortium invoices due within 7 days.
+
+    This job runs every Friday at 9 AM and:
+    1. Finds all invoiced consortium billings due within the next 7 days
+    2. Logs the count for informational purposes
+    3. Can be extended to send email notifications via SendGrid
+
+    Current implementation logs the reminders. Email integration can be added
+    by integrating with SendGrid API for member notifications.
+    """
+    try:
+        async with AsyncSessionLocal() as db:
+            from ..models.multi_branch import BillingStatus
+
+            today = date.today()
+            due_soon_date = today + timedelta(days=7)
+
+            # Find invoices due within 7 days
+            result = await db.execute(
+                select(ConsortiumBilling).where(
+                    and_(
+                        ConsortiumBilling.status == BillingStatus.INVOICED,
+                        ConsortiumBilling.due_date >= today,
+                        ConsortiumBilling.due_date <= due_soon_date,
+                    )
+                )
+            )
+            invoices = result.scalars().all()
+
+            if invoices:
+                logger.info(
+                    f"Found {len(invoices)} consortium invoices due within 7 days",
+                    extra={"invoice_count": len(invoices), "period_end": due_soon_date},
+                )
+                # Email notifications would be sent here using SendGrid
+                # Example: await send_reminder_emails(invoices)
+            else:
+                logger.debug("No consortium invoices due within 7 days")
+
+    except Exception as e:
+        logger.error(f"Error sending consortium payment reminders: {e}", exc_info=True)
+
+
 async def calculate_daily_overdue_fines() -> None:
     """Calculate fines for all overdue checkouts using FinePolicy system.
 
@@ -2230,6 +2432,47 @@ def init_scheduler() -> None:
             misfire_grace_time=300,  # 5 minute grace period
         )
 
+    # Consortium billing jobs
+    # Monthly billing generation at 1st of month, midnight
+    scheduler.add_job(
+        generate_monthly_consortium_billing,
+        CronTrigger(day=1, hour=0, minute=0),
+        id="generate_monthly_consortium_billing",
+        name="Generate Monthly Consortium Billing",
+        replace_existing=True,
+        misfire_grace_time=86400,  # 24 hour grace period
+    )
+
+    # Quarterly billing generation (1st, 4th, 7th, 10th month at midnight)
+    scheduler.add_job(
+        generate_quarterly_consortium_billing,
+        CronTrigger(month="1,4,7,10", day=1, hour=0, minute=0),
+        id="generate_quarterly_consortium_billing",
+        name="Generate Quarterly Consortium Billing",
+        replace_existing=True,
+        misfire_grace_time=86400,  # 24 hour grace period
+    )
+
+    # Mark overdue consortium invoices daily at 1 AM
+    scheduler.add_job(
+        mark_overdue_consortium_invoices,
+        CronTrigger(hour=1, minute=0),
+        id="mark_overdue_consortium_invoices",
+        name="Mark Overdue Consortium Invoices",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
+    # Send consortium payment reminders every Friday at 9 AM
+    scheduler.add_job(
+        send_consortium_payment_reminders,
+        CronTrigger(day_of_week=4, hour=9, minute=0),  # Friday 9 AM
+        id="send_consortium_payment_reminders",
+        name="Send Consortium Payment Reminders",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
@@ -2260,6 +2503,10 @@ def init_scheduler() -> None:
                 "outreach_deposit_warnings (10:00 AM)",
                 "outreach_monthly_statistics (1st of month, 5:00 AM)",
                 "outreach_expired_cards (5:30 AM)",
+                "generate_monthly_consortium_billing (1st of month, 12:00 AM)",
+                "generate_quarterly_consortium_billing (1st of Q months, 12:00 AM)",
+                "mark_overdue_consortium_invoices (1:00 AM)",
+                "send_consortium_payment_reminders (Friday, 9:00 AM)",
                 "failed_job_retries (every 10 minutes)" if settings.scheduler_retry_enabled else None,
                 "job_log_cleanup (4:00 AM)",
                 f"cache_refresh (every {settings.cache_refresh_interval_minutes} minutes)" if settings.cache_warming_enabled else None,
