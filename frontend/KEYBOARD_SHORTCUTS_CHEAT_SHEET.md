@@ -9,6 +9,8 @@
 | Shortcut | Action | Works On |
 |----------|--------|----------|
 | `Ctrl/Cmd + K` | Open catalog search | All pages |
+| `Ctrl/Cmd + F` | Focus patron search | Circulation desk |
+| `Ctrl/Cmd + P` | Focus patron search (alternative) | Circulation desk |
 | `Ctrl/Cmd + H` | Go to home page | All pages |
 | `Tab` | Move to next button/link | All pages |
 | `Shift + Tab` | Move to previous button/link | All pages |
@@ -28,6 +30,22 @@
 | `Ctrl/Cmd + F` | Toggle focus mode | ADHD support |
 
 ---
+
+## 📚 Circulation Desk (Staff Only)
+
+For rapid circulation desk workflow - all shortcuts work without mouse!
+
+| Shortcut | Action | Notes |
+|----------|--------|-------|
+| `Ctrl/Cmd + F` or `Ctrl/Cmd + P` | Focus patron search | Works even while typing in inputs |
+| `↑ ↓ Arrow keys` | Navigate search results | When search results are visible |
+| `Enter` | Select patron from search | Opens patron checkouts |
+| `C` | Focus checkout barcode input | Quick checkout after patron selected |
+| `I` | Focus check-in barcode input | Independent of patron selection |
+| `R` | Renew all eligible items | Renews all items for selected patron |
+| `P` | Print receipt/checkout list | Opens browser print dialog |
+| `Esc` | Clear selection | Closes patron info, clears search results |
+| `?` | Show keyboard shortcuts | Opens shortcuts help dialog |
 
 ## 📋 Forms & Text Input
 
@@ -92,6 +110,14 @@ Use `Cmd` instead of `Ctrl`
 - Hover over buttons to see shortcuts
 - Check help/settings for full list
 - Some shortcuts show in tooltips
+
+### **Circulation Desk Pro Tips:**
+- **Staff never need mouse:** Tab through fields, use arrow keys in search, Enter to select
+- **Fast patron lookup:** Ctrl+F/P → type name → arrow keys → Enter
+- **Continuous scanning:** Select patron → C to focus checkout → scan barcodes
+- **Return items anytime:** I key works independent of patron selection
+- **Batch renew:** Select patron → R key to renew all eligible items instantly
+- **Print receipts:** P key opens print dialog for current patron's checkouts
 
 ---
 
@@ -166,8 +192,8 @@ These shortcuts don't require mouse at all:
 
 **Save this as a screenshot or bookmark!**
 
+### General Shortcuts
 ```
-QUICK KEYS:
 Ctrl/Cmd + K  = Search
 Ctrl/Cmd + R  = Reading ruler
 Ctrl/Cmd + B  = Blinders
@@ -175,7 +201,17 @@ Tab           = Next button
 Shift + Tab   = Previous button
 Enter         = Activate
 Escape        = Close
-Ctrl/Cmd + Z  = Undo
+```
+
+### Circulation Desk (Staff)
+```
+Ctrl+F or P   = Patron search
+↑↓            = Navigate results
+C             = Checkout focus
+I             = Check-in focus
+R             = Renew all items
+P             = Print receipt
+?             = Show help
 ```
 
 ---
@@ -209,5 +245,12 @@ All keyboard shortcuts meet WCAG 2.1 Level AA standards:
 
 **Last Updated:** February 4, 2026
 **All shortcuts tested and working** ✅
+
+### Circulation Desk Efficiency Audit Results
+- ✅ Quick patron lookup with keyboard (Ctrl+F or Ctrl+P)
+- ✅ Barcode scanning auto-focus (after patron selection)
+- ✅ One-key shortcuts for checkout (C), check-in (I), renew all (R), print (P)
+- ✅ Full mouse-free navigation using Tab, Arrow keys, and Enter
+- ✅ Keyboard shortcuts help integrated (? key)
 
 **Tip:** Bookmark this page for quick reference!
