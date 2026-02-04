@@ -1782,3 +1782,70 @@ class LegalCatalogLink(Base):
         Index("ix_legal_catalog_topic", "topic_id"),
         Index("ix_legal_catalog_guide", "guide_id"),
     )
+
+
+# ============================================================================
+# Scenario-Based Collections (Phase 1 Expansion)
+# ============================================================================
+
+class LegalCollection(Base):
+    """Scenario-based curated journey bundles for legal self-help.
+
+    Collections combine related forms, guides, clinics, and providers
+    into a guided path for specific legal situations (e.g., "Facing Eviction").
+    """
+    __tablename__ = "legal_collections"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Collection identification
+    title = Column(String(300), nullable=False, index=True)
+    slug = Column(String(150), nullable=False, unique=True, index=True)
+    description = Column(Text, nullable=False)
+
+    # Situation categorization
+    situation = Column(String(100), nullable=False, index=True)  # "eviction", "immigration", etc.
+
+    # Resource relationships (stored as JSONB arrays of IDs)
+    guide_ids = Column(JSONB, default=list)
+    form_ids = Column(JSONB, default=list)
+    clinic_ids = Column(JSONB, default=list)
+    provider_ids = Column(JSONB, default=list)
+    glossary_term_ids = Column(JSONB, default=list)
+
+    # Journey metadata
+    estimated_time_minutes = Column(Integer)
+    complexity_level = Column(String(50))  # "beginner", "intermediate", "advanced"
+    success_outcomes = Column(JSONB, default=list)  # What user should accomplish
+    reading_level = Column(String(50), default="college")  # Reading level of content
+
+    # Content fields
+    step_by_step_summary = Column(JSONB, default=list)  # Array of step summaries
+    icon = Column(String(50))  # Icon identifier (e.g., "home", "briefcase")
+    color_code = Column(String(20))  # CSS color class
+
+    # Accessibility
+    available_languages = Column(JSONB, default=list)
+
+    # Statistics
+    view_count = Column(Integer, default=0)
+    click_through_count = Column(Integer, default=0)
+    completion_count = Column(Integer, default=0)
+    helpful_count = Column(Integer, default=0)
+    unhelpful_count = Column(Integer, default=0)
+
+    # Status & publishing
+    is_published = Column(Boolean, default=False, nullable=False)
+    is_featured = Column(Boolean, default=False, nullable=False)
+    display_order = Column(Integer, default=0)
+
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    __table_args__ = (
+        Index("ix_legal_collection_situation", "situation"),
+        Index("ix_legal_collection_featured", "is_featured", "display_order"),
+        Index("ix_legal_collection_published", "is_published"),
+    )

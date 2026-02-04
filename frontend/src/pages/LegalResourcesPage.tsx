@@ -27,12 +27,16 @@ import {
   getLegalForms,
   getUpcomingLegalClinics,
   getLegalProviders,
+  getLegalCollections,
   type LegalTopic,
   type LegalGuideSummary,
   type LegalForm,
   type LegalClinicSummary,
   type LegalProviderSummary,
+  type LegalCollection,
 } from '../services/legal-api'
+import LegalCollectionCard from '../components/legal/LegalCollectionCard'
+import ExpandableGuideCard from '../components/legal/ExpandableGuideCard'
 
 type TabId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
@@ -217,11 +221,18 @@ export default function LegalResourcesPage(): React.ReactElement {
     queryFn: () => getLegalProviders({ is_active: true, limit: 20 }),
   })
 
+  // Fetch featured legal collections
+  const { data: collectionsData, isLoading: collectionsLoading } = useQuery({
+    queryKey: ['legal-collections-featured'],
+    queryFn: () => getLegalCollections({ is_featured: true, limit: 10 }),
+  })
+
   const topics = topicsData?.topics || []
   const guides = guidesData?.guides || []
   const forms = formsData?.forms || []
   const clinics = clinicsData || []
   const providers = providersData?.providers || []
+  const collections = collectionsData?.collections || []
 
   // Filter guides by search query
   const filteredGuides = guides.filter(guide =>
@@ -329,6 +340,35 @@ export default function LegalResourcesPage(): React.ReactElement {
           </div>
         )}
 
+        {/* Featured Collections */}
+        {collections.length > 0 && (
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-6">
+              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                Guided Legal Journeys
+              </h2>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+              Curated paths through related forms, guides, and services for common legal situations.
+            </p>
+            {collectionsLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-6">
+                {collections.map((collection) => (
+                  <LegalCollectionCard
+                    key={collection.id}
+                    collection={collection}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
           <nav className="flex gap-6 overflow-x-auto scrollbar-hide">
@@ -410,41 +450,12 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
               </div>
             ) : filteredGuides.length > 0 ? (
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid gap-6">
                 {filteredGuides.map((guide) => (
-                  <div
+                  <ExpandableGuideCard
                     key={guide.id}
-                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors"
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-                        <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{guide.title}</h3>
-                        {guide.summary && (
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
-                            {guide.summary}
-                          </p>
-                        )}
-                        <div className="flex flex-wrap items-center gap-2">
-                          {guide.topic_name && (
-                            <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
-                              {guide.topic_name}
-                            </span>
-                          )}
-                          <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
-                            {guide.reading_level.replace('_', ' ')}
-                          </span>
-                          {guide.is_featured && (
-                            <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs">
-                              Featured
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                    guide={guide as any}
+                  />
                 ))}
               </div>
             ) : (
