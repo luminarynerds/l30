@@ -13,13 +13,17 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.config import get_settings
 from ....core.database import get_db
-from ....models.circulation import CheckoutStatus
+from ....core.rate_limit import limiter
+from ....models.catalog import CatalogItem, ItemStatus
+from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ....models.inventory import ItemCopy, ItemCondition
 from ....models.user import User
 from ....schemas.circulation import CheckoutResponse
 from ...services.checkout_facade_service import CheckoutFacadeService
@@ -49,6 +53,63 @@ class StaffCheckin(BaseModel):
 class CheckoutListResponse(BaseModel):
     checkouts: list[CheckoutResponse]
     total_count: int
+
+
+# =============================================================================
+# Bulk Operations Schemas
+# =============================================================================
+
+
+class BulkHoldDeletionRequest(BaseModel):
+    """Request to cancel/delete multiple holds at once."""
+    hold_ids: list[int] = Field(..., min_items=1, max_items=100)
+    reason: str = "Administrative cancellation"
+    send_notifications: bool = True
+
+
+class HoldCancellationResult(BaseModel):
+    """Result of individual hold cancellation."""
+    hold_id: int
+    success: bool
+    message: str
+    patron_id: int | None = None
+
+
+class BulkHoldDeletionResponse(BaseModel):
+    """Response from bulk hold deletion operation."""
+    success: bool
+    total_requested: int
+    successfully_cancelled: int
+    failed_count: int
+    results: list[HoldCancellationResult]
+    message: str
+
+
+class BulkItemStatusUpdateRequest(BaseModel):
+    """Request to bulk update item status (e.g., weeding, withdrawn)."""
+    item_ids: list[int] = Field(..., min_items=1, max_items=100)
+    new_status: ItemStatus
+    reason: str | None = None
+    notes: str | None = None
+
+
+class ItemStatusUpdateResult(BaseModel):
+    """Result of individual item status update."""
+    item_id: int
+    success: bool
+    message: str
+    previous_status: str | None = None
+    new_status: str | None = None
+
+
+class BulkItemStatusUpdateResponse(BaseModel):
+    """Response from bulk item status update operation."""
+    success: bool
+    total_requested: int
+    successfully_updated: int
+    failed_count: int
+    results: list[ItemStatusUpdateResult]
+    message: str
 
 
 @router.post("/checkout", response_model=CheckoutResponse, status_code=status.HTTP_201_CREATED)
@@ -607,4 +668,251 @@ async def get_lost_items_process(
     """Get /lost-items/process information."""
     # TODO: Implement based on domain logic
     return {"status": "ok"}
+
+
+# =============================================================================
+# Bulk Circulation Operations
+# =============================================================================
+
+
+@router.post("/holds/bulk-cancel", response_model=BulkHoldDeletionResponse)
+@limiter.limit("10/minute")
+async def bulk_cancel_holds(
+    request: Request,
+    cancel_data: BulkHoldDeletionRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Bulk cancel/delete multiple holds at once.
+
+    This operation is useful for:
+    - Clearing expired holds in bulk
+    - Administrative batch cancellations
+    - Cleaning up holds for departed patrons
+    - Mass hold management after policy changes
+
+    SECURITY: Rate limited to 10 requests/minute to prevent abuse.
+    Maximum 100 holds per request.
+    """
+    if not cancel_data.hold_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No hold IDs provided"
+        )
+
+    results = []
+    successfully_cancelled = 0
+    failed_count = 0
+
+    for hold_id in cancel_data.hold_ids:
+        try:
+            # Lock the hold to prevent concurrent modifications
+            result = await db.execute(
+                select(Hold)
+                .where(Hold.id == hold_id)
+                .with_for_update()
+            )
+            hold = result.scalar_one_or_none()
+
+            if not hold:
+                failed_count += 1
+                results.append(HoldCancellationResult(
+                    hold_id=hold_id,
+                    success=False,
+                    message="Hold not found"
+                ))
+                continue
+
+            if hold.status not in [HoldStatus.pending, HoldStatus.ready]:
+                failed_count += 1
+                results.append(HoldCancellationResult(
+                    hold_id=hold_id,
+                    success=False,
+                    message=f"Cannot cancel hold with status {hold.status}"
+                ))
+                continue
+
+            patron_id = hold.user_id
+            was_ready = hold.status == HoldStatus.ready
+
+            # Update hold status
+            hold.status = HoldStatus.cancelled
+
+            # Lock all remaining holds for position updates to prevent race conditions
+            remaining_holds_result = await db.execute(
+                select(Hold)
+                .where(
+                    Hold.item_id == hold.item_id,
+                    Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+                    Hold.position > hold.position,
+                )
+                .order_by(Hold.position)
+                .with_for_update()
+            )
+            for remaining_hold in remaining_holds_result.scalars().all():
+                remaining_hold.position -= 1
+
+            # If hold was ready and this is the first hold, update item status
+            if was_ready:
+                item_result = await db.execute(
+                    select(CatalogItem)
+                    .where(CatalogItem.id == hold.item_id)
+                    .with_for_update()
+                )
+                item = item_result.scalar_one_or_none()
+                if item:
+                    # Check if there are other ready holds
+                    next_hold_result = await db.execute(
+                        select(Hold).where(
+                            Hold.item_id == hold.item_id,
+                            Hold.status == HoldStatus.ready,
+                            Hold.position == 1
+                        )
+                    )
+                    next_hold = next_hold_result.scalar_one_or_none()
+                    if not next_hold:
+                        item.status = ItemStatus.available
+
+            successfully_cancelled += 1
+            results.append(HoldCancellationResult(
+                hold_id=hold_id,
+                success=True,
+                message="Hold cancelled successfully",
+                patron_id=patron_id
+            ))
+
+        except Exception as e:
+            failed_count += 1
+            results.append(HoldCancellationResult(
+                hold_id=hold_id,
+                success=False,
+                message=f"Error: {str(e)}"
+            ))
+
+    await db.commit()
+
+    return BulkHoldDeletionResponse(
+        success=failed_count == 0,
+        total_requested=len(cancel_data.hold_ids),
+        successfully_cancelled=successfully_cancelled,
+        failed_count=failed_count,
+        results=results,
+        message=f"Cancelled {successfully_cancelled} hold(s), {failed_count} failed"
+    )
+
+
+@router.post("/items/bulk-status-update", response_model=BulkItemStatusUpdateResponse)
+@limiter.limit("10/minute")
+async def bulk_update_item_status(
+    request: Request,
+    update_data: BulkItemStatusUpdateRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Bulk update item status for multiple items at once.
+
+    This operation is useful for:
+    - Marking items as weeded
+    - Withdrawing items from collection
+    - Mass status updates for damaged items
+    - Administrative batch item management
+
+    Valid status values: available, checked_out, on_hold, in_transit, lost, damaged,
+    lost_by_patron, lost_in_transit, claims_returned, damaged_repairable,
+    damaged_withdrawn, in_mending
+
+    SECURITY: Rate limited to 10 requests/minute to prevent abuse.
+    Maximum 100 items per request.
+    """
+    if not update_data.item_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No item IDs provided"
+        )
+
+    results = []
+    successfully_updated = 0
+    failed_count = 0
+
+    for item_id in update_data.item_ids:
+        try:
+            # Lock the item to prevent concurrent modifications
+            result = await db.execute(
+                select(CatalogItem)
+                .where(CatalogItem.id == item_id)
+                .with_for_update()
+            )
+            item = result.scalar_one_or_none()
+
+            if not item:
+                failed_count += 1
+                results.append(ItemStatusUpdateResult(
+                    item_id=item_id,
+                    success=False,
+                    message="Item not found"
+                ))
+                continue
+
+            # Check for invalid status transitions
+            previous_status = item.status
+
+            # Validate the new status
+            try:
+                new_status = ItemStatus(update_data.new_status)
+            except ValueError:
+                failed_count += 1
+                results.append(ItemStatusUpdateResult(
+                    item_id=item_id,
+                    success=False,
+                    message=f"Invalid status: {update_data.new_status}",
+                    previous_status=str(previous_status)
+                ))
+                continue
+
+            # Prevent dangerous transitions
+            if item.status == ItemStatus.checked_out and new_status not in [
+                ItemStatus.damaged, ItemStatus.lost, ItemStatus.in_mending
+            ]:
+                failed_count += 1
+                results.append(ItemStatusUpdateResult(
+                    item_id=item_id,
+                    success=False,
+                    message="Cannot change status of checked-out item to that state",
+                    previous_status=str(previous_status)
+                ))
+                continue
+
+            # Update the status
+            item.status = new_status
+            item.updated_at = datetime.now(timezone.utc)
+
+            successfully_updated += 1
+            results.append(ItemStatusUpdateResult(
+                item_id=item_id,
+                success=True,
+                message=f"Status updated successfully",
+                previous_status=str(previous_status),
+                new_status=str(new_status)
+            ))
+
+        except Exception as e:
+            failed_count += 1
+            results.append(ItemStatusUpdateResult(
+                item_id=item_id,
+                success=False,
+                message=f"Error: {str(e)}"
+            ))
+
+    await db.commit()
+
+    return BulkItemStatusUpdateResponse(
+        success=failed_count == 0,
+        total_requested=len(update_data.item_ids),
+        successfully_updated=successfully_updated,
+        failed_count=failed_count,
+        results=results,
+        message=f"Updated {successfully_updated} item(s), {failed_count} failed"
+    )
 
