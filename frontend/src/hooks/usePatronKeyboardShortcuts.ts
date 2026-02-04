@@ -28,6 +28,9 @@ export interface KeyboardShortcutsConfig {
   onAddNote: () => void
   onShowHelp: () => void
   onQuickCheckout?: () => void
+  onRenewAll?: () => void
+  onQuickCheckin?: () => void
+  onPrintReceipt?: () => void
   enabled?: boolean
 }
 
@@ -92,11 +95,36 @@ export const PATRON_SHORTCUTS: KeyboardShortcut[] = [
     description: 'Quick checkout for patron',
     category: 'actions',
   },
+  {
+    key: 'r',
+    label: 'R',
+    description: 'Renew all eligible items',
+    category: 'actions',
+  },
+  {
+    key: 'i',
+    label: 'I',
+    description: 'Quick check-in (focus input)',
+    category: 'actions',
+  },
+  {
+    key: 'p',
+    label: 'P',
+    description: 'Print receipt for patron',
+    category: 'actions',
+  },
   // General shortcuts
   {
     key: 'f',
     label: 'Ctrl + F',
     description: 'Focus search input',
+    modifier: 'ctrl',
+    category: 'general',
+  },
+  {
+    key: 'p',
+    label: 'Ctrl + P',
+    description: 'Focus patron search input',
     modifier: 'ctrl',
     category: 'general',
   },
@@ -122,6 +150,9 @@ export function usePatronKeyboardShortcuts(config: KeyboardShortcutsConfig): voi
     onAddNote,
     onShowHelp,
     onQuickCheckout,
+    onRenewAll,
+    onQuickCheckin,
+    onPrintReceipt,
     enabled = true,
   } = config
 
@@ -144,8 +175,15 @@ export function usePatronKeyboardShortcuts(config: KeyboardShortcutsConfig): voi
     const isMod = event.metaKey || event.ctrlKey
     const isShift = event.shiftKey
 
-    // Handle Ctrl/Cmd + F (search focus) - works even in inputs
+    // Handle Ctrl/Cmd + F (search focus) or Ctrl/Cmd + P (patron search) - works even in inputs
     if (isMod && event.key.toLowerCase() === 'f') {
+      event.preventDefault()
+      configRef.current.onFocusSearch()
+      return
+    }
+
+    // Handle Ctrl/Cmd + P (patron search) - alternative to Ctrl+F
+    if (isMod && event.key.toLowerCase() === 'p') {
       event.preventDefault()
       configRef.current.onFocusSearch()
       return
@@ -212,6 +250,27 @@ export function usePatronKeyboardShortcuts(config: KeyboardShortcutsConfig): voi
         if (!isMod && configRef.current.onQuickCheckout) {
           event.preventDefault()
           configRef.current.onQuickCheckout()
+        }
+        break
+      case 'r':
+      case 'R':
+        if (!isMod && configRef.current.onRenewAll) {
+          event.preventDefault()
+          configRef.current.onRenewAll()
+        }
+        break
+      case 'i':
+      case 'I':
+        if (!isMod && configRef.current.onQuickCheckin) {
+          event.preventDefault()
+          configRef.current.onQuickCheckin()
+        }
+        break
+      case 'p':
+      case 'P':
+        if (!isMod && configRef.current.onPrintReceipt) {
+          event.preventDefault()
+          configRef.current.onPrintReceipt()
         }
         break
     }
