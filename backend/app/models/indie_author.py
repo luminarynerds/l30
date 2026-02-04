@@ -182,7 +182,7 @@ class IndieEbook(Base):
     # Content Rating
     content_rating = Column(
         SQLEnum(ContentRating, name="contentrating", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=ContentRating.GENERAL,
+        default=ContentRating.G,
         nullable=False,
         index=True
     )

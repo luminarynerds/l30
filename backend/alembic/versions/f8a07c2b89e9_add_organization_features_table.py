@@ -2,7 +2,7 @@
 add_organization_features_table
 
 Revision ID: f8a07c2b89e9
-Revises: c993cc5cd983
+Revises: a58748924639
 Create Date: 2026-02-03 13:03:47.762464
 """
 from typing import Sequence, Union
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = 'f8a07c2b89e9'
-down_revision: Union[str, None] = 'c993cc5cd983'
+down_revision: Union[str, None] = 'a58748924639'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

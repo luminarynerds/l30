@@ -413,7 +413,7 @@ class IndieEbookBase(BaseModel):
     language: str = Field(default="en", max_length=10)
     isbn: Optional[str] = Field(None, max_length=20, description="ISBN-10 or ISBN-13")
     publication_year: Optional[int] = Field(None, ge=1900, le=2100)
-    content_rating: ContentRating = ContentRating.GENERAL
+    content_rating: ContentRating = ContentRating.G
     content_warnings: list[str] = Field(default_factory=list, max_length=20)
 
     @field_validator('isbn')
