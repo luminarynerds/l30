@@ -414,3 +414,308 @@ class SchoolBadgeEarned(Base):
     # Relationships
     badge = relationship("SchoolBadge", back_populates="earned")
     user = relationship("User", backref="school_badges_earned")
+
+
+# ============================================================================
+# Family Engagement Models
+# ============================================================================
+
+
+class FamilyReadingChallenge(Base):
+    """Family-focused reading challenges for parent-child engagement."""
+
+    __tablename__ = "family_reading_challenges"
+
+    id = Column(Integer, primary_key=True, index=True)
+    program_id = Column(
+        Integer, ForeignKey("reading_programs.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Challenge details
+    name = Column(String(200), nullable=False)  # e.g., "Parents & Kids Read Together"
+    description = Column(Text, nullable=True)
+    challenge_type = Column(String(50), nullable=False)  # "parent-child", "sibling", "family"
+
+    # Goals
+    goal_type = Column(String(20), nullable=False)  # "minutes", "books", "pages"
+    goal_value = Column(Integer, nullable=False)  # Target value
+
+    # Dates
+    start_date = Column(Date, nullable=False)
+    end_date = Column(Date, nullable=False)
+
+    # Incentives
+    parent_reward_description = Column(Text, nullable=True)
+    child_reward_description = Column(Text, nullable=True)
+
+    # Status
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    program = relationship("ReadingProgram")
+    registrations = relationship(
+        "FamilyChallenggeRegistration", back_populates="challenge", cascade="all, delete-orphan"
+    )
+
+
+class FamilyChallenggeRegistration(Base):
+    """Family unit registration in a family reading challenge."""
+
+    __tablename__ = "family_challenge_registrations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    challenge_id = Column(
+        Integer, ForeignKey("family_reading_challenges.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    parent_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    child_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Goals
+    parent_goal = Column(Integer, nullable=True)  # Personal goal for parent
+    child_goal = Column(Integer, nullable=True)  # Personal goal for child
+
+    # Progress
+    parent_progress = Column(Integer, default=0, nullable=False)
+    child_progress = Column(Integer, default=0, nullable=False)
+    combined_progress = Column(Integer, default=0, nullable=False)
+
+    # Registration date
+    registered_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    challenge = relationship("FamilyReadingChallenge", back_populates="registrations")
+    parent = relationship("User", foreign_keys=[parent_user_id], backref="family_challenges_as_parent")
+    child = relationship("User", foreign_keys=[child_user_id], backref="family_challenges_as_child")
+
+
+class TakeHomeReadingBundle(Base):
+    """Curated take-home reading bundles for family engagement."""
+
+    __tablename__ = "take_home_reading_bundles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    partner_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Bundle details
+    name = Column(String(200), nullable=False)
+    description = Column(Text, nullable=True)
+    bundle_theme = Column(String(100), nullable=True)  # e.g., "Bedtime Stories", "Adventure Tales"
+
+    # Contents
+    book_count = Column(Integer, default=0, nullable=False)
+    grade_levels = Column(JSONB, default=list)
+    reading_levels = Column(JSONB, default=list)
+
+    # Distribution
+    copies_available = Column(Integer, default=0, nullable=False)
+    copies_distributed = Column(Integer, default=0, nullable=False)
+    last_distributed_date = Column(Date, nullable=True)
+
+    # Status
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    partner = relationship("OutreachPartner", backref="take_home_bundles")
+    distributions = relationship(
+        "BundleDistribution", back_populates="bundle", cascade="all, delete-orphan"
+    )
+
+
+class BundleDistribution(Base):
+    """Track take-home bundle distribution to families."""
+
+    __tablename__ = "bundle_distributions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    bundle_id = Column(
+        Integer, ForeignKey("take_home_reading_bundles.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Distribution details
+    distributed_at = Column(DateTime(timezone=True), server_default=func.now())
+    returned_at = Column(DateTime(timezone=True), nullable=True)
+    status = Column(String(50), default="distributed")  # "distributed", "returned", "lost"
+
+    # Feedback
+    family_feedback = Column(Text, nullable=True)
+    reading_minutes_logged = Column(Integer, default=0, nullable=False)
+
+    # Relationships
+    bundle = relationship("TakeHomeReadingBundle", back_populates="distributions")
+    user = relationship("User", backref="bundle_distributions")
+
+
+# ============================================================================
+# Professional Development Models
+# ============================================================================
+
+
+class TeacherTrainingModule(Base):
+    """Professional development training modules for teachers."""
+
+    __tablename__ = "teacher_training_modules"
+
+    id = Column(Integer, primary_key=True, index=True)
+    partner_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Module details
+    title = Column(String(200), nullable=False)
+    description = Column(Text, nullable=True)
+    content_url = Column(String(500), nullable=True)  # Link to training material
+    duration_minutes = Column(Integer, nullable=True)  # Estimated completion time
+
+    # Module category
+    category = Column(String(50), nullable=False)  # "reading-strategies", "engagement", "assessment", "technology"
+    level = Column(String(50), nullable=False)  # "beginner", "intermediate", "advanced"
+
+    # Status
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    partner = relationship("OutreachPartner", backref="training_modules")
+    completions = relationship(
+        "TrainingCompletion", back_populates="module", cascade="all, delete-orphan"
+    )
+
+
+class TrainingCompletion(Base):
+    """Tracks teacher completion of professional development modules."""
+
+    __tablename__ = "training_completions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    module_id = Column(
+        Integer, ForeignKey("teacher_training_modules.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Completion tracking
+    started_at = Column(DateTime(timezone=True), nullable=True)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+    status = Column(String(50), default="pending")  # "pending", "in_progress", "completed", "certified"
+
+    # Assessment
+    quiz_score = Column(Integer, nullable=True)  # Percentage score
+    passed_assessment = Column(Boolean, default=False, nullable=False)
+
+    # Relationships
+    module = relationship("TeacherTrainingModule", back_populates="completions")
+    user = relationship("User", backref="training_completions")
+
+
+class ReadingAmbassadorCertification(Base):
+    """Certification for teacher reading ambassadors."""
+
+    __tablename__ = "reading_ambassador_certifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True, unique=True
+    )
+    partner_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Certification details
+    certification_level = Column(String(50), nullable=False)  # "level-1", "level-2", "level-3"
+    certification_name = Column(String(200), nullable=False)  # e.g., "Reading Champion", "Literacy Leader"
+
+    # Training requirements
+    required_modules_completed = Column(Integer, default=0, nullable=False)
+    total_modules_required = Column(Integer, default=0, nullable=False)
+
+    # Dates
+    certified_at = Column(DateTime(timezone=True), nullable=True)
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+    renewal_eligible_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Status
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    user = relationship("User", backref="ambassador_certification")
+    partner = relationship("OutreachPartner", backref="ambassador_certifications")
+
+
+class LibrarianConsultationSlot(Base):
+    """Scheduling for librarian-teacher consultations."""
+
+    __tablename__ = "librarian_consultation_slots"
+
+    id = Column(Integer, primary_key=True, index=True)
+    partner_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    librarian_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Consultation details
+    title = Column(String(200), nullable=False)
+    description = Column(Text, nullable=True)
+    consultation_type = Column(String(50), nullable=False)  # "curriculum-planning", "reading-strategies", "assessment", "program-design"
+
+    # Scheduling
+    scheduled_date = Column(Date, nullable=False)
+    start_time = Column(String(10), nullable=False)  # HH:MM format
+    end_time = Column(String(10), nullable=False)
+    duration_minutes = Column(Integer, default=30, nullable=False)
+
+    # Capacity
+    max_participants = Column(Integer, default=10, nullable=False)
+    current_participants = Column(Integer, default=0, nullable=False)
+
+    # Status
+    is_booked = Column(Boolean, default=False, nullable=False)
+    is_completed = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    partner = relationship("OutreachPartner", backref="consultation_slots")
+    librarian = relationship("User", foreign_keys=[librarian_id], backref="consultation_slots")
+    attendees = relationship(
+        "ConsultationAttendee", back_populates="slot", cascade="all, delete-orphan"
+    )
+
+
+class ConsultationAttendee(Base):
+    """Track attendees for librarian consultations."""
+
+    __tablename__ = "consultation_attendees"
+
+    id = Column(Integer, primary_key=True, index=True)
+    slot_id = Column(
+        Integer, ForeignKey("librarian_consultation_slots.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # Attendance
+    registered_at = Column(DateTime(timezone=True), server_default=func.now())
+    attended = Column(Boolean, default=False, nullable=False)
+
+    # Feedback
+    feedback = Column(Text, nullable=True)
+    rating = Column(Integer, nullable=True)  # 1-5 star rating
+
+    # Relationships
+    slot = relationship("LibrarianConsultationSlot", back_populates="attendees")
+    user = relationship("User", backref="consultation_attendances")
