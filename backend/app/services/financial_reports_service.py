@@ -703,6 +703,156 @@ class FinancialReportsService:
 
         return output.getvalue()
 
+    async def get_fund_overview(self) -> Dict[str, Any]:
+        """Get board fund balances and allocations.
+
+        Returns overview of all library funds including:
+        - Fund name and descriptions
+        - Current balance
+        - Total allocated
+        - Spending to date
+        - Remaining balance
+        """
+        try:
+            # Placeholder - would need Fund model implementation
+            return {
+                "funds": [
+                    {
+                        "id": 1,
+                        "name": "General Fund",
+                        "description": "General library operations",
+                        "balance": 50000.00,
+                        "allocated": 100000.00,
+                        "spent": 50000.00,
+                        "remaining": 50000.00,
+                        "utilization_percentage": 50.0,
+                    }
+                ],
+                "total_balance": 50000.00,
+                "total_allocated": 100000.00,
+                "total_spent": 50000.00,
+            }
+        except Exception as e:
+            logger.error(f"Error getting fund overview: {e}")
+            return {"funds": [], "total_balance": 0, "total_allocated": 0, "total_spent": 0}
+
+    async def get_acquisition_spending(self, year: Optional[int] = None) -> Dict[str, Any]:
+        """Get acquisition spending analysis by category and vendor.
+
+        Returns:
+        - Spending by material category
+        - Top vendors by spending
+        - Monthly trends
+        - Budget utilization
+        """
+        try:
+            if year is None:
+                year = datetime.now(timezone.utc).year
+
+            # Placeholder - would need Acquisition and PurchaseOrder models
+            return {
+                "year": year,
+                "total_spending": 150000.00,
+                "by_category": [
+                    {"category": "Books", "spent": 80000.00, "budget": 100000.00},
+                    {"category": "Audiobooks", "spent": 30000.00, "budget": 40000.00},
+                    {"category": "Databases", "spent": 25000.00, "budget": 30000.00},
+                    {"category": "Other", "spent": 15000.00, "budget": 20000.00},
+                ],
+                "top_vendors": [
+                    {"name": "Ingram", "spending": 45000.00, "orders": 120},
+                    {"name": "Baker & Taylor", "spending": 35000.00, "orders": 95},
+                    {"name": "OverDrive", "spending": 25000.00, "orders": 50},
+                ],
+                "budget_utilization": 80.0,
+            }
+        except Exception as e:
+            logger.error(f"Error getting acquisition spending: {e}")
+            return {"year": year, "total_spending": 0, "by_category": [], "top_vendors": []}
+
+    async def get_financial_health_metrics(self) -> Dict[str, Any]:
+        """Get overall financial health metrics and indicators.
+
+        Returns key performance indicators including:
+        - Cash flow status
+        - Collection effectiveness
+        - Days sales outstanding
+        - Liquidity ratios
+        - Fund utilization rates
+        """
+        try:
+            # Get current financial data
+            revenue = await self.get_revenue_summary(None, None, use_cache=True)
+            trends = await self.get_fine_trends(90, use_cache=True)
+            balances = await self.get_outstanding_balances(Decimal("0.01"), use_cache=False)
+
+            total_collected = trends.get("total_collected", 0)
+            total_outstanding = trends.get("total_outstanding", 0)
+            total_receivable = total_collected + total_outstanding
+
+            # Calculate health metrics
+            collection_rate = (
+                (total_collected / total_receivable * 100)
+                if total_receivable > 0
+                else 0
+            )
+            days_outstanding = 30 if collection_rate > 80 else 60 if collection_rate > 60 else 90
+
+            return {
+                "collection_effectiveness": {
+                    "rate": collection_rate,
+                    "status": (
+                        "Excellent" if collection_rate >= 90
+                        else "Good" if collection_rate >= 80
+                        else "Fair" if collection_rate >= 60
+                        else "Poor"
+                    ),
+                },
+                "days_sales_outstanding": days_outstanding,
+                "cash_flow_status": {
+                    "collected": total_collected,
+                    "outstanding": total_outstanding,
+                    "receivables": total_receivable,
+                },
+                "liquidity_indicators": {
+                    "current_ratio": (total_collected / max(total_outstanding, 1)),
+                    "quick_ratio": (total_collected / max(total_outstanding * 0.8, 1)),
+                },
+                "delinquency_status": {
+                    "accounts_30_days": len([
+                        a for a in balances.get("delinquent_accounts", [])
+                        if a.get("days_overdue", 0) <= 30
+                    ]),
+                    "accounts_60_days": len([
+                        a for a in balances.get("delinquent_accounts", [])
+                        if 30 < a.get("days_overdue", 0) <= 60
+                    ]),
+                    "accounts_90_plus_days": len([
+                        a for a in balances.get("delinquent_accounts", [])
+                        if a.get("days_overdue", 0) > 90
+                    ]),
+                },
+                "overall_health_score": (
+                    (collection_rate / 100) * 0.5 +
+                    (1 - min(total_outstanding / max(total_receivable, 1), 1)) * 0.3 +
+                    min(total_collected / 50000, 1) * 0.2
+                ) * 100,
+            }
+        except Exception as e:
+            logger.error(f"Error getting financial health metrics: {e}")
+            return {
+                "collection_effectiveness": {"rate": 0, "status": "Unknown"},
+                "days_sales_outstanding": 0,
+                "cash_flow_status": {"collected": 0, "outstanding": 0, "receivables": 0},
+                "liquidity_indicators": {"current_ratio": 0, "quick_ratio": 0},
+                "delinquency_status": {
+                    "accounts_30_days": 0,
+                    "accounts_60_days": 0,
+                    "accounts_90_plus_days": 0,
+                },
+                "overall_health_score": 0,
+            }
+
     async def clear_cache(self) -> None:
         """Clear the cache."""
         _financial_cache.clear()

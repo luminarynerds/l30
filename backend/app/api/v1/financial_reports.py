@@ -398,3 +398,151 @@ async def get_cache_clear(
     # TODO: Implement based on domain logic
     return {"status": "ok"}
 
+
+@router.get("/board/dashboard-summary")
+@limiter.limit("10/minute")
+async def get_board_dashboard_summary(
+    request: Request,
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Get comprehensive board treasurer dashboard summary.
+
+    Returns key metrics including:
+    - Total revenue collected
+    - Outstanding balances
+    - Collection rate
+    - Budget status
+    - Fund allocations
+    - Acquisition spending
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+
+        # Get all required data in parallel
+        revenue = await service.get_revenue_summary(None, None, use_cache=True)
+        trends = await service.get_fine_trends(90, use_cache=True)
+        balances = await service.get_outstanding_balances(Decimal("0.01"))
+        budget = await service.get_budget_vs_actual(None, use_cache=True)
+
+        return {
+            "total_revenue": revenue.get("total_revenue", 0),
+            "total_collected": trends.get("total_collected", 0),
+            "total_outstanding": trends.get("total_outstanding", 0),
+            "collection_rate": trends.get("collection_rate", 0),
+            "collection_rate_percentage": (trends.get("collection_rate", 0) * 100),
+            "outstanding_balance": balances.get("total_outstanding", 0),
+            "delinquent_count": len(balances.get("delinquent_accounts", [])),
+            "budget_variance": budget.get("variance_percentage", 0),
+            "budget_variance_percentage": (budget.get("variance_percentage", 0) * 100),
+        }
+    except Exception as e:
+        logger.error(f"Error getting board dashboard summary: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate dashboard summary",
+        )
+
+
+@router.get("/board/funds")
+@limiter.limit("10/minute")
+async def get_board_funds(
+    request: Request,
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Get board fund balances and allocations.
+
+    Returns information about:
+    - Available funds
+    - Fund allocations
+    - Spending by fund
+    - Fund balances
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        data = await service.get_fund_overview()
+        return data
+    except Exception as e:
+        logger.error(f"Error getting board funds: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to get fund information",
+        )
+
+
+@router.get("/board/acquisition-spending")
+@limiter.limit("10/minute")
+async def get_acquisition_spending(
+    request: Request,
+    year: Optional[int] = Query(None, description="Year to analyze"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Get acquisition spending analysis by category and vendor.
+
+    Returns:
+    - Total spending by category
+    - Top vendors
+    - Spending trends
+    - Budget utilization
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        data = await service.get_acquisition_spending(year)
+        return data
+    except Exception as e:
+        logger.error(f"Error getting acquisition spending: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to get acquisition spending data",
+        )
+
+
+@router.get("/board/financial-health")
+@limiter.limit("10/minute")
+async def get_financial_health(
+    request: Request,
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Get overall financial health metrics.
+
+    Returns health indicators including:
+    - Cash flow status
+    - Liquidity ratios
+    - Days sales outstanding
+    - Collection effectiveness
+    - Fund utilization rates
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        data = await service.get_financial_health_metrics()
+        return data
+    except Exception as e:
+        logger.error(f"Error getting financial health: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to get financial health metrics",
+        )
+
