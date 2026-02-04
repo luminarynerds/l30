@@ -58,11 +58,6 @@ export default function ConsortiumManagementPage(): React.ReactElement {
     { id: 'whitelabel', label: 'White Label', icon: Palette },
   ]
 
-  const handleSelectConsortium = (consortium: ConsortiumDetail) => {
-    setSelectedConsortium(consortium)
-    setActiveTab('members')
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark">
       {/* Header */}
