@@ -15,7 +15,8 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.indie_author import IndieAuthor, RoyaltyTransaction, RoyaltyTransactionStatus, AuthorBalance
+from ..models.indie_author import IndieAuthor, RoyaltyTransaction, RoyaltyTransactionStatus, AuthorBalance, AuthorPayoutHistory
+from .payout_notification_service import PayoutNotificationService
 
 logger = logging.getLogger(__name__)
 
@@ -224,28 +225,90 @@ class StripeConnectService:
                 stripe_account=STRIPE_ACCOUNT_ID,
             )
 
+            amount_dollars = amount_cents / 100.0
+
+            # Record payout in history
+            payout = AuthorPayoutHistory(
+                author_id=author_id,
+                amount=amount_dollars,
+                stripe_transfer_id=transfer.id,
+                status="success",
+                processed_at=datetime.now(timezone.utc)
+            )
+            db.add(payout)
+            await db.commit()
+
+            # Send notification
+            user = await db.execute(
+                select(IndieAuthor).where(IndieAuthor.id == author_id)
+            )
+            author = user.scalar_one_or_none()
+
+            if author and author.user:
+                await PayoutNotificationService.send_payout_notification(
+                    author_name=author.pen_name,
+                    author_email=author.user.email,
+                    amount=amount_dollars,
+                    transfer_id=transfer.id,
+                    ebook_count=author.approved_books,
+                    checkout_count=author.total_borrows
+                )
+
             logger.info(
-                f"Transferred ${amount_cents / 100:.2f} to author {author_id} "
+                f"Transferred ${amount_dollars:.2f} to author {author_id} "
                 f"(Stripe account {author.stripe_account_id}). "
                 f"Transfer ID: {transfer.id}"
             )
 
-            return True, f"Transferred ${amount_cents / 100:.2f}", transfer.id
+            return True, f"Transferred ${amount_dollars:.2f}", transfer.id
 
         except stripe.error.CardError as e:
             logger.error(f"Card error during transfer to author {author_id}: {e}")
+            # Record failed payout
+            payout = AuthorPayoutHistory(
+                author_id=author_id,
+                amount=amount_cents / 100.0,
+                status="failed",
+                error_message=str(e)
+            )
+            db.add(payout)
+            await db.commit()
             return False, "Card declined - contact Stripe support", None
 
         except stripe.error.RateLimitError:
             logger.error(f"Rate limit hit during transfer to author {author_id}")
+            payout = AuthorPayoutHistory(
+                author_id=author_id,
+                amount=amount_cents / 100.0,
+                status="failed",
+                error_message="Stripe rate limit"
+            )
+            db.add(payout)
+            await db.commit()
             return False, "Rate limited - please try again later", None
 
         except stripe.error.StripeConnectionError:
             logger.error(f"Connection error during transfer to author {author_id}")
+            payout = AuthorPayoutHistory(
+                author_id=author_id,
+                amount=amount_cents / 100.0,
+                status="pending",
+                error_message="Connection error - will retry"
+            )
+            db.add(payout)
+            await db.commit()
             return False, "Connection error - please try again", None
 
         except Exception as e:
             logger.error(f"Unexpected error during transfer to author {author_id}: {e}")
+            payout = AuthorPayoutHistory(
+                author_id=author_id,
+                amount=amount_cents / 100.0,
+                status="failed",
+                error_message=str(e)
+            )
+            db.add(payout)
+            await db.commit()
             return False, f"Transfer failed: {str(e)}", None
 
     @staticmethod
