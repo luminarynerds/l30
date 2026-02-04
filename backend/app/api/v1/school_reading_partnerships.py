@@ -3,7 +3,7 @@ School Reading Partnerships API.
 Manages reading programs tied to schools, shared reading lists, and teacher dashboards.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -23,6 +23,15 @@ from ...models.reading import (
     SchoolBadgeEarned,
     SharedReadingList,
     SharedReadingListItem,
+    FamilyReadingChallenge,
+    FamilyChallenggeRegistration,
+    TakeHomeReadingBundle,
+    BundleDistribution,
+    TeacherTrainingModule,
+    TrainingCompletion,
+    ReadingAmbassadorCertification,
+    LibrarianConsultationSlot,
+    ConsultationAttendee,
 )
 from ...models.user import User, UserRole
 from ...schemas.reading import (
@@ -32,6 +41,19 @@ from ...schemas.reading import (
     SharedReadingListItemCreate,
     SharedReadingListItemResponse,
     SharedReadingListResponse,
+    FamilyReadingChallengeCreate,
+    FamilyReadingChallengeResponse,
+    FamilyChallengRegistrationCreate,
+    FamilyChallengRegistrationResponse,
+    TakeHomeReadingBundleCreate,
+    TakeHomeReadingBundleResponse,
+    TeacherTrainingModuleCreate,
+    TeacherTrainingModuleResponse,
+    TrainingCompletionResponse,
+    ReadingAmbassadorCertificationCreate,
+    ReadingAmbassadorCertificationResponse,
+    LibrarianConsultationSlotCreate,
+    LibrarianConsultationSlotResponse,
 )
 from .auth import get_current_user
 
@@ -1046,3 +1068,403 @@ async def get_school_tier_benefits(
             else 0,
         },
     }
+
+
+# ============================================================================
+# Family Engagement Endpoints
+# ============================================================================
+
+
+@router.post("/family-challenges", response_model=FamilyReadingChallengeResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("60/minute")
+async def create_family_reading_challenge(
+    request: Request,
+    challenge_data: FamilyReadingChallengeCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a family reading challenge. Staff only."""
+    require_staff(current_user)
+
+    # Verify program exists
+    program_result = await db.execute(select(ReadingProgram).where(ReadingProgram.id == challenge_data.program_id))
+    if not program_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading program not found")
+
+    challenge = FamilyReadingChallenge(
+        program_id=challenge_data.program_id,
+        name=challenge_data.name,
+        description=challenge_data.description,
+        challenge_type=challenge_data.challenge_type,
+        goal_type=challenge_data.goal_type,
+        goal_value=challenge_data.goal_value,
+        start_date=challenge_data.start_date,
+        end_date=challenge_data.end_date,
+        parent_reward_description=challenge_data.parent_reward_description,
+        child_reward_description=challenge_data.child_reward_description,
+    )
+
+    db.add(challenge)
+    await db.commit()
+    await db.refresh(challenge)
+
+    return challenge
+
+
+@router.get("/family-challenges/{challenge_id}", response_model=FamilyReadingChallengeResponse)
+@limiter.limit("120/minute")
+async def get_family_challenge(
+    request: Request,
+    challenge_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get family reading challenge details."""
+    result = await db.execute(select(FamilyReadingChallenge).where(FamilyReadingChallenge.id == challenge_id))
+    challenge = result.scalar_one_or_none()
+
+    if not challenge:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Challenge not found")
+
+    return challenge
+
+
+@router.post(
+    "/family-challenges/{challenge_id}/register",
+    response_model=FamilyChallengRegistrationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@limiter.limit("60/minute")
+async def register_family_in_challenge(
+    request: Request,
+    challenge_id: int,
+    registration_data: FamilyChallengRegistrationCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Register a family (parent + child) in a reading challenge."""
+    # Verify challenge exists
+    challenge_result = await db.execute(select(FamilyReadingChallenge).where(FamilyReadingChallenge.id == challenge_id))
+    if not challenge_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Challenge not found")
+
+    # Create registration
+    registration = FamilyChallenggeRegistration(
+        challenge_id=challenge_id,
+        parent_user_id=registration_data.parent_user_id,
+        child_user_id=registration_data.child_user_id,
+        parent_goal=registration_data.parent_goal,
+        child_goal=registration_data.child_goal,
+    )
+
+    db.add(registration)
+    await db.commit()
+    await db.refresh(registration)
+
+    return registration
+
+
+@router.post(
+    "/take-home-bundles", response_model=TakeHomeReadingBundleResponse, status_code=status.HTTP_201_CREATED
+)
+@limiter.limit("60/minute")
+async def create_take_home_bundle(
+    request: Request,
+    bundle_data: TakeHomeReadingBundleCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a take-home reading bundle for family engagement. Staff only."""
+    require_staff(current_user)
+
+    # Verify school exists
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == bundle_data.partner_id))
+    if not school_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    bundle = TakeHomeReadingBundle(
+        partner_id=bundle_data.partner_id,
+        name=bundle_data.name,
+        description=bundle_data.description,
+        bundle_theme=bundle_data.bundle_theme,
+        book_count=bundle_data.book_count,
+        grade_levels=bundle_data.grade_levels,
+        reading_levels=bundle_data.reading_levels,
+        copies_available=bundle_data.copies_available,
+    )
+
+    db.add(bundle)
+    await db.commit()
+    await db.refresh(bundle)
+
+    return bundle
+
+
+@router.post("/take-home-bundles/{bundle_id}/distribute", status_code=status.HTTP_201_CREATED)
+@limiter.limit("60/minute")
+async def distribute_take_home_bundle(
+    request: Request,
+    bundle_id: int,
+    user_id: int = Query(..., description="User ID to distribute bundle to"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Distribute a take-home bundle to a family. Staff only."""
+    require_staff(current_user)
+
+    # Verify bundle exists
+    bundle_result = await db.execute(select(TakeHomeReadingBundle).where(TakeHomeReadingBundle.id == bundle_id))
+    bundle = bundle_result.scalar_one_or_none()
+    if not bundle:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bundle not found")
+
+    if bundle.copies_distributed >= bundle.copies_available:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No copies available for distribution")
+
+    # Create distribution
+    distribution = BundleDistribution(
+        bundle_id=bundle_id,
+        user_id=user_id,
+    )
+
+    bundle.copies_distributed += 1
+    bundle.last_distributed_date = func.current_date()
+
+    db.add(distribution)
+    await db.commit()
+    await db.refresh(distribution)
+
+    return {"message": "Bundle distributed successfully", "distribution_id": distribution.id}
+
+
+# ============================================================================
+# Professional Development Endpoints
+# ============================================================================
+
+
+@router.post(
+    "/training-modules", response_model=TeacherTrainingModuleResponse, status_code=status.HTTP_201_CREATED
+)
+@limiter.limit("60/minute")
+async def create_training_module(
+    request: Request,
+    module_data: TeacherTrainingModuleCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a professional development training module. Staff only."""
+    require_staff(current_user)
+
+    # Verify school exists
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == module_data.partner_id))
+    if not school_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    module = TeacherTrainingModule(
+        partner_id=module_data.partner_id,
+        title=module_data.title,
+        description=module_data.description,
+        content_url=module_data.content_url,
+        duration_minutes=module_data.duration_minutes,
+        category=module_data.category,
+        level=module_data.level,
+    )
+
+    db.add(module)
+    await db.commit()
+    await db.refresh(module)
+
+    return module
+
+
+@router.get("/training-modules/{school_id}", response_model=List[TeacherTrainingModuleResponse])
+@limiter.limit("120/minute")
+async def list_training_modules(
+    request: Request,
+    school_id: int,
+    category: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+):
+    """List training modules for a school."""
+    conditions = [TeacherTrainingModule.partner_id == school_id, TeacherTrainingModule.is_active == True]
+    if category:
+        conditions.append(TeacherTrainingModule.category == category)
+
+    query = select(TeacherTrainingModule).where(*conditions)
+    result = await db.execute(query)
+    modules = result.scalars().all()
+
+    return modules
+
+
+@router.post("/training-modules/{module_id}/start", status_code=status.HTTP_201_CREATED)
+@limiter.limit("60/minute")
+async def start_training_module(
+    request: Request,
+    module_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Start a training module. Teacher enrollment."""
+    # Verify module exists
+    module_result = await db.execute(select(TeacherTrainingModule).where(TeacherTrainingModule.id == module_id))
+    if not module_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
+
+    # Create or update completion record
+    completion_result = await db.execute(
+        select(TrainingCompletion).where(
+            and_(TrainingCompletion.module_id == module_id, TrainingCompletion.user_id == current_user.id)
+        )
+    )
+    completion = completion_result.scalar_one_or_none()
+
+    if not completion:
+        completion = TrainingCompletion(
+            module_id=module_id,
+            user_id=current_user.id,
+            status="in_progress",
+            started_at=datetime.now(timezone.utc),
+        )
+        db.add(completion)
+    else:
+        completion.status = "in_progress"
+        completion.started_at = datetime.now(timezone.utc)
+
+    await db.commit()
+    await db.refresh(completion)
+
+    return completion
+
+
+@router.post("/ambassador-certifications", response_model=ReadingAmbassadorCertificationResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("60/minute")
+async def create_ambassador_certification(
+    request: Request,
+    cert_data: ReadingAmbassadorCertificationCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a reading ambassador certification. Staff only."""
+    require_staff(current_user)
+
+    # Verify school exists
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == cert_data.partner_id))
+    if not school_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    certification = ReadingAmbassadorCertification(
+        user_id=cert_data.user_id,
+        partner_id=cert_data.partner_id,
+        certification_level=cert_data.certification_level,
+        certification_name=cert_data.certification_name,
+    )
+
+    db.add(certification)
+    await db.commit()
+    await db.refresh(certification)
+
+    return certification
+
+
+@router.get("/consultation-slots/{school_id}", response_model=List[LibrarianConsultationSlotResponse])
+@limiter.limit("120/minute")
+async def list_consultation_slots(
+    request: Request,
+    school_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """List available librarian consultation slots for a school."""
+    query = (
+        select(LibrarianConsultationSlot)
+        .where(
+            and_(
+                LibrarianConsultationSlot.partner_id == school_id,
+                LibrarianConsultationSlot.is_completed == False,
+            )
+        )
+        .order_by(LibrarianConsultationSlot.scheduled_date)
+    )
+
+    result = await db.execute(query)
+    slots = result.scalars().all()
+
+    return slots
+
+
+@router.post("/consultation-slots", response_model=LibrarianConsultationSlotResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("60/minute")
+async def create_consultation_slot(
+    request: Request,
+    slot_data: LibrarianConsultationSlotCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a librarian consultation slot. Staff only."""
+    require_staff(current_user)
+
+    # Verify school exists
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == slot_data.partner_id))
+    if not school_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+
+    slot = LibrarianConsultationSlot(
+        partner_id=slot_data.partner_id,
+        librarian_id=slot_data.librarian_id,
+        title=slot_data.title,
+        description=slot_data.description,
+        consultation_type=slot_data.consultation_type,
+        scheduled_date=slot_data.scheduled_date,
+        start_time=slot_data.start_time,
+        end_time=slot_data.end_time,
+        duration_minutes=slot_data.duration_minutes,
+        max_participants=slot_data.max_participants,
+    )
+
+    db.add(slot)
+    await db.commit()
+    await db.refresh(slot)
+
+    return slot
+
+
+@router.post("/consultation-slots/{slot_id}/register", status_code=status.HTTP_201_CREATED)
+@limiter.limit("60/minute")
+async def register_for_consultation(
+    request: Request,
+    slot_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Register for a librarian consultation slot. Teacher enrollment."""
+    # Verify slot exists
+    slot_result = await db.execute(select(LibrarianConsultationSlot).where(LibrarianConsultationSlot.id == slot_id))
+    slot = slot_result.scalar_one_or_none()
+    if not slot:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Slot not found")
+
+    if slot.current_participants >= slot.max_participants:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Slot is full")
+
+    # Check if already registered
+    attendee_result = await db.execute(
+        select(ConsultationAttendee).where(
+            and_(ConsultationAttendee.slot_id == slot_id, ConsultationAttendee.user_id == current_user.id)
+        )
+    )
+    if attendee_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already registered for this slot")
+
+    # Create attendee record
+    attendee = ConsultationAttendee(
+        slot_id=slot_id,
+        user_id=current_user.id,
+    )
+
+    slot.current_participants += 1
+    slot.is_booked = True
+
+    db.add(attendee)
+    await db.commit()
+    await db.refresh(attendee)
+
+    return {"message": "Successfully registered for consultation", "attendee_id": attendee.id}
