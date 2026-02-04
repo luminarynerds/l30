@@ -84,6 +84,26 @@ const guides: Guide[] = [
     category: 'printing',
   },
   {
+    id: 'library-card',
+    title: 'Get Your Library Card',
+    description: 'Easy step-by-step guide to apply for your free library card in person or online.',
+    icon: <Mail className="w-6 h-6" />,
+    route: '/guides/library-card',
+    duration: '5-10 minutes',
+    difficulty: 'beginner',
+    category: 'email',
+  },
+  {
+    id: 'scam-recognition',
+    title: 'Recognizing & Avoiding Scams',
+    description: 'Learn to spot common online scams and protect yourself from fraud.',
+    icon: <Mail className="w-6 h-6" />,
+    route: '/guides/scam-recognition',
+    duration: '20-25 minutes',
+    difficulty: 'beginner',
+    category: 'security',
+  },
+  {
     id: 'email-basics',
     title: 'Email Basics',
     description: 'Learn how to send, receive, and organize your emails. Includes how to attach files and stay safe online.',
@@ -147,10 +167,10 @@ const faqs: FAQItem[] = [
 ]
 
 const categories = [
-  { id: 'email', label: 'Email & Accounts', count: 3 },
+  { id: 'email', label: 'Email & Accounts', count: 4 },
   { id: 'printing', label: 'Printing & Scanning', count: 1 },
   { id: 'devices', label: 'Devices & WiFi', count: 3 },
-  { id: 'security', label: 'Safety & Security', count: 1 },
+  { id: 'security', label: 'Safety & Security', count: 2 },
 ]
 
 export default function SelfServiceTechSupportHub(): React.ReactElement {

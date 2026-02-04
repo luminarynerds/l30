@@ -435,6 +435,7 @@ You're ready to use your account again!`,
 export default function PasswordResetGuide(): React.ReactElement {
   return (
     <GuidedWalkthrough
+      guideId="password-reset"
       title="Reset a Forgotten Password"
       description="Step-by-step help for resetting email or library card passwords"
       steps={steps}

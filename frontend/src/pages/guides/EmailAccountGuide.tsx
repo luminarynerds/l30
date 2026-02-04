@@ -299,6 +299,7 @@ You're all set! Your new email address is ready to use.`,
 export default function EmailAccountGuide(): React.ReactElement {
   return (
     <GuidedWalkthrough
+      guideId="email-setup"
       title="Creating an Email Account"
       description="Learn how to create your own free email address with Gmail"
       steps={steps}
