@@ -11,7 +11,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
                      ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, bibframe_catalog, board, book_challenges,
                      board_committees, board_motions, board_public_comments, branches, cannabis_strains, card_applications, catalog,
-                     cipa_compliance, circulation, consortiums, content_flags, financial_reports,
+                     cipa_compliance, circulation, consortiums, content_flags, edi, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
                      homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
@@ -254,6 +254,7 @@ app.include_router(acquisition_vendors.router, prefix="/api/v1")
 app.include_router(acquisition_selection.router, prefix="/api/v1")
 app.include_router(acquisition_po.router, prefix="/api/v1")
 app.include_router(acquisition_external.router, prefix="/api/v1")
+app.include_router(edi.router, prefix="/api/v1")
 
 # Database subscriptions and proxy management
 app.include_router(database_subscriptions.router, prefix="/api/v1")
