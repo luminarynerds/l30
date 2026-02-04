@@ -391,3 +391,220 @@ class SchoolBadgeEarnedResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ============================================================================
+# Family Engagement Schemas
+# ============================================================================
+
+
+class FamilyChallengRegistrationCreate(BaseModel):
+    """Schema for registering family in reading challenge."""
+
+    challenge_id: int
+    parent_user_id: int
+    child_user_id: int
+    parent_goal: Optional[int] = None
+    child_goal: Optional[int] = None
+
+
+class FamilyChallengRegistrationResponse(BaseModel):
+    """Schema for family challenge registration response."""
+
+    id: int
+    challenge_id: int
+    parent_user_id: int
+    child_user_id: int
+    parent_progress: int
+    child_progress: int
+    combined_progress: int
+    registered_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class FamilyReadingChallengeCreate(BaseModel):
+    """Schema for creating family reading challenge."""
+
+    program_id: int
+    name: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    challenge_type: str = Field(..., pattern="^(parent-child|sibling|family)$")
+    goal_type: str = Field(..., pattern="^(minutes|books|pages)$")
+    goal_value: int = Field(..., ge=1)
+    start_date: date
+    end_date: date
+    parent_reward_description: Optional[str] = None
+    child_reward_description: Optional[str] = None
+
+
+class FamilyReadingChallengeResponse(BaseModel):
+    """Schema for family reading challenge response."""
+
+    id: int
+    program_id: int
+    name: str
+    description: Optional[str]
+    challenge_type: str
+    goal_type: str
+    goal_value: int
+    start_date: date
+    end_date: date
+    parent_reward_description: Optional[str]
+    child_reward_description: Optional[str]
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class TakeHomeReadingBundleCreate(BaseModel):
+    """Schema for creating take-home reading bundle."""
+
+    partner_id: int
+    name: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    bundle_theme: Optional[str] = None
+    book_count: int = Field(0, ge=0)
+    grade_levels: List[str] = []
+    reading_levels: List[str] = []
+    copies_available: int = Field(1, ge=1)
+
+
+class TakeHomeReadingBundleResponse(BaseModel):
+    """Schema for take-home bundle response."""
+
+    id: int
+    partner_id: int
+    name: str
+    description: Optional[str]
+    bundle_theme: Optional[str]
+    book_count: int
+    grade_levels: List[str]
+    reading_levels: List[str]
+    copies_available: int
+    copies_distributed: int
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============================================================================
+# Professional Development Schemas
+# ============================================================================
+
+
+class TeacherTrainingModuleCreate(BaseModel):
+    """Schema for creating training module."""
+
+    partner_id: int
+    title: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    content_url: Optional[str] = None
+    duration_minutes: Optional[int] = None
+    category: str = Field(..., pattern="^(reading-strategies|engagement|assessment|technology)$")
+    level: str = Field(..., pattern="^(beginner|intermediate|advanced)$")
+
+
+class TeacherTrainingModuleResponse(BaseModel):
+    """Schema for training module response."""
+
+    id: int
+    partner_id: int
+    title: str
+    description: Optional[str]
+    content_url: Optional[str]
+    duration_minutes: Optional[int]
+    category: str
+    level: str
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class TrainingCompletionResponse(BaseModel):
+    """Schema for training completion response."""
+
+    id: int
+    module_id: int
+    user_id: int
+    started_at: Optional[datetime]
+    completed_at: Optional[datetime]
+    status: str
+    quiz_score: Optional[int]
+    passed_assessment: bool
+
+    class Config:
+        from_attributes = True
+
+
+class ReadingAmbassadorCertificationCreate(BaseModel):
+    """Schema for creating ambassador certification."""
+
+    user_id: int
+    partner_id: int
+    certification_level: str = Field(..., pattern="^(level-1|level-2|level-3)$")
+    certification_name: str
+
+
+class ReadingAmbassadorCertificationResponse(BaseModel):
+    """Schema for ambassador certification response."""
+
+    id: int
+    user_id: int
+    partner_id: int
+    certification_level: str
+    certification_name: str
+    required_modules_completed: int
+    total_modules_required: int
+    certified_at: Optional[datetime]
+    expires_at: Optional[datetime]
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class LibrarianConsultationSlotCreate(BaseModel):
+    """Schema for creating consultation slot."""
+
+    partner_id: int
+    librarian_id: int
+    title: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    consultation_type: str = Field(..., pattern="^(curriculum-planning|reading-strategies|assessment|program-design)$")
+    scheduled_date: date
+    start_time: str  # HH:MM format
+    end_time: str
+    duration_minutes: int = 30
+    max_participants: int = 10
+
+
+class LibrarianConsultationSlotResponse(BaseModel):
+    """Schema for consultation slot response."""
+
+    id: int
+    partner_id: int
+    librarian_id: int
+    title: str
+    description: Optional[str]
+    consultation_type: str
+    scheduled_date: date
+    start_time: str
+    end_time: str
+    duration_minutes: int
+    max_participants: int
+    current_participants: int
+    is_booked: bool
+    is_completed: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
