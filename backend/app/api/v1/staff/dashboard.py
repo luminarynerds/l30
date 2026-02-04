@@ -31,7 +31,6 @@ from ...services.recommendation_service import get_recommendation_service
 from ...services.trending_service import get_trending_service
 from ..auth import get_current_user
 from .dependencies import require_staff
-from ..auth import get_current_user
 
 router = APIRouter(prefix="/staff", tags=["staff-dashboard"])
 
@@ -993,6 +992,48 @@ async def get_outreach_dashboard(
         deposits_expiring_soon=deposits_expiring_soon,
         active_institutional_cards=active_institutional_cards,
         cards_expiring_soon=cards_expiring_soon,
+    )
+
+
+class MorningDashboardResponse(BaseModel):
+    """Staff morning dashboard with daily operational alerts"""
+
+    generated_at: datetime
+    total_alerts: int
+    alerts_by_severity: dict
+    alerts: list[dict]
+
+
+@router.get("/morning-dashboard", response_model=MorningDashboardResponse)
+async def get_morning_dashboard(
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get comprehensive morning dashboard with daily operational alerts.
+
+    Returns actionable items for staff including:
+    - Items due today (for phone call reminders)
+    - Holds ready for pickup (expiring soon)
+    - New patron registrations today
+    - Events happening today
+    - Staff birthdays/anniversaries
+    - Items in transit for 7+ days
+    - Overdue items by days overdue (1, 7, 14, 30 days)
+
+    Staff only endpoint.
+    """
+    from ....services.daily_alerts_service import DailyAlertsService
+
+    # Generate morning dashboard with all alerts
+    dashboard = await DailyAlertsService.generate_morning_dashboard(db)
+    dashboard_dict = dashboard.to_dict()
+
+    return MorningDashboardResponse(
+        generated_at=dashboard_dict["generated_at"],
+        total_alerts=dashboard_dict["total_alerts"],
+        alerts_by_severity=dashboard_dict["alerts_by_severity"],
+        alerts=dashboard_dict["alerts"],
     )
 
 
