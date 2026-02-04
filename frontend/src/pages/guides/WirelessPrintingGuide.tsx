@@ -149,6 +149,7 @@ Come back anytime if you need help!`,
 export default function WirelessPrintingGuide(): React.ReactElement {
   return (
     <GuidedWalkthrough
+      guideId="wireless-printing"
       title="Wireless Printing at the Library"
       description="Learn how to print from your device using our wireless printing service"
       steps={steps}
