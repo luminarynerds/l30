@@ -3,7 +3,7 @@ import { AuthProvider } from './contexts/AuthContext'
 import { PreferencesProvider } from './contexts/PreferencesContext'
 import { OrganizationFeaturesProvider } from './contexts/OrganizationFeaturesContext'
 import { OnboardingProvider } from './contexts/OnboardingContext'
-import { AccessibilityProvider } from './features/accessibility'
+import { UnifiedAccessibilityProvider } from './features/accessibility'
 import { I18nProvider } from './i18n/I18nContext'
 import AppRoutes from './components/AppRoutes'
 
@@ -25,11 +25,11 @@ export default function App(): React.ReactElement {
         <AuthProvider>
           <OnboardingProvider>
             <OrganizationFeaturesProvider>
-              <AccessibilityProvider>
+              <UnifiedAccessibilityProvider enableLegacyMigration={true}>
                 <PreferencesProvider>
                   <AppRoutes />
                 </PreferencesProvider>
-              </AccessibilityProvider>
+              </UnifiedAccessibilityProvider>
             </OrganizationFeaturesProvider>
           </OnboardingProvider>
         </AuthProvider>
