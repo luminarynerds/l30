@@ -136,6 +136,13 @@ class IndieAuthor(Base):
     # Trust Level (increases with successful publications)
     trust_level = Column(Integer, default=0, nullable=False)  # 0=new, 1=established, 2=trusted
 
+    # Stripe Connect (Zero-knowledge banking: only IDs stored, not banking data)
+    stripe_account_id = Column(String(255), nullable=True, unique=True, index=True)  # Stripe's account ID
+    stripe_connected_at = Column(DateTime(timezone=True), nullable=True)  # When they connected
+    stripe_verified = Column(Boolean, default=False, nullable=False)  # Stripe completed verification
+    stripe_charges_enabled = Column(Boolean, default=False, nullable=False)  # Can receive transfers
+    stripe_oauth_state = Column(String(255), nullable=True)  # Temporary state for OAuth (cleared after use)
+
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
