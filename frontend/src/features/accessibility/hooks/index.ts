@@ -51,3 +51,12 @@ export type { RTLState, RTLLanguage } from './useRTL';
 export { useReducedData } from './useReducedData';
 export { default as useReducedDataDefault } from './useReducedData';
 export type { ReducedDataState, ReducedDataImageProps, ConnectionQuality } from './useReducedData';
+
+// Plain language transformation
+export { usePlainLanguage } from './usePlainLanguage';
+export { default as usePlainLanguageDefault } from './usePlainLanguage';
+
+// Neurodivergent-first component hooks
+export { useBreakReminder } from '../components/BreakReminder';
+export { useReadingRuler } from '../components/ReadingRuler';
+export { useBlinders } from '../components/BlindersOverlay';
