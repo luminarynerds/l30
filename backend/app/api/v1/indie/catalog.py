@@ -22,8 +22,8 @@ from ....models.indie_author import (
 from ....schemas.indie_author import (
     IndieAuthorPublicResponse, IndieEbookPublicResponse, IndieEbookListResponse
 )
-from ...services.recommendation_service import get_recommendation_service
-from ...services.trending_service import get_trending_service
+from ....services.recommendation_service import get_recommendation_service
+from ....services.trending_service import get_trending_service
 
 logger = logging.getLogger(__name__)
 

@@ -25,12 +25,12 @@ from ....schemas.indie_author import (
     IndieAuthorResponse, IndieAuthorVerificationRequest, IndieEbookResponse,
     StaffReviewRequest, StaffReviewQueueItem, StaffReviewQueueResponse
 )
-from ...services.indie_ebook_service import get_file_service, get_ai_review_service
+from ....services.indie_ebook_service import get_file_service, get_ai_review_service
 from ....core.email import (
     send_indie_review_notification,
     send_indie_author_verification_notification,
 )
-from ..v1.auth import get_current_user
+from ..auth import get_current_user
 from ..auth import get_current_user
 
 logger = logging.getLogger(__name__)

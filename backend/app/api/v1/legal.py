@@ -76,7 +76,7 @@ from ...schemas.legal import (
     LegalDisclaimerResponse,
 )
 from ...services import legal_service
-from ..v1.dependencies import get_current_user, get_current_user_optional
+from .dependencies import get_current_user, get_current_user_optional
 from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/legal", tags=["legal-resources"])

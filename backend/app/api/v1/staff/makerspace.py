@@ -47,7 +47,7 @@ from ....schemas.makerspace import (
     StaffMaintenanceListResponse, StaffMaintenanceListItem,
     StaffRevenueReportResponse, StaffIncidentSummaryReportResponse,
 )
-from ...services.makerspace_service import (
+from ....services.makerspace_service import (
     MakerspaceResourceService, CertificationService,
     ReservationService, JobQueueService, ConsumableService,
     SafetyIncidentService, MaintenanceService,

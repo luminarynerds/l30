@@ -24,7 +24,7 @@ class IndieAuthorFollow(Base):
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
-    author_id = Column(Integer, ForeignKey('indie_author.id', ondelete='CASCADE'), nullable=False, index=True)
+    author_id = Column(Integer, ForeignKey('indie_authors.id', ondelete='CASCADE'), nullable=False, index=True)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
 
     # Relationships - using lazy="select" to prevent circular reference GC issues
@@ -52,10 +52,10 @@ class IndieBorrowHistory(Base):
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
-    ebook_id = Column(Integer, ForeignKey('indie_ebook.id', ondelete='CASCADE'), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey('indie_ebooks.id', ondelete='CASCADE'), nullable=False, index=True)
     # NOTE: author_id is denormalized for query performance (avoids joining through ebook)
     # Consider using ebook.author_id for new code to reduce circular reference complexity
-    author_id = Column(Integer, ForeignKey('indie_author.id', ondelete='CASCADE'), nullable=False, index=True)
+    author_id = Column(Integer, ForeignKey('indie_authors.id', ondelete='CASCADE'), nullable=False, index=True)
 
     # Borrow details
     borrowed_at = Column(DateTime, server_default=func.now(), nullable=False)

@@ -18,7 +18,7 @@ from ...core.database import get_db
 from ...models.user import User, UserRole
 from ...services.tax_compliance_service import TaxComplianceService
 from ...services.indie_royalty_service_enhanced import EnhancedRoyaltyCalculationService
-from ..v1.auth import get_current_user
+from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
 

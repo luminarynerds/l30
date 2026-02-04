@@ -21,7 +21,7 @@ from ....schemas.room import (EquipmentCreate, EquipmentResponse, EquipmentUpdat
                              ReservationResponse, RoomCreate, RoomListResponse,
                              RoomResponse, RoomUpdate, RoomUtilizationReport,
                              StaffOverrideCreate, UsageReportResponse)
-from ...services import room_service
+from ....services import room_service
 from ..auth import get_current_user
 
 logger = logging.getLogger(__name__)

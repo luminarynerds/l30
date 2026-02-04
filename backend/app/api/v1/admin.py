@@ -12,7 +12,7 @@ All endpoints require admin authentication.
 import logging
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -247,8 +247,8 @@ async def get_endpoint_stats_summary(
     "last access time, and status code distribution.",
 )
 async def get_single_endpoint_stats(
-    method: str,
-    path: str,
+    method: str = Path(...),
+    path: str = Path(...),
     current_user: User = Depends(_verify_admin_access),
 ):
     """Get statistics for a specific endpoint.

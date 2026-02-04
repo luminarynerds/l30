@@ -88,8 +88,3 @@ class CollectionAlert(Base):
     catalog_item = relationship("CatalogItem")
     dismissed_by = relationship("User")
 
-    # Index for querying active alerts for items
-    __table_args__ = (
-        # Get active alerts for an item
-        __table_args__ if '__table_args__' in dir() else (),
-    )

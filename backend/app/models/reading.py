@@ -8,7 +8,7 @@ from enum import Enum
 
 from sqlalchemy import Boolean, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -184,8 +184,8 @@ class ReadingProgram(Base):
     is_school_program = Column(Boolean, default=False, nullable=False)  # Is this a school-specific program?
     partner_id = Column(Integer, ForeignKey("outreach_partners.id", ondelete="SET NULL"), nullable=True, index=True)  # Specific school if applicable
     curriculum_alignment = Column(String(100), nullable=True)  # e.g., "Language Arts", "STEM", "Social Studies"
-    grade_levels = Column(JSONB, default=list, nullable=False)  # e.g., ["3", "4", "5"] for school programs
-    reading_levels = Column(JSONB, default=list, nullable=False)  # e.g., ["2.5", "3.0", "3.5"] for grade-level reading levels
+    grade_levels = Column(JSON, default=list, nullable=False)  # e.g., ["3", "4", "5"] for school programs
+    reading_levels = Column(JSON, default=list, nullable=False)  # e.g., ["2.5", "3.0", "3.5"] for grade-level reading levels
 
     # Metadata
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -309,9 +309,9 @@ class SharedReadingList(Base):
 
     # Metadata
     curriculum_alignment = Column(String(100), nullable=True)  # e.g., "Language Arts", "Unit 3: Westward Expansion"
-    grade_levels = Column(JSONB, default=list)  # Grades applicable
-    reading_levels = Column(JSONB, default=list)  # Lexile/level ranges
-    topics = Column(JSONB, default=list)  # Subjects/themes
+    grade_levels = Column(JSON, default=list)  # Grades applicable
+    reading_levels = Column(JSON, default=list)  # Lexile/level ranges
+    topics = Column(JSON, default=list)  # Subjects/themes
 
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
@@ -351,7 +351,7 @@ class SharedReadingListItem(Base):
     # Metadata
     description = Column(Text, nullable=True)
     book_cover_url = Column(String(500), nullable=True)
-    tags = Column(JSONB, default=list)  # Custom tags
+    tags = Column(JSON, default=list)  # Custom tags
 
     # School context
     librarian_notes = Column(Text, nullable=True)  # Notes from librarian
@@ -510,8 +510,8 @@ class TakeHomeReadingBundle(Base):
 
     # Contents
     book_count = Column(Integer, default=0, nullable=False)
-    grade_levels = Column(JSONB, default=list)
-    reading_levels = Column(JSONB, default=list)
+    grade_levels = Column(JSON, default=list)
+    reading_levels = Column(JSON, default=list)
 
     # Distribution
     copies_available = Column(Integer, default=0, nullable=False)

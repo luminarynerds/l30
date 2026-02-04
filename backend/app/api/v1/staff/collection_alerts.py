@@ -17,18 +17,18 @@ from pydantic import BaseModel
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...core.database import get_db
-from ...models.catalog import CatalogItem
-from ...models.collection_alert import (
+from ....core.database import get_db
+from ....models.catalog import CatalogItem
+from ....models.collection_alert import (
     CollectionAlert, AlertType, AlertStatus, AlertSeverity
 )
-from ...models.user import User
-from ...services.collection_alert_service import (
+from ....models.user import User
+from ....services.collection_alert_service import (
     dismiss_alert, resolve_alert, get_all_active_alerts,
     get_alert_count_by_type, check_non_circulating_alert
 )
-from .auth import get_current_user
-from .dependencies import require_staff
+from ..auth import get_current_user
+from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-collection-alerts"])
 
