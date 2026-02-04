@@ -535,3 +535,80 @@ class AuthorBalance(Base):
 
     # Relationships
     author = relationship("IndieAuthor")
+
+
+class AuthorPayoutHistory(Base):
+    """
+    Track individual payout transactions to authors.
+    Records of money actually transferred to their Stripe accounts.
+    """
+    __tablename__ = "author_payout_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    # Payout Details
+    amount = Column(Float, nullable=False)  # Amount paid
+    stripe_transfer_id = Column(String(255), unique=True, nullable=True)  # Stripe transfer ID
+
+    # Status
+    status = Column(String(50), nullable=False, index=True)  # success, failed, pending
+    error_message = Column(Text, nullable=True)  # If failed, why
+
+    # Timing
+    requested_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    processed_at = Column(DateTime(timezone=True), nullable=True)  # When transfer completed
+
+    # Metadata
+    transaction_count = Column(Integer, default=1)  # How many checkouts rolled up
+    notes = Column(Text, nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    author = relationship("IndieAuthor")
+
+
+class PayoutFrequency(str, Enum):
+    """How often author wants payouts"""
+    MANUAL = "manual"      # Only when admin processes
+    WEEKLY = "weekly"      # Every Sunday
+    BIWEEKLY = "biweekly"  # Every other Sunday
+    MONTHLY = "monthly"    # Last day of month
+    QUARTERLY = "quarterly"  # Last day of quarter
+
+
+class AuthorPayoutSettings(Base):
+    """
+    Author preferences for how they receive royalty payouts.
+    Controls frequency, minimum amounts, notification preferences, etc.
+    """
+    __tablename__ = "author_payout_settings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+
+    # Payout Preferences
+    payout_frequency = Column(
+        SQLEnum(PayoutFrequency, name="payoutfrequency", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=PayoutFrequency.MANUAL,
+        nullable=False
+    )
+    minimum_payout_amount = Column(Float, default=25.0, nullable=False)  # Don't payout if less than this
+
+    # Notification Preferences
+    notify_on_payout = Column(Boolean, default=True, nullable=False)  # Email when paid
+    notify_on_checkout = Column(Boolean, default=False, nullable=False)  # Email every checkout
+    notify_earnings_summary = Column(Boolean, default=True, nullable=False)  # Weekly/monthly summary
+
+    # Contact
+    notification_email = Column(String(255), nullable=True)  # Override user email if different
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    author = relationship("IndieAuthor")
