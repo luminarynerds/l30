@@ -2,7 +2,11 @@
 from . import (catalog, circulation, dashboard, fines, lost_damaged, main,
                makerspace, outreach, patrons_account, picks, reports, rooms)
 
+# Expose main router for backward compatibility
+router = main.router
+
 __all__ = [
+    "router",
     "catalog",
     "circulation",
     "dashboard",
