@@ -21,7 +21,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, marketing, material_cost, meta_tags, monitoring,
                      notifications, organization_features, outreach, patron_communication,
                      patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
-                     reading_programs, releases, reports, review_responses, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
+                     reading_programs, releases, reports, review_responses, rfid, roles, rubrics, series_management, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_fines,
                      staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, training,
                      unified_search, users, z3950_cataloging)
@@ -231,6 +231,7 @@ app.include_router(reading_lists_public.router, prefix="/api/v1")
 app.include_router(reading_programs.router, prefix="/api/v1")
 app.include_router(releases.router, prefix="/api/v1")
 app.include_router(favorites.router, prefix="/api/v1")
+app.include_router(series_management.router, prefix="/api/v1")
 app.include_router(lifecycle.router, prefix="/api/v1")
 app.include_router(material_cost.router, prefix="/api/v1")
 app.include_router(ai_tools.router, prefix="/api/v1")
