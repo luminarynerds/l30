@@ -27,12 +27,18 @@ import {
   getLegalForms,
   getUpcomingLegalClinics,
   getLegalProviders,
+  getLegalCollections,
   type LegalTopic,
   type LegalGuideSummary,
   type LegalForm,
   type LegalClinicSummary,
   type LegalProviderSummary,
+  type LegalCollection,
 } from '../services/legal-api'
+import LegalCollectionCard from '../components/legal/LegalCollectionCard'
+import ExpandableGuideCard from '../components/legal/ExpandableGuideCard'
+import ExpandableFormCard from '../components/legal/ExpandableFormCard'
+import Breadcrumb from '../components/legal/Breadcrumb'
 
 type TabId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
@@ -217,11 +223,18 @@ export default function LegalResourcesPage(): React.ReactElement {
     queryFn: () => getLegalProviders({ is_active: true, limit: 20 }),
   })
 
+  // Fetch featured legal collections
+  const { data: collectionsData, isLoading: collectionsLoading } = useQuery({
+    queryKey: ['legal-collections-featured'],
+    queryFn: () => getLegalCollections({ is_featured: true, limit: 10 }),
+  })
+
   const topics = topicsData?.topics || []
   const guides = guidesData?.guides || []
   const forms = formsData?.forms || []
   const clinics = clinicsData || []
   const providers = providersData?.providers || []
+  const collections = collectionsData?.collections || []
 
   // Filter guides by search query
   const filteredGuides = guides.filter(guide =>
@@ -284,6 +297,15 @@ export default function LegalResourcesPage(): React.ReactElement {
         </div>
       </div>
 
+      {/* Breadcrumb */}
+      <div className="max-w-6xl mx-auto px-4 py-4">
+        <Breadcrumb
+          items={[
+            { label: 'Legal Resources', isCurrentPage: true }
+          ]}
+        />
+      </div>
+
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Quick Access - Legal Aid Providers */}
         {providers.length > 0 && (
@@ -326,6 +348,52 @@ export default function LegalResourcesPage(): React.ReactElement {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* Featured Collections */}
+        {collections.length > 0 && (
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-6">
+              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                Guided Legal Journeys
+              </h2>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+              Curated paths through related forms, guides, and services for common legal situations.
+            </p>
+            {collectionsLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-6">
+                {collections.map((collection) => {
+                  // Simple related collections mapping for demo
+                  const relationshipMap: Record<string, string[]> = {
+                    'facing-eviction': ['small-claims-court', 'employment-wages'],
+                    'immigration-help': ['employment-wages'],
+                    'custody-family-law': ['small-claims-court'],
+                    'employment-wages': ['small-claims-court', 'facing-eviction'],
+                    'small-claims-court': ['employment-wages', 'facing-eviction'],
+                  }
+
+                  const relatedSlugs = relationshipMap[collection.slug] || []
+                  const relatedCollectionsList = collections.filter((c) =>
+                    relatedSlugs.includes(c.slug)
+                  )
+
+                  return (
+                    <LegalCollectionCard
+                      key={collection.id}
+                      collection={collection}
+                      relatedCollections={relatedCollectionsList}
+                    />
+                  )
+                })}
+              </div>
+            )}
           </div>
         )}
 
@@ -410,41 +478,12 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
               </div>
             ) : filteredGuides.length > 0 ? (
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid gap-6">
                 {filteredGuides.map((guide) => (
-                  <div
+                  <ExpandableGuideCard
                     key={guide.id}
-                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors"
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-                        <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{guide.title}</h3>
-                        {guide.summary && (
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
-                            {guide.summary}
-                          </p>
-                        )}
-                        <div className="flex flex-wrap items-center gap-2">
-                          {guide.topic_name && (
-                            <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
-                              {guide.topic_name}
-                            </span>
-                          )}
-                          <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
-                            {guide.reading_level.replace('_', ' ')}
-                          </span>
-                          {guide.is_featured && (
-                            <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs">
-                              Featured
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                    guide={guide as any}
+                  />
                 ))}
               </div>
             ) : (
@@ -576,63 +615,14 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
               </div>
             ) : forms.length > 0 ? (
-              forms.map((form) => (
-                <div
-                  key={form.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 flex justify-between items-center"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl">
-                      <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1">
-                        {form.plain_language_title || form.title}
-                      </h3>
-                      {form.description && (
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{form.description}</p>
-                      )}
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {form.form_number && (
-                          <span className="inline-block px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
-                            {form.form_number}
-                          </span>
-                        )}
-                        {form.topic_name && (
-                          <span className="inline-block px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
-                            {form.topic_name}
-                          </span>
-                        )}
-                        <span className={`inline-block px-2 py-0.5 rounded text-xs ${
-                          form.difficulty_level === 'simple'
-                            ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-                            : form.difficulty_level === 'complex'
-                            ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
-                            : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
-                        }`}>
-                          {form.difficulty_level}
-                        </span>
-                        {form.filing_fee !== null && form.filing_fee > 0 && (
-                          <span className="inline-block px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
-                            Fee: ${form.filing_fee}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  {form.form_url && (
-                    <a
-                      href={form.form_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl text-sm font-medium transition-colors flex items-center gap-2"
-                    >
-                      <ExternalLink aria-hidden="true" className="w-4 h-4" />
-                      View Form
-                    </a>
-                  )}
-                </div>
-              ))
+              <div className="space-y-4">
+                {forms.map((form) => (
+                  <ExpandableFormCard
+                    key={form.id}
+                    form={form}
+                  />
+                ))}
+              </div>
             ) : (
               <div className="text-center py-16">
                 <FileText aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
