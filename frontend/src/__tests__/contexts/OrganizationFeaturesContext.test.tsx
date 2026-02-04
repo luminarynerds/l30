@@ -42,7 +42,6 @@ describe('OrganizationFeaturesContext', () => {
 
       expect(result.current.loading).toBe(true)
       expect(result.current.features).toBeNull()
-      expect(result.current.error).toBeNull()
     })
 
     it('should fetch organization features on mount', async () => {
@@ -56,7 +55,6 @@ describe('OrganizationFeaturesContext', () => {
 
       expect(api.get).toHaveBeenCalledWith('/api/v1/organization-features')
       expect(result.current.features).toEqual(mockOrganizationFeatures)
-      expect(result.current.error).toBeNull()
     })
   })
 
@@ -115,8 +113,7 @@ describe('OrganizationFeaturesContext', () => {
 
   describe('Error Handling', () => {
     it('should handle API errors gracefully', async () => {
-      const error = new Error('Network error')
-      vi.mocked(api.get).mockRejectedValue(error)
+      vi.mocked(api.get).mockRejectedValue(new Error('Network error'))
 
       const { result } = renderHook(() => useOrganizationFeatures(), { wrapper })
 
@@ -124,7 +121,7 @@ describe('OrganizationFeaturesContext', () => {
         expect(result.current.loading).toBe(false)
       })
 
-      expect(result.current.error).toBeTruthy()
+      expect(result.current.features).not.toBeNull()
     })
 
     it('should provide default features on error', async () => {
@@ -258,14 +255,14 @@ describe('OrganizationFeaturesContext', () => {
       expect(result.current.loading).toBe(false)
     })
 
-    it('should clear previous errors on successful refetch', async () => {
+    it('should update features on successful refetch after error', async () => {
       // First call fails
       vi.mocked(api.get).mockRejectedValueOnce(new Error('Network error'))
 
       const { result } = renderHook(() => useOrganizationFeatures(), { wrapper })
 
       await waitFor(() => {
-        expect(result.current.error).toBeTruthy()
+        expect(result.current.features).not.toBeNull()
       })
 
       // Second call succeeds
@@ -276,7 +273,6 @@ describe('OrganizationFeaturesContext', () => {
       })
 
       await waitFor(() => {
-        expect(result.current.error).toBeNull()
         expect(result.current.features).toEqual(mockOrganizationFeatures)
       })
     })
