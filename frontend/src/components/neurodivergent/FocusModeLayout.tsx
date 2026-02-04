@@ -1,0 +1,81 @@
+/**
+ * FocusModeLayout Component
+ *
+ * A layout wrapper that adapts to focus mode and blinders settings.
+ * Provides optimal content width and removes distractions.
+ *
+ * @example
+ * ```tsx
+ * <FocusModeLayout>
+ *   <h1>Your Content</h1>
+ *   <p>Content will be properly sized based on focus settings</p>
+ * </FocusModeLayout>
+ * ```
+ */
+
+import { ReactNode } from 'react'
+import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
+import { clsx } from '@/utils/helpers'
+
+interface FocusModeLayoutProps {
+  children: ReactNode
+  className?: string
+  showFocusHint?: boolean
+}
+
+export function FocusModeLayout({
+  children,
+  className,
+  showFocusHint = false
+}: FocusModeLayoutProps): React.ReactElement {
+  const {
+    focusMode,
+    blinders,
+    getContentWidth,
+    simplifiedView
+  } = useNeurodivergentUX()
+
+  const contentWidth = getContentWidth()
+
+  const widthClasses = {
+    narrow: 'max-w-2xl',    // ~672px - for blinders mode
+    normal: 'max-w-4xl',    // ~896px - for focus mode
+    wide: 'max-w-7xl'       // ~1280px - default
+  }
+
+  const containerClass = clsx(
+    'mx-auto px-4',
+    widthClasses[contentWidth],
+    className
+  )
+
+  return (
+    <div className={containerClass}>
+      {/* Optional focus mode hint */}
+      {showFocusHint && (focusMode || blinders) && (
+        <div
+          className={clsx(
+            'mb-6 p-3 rounded-xl border-2',
+            blinders && 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200',
+            focusMode && !blinders && 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-800 dark:text-purple-200'
+          )}
+          role="status"
+          aria-live="polite"
+        >
+          <p className="text-sm font-medium">
+            {blinders && 'Blinders mode active: Focused narrow view'}
+            {focusMode && !blinders && 'Focus mode active: Distractions minimized'}
+          </p>
+        </div>
+      )}
+
+      {/* Main content */}
+      <div className={clsx(
+        simplifiedView && 'space-y-6',
+        !simplifiedView && 'space-y-8'
+      )}>
+        {children}
+      </div>
+    </div>
+  )
+}

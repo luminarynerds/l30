@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { Search, ChevronLeft, ChevronRight, AlertCircle, Loader } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
+import { getRandomLoadingMessage } from '@/constants/brandMessages'
 
 // ==================== Types ====================
 
@@ -500,7 +501,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
           <div className="flex items-center justify-center py-16" role="status" aria-live="polite">
             <div className="flex flex-col items-center gap-3">
               <Loader className="w-8 h-8 text-lsc-orange animate-spin" />
-              <p className="text-lsc-dark/70 font-medium">Searching catalog...</p>
+              <p className="text-lsc-dark/70 font-medium">{getRandomLoadingMessage()}</p>
             </div>
           </div>
         )}
