@@ -1572,7 +1572,8 @@ export default function StaffPatronsPage(): React.ReactElement {
             formatDate={formatDate}
           />
 
-          {/* Search and Filters */}
+          {/* Dashboard Section */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm">
             {/* Dashboard Header */}
             <button
               onClick={() => setIsDashboardExpanded(!isDashboardExpanded)}
@@ -1920,7 +1921,7 @@ export default function StaffPatronsPage(): React.ReactElement {
           </div>
 
           {/* Search and Filters */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm" >
             <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />

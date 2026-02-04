@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { X, Loader2, CheckCircle, Bell } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { registerForEvent, type Event, type RegistrationCreate, type Registration } from '@/services/api'
-import { useAuth } from '@/hooks/useAuth'
+import { useAuth } from '@/contexts/AuthContext'
 
 interface RegistrationModalProps {
   event: Event
