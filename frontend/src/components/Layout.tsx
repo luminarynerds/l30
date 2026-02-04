@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, Trees } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -92,6 +92,15 @@ export default function Layout(): React.ReactElement {
     () => [
       { to: '/events', label: t('navigation.events'), icon: Calendar },
       { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen },
+    ],
+    [t]
+  )
+
+  const genealogyItems = useMemo(
+    () => [
+      { to: '/genealogy/training', label: 'Research Training', icon: GraduationCap },
+      { to: '/genealogy/ask-genealogist', label: 'Ask a Genealogist', icon: MessageCircle },
+      { to: '/genealogy/archives', label: 'Community Archives', icon: Library },
     ],
     [t]
   )
@@ -210,6 +219,14 @@ export default function Layout(): React.ReactElement {
                     label={t('navigation.programsAndEvents')}
                     icon={Calendar}
                     items={programsEventsItems}
+                    isActive={isActive}
+                  />
+
+                  {/* Genealogy dropdown - family history and local archives */}
+                  <NavDropdown
+                    label="Genealogy"
+                    icon={Trees}
+                    items={genealogyItems}
                     isActive={isActive}
                   />
 
