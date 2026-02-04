@@ -1771,72 +1771,225 @@ async def get_drug_interactions(
     }
 
 
-@router.get("/consumption-log/all")
+@router.get("/consumption-log/all", response_model=List[ConsumptionLogResponse])
 async def get_consumption_log_all(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /consumption-log/all information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get all consumption logs for the current user.
+
+    Returns all logged consumption entries without pagination.
+    Private data that is never shared or used for analytics.
+    Requires age verification (21+).
+    """
+    await require_age_verified(db, current_user)
+
+    logs, _ = await CannabisStrainService.get_consumption_logs(
+        db=db,
+        user_id=current_user.id,
+        page=1,
+        per_page=10000,  # Fetch all logs
+    )
+    return [ConsumptionLogResponse.model_validate(log) for log in logs]
 
 
 
-@router.get("/discussions/{thread_id}/replies")
+@router.get("/discussions/{thread_id}/replies", response_model=List[DiscussionReplyResponse])
 async def get_discussions__thread_id__replies(
     thread_id: int,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /discussions/{thread_id}/replies information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get all replies to a discussion thread.
+
+    Returns paginated list of approved replies to the specified thread.
+    Requires age verification (21+).
+    """
+    await require_age_verified(db, current_user)
+
+    # Verify thread exists first
+    thread = await CannabisStrainService.get_discussion_thread(db, thread_id)
+    if not thread:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Thread not found")
+
+    # Fetch paginated replies from the thread
+    # The replies are already loaded via relationships on the thread object
+    replies = thread.replies if hasattr(thread, 'replies') else []
+
+    # Apply pagination manually since replies are already in memory
+    start_idx = (page - 1) * per_page
+    end_idx = start_idx + per_page
+    paginated_replies = replies[start_idx:end_idx]
+
+    return [DiscussionReplyResponse.model_validate(r) for r in paginated_replies]
 
 
 
-@router.get("/events/{event_id}/register")
+@router.get("/events/{event_id}/register", response_model=CannabisEventResponse)
 async def get_events__event_id__register(
     event_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
-    """Get /events/{event_id}/register information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get event details for registration purposes.
+
+    Retrieves full event information to prepare for registration.
+    Public endpoint - age verification only required if event requires it.
+    """
+    # Fetch the event
+    events, _ = await CannabisStrainService.get_upcoming_events(
+        db=db,
+        event_type=None,
+        page=1,
+        per_page=1000,  # Fetch enough to find the event
+    )
+
+    # Find the specific event
+    event = next((e for e in events if e.id == event_id), None)
+    if not event:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+
+    # Check age verification if event requires it
+    if event.requires_age_verification and current_user:
+        await require_age_verified(db, current_user)
+    elif event.requires_age_verification and not current_user:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Age verification required to view this event"
+        )
+
+    return CannabisEventResponse.model_validate(event)
 
 
 
-@router.get("/journal/{entry_id}")
+@router.get("/journal/{entry_id}", response_model=JournalEntryResponse)
 async def get_journal__entry_id_(
     entry_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /journal/{entry_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get a specific journal entry by ID.
+
+    Returns a single personal journal entry. Only the author can view their entries.
+    This is private data that is never shared or used for analytics.
+    Requires age verification (21+).
+    """
+    from sqlalchemy import select
+    from ...models.cannabis_strain import StrainJournalEntry
+
+    await require_age_verified(db, current_user)
+
+    # Fetch the journal entry
+    result = await db.execute(
+        select(StrainJournalEntry).where(
+            StrainJournalEntry.id == entry_id,
+            StrainJournalEntry.user_id == current_user.id,
+        )
+    )
+    entry = result.scalar_one_or_none()
+
+    if not entry:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Journal entry not found"
+        )
+
+    return JournalEntryResponse.model_validate(entry)
 
 
 
-@router.get("/lists/{list_id}/strains")
+@router.get("/lists/{list_id}/strains", response_model=List[CannabisStrainSummary])
 async def get_lists__list_id__strains(
     list_id: int,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /lists/{list_id}/strains information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get all strains in a strain list.
+
+    Returns paginated list of strains contained in the specified list.
+    Accessible to list owner or if list is public.
+    Requires age verification (21+).
+    """
+    await require_age_verified(db, current_user)
+
+    # Get the list with strains
+    strain_list = await CannabisStrainService.get_strain_list(
+        db=db,
+        list_id=list_id,
+        user_id=current_user.id,
+    )
+    if not strain_list:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
+
+    # Extract strains from list items
+    strains = [item.strain for item in strain_list.items] if hasattr(strain_list, 'items') else []
+
+    # Apply pagination
+    start_idx = (page - 1) * per_page
+    end_idx = start_idx + per_page
+    paginated_strains = strains[start_idx:end_idx]
+
+    return [CannabisStrainSummary.model_validate(s) for s in paginated_strains]
 
 
 
-@router.get("/lists/{list_id}/strains/{strain_id}")
+@router.get("/lists/{list_id}/strains/{strain_id}", response_model=CannabisStrainSummary)
 async def get_lists__list_id__strains__strain_id_(
     list_id: int,
+    strain_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /lists/{list_id}/strains/{strain_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get a specific strain from a strain list.
+
+    Returns information about a strain within a specific list, including any
+    user notes associated with that item in the list.
+    Accessible to list owner or if list is public.
+    Requires age verification (21+).
+    """
+    from sqlalchemy import select
+    from ...models.cannabis_strain import PatronStrainList, PatronStrainListItem
+
+    await require_age_verified(db, current_user)
+
+    # Verify list exists and user has access
+    list_result = await db.execute(
+        select(PatronStrainList).where(
+            PatronStrainList.id == list_id
+        ).options(
+            selectinload(PatronStrainList.items).selectinload(PatronStrainListItem.strain)
+        )
+    )
+    strain_list = list_result.scalar_one_or_none()
+
+    if not strain_list:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
+
+    # Check access: must be owner or list must be public
+    if strain_list.user_id != current_user.id and not strain_list.is_public:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to this list")
+
+    # Find the strain in the list
+    list_item = next(
+        (item for item in strain_list.items if item.strain_id == strain_id),
+        None
+    )
+
+    if not list_item:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Strain not found in this list"
+        )
+
+    return CannabisStrainSummary.model_validate(list_item.strain)
 

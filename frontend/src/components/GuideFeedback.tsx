@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ThumbsUp, ThumbsDown, MessageSquare } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { submitGuideFeedback } from '@/services/guide-feedback-api'
+import { isApiError } from '@/lib/api-client'
 
 interface GuideFeedbackProps {
   guideId: string
@@ -26,16 +28,29 @@ export default function GuideFeedback({
   const handleSubmit = async () => {
     setIsSubmitting(true)
     try {
-      // TODO: Connect to backend feedback API
-      const feedback = {
+      // Convert guideId from string to number
+      const guideIdNum = parseInt(guideId, 10)
+      if (isNaN(guideIdNum)) {
+        toast.error('Invalid guide ID')
+        setIsSubmitting(false)
+        return
+      }
+
+      // Submit feedback to backend API
+      await submitGuideFeedback(
+        guideIdNum,
+        helpful ?? false,
+        comment || undefined
+      )
+
+      // Call optional callback with feedback data
+      const feedbackData = {
         guideId,
         helpful: helpful ?? false,
         comment: comment || undefined,
-        timestamp: new Date().toISOString(),
       }
-      console.log('Guide feedback submitted:', feedback)
+      onSubmitFeedback?.(feedbackData)
 
-      onSubmitFeedback?.(feedback)
       setSubmitted(true)
       toast.success('Thank you for your feedback!')
 
@@ -47,7 +62,15 @@ export default function GuideFeedback({
         setSubmitted(false)
       }, 3000)
     } catch (error) {
-      toast.error('Failed to submit feedback')
+      // Provide user-friendly error message
+      let errorMessage = 'Failed to submit feedback'
+      if (isApiError(error)) {
+        errorMessage = error.detail || error.message || 'Failed to submit feedback'
+      } else if (error instanceof Error) {
+        errorMessage = error.message
+      }
+      toast.error(errorMessage)
+      console.error('Error submitting feedback:', error)
     } finally {
       setIsSubmitting(false)
     }

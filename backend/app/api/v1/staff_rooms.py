@@ -1089,13 +1089,21 @@ async def get_no_show_report(
     )
 
 
-@router.get("/equipment/{equipment_id}")
-async def get_equipment__equipment_id_(
+@router.get("/equipment/{equipment_id}", response_model=EquipmentResponse)
+@limiter.limit("60/minute")
+async def get_equipment_details(
+    request: Request,
     equipment_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
-    """Get /equipment/{equipment_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get detailed information about a specific equipment item."""
+    result = await db.execute(
+        select(RoomEquipment).where(RoomEquipment.id == equipment_id)
+    )
+    equipment = result.scalar_one_or_none()
+    if not equipment:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
+
+    return EquipmentResponse.model_validate(equipment)
 

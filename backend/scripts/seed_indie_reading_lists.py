@@ -61,7 +61,7 @@ async def seed_reading_lists():
         # Get approved ebooks
         result = await db.execute(
             select(IndieEbook)
-            .where(IndieEbook.submission_status == EbookSubmissionStatus.approved)
+            .where(IndieEbook.submission_status == EbookSubmissionStatus.APPROVED)
             .limit(20)
         )
         ebooks = result.scalars().all()

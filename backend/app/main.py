@@ -23,7 +23,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_fines,
-                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, training,
+                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, support, training,
                      unified_search, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
@@ -374,6 +374,9 @@ app.include_router(book_challenges.resources_router, prefix="/api/v1")
 
 # Legal Resources
 app.include_router(legal.router, prefix="/api/v1")
+
+# Support Tickets and Escalations
+app.include_router(support.router, prefix="/api/v1")
 
 # Multi-branch and consortium management
 app.include_router(branches.router, prefix="/api/v1")

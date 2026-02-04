@@ -15,7 +15,7 @@ from sqlalchemy import select
 from app.models.learning import Course, Module, Lesson
 
 # Database connection - uses asyncpg
-DATABASE_URL = "postgresql+asyncpg://lsc:lsc_dev_pwd@database:5432/lsc_library"
+DATABASE_URL = "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library"
 
 engine = create_async_engine(DATABASE_URL, echo=False)
 async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
