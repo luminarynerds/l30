@@ -179,6 +179,12 @@ class User(Base):
 
     # Privacy settings
     track_reading_history = Column(Boolean, default=False, nullable=False)
+    # Receipt privacy: if True, printed receipts/notices omit item titles for sensitive privacy
+    discreet_receipts = Column(Boolean, default=True, nullable=False)
+    # Staff access: if False, patron opts out of staff viewing checkout history
+    allow_staff_access_to_history = Column(Boolean, default=False, nullable=False)
+    # Notification frequency: 'instant', 'daily', 'weekly', 'never'
+    notification_frequency = Column(String(20), default='instant', nullable=False)
 
     # Onboarding tracking
     onboarding_completed_at = Column(DateTime(timezone=True), nullable=True)
