@@ -64,13 +64,10 @@ def get_session_factory():
 async def ensure_tables_created():
     global _tables_created
     if not _tables_created:
-        # Import models to register them with Base
-        import app.models  # noqa: F401
-        from app.core.database import Base
-        
-        engine = get_engine()
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
+        # Try to use Alembic migrations if available, otherwise use raw table creation
+        from tests.database_setup import initialize_test_database
+
+        await initialize_test_database(TEST_DATABASE_URL, use_alembic=True)
         _tables_created = True
 
 
@@ -279,3 +276,9 @@ async def test_fine(test_db, test_patron):
     await test_db.commit()
     await test_db.refresh(fine)
     return fine
+
+
+# ==================== Import Advanced Fixtures ====================
+# Import composite fixtures from fixtures.py to make them available
+# to all tests without explicit imports
+pytest_plugins = ["tests.fixtures"]
