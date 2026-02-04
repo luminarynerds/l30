@@ -40,10 +40,7 @@ async def catalog_items(test_db):
             isbn=f"978-0-circ-{i:03d}",
             description=f"Test item {i+1} for circulation workflow testing",
             status=ItemStatus.available,
-            call_number=f"CIRC-{i:03d}",
-            language="en",
-            published_year=2024,
-            total_copies=3,
+            publication_year=2024,
         )
         test_db.add(item)
         items.append(item)
@@ -182,15 +179,15 @@ async def test_search_catalog_by_isbn(test_db, catalog_items):
 
 
 @pytest.mark.asyncio
-async def test_search_catalog_by_call_number(test_db, catalog_items):
-    """Test: Search catalog items by call number."""
+async def test_search_catalog_by_isbn_pattern(test_db, catalog_items):
+    """Test: Search catalog items by ISBN pattern."""
     result = await test_db.execute(
-        select(CatalogItem).filter(CatalogItem.call_number == "CIRC-002")
+        select(CatalogItem).filter(CatalogItem.isbn.contains("978-0-circ-002"))
     )
     items = result.scalars().all()
 
     assert len(items) == 1
-    assert items[0].call_number == "CIRC-002"
+    assert "978-0-circ-002" in items[0].isbn
 
 
 @pytest.mark.asyncio
