@@ -9,10 +9,10 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
-                     ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, board, book_challenges,
+                     ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, bibframe_catalog, board, book_challenges,
                      board_committees, board_motions, board_public_comments, branches, cannabis_strains, card_applications, catalog,
                      cipa_compliance, circulation, consortiums, content_flags, financial_reports,
-                     cohorts, community, database_subscriptions, equipment, events, favorites, gutenberg,
+                     cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
                      homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
                      indie_authors, indie_catalog, indie_discovery, indie_ebooks,
                      indie_lending, indie_marc, indie_reading_lists, indie_review, inventory, knowledge_base,
@@ -204,6 +204,7 @@ app.add_middleware(
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(admin_analytics.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(bibframe_catalog.router, prefix="/api/v1")
 app.include_router(card_applications.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
@@ -256,6 +257,9 @@ app.include_router(acquisition_external.router, prefix="/api/v1")
 
 # Database subscriptions and proxy management
 app.include_router(database_subscriptions.router, prefix="/api/v1")
+
+# Genealogy resources
+app.include_router(genealogy.router, prefix="/api/v1")
 
 # Staff modules
 app.include_router(staff_circulation.router, prefix="/api/v1")

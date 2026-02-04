@@ -475,6 +475,7 @@ async def get_batch(
 @limiter.limit("30/minute")
 async def check_batch_can_add_notices(
     batch_id: int,
+    request: Request,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -509,6 +510,7 @@ async def add_notices_to_batch(
 @limiter.limit("10/minute")
 async def check_pending_notices(
     batch_id: int,
+    request: Request,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -557,6 +559,7 @@ async def add_all_pending_to_batch(
 @limiter.limit("10/minute")
 async def check_batch_merge_status(
     batch_id: int,
+    request: Request,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):

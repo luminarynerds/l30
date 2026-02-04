@@ -1,6 +1,20 @@
-import { useState } from 'react'
-import { Upload, BookOpen, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, HelpCircle } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Upload, BookOpen, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, HelpCircle, Loader } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
+
+interface PublishedSubmission {
+  id: number
+  submitter_name: string
+  material_type: string
+  title: string
+  description: string
+  date_or_period?: string
+  location?: string
+  file_url?: string
+  file_type?: string
+  published_at: string
+}
 
 interface Step {
   id: string
@@ -123,6 +137,40 @@ function StepCard({ step, isExpanded, onToggle }: { step: Step; isExpanded: bool
 export default function CommunityArchivesPage(): React.ReactElement {
   const [expandedStep, setExpandedStep] = useState<string | null>('prepare')
   const [faqOpen, setFaqOpen] = useState<Record<string, boolean>>({})
+  const [submissions, setSubmissions] = useState<PublishedSubmission[]>([])
+  const [isLoadingSubmissions, setIsLoadingSubmissions] = useState(true)
+  const [stats, setStats] = useState({ active_courses: 0, pending_inquiries: 0, published_submissions: 0 })
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        // Load dashboard stats
+        const dashResponse = await fetch('/api/v1/genealogy/dashboard')
+        if (dashResponse.ok) {
+          const dashData = await dashResponse.json()
+          setStats({
+            active_courses: dashData.active_courses || 0,
+            pending_inquiries: dashData.pending_inquiries || 0,
+            published_submissions: dashData.published_submissions || 0,
+          })
+        }
+
+        // Load published submissions
+        const submissionsResponse = await fetch('/api/v1/genealogy/archives/public?limit=10')
+        if (submissionsResponse.ok) {
+          const submissionsData = await submissionsResponse.json()
+          setSubmissions(submissionsData)
+        }
+      } catch (error) {
+        console.error('Error loading data:', error)
+        toast.error('Failed to load some data')
+      } finally {
+        setIsLoadingSubmissions(false)
+      }
+    }
+
+    loadData()
+  }, [])
 
   const faqs = [
     {
@@ -289,6 +337,63 @@ export default function CommunityArchivesPage(): React.ReactElement {
         </div>
       </div>
 
+      {/* Published Submissions */}
+      {submissions.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Recently Published
+          </h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            Browse items our community has shared. {stats.published_submissions} items published so far.
+          </p>
+          {isLoadingSubmissions ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader className="w-6 h-6 animate-spin text-lsc-orange" aria-hidden="true" />
+              <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading items...</span>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 gap-4">
+              {submissions.map(submission => (
+                <div key={submission.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow">
+                  <div className="flex items-start gap-3 mb-3">
+                    <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+                        {submission.title}
+                      </h3>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        {submission.material_type}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+                    {submission.description}
+                  </p>
+
+                  <div className="space-y-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                    {submission.date_or_period && (
+                      <p><strong>Date:</strong> {submission.date_or_period}</p>
+                    )}
+                    {submission.location && (
+                      <p><strong>Location:</strong> {submission.location}</p>
+                    )}
+                  </div>
+
+                  <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      Shared by <strong>{submission.submitter_name}</strong>
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Call to Action */}
       <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/30 dark:border-lsc-orange/40 rounded-xl p-8 text-center space-y-4">
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -298,17 +403,20 @@ export default function CommunityArchivesPage(): React.ReactElement {
           Bring your items to the library, or start an online submission. Our team will help you prepare your contribution.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <a
-            href="/genealogy/ask-genealogist"
+          <button
+            onClick={() => {
+              // Scroll to submission form or navigate
+              window.location.href = '#submission-form'
+            }}
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"
           >
             Start a Submission
-          </a>
+          </button>
           <a
-            href="/about"
+            href="/genealogy/ask-genealogist"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium transition-colors border border-lsc-border dark:border-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"
           >
-            Visit the Library
+            Ask a Question
           </a>
         </div>
       </div>
