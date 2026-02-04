@@ -23,7 +23,17 @@ class NoteCategory(str, Enum):
     ACCOMMODATION_NEEDS = "accommodation_needs"
     INCIDENT = "incident"
     FOLLOW_UP = "follow_up"
+    PATRON_PREFERENCE = "patron_preference"  # Large print, fragile items, etc.
     OTHER = "other"
+
+
+class NotePriority(str, Enum):
+    """Priority levels for staff notes"""
+
+    LOW = "low"
+    NORMAL = "normal"
+    HIGH = "high"
+    URGENT = "urgent"
 
 
 class MessageType(str, Enum):
@@ -72,6 +82,27 @@ class PatronNote(Base):
 
     content = Column(Text, nullable=False)
 
+    # Priority level for the note (helps staff identify urgent issues)
+    priority = Column(
+        SQLEnum(NotePriority, name="notepriority", create_type=False),
+        default=NotePriority.NORMAL,
+        nullable=False,
+        index=True,
+    )
+
+    # Visibility control
+    is_branch_shared = Column(
+        Boolean,
+        default=False,
+        nullable=False,
+        comment="If true, visible to all branches; if false, only visible to patron's home branch"
+    )
+    visible_to_branch_ids = Column(
+        String(500),
+        nullable=True,
+        comment="Comma-separated list of branch IDs that can see this note"
+    )
+
     # Soft delete support
     is_deleted = Column(Boolean, default=False, nullable=False)
     deleted_at = Column(DateTime(timezone=True), nullable=True)
@@ -86,6 +117,12 @@ class PatronNote(Base):
     patron = relationship("User", foreign_keys=[patron_id], backref="patron_notes")
     author = relationship("User", foreign_keys=[author_id])
     deleted_by = relationship("User", foreign_keys=[deleted_by_id])
+    note_audits = relationship(
+        "NoteAudit",
+        back_populates="note",
+        cascade="all, delete-orphan",
+        foreign_keys="NoteAudit.note_id"
+    )
 
 
 class PatronMessage(Base):
@@ -137,3 +174,131 @@ class PatronMessage(Base):
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="patron_messages")
     sender = relationship("User", foreign_keys=[sender_id])
+
+
+class NoteAudit(Base):
+    """
+    Audit trail for patron note changes.
+
+    Tracks all modifications to patron notes for compliance and accountability.
+    """
+
+    __tablename__ = "note_audits"
+
+    id = Column(Integer, primary_key=True, index=True)
+    note_id = Column(
+        Integer, ForeignKey("patron_notes.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    action = Column(String(50), nullable=False)  # 'created', 'updated', 'deleted', 'restored'
+    changed_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
+    # What changed (for updates)
+    previous_content = Column(Text, nullable=True)
+    new_content = Column(Text, nullable=True)
+    previous_priority = Column(String(20), nullable=True)
+    new_priority = Column(String(20), nullable=True)
+    previous_category = Column(String(50), nullable=True)
+    new_category = Column(String(50), nullable=True)
+
+    # Audit metadata
+    change_reason = Column(Text, nullable=True)  # Why the change was made
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    # Relationships
+    note = relationship("PatronNote", back_populates="note_audits")
+    changed_by = relationship("User")
+
+
+class NoteTemplate(Base):
+    """
+    Quick templates for common staff notes.
+
+    Allows staff to quickly create notes for frequent situations like
+    "Patron prefers large print", "Fragile items", "Damaged books", etc.
+    """
+
+    __tablename__ = "note_templates"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(200), nullable=False)
+    description = Column(Text, nullable=True)
+    content_template = Column(Text, nullable=False)  # Template text (can include placeholders)
+
+    # Template organization
+    category = Column(
+        SQLEnum(NoteCategory, name="notecategory", create_type=False),
+        default=NoteCategory.GENERAL,
+        nullable=False,
+        index=True,
+    )
+    priority = Column(
+        SQLEnum(NotePriority, name="notepriority", create_type=False),
+        default=NotePriority.NORMAL,
+        nullable=False,
+    )
+
+    # Usage metadata
+    usage_count = Column(Integer, default=0, nullable=False)  # Track popularity
+    last_used_at = Column(DateTime(timezone=True), nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)  # Soft deactivation
+
+    # Audit
+    created_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    created_by = relationship("User")
+
+
+class PatronPreference(Base):
+    """
+    Patron-level preferences and accessibility flags.
+
+    These are preferences that affect how staff interact with the patron
+    and how items are handled (e.g., large print preference, fragile items).
+    """
+
+    __tablename__ = "patron_preferences"
+
+    id = Column(Integer, primary_key=True, index=True)
+    patron_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True
+    )
+
+    # Print preferences
+    prefers_large_print = Column(Boolean, default=False, nullable=False)
+    prefers_audio_format = Column(Boolean, default=False, nullable=False)
+    prefers_braille = Column(Boolean, default=False, nullable=False)
+
+    # Item handling preferences
+    handle_fragile_items_with_care = Column(
+        Boolean,
+        default=False,
+        nullable=False,
+        comment="Flag for fragile items; staff should check items before checkout"
+    )
+    limited_mobility_assistance_needed = Column(Boolean, default=False, nullable=False)
+    needs_extra_time_checkout = Column(Boolean, default=False, nullable=False)
+
+    # Additional notes about preferences
+    preference_notes = Column(Text, nullable=True)
+
+    # Metadata
+    set_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    patron = relationship("User", foreign_keys=[patron_id], backref="preferences")
+    set_by = relationship("User", foreign_keys=[set_by_id])
