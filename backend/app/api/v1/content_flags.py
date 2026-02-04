@@ -30,7 +30,7 @@ from ...schemas.event_review import (
 from ...models.event_review import EventReview
 from ...models.event import Event
 from ...services.content_flagging_service import ContentFlaggingService
-from ..v1.auth import get_current_user
+from .auth import get_current_user
 from .auth import get_current_user
 
 logger = logging.getLogger(__name__)

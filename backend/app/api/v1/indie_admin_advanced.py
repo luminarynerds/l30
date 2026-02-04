@@ -22,7 +22,7 @@ from ...models.user import User, UserRole
 from ...services.payout_scheduler_service import PayoutSchedulerService
 from ...services.tax_reporting_service import TaxReportingService
 from ...services.analytics_service import AnalyticsService
-from ..v1.auth import get_current_user
+from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
 

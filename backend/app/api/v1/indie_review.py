@@ -30,7 +30,7 @@ from ...core.email import (
     send_indie_review_notification,
     send_indie_author_verification_notification,
 )
-from ..v1.auth import get_current_user
+from .auth import get_current_user
 from .auth import get_current_user
 
 logger = logging.getLogger(__name__)

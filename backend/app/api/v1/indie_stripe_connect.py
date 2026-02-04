@@ -20,7 +20,7 @@ from ...core.database import get_db
 from ...models.user import User, UserRole
 from ...models.indie_author import IndieAuthor
 from ...services.stripe_connect_service import StripeConnectService
-from ..v1.auth import get_current_user
+from .auth import get_current_user
 from sqlalchemy import select
 
 logger = logging.getLogger(__name__)

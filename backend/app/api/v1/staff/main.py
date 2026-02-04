@@ -33,7 +33,7 @@ from ....models.user import User, UserRole
 from ....schemas.circulation import CheckoutResponse, HoldResponse
 from ....schemas.fine import FineResponse
 from ....schemas.user import UserResponse, UserUpdate
-from .dependencies import require_staff
+from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-patrons"])
 
@@ -782,7 +782,7 @@ async def block_unblock_patron(
 
     For more granular control including suspension, use POST /patrons/{patron_id}/status instead.
     """
-    from ...services.suspension_service import block_patron, unblock_patron
+    from ....services.suspension_service import block_patron, unblock_patron
 
     result = await db.execute(select(User).where(User.id == patron_id))
     patron = result.scalar_one_or_none()
@@ -835,7 +835,7 @@ async def update_patron_status(
 
     Note: Deceased patrons cannot be blocked, suspended, or have their status changed.
     """
-    from ...services.suspension_service import (
+    from ....services.suspension_service import (
         block_patron,
         unblock_patron,
         suspend_patron,

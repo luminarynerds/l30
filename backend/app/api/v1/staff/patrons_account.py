@@ -39,7 +39,7 @@ from ....models.patron_merge_audit import PatronMergeAudit
 from ....models.reading_list import ReadingList, ListItem
 from ....models.user import User, UserRole, PasswordHistory, PatronStatus
 from ....schemas.user import UserResponse
-from .dependencies import require_staff, require_admin
+from ..dependencies import require_staff, require_admin
 
 router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-account"])
 settings = get_settings()
