@@ -1,12 +1,21 @@
 import { useState } from 'react'
 import { BranchFinder } from '@/components/BranchFinder'
+import { BranchDetailModal } from '@/components/BranchDetailModal'
 import { Branch, BranchType } from '@/services/branch-api'
 
 export function BranchesPage() {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'bookmobile'>('all')
+  const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null)
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
 
-  const handleSelectBranch = (_branch: Branch) => {
-    // TODO: Navigate to branch detail page or show modal with branch info
+  const handleSelectBranch = (branch: Branch) => {
+    setSelectedBranch(branch)
+    setIsDetailModalOpen(true)
+  }
+
+  const handleCloseModal = () => {
+    setIsDetailModalOpen(false)
+    setSelectedBranch(null)
   }
 
   return (
@@ -90,6 +99,15 @@ export function BranchesPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Branch Detail Modal */}
+      {selectedBranch && (
+        <BranchDetailModal
+          branch={selectedBranch}
+          isOpen={isDetailModalOpen}
+          onClose={handleCloseModal}
+        />
       )}
     </div>
   )

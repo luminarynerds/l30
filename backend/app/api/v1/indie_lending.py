@@ -394,9 +394,49 @@ async def get_borrows__borrow_id__return_status(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Check status for /borrows/{borrow_id}/return action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    """Check eligibility to return a borrowed ebook.
+
+    Returns:
+    - eligible: True if borrow exists, belongs to user, and is active
+    - reason: Explanation if not eligible
+    """
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .where(IndieEbookBorrow.id == borrow_id)
+    )
+    borrow = result.scalar_one_or_none()
+
+    if not borrow:
+        return {
+            "eligible": False,
+            "reason": "Borrow record not found"
+        }
+
+    # Must be the user who borrowed it
+    if borrow.user_id != current_user.id:
+        return {
+            "eligible": False,
+            "reason": "You do not have permission to return this borrow"
+        }
+
+    # Can only return active or expired borrows
+    if borrow.status not in [BorrowStatus.ACTIVE, BorrowStatus.EXPIRED]:
+        return {
+            "eligible": False,
+            "reason": f"Borrow has already been {borrow.status}"
+        }
+
+    # If already returned, cannot return again
+    if borrow.returned_at:
+        return {
+            "eligible": False,
+            "reason": "This borrow has already been returned"
+        }
+
+    return {
+        "eligible": True,
+        "reason": None
+    }
 
 
 
@@ -406,9 +446,72 @@ async def get_borrows__borrow_id__review_status(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Check status for /borrows/{borrow_id}/review action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    """Check eligibility to post or edit a review for a borrowed ebook.
+
+    Reviews can only be posted AFTER returning an ebook. Reviews can be edited
+    within 24 hours of creation. Soft-deleted reviews cannot be directly edited
+    but can be restored by staff.
+
+    Returns:
+    - eligible: True if user can post/edit a review
+    - reason: Explanation if not eligible
+    - can_edit_existing: True if user can edit an existing review
+    - existing_review_created_at: When existing review was created (if any)
+    """
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .where(IndieEbookBorrow.id == borrow_id)
+    )
+    borrow = result.scalar_one_or_none()
+
+    if not borrow:
+        return {
+            "eligible": False,
+            "reason": "Borrow record not found",
+            "can_edit_existing": False,
+            "existing_review_created_at": None
+        }
+
+    # Must be the user who borrowed it
+    if borrow.user_id != current_user.id:
+        return {
+            "eligible": False,
+            "reason": "You do not have permission to review this borrow",
+            "can_edit_existing": False,
+            "existing_review_created_at": None
+        }
+
+    # Must have returned the book to review it
+    if borrow.status == BorrowStatus.ACTIVE:
+        return {
+            "eligible": False,
+            "reason": "You must return the ebook before posting a review",
+            "can_edit_existing": False,
+            "existing_review_created_at": None
+        }
+
+    # Check if review exists and if it's soft-deleted
+    has_review = bool(borrow.rating or borrow.review_text)
+    if has_review and borrow.is_review_deleted:
+        return {
+            "eligible": False,
+            "reason": "This review has been deleted and cannot be edited (contact staff if you need it restored)",
+            "can_edit_existing": False,
+            "existing_review_created_at": borrow.review_created_at
+        }
+
+    # Check if existing review can be edited (within 24 hours)
+    can_edit_existing = False
+    if has_review and borrow.review_created_at and not borrow.is_review_deleted:
+        time_elapsed = datetime.now(tz.utc) - borrow.review_created_at
+        can_edit_existing = time_elapsed <= timedelta(hours=24)
+
+    return {
+        "eligible": True,
+        "reason": None,
+        "can_edit_existing": can_edit_existing,
+        "existing_review_created_at": borrow.review_created_at
+    }
 
 
 
@@ -418,7 +521,73 @@ async def get_borrows__borrow_id__review_restore_status(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Check status for /borrows/{borrow_id}/review/restore action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    """Check eligibility to restore a deleted review (staff only).
+
+    Only staff members can restore reviews that have been soft-deleted.
+    The review must exist and be in a deleted state to be restorable.
+
+    Returns:
+    - eligible: True if user is staff and review is deleted
+    - reason: Explanation if not eligible
+    - is_deleted: Current deletion status
+    - deleted_by_id: ID of staff member who deleted it
+    - deleted_at: When the review was deleted
+    """
+    # Check staff permission first
+    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
+
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .where(IndieEbookBorrow.id == borrow_id)
+    )
+    borrow = result.scalar_one_or_none()
+
+    if not borrow:
+        return {
+            "eligible": False,
+            "reason": "Borrow record not found",
+            "is_deleted": False,
+            "deleted_by_id": None,
+            "deleted_at": None
+        }
+
+    # Check if review exists
+    has_review = bool(borrow.rating or borrow.review_text)
+    if not has_review:
+        return {
+            "eligible": False,
+            "reason": "No review exists for this borrow",
+            "is_deleted": False,
+            "deleted_by_id": None,
+            "deleted_at": None
+        }
+
+    # Check if review is deleted
+    if not borrow.is_review_deleted:
+        return {
+            "eligible": False,
+            "reason": "This review is not deleted and does not need restoration",
+            "is_deleted": False,
+            "deleted_by_id": None,
+            "deleted_at": None
+        }
+
+    # Check staff permission
+    if not is_staff:
+        return {
+            "eligible": False,
+            "reason": "Staff access required to restore reviews",
+            "is_deleted": True,
+            "deleted_by_id": borrow.review_deleted_by_id,
+            "deleted_at": borrow.review_deleted_at
+        }
+
+    # All conditions met - review is deleted and user is staff
+    return {
+        "eligible": True,
+        "reason": None,
+        "is_deleted": True,
+        "deleted_by_id": borrow.review_deleted_by_id,
+        "deleted_at": borrow.review_deleted_at
+    }
 
