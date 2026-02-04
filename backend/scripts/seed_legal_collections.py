@@ -11,6 +11,7 @@ from pathlib import Path
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
@@ -42,6 +43,12 @@ COLLECTIONS_DATA = [
             "Prepare a response to an eviction notice"
         ],
         "reading_level": "high_school",
+        # Librarian recommendations - Priority 1
+        "estimated_cost_min": 0,
+        "estimated_cost_max": 300,
+        "cost_description": "Court filing and service fees vary by county; fee waivers available based on income",
+        "fee_waiver_available": True,
+        "last_reviewed_date": datetime(2026, 1, 20, tzinfo=timezone.utc),
         "step_by_step_summary": [
             {"step": 1, "title": "Know Your Rights", "description": "Learn what rights you have as a tenant"},
             {"step": 2, "title": "Review the Notice", "description": "Understand what type of eviction notice you received"},
@@ -76,6 +83,11 @@ COLLECTIONS_DATA = [
             "Know your rights in interactions with authorities"
         ],
         "reading_level": "college",
+        "estimated_cost_min": 500,
+        "estimated_cost_max": 5000,
+        "cost_description": "Government filing fees ($100-500+); attorney fees vary; fee waivers may be available",
+        "fee_waiver_available": True,
+        "last_reviewed_date": datetime(2026, 1, 15, tzinfo=timezone.utc),
         "step_by_step_summary": [
             {"step": 1, "title": "Determine Your Status", "description": "Understand your current immigration status"},
             {"step": 2, "title": "Explore Options", "description": "Learn about available visa and status change options"},
@@ -110,6 +122,11 @@ COLLECTIONS_DATA = [
             "Find family law legal assistance"
         ],
         "reading_level": "high_school",
+        "estimated_cost_min": 200,
+        "estimated_cost_max": 2000,
+        "cost_description": "Court filing fees ($100-300); attorney fees vary; fee waivers available for low-income families",
+        "fee_waiver_available": True,
+        "last_reviewed_date": datetime(2026, 1, 18, tzinfo=timezone.utc),
         "step_by_step_summary": [
             {"step": 1, "title": "Understand Custody Types", "description": "Learn about legal and physical custody"},
             {"step": 2, "title": "Calculate Child Support", "description": "Understand how support amounts are determined"},
@@ -144,6 +161,11 @@ COLLECTIONS_DATA = [
             "Find employment law resources"
         ],
         "reading_level": "high_school",
+        "estimated_cost_min": 0,
+        "estimated_cost_max": 500,
+        "cost_description": "Filing claims with labor board is free; attorney representation varies; many work on contingency",
+        "fee_waiver_available": True,
+        "last_reviewed_date": datetime(2026, 1, 22, tzinfo=timezone.utc),
         "step_by_step_summary": [
             {"step": 1, "title": "Know Your Rights", "description": "Learn about employee protections"},
             {"step": 2, "title": "Document Issues", "description": "Keep records of work problems"},
@@ -178,6 +200,11 @@ COLLECTIONS_DATA = [
             "Present your case in court"
         ],
         "reading_level": "high_school",
+        "estimated_cost_min": 30,
+        "estimated_cost_max": 300,
+        "cost_description": "Small claims filing fees ($30-300 depending on claim amount); no attorney needed",
+        "fee_waiver_available": True,
+        "last_reviewed_date": datetime(2026, 1, 25, tzinfo=timezone.utc),
         "step_by_step_summary": [
             {"step": 1, "title": "Evaluate Your Claim", "description": "Ensure amount is within small claims limits"},
             {"step": 2, "title": "Try Mediation", "description": "Attempt to resolve before court"},
