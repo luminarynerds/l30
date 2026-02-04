@@ -331,12 +331,12 @@ export default function LegalResourcesPage(): React.ReactElement {
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-6 overflow-x-auto scrollbar-hide">
+          <nav className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto scrollbar-hide">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${
+                className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
@@ -375,30 +375,30 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <Loader2 className="w-5 h-5 animate-spin text-lsc-orange" />
               </div>
             ) : topics.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-8">
+              <div className="flex flex-wrap gap-2 sm:gap-3 mb-8">
                 <button
                   onClick={() => setActiveCategory(null)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
+                  className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
                     activeCategory === null
                       ? 'bg-lsc-orange text-white border-lsc-600'
                       : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
                   }`}
                 >
                   <Scale aria-hidden="true" className="w-4 h-4" />
-                  <span className="text-sm font-medium">All Topics</span>
+                  <span className="font-medium">All Topics</span>
                 </button>
                 {topics.map((topic) => (
                   <button
                     key={topic.id}
                     onClick={() => setActiveCategory(activeCategory === topic.id ? null : topic.id)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
+                    className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
                       activeCategory === topic.id
                         ? 'bg-lsc-orange text-white border-lsc-600'
                         : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
                     }`}
                   >
                     {getCategoryIcon(topic.slug)}
-                    <span className="text-sm font-medium">{topic.name}</span>
+                    <span className="font-medium">{topic.name}</span>
                   </button>
                 ))}
               </div>
