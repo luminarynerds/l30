@@ -13,11 +13,12 @@ Consolidates business logic from indie_discovery.py router:
 Addresses: 11 database queries + complex response building
 """
 
+import asyncio
 from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, desc, select
+from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.error_codes import ErrorCode
@@ -372,23 +373,40 @@ class DiscoveryFacadeService:
     async def get_discovery_page(self) -> DiscoveryPageResponse:
         """
         Get discovery landing page data with featured, trending, and new arrivals.
+        Optimized with eager loading and minimal database round-trips.
 
         Returns:
             DiscoveryPageResponse
         """
-        featured = await self.repo.get_featured_ebooks(self.db, limit=6)
-        trending = await self.repo.get_trending_ebooks(self.db, limit=8)
-        new_arrivals = await self.repo.get_new_ebooks(self.db, limit=8)
-        staff_picks = await self.repo.get_staff_picks(self.db, limit=6)
-        genres_with_counts = await self.repo.get_genres_with_counts(self.db, limit=10)
+        # Get approved ebook filter for reuse
+        approved_filter = and_(
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+            IndieEbook.lending_enabled == True,
+        )
+
+        # Execute all queries in parallel where possible
+        [featured, trending, new_arrivals, staff_picks, genres_with_counts,
+         total_books_result, total_authors_result] = await asyncio.gather(
+            self.repo.get_featured_ebooks(self.db, limit=6),
+            self.repo.get_trending_ebooks(self.db, limit=8),
+            self.repo.get_new_ebooks(self.db, limit=8),
+            self.repo.get_staff_picks(self.db, limit=6),
+            self.repo.get_genres_with_counts(self.db, limit=10),
+            self.db.execute(select(func.count(IndieEbook.id)).where(approved_filter)),
+            self.db.execute(
+                select(func.count(IndieAuthor.id)).where(
+                    IndieAuthor.verification_status == AuthorVerificationStatus.VERIFIED
+                )
+            ),
+        )
+
+        total_books = total_books_result.scalar() or 0
+        total_authors = total_authors_result.scalar() or 0
 
         popular_genres = [
             {"name": genre, "count": count}
             for genre, count in genres_with_counts
         ]
-
-        total_books = await self.repo.get_approved_ebooks_count(self.db)
-        total_authors = await self.repo.get_verified_authors_count(self.db)
 
         return DiscoveryPageResponse(
             featured=[self._ebook_to_card(e) for e in featured],
@@ -497,17 +515,18 @@ class DiscoveryFacadeService:
         """
         from sqlalchemy import and_, select, func
 
-        base_filter = and_(
-            self.db.__class__.__module__,
-        )
-
         collections = []
 
-        # Summer Reads - light fiction
-        summer_ebooks, summer_count = await self.repo.get_collection_ebooks(
-            self.db,
-            self.db.__class__.__module__.isnot(None),
+        # Summer Reads - light fiction (Romance, Contemporary)
+        summer_filter = and_(
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+            IndieEbook.lending_enabled == True,
+            IndieEbook.genre.in_(["Romance", "Contemporary", "Comedy"])
         )
+        summer_result = await self.db.execute(
+            select(func.count(IndieEbook.id)).where(summer_filter)
+        )
+        summer_count = summer_result.scalar() or 0
         if summer_count > 0:
             collections.append({
                 "id": "summer-reads",
@@ -517,32 +536,61 @@ class DiscoveryFacadeService:
                 "book_count": summer_count,
             })
 
-        # Local Voices
-        collections.append({
-            "id": "local-voices",
-            "slug": "local-voices",
-            "title": "Local Voices",
-            "description": "Stories from your neighbors and community",
-            "book_count": 0,
-        })
+        # Local Voices - all approved ebooks
+        local_voices_filter = and_(
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+            IndieEbook.lending_enabled == True,
+        )
+        local_voices_result = await self.db.execute(
+            select(func.count(IndieEbook.id)).where(local_voices_filter)
+        )
+        local_voices_count = local_voices_result.scalar() or 0
+        if local_voices_count > 0:
+            collections.append({
+                "id": "local-voices",
+                "slug": "local-voices",
+                "title": "Local Voices",
+                "description": "Stories from your neighbors and community",
+                "book_count": local_voices_count,
+            })
 
-        # Page Turners
-        collections.append({
-            "id": "page-turners",
-            "slug": "page-turners",
-            "title": "Page Turners",
-            "description": "Can't-put-down mysteries and thrillers",
-            "book_count": 0,
-        })
+        # Page Turners - mysteries and thrillers
+        page_turners_filter = and_(
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+            IndieEbook.lending_enabled == True,
+            IndieEbook.genre.in_(["Mystery", "Thriller", "Crime", "Suspense"])
+        )
+        page_turners_result = await self.db.execute(
+            select(func.count(IndieEbook.id)).where(page_turners_filter)
+        )
+        page_turners_count = page_turners_result.scalar() or 0
+        if page_turners_count > 0:
+            collections.append({
+                "id": "page-turners",
+                "slug": "page-turners",
+                "title": "Page Turners",
+                "description": "Can't-put-down mysteries and thrillers",
+                "book_count": page_turners_count,
+            })
 
-        # Highly Rated
-        collections.append({
-            "id": "highly-rated",
-            "slug": "highly-rated",
-            "title": "Highly Rated",
-            "description": "Community favorites with 4+ star ratings",
-            "book_count": 0,
-        })
+        # Highly Rated - 4+ star ratings
+        highly_rated_filter = and_(
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+            IndieEbook.lending_enabled == True,
+            IndieEbook.average_rating >= 4.0,
+        )
+        highly_rated_result = await self.db.execute(
+            select(func.count(IndieEbook.id)).where(highly_rated_filter)
+        )
+        highly_rated_count = highly_rated_result.scalar() or 0
+        if highly_rated_count > 0:
+            collections.append({
+                "id": "highly-rated",
+                "slug": "highly-rated",
+                "title": "Highly Rated",
+                "description": "Community favorites with 4+ star ratings",
+                "book_count": highly_rated_count,
+            })
 
         return collections
 
@@ -566,31 +614,43 @@ class DiscoveryFacadeService:
         Raises:
             HTTPException if collection not found
         """
-        from sqlalchemy import and_
-
-        collection_filters = {
-            "summer-reads": self.db.__class__.__module__.isnot(None),
-            "local-voices": self.db.__class__.__module__.isnot(None),
-            "page-turners": self.db.__class__.__module__.isnot(None),
-            "highly-rated": self.db.__class__.__module__.isnot(None),
-        }
+        from sqlalchemy import and_, select
 
         collection_meta = {
             "summer-reads": {
                 "title": "Summer Reads",
                 "description": "Light, breezy reads perfect for lazy afternoons",
+                "filter": and_(
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+                    IndieEbook.lending_enabled == True,
+                    IndieEbook.genre.in_(["Romance", "Contemporary", "Comedy"])
+                )
             },
             "local-voices": {
                 "title": "Local Voices",
                 "description": "Stories from your neighbors and community",
+                "filter": and_(
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+                    IndieEbook.lending_enabled == True,
+                )
             },
             "page-turners": {
                 "title": "Page Turners",
                 "description": "Can't-put-down mysteries and thrillers",
+                "filter": and_(
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+                    IndieEbook.lending_enabled == True,
+                    IndieEbook.genre.in_(["Mystery", "Thriller", "Crime", "Suspense"])
+                )
             },
             "highly-rated": {
                 "title": "Highly Rated",
                 "description": "Community favorites with 4+ star ratings",
+                "filter": and_(
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+                    IndieEbook.lending_enabled == True,
+                    IndieEbook.average_rating >= 4.0,
+                )
             },
         }
 
@@ -601,9 +661,25 @@ class DiscoveryFacadeService:
             )
 
         meta = collection_meta[slug]
+        collection_filter = meta["filter"]
 
-        # For now, return empty collection with metadata
-        # Full implementation would fetch ebooks by collection criteria
+        # Get book count
+        count_result = await self.db.execute(
+            select(func.count(IndieEbook.id)).where(collection_filter)
+        )
+        total = count_result.scalar() or 0
+
+        # Get books with pagination
+        offset = (page - 1) * per_page
+        result = await self.db.execute(
+            select(IndieEbook)
+            .where(collection_filter)
+            .order_by(desc(IndieEbook.created_at))
+            .offset(offset)
+            .limit(per_page)
+        )
+        ebooks = result.scalars().all()
+
         return CollectionResponse(
             id=slug,
             slug=slug,
@@ -611,8 +687,8 @@ class DiscoveryFacadeService:
             description=meta["description"],
             cover_url=None,
             curator_name="Library Staff",
-            book_count=0,
-            books=[],
+            book_count=total,
+            books=[self._ebook_to_card(e) for e in ebooks],
             created_at=datetime.now(),
         )
 
