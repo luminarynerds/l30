@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Heart, MessageCircle, ChevronDown, BookOpen } from 'lucide-react'
 import { LegalGuideSummary } from '@/services/legal-api'
 import CollapsibleSection from './CollapsibleSection'
+import SaveButton from './SaveButton'
+import GlossaryTermLink from './GlossaryTermLink'
+import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
 
 interface ExpandableGuideCardProps {
   guide: LegalGuideSummary & {
@@ -22,6 +25,7 @@ export default function ExpandableGuideCard({
   const [isExpanded, setIsExpanded] = useState(false)
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean | null>(null)
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
+  const { searchTerms } = useGlossaryTerms()
 
   const handleFeedback = (wasHelpful: boolean) => {
     onFeedback?.(guide.id, wasHelpful)
@@ -175,11 +179,40 @@ export default function ExpandableGuideCard({
               />
             </CollapsibleSection>
           )}
+
+          {/* Legal terms glossary */}
+          {(() => {
+            const relevantTerms = searchTerms('settlement plaintiff defendant damages liability')
+            return relevantTerms.length > 0 ? (
+              <CollapsibleSection
+                title="Key Legal Terms"
+                badge={relevantTerms.length.toString()}
+                isOpen={expandedSections['glossary'] || false}
+                onToggle={() => toggleSection('glossary')}
+                className="bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800"
+              >
+                <div className="space-y-3 text-sm">
+                  {relevantTerms.slice(0, 3).map((term) => (
+                    <div key={term.term} className="text-purple-900 dark:text-purple-200">
+                      <GlossaryTermLink
+                        term={term.term}
+                        definition={term.definition}
+                        className="font-semibold"
+                      />
+                      <p className="mt-1 text-xs text-purple-800 dark:text-purple-300">
+                        {term.definition}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CollapsibleSection>
+            ) : null
+          })()}
         </div>
       )}
 
       {/* Footer */}
-      <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4">
+      <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
         <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
           {helpfulRatio !== null && (
             <span>
@@ -189,26 +222,36 @@ export default function ExpandableGuideCard({
           )}
         </div>
 
-        {feedbackSubmitted === null && (
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleFeedback(true)}
-              className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-              title="This was helpful"
-            >
-              <Heart className="w-3 h-3" />
-              Helpful
-            </button>
-            <button
-              onClick={() => handleFeedback(false)}
-              className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-              title="This was not helpful"
-            >
-              <MessageCircle className="w-3 h-3" />
-              Not helpful
-            </button>
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          <SaveButton
+            id={guide.id}
+            type="guide"
+            title={guide.title}
+            description={guide.summary}
+            showLabel={true}
+          />
+
+          {feedbackSubmitted === null && (
+            <>
+              <button
+                onClick={() => handleFeedback(true)}
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                title="This was helpful"
+              >
+                <Heart className="w-3 h-3" />
+                Helpful
+              </button>
+              <button
+                onClick={() => handleFeedback(false)}
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                title="This was not helpful"
+              >
+                <MessageCircle className="w-3 h-3" />
+                Not helpful
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )

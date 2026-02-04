@@ -38,6 +38,7 @@ import {
 import LegalCollectionCard from '../components/legal/LegalCollectionCard'
 import ExpandableGuideCard from '../components/legal/ExpandableGuideCard'
 import ExpandableFormCard from '../components/legal/ExpandableFormCard'
+import Breadcrumb from '../components/legal/Breadcrumb'
 
 type TabId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
@@ -296,6 +297,15 @@ export default function LegalResourcesPage(): React.ReactElement {
         </div>
       </div>
 
+      {/* Breadcrumb */}
+      <div className="max-w-6xl mx-auto px-4 py-4">
+        <Breadcrumb
+          items={[
+            { label: 'Legal Resources', isCurrentPage: true }
+          ]}
+        />
+      </div>
+
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Quick Access - Legal Aid Providers */}
         {providers.length > 0 && (
@@ -359,12 +369,29 @@ export default function LegalResourcesPage(): React.ReactElement {
               </div>
             ) : (
               <div className="grid md:grid-cols-2 gap-6">
-                {collections.map((collection) => (
-                  <LegalCollectionCard
-                    key={collection.id}
-                    collection={collection}
-                  />
-                ))}
+                {collections.map((collection) => {
+                  // Simple related collections mapping for demo
+                  const relationshipMap: Record<string, string[]> = {
+                    'facing-eviction': ['small-claims-court', 'employment-wages'],
+                    'immigration-help': ['employment-wages'],
+                    'custody-family-law': ['small-claims-court'],
+                    'employment-wages': ['small-claims-court', 'facing-eviction'],
+                    'small-claims-court': ['employment-wages', 'facing-eviction'],
+                  }
+
+                  const relatedSlugs = relationshipMap[collection.slug] || []
+                  const relatedCollectionsList = collections.filter((c) =>
+                    relatedSlugs.includes(c.slug)
+                  )
+
+                  return (
+                    <LegalCollectionCard
+                      key={collection.id}
+                      collection={collection}
+                      relatedCollections={relatedCollectionsList}
+                    />
+                  )
+                })}
               </div>
             )}
           </div>
