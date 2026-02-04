@@ -29,8 +29,28 @@ export default function AskGenealogyPage(): React.ReactElement {
     e.preventDefault()
     setIsSubmitting(true)
 
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      const response = await fetch('/api/v1/genealogy/inquiries', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          first_name: formData.firstName,
+          last_name: formData.lastName,
+          email: formData.email,
+          phone: formData.phone || null,
+          preferred_contact: formData.preferredContact,
+          research_topic: formData.researchType,
+          description: formData.description,
+          current_challenges: formData.currentChallenges || null,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to submit inquiry')
+      }
+
       setIsSubmitting(false)
       setSubmitted(true)
       toast.success('Your question has been submitted! Patricia will respond within 2 business days.')
@@ -49,7 +69,11 @@ export default function AskGenealogyPage(): React.ReactElement {
       setTimeout(() => {
         setSubmitted(false)
       }, 3000)
-    }, 1500)
+    } catch (error) {
+      setIsSubmitting(false)
+      toast.error('Failed to submit your question. Please try again.')
+      console.error('Error submitting inquiry:', error)
+    }
   }
 
   if (submitted) {

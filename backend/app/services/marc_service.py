@@ -42,9 +42,9 @@ GENRE_TO_LCSH = {
 }
 
 CONTENT_RATING_TO_TARGET_AUDIENCE = {
-    ContentRating.GENERAL: "g",  # General
-    ContentRating.TEEN: "d",  # Adolescent
-    ContentRating.MATURE: "e",  # Adult
+    ContentRating.G: "g",  # General
+    ContentRating.T: "d",  # Adolescent (Teen)
+    ContentRating.M: "e",  # Adult (Mature)
 }
 
 LANGUAGE_CODES = {
@@ -403,9 +403,9 @@ class MARCRecordService:
 
         # 521 - Target Audience Note
         audience_note = {
-            ContentRating.GENERAL: "General audience.",
-            ContentRating.TEEN: "For ages 13 and up.",
-            ContentRating.MATURE: "For adults (18+).",
+            ContentRating.G: "General audience.",
+            ContentRating.T: "For ages 13 and up.",
+            ContentRating.M: "For adults (18+).",
         }.get(ebook.content_rating, "General audience.")
         record.add_field(Field(
             tag="521",
