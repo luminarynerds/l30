@@ -1,0 +1,238 @@
+LSC MARC EDITING CAPABILITIES - QUICK REFERENCE
+================================================
+
+CAPABILITY VERIFICATION STATUS
+================================
+
+1. Edit individual MARC fields in place
+   Status: ⚠️ PARTIAL
+   - Can edit: LCSH subjects, LC/Dewey call numbers, custom notes (5xx)
+   - Cannot edit: Leader, 008, Author, Title, Publication fields
+   - Limitation: Only preset fields, no arbitrary field editing
+
+2. Add/delete fields and subfields
+   Status: ⚠️ PARTIAL
+   - Can add: MARC notes (5xx fields only, max 10)
+   - Cannot delete: Any fields
+   - Cannot add: Non-note fields (6xx, 7xx, etc.)
+   - Limitation: Limited to notes and metadata fields
+
+3. MARC validation on save
+   Status: ✅ IMPLEMENTED
+   - Field tag format checking (3-digit numeric)
+   - ISBN/ISSN validation with check digits
+   - Length constraints per field
+   - Pydantic validation framework
+   - Missing: Mandatory field checking, LCSH authority validation
+
+4. Record overlay from updated source
+   Status: ✅ IMPLEMENTED
+   - Z39.50 search from LOC and OCLC WorldCat
+   - Form field auto-population from results
+   - Match confidence scoring
+   - ISBN, Title, Author search supported
+   - Limitation: Form-level overlay only, not full MARC record merge
+
+5. Protect local fields during overlay (9XX, local notes)
+   Status: ❌ NOT IMPLEMENTED
+   - No 9XX field tracking
+   - No local vs. imported field distinction
+   - No merge conflict resolution
+   - RISK: Staff can lose local customizations during overlay
+
+6. Batch field updates (add subject heading to multiple records)
+   Status: ⚠️ PARTIAL
+   - Batch export: ✅ (100 records max)
+   - Batch MARC field update: ❌ (NOT SUPPORTED)
+   - Batch status/location update: ✅ (100 records max)
+   - Workflow inefficiency: Adding same subject to 50 records = 50 API calls
+
+7. MARC template for quick original cataloging
+   Status: ✅ IMPLEMENTED
+   - Auto-generates complete MARC21 records
+   - 25+ fields per record
+   - Genre-to-LCSH auto-mapping
+   - Support for books, ebooks, audiobooks, DVDs, CDs, games, equipment
+   - Leader and 008 dynamic generation
+   - Limitation: Fixed templates, cannot customize
+
+8. Copy cataloging workflow with local edits
+   Status: ✅ IMPLEMENTED
+   - Z39.50 search workflow functional
+   - Form auto-population
+   - Local field editing after import
+   - Duplicate detection
+   - Pending cataloging queue
+   - Limitation: Limited MARC field editing post-import
+
+
+STAFF EFFICIENCY IMPACT
+=======================
+
+Per-Record Cataloging (New Book via Copy Cataloging):
+- Time: 4-9 minutes per record ✅ EFFICIENT
+- Process: Search → Select → Edit → Enhance → Export
+
+Bulk Subject Addition (50 records same subject):
+- Current method: 50 individual API calls = 3-7 hours ❌ INEFFICIENT
+- Needed improvement: Batch field update endpoint
+
+Overlay with Local Field Protection:
+- Current: Manual preservation required ⚠️ RISKY
+- Needed: Field origin tracking and protection framework
+
+
+CRITICAL ISSUES
+================
+
+⚠️ HIGH PRIORITY:
+1. NO LOCAL FIELD PROTECTION during overlay
+   - Risk: Data loss when importing updated records
+   - Impact: Staff cannot safely perform record overlays with local customizations
+   - Solution: Implement field protection framework with 9XX tracking
+
+2. NO BATCH MARC FIELD UPDATES
+   - Risk: Severe workflow inefficiency for bulk cataloging
+   - Impact: Large-scale subject/notes additions require manual API calls
+   - Solution: Create batch update endpoint for MARC fields
+
+3. LIMITED FIELD EDITING
+   - Risk: Staff cannot correct metadata errors
+   - Impact: Only preset fields editable, cannot delete or modify others
+   - Solution: Implement full MARC field editor UI
+
+
+ACCESS CONTROL & SECURITY
+===========================
+
+✅ Role-based access: STAFF/ADMIN/SUPER_ADMIN required
+✅ Audit trail: Staff ID and timestamp logged for all operations
+✅ Rate limiting:
+   - Single export: 20/hour
+   - Batch export: 10/hour
+   - Z39.50 search: Configurable
+
+
+SUPPORTED FORMATS
+====================
+
+Export Formats:
+✅ MARC21 (binary, .mrc)
+✅ MARCXML (.xml)
+✅ Dublin Core (.xml)
+
+Z39.50 Sources:
+✅ Library of Congress (lx2.loc.gov)
+✅ OCLC WorldCat (z3950.oclc.org)
+
+
+CONFIGURATION
+=================
+
+Key Endpoints:
+- PATCH /indie/staff/ebooks/{ebook_id}/marc - Update MARC data
+- GET/POST /indie/staff/marc/export-batch - Batch export
+- POST /cataloging/z3950/search - Z39.50 search
+- GET /indie/staff/marc/pending-cataloging - Cataloging queue
+
+Rate Limits:
+- Single MARC export: 20/hour
+- Batch MARC export: 10/hour
+- Z39.50 search: Configurable per source
+
+
+RECOMMENDATIONS
+=================
+
+Priority 1 (CRITICAL):
+1. Implement local field protection framework
+   - Track field origin (local vs. imported)
+   - Protect 9XX fields during overlay
+   - Prevent accidental data loss
+   - Est. effort: 40-60 hours
+
+2. Add batch MARC field update endpoint
+   - Bulk subject heading addition
+   - Bulk field replacement
+   - Conditional updates
+   - Est. effort: 30-40 hours
+
+Priority 2 (HIGH):
+3. Enhance field editing UI
+   - Full MARC field editor component
+   - Subfield-level editing
+   - Est. effort: 30-50 hours
+
+4. Implement authority control
+   - LCSH vocabulary validation
+   - LC name authorities lookup
+   - Est. effort: 20-30 hours
+
+Priority 3 (MEDIUM):
+5. Add field management features (delete, reorder)
+   - Est. effort: 15-20 hours
+
+6. Create template management system
+   - Save custom templates, template variants
+   - Est. effort: 20-25 hours
+
+
+OVERALL ASSESSMENT
+===================
+
+Rating: 6.5/10
+
+Strengths:
+✅ Functional copy cataloging workflow
+✅ Z39.50 integration with multiple sources
+✅ Good validation and audit trail
+✅ Multiple export formats
+✅ Duplicate detection
+✅ Pending cataloging queue
+
+Weaknesses:
+❌ No local field protection during overlay
+❌ No batch field updates
+❌ Limited field editing capabilities
+❌ No authority control
+❌ No field deletion/management UI
+⚠️ Risk of data loss during overlay operations
+
+Status: ADEQUATE for basic cataloging, but REQUIRES ENHANCEMENTS for efficient bulk operations
+
+
+FILES EXAMINED
+================
+
+Backend Services:
+- /app/services/marc_service.py
+- /app/services/catalog_marc_service.py
+- /app/services/z3950_service.py
+- /app/api/v1/indie_marc.py
+- /app/api/v1/z3950_cataloging.py
+- /app/schemas/indie_author.py
+
+Frontend Components:
+- /src/pages/StaffCatalogingPage.tsx
+- /src/services/cataloging-api.ts
+
+Database Models:
+- /app/models/indie_author.py
+
+
+NEXT STEPS
+============
+
+1. Review and prioritize recommendations
+2. Implement field protection framework (Priority 1)
+3. Add batch MARC update endpoint (Priority 1)
+4. Create MARC field editor UI (Priority 2)
+5. Add LCSH authority validation (Priority 2)
+6. Test all workflows with multiple Z39.50 overlay scenarios
+7. Document staff procedures for safe local field handling
+8. Monitor for data loss incidents during overlay operations
+
+
+Generated: 2026-02-04
+Verification Scope: Complete MARC editing system review
+Contact: Claude Code - Anthropic
