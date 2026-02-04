@@ -3,6 +3,11 @@ from functools import lru_cache
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
 
+# From time_config - authentication and circulation timings
+from .time_config import TimeConfig
+# From resource_limits_config - database and security limits
+from .resource_limits_config import ResourceLimitsConfig
+
 
 class Settings(BaseSettings):
     # App
@@ -19,6 +24,7 @@ class Settings(BaseSettings):
     # Database Connection Pool (tune for horizontal scaling)
     # Total connections per instance = pool_size + max_overflow
     # Example: 3 instances with pool_size=10, max_overflow=15 = 75 total connections
+    # From resource_limits_config - database pool configuration
     db_pool_size: int = Field(default=20, alias="DB_POOL_SIZE")
     db_max_overflow: int = Field(default=30, alias="DB_MAX_OVERFLOW")
     db_pool_timeout: int = Field(default=30, alias="DB_POOL_TIMEOUT")
@@ -99,12 +105,13 @@ class Settings(BaseSettings):
     # Auth (REQUIRED - no default for security)
     secret_key: str = Field(alias="SECRET_KEY")
     algorithm: str = Field(default="HS256", alias="ALGORITHM")
+    # From time_config - authentication token expiry
     access_token_expire_minutes: int = Field(
         default=15, alias="ACCESS_TOKEN_EXPIRE_MINUTES"
     )
     refresh_token_expire_days: int = Field(default=7, alias="REFRESH_TOKEN_EXPIRE_DAYS")
 
-    # Account security
+    # Account security (From time_config and resource_limits_config)
     max_login_attempts: int = Field(default=5, alias="MAX_LOGIN_ATTEMPTS")
     lockout_duration_minutes: int = Field(default=15, alias="LOCKOUT_DURATION_MINUTES")
     password_min_length: int = Field(default=8, alias="PASSWORD_MIN_LENGTH")
@@ -120,14 +127,14 @@ class Settings(BaseSettings):
     twilio_messaging_service_sid: str = Field(default="", alias="TWILIO_MESSAGING_SERVICE_SID")
     twilio_webhook_url: str = Field(default="", alias="TWILIO_WEBHOOK_URL")
 
-    # SMS Configuration
+    # SMS Configuration (From resource_limits_config and time_config)
     sms_enabled: bool = Field(default=False, alias="SMS_ENABLED")
     sms_cost_per_segment_cents: int = Field(default=1, alias="SMS_COST_PER_SEGMENT_CENTS")
     sms_max_segments_per_message: int = Field(default=3, alias="SMS_MAX_SEGMENTS_PER_MESSAGE")
     sms_verification_code_length: int = Field(default=6, alias="SMS_VERIFICATION_CODE_LENGTH")
     sms_verification_expiry_minutes: int = Field(default=10, alias="SMS_VERIFICATION_EXPIRY_MINUTES")
 
-    # SMS Do Not Disturb defaults
+    # SMS Do Not Disturb defaults (From time_config)
     sms_dnd_start_hour: int = Field(default=21, alias="SMS_DND_START_HOUR")  # 9 PM
     sms_dnd_end_hour: int = Field(default=8, alias="SMS_DND_END_HOUR")       # 8 AM
     sms_dnd_timezone: str = Field(default="America/New_York", alias="SMS_DND_TIMEZONE")
@@ -155,13 +162,15 @@ class Settings(BaseSettings):
         alias="CORS_ORIGINS",
     )
 
-    # Scheduler settings
+    # Scheduler settings (From time_config and financial_config)
     scheduler_enabled: bool = Field(default=True, alias="SCHEDULER_ENABLED")
     scheduler_timezone: str = Field(default="UTC", alias="SCHEDULER_TIMEZONE")
+    # From time_config.circulation
     overdue_notice_interval_days: int = Field(
         default=7, alias="OVERDUE_NOTICE_INTERVAL_DAYS"
     )
     hold_expiry_days: int = Field(default=7, alias="HOLD_EXPIRY_DAYS")
+    # From financial_config
     overdue_fine_per_day: str = Field(default="0.25", alias="OVERDUE_FINE_PER_DAY")
 
     # Scheduler Job Store (persistent job tracking)
@@ -171,11 +180,12 @@ class Settings(BaseSettings):
     scheduler_retry_initial_delay: float = Field(default=2.0, alias="SCHEDULER_RETRY_INITIAL_DELAY")
     scheduler_retry_max_delay: float = Field(default=300.0, alias="SCHEDULER_RETRY_MAX_DELAY")
 
-    # Job Alerting
+    # Job Alerting (From time_config for retention)
     job_alert_enabled: bool = Field(default=True, alias="JOB_ALERT_ENABLED")
     job_alert_email: str = Field(default="", alias="JOB_ALERT_EMAIL")  # Falls back to from_email
     job_alert_warning_threshold: float = Field(default=5.0, alias="JOB_ALERT_WARNING_THRESHOLD")  # 5%
     job_alert_critical_threshold: float = Field(default=15.0, alias="JOB_ALERT_CRITICAL_THRESHOLD")  # 15%
+    # From time_config.data_management
     job_log_retention_days: int = Field(default=90, alias="JOB_LOG_RETENTION_DAYS")
 
     # Endpoint Tracking & Monitoring
@@ -189,15 +199,16 @@ class Settings(BaseSettings):
         default=1.0, alias="MEMORY_PROFILE_SAMPLE_RATE"
     )
 
-    # Lost Item Detection
+    # Lost Item Detection (From time_config.circulation and financial_config)
     lost_item_threshold_days: int = Field(
         default=30, alias="LOST_ITEM_THRESHOLD_DAYS"
     )
+    # From financial_config
     lost_item_default_replacement_cost: float = Field(
         default=25.00, alias="LOST_ITEM_DEFAULT_REPLACEMENT_COST"
     )
 
-    # Lost/Damaged Item Workflow Settings
+    # Lost/Damaged Item Workflow Settings (From financial_config)
     lost_item_processing_fee: float = Field(
         default=5.00, alias="LOST_ITEM_PROCESSING_FEE"
     )
@@ -210,14 +221,16 @@ class Settings(BaseSettings):
     found_item_grace_period_days: int = Field(
         default=365, alias="FOUND_ITEM_GRACE_PERIOD_DAYS"
     )
+    # From time_config.other_services
     claims_returned_review_days: int = Field(
         default=30, alias="CLAIMS_RETURNED_REVIEW_DAYS"
     )
+    # From financial_config
     max_claims_per_patron_year: int = Field(
         default=3, alias="MAX_CLAIMS_PER_PATRON_YEAR"
     )
 
-    # Damage charge percentages (of replacement cost)
+    # Damage charge percentages (of replacement cost) - From financial_config
     minor_damage_charge_pct: float = Field(
         default=0.0, alias="MINOR_DAMAGE_CHARGE_PCT"
     )
@@ -261,7 +274,7 @@ class Settings(BaseSettings):
     mapbox_api_key: str = Field(default="", alias="MAPBOX_API_KEY")
     osrm_server_url: str = Field(default="https://router.project-osrm.org", alias="OSRM_SERVER_URL")
 
-    # Homebound Delivery Settings
+    # Homebound Delivery Settings (From time_config.homebound)
     homebound_default_checkout_days: int = Field(default=28, alias="HOMEBOUND_DEFAULT_CHECKOUT_DAYS")
     homebound_delivery_reminder_days: int = Field(default=1, alias="HOMEBOUND_DELIVERY_REMINDER_DAYS")
     homebound_feedback_delay_hours: int = Field(default=24, alias="HOMEBOUND_FEEDBACK_DELAY_HOURS")
