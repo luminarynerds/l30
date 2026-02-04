@@ -15,7 +15,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -676,8 +676,8 @@ async def get_http_405_trend(
     summary="Get debugging context for 405 endpoint"
 )
 async def get_http_405_debug(
-    method: str = Query(..., regex="^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$"),
-    path: str = Query(...),
+    method: str = Path(..., regex="^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$"),
+    path: str = Path(...),
     current_user: User = Depends(_verify_admin_access),
 ) -> HTTP405DebugContext:
     """
