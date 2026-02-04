@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
-import { searchPatrons, getPatronCheckouts, staffCheckoutItem, staffCheckinItem, Patron, PatronCheckout } from "../services/api"
+import { searchPatrons, getPatronCheckouts, staffCheckoutItem, staffCheckinItem, renewAllEligible, Patron, PatronCheckout } from "../services/api"
 import { Search, User, Book, Calendar, AlertTriangle, Loader2, X, CreditCard, Mail, Phone, Keyboard, CheckCircle2, Barcode } from "lucide-react"
 import toast from "react-hot-toast"
 import { usePatronKeyboardShortcuts } from "../hooks/usePatronKeyboardShortcuts"
@@ -32,10 +32,12 @@ export default function StaffCirculationPage(): React.ReactElement {
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
   const [checkoutSuccess, setCheckoutSuccess] = useState(false)
   const [checkinSuccess, setCheckinSuccess] = useState(false)
+  const [isRenewingAll, setIsRenewingAll] = useState(false)
 
   // Refs for keyboard navigation
   const searchInputRef = useRef<HTMLInputElement>(null)
   const checkoutInputRef = useRef<HTMLInputElement>(null)
+  const checkinInputRef = useRef<HTMLInputElement>(null)
 
   // Autofocus search input on mount
   useEffect(() => {
@@ -173,6 +175,49 @@ export default function StaffCirculationPage(): React.ReactElement {
     }
   }, [selectedPatron])
 
+  const handleQuickCheckin = useCallback(() => {
+    checkinInputRef.current?.focus()
+  }, [])
+
+  const handleRenewAll = useCallback(async () => {
+    if (!token || !selectedPatron) {
+      toast.error("Please select a patron first")
+      return
+    }
+
+    if (!selectedPatron.is_active) {
+      toast.error("Cannot renew items for a blocked patron")
+      return
+    }
+
+    setIsRenewingAll(true)
+    try {
+      const result = await renewAllEligible(token, selectedPatron.id)
+      if (result.renewed_count > 0) {
+        toast.success(`Renewed ${result.renewed_count} item${result.renewed_count === 1 ? '' : 's'}`)
+      }
+      if (result.failed_count > 0) {
+        toast.error(`Failed to renew ${result.failed_count} item${result.failed_count === 1 ? '' : 's'}`)
+      }
+      // Refresh checkouts list
+      const checkouts = await getPatronCheckouts(token, selectedPatron.id)
+      setPatronCheckouts(checkouts)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to renew items")
+    } finally {
+      setIsRenewingAll(false)
+    }
+  }, [token, selectedPatron])
+
+  const handlePrintReceipt = useCallback(() => {
+    if (!selectedPatron) {
+      toast.error("Please select a patron first")
+      return
+    }
+    // Open browser print dialog
+    window.print()
+  }, [selectedPatron])
+
   // Integrate keyboard shortcuts
   usePatronKeyboardShortcuts({
     onFocusSearch: handleFocusSearch,
@@ -185,6 +230,9 @@ export default function StaffCirculationPage(): React.ReactElement {
     onAddNote: () => {}, // Not applicable on circulation page
     onShowHelp: () => setShowShortcutsHelp(true),
     onQuickCheckout: handleQuickCheckout,
+    onQuickCheckin: handleQuickCheckin,
+    onRenewAll: handleRenewAll,
+    onPrintReceipt: handlePrintReceipt,
     enabled: !showShortcutsHelp,
   })
 
@@ -277,10 +325,10 @@ export default function StaffCirculationPage(): React.ReactElement {
 
             <div className="space-y-4 md:space-y-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
-                <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Quick Check-In</h2>
+                <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Quick Check-In <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">I</kbd></h2>
                 <form onSubmit={handleCheckin} className="flex gap-2">
                   <div className="relative flex-1">
-                    <input type="text" value={checkinBarcode} onChange={(e) => setCheckinBarcode(e.target.value.toUpperCase())} aria-label="Item barcode" placeholder="Scan or enter item barcode" className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-2xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkinSuccess ? "border-green-500 bg-green-50 dark:bg-green-900/20" : isValidBarcodeFormat(checkinBarcode) ? "border-lsc-orange/50" : "border-lsc-border dark:border-earth-700"}`} />
+                    <input ref={checkinInputRef} type="text" value={checkinBarcode} onChange={(e) => setCheckinBarcode(e.target.value.toUpperCase())} aria-label="Item barcode" placeholder="Scan or enter item barcode" className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-2xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkinSuccess ? "border-green-500 bg-green-50 dark:bg-green-900/20" : isValidBarcodeFormat(checkinBarcode) ? "border-lsc-orange/50" : "border-lsc-border dark:border-earth-700"}`} />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
                       {isCheckingIn ? (
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
@@ -299,7 +347,21 @@ export default function StaffCirculationPage(): React.ReactElement {
 
               {selectedPatron && (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
-                  <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Current Checkouts ({patronCheckouts.length})</h2>
+                  <div className="flex items-center justify-between mb-3 md:mb-4">
+                    <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Current Checkouts ({patronCheckouts.length})</h2>
+                    {patronCheckouts.length > 0 && selectedPatron.is_active && (
+                      <button
+                        onClick={handleRenewAll}
+                        disabled={isRenewingAll}
+                        className="flex items-center gap-2 px-2 md:px-3 py-1.5 text-xs md:text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-lg transition-colors"
+                        aria-label="Renew all eligible items (R)"
+                        title="Keyboard shortcut: R"
+                      >
+                        {isRenewingAll ? <Loader2 className="w-3 h-3 motion-safe:animate-spin" aria-hidden="true" /> : <span>Renew All</span>}
+                        <kbd className="hidden md:inline-block px-1 py-0.5 text-xs font-mono bg-lsc-orange/30 rounded">R</kbd>
+                      </button>
+                    )}
+                  </div>
                   {loadingCheckouts ? (
                     <div className="flex items-center justify-center py-6 md:py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
                   ) : patronCheckouts.length === 0 ? (
