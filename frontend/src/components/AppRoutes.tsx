@@ -18,6 +18,7 @@ const ReadingProgramsPage = lazy(() => import('../pages/ReadingProgramsPage'))
 const ReadingLogsPage = lazy(() => import('../pages/ReadingLogsPage'))
 const ReadingMinutesPage = lazy(() => import('../pages/ReadingMinutesPage'))
 const AdminReadingProgramsPage = lazy(() => import('../pages/AdminReadingProgramsPage'))
+const TeacherReadingDashboardPage = lazy(() => import('../pages/TeacherReadingDashboardPage'))
 const DigitalResourcesPage = lazy(() => import('../pages/DigitalResourcesPage'))
 const AIToolsPage = lazy(() => import('../pages/AIToolsPage'))
 const AccountPage = lazy(() => import('../pages/AccountPage'))
@@ -332,6 +333,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="read-to-reduce" element={<ReadToReducePage />} />
               <Route path="staff/reading-review" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ReadingLogsReviewPage /></RequireAuth>} />
               <Route path="admin/reading-programs" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminReadingProgramsPage /></RequireAuth>} />
+              <Route path="teacher/reading-dashboard" element={<RequireAuth><TeacherReadingDashboardPage /></RequireAuth>} />
               <Route path="staff/patrons" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffPatronsPage /></RequireAuth>} />
               <Route path="staff/card-applications" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffCardApplicationsPage /></RequireAuth>} />
               <Route path="staff/training" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffTrainingDashboard /></RequireAuth>} />
