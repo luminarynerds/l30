@@ -2,8 +2,18 @@
 """
 Create test users for development/testing environments.
 
-SECURITY WARNING: This script creates users with known passwords.
+SECURITY WARNING: This script creates users with test passwords.
 It is blocked from running in production environments.
+
+Required environment variables:
+- DATABASE_URL: PostgreSQL connection string
+- TEST_PASSWORD_SUPERADMIN: Password for superadmin@lsc.org
+- TEST_PASSWORD_ADMIN: Password for admin@lsc.org
+- TEST_PASSWORD_STAFF: Password for staff@lsc.org
+- TEST_PASSWORD_PATRON: Password for patron@lsc.org
+- TEST_PASSWORD_CHILD: Password for child@lsc.org
+- TEST_PASSWORD_BOOKMOBILE: Password for bookmobile@lsc.org
+- TEST_PASSWORD_HOMEBOND: Password for homebond@lsc.org
 """
 import sys
 sys.path.insert(0, '/opt/lsc/backend')
@@ -35,53 +45,54 @@ async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False
 # Password hashing
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# Test users to create
+# Test users to create - passwords from environment variables
+# Each should be set in .env or passed as environment variables
 test_users = [
     {
         "email": "superadmin@lsc.org",
-        "password": "SuperAdmin123!",
+        "password": os.getenv("TEST_PASSWORD_SUPERADMIN", ""),
         "first_name": "Super",
         "last_name": "Admin",
         "role": UserRole.SUPER_ADMIN,
     },
     {
         "email": "admin@lsc.org",
-        "password": "Admin123!",
+        "password": os.getenv("TEST_PASSWORD_ADMIN", ""),
         "first_name": "Admin",
         "last_name": "User",
         "role": UserRole.ADMIN,
     },
     {
         "email": "staff@lsc.org",
-        "password": "Staff123!",
+        "password": os.getenv("TEST_PASSWORD_STAFF", ""),
         "first_name": "Staff",
         "last_name": "Member",
         "role": UserRole.STAFF,
     },
     {
         "email": "patron@lsc.org",
-        "password": "Patron123!",
+        "password": os.getenv("TEST_PASSWORD_PATRON", ""),
         "first_name": "Patron",
         "last_name": "User",
         "role": UserRole.PATRON,
     },
     {
         "email": "child@lsc.org",
-        "password": "Child123!",
+        "password": os.getenv("TEST_PASSWORD_CHILD", ""),
         "first_name": "Child",
         "last_name": "User",
         "role": UserRole.CHILD,
     },
     {
         "email": "bookmobile@lsc.org",
-        "password": "BookMobile123!",
+        "password": os.getenv("TEST_PASSWORD_BOOKMOBILE", ""),
         "first_name": "Book",
         "last_name": "Mobile",
         "role": UserRole.BOOKMOBILE,
     },
     {
         "email": "homebond@lsc.org",
-        "password": "HomeBond123!",
+        "password": os.getenv("TEST_PASSWORD_HOMEBOND", ""),
         "first_name": "Home",
         "last_name": "Bond",
         "role": UserRole.HOMEBOND,
@@ -91,6 +102,18 @@ test_users = [
 async def create_users():
     """Create test users"""
     print("🌱 Creating test users...\n")
+
+    # Validate that all passwords are provided
+    missing_passwords = []
+    for user in test_users:
+        if not user["password"]:
+            missing_passwords.append(f"TEST_PASSWORD_{user['email'].split('@')[0].upper()}")
+
+    if missing_passwords:
+        print("ERROR: The following password environment variables are required but not set:")
+        for var in missing_passwords:
+            print(f"  - {var}")
+        sys.exit(1)
 
     async with async_session() as session:
         async with session.begin():
