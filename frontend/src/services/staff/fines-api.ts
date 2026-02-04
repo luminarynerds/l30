@@ -1,6 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
-import type { Checkout, Hold } from './circulation-api'
-import type { CatalogItem } from './catalog-api'
+import type { Checkout, Hold } from '../circulation-api'
+import type { CatalogItem } from '../catalog-api'
 // ==================== Fine Management Types ====================
 
 export type FineType = 'overdue' | 'lost_item' | 'damaged_item' | 'other'

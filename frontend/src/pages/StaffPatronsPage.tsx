@@ -1572,9 +1572,7 @@ export default function StaffPatronsPage(): React.ReactElement {
             formatDate={formatDate}
           />
 
-          {/* OLD JSX REMOVED - REPLACED WITH COMPONENT */}
-          {false && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+          {/* Search and Filters */}
             {/* Dashboard Header */}
             <button
               onClick={() => setIsDashboardExpanded(!isDashboardExpanded)}
