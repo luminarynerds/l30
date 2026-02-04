@@ -14,12 +14,20 @@ from fastapi import Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..api.v1.auth import get_current_user
 from ..core.database import get_db
 from ..models.permission import Permission, RolePermission, RoleSettings
 from ..models.user import User, UserRole
 
+# Note: get_current_user is imported locally in functions that use it
+# to avoid circular imports (authorization is imported by api.v1.auth)
+
 logger = logging.getLogger(__name__)
+
+
+def _get_current_user():
+    """Lazy import to avoid circular dependencies"""
+    from ..api.v1.auth import get_current_user
+    return get_current_user
 
 # =============================================================================
 # Permission Caching with TTL and Stampede Protection
@@ -177,7 +185,7 @@ def require_permission(permission_code: str) -> Callable:
     """
 
     async def permission_dependency(
-        current_user: User = Depends(get_current_user),
+        current_user: User = Depends(_get_current_user()),
         db: AsyncSession = Depends(get_db),
     ) -> User:
         if not await has_permission(current_user, permission_code, db):
@@ -196,7 +204,7 @@ def require_any_permission(*permission_codes: str) -> Callable:
     """
 
     async def permission_dependency(
-        current_user: User = Depends(get_current_user),
+        current_user: User = Depends(_get_current_user()),
         db: AsyncSession = Depends(get_db),
     ) -> User:
         user_perms = await get_user_permissions(current_user, db)
@@ -216,7 +224,7 @@ def require_all_permissions(*permission_codes: str) -> Callable:
     """
 
     async def permission_dependency(
-        current_user: User = Depends(get_current_user),
+        current_user: User = Depends(_get_current_user()),
         db: AsyncSession = Depends(get_db),
     ) -> User:
         user_perms = await get_user_permissions(current_user, db)
@@ -229,6 +237,29 @@ def require_all_permissions(*permission_codes: str) -> Callable:
         return current_user
 
     return permission_dependency
+
+
+def require_role(*required_roles: UserRole) -> Callable:
+    """
+    Dependency factory that requires a user to have one of the specified roles.
+
+    Usage:
+        @router.get("/admin")
+        async def admin_endpoint(current_user: User = Depends(require_role(UserRole.ADMIN))):
+            ...
+    """
+    async def role_dependency(
+        current_user: User = Depends(_get_current_user()),
+    ) -> User:
+        if current_user.role not in required_roles:
+            roles_str = ", ".join(r.value for r in required_roles)
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"This operation requires one of these roles: {roles_str}",
+            )
+        return current_user
+
+    return role_dependency
 
 
 # =============================================================================

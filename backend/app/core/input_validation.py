@@ -101,8 +101,8 @@ class InputValidator:
 
         This function detects both Unix and Windows path traversal attempts:
         - Unix-style: ../, /, absolute paths
-        - Windows-style: ..\, C:\, drive letters
-        - Mixed slashes: ..\..\../, etc.
+        - Windows-style: ..\\, C:\\, drive letters
+        - Mixed slashes: ..\\..\\../, etc.
 
         Security Notes:
         - Normalizes paths to catch obfuscated attempts
