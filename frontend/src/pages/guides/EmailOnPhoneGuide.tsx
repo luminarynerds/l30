@@ -1,0 +1,548 @@
+import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
+
+const steps: WalkthroughStep[] = [
+  {
+    id: 'intro',
+    title: 'Check Your Email on Your Phone',
+    content: `Want to check your email anywhere? This guide shows you how to set up Gmail, Outlook, or Yahoo Mail on your phone.
+
+You'll learn:
+✓ Download the email app
+✓ Add your email account
+✓ Check and send email from your phone
+✓ Fix common problems`,
+    tips: [
+      'You can check multiple email accounts on one phone',
+      'Works on iPhone, Android, and most devices',
+      'Takes about 5-10 minutes to set up',
+    ],
+  },
+  {
+    id: 'before-start',
+    title: 'Before You Start',
+    content: `Make sure you have:
+
+✓ Your email address
+✓ Your email password (the one you log in with)
+✓ Your phone charged
+✓ WiFi or internet connection
+✓ Your phone unlocked
+
+If you don't remember your password:
+→ Follow the "Reset a Forgotten Password" guide first
+→ Come back here when you have it`,
+    tips: [
+      'You need the correct password - if unsure, reset it first',
+      'Internet required to download apps',
+      'Library WiFi works great for this',
+    ],
+  },
+  {
+    id: 'download-app-iphone',
+    title: 'Step 1: Download Email App (iPhone/iPad)',
+    content: `iPhone comes with Mail app built-in, but you can also use Gmail or Outlook apps:
+
+Using Built-in Mail App:
+1. Tap "Settings" on your home screen
+2. Scroll down and tap "Mail"
+3. Tap "Accounts"
+4. Tap "Add Account"
+5. Follow steps in next section
+
+Or Download Email Apps:
+
+Gmail App:
+1. Open "App Store" (white icon with blue bag)
+2. Tap "Search" at bottom
+3. Search: "Gmail"
+4. Tap blue "GET" button
+5. Use Face ID or Apple ID to confirm
+6. Tap "OPEN" when done
+
+Outlook App:
+1. Open "App Store"
+2. Tap "Search" at bottom
+3. Search: "Outlook"
+4. Tap blue "GET"
+5. Confirm with Face ID or Apple ID
+6. Tap "OPEN"
+
+Yahoo Mail App:
+1. Open "App Store"
+2. Search: "Yahoo Mail"
+3. Tap "GET"
+4. Confirm and wait for download`,
+    tips: [
+      'All apps are free',
+      'Gmail or Outlook apps are easiest for beginners',
+      'Apple ID needed to download - use yours or ask staff',
+    ],
+    hasCheckpoint: true,
+  },
+  {
+    id: 'download-app-android',
+    title: 'Step 1: Download Email App (Android)',
+    content: `Android phones can use Gmail, Outlook, or Yahoo Mail apps:
+
+Gmail App (Easiest for Gmail accounts):
+1. Open "Play Store" (white triangle icon)
+2. Tap "Search" (magnifying glass)
+3. Type: "Gmail"
+4. Tap the official Gmail app
+5. Tap blue "Install" button
+6. Wait for it to download
+7. Tap "Open"
+
+Outlook App (Good for any email):
+1. Open "Play Store"
+2. Tap "Search"
+3. Type: "Outlook"
+4. Find "Microsoft Outlook"
+5. Tap "Install"
+6. Wait and tap "Open"
+
+Yahoo Mail App:
+1. Open "Play Store"
+2. Search: "Yahoo Mail"
+3. Tap "Install"
+4. Wait for download
+5. Tap "Open"
+
+Note:
+• Most Android phones already have Gmail built-in
+• You might already have an email app - check your apps`,
+    tips: [
+      'All apps are completely free',
+      'Gmail app is easiest for most people',
+      'You may need Google account to install apps',
+    ],
+    hasCheckpoint: true,
+  },
+  {
+    id: 'add-gmail-iphone',
+    title: 'Step 2: Add Gmail Account (iPhone)',
+    content: `Now let's add your Gmail to your phone:
+
+Option A: Using Gmail App
+1. Open the Gmail app you downloaded
+2. Tap your profile picture (top right)
+3. Tap "Add another account"
+4. Select "Google"
+5. Type your Gmail address
+6. Tap "Next"
+7. Type your Gmail password
+8. Tap "Next"
+9. You might see security screens - follow them
+10. Tap "Allow" if asked for permissions
+11. Done! Your Gmail is now on your phone
+
+Option B: Using iPhone Mail App
+1. Go to Settings → Mail
+2. Tap "Accounts" → "Add Account"
+3. Tap "Google"
+4. Type your Gmail address
+5. Tap "Next"
+6. Type your password
+7. Tap "Next"
+8. Allow permissions
+9. Tap "Save"
+
+Both methods work!`,
+    tips: [
+      'Use Gmail app if you mostly use Gmail',
+      'Use Mail app if you have multiple email accounts',
+      'Your password is secure - sent directly to Google',
+      'Don\'t share your password with anyone',
+    ],
+    hasCheckpoint: true,
+  },
+  {
+    id: 'add-gmail-android',
+    title: 'Step 2: Add Gmail Account (Android)',
+    content: `Adding Gmail on Android:
+
+Option A: Using Gmail App
+1. Open the Gmail app
+2. Tap your profile picture (top right)
+3. Tap "Add another account"
+4. Select "Google"
+5. Type your Gmail address
+6. Tap "Next"
+7. Type your Gmail password
+8. Tap "Next"
+9. Follow any security screens
+10. Allow permissions
+11. Your Gmail is added!
+
+Option B: Using Android Settings
+1. Go to "Settings"
+2. Find "Accounts" or "Accounts & sync"
+3. Tap "Add account"
+4. Select "Google"
+5. Type your Gmail address
+6. Tap "Next"
+7. Enter your password
+8. Tap "Next"
+9. Allow permissions
+10. Done!
+
+Note:
+• If you created a Google account when setting up your phone, you already have Gmail set up!
+• You can add multiple Gmail accounts`,
+    tips: [
+      'Gmail app is easiest for Gmail accounts',
+      'Your Android phone may already have Gmail configured',
+      'Password is encrypted and secure',
+    ],
+    hasCheckpoint: true,
+  },
+  {
+    id: 'add-outlook-phone',
+    title: 'Step 2: Add Outlook Email (iPhone & Android)',
+    content: `For Outlook.com or other email accounts using Outlook app:
+
+iPhone:
+1. Open the Outlook app
+2. Tap "Settings" (gear icon, usually bottom right)
+3. Tap "Add Account"
+4. Enter your email address
+5. Tap "Continue"
+6. Enter your password
+7. Tap "Sign In"
+8. Allow permissions
+9. Your account is added!
+
+Android:
+1. Open the Outlook app
+2. Tap the menu (three lines, top left)
+3. Tap "Settings"
+4. Tap "Add Account"
+5. Tap "Outlook.com"
+6. Enter your email address
+7. Tap "Next"
+8. Enter your password
+9. Tap "Sign In"
+10. Allow permissions
+11. Done!
+
+For Yahoo or Other Email:
+1. Open Outlook app
+2. Go to Settings
+3. Tap "Add Account"
+4. Tap "Other Email Account"
+5. Type your email address
+6. Tap "Continue"
+7. Enter your password
+8. Outlook figures out the settings
+9. Tap "Done"
+
+The app handles everything!`,
+    tips: [
+      'Outlook app works with any email address',
+      'Yahoo Mail also works in Outlook app',
+      'Easier than setting up in Settings on some phones',
+    ],
+    hasCheckpoint: true,
+  },
+  {
+    id: 'first-use',
+    title: 'Step 3: Your First Email',
+    content: `Now that your email is set up, let's use it:
+
+Checking Email:
+
+iPhone:
+1. Open Mail or Gmail app
+2. You should see your emails
+3. Tap any email to read it
+4. New emails appear automatically
+
+Android:
+1. Open your email app
+2. You'll see your inbox
+3. Tap emails to read them
+4. App refreshes automatically
+
+Sending Email:
+
+iPhone Mail:
+1. Tap "Compose" (pencil icon, bottom right)
+2. Tap "To:" and enter email address
+3. Tap "Subject:" and write a subject
+4. Write your message
+5. Tap "Send" (top right)
+
+iPhone Gmail:
+1. Tap "Compose" (pencil, bottom right)
+2. Enter recipient email
+3. Add subject
+4. Type message
+5. Tap send arrow
+
+Android Mail:
+1. Tap "Compose" (usually pencil icon)
+2. Enter "To" email
+3. Add subject
+4. Type your message
+5. Tap "Send"
+
+Android Gmail:
+1. Tap "+" or "Compose"
+2. Add recipient
+3. Write subject
+4. Type message
+5. Tap send
+
+Replying to Email:
+1. Open the email
+2. Look for "Reply" button
+3. Type your message
+4. Tap "Send"`,
+    tips: [
+      'Email updates automatically - you don\'t refresh manually',
+      'You can draft emails and send later',
+      'Your phone stores all your emails',
+      'Check email anytime you have internet',
+    ],
+    hasCheckpoint: true,
+  },
+  {
+    id: 'notifications',
+    title: 'Step 4: Get Notified of New Emails',
+    content: `Want your phone to alert you when new emails arrive?
+
+iPhone Mail:
+1. Go to Settings → Notifications
+2. Scroll down and find "Mail"
+3. Tap it
+4. Turn on "Allow Notifications"
+5. Select notification style (banner, sound, etc.)
+6. You'll now see alerts for new emails!
+
+iPhone Gmail:
+1. Open Gmail app
+2. Tap your profile → Settings
+3. Tap your email account
+4. Scroll down to "Notifications"
+5. Turn on notifications for your account
+6. Choose alert style
+
+Android Mail:
+1. Open your email app
+2. Tap menu → Settings
+3. Find "Notifications"
+4. Turn on notifications
+5. Choose sound/vibration
+
+Android Gmail:
+1. Open Gmail
+2. Tap menu (three lines)
+3. Tap "Settings"
+4. Tap your account
+5. Tap "Notifications"
+6. Turn on notifications
+
+Turning Off Notifications:
+
+If you get too many alerts:
+• Reverse the steps above
+• Turn OFF notifications
+• You can always check manually
+
+Customizing:
+
+Different alerts for different:
+• Senders
+• Labels/folders
+• Importance levels
+
+Explore Settings to customize!`,
+    tips: [
+      'Notifications help you stay on top of emails',
+      'Can be overwhelming - adjust in settings',
+      'You can turn on/off anytime',
+      'VIP/Important emails can have special alerts',
+    ],
+  },
+  {
+    id: 'tips-tricks',
+    title: 'Helpful Tips & Tricks',
+    content: `Now that you\'re set up, here are some useful features:
+
+Using Multiple Email Accounts:
+
+iPhone:
+• You can add multiple accounts
+• Mail app shows all of them
+• Tap account name to switch
+• Some apps let you choose which to use
+
+Android:
+• Add as many accounts as you want
+• Switch between them in the app
+• Gmail app shows all at once
+
+Organizing Emails:
+
+Labels (Gmail):
+• Create folders for important emails
+• Archive old emails
+• Star important ones for quick access
+
+Folders (Outlook):
+• Create custom folders
+• Move emails to organize
+• Archive when done
+
+Searching:
+
+iPhone:
+• Swipe down at top of inbox
+• Type what you're looking for
+• Find old emails quickly
+
+Android:
+• Tap search icon (magnifying glass)
+• Type keywords
+• Find emails by sender, subject, date
+
+Security Tips:
+
+✓ Never reply to suspicious emails asking for passwords
+✓ Don't open attachments from people you don't know
+✓ If email asks to "confirm information" - it's probably a scam
+✓ Never share your password
+✓ Log out on shared devices
+
+Backup:
+
+• Your email is saved in the cloud
+• Even if you lose your phone, your email is safe
+• When you get a new phone, just add your account again
+• All your emails will appear`,
+    tips: [
+      'Multiple accounts are very useful',
+      'Create labels/folders to stay organized',
+      'Search is powerful - use it!',
+      'Be cautious with suspicious emails',
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Troubleshooting Common Issues',
+    content: `Problems and solutions:
+
+Emails Won't Download:
+
+iPhone/Android:
+1. Check internet connection (WiFi or data)
+2. Force-close the app (swipe away)
+3. Open app again
+4. Wait a few seconds for emails to load
+5. If still not working, restart your phone
+
+Stuck on "Loading":
+1. Close the app completely
+2. Wait 10 seconds
+3. Open again
+4. Try refreshing/pulling down
+5. Check internet connection
+
+Password Wrong Error:
+
+Even though you're sure it's correct:
+1. You might have CAPS LOCK on
+2. Password might have expired
+3. Account might be locked for security
+4. Try on a computer first to test password
+5. Reset password if needed (see other guide)
+
+App Keeps Crashing:
+
+iPhone:
+• Update app (App Store)
+• Delete and reinstall app
+• Restart phone
+• Check storage isn't full
+
+Android:
+• Update app (Play Store)
+• Delete and reinstall
+• Restart phone
+• Clear app cache (Settings → Apps)
+
+Not Getting Notifications:
+
+• Check notifications are ON in settings
+• Check notifications aren't muted
+• Restart phone
+• Delete and reinstall app
+
+Sending Emails Not Working:
+
+1. Check internet is on
+2. Tap "Send" again
+3. Check email password is correct
+4. Delete and reinstall app
+5. Try on library computer to test
+
+Still Stuck?
+
+• Ask library staff - we love helping with this!
+• Come in and we'll set it up together
+• Or call for phone support`,
+    tips: [
+      'Internet connection is required for email',
+      'Passwords expire sometimes - reset if needed',
+      'Restarting phone fixes most issues',
+      'Library staff can help in person',
+    ],
+  },
+  {
+    id: 'complete',
+    title: 'Congratulations!',
+    content: `You now have email on your phone!
+
+What You Can Do:
+✓ Check email anytime, anywhere
+✓ Send emails from your phone
+✓ Get notifications of new messages
+✓ Organize multiple accounts
+✓ Stay connected
+
+Next Steps:
+• Save important contacts
+• Create labels/folders for organization
+• Set up notifications the way you like
+• Explore the app's features
+• Ask staff about features you're curious about
+
+Remember:
+• Keep your password safe
+• Don't open suspicious attachments
+• Logout on shared devices
+• Your email is always accessible
+• Library staff can help anytime!
+
+You're ready to use email on the go!`,
+    tips: [
+      'Check your email regularly',
+      'Set up notifications so you don\'t miss messages',
+      'Use labels/folders to stay organized',
+      'Staff is here if you have questions',
+    ],
+  },
+]
+
+export default function EmailOnPhoneGuide(): React.ReactElement {
+  return (
+    <GuidedWalkthrough
+      title="Check Email on Your Phone"
+      description="Set up Gmail, Outlook, or Yahoo Mail on iPhone or Android"
+      steps={steps}
+      onComplete={() => {
+        console.log('Email on phone guide completed!')
+      }}
+    />
+  )
+}

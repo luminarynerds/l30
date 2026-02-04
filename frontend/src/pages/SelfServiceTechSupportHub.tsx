@@ -34,6 +34,26 @@ interface FAQItem {
 
 const guides: Guide[] = [
   {
+    id: 'wifi-troubleshooting',
+    title: 'WiFi Troubleshooting',
+    description: 'Can\'t connect or WiFi keeps dropping? Interactive troubleshooter to fix your specific problem.',
+    icon: <Wifi className="w-6 h-6" />,
+    route: '/guides/wifi-troubleshooting',
+    duration: '10-15 minutes',
+    difficulty: 'beginner',
+    category: 'devices',
+  },
+  {
+    id: 'password-reset',
+    title: 'Reset a Forgotten Password',
+    description: 'Forgot your email password or library PIN? Step-by-step help for all email services.',
+    icon: <Mail className="w-6 h-6" />,
+    route: '/guides/password-reset',
+    duration: '10-15 minutes',
+    difficulty: 'beginner',
+    category: 'security',
+  },
+  {
     id: 'email-setup',
     title: 'Creating an Email Account',
     description: 'Set up your first free email address with Gmail. Perfect for beginners who have never used email before.',
@@ -42,6 +62,16 @@ const guides: Guide[] = [
     duration: '15-20 minutes',
     difficulty: 'beginner',
     category: 'email',
+  },
+  {
+    id: 'email-on-phone',
+    title: 'Check Email on Your Phone',
+    description: 'Set up Gmail, Outlook, or Yahoo Mail on iPhone or Android. Check email anywhere!',
+    icon: <Smartphone className="w-6 h-6" />,
+    route: '/guides/email-on-phone',
+    duration: '10-15 minutes',
+    difficulty: 'beginner',
+    category: 'devices',
   },
   {
     id: 'wireless-printing',
@@ -117,9 +147,9 @@ const faqs: FAQItem[] = [
 ]
 
 const categories = [
-  { id: 'email', label: 'Email & Accounts', count: 2 },
-  { id: 'printing', label: 'Printing & Scanning', count: 2 },
-  { id: 'devices', label: 'Devices & WiFi', count: 1 },
+  { id: 'email', label: 'Email & Accounts', count: 3 },
+  { id: 'printing', label: 'Printing & Scanning', count: 1 },
+  { id: 'devices', label: 'Devices & WiFi', count: 3 },
   { id: 'security', label: 'Safety & Security', count: 1 },
 ]
 
