@@ -274,7 +274,66 @@ async def get_funds_rollover(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /funds/rollover information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get available fiscal years for rollover and rollover options."""
+    require_director(current_user)
+
+    # Get all distinct fiscal years with active funds
+    result = await db.execute(
+        select(func.distinct(Fund.fiscal_year))
+        .where(Fund.status == FundStatus.ACTIVE)
+        .order_by(Fund.fiscal_year.desc())
+    )
+    active_fiscal_years = [row[0] for row in result.fetchall()]
+
+    # Get all distinct fiscal years (including closed)
+    result = await db.execute(
+        select(func.distinct(Fund.fiscal_year))
+        .order_by(Fund.fiscal_year.desc())
+    )
+    all_fiscal_years = sorted([row[0] for row in result.fetchall()], reverse=True)
+
+    # Calculate suggested next fiscal year
+    current_year = max(all_fiscal_years) if all_fiscal_years else 2024
+    next_year = current_year + 1
+
+    # For each active fiscal year, check if it's rollover-ready
+    rollover_options = []
+    for fiscal_year in active_fiscal_years:
+        # Check if there are pending POs
+        pending_result = await db.execute(
+            select(func.count(PurchaseOrder.id)).where(
+                PurchaseOrder.fund_id.in_(
+                    select(Fund.id).where(Fund.fiscal_year == fiscal_year)
+                ),
+                PurchaseOrder.status.in_([
+                    PurchaseOrderStatus.DRAFT,
+                    PurchaseOrderStatus.PENDING_APPROVAL,
+                    PurchaseOrderStatus.APPROVED,
+                    PurchaseOrderStatus.SUBMITTED,
+                    PurchaseOrderStatus.PARTIALLY_RECEIVED,
+                ])
+            )
+        )
+        pending_count = pending_result.scalar() or 0
+
+        # Check fund count for this year
+        fund_count_result = await db.execute(
+            select(func.count(Fund.id)).where(Fund.fiscal_year == fiscal_year)
+        )
+        fund_count = fund_count_result.scalar() or 0
+
+        rollover_options.append({
+            "source_fiscal_year": fiscal_year,
+            "fund_count": fund_count,
+            "pending_purchase_orders": pending_count,
+            "ready_for_rollover": pending_count == 0,
+        })
+
+    return {
+        "current_fiscal_year": current_year,
+        "suggested_target_year": next_year,
+        "available_source_years": active_fiscal_years,
+        "all_fiscal_years": all_fiscal_years,
+        "rollover_options": rollover_options,
+    }
 

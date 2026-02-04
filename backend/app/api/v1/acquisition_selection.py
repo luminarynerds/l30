@@ -89,8 +89,44 @@ async def add_selection_item(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Add item to selection list"""
+    """Add item to selection list with validation and duplicate detection"""
     require_staff(current_user)
+
+    # Validate ISBN format if provided (basic ISBN-10 or ISBN-13 validation)
+    if item_in.isbn:
+        isbn_clean = item_in.isbn.replace("-", "").replace(" ", "")
+        if not (len(isbn_clean) == 10 or len(isbn_clean) == 13):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid ISBN format. ISBN must be 10 or 13 digits."
+            )
+
+    # Check for duplicates
+    if item_in.isbn:
+        # Check by ISBN
+        isbn_result = await db.execute(
+            select(SelectionListItem).where(
+                SelectionListItem.isbn == item_in.isbn
+            )
+        )
+        if isbn_result.scalar_one_or_none():
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Item with ISBN {item_in.isbn} is already in the selection list"
+            )
+    else:
+        # Check by title + author combo
+        dup_result = await db.execute(
+            select(SelectionListItem).where(
+                SelectionListItem.title == item_in.title,
+                SelectionListItem.author == item_in.author,
+            )
+        )
+        if dup_result.scalar_one_or_none():
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Item '{item_in.title}' by {item_in.author} is already in the selection list"
+            )
 
     item = SelectionListItem(
         **item_in.model_dump(),
