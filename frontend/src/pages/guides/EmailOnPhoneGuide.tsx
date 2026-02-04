@@ -537,6 +537,7 @@ You're ready to use email on the go!`,
 export default function EmailOnPhoneGuide(): React.ReactElement {
   return (
     <GuidedWalkthrough
+      guideId="email-on-phone"
       title="Check Email on Your Phone"
       description="Set up Gmail, Outlook, or Yahoo Mail on iPhone or Android"
       steps={steps}
