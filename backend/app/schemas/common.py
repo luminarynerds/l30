@@ -434,6 +434,63 @@ class JobResponse(BaseModel):
 
 
 # ============================================================================
+# Admin & Monitoring Response Schemas
+# ============================================================================
+
+
+class EndpointAccessInfo(BaseModel):
+    """Information about a single endpoint access."""
+
+    endpoint: str = Field(..., description="Endpoint identifier (METHOD /path)")
+    hit_count: int = Field(..., ge=0, description="Number of requests")
+    last_accessed: Optional[datetime] = Field(None, description="Last request timestamp")
+
+
+class EndpointStatsResponse(BaseModel):
+    """Statistics for all endpoints."""
+
+    enabled: bool = Field(..., description="Whether endpoint tracking is enabled")
+    total_endpoints: int = Field(..., ge=0, description="Total tracked endpoints")
+    total_requests: int = Field(..., ge=0, description="Total requests across all endpoints")
+    uptime: Optional[dict] = Field(None, description="Uptime information")
+    most_accessed: List[EndpointAccessInfo] = Field(..., description="Top 10 most accessed endpoints")
+    status_code_distribution: dict = Field(..., description="Distribution of HTTP status codes")
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "enabled": True,
+                "total_endpoints": 145,
+                "total_requests": 50000,
+                "uptime": {"days": 30, "hours": 5},
+                "most_accessed": [
+                    {"endpoint": "GET /api/v1/catalog/search", "hit_count": 5000, "last_accessed": "2026-02-04T10:30:45Z"}
+                ],
+                "status_code_distribution": {"200": 48000, "401": 1000, "404": 500, "500": 500},
+            }
+        }
+
+
+class SingleEndpointStatsResponse(BaseModel):
+    """Statistics for a single endpoint."""
+
+    enabled: bool = Field(..., description="Whether endpoint tracking is enabled")
+    endpoint_stats: Optional[dict] = Field(None, description="Endpoint statistics")
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "enabled": True,
+                "endpoint_stats": {
+                    "hit_count": 5000,
+                    "last_accessed": "2026-02-04T10:30:45Z",
+                    "status_codes": {"200": 4900, "400": 100},
+                },
+            }
+        }
+
+
+# ============================================================================
 # Utility Types for Type Hints
 # ============================================================================
 
