@@ -82,7 +82,8 @@ from .patron_segmentation import (
 )
 from .patron_activity import PatronActivity, PatronActivityType
 from .patron_communication import (
-    PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel
+    PatronNote, PatronMessage, NoteCategory, MessageType, MessageChannel,
+    NotePriority, NoteAudit, NoteTemplate, PatronPreference
 )
 from .audit_log import AuditAction, AuditLog
 from .patron_merge_audit import PatronMergeAudit
