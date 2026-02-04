@@ -166,6 +166,15 @@ const GenealogyTrainingPage = lazy(() => import('../pages/GenealogyTrainingPage'
 const AskGenealogyPage = lazy(() => import('../pages/AskGenealogyPage'))
 const CommunityArchivesPage = lazy(() => import('../pages/CommunityArchivesPage'))
 const ArchiveSubmissionFormPage = lazy(() => import('../pages/ArchiveSubmissionFormPage'))
+// Self-serve tech support guides
+const SelfServiceTechSupportHub = lazy(() => import('../pages/SelfServiceTechSupportHub'))
+const WirelessPrintingGuide = lazy(() => import('../pages/guides/WirelessPrintingGuide'))
+const EmailAccountGuide = lazy(() => import('../pages/guides/EmailAccountGuide'))
+const WiFiTroubleshootingGuide = lazy(() => import('../pages/guides/WiFiTroubleshootingGuide'))
+const PasswordResetGuide = lazy(() => import('../pages/guides/PasswordResetGuide'))
+const EmailOnPhoneGuide = lazy(() => import('../pages/guides/EmailOnPhoneGuide'))
+const LibraryCardGuide = lazy(() => import('../pages/guides/LibraryCardGuide'))
+const ScamRecognitionGuide = lazy(() => import('../pages/guides/ScamRecognitionGuide'))
 // Seed Library (Cannabis)
 const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 // Careers page
@@ -407,6 +416,15 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
               <Route path="help" element={<KnowledgeBasePage />} />
               <Route path="knowledge-base" element={<KnowledgeBasePage />} />
+              {/* Self-serve tech support */}
+              <Route path="tech-support" element={<SelfServiceTechSupportHub />} />
+              <Route path="guides/wireless-printing" element={<WirelessPrintingGuide />} />
+              <Route path="guides/email-account" element={<EmailAccountGuide />} />
+              <Route path="guides/wifi-troubleshooting" element={<WiFiTroubleshootingGuide />} />
+              <Route path="guides/password-reset" element={<PasswordResetGuide />} />
+              <Route path="guides/email-on-phone" element={<EmailOnPhoneGuide />} />
+              <Route path="guides/library-card" element={<LibraryCardGuide />} />
+              <Route path="guides/scam-recognition" element={<ScamRecognitionGuide />} />
               <Route path="staff/funds" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AcquisitionFundsPage /></RequireAuth>} />
               <Route path="staff/vendors" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AcquisitionVendorsPage /></RequireAuth>} />
               <Route path="staff/selection-list" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><SelectionListPage /></RequireAuth>} />

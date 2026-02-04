@@ -1,0 +1,161 @@
+import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
+
+const steps: WalkthroughStep[] = [
+  {
+    id: 'intro',
+    title: 'Getting Started with Wireless Printing',
+    content: `Wireless printing allows you to print documents from your device without needing cables. This guide will walk you through connecting to our library's wireless printers.`,
+    tips: [
+      'Make sure your device is charged before starting',
+      'You\'ll need to be connected to the library WiFi network',
+      'Printers are available in the computer lab and reference areas',
+    ],
+  },
+  {
+    id: 'connect-wifi',
+    title: 'Step 1: Connect to Library WiFi',
+    content: `First, connect your device to the library WiFi network:
+
+1. Open your device's WiFi settings
+2. Look for network names starting with "LSC_" or "Library"
+3. Select "LSC_Public" or the available library network
+4. If prompted, enter the password posted at the library desk
+5. Wait for a "Connected" confirmation`,
+    tips: [
+      'WiFi networks are available throughout the building',
+      'You may see multiple library networks - choose the strongest signal',
+      'Connection usually takes 10-30 seconds',
+    ],
+    troubleshooting: `If you can't connect: 1) Restart your device's WiFi, 2) Move closer to a WiFi access point, 3) Ask staff for the current WiFi password`,
+    hasCheckpoint: true,
+  },
+  {
+    id: 'find-printer',
+    title: 'Step 2: Locate and Select a Printer',
+    content: `Now you'll add the printer to your device:
+
+For Windows:
+1. Open Settings → Devices → Printers & Scanners
+2. Click "Add a printer or scanner"
+3. Wait for the library printers to appear
+4. Select "LSC_Library_Printer_Main" from the list
+5. Click "Add device"
+
+For Mac:
+1. Click the Apple menu → System Settings → Printers & Scanners
+2. Click the "+" button
+3. Select the "Windows/Samba" printer option
+4. Enter: smb://LSC_Library_Printer_Main
+5. Click "Add"
+
+For Mobile Devices:
+1. Open Settings → Bluetooth & Device Connection → Printers
+2. Select "LSC_Library_Printer_Mobile"
+3. Follow the pairing prompts`,
+    tips: [
+      'Printer names usually indicate their location (Main, Lab, Front Desk)',
+      'Make sure you select the printer that\'s closest to you',
+      'Installation usually takes 1-2 minutes',
+    ],
+    troubleshooting: `If printer doesn't appear: 1) Ensure WiFi is connected, 2) Restart your device, 3) Forget and reconnect to WiFi`,
+  },
+  {
+    id: 'print-test',
+    title: 'Step 3: Print a Test Document',
+    content: `Let's print a test page to confirm everything works:
+
+1. Open any document or photo on your device
+2. Look for a "Share" or "Print" button (usually in the File menu)
+3. Select your printer from the list
+4. Choose:
+   - Copies: 1
+   - Color: Black & White (saves money!)
+   - Paper size: Letter (8.5" x 11")
+5. Tap or click "Print"
+6. Your document should print within 30 seconds`,
+    tips: [
+      'Black & white printing costs $0.10 per page',
+      'Color printing is available but costs more',
+      'Check that you\'re printing to the right printer before confirming',
+    ],
+    troubleshooting: `If nothing prints: 1) Check the printer display to see if there's an error, 2) Ask staff to help troubleshoot, 3) Try printing from a different application`,
+    hasCheckpoint: true,
+  },
+  {
+    id: 'collect',
+    title: 'Step 4: Collect Your Printout',
+    content: `Your document is ready!
+
+1. Head to the printer location (check the printer name for location)
+2. Look for your document in the output tray
+3. If using paid printing, your page may be held at the desk
+4. Pay the cashier if you haven't already set up an account
+
+That's it! You've successfully printed wirelessly.`,
+    tips: [
+      'Keep printouts organized - staff will discard unclaimed prints after 2 weeks',
+      'If you print multiple jobs, check all output trays',
+      'Ask staff if you need help finding your document',
+    ],
+  },
+  {
+    id: 'advanced',
+    title: 'Advanced: Printing from Cloud Services',
+    content: `You can also print documents stored online:
+
+From Google Drive:
+1. Open your document in Google Drive
+2. Click File → Print
+3. Select your library printer
+4. Click Print
+
+From OneDrive/Office:
+1. Open your document in Office Online
+2. Click File → Print
+3. Select your library printer
+4. Click Print
+
+From Email Attachments:
+1. Open the attachment in your email
+2. Tap the Share/Print icon
+3. Select your library printer
+4. Confirm and print`,
+    tips: [
+      'You can print from any cloud service that supports printing',
+      'Keep passwords private - don\'t let others access your cloud accounts at library computers',
+      'Larger files may take a few extra seconds to process',
+    ],
+  },
+  {
+    id: 'complete',
+    title: 'You\'re All Set!',
+    content: `Congratulations! You now know how to use wireless printing at the library.
+
+Quick Reference:
+• WiFi Network: LSC_Public
+• Main Printer: LSC_Library_Printer_Main
+• Black & White: $0.10 per page
+• Ask for help: Reference Desk or Tech Help Area
+
+Come back anytime if you need help!`,
+    tips: [
+      'Bookmark this guide for future reference',
+      'Printers are available during all library hours',
+      'Staff members are always available to help',
+    ],
+  },
+]
+
+export default function WirelessPrintingGuide(): React.ReactElement {
+  return (
+    <GuidedWalkthrough
+      guideId="wireless-printing"
+      title="Wireless Printing at the Library"
+      description="Learn how to print from your device using our wireless printing service"
+      steps={steps}
+      onComplete={() => {
+        console.log('Wireless printing guide completed!')
+      }}
+    />
+  )
+}
