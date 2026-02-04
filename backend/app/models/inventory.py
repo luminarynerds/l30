@@ -34,6 +34,7 @@ class DamageType(str, enum.Enum):
     STAINS = "stains"
     MISSING_PAGES = "missing_pages"
     BINDING_LOOSE = "binding_loose"
+    MISSING_DISC = "missing_disc"  # Missing DVD/CD/Blu-ray from media item
     OTHER = "other"
 
 
