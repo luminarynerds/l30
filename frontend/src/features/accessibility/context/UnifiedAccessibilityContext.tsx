@@ -1,0 +1,510 @@
+/**
+ * Unified Accessibility Context
+ *
+ * Consolidates both AccessibilityContext and NeurodivergentSettingsContext
+ * into a single source of truth for accessibility settings.
+ *
+ * Features:
+ * - Flat structure from modern AccessibilityContext
+ * - Category-based helpers from legacy NeurodivergentSettingsContext
+ * - Automatic migration from legacy format
+ * - Full backward compatibility
+ * - Preset system combining both approaches
+ */
+
+import {
+  createContext,
+  useState,
+  useCallback,
+  useMemo,
+  ReactNode,
+  useEffect,
+} from "react";
+import type {
+  AccessibilitySettings,
+  AccessibilityContextType,
+  UpdateSetting,
+} from '../types/accessibility.types';
+import type {
+  NeurodivergentSettings,
+  SettingsPreset as LegacyPreset,
+} from '../../../types/neurodivergent-settings';
+import { DEFAULT_SETTINGS } from '../config/defaults.config';
+import {
+  useSettingsPersistence,
+  loadSettingsFromStorage,
+} from '../hooks/useSettingsPersistence';
+import { useThemeApplication } from '../hooks/useThemeApplication';
+import { logger } from '../../../utils/logger';
+import {
+  migrateNeurodivergentToAccessibility,
+  detectLegacySettingsInStorage,
+} from '../utils/settingsMigration';
+
+/**
+ * Extended context type that includes category helpers
+ * and both preset systems
+ */
+export interface UnifiedAccessibilityContextType extends AccessibilityContextType {
+  // Category-based helpers for legacy compatibility
+  updateCategory: <K extends keyof Omit<AccessibilitySettings, 'language'>>(
+    category: K,
+    updates: Partial<AccessibilitySettings[K]>
+  ) => void;
+
+  // Preset helpers
+  applyAccessibilityPreset: (presetId: string) => void;
+  applyLegacyPreset: (presetId: LegacyPreset) => void;
+  getCurrentPreset: () => string | undefined;
+
+  // Session management
+  isSettingsOpen: boolean;
+  setIsSettingsOpen: (open: boolean) => void;
+  quickSettingsVisible: boolean;
+  setQuickSettingsVisible: (visible: boolean) => void;
+
+  // Export/import for settings backup
+  exportSettings: () => string;
+  importSettings: (json: string) => boolean;
+
+  // Reset individual categories
+  resetCategory: (category: keyof AccessibilitySettings) => void;
+}
+
+/**
+ * Unified Accessibility Context
+ * Single context replacing both AccessibilityContext and NeurodivergentSettingsContext
+ */
+export const UnifiedAccessibilityContext = createContext<
+  UnifiedAccessibilityContextType | undefined
+>(undefined);
+
+/**
+ * Error boundary component for accessibility system failures
+ */
+function AccessibilityErrorBoundary({
+  children,
+  onError
+}: {
+  children: ReactNode;
+  onError?: (error: Error) => void;
+}) {
+  const [hasError, setHasError] = useState(false);
+  const [_error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    const handleError = (event: ErrorEvent) => {
+      if (event.filename?.includes('accessibility') ||
+          event.message?.includes('accessibility')) {
+        logger.error('Accessibility system error:', event.error);
+        setError(event.error || new Error(event.message));
+        setHasError(true);
+        onError?.(event.error || new Error(event.message));
+      }
+    };
+
+    window.addEventListener('error', handleError);
+    return () => window.removeEventListener('error', handleError);
+  }, [onError]);
+
+  if (hasError) {
+    return (
+      <div
+        role="alert"
+        className="fixed bottom-4 right-4 bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"
+        aria-live="assertive"
+      >
+        <div className="flex items-center">
+          <div className="py-1">
+            <strong className="font-bold">Accessibility Notice</strong>
+            <div className="block sm:inline ml-2">
+              Some accessibility features may not be available. Using default settings.
+            </div>
+          </div>
+        </div>
+        <button
+          onClick={() => {
+            setHasError(false);
+            setError(null);
+            window.location.reload();
+          }}
+          className="mt-2 bg-yellow-200 hover:bg-yellow-300 text-yellow-800 px-3 py-1 rounded text-sm font-medium transition-colors"
+          aria-label="Reload page to restore accessibility features"
+        >
+          Reload Page
+        </button>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+interface UnifiedAccessibilityProviderProps {
+  children: ReactNode;
+  /**
+   * Enable migration from legacy NeurodivergentSettingsContext
+   * Default: true
+   */
+  enableLegacyMigration?: boolean;
+}
+
+/**
+ * Unified Provider component for accessibility settings
+ *
+ * Combines the functionality of AccessibilityProvider and NeurodivergentSettingsProvider
+ * Automatically migrates legacy settings on first load
+ *
+ * @example
+ * ```tsx
+ * <UnifiedAccessibilityProvider>
+ *   <App />
+ * </UnifiedAccessibilityProvider>
+ * ```
+ */
+export function UnifiedAccessibilityProvider({
+  children,
+  enableLegacyMigration = true,
+}: UnifiedAccessibilityProviderProps) {
+  const [_error, setError] = useState<Error | null>(null);
+  const [_isInitialized, setIsInitialized] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [quickSettingsVisible, setQuickSettingsVisible] = useState(false);
+  const [currentPreset, setCurrentPreset] = useState<string | undefined>();
+
+  // Load initial settings with migration support
+  const [settings, setSettings] = useState<AccessibilitySettings>(() => {
+    try {
+      // Check for legacy settings if migration is enabled
+      if (enableLegacyMigration && detectLegacySettingsInStorage()) {
+        const legacySettings = localStorage.getItem('lsc-neurodivergent-settings');
+        if (legacySettings) {
+          try {
+            const parsed = JSON.parse(legacySettings) as NeurodivergentSettings;
+            const migrated = migrateNeurodivergentToAccessibility(parsed);
+            logger.info('Migrated legacy neurodivergent settings to unified format');
+
+            // Preserve legacy preset name if available
+            if (parsed.presetName) {
+              setCurrentPreset(parsed.presetName);
+            }
+
+            setIsInitialized(true);
+            return migrated;
+          } catch (err) {
+            logger.warn('Failed to parse legacy settings, falling back:', err);
+          }
+        }
+      }
+
+      // Try loading unified settings
+      const loadedSettings = loadSettingsFromStorage();
+      setIsInitialized(true);
+      return loadedSettings;
+    } catch (_err) {
+      logger.error('Failed to load accessibility settings:', _err);
+      setError(_err as Error);
+      setIsInitialized(true);
+      return DEFAULT_SETTINGS;
+    }
+  });
+
+  /**
+   * Update a single setting with error handling
+   * Type-safe - ensures value matches setting key type
+   */
+  const updateSetting = useCallback<UpdateSetting>(
+    (key, value) => {
+      try {
+        setSettings((prev) => ({
+          ...prev,
+          [key]: value,
+        }));
+        setError(null);
+      } catch (_err) {
+        logger.error(`Failed to update accessibility setting ${key}:`, _err);
+        setError(_err as Error);
+      }
+    },
+    []
+  );
+
+  /**
+   * Update settings by category (for legacy compatibility)
+   * Useful for grouping related settings
+   */
+  const updateCategory = useCallback(<K extends keyof Omit<AccessibilitySettings, 'language'>>(
+    category: K,
+    updates: Partial<AccessibilitySettings[K]>
+  ) => {
+    try {
+      setSettings((prev) => ({
+        ...prev,
+        [category]: {
+          ...(prev[category] as object),
+          ...updates,
+        },
+      }));
+      setError(null);
+    } catch (_err) {
+      logger.error(`Failed to update category ${category}:`, _err);
+      setError(_err as Error);
+    }
+  }, []);
+
+  /**
+   * Reset all settings to defaults with error handling
+   */
+  const resetSettings = useCallback(() => {
+    try {
+      setSettings(DEFAULT_SETTINGS);
+      setCurrentPreset(undefined);
+      setError(null);
+      logger.info('Accessibility settings reset to defaults');
+    } catch (_err) {
+      logger.error('Failed to reset accessibility settings:', _err);
+      setError(_err as Error);
+    }
+  }, []);
+
+  /**
+   * Reset individual category to defaults
+   */
+  const resetCategory = useCallback((category: keyof AccessibilitySettings) => {
+    try {
+      setSettings((prev) => ({
+        ...prev,
+        [category]: DEFAULT_SETTINGS[category],
+      }));
+      setError(null);
+      logger.info(`Reset category ${category} to defaults`);
+    } catch (_err) {
+      logger.error(`Failed to reset category ${category}:`, _err);
+      setError(_err as Error);
+    }
+  }, []);
+
+  /**
+   * Apply modern accessibility preset
+   */
+  const applyAccessibilityPreset = useCallback((presetId: string) => {
+    try {
+      // Import presets dynamically to avoid circular dependency
+      const { getPresetById } = require('../config/presets.config');
+      const preset = getPresetById(presetId);
+
+      if (!preset) {
+        logger.warn(`Preset ${presetId} not found`);
+        return;
+      }
+
+      setSettings((prev) => ({
+        ...prev,
+        ...preset.settings,
+      }));
+      setCurrentPreset(presetId);
+      setError(null);
+      logger.info(`Applied preset ${presetId}`);
+    } catch (_err) {
+      logger.error(`Failed to apply preset ${presetId}:`, _err);
+      setError(_err as Error);
+    }
+  }, []);
+
+  /**
+   * Apply legacy neurodivergent preset
+   */
+  const applyLegacyPreset = useCallback((presetId: LegacyPreset) => {
+    try {
+      // Import legacy presets dynamically to avoid circular dependency
+      const { applyPresetToSettings } = require('../../../lib/neurodivergent-presets');
+
+      // Create a temporary legacy settings object
+      const tempLegacy: NeurodivergentSettings = {
+        executiveFunction: {
+          sessionResume: true,
+          decisionHelp: false,
+          simplifiedChoices: false,
+          taskBreakdown: false,
+          progressTracking: true,
+        },
+        sensory: {
+          fontFamily: "standard",
+          fontSize: 16,
+          lineHeight: 1.5,
+          letterSpacing: 0,
+          theme: "auto",
+          mutedColors: false,
+          reducedMotion: false,
+          readingRuler: false,
+          bionicReading: false,
+          visualNoise: "medium",
+          showImages: true,
+          autoplayVideos: false,
+        },
+        focus: {
+          focusMode: false,
+          blinders: false,
+          distractionFree: false,
+          singleTask: false,
+          timeBoxing: false,
+          hyperfocusProtection: true,
+        },
+        processing: {
+          plainLanguage: false,
+          audioDescriptions: false,
+          contentWarnings: true,
+          slowAnimations: false,
+          confirmActions: false,
+          previewChanges: false,
+        },
+        anxiety: {
+          undoEnabled: true,
+          previewMode: false,
+          calmAvailability: false,
+          noFOMO: false,
+          anonymous: false,
+          hideDeadlines: false,
+          gentleReminders: true,
+        },
+        control: {
+          routines: false,
+          exactMatch: false,
+          layoutLock: false,
+          customDefaults: {},
+          keyboardShortcuts: true,
+          autoSave: true,
+        },
+        interest: {
+          gamification: true,
+          surpriseMe: false,
+          rabbitHoles: true,
+          discoveryMode: "full",
+          hideSpoilers: false,
+        },
+        practical: {
+          offline: false,
+          voiceCommands: false,
+          nonVerbal: false,
+          largeButtons: false,
+          hapticFeedback: false,
+        },
+        reducedMotion: false,
+        mutedColors: false,
+        largeText: false,
+        highContrast: false,
+        soundsEnabled: false,
+        breakRemindersEnabled: true,
+        breakIntervalMinutes: 30,
+        showImages: true,
+        contentDensity: "comfortable",
+        version: 1,
+      };
+
+      const appliedLegacy = applyPresetToSettings(tempLegacy, presetId);
+      const migratedSettings = migrateNeurodivergentToAccessibility(appliedLegacy);
+
+      setSettings((prev) => ({
+        ...prev,
+        ...migratedSettings,
+      }));
+      setCurrentPreset(presetId);
+      setError(null);
+      logger.info(`Applied legacy preset ${presetId}`);
+    } catch (_err) {
+      logger.error(`Failed to apply legacy preset ${presetId}:`, _err);
+      setError(_err as Error);
+    }
+  }, []);
+
+  /**
+   * Get current active preset ID (if any)
+   */
+  const getCurrentPreset = useCallback(() => {
+    return currentPreset;
+  }, [currentPreset]);
+
+  /**
+   * Export settings as JSON
+   */
+  const exportSettings = useCallback(() => {
+    return JSON.stringify(settings, null, 2);
+  }, [settings]);
+
+  /**
+   * Import settings from JSON
+   */
+  const importSettings = useCallback((json: string): boolean => {
+    try {
+      const imported = JSON.parse(json);
+      setSettings(imported);
+      setCurrentPreset(undefined);
+      return true;
+    } catch {
+      logger.error('Failed to import settings');
+      return false;
+    }
+  }, []);
+
+  // Side effects (must be called unconditionally per Rules of Hooks)
+  useSettingsPersistence(settings);
+  useThemeApplication(settings);
+
+  // Memoize context value to prevent unnecessary re-renders
+  const contextValue = useMemo<UnifiedAccessibilityContextType>(
+    () => ({
+      settings,
+      updateSetting,
+      updateCategory,
+      resetSettings,
+      resetCategory,
+      applyAccessibilityPreset,
+      applyLegacyPreset,
+      getCurrentPreset,
+      isSettingsOpen,
+      setIsSettingsOpen,
+      quickSettingsVisible,
+      setQuickSettingsVisible,
+      exportSettings,
+      importSettings,
+    }),
+    [
+      settings,
+      updateSetting,
+      updateCategory,
+      resetSettings,
+      resetCategory,
+      applyAccessibilityPreset,
+      applyLegacyPreset,
+      getCurrentPreset,
+      isSettingsOpen,
+      quickSettingsVisible,
+      exportSettings,
+      importSettings,
+    ]
+  );
+
+  return (
+    <AccessibilityErrorBoundary onError={setError}>
+      <UnifiedAccessibilityContext.Provider value={contextValue}>
+        {children}
+        {_error && (
+          <div
+            role="alert"
+            className="fixed top-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"
+            aria-live="assertive"
+          >
+            <div className="flex items-center">
+              <div className="py-1">
+                <strong className="font-bold">Accessibility Error</strong>
+                <div className="block sm:inline ml-2">
+                  Some features may not work correctly.
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </UnifiedAccessibilityContext.Provider>
+    </AccessibilityErrorBoundary>
+  );
+}
