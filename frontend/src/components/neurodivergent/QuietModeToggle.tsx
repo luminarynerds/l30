@@ -11,7 +11,7 @@
  */
 
 import { VolumeX, Volume2 } from 'lucide-react'
-import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 import { clsx } from '@/utils/helpers'
 
@@ -24,12 +24,13 @@ export function QuietModeToggle({
   className,
   showLabel = true
 }: QuietModeToggleProps): React.ReactElement {
-  const { quietMode, updateSetting } = useAccessibility()
+  const { settings, updateSetting } = useUnifiedAccessibility()
+  const quietMode = settings.control?.quietMode || false
   const { getTransitionClass, announceToScreenReader } = useNeurodivergentUX()
 
   const handleToggle = () => {
     const newValue = !quietMode
-    updateSetting('quietMode', newValue)
+    updateSetting('control', { ...settings.control, quietMode: newValue })
     announceToScreenReader(
       newValue
         ? 'Quiet mode enabled. Reduced urgency and animations.'

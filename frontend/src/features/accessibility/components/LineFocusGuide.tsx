@@ -7,7 +7,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useAccessibility } from '../hooks/useAccessibility';
+import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 
 interface LineFocusGuideProps {
   /** Whether the guide is enabled (overrides settings) */
@@ -26,8 +26,8 @@ export function LineFocusGuide({
   followMouse = true,
   color,
 }: LineFocusGuideProps) {
-  const { settings } = useAccessibility();
-  const enabled = enabledProp ?? settings.lineFocusGuide;
+  const { settings } = useUnifiedAccessibility();
+  const enabled = enabledProp ?? settings.focus?.lineFocusGuide;
 
   const [position, setPosition] = useState(200);
   const [isKeyboardMode, setIsKeyboardMode] = useState(false);

@@ -21,7 +21,7 @@
  */
 
 import { useMemo } from 'react'
-import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useNeurodivergentSettings } from '@/contexts/NeurodivergentSettingsContext'
 
 export interface NeurodivergentUXHelpers {
@@ -91,24 +91,24 @@ export interface NeurodivergentUXHelpers {
 }
 
 export function useNeurodivergentUX(): NeurodivergentUXHelpers {
-  const accessibility = useAccessibility()
+  const { settings, announceToScreenReader } = useUnifiedAccessibility()
   const { settings: neuroSettings } = useNeurodivergentSettings()
 
   // Memoize computed helpers
   const helpers = useMemo(() => {
     // Extract key settings from both contexts
-    const focusMode = accessibility.focusMode || false
-    const quietMode = accessibility.quietMode || false
-    const simplifiedView = accessibility.simplifiedView || false
-    const reduceMotion = accessibility.reduceMotion || false
-    const mutedColors = accessibility.mutedColors || false
-    const showImages = accessibility.showImages ?? true
-    const preferPagination = accessibility.preferPagination || false
-    const noFOMO = accessibility.noFOMO || false
-    const blinders = accessibility.blinders || false
-    const breakReminders = accessibility.breakReminders || false
-    const undoEnabled = accessibility.undoEnabled || false
-    const bionicReading = accessibility.bionicReading || false
+    const focusMode = settings.focus?.focusMode || false
+    const quietMode = settings.control?.quietMode || false
+    const simplifiedView = settings.processing?.plainLanguage || false
+    const reduceMotion = settings.sensory?.reduceMotion || false
+    const mutedColors = settings.sensory?.mutedColors || false
+    const showImages = settings.sensory?.showImages ?? true
+    const preferPagination = settings.processing?.confirmActions || false
+    const noFOMO = settings.anxiety?.noFOMO || false
+    const blinders = settings.focus?.blinders || false
+    const breakReminders = settings.anxiety?.breakReminders || false
+    const undoEnabled = settings.anxiety?.undoEnabled || false
+    const bionicReading = settings.sensory?.bionicReading || false
 
     // Neurodivergent settings
     const taskBreakdown = neuroSettings.executiveFunction?.taskBreakdown ?? false
@@ -257,13 +257,9 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
       },
 
       // Accessibility announcement helper
-      announceToScreenReader: (message: string) => {
-        if (typeof accessibility.announceToScreenReader === 'function') {
-          accessibility.announceToScreenReader(message)
-        }
-      }
+      announceToScreenReader
     }
-  }, [accessibility, neuroSettings])
+  }, [settings, neuroSettings, announceToScreenReader])
 
   return helpers
 }

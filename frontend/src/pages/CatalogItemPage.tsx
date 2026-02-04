@@ -45,7 +45,7 @@ import {
   type ReadingList,
 } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
-import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { clsx } from '@/utils/helpers'
 import ShareButton from '@/components/ShareButton'
 
@@ -225,7 +225,7 @@ function PlaceHoldModal({
   onClose: () => void
   onSuccess: () => void
 }): React.ReactElement {
-  const { explicitConfirmations, announceToScreenReader } = useAccessibility()
+  const { explicitConfirmations, announceToScreenReader } = useUnifiedAccessibility()
   const modalRef = useRef<HTMLDivElement>(null)
 
   // Focus trap
@@ -607,7 +607,7 @@ export default function CatalogItemPage(): React.ReactElement {
     reduceMotion,
     showImages,
     announceToScreenReader,
-  } = useAccessibility()
+  } = useUnifiedAccessibility()
 
   const [showHoldModal, setShowHoldModal] = useState(false)
   const [showListDropdown, setShowListDropdown] = useState(false)
