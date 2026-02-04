@@ -15,7 +15,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.authorization import get_permission_cache_metrics
-from ...core.cache import get_cache_metrics as get_catalog_cache_metrics
+from ...core.cache import get_cache_stats as get_catalog_cache_metrics
 from ...core.database import get_db
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus

@@ -15,6 +15,7 @@ from . import (
     audit_logs,
     audit_reversal,
     auth,
+    bibframe_catalog,
     board,
     book_challenges,
     book_drop,

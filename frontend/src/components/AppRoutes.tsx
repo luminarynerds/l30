@@ -165,6 +165,7 @@ const AdminDatabasesPage = lazy(() => import('../pages/AdminDatabasesPage'))
 const GenealogyTrainingPage = lazy(() => import('../pages/GenealogyTrainingPage'))
 const AskGenealogyPage = lazy(() => import('../pages/AskGenealogyPage'))
 const CommunityArchivesPage = lazy(() => import('../pages/CommunityArchivesPage'))
+const ArchiveSubmissionFormPage = lazy(() => import('../pages/ArchiveSubmissionFormPage'))
 // Seed Library (Cannabis)
 const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 // Careers page
@@ -263,6 +264,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="genealogy/training" element={<GenealogyTrainingPage />} />
               <Route path="genealogy/ask-genealogist" element={<AskGenealogyPage />} />
               <Route path="genealogy/archives" element={<CommunityArchivesPage />} />
+              <Route path="genealogy/archives/submit" element={<ArchiveSubmissionFormPage />} />
               <Route path="gutenberg" element={<GutenbergPage />} />
               <Route path="ai" element={<AIToolsPage />} />
               <Route path="accessibility" element={<AccessibilityPage />} />
