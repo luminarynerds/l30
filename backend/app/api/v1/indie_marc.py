@@ -24,7 +24,7 @@ from ...schemas.indie_author import (
     MARCEnhancementRequest, MARCDataResponse, MARCExportRequest
 )
 from ...services.marc_service import marc_service
-from ..v1.auth import get_current_user
+from .auth import get_current_user
 from .auth import get_current_user
 
 logger = logging.getLogger(__name__)

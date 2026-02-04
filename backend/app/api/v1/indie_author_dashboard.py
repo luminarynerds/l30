@@ -23,7 +23,7 @@ from ...models.indie_author import (
 )
 from ...services.indie_royalty_service import RoyaltyCalculationService
 from ...services.stripe_connect_service import StripeConnectService
-from ..v1.auth import get_current_user
+from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
 

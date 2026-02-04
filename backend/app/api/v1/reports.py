@@ -29,11 +29,11 @@ from ...schemas.analytics import (AnalyticsDashboardResponse, CirculationStats,
                                   PopularItemsResponse, ReadingStats,
                                   TopReader, TopReadersResponse,
                                   TrendDataPoint)
-from ...services.analytics_service import (CirculationAnalytics,
-                                           CollectionHealthAnalytics,
-                                           FineAnalytics,
-                                           PatronEngagementAnalytics,
-                                           ReadingAnalytics)
+# from ...services.analytics_service import (CirculationAnalytics,
+#                                            CollectionHealthAnalytics,
+#                                            FineAnalytics,
+#                                            PatronEngagementAnalytics,
+#                                            ReadingAnalytics)
 from .auth import get_current_user
 from .dependencies import check_staff_access
 

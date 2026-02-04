@@ -8,9 +8,13 @@ Authors manage their Stripe accounts entirely on Stripe - zero banking data on l
 import logging
 import os
 import secrets
-import stripe
 from typing import Optional, Tuple, List
 from datetime import datetime, timezone
+
+try:
+    import stripe
+except ImportError:
+    stripe = None
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,7 +25,8 @@ from .payout_notification_service import PayoutNotificationService
 logger = logging.getLogger(__name__)
 
 # Initialize Stripe API
-stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
+if stripe:
+    stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
 STRIPE_CLIENT_ID = os.getenv("STRIPE_CLIENT_ID")
 STRIPE_ACCOUNT_ID = os.getenv("STRIPE_ACCOUNT_ID")  # Library's Stripe account
 REDIRECT_URI = os.getenv("STRIPE_REDIRECT_URI", "http://localhost:8000/api/v1/indie/stripe/callback")
