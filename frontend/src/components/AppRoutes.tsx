@@ -206,6 +206,7 @@ const AdminSeedLibraryPage = lazy(() => import('../pages/AdminSeedLibraryPage'))
 const BookDropManagementPage = lazy(() => import('../pages/BookDropManagementPage'))
 const ConsortiumManagementPage = lazy(() => import('../pages/ConsortiumManagementPage'))
 const TreasurerDashboardPage = lazy(() => import('../pages/TreasurerDashboardPage'))
+const BoardTreasurerDashboardPage = lazy(() => import('../pages/BoardTreasurerDashboardPage'))
 const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
 const LostDamagedReportsPage = lazy(() => import('../pages/LostDamagedReportsPage'))
 const MakerspaceReportsPage = lazy(() => import('../pages/MakerspaceReportsPage'))
@@ -442,6 +443,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/seed-library" element={<RequireAuth requiredRoles={['ADMIN']}><AdminSeedLibraryPage /></RequireAuth>} />
               <Route path="admin/consortium" element={<RequireAuth requiredRoles={['ADMIN']}><ConsortiumManagementPage /></RequireAuth>} />
               <Route path="admin/treasurer" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth>} />
+              <Route path="admin/board-treasurer" element={<RequireAuth requiredRoles={['ADMIN']}><BoardTreasurerDashboardPage /></RequireAuth>} />
               <Route path="admin/strategic/analytics" element={<RequireAuth requiredRoles={['ADMIN']}><StrategicAnalyticsPage /></RequireAuth>} />
               {/* Cataloging and Linked Data routes */}
               <Route path="staff/linked-data" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffLinkedDataPage /></RequireAuth>} />
