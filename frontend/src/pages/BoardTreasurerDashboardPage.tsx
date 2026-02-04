@@ -1,0 +1,653 @@
+import React, { useCallback, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import {
+  DollarSign,
+  TrendingUp,
+  AlertCircle,
+  Download,
+  Eye,
+  EyeOff,
+  BarChart3,
+  Calendar,
+  Loader2,
+  Lock,
+} from 'lucide-react'
+import { format, subMonths, startOfMonth, endOfMonth } from 'date-fns'
+import toast from 'react-hot-toast'
+import clsx from 'clsx'
+
+import { useAuth } from '../contexts/AuthContext'
+import { fetchApi } from '../lib/api-client'
+
+// ==================== Types ====================
+
+interface FinancialMetric {
+  label: string
+  value: number | string
+  unit?: string
+  format?: 'currency' | 'number' | 'percentage'
+  trend?: number
+  icon: React.ReactNode
+  color: string
+}
+
+interface RevenueSummaryData {
+  total_revenue: number
+  count: number
+  by_type: Record<string, number>
+  monthly_breakdown: Array<{ month: string; amount: number }>
+}
+
+interface FineTrendsData {
+  daily_data: Array<{ date: string; collected: number; outstanding: number }>
+  total_collected: number
+  total_outstanding: number
+  collection_rate: number
+}
+
+interface PaymentMethodsData {
+  methods: Array<{
+    method: string
+    count: number
+    amount: number
+    percentage: number
+  }>
+}
+
+interface OutstandingBalancesData {
+  total_outstanding: number
+  by_age: Record<string, number>
+  delinquent_accounts: Array<{
+    patron_id: number
+    patron_name: string
+    balance: number
+    days_overdue: number
+  }>
+}
+
+interface BudgetVsActualData {
+  year: number
+  monthly: Array<{
+    month: string
+    budget: number
+    actual: number
+  }>
+  total_budget: number
+  total_actual: number
+  variance_percentage: number
+}
+
+// ==================== Stat Card Component ====================
+
+interface StatCardProps {
+  title: string
+  value: string | number
+  unit?: string
+  icon: React.ReactNode
+  color: 'blue' | 'green' | 'red' | 'yellow' | 'purple'
+  trend?: { value: number; direction: 'up' | 'down' }
+  loading?: boolean
+  onClick?: () => void
+}
+
+const StatCard: React.FC<StatCardProps> = ({
+  title,
+  value,
+  unit,
+  icon,
+  color,
+  trend,
+  loading,
+  onClick,
+}) => {
+  const colorMap = {
+    blue: 'bg-blue-50 text-blue-600 border-blue-200',
+    green: 'bg-green-50 text-green-600 border-green-200',
+    red: 'bg-red-50 text-red-600 border-red-200',
+    yellow: 'bg-yellow-50 text-yellow-600 border-yellow-200',
+    purple: 'bg-purple-50 text-purple-600 border-purple-200',
+  }
+
+  return (
+    <div
+      onClick={onClick}
+      className={clsx(
+        'p-6 rounded-lg border',
+        colorMap[color],
+        onClick && 'cursor-pointer hover:shadow-lg transition-shadow'
+      )}
+    >
+      <div className="flex justify-between items-start">
+        <div className="flex-1">
+          <p className="text-sm font-medium opacity-75">{title}</p>
+          {loading ? (
+            <div className="mt-2 h-8 bg-gray-200 rounded animate-pulse w-24" />
+          ) : (
+            <div className="mt-2 flex items-baseline gap-2">
+              <p className="text-3xl font-bold">{value}</p>
+              {unit && <span className="text-sm opacity-75">{unit}</span>}
+            </div>
+          )}
+          {trend && (
+            <p
+              className={clsx(
+                'text-xs font-medium mt-2',
+                trend.direction === 'up' ? 'text-green-600' : 'text-red-600'
+              )}
+            >
+              {trend.direction === 'up' ? '↑' : '↓'} {Math.abs(trend.value)}%
+            </p>
+          )}
+        </div>
+        <div className="text-2xl opacity-50">{icon}</div>
+      </div>
+    </div>
+  )
+}
+
+// ==================== Filter Panel Component ====================
+
+interface FilterPanelProps {
+  startDate: Date
+  endDate: Date
+  onDateRangeChange: (start: Date, end: Date) => void
+  isLoading: boolean
+}
+
+const FilterPanel: React.FC<FilterPanelProps> = ({
+  startDate,
+  endDate,
+  onDateRangeChange,
+  isLoading,
+}) => {
+  const handlePredefinedRange = (months: number) => {
+    const end = endOfMonth(new Date())
+    const start = startOfMonth(subMonths(new Date(), months))
+    onDateRangeChange(start, end)
+  }
+
+  return (
+    <div className="bg-white p-4 mb-6 rounded-lg border border-gray-200 shadow-sm">
+      <div className="flex items-center justify-between flex-wrap gap-4">
+        <div className="flex items-center gap-2">
+          <Calendar className="w-5 h-5 text-gray-600" />
+          <span className="text-sm font-medium">
+            {format(startDate, 'MMM d, yyyy')} - {format(endDate, 'MMM d, yyyy')}
+          </span>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          {[
+            { label: 'Last Month', months: 1 },
+            { label: 'Last 3 Months', months: 3 },
+            { label: 'Last Year', months: 12 },
+          ].map((range) => (
+            <button
+              key={range.months}
+              onClick={() => handlePredefinedRange(range.months)}
+              disabled={isLoading}
+              className="px-3 py-2 text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              {range.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ==================== Data Table Component ====================
+
+interface TableProps {
+  title: string
+  headers: string[]
+  rows: Array<Record<string, any>>
+  loading?: boolean
+  onExport?: () => void
+}
+
+const DataTable: React.FC<TableProps> = ({
+  title,
+  headers,
+  rows,
+  loading,
+  onExport,
+}) => {
+  return (
+    <div className="bg-white p-6 mb-6 rounded-lg border border-gray-200 shadow-sm">
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-lg font-semibold">{title}</h3>
+        {onExport && (
+          <button
+            onClick={onExport}
+            disabled={loading}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            Export
+          </button>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-12 bg-gray-200 rounded animate-pulse" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <p className="text-center text-gray-500 py-8">No data available</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 bg-gray-50">
+                {headers.map((header) => (
+                  <th
+                    key={header}
+                    className="px-4 py-3 text-left font-medium text-gray-700"
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, idx) => (
+                <tr key={idx} className="border-b border-gray-200 hover:bg-gray-50">
+                  {headers.map((header) => (
+                    <td
+                      key={`${idx}-${header}`}
+                      className="px-4 py-3 text-gray-800"
+                    >
+                      {typeof row[header] === 'number'
+                        ? row[header].toLocaleString('en-US', {
+                            style: header.toLowerCase().includes('amount') ||
+                              header.toLowerCase().includes('balance')
+                              ? 'currency'
+                              : 'decimal',
+                            currency: 'USD',
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 2,
+                          })
+                        : row[header]}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ==================== Main Component ====================
+
+export const BoardTreasurerDashboardPage: React.FC = () => {
+  const { user } = useAuth()
+  const [startDate, setStartDate] = useState(
+    startOfMonth(subMonths(new Date(), 3))
+  )
+  const [endDate, setEndDate] = useState(endOfMonth(new Date()))
+  const [hideSensitiveData, setHideSensitiveData] = useState(false)
+
+  // Permission check
+  if (
+    !user ||
+    !['ADMIN', 'SUPER_ADMIN'].includes(user.role)
+  ) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Access Denied</h1>
+          <p className="text-gray-600">You don't have permission to access this page.</p>
+        </div>
+      </div>
+    )
+  }
+
+  // ==================== API Queries ====================
+
+  const { data: revenueSummary, isLoading: revenueLoading } = useQuery({
+    queryKey: [
+      'board-revenue-summary',
+      format(startDate, 'yyyy-MM-dd'),
+      format(endDate, 'yyyy-MM-dd'),
+    ],
+    queryFn: async () => {
+      const res = await fetchApi(
+        `/financial/reports/revenue-summary?start_date=${format(
+          startDate,
+          'yyyy-MM-dd'
+        )}&end_date=${format(endDate, 'yyyy-MM-dd')}`
+      )
+      return res.json() as Promise<RevenueSummaryData>
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const { data: fineTrends, isLoading: trendsLoading } = useQuery({
+    queryKey: [
+      'board-fine-trends',
+      format(startDate, 'yyyy-MM-dd'),
+      format(endDate, 'yyyy-MM-dd'),
+    ],
+    queryFn: async () => {
+      const res = await fetchApi('/financial/reports/fine-trends?days=90')
+      return res.json() as Promise<FineTrendsData>
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const { data: paymentMethods, isLoading: paymentLoading } = useQuery({
+    queryKey: [
+      'board-payment-methods',
+      format(startDate, 'yyyy-MM-dd'),
+      format(endDate, 'yyyy-MM-dd'),
+    ],
+    queryFn: async () => {
+      const res = await fetchApi(
+        `/financial/reports/payment-methods?start_date=${format(
+          startDate,
+          'yyyy-MM-dd'
+        )}&end_date=${format(endDate, 'yyyy-MM-dd')}`
+      )
+      return res.json() as Promise<PaymentMethodsData>
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const { data: outstandingBalances, isLoading: balancesLoading } = useQuery({
+    queryKey: ['board-outstanding-balances'],
+    queryFn: async () => {
+      const res = await fetchApi(
+        '/financial/reports/outstanding-balances?minimum_balance=0.01'
+      )
+      return res.json() as Promise<OutstandingBalancesData>
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const { data: budgetVsActual, isLoading: budgetLoading } = useQuery({
+    queryKey: ['board-budget-vs-actual'],
+    queryFn: async () => {
+      const res = await fetchApi('/financial/reports/budget-vs-actual')
+      return res.json() as Promise<BudgetVsActualData>
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+
+  // ==================== Export Handlers ====================
+
+  const handleExport = useCallback(
+    async (reportType: string) => {
+      try {
+        const response = await fetchApi(
+          `/financial/reports/export/${reportType}?format=csv&start_date=${format(
+            startDate,
+            'yyyy-MM-dd'
+          )}&end_date=${format(endDate, 'yyyy-MM-dd')}`
+        )
+
+        const blob = await response.blob()
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `${reportType}-${format(new Date(), 'yyyy-MM-dd')}.csv`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+
+        toast.success(`${reportType} exported successfully`)
+      } catch (error) {
+        console.error('Export error:', error)
+        toast.error('Failed to export report')
+      }
+    },
+    [startDate, endDate]
+  )
+
+  // ==================== Format Helpers ====================
+
+  const formatCurrency = (amount: number) => {
+    if (hideSensitiveData) {
+      return '••••••'
+    }
+    return amount.toLocaleString('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+    })
+  }
+
+  const formatPercentage = (value: number) => {
+    return `${(value * 100).toFixed(1)}%`
+  }
+
+  // ==================== Render ====================
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-8">
+      {/* Header */}
+      <div className="max-w-7xl mx-auto mb-8">
+        <div className="flex justify-between items-start">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">
+              Board Treasurer Dashboard
+            </h1>
+            <p className="text-gray-600">
+              Comprehensive financial analysis and reporting
+            </p>
+          </div>
+          <button
+            onClick={() => setHideSensitiveData(!hideSensitiveData)}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded transition-colors"
+          >
+            {hideSensitiveData ? (
+              <>
+                <Eye className="w-4 h-4" />
+                Show Data
+              </>
+            ) : (
+              <>
+                <EyeOff className="w-4 h-4" />
+                Hide Data
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto">
+        {/* Filter Panel */}
+        <FilterPanel
+          startDate={startDate}
+          endDate={endDate}
+          onDateRangeChange={(start, end) => {
+            setStartDate(start)
+            setEndDate(end)
+          }}
+          isLoading={
+            revenueLoading ||
+            trendsLoading ||
+            paymentLoading ||
+            balancesLoading ||
+            budgetLoading
+          }
+        />
+
+        {/* Key Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <StatCard
+            title="Total Revenue"
+            value={formatCurrency(revenueSummary?.total_revenue || 0)}
+            icon={<DollarSign className="w-6 h-6" />}
+            color="green"
+            loading={revenueLoading}
+          />
+          <StatCard
+            title="Collection Rate"
+            value={formatPercentage(fineTrends?.collection_rate || 0)}
+            icon={<TrendingUp className="w-6 h-6" />}
+            color="blue"
+            loading={trendsLoading}
+          />
+          <StatCard
+            title="Outstanding Balance"
+            value={formatCurrency(outstandingBalances?.total_outstanding || 0)}
+            icon={<AlertCircle className="w-6 h-6" />}
+            color="red"
+            loading={balancesLoading}
+          />
+          <StatCard
+            title="Budget Variance"
+            value={formatPercentage(
+              Math.abs(budgetVsActual?.variance_percentage || 0)
+            )}
+            icon={<BarChart3 className="w-6 h-6" />}
+            color="yellow"
+            loading={budgetLoading}
+            trend={{
+              value:
+                (budgetVsActual?.variance_percentage || 0) > 0 ? 5 : -3,
+              direction: (budgetVsActual?.variance_percentage || 0) > 0 ? 'up' : 'down',
+            }}
+          />
+        </div>
+
+        {/* Revenue Summary */}
+        <DataTable
+          title="Revenue by Type"
+          headers={['Type', 'Amount', 'Count']}
+          rows={
+            revenueSummary?.by_type
+              ? Object.entries(revenueSummary.by_type).map(([type, amount]) => ({
+                  Type: type,
+                  Amount: hideSensitiveData ? '••••••' : (amount as number),
+                  Count: revenueSummary.count,
+                }))
+              : []
+          }
+          loading={revenueLoading}
+          onExport={() => handleExport('revenue_summary')}
+        />
+
+        {/* Payment Methods */}
+        <DataTable
+          title="Payment Methods Breakdown"
+          headers={['Method', 'Count', 'Amount', 'Percentage']}
+          rows={
+            paymentMethods?.methods
+              ? paymentMethods.methods.map((method) => ({
+                  Method: method.method,
+                  Count: method.count,
+                  Amount: hideSensitiveData ? '••••••' : method.amount,
+                  Percentage: formatPercentage(method.percentage / 100),
+                }))
+              : []
+          }
+          loading={paymentLoading}
+          onExport={() => handleExport('payment_methods')}
+        />
+
+        {/* Outstanding Balances by Age */}
+        <DataTable
+          title="Outstanding Balances by Age"
+          headers={['Age Category', 'Amount']}
+          rows={
+            outstandingBalances?.by_age
+              ? Object.entries(outstandingBalances.by_age).map(
+                  ([category, amount]) => ({
+                    'Age Category': category,
+                    Amount: hideSensitiveData ? '••••••' : (amount as number),
+                  })
+                )
+              : []
+          }
+          loading={balancesLoading}
+          onExport={() => handleExport('outstanding_balances')}
+        />
+
+        {/* Top Delinquent Accounts */}
+        {outstandingBalances?.delinquent_accounts &&
+          outstandingBalances.delinquent_accounts.length > 0 && (
+            <DataTable
+              title="Top Delinquent Accounts (30+ Days Overdue)"
+              headers={['Patron', 'Balance', 'Days Overdue']}
+              rows={outstandingBalances.delinquent_accounts
+                .slice(0, 10)
+                .map((account) => ({
+                  Patron: account.patron_name,
+                  Balance: hideSensitiveData ? '••••••' : account.balance,
+                  'Days Overdue': account.days_overdue,
+                }))}
+              loading={balancesLoading}
+            />
+          )}
+
+        {/* Budget vs Actual */}
+        <DataTable
+          title="Budget vs Actual Analysis"
+          headers={['Month', 'Budget', 'Actual', 'Variance']}
+          rows={
+            budgetVsActual?.monthly
+              ? budgetVsActual.monthly.map((month) => ({
+                  Month: month.month,
+                  Budget: hideSensitiveData ? '••••••' : month.budget,
+                  Actual: hideSensitiveData ? '••••••' : month.actual,
+                  Variance: hideSensitiveData
+                    ? '••••••'
+                    : ((month.actual - month.budget) / month.budget * 100).toFixed(1) + '%',
+                }))
+              : []
+          }
+          loading={budgetLoading}
+          onExport={() => handleExport('budget_vs_actual')}
+        />
+
+        {/* Summary Statistics */}
+        <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
+          <h3 className="text-lg font-semibold mb-4 text-gray-900">
+            Financial Summary
+          </h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+              <p className="text-sm text-gray-600">Total Collected</p>
+              <p className="text-2xl font-bold text-blue-600">
+                {formatCurrency(fineTrends?.total_collected || 0)}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Total Outstanding</p>
+              <p className="text-2xl font-bold text-red-600">
+                {formatCurrency(fineTrends?.total_outstanding || 0)}
+              </p>
+            </div>
+            {budgetVsActual && (
+              <>
+                <div>
+                  <p className="text-sm text-gray-600">Total Budget</p>
+                  <p className="text-2xl font-bold text-green-600">
+                    {formatCurrency(budgetVsActual.total_budget)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Total Actual</p>
+                  <p className="text-2xl font-bold text-green-600">
+                    {formatCurrency(budgetVsActual.total_actual)}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default BoardTreasurerDashboardPage
