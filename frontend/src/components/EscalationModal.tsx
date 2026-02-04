@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { X, Mail, Phone, MapPin, Clock } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { createSupportTicket } from '@/services/support-api'
+import { isApiError } from '@/lib/api-client'
 
 interface EscalationModalProps {
   guideTitle: string
@@ -29,9 +31,13 @@ export default function EscalationModal({
       return
     }
 
+    if (!selectedMethod) {
+      toast.error('Please select a support method')
+      return
+    }
+
     setIsSubmitting(true)
     try {
-      // TODO: Connect to actual API endpoint for support tickets
       const supportTicket = {
         name: formData.name,
         email: formData.email,
@@ -44,13 +50,37 @@ export default function EscalationModal({
         timestamp: new Date().toISOString(),
       }
 
-      console.log('Support ticket:', supportTicket)
-      toast.success('Support request submitted! We\'ll be in touch soon.')
+      // Create support ticket via API
+      const response = await createSupportTicket(supportTicket)
+
+      // Show success message with ticket reference
+      toast.success(
+        `Support request submitted! Reference: ${response.reference_number}. We'll be in touch soon.`
+      )
+
+      // Clear form and close modal
       setShowModal(false)
       setFormData({ name: '', email: '', phone: '', issue: '' })
       setSelectedMethod(null)
     } catch (error) {
-      toast.error('Failed to submit support request')
+      let errorMessage = 'Failed to submit support request. Please try again.'
+
+      if (isApiError(error)) {
+        if (error.status === 400) {
+          errorMessage = 'Invalid form data. Please check and try again.'
+        } else if (error.status === 401) {
+          errorMessage = 'You must be logged in to submit a support request.'
+        } else if (error.status === 429) {
+          errorMessage = 'Too many requests. Please wait a moment and try again.'
+        } else if (error.status >= 500) {
+          errorMessage = 'Server error. Please try again later.'
+        } else {
+          errorMessage = error.detail || errorMessage
+        }
+      }
+
+      toast.error(errorMessage)
+      console.error('Support ticket submission error:', error)
     } finally {
       setIsSubmitting(false)
     }
