@@ -225,7 +225,7 @@ function PageLoadingFallback() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-cream-50">
       <div className="text-center">
-        <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-amber-600 mx-auto mb-4"></div>
+        <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-lsc-orange mx-auto mb-4"></div>
         <p className="text-earth-600">{t('common.loading')}</p>
       </div>
     </div>
