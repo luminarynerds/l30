@@ -195,21 +195,27 @@ async def seed_cannabis_strains():
                     skipped_count += 1
                     continue
 
+                # Create slug from name
+                slug = strain_data["name"].lower().replace(" ", "-")
+
                 # Create new strain
                 strain = CannabisStrain(
                     name=strain_data["name"],
+                    slug=slug,
                     strain_type=strain_data["strain_type"],
-                    thc_percentage=strain_data["thc_percentage"],
-                    cbd_percentage=strain_data["cbd_percentage"],
-                    terpene_profile=strain_data["terpene_profile"],
+                    thc_min=strain_data["thc_percentage"] * 0.9,  # Assume ±10% variance
+                    thc_max=strain_data["thc_percentage"] * 1.1,
+                    cbd_min=strain_data["cbd_percentage"] * 0.8,
+                    cbd_max=strain_data["cbd_percentage"] * 1.2,
                     effects=strain_data["effects"],
-                    flavor_notes=strain_data["flavor_notes"],
+                    flavor_profiles=strain_data["flavor_notes"],
                     medical_uses=strain_data["medical_uses"],
                     grow_difficulty=strain_data["grow_difficulty"],
-                    flowering_time_days=strain_data["flowering_time_days"],
-                    yield_per_plant_grams=strain_data["yield_per_plant_grams"],
+                    flowering_time_min=int(strain_data["flowering_time_days"] * 0.9),
+                    flowering_time_max=int(strain_data["flowering_time_days"] * 1.1),
+                    yield_indoor=f"{int(strain_data['yield_per_plant_grams']*0.8)}-{int(strain_data['yield_per_plant_grams']*1.2)}g",
                     description=strain_data["description"],
-                    is_popular=True,
+                    is_published=True,
                     average_rating=4.2,
                 )
 

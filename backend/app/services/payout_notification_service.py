@@ -8,6 +8,8 @@ import logging
 from typing import Optional, List
 from datetime import datetime
 
+from ..core.email import send_email, get_can_spam_footer, COLORS
+
 logger = logging.getLogger(__name__)
 
 
@@ -43,17 +45,17 @@ class PayoutNotificationService:
         <html>
             <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
                 <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
-                    <h2 style="color: #2c3e50;">Congratulations, {author_name}!</h2>
+                    <h2 style="color: {COLORS['heading']};">Congratulations, {author_name}!</h2>
 
                     <p>Your royalty payout has been processed and transferred to your Stripe account.</p>
 
-                    <div style="background: #f0f8ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                    <div style="background: {COLORS['border']}; padding: 20px; border-radius: 8px; margin: 20px 0;">
                         <h3 style="color: #27ae60; margin-top: 0;">Payout Summary</h3>
                         <p><strong>Amount:</strong> ${amount:.2f}</p>
                         <p><strong>Checkouts Included:</strong> {checkout_count}</p>
                         <p><strong>Books Earning:</strong> {ebook_count}</p>
                         <p><strong>Transfer ID:</strong> <code>{transfer_id}</code></p>
-                        <p><strong>Status:</strong> ✓ Completed</p>
+                        <p><strong>Status:</strong> Completed</p>
                     </div>
 
                     <p>
@@ -67,26 +69,37 @@ class PayoutNotificationService:
                         </a>
                     </p>
 
-                    <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;">
-
-                    <p style="font-size: 12px; color: #666;">
-                        This is an automated notification from the Little Schitt Creek Library.<br>
-                        Questions? Contact us at support@library.local
-                    </p>
+                    {get_can_spam_footer(is_transactional=True)}
                 </div>
             </body>
         </html>
         """
 
         try:
-            # TODO: Integrate with email service (SendGrid, AWS SES, etc.)
-            logger.info(
-                f"[EMAIL] Payout notification for {author_name}: "
-                f"${amount:.2f} transfer {transfer_id}"
+            # Send email via SendGrid
+            success = await send_email(
+                to_email=author_email,
+                subject=subject,
+                html_content=html_body,
+                categories=["payout", "author-notification"]
             )
-            return True
+
+            if success:
+                logger.info(
+                    f"Payout notification sent to {author_name} ({author_email}): "
+                    f"${amount:.2f} transfer {transfer_id}"
+                )
+            else:
+                logger.error(
+                    f"Failed to send payout notification to {author_email}: SendGrid returned False"
+                )
+
+            return success
         except Exception as e:
-            logger.error(f"Failed to send payout notification to {author_email}: {e}")
+            logger.error(
+                f"Failed to send payout notification to {author_email}: {e}",
+                exc_info=True
+            )
             return False
 
     @staticmethod
@@ -129,13 +142,13 @@ class PayoutNotificationService:
         <html>
             <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
                 <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
-                    <h2 style="color: #2c3e50;">{period_name} Earnings Summary</h2>
+                    <h2 style="color: {COLORS['heading']};">{period_name} Earnings Summary</h2>
 
                     <p>Hello {author_name},</p>
 
                     <p>Here's your {period} royalty earnings report:</p>
 
-                    <div style="background: #f0f8ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                    <div style="background: {COLORS['border']}; padding: 20px; border-radius: 8px; margin: 20px 0;">
                         <h3 style="color: #27ae60; margin-top: 0;">Overview</h3>
                         <p><strong>Total Checkouts:</strong> {total_checkouts}</p>
                         <p><strong>Total Earnings:</strong> ${total_earnings:.2f}</p>
@@ -167,25 +180,37 @@ class PayoutNotificationService:
                         </a>
                     </p>
 
-                    <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;">
-
-                    <p style="font-size: 12px; color: #666;">
-                        This is an automated notification from the Little Schitt Creek Library.<br>
-                        You can adjust your notification preferences in your author settings.
-                    </p>
+                    {get_can_spam_footer(is_transactional=True)}
                 </div>
             </body>
         </html>
         """
 
         try:
-            logger.info(
-                f"[EMAIL] {period_name} earnings summary for {author_name}: "
-                f"${total_earnings:.2f} from {total_checkouts} checkouts"
+            # Send email via SendGrid
+            success = await send_email(
+                to_email=author_email,
+                subject=subject,
+                html_content=html_body,
+                categories=["earnings-summary", "author-notification"]
             )
-            return True
+
+            if success:
+                logger.info(
+                    f"{period_name} earnings summary sent to {author_name} ({author_email}): "
+                    f"${total_earnings:.2f} from {total_checkouts} checkouts"
+                )
+            else:
+                logger.error(
+                    f"Failed to send earnings summary to {author_email}: SendGrid returned False"
+                )
+
+            return success
         except Exception as e:
-            logger.error(f"Failed to send earnings summary to {author_email}: {e}")
+            logger.error(
+                f"Failed to send earnings summary to {author_email}: {e}",
+                exc_info=True
+            )
             return False
 
     @staticmethod
@@ -236,22 +261,35 @@ class PayoutNotificationService:
                         payout during the next processing cycle.
                     </p>
 
-                    <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;">
-
-                    <p style="font-size: 12px; color: #666;">
-                        Questions? Contact us at support@library.local
-                    </p>
+                    {get_can_spam_footer(is_transactional=True)}
                 </div>
             </body>
         </html>
         """
 
         try:
-            logger.info(
-                f"[EMAIL] Payout failure notification for {author_name}: "
-                f"${amount:.2f} - {error_reason}"
+            # Send email via SendGrid
+            success = await send_email(
+                to_email=author_email,
+                subject=subject,
+                html_content=html_body,
+                categories=["payout-failed", "author-notification"]
             )
-            return True
+
+            if success:
+                logger.info(
+                    f"Payout failure notification sent to {author_name} ({author_email}): "
+                    f"${amount:.2f} - {error_reason}"
+                )
+            else:
+                logger.error(
+                    f"Failed to send payout failure notification to {author_email}: SendGrid returned False"
+                )
+
+            return success
         except Exception as e:
-            logger.error(f"Failed to send payout failure notification to {author_email}: {e}")
+            logger.error(
+                f"Failed to send payout failure notification to {author_email}: {e}",
+                exc_info=True
+            )
             return False

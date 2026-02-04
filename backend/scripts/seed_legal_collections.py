@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 
 from app.models.legal import LegalCollection
-from app.core.config import settings
+from app.core.config import get_settings
 from app.core.database import Base
 
 
@@ -59,7 +59,7 @@ COLLECTIONS_DATA = [
             {"step": 5, "title": "File Your Response", "description": "File required court documents before the deadline"}
         ],
         "icon": "🏠",
-        "color_code": "bg-red-100 dark:bg-red-900/30",
+        "color_code": "red",
         "available_languages": ["English", "Spanish"],
         "is_published": True,
         "is_featured": True,
@@ -99,7 +99,7 @@ COLLECTIONS_DATA = [
             {"step": 5, "title": "Get Professional Help", "description": "Connect with qualified immigration attorneys"}
         ],
         "icon": "🌍",
-        "color_code": "bg-blue-100 dark:bg-blue-900/30",
+        "color_code": "red",
         "available_languages": ["English", "Spanish"],
         "is_published": True,
         "is_featured": True,
@@ -139,7 +139,7 @@ COLLECTIONS_DATA = [
             {"step": 5, "title": "File Paperwork", "description": "Submit forms by required deadlines"}
         ],
         "icon": "👨‍👩‍👧",
-        "color_code": "bg-pink-100 dark:bg-pink-900/30",
+        "color_code": "red",
         "available_languages": ["English", "Spanish"],
         "is_published": True,
         "is_featured": True,
@@ -179,7 +179,7 @@ COLLECTIONS_DATA = [
             {"step": 5, "title": "File a Claim", "description": "Pursue legal remedies if needed"}
         ],
         "icon": "💼",
-        "color_code": "bg-yellow-100 dark:bg-yellow-900/30",
+        "color_code": "red",
         "available_languages": ["English", "Spanish"],
         "is_published": True,
         "is_featured": False,
@@ -219,7 +219,7 @@ COLLECTIONS_DATA = [
             {"step": 5, "title": "Prepare for Trial", "description": "Organize evidence and practice your case"}
         ],
         "icon": "⚖️",
-        "color_code": "bg-green-100 dark:bg-green-900/30",
+        "color_code": "red",
         "available_languages": ["English", "Spanish"],
         "is_published": True,
         "is_featured": False,
@@ -230,9 +230,12 @@ COLLECTIONS_DATA = [
 
 async def seed_collections():
     """Create legal collections in the database."""
+    # Get settings
+    settings = get_settings()
+
     # Create async engine
     engine = create_async_engine(
-        settings.DATABASE_URL,
+        settings.database_url,
         echo=False,
         future=True,
     )
@@ -252,9 +255,20 @@ async def seed_collections():
             print("Collections already exist in database. Skipping seed.")
             return
 
-        # Create collections
+        # Create collections - filter out extra fields not in model
+        valid_fields = {
+            'title', 'slug', 'description', 'situation', 'guide_ids', 'form_ids',
+            'clinic_ids', 'provider_ids', 'glossary_term_ids', 'estimated_time_minutes',
+            'complexity_level', 'success_outcomes', 'reading_level', 'estimated_cost_min',
+            'estimated_cost_max', 'cost_description', 'fee_waiver_available', 'icon',
+            'color_code', 'available_languages', 'last_reviewed_date', 'is_published',
+            'is_featured', 'display_order', 'step_by_step_summary'
+        }
+
         for collection_data in COLLECTIONS_DATA:
-            collection = LegalCollection(**collection_data)
+            # Filter to only include valid model fields
+            filtered_data = {k: v for k, v in collection_data.items() if k in valid_fields}
+            collection = LegalCollection(**filtered_data)
             session.add(collection)
 
         await session.commit()

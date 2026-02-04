@@ -28,7 +28,7 @@ from ...core.rate_limit import limiter
 from ...models.user import User
 from ...models.indie_author import (
     IndieAuthor, IndieEbook, IndieEbookVersion,
-    AuthorVerificationStatus, EbookSubmissionStatus
+    AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
 from ...schemas.indie_author import (
     IndieAuthorCreate, IndieAuthorUpdate, IndieAuthorResponse,
@@ -775,72 +775,234 @@ async def delete_my_ebook(
     )
 
 
-@router.get("/ebooks")
-async def get_ebooks(
+@router.get("/ebooks", response_model=list[IndieEbookResponse])
+async def get_public_ebooks(
+    genre: Optional[str] = Query(None, max_length=100),
+    content_rating: Optional[ContentRating] = None,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user)
 ):
-    """Get /ebooks information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get public indie ebooks (approved, published books available for borrowing).
+    Returns paginated list of published ebooks with basic metadata.
+    Filters by genre and content rating if specified.
+    """
+    from sqlalchemy import and_
+
+    base_filter = and_(
+        IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+        IndieEbook.lending_enabled == True
+    )
+
+    query = select(IndieEbook).where(base_filter)
+
+    if genre:
+        query = query.where(IndieEbook.genre == genre)
+
+    if content_rating:
+        query = query.where(IndieEbook.content_rating == content_rating)
+
+    query = (
+        query
+        .order_by(IndieEbook.total_borrows.desc(), IndieEbook.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+    )
+
+    result = await db.execute(query)
+    ebooks = result.scalars().all()
+
+    return [IndieEbookResponse.model_validate(e) for e in ebooks]
 
 
 
-@router.get("/ebooks/mine/{ebook_id}/lending")
-async def get_ebooks_mine__ebook_id__lending(
+@router.get("/ebooks/mine/{ebook_id}/lending", response_model=IndieEbookLendingConfig)
+async def get_ebook_lending_config(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user)
 ):
-    """Get /ebooks/mine/{ebook_id}/lending information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get the lending configuration for an author's ebook.
+    Returns lending status, copy limits, and borrow duration settings.
+    """
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    return IndieEbookLendingConfig(
+        lending_enabled=ebook.lending_enabled,
+        total_copies=ebook.total_copies,
+        borrow_duration_days=ebook.borrow_duration_days,
+        current_borrows=ebook.current_borrows,
+        available_copies=ebook.available_copies
+    )
 
 
 
 @router.get("/ebooks/mine/{ebook_id}/submit")
-async def get_ebooks_mine__ebook_id__submit(
+async def get_ebook_submission_status(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user)
 ):
-    """Get /ebooks/mine/{ebook_id}/submit information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get submission status and readiness information for an ebook.
+    Validates whether the ebook can be submitted for review and returns
+    current status, validation errors, and submission requirements.
+    """
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    submission_errors = []
+
+    if ebook.submission_status not in [
+        EbookSubmissionStatus.DRAFT,
+        EbookSubmissionStatus.REVISION_REQUESTED
+    ]:
+        submission_errors.append(
+            f"Ebook cannot be submitted in '{ebook.submission_status.value}' status"
+        )
+
+    if not ebook.file_path:
+        submission_errors.append("Ebook file has not been uploaded")
+
+    if not ebook.title:
+        submission_errors.append("Ebook title is required")
+
+    if not ebook.description:
+        submission_errors.append("Ebook description is required")
+
+    return {
+        "ebook_id": ebook.id,
+        "title": ebook.title,
+        "current_status": ebook.submission_status.value,
+        "can_submit": len(submission_errors) == 0,
+        "submission_errors": submission_errors,
+        "file_uploaded": bool(ebook.file_path),
+        "word_count": ebook.word_count,
+        "page_count_estimate": ebook.page_count_estimate,
+        "has_cover": bool(ebook.cover_url),
+        "submitted_at": ebook.submitted_at
+    }
 
 
 
 @router.get("/ebooks/mine/{ebook_id}/unpublish")
-async def get_ebooks_mine__ebook_id__unpublish(
+async def get_ebook_unpublish_status(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user)
 ):
-    """Get /ebooks/mine/{ebook_id}/unpublish information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get unpublish eligibility and status information for an ebook.
+    Returns whether the ebook can be unpublished and relevant metadata
+    (borrow activity, status, implications).
+    """
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    can_unpublish = ebook.submission_status == EbookSubmissionStatus.APPROVED
+    unpublish_warnings = []
+
+    if not can_unpublish:
+        unpublish_warnings.append(
+            f"Only published books can be unpublished. Current status: {ebook.submission_status.value}"
+        )
+
+    if ebook.current_borrows > 0:
+        unpublish_warnings.append(
+            f"This book currently has {ebook.current_borrows} active borrows. "
+            "Existing patrons can continue reading but no new borrows will be allowed."
+        )
+
+    return {
+        "ebook_id": ebook.id,
+        "title": ebook.title,
+        "current_status": ebook.submission_status.value,
+        "can_unpublish": can_unpublish,
+        "unpublish_warnings": unpublish_warnings,
+        "lending_enabled": ebook.lending_enabled,
+        "total_borrows": ebook.total_borrows,
+        "current_borrows": ebook.current_borrows,
+        "average_rating": ebook.average_rating,
+        "rating_count": ebook.rating_count
+    }
 
 
 
 @router.get("/ebooks/mine/{ebook_id}/upload")
-async def get_ebooks_mine__ebook_id__upload(
+async def get_ebook_upload_status(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user)
 ):
-    """Get /ebooks/mine/{ebook_id}/upload information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get upload status and file information for an ebook.
+    Returns whether a file is uploaded and detailed file metadata
+    (size, format, hash, word count, page estimate).
+    """
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    return {
+        "ebook_id": ebook.id,
+        "title": ebook.title,
+        "file_uploaded": bool(ebook.file_path),
+        "file_format": ebook.file_format.value if ebook.file_format else None,
+        "file_size_bytes": ebook.file_size_bytes,
+        "file_size_mb": round(ebook.file_size_bytes / (1024 * 1024), 2) if ebook.file_size_bytes else None,
+        "original_filename": ebook.original_filename,
+        "file_hash": ebook.file_hash,
+        "word_count": ebook.word_count,
+        "page_count_estimate": ebook.page_count_estimate,
+        "uploaded_at": ebook.updated_at,
+        "can_upload": ebook.submission_status in [
+            EbookSubmissionStatus.DRAFT,
+            EbookSubmissionStatus.REVISION_REQUESTED
+        ]
+    }
 
 
 
-@router.get("/ebooks/mine/{ebook_id}/versions/revert")
-async def get_ebooks_mine__ebook_id__versions_revert(
+@router.get("/ebooks/mine/{ebook_id}/versions/revert", response_model=IndieEbookVersionListResponse)
+async def get_revertible_versions(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user)
 ):
-    """Get /ebooks/mine/{ebook_id}/versions/revert information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get list of versions available for reverting (excluding current state).
+    Only returns versions if the ebook is in a state that allows reverting
+    (DRAFT or REVISION_REQUESTED status).
+    """
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    if ebook.submission_status not in [
+        EbookSubmissionStatus.DRAFT,
+        EbookSubmissionStatus.REVISION_REQUESTED
+    ]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot revert ebook in '{ebook.submission_status.value}' status. "
+                   "Only draft or revision_requested ebooks can be reverted."
+        )
+
+    result = await db.execute(
+        select(IndieEbookVersion)
+        .where(IndieEbookVersion.ebook_id == ebook_id)
+        .order_by(IndieEbookVersion.version_number.desc())
+    )
+    versions = result.scalars().all()
+
+    current_version = await get_latest_version_number(ebook_id, db)
+
+    return IndieEbookVersionListResponse(
+        items=[IndieEbookVersionResponse.model_validate(v) for v in versions],
+        total=len(versions),
+        ebook_id=ebook_id,
+        current_version=current_version
+    )
 
