@@ -284,3 +284,9 @@ from .book_challenge import (
     BookChallenge, BookChallengeNote, IntellectualFreedomResource,
     ChallengeStatus, ChallengeOutcome, ChallengeReason
 )
+from .series_management import (
+    SeriesReadingOrder, PatronReadingHistory, SeriesCompletion,
+    SeriesWaitlist, SeriesRecommendation, SeriesNotificationRule,
+    SeriesPopularity, SeriesType, NotificationTrigger, WaitlistStatus,
+    RecommendationReason
+)
