@@ -533,7 +533,7 @@ async def regenerate_statistics(
     current_user: User = Depends(require_admin)
 ):
     """Regenerate outreach statistics for a specific period (Admin only)."""
-    from ...services.outreach_service import (
+    from ....services.outreach_service import (
         generate_monthly_outreach_statistics,
         sync_outreach_to_program_statistics
     )

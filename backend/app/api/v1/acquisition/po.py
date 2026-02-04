@@ -28,14 +28,14 @@ from ....schemas.acquisition import (
     PurchaseOrderResponse, PurchaseOrderUpdate, ReceiveItemsRequest,
     RejectionRequest, PurchaseOrderStatus, BudgetValidationResponse, FundSuggestion
 )
-from ...services.email_templates import (
+from ....services.email_templates import (
     render_po_approved_email, render_po_rejected_email,
     render_po_submitted_email, render_vendor_email
 )
-from ...services.po_facade_service import POFacadeService
-from ...services.po_pdf import generate_po_pdf
+from ....services.po_facade_service import POFacadeService
+from ....services.po_pdf import generate_po_pdf
 from ..auth import get_current_user
-from .lifecycle import create_lifecycle_event
+from ..lifecycle import create_lifecycle_event
 
 logger = logging.getLogger(__name__)
 

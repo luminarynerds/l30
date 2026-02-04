@@ -17,7 +17,7 @@ from ....models.catalog import CatalogItem
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.user import User
 from ....schemas.catalog import CatalogItemCreate, CatalogItemResponse, CatalogItemUpdate
-from .dependencies import require_staff
+from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-catalog"])
 

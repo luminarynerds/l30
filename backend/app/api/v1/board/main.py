@@ -32,16 +32,16 @@ from ....schemas.board import (ActionItemCreate, ActionItemResponse,
                               VoteCastResponse, NoticeGenerateRequest,
                               NoticePostRequest, NoticeComplianceStatus,
                               NoticeResponse, NoticePostingLocation)
-from ...services.meeting_prep_service import (MeetingPrepService,
+from ....services.meeting_prep_service import (MeetingPrepService,
                                               get_meeting_prep_service)
-from ...services.board_pdf import (
+from ....services.board_pdf import (
     generate_meeting_agenda_pdf,
     generate_meeting_minutes_pdf,
     generate_public_notice_pdf,
     generate_vote_record_pdf,
     generate_board_packet_pdf,
 )
-from ...services.board_service import (
+from ....services.board_service import (
     create_board_member, update_board_member,
     create_meeting, update_meeting, cancel_meeting,
     add_agenda_item, create_minutes, approve_minutes,
@@ -219,7 +219,7 @@ async def create_meeting_endpoint(
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Delegate to service layer
-    from ...services.board_service import create_meeting as create_meeting_svc
+    from ....services.board_service import create_meeting as create_meeting_svc
     db_meeting = await create_meeting_svc(meeting.model_dump(), current_user.id, db)
     return db_meeting
 

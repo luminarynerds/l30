@@ -33,7 +33,7 @@ from ...services.monitoring_service import (
 )
 from ...services.http_405_monitoring_service import HTTP405MonitoringService
 from ...services.alert_notification_service import AlertNotificationService
-from ..v1.auth import get_current_user
+from .auth import get_current_user
 from .auth import get_current_user
 
 logger = logging.getLogger(__name__)

@@ -16,7 +16,7 @@ from ....core.database import get_db
 from ....models.catalog import CatalogItem
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.user import User, UserRole
-from .dependencies import require_staff
+from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-reports"])
 

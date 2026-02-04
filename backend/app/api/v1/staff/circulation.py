@@ -26,14 +26,14 @@ from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.inventory import ItemCopy, ItemCondition
 from ....models.user import User
 from ....schemas.circulation import CheckoutResponse
-from ...services.checkout_facade_service import CheckoutFacadeService
-from ...services.lost_item_service import (
+from ....services.checkout_facade_service import CheckoutFacadeService
+from ....services.lost_item_service import (
     get_lost_item_candidates_count,
     get_overdue_items_for_lost_processing,
     process_lost_items,
 )
 from ..auth import get_current_user
-from .dependencies import require_staff
+from ..dependencies import require_staff
 
 settings = get_settings()
 logger = logging.getLogger(__name__)

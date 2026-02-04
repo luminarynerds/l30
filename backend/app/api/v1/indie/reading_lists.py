@@ -23,7 +23,7 @@ from ....schemas.indie_reading_list import (
     ReadingListItemResponse,
     ReadingListItemAdd,
 )
-from ...services.privacy_audit import PrivacyAuditLogger
+from ....services.privacy_audit import PrivacyAuditLogger
 from ..auth import get_current_user
 
 router = APIRouter(prefix="/indie-lists", tags=["indie-reading-lists"])
