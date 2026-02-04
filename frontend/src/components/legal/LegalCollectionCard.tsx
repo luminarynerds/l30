@@ -1,13 +1,22 @@
 import { useState } from 'react'
 import { ChevronDown, Clock, Zap, Heart, MessageCircle, DollarSign, CheckCircle, AlertCircle } from 'lucide-react'
 import { LegalCollection, recordCollectionFeedback } from '@/services/legal-api'
+import SaveButton from './SaveButton'
+import RelatedCollections from './RelatedCollections'
 
 interface LegalCollectionCardProps {
   collection: LegalCollection
   onViewClick?: () => void
+  relatedCollections?: LegalCollection[]
+  onRelatedCollectionClick?: (collection: LegalCollection) => void
 }
 
-export default function LegalCollectionCard({ collection, onViewClick }: LegalCollectionCardProps): React.ReactElement {
+export default function LegalCollectionCard({
+  collection,
+  onViewClick,
+  relatedCollections,
+  onRelatedCollectionClick
+}: LegalCollectionCardProps): React.ReactElement {
   const [isExpanded, setIsExpanded] = useState(false)
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean | null>(null)
 
@@ -207,20 +216,37 @@ export default function LegalCollectionCard({ collection, onViewClick }: LegalCo
               </p>
             </div>
           )}
+
+          {/* Related Collections */}
+          {relatedCollections && relatedCollections.length > 0 && (
+            <RelatedCollections
+              relatedCollections={relatedCollections}
+              onCollectionClick={onRelatedCollectionClick}
+            />
+          )}
         </div>
       )}
 
       {/* Footer with CTA and Ask Librarian */}
       <div className="px-6 py-4 bg-lsc-cream/50 dark:bg-earth-900/50 border-t border-lsc-border dark:border-earth-700 space-y-3">
         {/* Help section (Librarian rec - Priority 1) */}
-        <a
-          href="/contact?topic=legal-resources"
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium transition-colors w-full justify-center"
-          title="Book a consultation with library staff"
-        >
-          <AlertCircle className="w-4 h-4" />
-          Ask a Librarian
-        </a>
+        <div className="flex gap-3">
+          <a
+            href="/contact?topic=legal-resources"
+            className="flex items-center justify-center gap-2 flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium transition-colors"
+            title="Book a consultation with library staff"
+          >
+            <AlertCircle className="w-4 h-4" />
+            Ask a Librarian
+          </a>
+          <SaveButton
+            id={collection.id}
+            type="collection"
+            title={collection.title}
+            description={collection.description}
+            showLabel={false}
+          />
+        </div>
 
         {/* Feedback section */}
         <div className="flex items-center justify-between pt-2 border-t border-lsc-border dark:border-earth-700">

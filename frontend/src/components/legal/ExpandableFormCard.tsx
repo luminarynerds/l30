@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Heart, MessageCircle, ChevronDown, FileText, ExternalLink } from 'lucide-react'
 import { LegalForm } from '@/services/legal-api'
 import CollapsibleSection from './CollapsibleSection'
+import SaveButton from './SaveButton'
+import GlossaryTermLink from './GlossaryTermLink'
+import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
 
 interface ExpandableFormCardProps {
   form: LegalForm
@@ -21,6 +24,7 @@ export default function ExpandableFormCard({
   const [isExpanded, setIsExpanded] = useState(false)
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean | null>(null)
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
+  const { searchTerms } = useGlossaryTerms()
 
   const handleFeedback = (wasHelpful: boolean) => {
     onFeedback?.(form.id, wasHelpful)
@@ -216,37 +220,76 @@ export default function ExpandableFormCard({
               </li>
             </ul>
           </CollapsibleSection>
+
+          {/* Legal terms glossary */}
+          {(() => {
+            const relevantTerms = searchTerms('court affidavit summons testimony')
+            return relevantTerms.length > 0 ? (
+              <CollapsibleSection
+                title="Legal Terms Explained"
+                badge={relevantTerms.length.toString()}
+                isOpen={expandedSections['glossary'] || false}
+                onToggle={() => toggleSection('glossary')}
+                className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800"
+              >
+                <div className="space-y-3 text-sm">
+                  {relevantTerms.slice(0, 3).map((term) => (
+                    <div key={term.term} className="text-amber-900 dark:text-amber-200">
+                      <GlossaryTermLink
+                        term={term.term}
+                        definition={term.definition}
+                        className="font-semibold"
+                      />
+                      <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">
+                        {term.definition}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CollapsibleSection>
+            ) : null
+          })()}
         </div>
       )}
 
       {/* Footer */}
-      <div className="px-6 py-4 bg-lsc-cream/50 dark:bg-earth-900/50 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4">
+      <div className="px-6 py-4 bg-lsc-cream/50 dark:bg-earth-900/50 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
         <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
           <span className="inline-flex items-center gap-1">Form available in {form.languages_available?.length || 1} language(s)</span>
         </div>
 
-        {feedbackSubmitted === null ? (
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleFeedback(true)}
-              className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-              title="This form was helpful"
-            >
-              <Heart className="w-3 h-3" />
-              Helpful
-            </button>
-            <button
-              onClick={() => handleFeedback(false)}
-              className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-              title="This form was not helpful"
-            >
-              <MessageCircle className="w-3 h-3" />
-              Not helpful
-            </button>
-          </div>
-        ) : (
-          <span className="text-xs text-green-600 dark:text-green-400 font-medium">✓ Feedback recorded</span>
-        )}
+        <div className="flex items-center gap-2">
+          <SaveButton
+            id={form.id}
+            type="form"
+            title={form.title || form.plain_language_title || 'Form'}
+            description={form.description}
+            showLabel={true}
+          />
+
+          {feedbackSubmitted === null ? (
+            <>
+              <button
+                onClick={() => handleFeedback(true)}
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                title="This form was helpful"
+              >
+                <Heart className="w-3 h-3" />
+                Helpful
+              </button>
+              <button
+                onClick={() => handleFeedback(false)}
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                title="This form was not helpful"
+              >
+                <MessageCircle className="w-3 h-3" />
+                Not helpful
+              </button>
+            </>
+          ) : (
+            <span className="text-xs text-green-600 dark:text-green-400 font-medium">✓ Feedback recorded</span>
+          )}
+        </div>
       </div>
     </div>
   )
