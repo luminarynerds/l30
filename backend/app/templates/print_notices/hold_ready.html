@@ -141,6 +141,30 @@
 
     <p>Great news! The following item(s) you placed on hold are now ready for you to pick up:</p>
 
+    {% if discreet_mode %}
+    <p style="margin: 15px 0; padding: 10px; background-color: #FFF9E6; border: 1px solid #E89B44;">
+        <strong>Privacy Mode Enabled:</strong> Item titles are not shown on this receipt for your privacy.
+        Please contact library staff or check online for pickup details.
+    </p>
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>Item #</th>
+                <th>Pickup By</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>Item {{ loop.index }}</td>
+                <td class="expiry-warning">{{ item.pickup_by }}</td>
+                <td>Ready for Pickup</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
     <table class="items-table">
         <thead>
             <tr>
@@ -161,6 +185,7 @@
             {% endfor %}
         </tbody>
     </table>
+    {% endif %}
 
     <div class="pickup-info">
         <h4>Pickup Location</h4>
