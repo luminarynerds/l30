@@ -1,13 +1,28 @@
-import React from "react"
+import React, { useState } from "react"
 import { DollarSign } from "lucide-react"
 import { Patron } from "../../../services/api"
+import { FinePaymentModal } from "./FinePaymentModal"
 
 interface PatronFinesTabProps {
   selectedPatron: Patron | null
+  onFineUpdated?: () => void
 }
 
-export function PatronFinesTab({ selectedPatron }: PatronFinesTabProps) {
+export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTabProps) {
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
+  const [selectedFineId, setSelectedFineId] = useState<number | null>(null)
+
   if (!selectedPatron) return null
+
+  const handleOpenPaymentModal = (fineId: number) => {
+    setSelectedFineId(fineId)
+    setIsPaymentModalOpen(true)
+  }
+
+  const handlePaymentSuccess = () => {
+    setIsPaymentModalOpen(false)
+    onFineUpdated?.()
+  }
 
   return (
     <div>
@@ -45,7 +60,9 @@ export function PatronFinesTab({ selectedPatron }: PatronFinesTabProps) {
                 <span className="font-bold text-lsc-orange dark:text-lsc-orange-light">
                   ${selectedPatron.fines_balance?.toFixed(2)}
                 </span>
-                <button className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors">
+                <button
+                  onClick={() => handleOpenPaymentModal(selectedPatron.id)}
+                  className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors">
                   Pay
                 </button>
                 <button className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl transition-colors">
@@ -55,6 +72,17 @@ export function PatronFinesTab({ selectedPatron }: PatronFinesTabProps) {
             </div>
           </div>
         </div>
+      )}
+
+      {selectedFineId && (
+        <FinePaymentModal
+          isOpen={isPaymentModalOpen}
+          onClose={() => setIsPaymentModalOpen(false)}
+          onPaymentSuccess={handlePaymentSuccess}
+          balance={selectedPatron.fines_balance}
+          patronId={selectedPatron.id}
+          fineId={selectedFineId}
+        />
       )}
     </div>
   )

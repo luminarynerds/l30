@@ -33,6 +33,7 @@ class CheckoutReturn(BaseModel):
 
 class HoldCreate(BaseModel):
     item_id: int
+    pickup_location_id: int | None = None
 
 
 class HoldResponse(BaseModel):
@@ -41,6 +42,7 @@ class HoldResponse(BaseModel):
     item_id: int
     status: HoldStatus
     position: int
+    pickup_location_id: int | None = None
     created_at: datetime
     notified_at: datetime | None = None
     expires_at: datetime | None = None
