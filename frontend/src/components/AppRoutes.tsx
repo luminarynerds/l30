@@ -170,6 +170,9 @@ const ArchiveSubmissionFormPage = lazy(() => import('../pages/ArchiveSubmissionF
 const SelfServiceTechSupportHub = lazy(() => import('../pages/SelfServiceTechSupportHub'))
 const WirelessPrintingGuide = lazy(() => import('../pages/guides/WirelessPrintingGuide'))
 const EmailAccountGuide = lazy(() => import('../pages/guides/EmailAccountGuide'))
+const WiFiTroubleshootingGuide = lazy(() => import('../pages/guides/WiFiTroubleshootingGuide'))
+const PasswordResetGuide = lazy(() => import('../pages/guides/PasswordResetGuide'))
+const EmailOnPhoneGuide = lazy(() => import('../pages/guides/EmailOnPhoneGuide'))
 // Seed Library (Cannabis)
 const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 // Careers page
@@ -415,6 +418,9 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="tech-support" element={<SelfServiceTechSupportHub />} />
               <Route path="guides/wireless-printing" element={<WirelessPrintingGuide />} />
               <Route path="guides/email-account" element={<EmailAccountGuide />} />
+              <Route path="guides/wifi-troubleshooting" element={<WiFiTroubleshootingGuide />} />
+              <Route path="guides/password-reset" element={<PasswordResetGuide />} />
+              <Route path="guides/email-on-phone" element={<EmailOnPhoneGuide />} />
               <Route path="staff/funds" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AcquisitionFundsPage /></RequireAuth>} />
               <Route path="staff/vendors" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AcquisitionVendorsPage /></RequireAuth>} />
               <Route path="staff/selection-list" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><SelectionListPage /></RequireAuth>} />
