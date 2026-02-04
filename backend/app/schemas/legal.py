@@ -1321,6 +1321,13 @@ class LegalCollectionBase(BaseModel):
     icon: Optional[str] = Field(None, max_length=50)
     color_code: Optional[str] = Field(None, max_length=20)
     available_languages: list[str] = Field(default_factory=list)
+    # Librarian recommendations - Priority 1
+    estimated_cost_min: int = 0
+    estimated_cost_max: Optional[int] = None
+    cost_description: Optional[str] = Field(None, max_length=255)
+    fee_waiver_available: bool = True
+    resource_details: list[dict] = Field(default_factory=list)
+    last_reviewed_date: Optional[datetime] = None
     is_published: bool = False
     is_featured: bool = False
     display_order: int = 0
@@ -1349,6 +1356,13 @@ class LegalCollectionUpdate(BaseModel):
     icon: Optional[str] = Field(None, max_length=50)
     color_code: Optional[str] = Field(None, max_length=20)
     available_languages: Optional[list[str]] = None
+    # Librarian recommendations - Priority 1
+    estimated_cost_min: Optional[int] = None
+    estimated_cost_max: Optional[int] = None
+    cost_description: Optional[str] = Field(None, max_length=255)
+    fee_waiver_available: Optional[bool] = None
+    resource_details: Optional[list[dict]] = None
+    last_reviewed_date: Optional[datetime] = None
     is_published: Optional[bool] = None
     is_featured: Optional[bool] = None
     display_order: Optional[int] = None

@@ -1986,6 +1986,13 @@ def _collection_to_response(collection) -> dict:
         "icon": collection.icon,
         "color_code": collection.color_code,
         "available_languages": collection.available_languages or [],
+        # Librarian recommendations - Priority 1
+        "estimated_cost_min": collection.estimated_cost_min,
+        "estimated_cost_max": collection.estimated_cost_max,
+        "cost_description": collection.cost_description,
+        "fee_waiver_available": collection.fee_waiver_available,
+        "resource_details": collection.resource_details or [],
+        "last_reviewed_date": collection.last_reviewed_date,
         "view_count": collection.view_count,
         "click_through_count": collection.click_through_count,
         "completion_count": collection.completion_count,
