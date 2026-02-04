@@ -40,6 +40,10 @@ from ...services.hold_service import (
     process_expired_holds,
     get_next_hold_position,
 )
+from ...services.collection_alert_service import (
+    check_high_demand_hold_alert,
+    check_long_hold_queue_alert,
+)
 from ...services.fine_service import (
     check_and_create_overdue_fine,
     get_user_fines_summary,
@@ -664,6 +668,11 @@ async def place_hold(
 
     await db.commit()
     await db.refresh(hold)
+
+    # Check for collection alerts after hold is created
+    await check_high_demand_hold_alert(db, hold.item_id)
+    await check_long_hold_queue_alert(db, hold.item_id)
+    await db.commit()
 
     # Invalidate catalog cache since item status may have changed
     await invalidate_catalog_cache()

@@ -21,6 +21,7 @@ from ..core.authorization import (
 )
 from .hold_service import process_expired_holds
 from .fine_service import check_and_create_overdue_fine
+from .collection_alert_service import check_last_copy_alert, check_low_inventory_alerts
 from ..core.exceptions import ResourceNotFoundError, BusinessLogicError, ConflictError
 from ..core.error_codes import ErrorCode
 
@@ -170,6 +171,10 @@ async def create_checkout(
     item.status = ItemStatus.checked_out
 
     await db.flush()
+
+    # Check for collection alerts after checkout is created
+    await check_last_copy_alert(db, item_id)
+    await check_low_inventory_alerts(db, item_id, item.location)
 
     return checkout
 
