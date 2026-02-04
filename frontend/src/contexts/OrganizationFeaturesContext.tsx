@@ -53,7 +53,7 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
       if (import.meta.env.DEV) {
         console.error('Failed to fetch organization features', _err);
       }
-      setError(err as Error);
+      setError(_err as Error);
       // Set default features on error
       setFeatures({
         id: 1,
