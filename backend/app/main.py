@@ -355,6 +355,8 @@ app.include_router(monitoring.router, prefix="/api/v1")
 # Review responses (author/staff replies to reviews)
 app.include_router(review_responses.router, prefix="/api/v1")
 
+# NOTE: Removed orphaned room_reports.py (0% frontend integration)
+
 # Seed library / Cannabis strains (21+ age-verified collection)
 app.include_router(cannabis_strains.router, prefix="/api/v1")
 
