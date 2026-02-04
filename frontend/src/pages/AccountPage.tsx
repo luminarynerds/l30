@@ -44,6 +44,8 @@ import {
   PasswordFormData,
 } from '../hooks/useSecurity'
 import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
+import { useDestructiveAction } from '../hooks/useDestructiveAction'
+import { DestructiveActionDialog } from '../components/dialogs/DestructiveActionDialog'
 import { formatDate, isOverdue } from '../utils/helpers'
 
 type AuthMode = 'login' | 'register'
@@ -68,6 +70,14 @@ export default function AccountPage(): React.ReactElement {
   const notificationPrefs = useNotificationPreferences(token)
   const sessions = useSessions(token)
   const passwordChange = usePasswordChange(token)
+  const {
+    executeDestructive,
+    showConfirmDialog,
+    confirmConfig,
+    handleConfirm,
+    handleCancel,
+    isLoading: isDestructiveLoading,
+  } = useDestructiveAction()
 
   // Self-checkout state
   const [barcodeInput, setBarcodeInput] = useState('')
@@ -1480,6 +1490,21 @@ export default function AccountPage(): React.ReactElement {
         </div>
       </div>
     </div>
+
+    {/* Destructive Action Confirmation Dialog */}
+    {confirmConfig && (
+      <DestructiveActionDialog
+        isOpen={showConfirmDialog}
+        title={confirmConfig.title}
+        message={confirmConfig.message}
+        type={confirmConfig.type}
+        isDangerous={confirmConfig.isDangerous}
+        isLoading={isDestructiveLoading}
+        onConfirm={handleConfirm}
+        onCancel={handleCancel}
+      />
+    )}
+
     </NeurodivergentSettingsProvider>
   )
 }
