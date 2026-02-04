@@ -11,6 +11,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 
+# Environment variable required: LSC_WIFI_PASSWORD
+
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
 
@@ -261,7 +263,7 @@ ANNOUNCEMENTS = [
      "priority": "IMPORTANT", "is_published": True, "start_date": datetime.now(timezone.utc),
      "end_date": datetime.now(timezone.utc) + timedelta(days=90)},
 
-    {"title": "Wi-Fi Upgrade Complete", "content": "Faster speeds throughout the building! Network name unchanged (LSC-Public), same password (SCLibrary2019!).",
+    {"title": "Wi-Fi Upgrade Complete", "content": f"Faster speeds throughout the building! Network name unchanged (LSC-Public), same password (use the password shown on the circulation desk or ask staff).",
      "priority": "NORMAL", "is_published": True, "start_date": datetime.now(timezone.utc) - timedelta(days=2),
      "end_date": datetime.now(timezone.utc) + timedelta(days=14)},
 ]
