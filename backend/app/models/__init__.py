@@ -13,6 +13,7 @@ from .catalog import CatalogingStatus, CatalogItem, ItemStatus, ItemType
 from .cataloging import CatalogingPriority, CatalogingQueue
 from .cataloging import CatalogingStatus as QueueStatus
 from .circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from .collection_alert import CollectionAlert, AlertType, AlertSeverity, AlertStatus
 from .cohort import (Cohort, CohortMember, CohortMemberRole,
                     CohortMemberStatus, CohortTraining)
 from .community import CookieOfTheWeek, ErnieSighting, StaffBio

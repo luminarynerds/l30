@@ -1,5 +1,5 @@
 # Staff API sub-routers
-from . import (catalog, circulation, dashboard, fines, lost_damaged, main,
+from . import (catalog, circulation, collection_alerts, dashboard, fines, lost_damaged, main,
                makerspace, outreach, patrons_account, picks, reports, rooms)
 
 # Expose main router for backward compatibility
@@ -9,6 +9,7 @@ __all__ = [
     "router",
     "catalog",
     "circulation",
+    "collection_alerts",
     "dashboard",
     "fines",
     "lost_damaged",
