@@ -449,3 +449,82 @@ class PublicDomainHash(Base):
     source = Column(String(100), nullable=True)  # e.g., "Project Gutenberg"
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+# ============================================================================
+# Royalty & Payment Models
+# ============================================================================
+
+class RoyaltyTransactionStatus(str, Enum):
+    """Status of a royalty transaction"""
+    PENDING = "pending"           # Calculated but not yet confirmed
+    EARNED = "earned"             # Confirmed, waiting for payout batch
+    PAID = "paid"                 # Successfully paid to author
+
+
+class RoyaltyTransaction(Base):
+    """
+    Track individual royalty transactions from ebook checkouts.
+    Each successful borrow (when returned) generates a royalty transaction.
+    """
+    __tablename__ = "royalty_transactions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+    borrow_id = Column(Integer, ForeignKey("indie_ebook_borrows.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+
+    # Royalty Details
+    amount = Column(Float, nullable=False)  # Royalty amount in dollars
+    royalty_rate = Column(Float, nullable=False)  # The rate used ($0.15, etc)
+    status = Column(
+        SQLEnum(RoyaltyTransactionStatus, name="royaltytransactionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=RoyaltyTransactionStatus.PENDING,
+        nullable=False,
+        index=True
+    )
+
+    # Timing
+    transaction_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    paid_date = Column(DateTime(timezone=True), nullable=True)
+
+    # Notes (for audit trail)
+    notes = Column(Text, nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    author = relationship("IndieAuthor")
+    ebook = relationship("IndieEbook")
+    borrow = relationship("IndieEbookBorrow")
+
+
+class AuthorBalance(Base):
+    """
+    Denormalized balance tracking for each author.
+    Updated whenever royalty transactions are created/modified.
+    Improves query performance for author earnings dashboards.
+    """
+    __tablename__ = "author_balances"
+
+    id = Column(Integer, primary_key=True, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+
+    # Running totals
+    available_balance = Column(Float, default=0.0, nullable=False)  # Earnings not yet paid
+    paid_balance = Column(Float, default=0.0, nullable=False)       # Lifetime earnings paid out
+    pending_payout_amount = Column(Float, default=0.0, nullable=False)  # Amount in active payout request
+
+    # Statistics
+    total_transactions = Column(Integer, default=0, nullable=False)
+    total_checkouts = Column(Integer, default=0, nullable=False)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    last_payout_date = Column(DateTime(timezone=True), nullable=True)
+
+    # Relationships
+    author = relationship("IndieAuthor")

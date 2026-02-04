@@ -17,6 +17,7 @@ from ..models.indie_author import (
     IndieAuthor, IndieEbook, IndieEbookBorrow, IndieEbookWaitlist,
     BorrowStatus
 )
+from .indie_royalty_service import RoyaltyCalculationService
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ class IndieLendingService:
     ) -> IndieEbookBorrow:
         """
         Borrow an ebook if available.
+        Creates a royalty transaction for the author.
         """
         if not ebook.is_available:
             raise ValueError("This ebook is not available for borrowing")
@@ -68,6 +70,20 @@ class IndieLendingService:
         db.add(borrow)
         await db.commit()
         await db.refresh(borrow)
+
+        # Create royalty transaction
+        try:
+            await RoyaltyCalculationService.create_royalty_transaction(
+                borrow=borrow,
+                ebook=ebook,
+                author=author,
+                db=db,
+                notes=f"Checkout of '{ebook.title}' by user #{user_id}"
+            )
+        except Exception as e:
+            logger.error(f"Failed to create royalty transaction for borrow {borrow.id}: {e}")
+            # Don't fail the borrow if royalty tracking fails
+            pass
 
         return borrow
 
