@@ -1,0 +1,101 @@
+import { Patron } from "../../../services/api"
+
+export type PatronStatus = "active" | "suspended" | "blocked" | "deceased"
+
+/**
+ * Get the effective patron status. Falls back to deriving from is_active if patron_status is not set.
+ */
+export function getEffectivePatronStatus(patron: Patron): PatronStatus {
+  if (patron.patron_status) {
+    return patron.patron_status
+  }
+  // Fallback: derive from is_active for backwards compatibility
+  return patron.is_active ? "active" : "blocked"
+}
+
+/**
+ * Get status badge styling classes
+ */
+export function getStatusBadgeClasses(status: PatronStatus): string {
+  switch (status) {
+    case "active":
+      return "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+    case "suspended":
+      return "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
+    case "blocked":
+      return "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+    case "deceased":
+      return "bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400"
+    default:
+      return "bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400"
+  }
+}
+
+/**
+ * Get status display label
+ */
+export function getStatusLabel(status: PatronStatus): string {
+  switch (status) {
+    case "active":
+      return "Active"
+    case "suspended":
+      return "Suspended"
+    case "blocked":
+      return "Blocked"
+    case "deceased":
+      return "Deceased"
+    default:
+      return "Unknown"
+  }
+}
+
+/**
+ * Get status description for the detail view
+ */
+export function getStatusDescription(status: PatronStatus): string {
+  switch (status) {
+    case "active":
+      return "Patron can check out items and place holds"
+    case "suspended":
+      return "Temporarily restricted - may auto-lift when conditions are met"
+    case "blocked":
+      return "Administratively blocked - requires staff action to unblock"
+    case "deceased":
+      return "Account restricted - estate follow-up may be required"
+    default:
+      return "Status unknown"
+  }
+}
+
+/**
+ * Get the icon background color for the patron avatar based on status
+ */
+export function getStatusAvatarClasses(status: PatronStatus): { bg: string; icon: string } {
+  switch (status) {
+    case "active":
+      return {
+        bg: "bg-lsc-cream dark:bg-lsc-brown/30",
+        icon: "text-lsc-orange dark:text-lsc-orange-light",
+      }
+    case "suspended":
+      return {
+        bg: "bg-amber-100 dark:bg-amber-900/30",
+        icon: "text-amber-600 dark:text-amber-400",
+      }
+    case "blocked":
+      return {
+        bg: "bg-red-100 dark:bg-red-900/30",
+        icon: "text-red-600 dark:text-red-400",
+      }
+    case "deceased":
+      return {
+        bg: "bg-gray-100 dark:bg-gray-700/50",
+        icon: "text-gray-500 dark:text-gray-400",
+      }
+    default:
+      return {
+        bg: "bg-lsc-cream dark:bg-lsc-brown/30",
+        icon: "text-lsc-orange dark:text-lsc-orange-light",
+      }
+  }
+}
