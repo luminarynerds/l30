@@ -68,9 +68,9 @@ from ...schemas.multi_branch import (
     BranchItemCopyCreate,
     BranchItemCopyResponse,
 )
-from ...core.services.branch_service import BranchService
-from ...core.services.transit_service import TransitService
-from ...core.services.branch_reporting_service import BranchReportingService
+from ...services.branch_service import BranchService
+from ...services.transit_service import TransitService
+from ...services.branch_reporting_service import BranchReportingService
 
 
 router = APIRouter(prefix="/branches", tags=["branches"])

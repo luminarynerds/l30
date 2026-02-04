@@ -23,14 +23,14 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Query, UploadFil
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..core.database import get_db
-from ..core.rate_limit import limiter
-from ..models.user import User
-from ..models.indie_author import (
+from ...core.database import get_db
+from ...core.rate_limit import limiter
+from ...models.user import User
+from ...models.indie_author import (
     IndieAuthor, IndieEbook, IndieEbookVersion,
     AuthorVerificationStatus, EbookSubmissionStatus
 )
-from ..schemas.indie_author import (
+from ...schemas.indie_author import (
     IndieAuthorCreate, IndieAuthorUpdate, IndieAuthorResponse,
     AuthorDashboardStats,
     IndieEbookCreate, IndieEbookUpdate, IndieEbookResponse,
@@ -40,9 +40,9 @@ from ..schemas.indie_author import (
     IndieEbookDeleteRequest, IndieEbookDeleteResponse, FileCleanupDetail
 )
 from .auth import get_current_user
-from ..services.indie_ebook_service import get_file_service
-from ..services.virus_scanner import get_virus_scanner, ScanResult
-from ._core import (
+from ...services.indie_ebook_service import get_file_service
+from ...services.virus_scanner import get_virus_scanner, ScanResult
+from ._core.indie_common import (
     get_author_profile, get_author_ebook, check_duplicate_title,
     log_author_action, log_ebook_action
 )

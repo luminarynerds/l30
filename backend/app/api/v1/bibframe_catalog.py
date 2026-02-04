@@ -159,10 +159,12 @@ async def search_bibframe_catalog(
         )
         instance_count = instance_count_result.scalar() or 0
 
-        # Get item count
+        # Get item count (items are linked through instances)
         item_count_result = await db.execute(
             select(func.count(BibframeItem.id)).where(
-                BibframeItem.work_id == work.id
+                BibframeItem.instance_id.in_(
+                    select(BibframeInstance.id).where(BibframeInstance.work_id == work.id)
+                )
             )
         )
         item_count = item_count_result.scalar() or 0
@@ -226,7 +228,7 @@ async def get_bibframe_work(
     instance_data = []
     for instance in instances:
         items_result = await db.execute(
-            select(BibframeItem).where(BibframeItem.work_id == work_id)
+            select(BibframeItem).where(BibframeItem.instance_id == instance.id)
         )
         items = items_result.scalars().all()
 
@@ -244,9 +246,9 @@ async def get_bibframe_work(
                 {
                     "id": item.id,
                     "barcode": item.barcode,
-                    "location": item.location,
                     "call_number": item.call_number,
-                    "status": item.status,
+                    "library_branch": item.library_branch,
+                    "circulation_status": item.circulation_status,
                 }
                 for item in items
             ],
