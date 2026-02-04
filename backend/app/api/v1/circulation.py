@@ -27,6 +27,7 @@ from ...schemas.circulation import (
     PullListItem,
     PullListResponse,
 )
+from ...schemas.common import JobResponse
 from ...schemas.fine import FineResponse, FineSummary
 from ...services.checkout_service import (
     create_checkout,
@@ -107,7 +108,7 @@ async def check_hold_limit(user, db):
         )
 
 
-@router.post("/holds/process-expired")
+@router.post("/holds/process-expired", response_model=JobResponse, status_code=status.HTTP_200_OK)
 async def process_expired_holds_endpoint(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -128,11 +129,11 @@ async def process_expired_holds_endpoint(
     if expired_count > 0:
         await invalidate_catalog_cache()
 
-    return {
-        "ok": True,
-        "message": f"Processed {expired_count} expired hold(s)",
-        "expired_count": expired_count,
-    }
+    return JobResponse(
+        status="completed",
+        message=f"Processed {expired_count} expired hold(s)",
+        result={"expired_count": expired_count},
+    )
 
 
 @router.post("/checkout", response_model=CheckoutResponse, status_code=status.HTTP_201_CREATED)

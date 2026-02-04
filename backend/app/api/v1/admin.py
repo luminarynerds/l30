@@ -17,9 +17,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...middleware.endpoint_tracker import get_endpoint_tracker
-from ..v1.auth import get_current_user
 from ...models.user import User
 from ...core.config import get_settings
+from ...schemas.common import EndpointStatsResponse, SingleEndpointStatsResponse
 from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
@@ -180,13 +180,14 @@ async def get_endpoint_stats(
 
 @router.get(
     "/endpoint-stats/summary",
+    response_model=EndpointStatsResponse,
     summary="Get endpoint statistics summary",
     description="Returns a brief summary of endpoint usage without detailed per-endpoint data. "
     "Useful for dashboards and monitoring.",
 )
 async def get_endpoint_stats_summary(
     current_user: User = Depends(_verify_admin_access),
-) -> Dict[str, Any]:
+):
     """Get a summary of endpoint usage statistics.
 
     Returns high-level statistics without detailed per-endpoint breakdown.
@@ -240,6 +241,7 @@ async def get_endpoint_stats_summary(
 
 @router.get(
     "/endpoint-stats/endpoint/{method}/{path:path}",
+    response_model=SingleEndpointStatsResponse,
     summary="Get statistics for a specific endpoint",
     description="Returns detailed statistics for a single endpoint including hit count, "
     "last access time, and status code distribution.",
@@ -248,7 +250,7 @@ async def get_single_endpoint_stats(
     method: str,
     path: str,
     current_user: User = Depends(_verify_admin_access),
-) -> Dict[str, Any]:
+):
     """Get statistics for a specific endpoint.
 
     Path Parameters:
