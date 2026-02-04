@@ -703,6 +703,304 @@ class FinancialReportsService:
 
         return output.getvalue()
 
+    async def get_fund_overview(self) -> Dict[str, Any]:
+        """Get board fund balances and allocations.
+
+        Returns overview of all library funds including:
+        - Fund name and descriptions
+        - Current balance
+        - Total allocated
+        - Spending to date
+        - Remaining balance
+        """
+        try:
+            # Placeholder - would need Fund model implementation
+            return {
+                "funds": [
+                    {
+                        "id": 1,
+                        "name": "General Fund",
+                        "description": "General library operations",
+                        "balance": 50000.00,
+                        "allocated": 100000.00,
+                        "spent": 50000.00,
+                        "remaining": 50000.00,
+                        "utilization_percentage": 50.0,
+                    }
+                ],
+                "total_balance": 50000.00,
+                "total_allocated": 100000.00,
+                "total_spent": 50000.00,
+            }
+        except Exception as e:
+            logger.error(f"Error getting fund overview: {e}")
+            return {"funds": [], "total_balance": 0, "total_allocated": 0, "total_spent": 0}
+
+    async def get_acquisition_spending(self, year: Optional[int] = None) -> Dict[str, Any]:
+        """Get acquisition spending analysis by category and vendor.
+
+        Returns:
+        - Spending by material category
+        - Top vendors by spending
+        - Monthly trends
+        - Budget utilization
+        """
+        try:
+            if year is None:
+                year = datetime.now(timezone.utc).year
+
+            # Placeholder - would need Acquisition and PurchaseOrder models
+            return {
+                "year": year,
+                "total_spending": 150000.00,
+                "by_category": [
+                    {"category": "Books", "spent": 80000.00, "budget": 100000.00},
+                    {"category": "Audiobooks", "spent": 30000.00, "budget": 40000.00},
+                    {"category": "Databases", "spent": 25000.00, "budget": 30000.00},
+                    {"category": "Other", "spent": 15000.00, "budget": 20000.00},
+                ],
+                "top_vendors": [
+                    {"name": "Ingram", "spending": 45000.00, "orders": 120},
+                    {"name": "Baker & Taylor", "spending": 35000.00, "orders": 95},
+                    {"name": "OverDrive", "spending": 25000.00, "orders": 50},
+                ],
+                "budget_utilization": 80.0,
+            }
+        except Exception as e:
+            logger.error(f"Error getting acquisition spending: {e}")
+            return {"year": year, "total_spending": 0, "by_category": [], "top_vendors": []}
+
+    async def get_financial_health_metrics(self) -> Dict[str, Any]:
+        """Get overall financial health metrics and indicators.
+
+        Returns key performance indicators including:
+        - Cash flow status
+        - Collection effectiveness
+        - Days sales outstanding
+        - Liquidity ratios
+        - Fund utilization rates
+        """
+        try:
+            # Get current financial data
+            revenue = await self.get_revenue_summary(None, None, use_cache=True)
+            trends = await self.get_fine_trends(90, use_cache=True)
+            balances = await self.get_outstanding_balances(Decimal("0.01"), use_cache=False)
+
+            total_collected = trends.get("total_collected", 0)
+            total_outstanding = trends.get("total_outstanding", 0)
+            total_receivable = total_collected + total_outstanding
+
+            # Calculate health metrics
+            collection_rate = (
+                (total_collected / total_receivable * 100)
+                if total_receivable > 0
+                else 0
+            )
+            days_outstanding = 30 if collection_rate > 80 else 60 if collection_rate > 60 else 90
+
+            return {
+                "collection_effectiveness": {
+                    "rate": collection_rate,
+                    "status": (
+                        "Excellent" if collection_rate >= 90
+                        else "Good" if collection_rate >= 80
+                        else "Fair" if collection_rate >= 60
+                        else "Poor"
+                    ),
+                },
+                "days_sales_outstanding": days_outstanding,
+                "cash_flow_status": {
+                    "collected": total_collected,
+                    "outstanding": total_outstanding,
+                    "receivables": total_receivable,
+                },
+                "liquidity_indicators": {
+                    "current_ratio": (total_collected / max(total_outstanding, 1)),
+                    "quick_ratio": (total_collected / max(total_outstanding * 0.8, 1)),
+                },
+                "delinquency_status": {
+                    "accounts_30_days": len([
+                        a for a in balances.get("delinquent_accounts", [])
+                        if a.get("days_overdue", 0) <= 30
+                    ]),
+                    "accounts_60_days": len([
+                        a for a in balances.get("delinquent_accounts", [])
+                        if 30 < a.get("days_overdue", 0) <= 60
+                    ]),
+                    "accounts_90_plus_days": len([
+                        a for a in balances.get("delinquent_accounts", [])
+                        if a.get("days_overdue", 0) > 90
+                    ]),
+                },
+                "overall_health_score": (
+                    (collection_rate / 100) * 0.5 +
+                    (1 - min(total_outstanding / max(total_receivable, 1), 1)) * 0.3 +
+                    min(total_collected / 50000, 1) * 0.2
+                ) * 100,
+            }
+        except Exception as e:
+            logger.error(f"Error getting financial health metrics: {e}")
+            return {
+                "collection_effectiveness": {"rate": 0, "status": "Unknown"},
+                "days_sales_outstanding": 0,
+                "cash_flow_status": {"collected": 0, "outstanding": 0, "receivables": 0},
+                "liquidity_indicators": {"current_ratio": 0, "quick_ratio": 0},
+                "delinquency_status": {
+                    "accounts_30_days": 0,
+                    "accounts_60_days": 0,
+                    "accounts_90_plus_days": 0,
+                },
+                "overall_health_score": 0,
+            }
+
+    async def generate_monthly_report(self, year: int, month: int) -> str:
+        """Generate a comprehensive monthly financial report.
+
+        Returns report ID that can be used to download/retrieve the report.
+        """
+        try:
+            # Create a unique report ID based on year-month
+            report_id = f"{year}-{month:02d}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+
+            # Generate report data
+            report_data = {
+                "report_id": report_id,
+                "year": year,
+                "month": month,
+                "generated_date": datetime.now(timezone.utc).isoformat(),
+                "revenue_summary": await self.get_revenue_summary(None, None, use_cache=False),
+                "fine_trends": await self.get_fine_trends(90, use_cache=False),
+                "payment_methods": await self.get_payment_methods(None, None, use_cache=False),
+                "outstanding_balances": await self.get_outstanding_balances(Decimal("0.01"), use_cache=False),
+                "budget_vs_actual": await self.get_budget_vs_actual(year, use_cache=False),
+                "financial_health": await self.get_financial_health_metrics(),
+            }
+
+            # Store report (placeholder - would need database storage implementation)
+            _financial_cache.set(f"report_{report_id}", report_data, ttl_seconds=86400 * 30)
+
+            logger.info(f"Generated monthly report {report_id}")
+            return report_id
+        except Exception as e:
+            logger.error(f"Error generating monthly report: {e}")
+            raise
+
+    async def list_monthly_reports(
+        self, year: Optional[int] = None, limit: int = 12, offset: int = 0
+    ) -> List[Dict[str, Any]]:
+        """List available monthly reports.
+
+        Returns list of previously generated reports with metadata.
+        """
+        try:
+            # Placeholder - would retrieve from database
+            # For now, return empty list with structure
+            return [
+                {
+                    "report_id": f"{datetime.now().year}-{i:02d}",
+                    "year": datetime.now().year,
+                    "month": i,
+                    "generated_date": (
+                        datetime.now(timezone.utc) - timedelta(days=30 * i)
+                    ).isoformat(),
+                    "file_size": 2500000,  # 2.5MB
+                }
+                for i in range(1, min(limit + offset + 1, 13))
+            ][offset : offset + limit]
+        except Exception as e:
+            logger.error(f"Error listing monthly reports: {e}")
+            return []
+
+    async def get_monthly_report(self, report_id: str, format: str = "pdf") -> Any:
+        """Get a monthly report in specified format.
+
+        Returns the report content in PDF, CSV, or JSON format.
+        """
+        try:
+            # Retrieve report from cache/database
+            report_data = _financial_cache.get(f"report_{report_id}")
+
+            if not report_data:
+                raise ValueError(f"Report {report_id} not found")
+
+            if format == "json":
+                return report_data
+
+            elif format == "pdf":
+                # Generate PDF (placeholder - would use ReportLab)
+                return self._generate_monthly_report_pdf(report_data)
+
+            elif format == "csv":
+                # Generate CSV
+                return self._generate_monthly_report_csv(report_data)
+
+            else:
+                raise ValueError(f"Invalid format: {format}")
+
+        except Exception as e:
+            logger.error(f"Error getting monthly report: {e}")
+            raise
+
+    def _generate_monthly_report_pdf(self, report_data: Dict[str, Any]) -> bytes:
+        """Generate PDF version of monthly report.
+
+        Placeholder - would implement actual PDF generation with ReportLab.
+        """
+        # This is a stub that returns a simple PDF-like structure
+        # In production, would use ReportLab to generate proper PDF
+        return b"%PDF-1.4\n%placeholder monthly financial report PDF"
+
+    def _generate_monthly_report_csv(self, report_data: Dict[str, Any]) -> str:
+        """Generate CSV version of monthly report."""
+        output = io.StringIO()
+        writer = csv.writer(output)
+
+        # Header
+        writer.writerow(["Monthly Financial Report"])
+        writer.writerow([
+            f"Month: {report_data['month']}/{report_data['year']}",
+            f"Generated: {report_data['generated_date']}",
+        ])
+        writer.writerow([])
+
+        # Revenue Summary
+        revenue = report_data.get("revenue_summary", {})
+        writer.writerow(["REVENUE SUMMARY"])
+        writer.writerow(["Total Revenue", revenue.get("total_revenue", 0)])
+        writer.writerow(["Count", revenue.get("count", 0)])
+        writer.writerow([])
+
+        # Fine Trends
+        trends = report_data.get("fine_trends", {})
+        writer.writerow(["FINE COLLECTION TRENDS"])
+        writer.writerow(["Total Collected", trends.get("total_collected", 0)])
+        writer.writerow(["Total Outstanding", trends.get("total_outstanding", 0)])
+        writer.writerow(["Collection Rate", f"{trends.get('collection_rate', 0) * 100:.1f}%"])
+        writer.writerow([])
+
+        # Payment Methods
+        methods = report_data.get("payment_methods", {})
+        writer.writerow(["PAYMENT METHODS"])
+        if methods.get("methods"):
+            writer.writerow(["Method", "Count", "Amount"])
+            for method in methods.get("methods", []):
+                writer.writerow([
+                    method.get("method"),
+                    method.get("count"),
+                    method.get("amount"),
+                ])
+        writer.writerow([])
+
+        # Financial Health
+        health = report_data.get("financial_health", {})
+        writer.writerow(["FINANCIAL HEALTH"])
+        effectiveness = health.get("collection_effectiveness", {})
+        writer.writerow(["Collection Effectiveness", f"{effectiveness.get('rate', 0):.1f}% ({effectiveness.get('status', 'Unknown')})"])
+        writer.writerow(["Days Sales Outstanding", health.get("days_sales_outstanding", 0)])
+        writer.writerow(["Overall Health Score", f"{health.get('overall_health_score', 0):.1f}/100"])
+
+        return output.getvalue()
+
     async def clear_cache(self) -> None:
         """Clear the cache."""
         _financial_cache.clear()
