@@ -398,3 +398,290 @@ async def get_cache_clear(
     # TODO: Implement based on domain logic
     return {"status": "ok"}
 
+
+@router.get("/board/dashboard-summary")
+@limiter.limit("10/minute")
+async def get_board_dashboard_summary(
+    request: Request,
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Get comprehensive board treasurer dashboard summary.
+
+    Returns key metrics including:
+    - Total revenue collected
+    - Outstanding balances
+    - Collection rate
+    - Budget status
+    - Fund allocations
+    - Acquisition spending
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+
+        # Get all required data in parallel
+        revenue = await service.get_revenue_summary(None, None, use_cache=True)
+        trends = await service.get_fine_trends(90, use_cache=True)
+        balances = await service.get_outstanding_balances(Decimal("0.01"))
+        budget = await service.get_budget_vs_actual(None, use_cache=True)
+
+        return {
+            "total_revenue": revenue.get("total_revenue", 0),
+            "total_collected": trends.get("total_collected", 0),
+            "total_outstanding": trends.get("total_outstanding", 0),
+            "collection_rate": trends.get("collection_rate", 0),
+            "collection_rate_percentage": (trends.get("collection_rate", 0) * 100),
+            "outstanding_balance": balances.get("total_outstanding", 0),
+            "delinquent_count": len(balances.get("delinquent_accounts", [])),
+            "budget_variance": budget.get("variance_percentage", 0),
+            "budget_variance_percentage": (budget.get("variance_percentage", 0) * 100),
+        }
+    except Exception as e:
+        logger.error(f"Error getting board dashboard summary: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate dashboard summary",
+        )
+
+
+@router.get("/board/funds")
+@limiter.limit("10/minute")
+async def get_board_funds(
+    request: Request,
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Get board fund balances and allocations.
+
+    Returns information about:
+    - Available funds
+    - Fund allocations
+    - Spending by fund
+    - Fund balances
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        data = await service.get_fund_overview()
+        return data
+    except Exception as e:
+        logger.error(f"Error getting board funds: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to get fund information",
+        )
+
+
+@router.get("/board/acquisition-spending")
+@limiter.limit("10/minute")
+async def get_acquisition_spending(
+    request: Request,
+    year: Optional[int] = Query(None, description="Year to analyze"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Get acquisition spending analysis by category and vendor.
+
+    Returns:
+    - Total spending by category
+    - Top vendors
+    - Spending trends
+    - Budget utilization
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        data = await service.get_acquisition_spending(year)
+        return data
+    except Exception as e:
+        logger.error(f"Error getting acquisition spending: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to get acquisition spending data",
+        )
+
+
+@router.get("/board/financial-health")
+@limiter.limit("10/minute")
+async def get_financial_health(
+    request: Request,
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Get overall financial health metrics.
+
+    Returns health indicators including:
+    - Cash flow status
+    - Liquidity ratios
+    - Days sales outstanding
+    - Collection effectiveness
+    - Fund utilization rates
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        data = await service.get_financial_health_metrics()
+        return data
+    except Exception as e:
+        logger.error(f"Error getting financial health: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to get financial health metrics",
+        )
+
+
+@router.post("/board/reports/monthly/generate")
+@limiter.limit("5/minute")
+async def generate_monthly_report(
+    request: Request,
+    year: int = Query(..., ge=2000, le=2100, description="Year for the report"),
+    month: int = Query(..., ge=1, le=12, description="Month for the report (1-12)"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Generate a comprehensive monthly financial report.
+
+    Creates a monthly report including:
+    - Revenue and collections summary
+    - Budget vs actual analysis
+    - Fund utilization
+    - Acquisition spending
+    - Delinquency report
+    - Key metrics and health indicators
+
+    **Access**: Admin only
+
+    **Rate limit**: 5 requests/minute
+    """
+    try:
+        if month < 1 or month > 12:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Month must be between 1 and 12",
+            )
+
+        service = FinancialReportsService(db)
+        report_id = await service.generate_monthly_report(year, month)
+
+        return {
+            "status": "success",
+            "report_id": report_id,
+            "year": year,
+            "month": month,
+            "message": f"Monthly report for {year}-{month:02d} generated successfully",
+        }
+    except Exception as e:
+        logger.error(f"Error generating monthly report: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate monthly report",
+        )
+
+
+@router.get("/board/reports/monthly")
+@limiter.limit("10/minute")
+async def list_monthly_reports(
+    request: Request,
+    year: Optional[int] = Query(None, ge=2000, le=2100, description="Filter by year"),
+    limit: int = Query(12, ge=1, le=120, description="Maximum records to return"),
+    offset: int = Query(0, ge=0, description="Pagination offset"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    List available monthly financial reports.
+
+    Returns list of generated monthly reports with metadata including:
+    - Report ID and date
+    - Year and month
+    - File size and download link
+    - Generation timestamp
+
+    **Access**: Admin only
+
+    **Rate limit**: 10 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        reports = await service.list_monthly_reports(year, limit, offset)
+        return {
+            "reports": reports,
+            "total_count": len(reports),
+            "limit": limit,
+            "offset": offset,
+        }
+    except Exception as e:
+        logger.error(f"Error listing monthly reports: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to list monthly reports",
+        )
+
+
+@router.get("/board/reports/monthly/{report_id}/download")
+@limiter.limit("5/minute")
+async def download_monthly_report(
+    request: Request,
+    report_id: str = Path(..., description="ID of the report to download"),
+    format: str = Query("pdf", regex="^(pdf|csv|json)$", description="Download format"),
+    staff_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Download a monthly financial report.
+
+    Downloads the report in the specified format (PDF, CSV, or JSON).
+
+    **Access**: Admin only
+
+    **Rate limit**: 5 requests/minute
+    """
+    try:
+        service = FinancialReportsService(db)
+        content = await service.get_monthly_report(report_id, format)
+
+        if format == "pdf":
+            return StreamingResponse(
+                iter([content]),
+                media_type="application/pdf",
+                headers={"Content-Disposition": f"attachment; filename=monthly_report_{report_id}.pdf"},
+            )
+        elif format == "csv":
+            return StreamingResponse(
+                iter([content]),
+                media_type="text/csv",
+                headers={"Content-Disposition": f"attachment; filename=monthly_report_{report_id}.csv"},
+            )
+        else:  # JSON
+            return content
+    except ValueError as e:
+        logger.warning(f"Invalid report format: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid report format",
+        )
+    except Exception as e:
+        logger.error(f"Error downloading monthly report: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to download monthly report",
+        )
+
