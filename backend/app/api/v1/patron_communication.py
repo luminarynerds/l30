@@ -19,8 +19,12 @@ from ...models.patron_communication import (
     MessageChannel,
     MessageType,
     NoteCategory,
+    NotePriority,
     PatronMessage,
     PatronNote,
+    NoteAudit,
+    NoteTemplate,
+    PatronPreference,
 )
 from ...models.user import User, UserRole
 from .dependencies import require_staff
@@ -38,6 +42,10 @@ class PatronNoteCreate(BaseModel):
 
     content: str = Field(..., min_length=1, max_length=10000)
     category: NoteCategory = NoteCategory.GENERAL
+    priority: NotePriority = NotePriority.NORMAL
+    is_branch_shared: bool = False
+    visible_to_branch_ids: Optional[str] = None
+    template_id: Optional[int] = None  # If using a template
 
 
 class PatronNoteUpdate(BaseModel):
@@ -45,6 +53,10 @@ class PatronNoteUpdate(BaseModel):
 
     content: Optional[str] = Field(None, min_length=1, max_length=10000)
     category: Optional[NoteCategory] = None
+    priority: Optional[NotePriority] = None
+    is_branch_shared: Optional[bool] = None
+    visible_to_branch_ids: Optional[str] = None
+    change_reason: Optional[str] = None  # Reason for the change (for audit)
 
 
 class PatronNoteResponse(BaseModel):
@@ -56,11 +68,93 @@ class PatronNoteResponse(BaseModel):
     author_name: Optional[str]
     category: str
     content: str
+    priority: str
+    is_branch_shared: bool
+    visible_to_branch_ids: Optional[str]
     created_at: datetime
     updated_at: Optional[datetime]
 
     class Config:
         from_attributes = True
+
+
+class NoteAuditResponse(BaseModel):
+    """Response schema for a note audit entry"""
+
+    id: int
+    note_id: int
+    action: str
+    changed_by_id: Optional[int]
+    changed_by_name: Optional[str]
+    previous_content: Optional[str]
+    new_content: Optional[str]
+    previous_priority: Optional[str]
+    new_priority: Optional[str]
+    previous_category: Optional[str]
+    new_category: Optional[str]
+    change_reason: Optional[str]
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class NoteTemplateResponse(BaseModel):
+    """Response schema for a note template"""
+
+    id: int
+    title: str
+    description: Optional[str]
+    content_template: str
+    category: str
+    priority: str
+    usage_count: int
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class NoteTemplateCreate(BaseModel):
+    """Schema for creating a note template"""
+
+    title: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    content_template: str = Field(..., min_length=1, max_length=5000)
+    category: NoteCategory = NoteCategory.GENERAL
+    priority: NotePriority = NotePriority.NORMAL
+
+
+class PatronPreferenceResponse(BaseModel):
+    """Response schema for patron preferences"""
+
+    id: int
+    patron_id: int
+    prefers_large_print: bool
+    prefers_audio_format: bool
+    prefers_braille: bool
+    handle_fragile_items_with_care: bool
+    limited_mobility_assistance_needed: bool
+    needs_extra_time_checkout: bool
+    preference_notes: Optional[str]
+    created_at: datetime
+    updated_at: Optional[datetime]
+
+    class Config:
+        from_attributes = True
+
+
+class PatronPreferenceUpdate(BaseModel):
+    """Schema for updating patron preferences"""
+
+    prefers_large_print: Optional[bool] = None
+    prefers_audio_format: Optional[bool] = None
+    prefers_braille: Optional[bool] = None
+    handle_fragile_items_with_care: Optional[bool] = None
+    limited_mobility_assistance_needed: Optional[bool] = None
+    needs_extra_time_checkout: Optional[bool] = None
+    preference_notes: Optional[str] = None
 
 
 class PatronNoteListResponse(BaseModel):
@@ -263,6 +357,9 @@ async def get_patron_notes(
                 author_name=authors.get(note.author_id) if note.author_id else None,
                 category=note.category.value,
                 content=note.content,
+                priority=note.priority.value,
+                is_branch_shared=note.is_branch_shared,
+                visible_to_branch_ids=note.visible_to_branch_ids,
                 created_at=note.created_at,
                 updated_at=note.updated_at,
             )
@@ -290,16 +387,46 @@ async def create_patron_note(
     if not patron:
         raise HTTPException(status_code=404, detail="Patron not found")
 
+    # If using a template, prepend template content
+    content = note_in.content
+    if note_in.template_id:
+        template_result = await db.execute(
+            select(NoteTemplate).where(
+                and_(NoteTemplate.id == note_in.template_id, NoteTemplate.is_active == True)
+            )
+        )
+        template = template_result.scalar_one_or_none()
+        if template:
+            # Update template usage stats
+            template.usage_count = (template.usage_count or 0) + 1
+            template.last_used_at = datetime.now(timezone.utc)
+            db.add(template)
+
     # Create note
     note = PatronNote(
         patron_id=patron_id,
         author_id=staff_user.id,
         category=note_in.category,
-        content=note_in.content,
+        content=content,
+        priority=note_in.priority,
+        is_branch_shared=note_in.is_branch_shared,
+        visible_to_branch_ids=note_in.visible_to_branch_ids,
     )
     db.add(note)
     await db.commit()
     await db.refresh(note)
+
+    # Create audit entry
+    audit = NoteAudit(
+        note_id=note.id,
+        action="created",
+        changed_by_id=staff_user.id,
+        new_content=note.content,
+        new_category=note.category.value,
+        new_priority=note.priority.value,
+    )
+    db.add(audit)
+    await db.commit()
 
     return PatronNoteResponse(
         id=note.id,
@@ -308,6 +435,9 @@ async def create_patron_note(
         author_name=f"{staff_user.first_name} {staff_user.last_name}",
         category=note.category.value,
         content=note.content,
+        priority=note.priority.value,
+        is_branch_shared=note.is_branch_shared,
+        visible_to_branch_ids=note.visible_to_branch_ids,
         created_at=note.created_at,
         updated_at=note.updated_at,
     )
@@ -349,14 +479,41 @@ async def update_patron_note(
             status_code=403, detail="Only the author or an admin can edit this note"
         )
 
+    # Track changes for audit
+    previous_content = note.content
+    previous_category = note.category.value if note.category else None
+    previous_priority = note.priority.value if note.priority else None
+
     # Update fields
     if note_in.content is not None:
         note.content = note_in.content
     if note_in.category is not None:
         note.category = note_in.category
+    if note_in.priority is not None:
+        note.priority = note_in.priority
+    if note_in.is_branch_shared is not None:
+        note.is_branch_shared = note_in.is_branch_shared
+    if note_in.visible_to_branch_ids is not None:
+        note.visible_to_branch_ids = note_in.visible_to_branch_ids
 
     await db.commit()
     await db.refresh(note)
+
+    # Create audit entry
+    audit = NoteAudit(
+        note_id=note.id,
+        action="updated",
+        changed_by_id=staff_user.id,
+        previous_content=previous_content,
+        new_content=note.content,
+        previous_category=previous_category,
+        new_category=note.category.value,
+        previous_priority=previous_priority,
+        new_priority=note.priority.value,
+        change_reason=note_in.change_reason,
+    )
+    db.add(audit)
+    await db.commit()
 
     # Get author name
     author_name = None
@@ -375,12 +532,14 @@ async def update_patron_note(
         author_name=author_name,
         category=note.category.value,
         content=note.content,
+        priority=note.priority.value,
+        is_branch_shared=note.is_branch_shared,
+        visible_to_branch_ids=note.visible_to_branch_ids,
         created_at=note.created_at,
         updated_at=note.updated_at,
     )
 
 
-@router.get("/{patron_id}/notes/{note_id}", status_code=204)
 @router.delete("/{patron_id}/notes/{note_id}", status_code=204)
 async def delete_patron_note(
     patron_id: int,
@@ -422,7 +581,289 @@ async def delete_patron_note(
     note.deleted_by_id = staff_user.id
 
     await db.commit()
+
+    # Create audit entry
+    audit = NoteAudit(
+        note_id=note.id,
+        action="deleted",
+        changed_by_id=staff_user.id,
+    )
+    db.add(audit)
+    await db.commit()
+
     return None
+
+
+@router.get("/{patron_id}/notes/{note_id}/audit")
+async def get_note_audit_trail(
+    patron_id: int,
+    note_id: int,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get audit trail for a specific note.
+
+    Shows all changes made to the note (created, updated, deleted).
+    """
+    # Verify note exists
+    note_result = await db.execute(
+        select(PatronNote).where(
+            and_(
+                PatronNote.id == note_id,
+                PatronNote.patron_id == patron_id,
+            )
+        )
+    )
+    note = note_result.scalar_one_or_none()
+    if not note:
+        raise HTTPException(status_code=404, detail="Note not found")
+
+    # Get audit entries
+    query = select(NoteAudit).where(NoteAudit.note_id == note_id)
+    count_result = await db.execute(select(NoteAudit.id).where(NoteAudit.note_id == note_id))
+    total = len(count_result.all())
+
+    query = query.order_by(NoteAudit.created_at.desc()).offset(skip).limit(limit)
+    result = await db.execute(query)
+    audits = result.scalars().all()
+
+    # Fetch changed_by names
+    changed_by_ids = [a.changed_by_id for a in audits if a.changed_by_id]
+    changed_by_map = {}
+    if changed_by_ids:
+        user_result = await db.execute(
+            select(User).where(User.id.in_(changed_by_ids))
+        )
+        for user in user_result.scalars().all():
+            changed_by_map[user.id] = f"{user.first_name} {user.last_name}"
+
+    return {
+        "audits": [
+            NoteAuditResponse(
+                id=audit.id,
+                note_id=audit.note_id,
+                action=audit.action,
+                changed_by_id=audit.changed_by_id,
+                changed_by_name=changed_by_map.get(audit.changed_by_id),
+                previous_content=audit.previous_content,
+                new_content=audit.new_content,
+                previous_priority=audit.previous_priority,
+                new_priority=audit.new_priority,
+                previous_category=audit.previous_category,
+                new_category=audit.new_category,
+                change_reason=audit.change_reason,
+                created_at=audit.created_at,
+            )
+            for audit in audits
+        ],
+        "total": total,
+    }
+
+
+# =============================================================================
+# Note Template Endpoints
+# =============================================================================
+
+
+@router.get("/note-templates", response_model=List[NoteTemplateResponse])
+async def list_note_templates(
+    category: Optional[NoteCategory] = None,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get available note templates for quick note creation.
+
+    Templates can be filtered by category. Shows most popular templates first.
+    """
+    query = select(NoteTemplate).where(NoteTemplate.is_active == True)
+
+    if category:
+        query = query.where(NoteTemplate.category == category)
+
+    query = (
+        query.order_by(NoteTemplate.usage_count.desc(), NoteTemplate.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+    )
+    result = await db.execute(query)
+    templates = result.scalars().all()
+
+    return [
+        NoteTemplateResponse(
+            id=t.id,
+            title=t.title,
+            description=t.description,
+            content_template=t.content_template,
+            category=t.category.value,
+            priority=t.priority.value,
+            usage_count=t.usage_count,
+            is_active=t.is_active,
+            created_at=t.created_at,
+        )
+        for t in templates
+    ]
+
+
+@router.post("/note-templates", response_model=NoteTemplateResponse, status_code=201)
+async def create_note_template(
+    template_in: NoteTemplateCreate,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Create a new note template for frequently used notes.
+
+    Admin only - templates help standardize notes for common situations.
+    """
+    if staff_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        raise HTTPException(status_code=403, detail="Only admins can create templates")
+
+    template = NoteTemplate(
+        title=template_in.title,
+        description=template_in.description,
+        content_template=template_in.content_template,
+        category=template_in.category,
+        priority=template_in.priority,
+        created_by_id=staff_user.id,
+    )
+    db.add(template)
+    await db.commit()
+    await db.refresh(template)
+
+    return NoteTemplateResponse(
+        id=template.id,
+        title=template.title,
+        description=template.description,
+        content_template=template.content_template,
+        category=template.category.value,
+        priority=template.priority.value,
+        usage_count=template.usage_count,
+        is_active=template.is_active,
+        created_at=template.created_at,
+    )
+
+
+# =============================================================================
+# Patron Preference Endpoints
+# =============================================================================
+
+
+@router.get("/{patron_id}/preferences", response_model=PatronPreferenceResponse)
+async def get_patron_preferences(
+    patron_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get accessibility and handling preferences for a patron.
+
+    Includes flags like large print preference, fragile item handling, etc.
+    """
+    # Verify patron exists
+    patron_result = await db.execute(select(User).where(User.id == patron_id))
+    patron = patron_result.scalar_one_or_none()
+    if not patron:
+        raise HTTPException(status_code=404, detail="Patron not found")
+
+    # Get or create preferences
+    result = await db.execute(
+        select(PatronPreference).where(PatronPreference.patron_id == patron_id)
+    )
+    prefs = result.scalar_one_or_none()
+
+    if not prefs:
+        # Create empty preferences for new patrons
+        prefs = PatronPreference(patron_id=patron_id)
+        db.add(prefs)
+        await db.commit()
+        await db.refresh(prefs)
+
+    return PatronPreferenceResponse(
+        id=prefs.id,
+        patron_id=prefs.patron_id,
+        prefers_large_print=prefs.prefers_large_print,
+        prefers_audio_format=prefs.prefers_audio_format,
+        prefers_braille=prefs.prefers_braille,
+        handle_fragile_items_with_care=prefs.handle_fragile_items_with_care,
+        limited_mobility_assistance_needed=prefs.limited_mobility_assistance_needed,
+        needs_extra_time_checkout=prefs.needs_extra_time_checkout,
+        preference_notes=prefs.preference_notes,
+        created_at=prefs.created_at,
+        updated_at=prefs.updated_at,
+    )
+
+
+@router.put("/{patron_id}/preferences", response_model=PatronPreferenceResponse)
+async def update_patron_preferences(
+    patron_id: int,
+    prefs_in: PatronPreferenceUpdate,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Update patron accessibility and handling preferences.
+
+    These preferences help staff provide better service by flagging:
+    - Large print preference
+    - Fragile items requiring careful handling
+    - Limited mobility assistance needs
+    - Extra time needed during checkout
+    """
+    # Verify patron exists
+    patron_result = await db.execute(select(User).where(User.id == patron_id))
+    patron = patron_result.scalar_one_or_none()
+    if not patron:
+        raise HTTPException(status_code=404, detail="Patron not found")
+
+    # Get or create preferences
+    result = await db.execute(
+        select(PatronPreference).where(PatronPreference.patron_id == patron_id)
+    )
+    prefs = result.scalar_one_or_none()
+
+    if not prefs:
+        prefs = PatronPreference(patron_id=patron_id)
+        db.add(prefs)
+
+    # Update fields
+    if prefs_in.prefers_large_print is not None:
+        prefs.prefers_large_print = prefs_in.prefers_large_print
+    if prefs_in.prefers_audio_format is not None:
+        prefs.prefers_audio_format = prefs_in.prefers_audio_format
+    if prefs_in.prefers_braille is not None:
+        prefs.prefers_braille = prefs_in.prefers_braille
+    if prefs_in.handle_fragile_items_with_care is not None:
+        prefs.handle_fragile_items_with_care = prefs_in.handle_fragile_items_with_care
+    if prefs_in.limited_mobility_assistance_needed is not None:
+        prefs.limited_mobility_assistance_needed = prefs_in.limited_mobility_assistance_needed
+    if prefs_in.needs_extra_time_checkout is not None:
+        prefs.needs_extra_time_checkout = prefs_in.needs_extra_time_checkout
+    if prefs_in.preference_notes is not None:
+        prefs.preference_notes = prefs_in.preference_notes
+
+    prefs.set_by_id = staff_user.id
+    await db.commit()
+    await db.refresh(prefs)
+
+    return PatronPreferenceResponse(
+        id=prefs.id,
+        patron_id=prefs.patron_id,
+        prefers_large_print=prefs.prefers_large_print,
+        prefers_audio_format=prefs.prefers_audio_format,
+        prefers_braille=prefs.prefers_braille,
+        handle_fragile_items_with_care=prefs.handle_fragile_items_with_care,
+        limited_mobility_assistance_needed=prefs.limited_mobility_assistance_needed,
+        needs_extra_time_checkout=prefs.needs_extra_time_checkout,
+        preference_notes=prefs.preference_notes,
+        created_at=prefs.created_at,
+        updated_at=prefs.updated_at,
+    )
 
 
 # =============================================================================
