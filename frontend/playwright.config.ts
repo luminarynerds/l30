@@ -56,6 +56,14 @@ export default defineConfig({
       name: "webkit",
       use: { ...devices["Desktop Safari"] },
     },
+    {
+      name: "edge",
+      use: {
+        ...devices["Desktop Chrome"],
+        userAgent:
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 Edg/145.0.0.0",
+      },
+    },
     /* Test against mobile viewports */
     {
       name: "Mobile Chrome",
@@ -64,6 +72,11 @@ export default defineConfig({
     {
       name: "Mobile Safari",
       use: { ...devices["iPhone 12"] },
+    },
+    /* Tablet */
+    {
+      name: "iPad",
+      use: { ...devices["iPad Pro"] },
     },
   ],
 
