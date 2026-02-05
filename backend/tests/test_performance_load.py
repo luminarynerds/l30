@@ -22,12 +22,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.main import app
 from app.models import (
     User, CatalogItem, Checkout, ItemCopy, Fine,
-    ReadingMinutes, ItemStatus, ItemType
+    ReadingStats, ItemStatus, ItemType
 )
 from app.core.database import AsyncSessionLocal
-from app.core.redis_client import redis_client
+from app.core.security import get_redis_client
 from app.services.catalog_search_service import CatalogSearchService
 from app.schemas.catalog import SearchRequest
+
+# Initialize redis client at module level
+redis_client = get_redis_client()
 
 
 class PerformanceMetrics:

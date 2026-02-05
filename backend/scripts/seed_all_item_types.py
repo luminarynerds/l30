@@ -690,6 +690,12 @@ async def seed_all():
 
     async with async_session() as session:
         try:
+            # Get the next available barcode number
+            max_barcode_result = await session.execute(
+                text("SELECT MAX(CAST(SUBSTRING(barcode, 4) AS INTEGER)) FROM catalog_items WHERE barcode LIKE 'LSC%'")
+            )
+            max_barcode = max_barcode_result.scalar() or 1000
+
             # Clean up existing test data if needed
             print("\n📚 Adding/updating catalog items...")
             added_count = 0
@@ -776,8 +782,8 @@ async def seed_all():
                     )
                     updated_count += 1
                 else:
-                    # Create new
-                    barcode = f"LSC{1000 + idx:06d}"
+                    # Create new with next available barcode
+                    barcode = f"LSC{max_barcode + idx:06d}"
                     await session.execute(
                         text("""
                             INSERT INTO catalog_items (
@@ -789,7 +795,7 @@ async def seed_all():
                                 disc_count, content_rating, studio, artist,
                                 track_count, music_genre, platform, player_count,
                                 game_genre, brand, model_number, dimensions,
-                                material, kit_contents, share_count
+                                material, kit_contents, sensitivity_level, share_count
                             ) VALUES (
                                 :title, :author, :item_type, 'available', :isbn,
                                 :publisher, :pub_year, :description, :subjects,
@@ -799,7 +805,7 @@ async def seed_all():
                                 :disc_count, :content_rating, :studio, :artist,
                                 :track_count, :music_genre, :platform, :player_count,
                                 :game_genre, :brand, :model_number, :dimensions,
-                                :material, :kit_contents, 0
+                                :material, :kit_contents, :sensitivity_level, 0
                             )
                         """),
                         {
@@ -837,6 +843,7 @@ async def seed_all():
                             "dimensions": item.get("dimensions"),
                             "material": item.get("material"),
                             "kit_contents": item.get("kit_contents"),
+                            "sensitivity_level": item.get("sensitivity_level", "PUBLIC"),
                         }
                     )
                     added_count += 1
