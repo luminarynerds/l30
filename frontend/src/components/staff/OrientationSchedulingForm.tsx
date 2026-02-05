@@ -1,0 +1,278 @@
+import React, { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
+import { onboardingApi } from '@/services/onboarding-api';
+import { Loader2, Plus, Calendar, Clock, MapPin } from 'lucide-react';
+
+interface OrientationSchedulingFormProps {
+  onboardingId: number;
+  items: any[];
+  onSuccess?: () => void;
+}
+
+export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps> = ({
+  onboardingId,
+  items,
+  onSuccess,
+}) => {
+  const { toast } = useToast();
+  const [showNewForm, setShowNewForm] = useState(false);
+  const [formData, setFormData] = useState({
+    activity_title: '',
+    description: '',
+    scheduled_time: '',
+    duration_minutes: '60',
+    location: '',
+    facilitator_id: '',
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: any) =>
+      onboardingApi.createOrientationItem(onboardingId, data),
+    onSuccess: () => {
+      toast({
+        title: 'Success',
+        description: 'Orientation activity scheduled',
+      });
+      setFormData({
+        activity_title: '',
+        description: '',
+        scheduled_time: '',
+        duration_minutes: '60',
+        location: '',
+        facilitator_id: '',
+      });
+      setShowNewForm(false);
+      onSuccess?.();
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Error',
+        description: error.response?.data?.detail || 'Failed to schedule activity',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.activity_title || !formData.scheduled_time || !formData.duration_minutes) {
+      toast({
+        title: 'Validation Error',
+        description: 'Please fill in required fields',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    createMutation.mutate({
+      activity_title: formData.activity_title,
+      description: formData.description || undefined,
+      scheduled_time: formData.scheduled_time,
+      duration_minutes: parseInt(formData.duration_minutes),
+      location: formData.location || undefined,
+      facilitator_id: formData.facilitator_id ? parseInt(formData.facilitator_id) : undefined,
+    });
+  };
+
+  const formatDateTime = (dateTime: string) => {
+    try {
+      return new Date(dateTime).toLocaleString();
+    } catch {
+      return dateTime;
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <CardTitle>Day One Orientation Schedule</CardTitle>
+        <Button
+          onClick={() => setShowNewForm(!showNewForm)}
+          size="sm"
+          variant={showNewForm ? 'secondary' : 'outline'}
+          className="gap-2"
+        >
+          <Plus className="w-4 h-4" />
+          Add Activity
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* New Activity Form */}
+        {showNewForm && (
+          <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-lg bg-gray-50">
+            <div className="space-y-2">
+              <Label htmlFor="activity_title" className="font-semibold">
+                Activity Title *
+              </Label>
+              <Input
+                id="activity_title"
+                placeholder="e.g., Welcome & Onboarding Overview"
+                value={formData.activity_title}
+                onChange={(e) =>
+                  setFormData({ ...formData, activity_title: e.target.value })
+                }
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                placeholder="Activity details and agenda..."
+                value={formData.description}
+                onChange={(e) =>
+                  setFormData({ ...formData, description: e.target.value })
+                }
+                rows={2}
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="scheduled_time" className="font-semibold">
+                  Date & Time *
+                </Label>
+                <Input
+                  id="scheduled_time"
+                  type="datetime-local"
+                  value={formData.scheduled_time}
+                  onChange={(e) =>
+                    setFormData({ ...formData, scheduled_time: e.target.value })
+                  }
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="duration_minutes" className="font-semibold">
+                  Duration (minutes) *
+                </Label>
+                <Input
+                  id="duration_minutes"
+                  type="number"
+                  placeholder="60"
+                  value={formData.duration_minutes}
+                  onChange={(e) =>
+                    setFormData({ ...formData, duration_minutes: e.target.value })
+                  }
+                  min="5"
+                  max="480"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="location">Location</Label>
+                <Input
+                  id="location"
+                  placeholder="e.g., Conference Room A"
+                  value={formData.location}
+                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="facilitator_id">Facilitator ID (Optional)</Label>
+              <Input
+                id="facilitator_id"
+                type="number"
+                placeholder="Staff member leading this activity"
+                value={formData.facilitator_id}
+                onChange={(e) =>
+                  setFormData({ ...formData, facilitator_id: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="flex gap-2 justify-end pt-4 border-t">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowNewForm(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={createMutation.isPending}
+                className="gap-2"
+              >
+                {createMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                Schedule Activity
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {/* Schedule List */}
+        <div className="space-y-3">
+          {items && items.length > 0 ? (
+            items
+              .sort(
+                (a, b) =>
+                  new Date(a.scheduled_time).getTime() -
+                  new Date(b.scheduled_time).getTime()
+              )
+              .map((item, index) => (
+                <div
+                  key={item.id}
+                  className="p-4 border rounded-lg hover:bg-gray-50 transition"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <Badge variant="outline" className="text-xs">
+                          #{index + 1}
+                        </Badge>
+                        <h3 className="font-semibold text-lg">{item.activity_title}</h3>
+                      </div>
+
+                      {item.description && (
+                        <p className="text-sm text-gray-600 mb-3">{item.description}</p>
+                      )}
+
+                      <div className="flex flex-wrap gap-4 text-sm">
+                        <div className="flex items-center gap-2 text-gray-700">
+                          <Calendar className="w-4 h-4" />
+                          {formatDateTime(item.scheduled_time)}
+                        </div>
+                        <div className="flex items-center gap-2 text-gray-700">
+                          <Clock className="w-4 h-4" />
+                          {item.duration_minutes} minutes
+                        </div>
+                        {item.location && (
+                          <div className="flex items-center gap-2 text-gray-700">
+                            <MapPin className="w-4 h-4" />
+                            {item.location}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {item.status === 'completed' ? (
+                      <Badge className="bg-green-100 text-green-800">Completed</Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-orange-700 border-orange-300">
+                        Pending
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              ))
+          ) : (
+            <p className="text-gray-500 text-center py-8">No activities scheduled yet</p>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};

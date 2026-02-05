@@ -1,0 +1,300 @@
+import React, { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/hooks/use-toast';
+import { onboardingApi } from '@/services/onboarding-api';
+import { Loader2, MessageCircle, Star } from 'lucide-react';
+
+interface OnboardingFeedbackFormProps {
+  onboardingId: number;
+  feedback: any[];
+  onSuccess?: () => void;
+}
+
+export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
+  onboardingId,
+  feedback,
+  onSuccess,
+}) => {
+  const { toast } = useToast();
+  const [showForm, setShowForm] = useState(false);
+  const [isAnonymous, setIsAnonymous] = useState(false);
+  const [formData, setFormData] = useState({
+    feedback_type: 'general',
+    rating: '3',
+    comments: '',
+  });
+
+  const feedbackTypes = [
+    { value: 'training', label: 'Training Quality' },
+    { value: 'orientation', label: 'Orientation' },
+    { value: 'buddy_mentor', label: 'Buddy/Mentor Support' },
+    { value: 'system_access', label: 'System Access' },
+    { value: 'general', label: 'General Feedback' },
+  ];
+
+  const submitMutation = useMutation({
+    mutationFn: (data: any) =>
+      onboardingApi.submitFeedback(onboardingId, data),
+    onSuccess: () => {
+      toast({
+        title: 'Thank you!',
+        description: 'Your feedback has been recorded',
+      });
+      setFormData({
+        feedback_type: 'general',
+        rating: '3',
+        comments: '',
+      });
+      setIsAnonymous(false);
+      setShowForm(false);
+      onSuccess?.();
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Error',
+        description: error.response?.data?.detail || 'Failed to submit feedback',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.comments.trim()) {
+      toast({
+        title: 'Validation Error',
+        description: 'Please provide feedback comments',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    submitMutation.mutate({
+      feedback_type: formData.feedback_type,
+      rating: parseInt(formData.rating),
+      comments: formData.comments,
+      is_anonymous: isAnonymous,
+    });
+  };
+
+  const getRatingColor = (rating: number) => {
+    if (rating >= 4) return 'text-green-600';
+    if (rating >= 3) return 'text-yellow-600';
+    return 'text-red-600';
+  };
+
+  const getRatingLabel = (rating: number) => {
+    const labels = {
+      1: 'Poor',
+      2: 'Below Average',
+      3: 'Average',
+      4: 'Good',
+      5: 'Excellent',
+    };
+    return labels[rating as keyof typeof labels] || 'Average';
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <CardTitle className="flex items-center gap-2">
+          <MessageCircle className="w-5 h-5" />
+          Feedback & Suggestions
+        </CardTitle>
+        <Button
+          onClick={() => setShowForm(!showForm)}
+          size="sm"
+          variant={showForm ? 'secondary' : 'outline'}
+        >
+          {showForm ? 'Cancel' : 'Provide Feedback'}
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Feedback Form */}
+        {showForm && (
+          <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-lg bg-gray-50">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="feedback_type" className="font-semibold">
+                  Feedback Category
+                </Label>
+                <select
+                  id="feedback_type"
+                  value={formData.feedback_type}
+                  onChange={(e) =>
+                    setFormData({ ...formData, feedback_type: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  {feedbackTypes.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="rating" className="font-semibold">
+                  Rating
+                </Label>
+                <div className="flex gap-2">
+                  {[1, 2, 3, 4, 5].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setFormData({ ...formData, rating: r.toString() })}
+                      className={`p-2 rounded transition ${
+                        parseInt(formData.rating) >= r
+                          ? 'bg-yellow-400 text-white'
+                          : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                      }`}
+                    >
+                      <Star className="w-4 h-4 fill-current" />
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-600 mt-1">
+                  {getRatingLabel(parseInt(formData.rating))}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="comments" className="font-semibold">
+                Your Feedback *
+              </Label>
+              <Textarea
+                id="comments"
+                placeholder="Share your thoughts, suggestions, or concerns about the onboarding process..."
+                value={formData.comments}
+                onChange={(e) =>
+                  setFormData({ ...formData, comments: e.target.value })
+                }
+                rows={4}
+                required
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="anonymous"
+                checked={isAnonymous}
+                onCheckedChange={(checked) =>
+                  setIsAnonymous(checked as boolean)
+                }
+              />
+              <Label htmlFor="anonymous" className="text-sm cursor-pointer">
+                Submit anonymously
+              </Label>
+            </div>
+
+            <div className="flex gap-2 justify-end pt-4 border-t">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowForm(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={submitMutation.isPending}
+                className="gap-2"
+              >
+                {submitMutation.isPending && (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                )}
+                Submit Feedback
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {/* Feedback List */}
+        <div className="space-y-3">
+          {feedback && feedback.length > 0 ? (
+            feedback.map((item) => (
+              <div
+                key={item.id}
+                className="p-4 border rounded-lg bg-blue-50 border-blue-200"
+              >
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold">
+                      {feedbackTypes.find((t) => t.value === item.feedback_type)
+                        ?.label || item.feedback_type}
+                    </h3>
+                    {item.is_anonymous && (
+                      <Badge variant="outline" className="text-xs">
+                        Anonymous
+                      </Badge>
+                    )}
+                  </div>
+                  {item.rating && (
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5].map((r) => (
+                        <Star
+                          key={r}
+                          className={`w-4 h-4 ${
+                            r <= item.rating
+                              ? 'fill-yellow-400 text-yellow-400'
+                              : 'text-gray-300'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <p className="text-sm text-gray-700 mb-2">{item.comments}</p>
+
+                <p className="text-xs text-gray-500">
+                  {new Date(item.created_at).toLocaleDateString()} at{' '}
+                  {new Date(item.created_at).toLocaleTimeString()}
+                </p>
+              </div>
+            ))
+          ) : (
+            <p className="text-gray-500 text-center py-8">
+              No feedback submitted yet
+            </p>
+          )}
+        </div>
+
+        {/* Feedback Stats */}
+        {feedback && feedback.length > 0 && (
+          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+            <h3 className="font-semibold mb-3">Feedback Summary</h3>
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <p className="text-gray-600">Total Responses</p>
+                <p className="text-2xl font-bold">{feedback.length}</p>
+              </div>
+              {feedback.filter((f) => f.rating).length > 0 && (
+                <div>
+                  <p className="text-gray-600">Average Rating</p>
+                  <p className="text-2xl font-bold">
+                    {(
+                      feedback
+                        .filter((f) => f.rating)
+                        .reduce((sum, f) => sum + f.rating, 0) /
+                      feedback.filter((f) => f.rating).length
+                    ).toFixed(1)}
+                    /5
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};

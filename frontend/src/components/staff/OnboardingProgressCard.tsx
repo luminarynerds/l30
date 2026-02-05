@@ -1,0 +1,136 @@
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle2, Clock, AlertCircle, User, Calendar } from 'lucide-react';
+
+interface OnboardingProgressCardProps {
+  onboarding: {
+    id: number;
+    user_id: number;
+    user_name?: string;
+    status: string;
+    department: string;
+    position: string;
+    start_date: string;
+    progress_percentage: number;
+    expected_completion_date: string;
+    all_policies_acknowledged: boolean;
+    all_systems_provisioned: boolean;
+    buddy_mentor_id?: number;
+    probation_status: string;
+  };
+  onViewDetails?: (id: number) => void;
+}
+
+export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
+  onboarding,
+  onViewDetails,
+}) => {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      case 'in_progress':
+        return 'bg-blue-100 text-blue-800';
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'on_hold':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getProbationColor = (status: string) => {
+    switch (status) {
+      case 'passed':
+        return 'bg-green-100 text-green-800';
+      case 'failed':
+        return 'bg-red-100 text-red-800';
+      case 'active':
+        return 'bg-blue-100 text-blue-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const isOverdue = new Date(onboarding.expected_completion_date) < new Date() &&
+                    onboarding.status !== 'completed';
+
+  return (
+    <Card
+      className="cursor-pointer hover:shadow-lg transition-shadow"
+      onClick={() => onViewDetails?.(onboarding.id)}
+    >
+      <CardHeader className="pb-3">
+        <div className="flex justify-between items-start gap-4">
+          <div className="flex-1">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <User className="w-4 h-4" />
+              {onboarding.user_name || `Staff Member ${onboarding.user_id}`}
+            </CardTitle>
+            <p className="text-sm text-gray-600 mt-1">{onboarding.position}</p>
+            <p className="text-sm text-gray-500">{onboarding.department}</p>
+          </div>
+          <Badge className={getStatusColor(onboarding.status)}>
+            {onboarding.status}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Progress Bar */}
+        <div>
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-sm font-medium">Overall Progress</span>
+            <span className="text-sm text-gray-600">{onboarding.progress_percentage}%</span>
+          </div>
+          <Progress value={onboarding.progress_percentage} className="h-2" />
+        </div>
+
+        {/* Key Indicators */}
+        <div className="grid grid-cols-2 gap-3 py-3 border-t border-b">
+          <div className="flex items-center gap-2">
+            {onboarding.all_policies_acknowledged ? (
+              <CheckCircle2 className="w-4 h-4 text-green-600" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-orange-600" />
+            )}
+            <span className="text-xs text-gray-700">Policies</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {onboarding.all_systems_provisioned ? (
+              <CheckCircle2 className="w-4 h-4 text-green-600" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-orange-600" />
+            )}
+            <span className="text-xs text-gray-700">Systems</span>
+          </div>
+        </div>
+
+        {/* Timeline and Status */}
+        <div className="space-y-2 text-sm">
+          <div className="flex items-center gap-2 text-gray-700">
+            <Calendar className="w-4 h-4 flex-shrink-0" />
+            <span>Started: {new Date(onboarding.start_date).toLocaleDateString()}</span>
+          </div>
+          <div className="flex items-center gap-2 text-gray-700">
+            <Clock className="w-4 h-4 flex-shrink-0" />
+            <span>Due: {new Date(onboarding.expected_completion_date).toLocaleDateString()}</span>
+            {isOverdue && <span className="text-red-600 font-semibold">(Overdue)</span>}
+          </div>
+        </div>
+
+        {/* Probation Status */}
+        {onboarding.probation_status && (
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-gray-600">Probation:</span>
+            <Badge className={getProbationColor(onboarding.probation_status)}>
+              {onboarding.probation_status}
+            </Badge>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
