@@ -22,7 +22,6 @@
 
 import { useMemo } from 'react'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
-import { useNeurodivergentSettings } from '@/contexts/NeurodivergentSettingsContext'
 
 export interface NeurodivergentUXHelpers {
   // Direct settings from AccessibilityContext
@@ -92,7 +91,6 @@ export interface NeurodivergentUXHelpers {
 
 export function useNeurodivergentUX(): NeurodivergentUXHelpers {
   const { settings, announceToScreenReader } = useUnifiedAccessibility()
-  const { settings: neuroSettings } = useNeurodivergentSettings()
 
   // Memoize computed helpers
   const helpers = useMemo(() => {
@@ -111,16 +109,16 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
     const bionicReading = settings.sensory?.bionicReading || false
 
     // Neurodivergent settings
-    const taskBreakdown = neuroSettings.executiveFunction?.taskBreakdown ?? false
-    const decisionHelp = neuroSettings.executiveFunction?.decisionHelp ?? false
-    const simplifiedChoices = neuroSettings.executiveFunction?.simplifiedChoices ?? false
-    const confirmActions = neuroSettings.processing?.confirmActions ?? false
-    const previewChanges = neuroSettings.processing?.previewChanges ?? false
-    const hideDeadlines = neuroSettings.anxiety?.hideDeadlines ?? false
-    const gentleReminders = neuroSettings.anxiety?.gentleReminders ?? false
-    const sessionResume = neuroSettings.executiveFunction?.sessionResume ?? false
-    const anonymousBrowsing = neuroSettings.anxiety?.anonymous ?? false
-    const calmAvailability = neuroSettings.anxiety?.calmAvailability ?? false
+    const taskBreakdown = settings.executiveFunction?.taskBreakdown ?? false
+    const decisionHelp = settings.executiveFunction?.decisionHelp ?? false
+    const simplifiedChoices = settings.executiveFunction?.simplifiedChoices ?? false
+    const confirmActions = settings.processing?.confirmActions ?? false
+    const previewChanges = settings.processing?.previewChanges ?? false
+    const hideDeadlines = settings.anxiety?.hideDeadlines ?? false
+    const gentleReminders = settings.anxiety?.gentleReminders ?? false
+    const sessionResume = settings.executiveFunction?.sessionResume ?? false
+    const anonymousBrowsing = settings.anxiety?.anonymous ?? false
+    const calmAvailability = settings.anxiety?.calmAvailability ?? false
 
     return {
       // Direct settings
@@ -161,11 +159,11 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
       shouldPreviewChanges: previewChanges || confirmActions,
       shouldUseGentleLanguage: gentleReminders || quietMode,
       shouldHideDeadlines: hideDeadlines || quietMode,
-      shouldShowProgress: neuroSettings.executiveFunction?.progressTracking ?? false,
-      shouldEnableKeyboardShortcuts: neuroSettings.control?.keyboardShortcuts ?? true,
-      shouldAutoSave: neuroSettings.control?.autoSave ?? false,
-      shouldLockLayout: neuroSettings.control?.layoutLock ?? false,
-      shouldUseExactSearch: neuroSettings.control?.exactMatch ?? false,
+      shouldShowProgress: settings.executiveFunction?.progressTracking ?? false,
+      shouldEnableKeyboardShortcuts: settings.control?.keyboardShortcuts ?? true,
+      shouldAutoSave: settings.control?.autoSave ?? false,
+      shouldLockLayout: settings.control?.layoutLock ?? false,
+      shouldUseExactSearch: settings.control?.exactMatch ?? false,
 
       // Layout helpers
       getContentWidth: () => {
@@ -259,7 +257,7 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
       // Accessibility announcement helper
       announceToScreenReader
     }
-  }, [settings, neuroSettings, announceToScreenReader])
+  }, [settings, announceToScreenReader])
 
   return helpers
 }
