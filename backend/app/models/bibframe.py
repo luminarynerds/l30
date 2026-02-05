@@ -336,7 +336,6 @@ class BibframeInstance(Base):
 
     # Publication info (bf:provisionActivity)
     publisher = Column(String(500), nullable=True)
-    publisher_id = Column(Integer, ForeignKey("publishers.id", ondelete="SET NULL"), nullable=True, index=True)
     publisher_place = Column(String(255), nullable=True)
     publication_date = Column(String(50), nullable=True)  # Flexible date format
     publication_year = Column(Integer, nullable=True)
@@ -397,13 +396,11 @@ class BibframeInstance(Base):
     authority_links = relationship("AuthorityLink", back_populates="instance", cascade="all, delete-orphan",
                                    foreign_keys="AuthorityLink.instance_id")
     catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
-    publisher = relationship("Publisher", foreign_keys=[publisher_id])
 
     # Indexes and constraints
     __table_args__ = (
         UniqueConstraint("uri", name="uq_bibframe_instances_uri"),
         Index("ix_bibframe_instances_isbn", "isbn_10", "isbn_13"),
-        Index("ix_bibframe_instances_publisher_year", "publisher_id", "publication_year"),
     )
 
     def __repr__(self):
