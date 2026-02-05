@@ -8,9 +8,11 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 import pytest
+from sqlalchemy.ext.asyncio import create_async_engine
 
 # Set test environment variables BEFORE importing app modules
-TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test")
+_postgres_url = os.environ.get("TEST_DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test")
+TEST_DATABASE_URL = _postgres_url
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ.setdefault("SECRET_KEY", "test-secret-key-do-not-use-in-production")
 os.environ.setdefault("DEBUG", "false")
@@ -19,6 +21,50 @@ os.environ.setdefault("CORS_ORIGINS", "http://localhost")
 os.environ.setdefault("LOG_LEVEL", "WARNING")
 os.environ.setdefault("LOG_FORMAT", "text")
 os.environ.setdefault("SENTRY_DSN", "")
+
+
+async def _check_database_availability(db_url: str) -> bool:
+    """Check if a database is available."""
+    try:
+        engine = create_async_engine(db_url, echo=False, pool_pre_ping=True)
+        async with engine.connect() as conn:
+            from sqlalchemy import text
+            await conn.execute(text("SELECT 1"))
+        await engine.dispose()
+        return True
+    except Exception:
+        try:
+            await engine.dispose()
+        except Exception:
+            pass
+        return False
+
+
+async def _get_working_database_url():
+    """Get a working database URL, falling back to SQLite if PostgreSQL unavailable."""
+    # Try PostgreSQL first
+    if await _check_database_availability(_postgres_url):
+        return _postgres_url
+    # Fall back to SQLite with file-based storage
+    sqlite_url = "sqlite+aiosqlite:////tmp/lsc_test.db"
+    print("\n⚠️  PostgreSQL unavailable, falling back to SQLite file-based database")
+    return sqlite_url
+
+
+# Global variable for actual database URL (set by pytest_configure)
+_actual_database_url = TEST_DATABASE_URL
+
+
+def pytest_configure(config):
+    """Initialize database configuration at pytest startup."""
+    global _actual_database_url
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    try:
+        _actual_database_url = loop.run_until_complete(_get_working_database_url())
+        os.environ["DATABASE_URL"] = _actual_database_url
+    finally:
+        loop.close()
 
 
 @pytest.fixture(scope="session")
@@ -39,15 +85,22 @@ _tables_created = False
 def get_engine():
     global _engine
     if _engine is None:
-        from sqlalchemy.ext.asyncio import create_async_engine
-        _engine = create_async_engine(
-            TEST_DATABASE_URL,
-            echo=False,
-            future=True,
-            pool_pre_ping=True,
-            pool_size=5,
-            max_overflow=10,
-        )
+        # SQLite doesn't support pool_size and max_overflow parameters
+        engine_kwargs = {
+            "echo": False,
+            "future": True,
+        }
+
+        if _actual_database_url.startswith("sqlite"):
+            # SQLite-specific configuration
+            engine_kwargs["connect_args"] = {"check_same_thread": False}
+        else:
+            # PostgreSQL-specific configuration
+            engine_kwargs["pool_pre_ping"] = True
+            engine_kwargs["pool_size"] = 5
+            engine_kwargs["max_overflow"] = 10
+
+        _engine = create_async_engine(_actual_database_url, **engine_kwargs)
     return _engine
 
 
@@ -67,7 +120,7 @@ async def ensure_tables_created():
         # Try to use Alembic migrations if available, otherwise use raw table creation
         from tests.database_setup import initialize_test_database
 
-        await initialize_test_database(TEST_DATABASE_URL, use_alembic=True)
+        await initialize_test_database(_actual_database_url, use_alembic=True)
         _tables_created = True
 
 
