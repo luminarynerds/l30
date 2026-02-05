@@ -19,7 +19,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
                      learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, manga_cataloging, marketing, material_cost, meta_tags, monitoring,
-                     notifications, organization_features, outreach, patron_communication,
+                     notifications, organization_features, outreach, partner_collaboration, patron_communication,
                      patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, shift_swap, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines, staff_medical_emergency_alerts,
@@ -361,6 +361,9 @@ app.include_router(gutenberg.router, prefix="/api/v1")
 # Outreach program tracking (schools, organizations, bulk checkouts)
 app.include_router(outreach.router, prefix="/api/v1")
 app.include_router(staff_outreach.router, prefix="/api/v1")
+
+# Partner collaboration (shared events, resource sharing, co-sponsored programs, impact reporting)
+app.include_router(partner_collaboration.router, prefix="/api/v1")
 
 # Homebound services (volunteer management, deliveries, applications, reports)
 app.include_router(homebound_volunteers.router, prefix="/api/v1")
