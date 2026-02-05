@@ -27,7 +27,11 @@ def get_url():
         # Fallback for development - but this should be set in .env
         url = "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5434/lsc_library"
     # Replace asyncpg with standard postgresql (uses psycopg2) for migrations
-    return url.replace("postgresql+asyncpg://", "postgresql://")
+    url = url.replace("postgresql+asyncpg://", "postgresql://")
+    # Remove query parameters that psycopg2 doesn't understand
+    if "?" in url:
+        url = url.split("?")[0]
+    return url
 
 def run_migrations_offline() -> None:
     url = get_url()
