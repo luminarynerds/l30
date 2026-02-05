@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from ...core.database import get_db
-from ...core.security import get_current_user
+# from ...core.security import get_current_user
 from ...models import User, UserRole
 from ...schemas.emergency_operations import (
     # Offline Mode
