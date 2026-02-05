@@ -281,6 +281,20 @@ class User(Base):
         cascade="all, delete-orphan",
         lazy="select"
     )
+    # Threat response relationships
+    threat_alerts_created = relationship(
+        "ThreatAlert",
+        back_populates="created_by",
+        foreign_keys="ThreatAlert.created_by_id",
+        lazy="select"
+    )
+    threat_checkins = relationship(
+        "StaffCheckIn",
+        back_populates="user",
+        foreign_keys="StaffCheckIn.user_id",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
 
     @property
     def full_name(self) -> str:
