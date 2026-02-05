@@ -236,6 +236,8 @@ const StrategicAnalyticsPage = lazy(() => import('../pages/StrategicAnalyticsPag
 const UsageStatisticsPage = lazy(() => import('../pages/UsageStatisticsPage'))
 const BoardPublicCommentsAdminPage = lazy(() => import('../pages/board/BoardPublicCommentsAdminPage'))
 const PublicCommentsPage = lazy(() => import('../pages/board/PublicCommentsPage'))
+// Shift Swap Board
+const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
 
 // Loading fallback component for Suspense
 function PageLoadingFallback() {
@@ -484,6 +486,9 @@ export default function AppRoutes(): React.ReactElement {
                             {/* Release Alerts Management */}
               <Route path="staff/releases" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ReleasesManagementPage /></RequireAuth>} />
               <Route path="admin/releases" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ReleasesManagementPage /></RequireAuth>} />
+              {/* Shift Swap Board */}
+              <Route path="shift-swap" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ShiftSwapBoard /></RequireAuth>} />
+              <Route path="staff/shift-swap" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ShiftSwapBoard /></RequireAuth>} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
