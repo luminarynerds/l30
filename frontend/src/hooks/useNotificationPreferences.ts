@@ -1,56 +1,67 @@
-/**
- * Custom hook for managing notification preferences
- */
-import { useState, useCallback } from 'react'
-import {
-  getNotificationPreferences,
-  updateNotificationPreferences,
-  NotificationPreferences,
-} from '../services/api'
-import toast from 'react-hot-toast'
+import { usePreferences } from '../contexts/PreferencesContext';
+import { useCallback } from 'react';
 
-export function useNotificationPreferences(token: string | null) {
-  const [preferences, setPreferences] = useState<NotificationPreferences | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [saving, setSaving] = useState(false)
+interface NotificationType {
+  type: string;
+  enabled: boolean;
+  channels?: ('email' | 'browser' | 'in-app')[];
+}
 
-  const fetch = useCallback(async () => {
-    if (!token) return
-    setLoading(true)
-    try {
-      const data = await getNotificationPreferences(token)
-      setPreferences(data)
-    } catch (_err) {
-      toast.error('Unable to load notification preferences. Please refresh the page or try again in a few minutes.')
-    } finally {
-      setLoading(false)
+export function useNotificationPreferences() {
+  const { preferences, updatePreferences } = usePreferences();
+
+  const isNotificationEnabled = useCallback((type: string): boolean => {
+    return preferences.notification_preferences[type]?.enabled ?? true;
+  }, [preferences.notification_preferences]);
+
+  const updateNotificationType = useCallback(async (type: string, settings: Partial<NotificationType>) => {
+    const updated = {
+      ...preferences.notification_preferences,
+      [type]: {
+        ...preferences.notification_preferences[type],
+        ...settings,
+      },
+    };
+    await updatePreferences({ notification_preferences: updated });
+  }, [preferences.notification_preferences, updatePreferences]);
+
+  const isInQuietHours = useCallback((): boolean => {
+    if (!preferences.quiet_hours_start || !preferences.quiet_hours_end) return false;
+    
+    const now = new Date();
+    const currentTime = now.getHours() * 60 + now.getMinutes();
+    const [startHour, startMin] = preferences.quiet_hours_start.split(':').map(Number);
+    const [endHour, endMin] = preferences.quiet_hours_end.split(':').map(Number);
+    const startTime = startHour * 60 + startMin;
+    const endTime = endHour * 60 + endMin;
+
+    if (startTime < endTime) {
+      return currentTime >= startTime && currentTime < endTime;
+    } else {
+      return currentTime >= startTime || currentTime < endTime;
     }
-  }, [token])
+  }, [preferences.quiet_hours_start, preferences.quiet_hours_end]);
 
-  const update = useCallback(
-    async (field: string, value: boolean | number | number[]) => {
-      if (!token) return false
-      setSaving(true)
-      try {
-        const result = await updateNotificationPreferences(token, { [field]: value })
-        setPreferences(result.preferences)
-        toast.success('Notification preferences updated')
-        return true
-      } catch (_err) {
-        toast.error(_err instanceof Error ? _err.message : 'Failed to update notification preferences')
-        // Refresh to revert to server state
-        try {
-          await fetch()
-        } catch {
-          // Silent fail on refresh - user already saw the primary error
-        }
-        return false
-      } finally {
-        setSaving(false)
-      }
+  const updateQuietHours = useCallback(async (start: string | undefined, end: string | undefined) => {
+    await updatePreferences({
+      quiet_hours_start: start,
+      quiet_hours_end: end,
+    });
+  }, [updatePreferences]);
+
+  return {
+    preferences: preferences.notification_preferences,
+    isNotificationEnabled,
+    updateNotificationType,
+    emailDigestsEnabled: preferences.email_digests_enabled,
+    digestFrequency: preferences.digest_frequency,
+    isInQuietHours: isInQuietHours(),
+    updateQuietHours,
+    updateEmailDigests: async (enabled: boolean) => {
+      await updatePreferences({ email_digests_enabled: enabled });
     },
-    [token, fetch]
-  )
-
-  return { preferences, loading, saving, fetch, update }
+    updateDigestFrequency: async (frequency: string) => {
+      await updatePreferences({ digest_frequency: frequency });
+    },
+  };
 }

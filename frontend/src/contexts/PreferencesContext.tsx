@@ -14,6 +14,30 @@ export interface UserPreferences {
   hide_streaks: boolean;
   hide_gamification: boolean;
   preferred_content_variant: string;
+  // Dashboard layout customization
+  dashboard_layout: Record<string, any>;
+  sidebar_collapsed: boolean;
+  compact_mode: boolean;
+  // Favorite actions and shortcuts
+  favorite_actions: any[];
+  action_shortcuts: Record<string, string>;
+  // Notification preferences
+  notification_preferences: Record<string, any>;
+  email_digests_enabled: boolean;
+  digest_frequency: 'daily' | 'weekly' | 'monthly';
+  quiet_hours_start?: string;
+  quiet_hours_end?: string;
+  // Workflow and productivity settings
+  workflow_templates: any[];
+  default_list_view: 'grid' | 'list' | 'card';
+  auto_expand_details: boolean;
+  keyboard_shortcuts_enabled: boolean;
+  search_filters_saved: Record<string, any>;
+  // Productivity settings
+  focus_timer_duration: number;
+  break_duration: number;
+  enable_focus_timer: boolean;
+  enable_break_reminders: boolean;
 }
 
 interface PreferencesContextType {
@@ -35,6 +59,30 @@ const defaultPreferences: UserPreferences = {
   hide_streaks: false,
   hide_gamification: false,
   preferred_content_variant: 'default',
+  // Dashboard layout customization
+  dashboard_layout: {},
+  sidebar_collapsed: false,
+  compact_mode: false,
+  // Favorite actions and shortcuts
+  favorite_actions: [],
+  action_shortcuts: {},
+  // Notification preferences
+  notification_preferences: {},
+  email_digests_enabled: true,
+  digest_frequency: 'daily',
+  quiet_hours_start: undefined,
+  quiet_hours_end: undefined,
+  // Workflow and productivity settings
+  workflow_templates: [],
+  default_list_view: 'grid',
+  auto_expand_details: false,
+  keyboard_shortcuts_enabled: true,
+  search_filters_saved: {},
+  // Productivity settings
+  focus_timer_duration: 25,
+  break_duration: 5,
+  enable_focus_timer: false,
+  enable_break_reminders: false,
 };
 
 const PreferencesContext = createContext<PreferencesContextType>({
