@@ -1,0 +1,187 @@
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronRight, ChevronLeft } from 'lucide-react';
+import { apiClient } from '../../services/api';
+
+interface TreeNode {
+  id: string;
+  question: string;
+  yes_next: string | { action: string; result: string };
+  no_next: string | { action: string; result: string };
+}
+
+interface DecisionTree {
+  id: number;
+  title: string;
+  description: string;
+  category: string;
+  tree_data: {
+    root_node: string;
+    nodes: Record<string, TreeNode>;
+  };
+  view_count: number;
+  created_at: string;
+}
+
+export default function DecisionTreeBrowser() {
+  const [selectedTreeId, setSelectedTreeId] = useState<number | null>(null);
+  const [currentNodeId, setCurrentNodeId] = useState<string>('');
+
+  const { data: trees, isLoading } = useQuery({
+    queryKey: ['decision-trees'],
+    queryFn: async () => {
+      const response = await apiClient.get('/staff-knowledge/decision-trees');
+      return response.data as DecisionTree[];
+    },
+  });
+
+  const { data: selectedTree } = useQuery({
+    queryKey: ['decision-tree', selectedTreeId],
+    queryFn: async () => {
+      if (!selectedTreeId) return null;
+      const response = await apiClient.get(`/staff-knowledge/decision-trees/${selectedTreeId}`);
+      return response.data as DecisionTree;
+    },
+    enabled: !!selectedTreeId,
+  });
+
+  if (selectedTree && currentNodeId) {
+    const nodes = selectedTree.tree_data.nodes;
+    const currentNode = nodes[currentNodeId];
+
+    if (!currentNode) {
+      return (
+        <div className="max-w-3xl mx-auto">
+          <button
+            onClick={() => {
+              setSelectedTreeId(null);
+              setCurrentNodeId('');
+            }}
+            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 font-medium"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back to Trees
+          </button>
+          <div className="bg-green-50 border border-green-200 rounded-lg p-8 text-center">
+            <p className="text-green-800 text-lg font-medium">
+              Decision process complete!
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    const isYesResult = typeof currentNode.yes_next === 'object';
+    const isNoResult = typeof currentNode.no_next === 'object';
+
+    return (
+      <div className="max-w-3xl mx-auto">
+        <button
+          onClick={() => {
+            setSelectedTreeId(null);
+            setCurrentNodeId('');
+          }}
+          className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 font-medium"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          Back to Trees
+        </button>
+
+        <div className="bg-white border border-gray-200 rounded-lg p-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-8">
+            {selectedTree.title}
+          </h2>
+
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-8 mb-8 text-center">
+            <p className="text-xl font-semibold text-gray-900 mb-6">
+              {currentNode.question}
+            </p>
+
+            <div className="flex gap-4 justify-center">
+              <button
+                onClick={() =>
+                  setCurrentNodeId(
+                    typeof currentNode.yes_next === 'string'
+                      ? currentNode.yes_next
+                      : ''
+                  )
+                }
+                className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition"
+              >
+                Yes
+              </button>
+              <button
+                onClick={() =>
+                  setCurrentNodeId(
+                    typeof currentNode.no_next === 'string'
+                      ? currentNode.no_next
+                      : ''
+                  )
+                }
+                className="px-8 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition"
+              >
+                No
+              </button>
+            </div>
+          </div>
+
+          {isYesResult && typeof currentNode.yes_next === 'object' && (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
+              <h3 className="font-semibold text-green-900 mb-2">Result (Yes path):</h3>
+              <p className="text-green-800">{currentNode.yes_next.result}</p>
+            </div>
+          )}
+
+          {isNoResult && typeof currentNode.no_next === 'object' && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+              <h3 className="font-semibold text-red-900 mb-2">Result (No path):</h3>
+              <p className="text-red-800">{currentNode.no_next.result}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {isLoading && (
+        <div className="text-center py-12">
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+      )}
+
+      {!isLoading && (!trees || trees.length === 0) && (
+        <div className="text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
+          <p className="text-gray-600">No decision trees available yet.</p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {trees?.map(tree => (
+          <div
+            key={tree.id}
+            onClick={() => {
+              setSelectedTreeId(tree.id);
+              setCurrentNodeId(tree.tree_data.root_node);
+            }}
+            className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition cursor-pointer"
+          >
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              {tree.title}
+            </h3>
+            {tree.description && (
+              <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                {tree.description}
+              </p>
+            )}
+            <div className="flex items-center justify-between text-sm text-gray-600">
+              <span>{tree.category}</span>
+              <ChevronRight className="w-4 h-4" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
