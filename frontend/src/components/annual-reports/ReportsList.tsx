@@ -1,0 +1,130 @@
+import { useState } from 'react'
+import { Eye, Download, CheckCircle, AlertCircle } from 'lucide-react'
+import { AnnualReport } from '../../services/annual-reports-api'
+import ReportDetailsModal from './ReportDetailsModal'
+
+interface ReportsListProps {
+  reports: AnnualReport[]
+  onRefresh: () => Promise<void>
+}
+
+const STATUS_COLORS = {
+  draft: { bg: 'bg-gray-100', text: 'text-gray-800', icon: 'text-gray-500' },
+  generated: { bg: 'bg-blue-100', text: 'text-blue-800', icon: 'text-blue-500' },
+  validated: { bg: 'bg-green-100', text: 'text-green-800', icon: 'text-green-500' },
+  submitted: { bg: 'bg-purple-100', text: 'text-purple-800', icon: 'text-purple-500' },
+  rejected: { bg: 'bg-red-100', text: 'text-red-800', icon: 'text-red-500' },
+}
+
+export default function ReportsList({
+  reports,
+  onRefresh,
+}: ReportsListProps): React.ReactElement {
+  const [selectedReport, setSelectedReport] = useState<AnnualReport | null>(null)
+  const [showDetailsModal, setShowDetailsModal] = useState(false)
+
+  const handleViewDetails = (report: AnnualReport) => {
+    setSelectedReport(report)
+    setShowDetailsModal(true)
+  }
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    })
+  }
+
+  return (
+    <>
+      <div className="bg-white rounded-lg shadow overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-gray-50 border-b">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+                Fiscal Year
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+                State
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+                Library
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+                Status
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+                Created
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {reports.map((report) => {
+              const statusConfig = STATUS_COLORS[report.status as keyof typeof STATUS_COLORS] || STATUS_COLORS.draft
+              return (
+                <tr key={report.id} className="hover:bg-gray-50">
+                  <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                    FY{report.fiscal_year}
+                  </td>
+                  <td className="px-6 py-4 text-sm text-gray-700">{report.state_code}</td>
+                  <td className="px-6 py-4 text-sm text-gray-700">{report.library_name}</td>
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-2">
+                      {report.is_validated ? (
+                        <CheckCircle className="w-4 h-4 text-green-600" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 text-yellow-600" />
+                      )}
+                      <span
+                        className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${statusConfig.bg} ${statusConfig.text}`}
+                      >
+                        {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-gray-700">
+                    {formatDate(report.created_at)}
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleViewDetails(report)}
+                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm"
+                        title="View details"
+                      >
+                        <Eye className="w-4 h-4" />
+                        View
+                      </button>
+                      {report.status !== 'draft' && (
+                        <button
+                          className="inline-flex items-center gap-1 text-green-600 hover:text-green-800 text-sm"
+                          title="Download report"
+                        >
+                          <Download className="w-4 h-4" />
+                          Export
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Details Modal */}
+      {showDetailsModal && selectedReport && (
+        <ReportDetailsModal
+          report={selectedReport}
+          onClose={() => setShowDetailsModal(false)}
+          onRefresh={onRefresh}
+        />
+      )}
+    </>
+  )
+}
