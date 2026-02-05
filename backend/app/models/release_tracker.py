@@ -125,7 +125,6 @@ class TrackerBook(Base):
     )
     raw_categories = Column(JSONB, server_default="[]")
     publisher = Column(String(255))
-    publisher_id = Column(Integer, ForeignKey("publishers.id", ondelete="SET NULL"), nullable=True, index=True)
     page_count = Column(Integer)
     language = Column(String(10), default="en")
 
@@ -149,7 +148,6 @@ class TrackerBook(Base):
 
     # Relationships
     author = relationship("TrackerAuthor", back_populates="books")
-    publisher = relationship("Publisher", foreign_keys="TrackerBook.publisher_id", lazy="select")
 
     @property
     def author_name(self) -> str | None:
