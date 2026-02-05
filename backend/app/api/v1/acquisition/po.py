@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....core.email import send_email
+from ....core.exceptions import APIError
 from ....models.user import User, UserRole
 from ....schemas.acquisition import (
     POItemCreate, POItemResponse, POItemUpdate,
@@ -83,7 +84,7 @@ async def list_purchase_orders(
             current_user=current_user,
         )
         return result
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error listing purchase orders: {str(e)}")
@@ -104,7 +105,7 @@ async def create_purchase_order(
         po = await facade.create_purchase_order(po_in, current_user)
         logger.info(f"Created PO {po.po_number} by user {current_user.id}")
         return po
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error creating purchase order: {str(e)}")
@@ -124,7 +125,7 @@ async def get_purchase_order(
         facade = POFacadeService(db)
         po = await facade.get_purchase_order(po_id, current_user)
         return po
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error retrieving purchase order {po_id}: {str(e)}")
@@ -146,7 +147,7 @@ async def update_purchase_order(
         po = await facade.update_purchase_order(po_id, po_in, current_user)
         logger.info(f"Updated PO {po.po_number} by user {current_user.id}")
         return po
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error updating purchase order {po_id}: {str(e)}")
@@ -172,7 +173,7 @@ async def add_po_item(
         po_item = await facade.add_po_item(po_id, item_in, current_user)
         logger.info(f"Added item to PO {po_id} by user {current_user.id}")
         return po_item
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error adding item to PO {po_id}: {str(e)}")
@@ -195,7 +196,7 @@ async def delete_purchase_order_item(
         await facade.delete_po_item(po_id, item_id, current_user)
         logger.info(f"Deleted item {item_id} from PO {po_id} by user {current_user.id}")
         return Response(status_code=status.HTTP_204_NO_CONTENT)
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error deleting item {item_id} from PO {po_id}: {str(e)}")
@@ -218,7 +219,7 @@ async def update_purchase_order_item(
         po_item = await facade.update_po_item(po_id, item_id, item_update, current_user)
         logger.info(f"Updated item {item_id} in PO {po_id} by user {current_user.id}")
         return po_item
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error updating item {item_id} in PO {po_id}: {str(e)}")
@@ -344,7 +345,7 @@ async def validate_po_budget(
             exceeds_budget_by=exceeds_by,
             suggested_funds=suggested_funds
         )
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error validating budget for PO {po_id}: {str(e)}")
@@ -437,7 +438,7 @@ async def check_fund_budget(
             exceeds_budget_by=exceeds_by,
             suggested_funds=suggested_funds
         )
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error checking budget for fund {fund_id}: {str(e)}")
@@ -496,7 +497,7 @@ async def submit_for_approval(
         )
         logger.info(f"Submitted PO {po.po_number} for approval by user {current_user.id}")
         return po
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error submitting PO {po_id} for approval: {str(e)}")
@@ -543,7 +544,7 @@ async def approve_purchase_order(
         )
         logger.info(f"Approved PO {po.po_number} by user {current_user.id}")
         return po
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error approving PO {po_id}: {str(e)}")
@@ -590,7 +591,7 @@ async def reject_purchase_order(
         )
         logger.info(f"Rejected PO {po.po_number} by user {current_user.id}")
         return po
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error rejecting PO {po_id}: {str(e)}")
@@ -614,7 +615,7 @@ async def submit_to_vendor(
             f"Submitted PO {po.po_number} to vendor by user {current_user.id}"
         )
         return po
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error submitting PO {po_id} to vendor: {str(e)}")
@@ -664,7 +665,7 @@ async def receive_order(
         )
         logger.info(f"Received items for PO {po.po_number} by user {current_user.id}")
         return po
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error receiving order {po_id}: {str(e)}")
@@ -706,7 +707,7 @@ async def download_purchase_order_pdf(
                 "Content-Disposition": f"attachment; filename=PO_{po.po_number}.pdf"
             },
         )
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error generating PDF for PO {po_id}: {str(e)}")
@@ -765,7 +766,7 @@ async def email_purchase_order_to_vendor(
         background_tasks.add_task(asyncio.create_task, _send_vendor_email())
 
         return {"message": f"Purchase order being emailed to {po.vendor.email}"}
-    except HTTPException:
+    except (HTTPException, APIError):
         raise
     except Exception as e:
         logger.exception(f"Error preparing email for PO {po_id}: {str(e)}")
