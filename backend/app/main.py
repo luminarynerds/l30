@@ -422,16 +422,14 @@ app.include_router(end_of_shift.router, prefix="/api/v1")
 app.include_router(branches.router, prefix="/api/v1")
 app.include_router(consortiums.router, prefix="/api/v1")
 
-<<<<<<< HEAD
 # Focus time management for deep work scheduling
 app.include_router(focus_time.router, prefix="/api/v1")
 
 # Patron boundary management for staff protection
 app.include_router(patron_boundaries.router, prefix="/api/v1")
-=======
+
 # Joy capture system
 app.include_router(joy_capture.router, prefix="/api/v1")
->>>>>>> pr-546-rebase
 
 # Task batching for staff efficiency
 app.include_router(task_batching.router, prefix="/api/v1")
