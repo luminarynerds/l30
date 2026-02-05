@@ -1,0 +1,354 @@
+/**
+ * Resource Distribution Panel
+ *
+ * Staff interface to select, preview, and send resource handouts.
+ */
+
+import { useState } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { Plus, X, Eye, Send, CheckCircle, BookOpen } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import * as techBookingAPI from '@/services/tech-booking-api'
+
+interface ResourceDistributionPanelProps {
+  booking: techBookingAPI.BookingDetailResponse
+  onResourcesSent: () => void
+}
+
+export function ResourceDistributionPanel({
+  booking,
+  onResourcesSent,
+}: ResourceDistributionPanelProps) {
+  const [selectedResources, setSelectedResources] = useState<number[]>([])
+  const [newResource, setNewResource] = useState({
+    title: '',
+    description: '',
+    resource_url: '',
+    resource_type: '',
+  })
+  const [previewResource, setPreviewResource] = useState<
+    techBookingAPI.TechResourceHandout | null
+  >(null)
+  const [isAddingNew, setIsAddingNew] = useState(false)
+
+  // Mock library resources - in real app, fetch from API
+  const libraryResources: Partial<techBookingAPI.TechResourceHandout>[] = [
+    {
+      title: 'Email Basics Guide',
+      description: 'Step-by-step guide to email setup, sending, and managing inbox',
+      resource_type: 'PDF Guide',
+      resource_url: '#',
+    },
+    {
+      title: 'Password Security Checklist',
+      description: 'Best practices for creating and managing strong passwords',
+      resource_type: 'Checklist',
+      resource_url: '#',
+    },
+    {
+      title: 'Smartphone Tips & Tricks',
+      description: 'Common smartphone features and how to use them',
+      resource_type: 'Video Playlist',
+      resource_url: '#',
+    },
+    {
+      title: 'Online Safety Resources',
+      description: 'Protecting yourself from scams and phishing',
+      resource_type: 'Website Link',
+      resource_url: '#',
+    },
+    {
+      title: 'Resume Building Template',
+      description: 'Template and tips for creating an effective resume',
+      resource_type: 'Google Docs',
+      resource_url: '#',
+    },
+  ]
+
+  const addResourceMutation = useMutation({
+    mutationFn: (data: Partial<techBookingAPI.TechResourceHandout>) =>
+      techBookingAPI.addResourceHandout(booking.id, data),
+    onSuccess: () => {
+      toast.success('Resource added to booking')
+      setNewResource({ title: '', description: '', resource_url: '', resource_type: '' })
+      setIsAddingNew(false)
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to add resource')
+    },
+  })
+
+  const sendResourcesMutation = useMutation({
+    mutationFn: () => techBookingAPI.sendResourcesToPatron(booking.id),
+    onSuccess: () => {
+      toast.success('Resources sent to patron!')
+      setSelectedResources([])
+      onResourcesSent()
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to send resources')
+    },
+  })
+
+  const toggleResource = (index: number) => {
+    setSelectedResources((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+    )
+  }
+
+  const handleAddResource = () => {
+    if (!newResource.title) {
+      toast.error('Please enter a resource title')
+      return
+    }
+
+    addResourceMutation.mutate({
+      title: newResource.title,
+      description: newResource.description || undefined,
+      resource_url: newResource.resource_url || undefined,
+      resource_type: newResource.resource_type || undefined,
+      topics: [booking.topic],
+    })
+  }
+
+  const handleSendResources = () => {
+    if (selectedResources.length === 0) {
+      toast.error('Please select at least one resource')
+      return
+    }
+
+    // In real app, would send selected resources
+    sendResourcesMutation.mutate()
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-5 h-5" />
+            <CardTitle>Resource Handouts</CardTitle>
+          </div>
+          <Badge variant="outline">
+            {booking.resources?.length || 0} selected
+          </Badge>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {/* Library Resources */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-semibold">Library Resources</Label>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsAddingNew(!isAddingNew)}
+            >
+              <Plus className="w-4 h-4 mr-1" />
+              Add Custom
+            </Button>
+          </div>
+
+          {/* Add Custom Resource Form */}
+          {isAddingNew && (
+            <div className="p-3 bg-blue-50 rounded border border-blue-200 space-y-2">
+              <div>
+                <Label htmlFor="title" className="text-xs">Title</Label>
+                <Input
+                  id="title"
+                  value={newResource.title}
+                  onChange={(e) =>
+                    setNewResource({ ...newResource, title: e.target.value })
+                  }
+                  placeholder="Resource title"
+                  className="mt-1 text-sm"
+                />
+              </div>
+              <div>
+                <Label htmlFor="description" className="text-xs">Description</Label>
+                <Textarea
+                  id="description"
+                  value={newResource.description}
+                  onChange={(e) =>
+                    setNewResource({ ...newResource, description: e.target.value })
+                  }
+                  placeholder="Brief description"
+                  rows={2}
+                  className="mt-1 text-sm"
+                />
+              </div>
+              <div>
+                <Label htmlFor="url" className="text-xs">URL (optional)</Label>
+                <Input
+                  id="url"
+                  value={newResource.resource_url}
+                  onChange={(e) =>
+                    setNewResource({ ...newResource, resource_url: e.target.value })
+                  }
+                  placeholder="https://..."
+                  className="mt-1 text-sm"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  onClick={handleAddResource}
+                  disabled={addResourceMutation.isPending}
+                  className="flex-1"
+                >
+                  Add Resource
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setIsAddingNew(false)}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Resource List */}
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {libraryResources.map((resource, index) => (
+              <div
+                key={index}
+                className="p-3 bg-gray-50 rounded border border-gray-200 flex items-start gap-3"
+              >
+                <Checkbox
+                  id={`resource-${index}`}
+                  checked={selectedResources.includes(index)}
+                  onCheckedChange={() => toggleResource(index)}
+                  className="mt-1"
+                />
+                <div className="flex-1 min-w-0">
+                  <Label
+                    htmlFor={`resource-${index}`}
+                    className="text-sm font-medium text-gray-900 cursor-pointer"
+                  >
+                    {resource.title}
+                  </Label>
+                  {resource.description && (
+                    <p className="text-xs text-gray-600 mt-1">
+                      {resource.description}
+                    </p>
+                  )}
+                  {resource.resource_type && (
+                    <Badge variant="secondary" className="text-xs mt-2">
+                      {resource.resource_type}
+                    </Badge>
+                  )}
+                </div>
+                {resource.resource_url && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setPreviewResource(resource as any)}
+                  >
+                    <Eye className="w-4 h-4" />
+                  </Button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Already Added Resources */}
+        {booking.resources && booking.resources.length > 0 && (
+          <div className="space-y-2 p-3 bg-green-50 rounded border border-green-200">
+            <div className="text-sm font-semibold text-green-900">
+              ✓ {booking.resources.length} Resource{booking.resources.length !== 1 ? 's' : ''} Ready
+            </div>
+            <div className="space-y-1">
+              {booking.resources.map((resource) => (
+                <div key={resource.id} className="text-xs text-green-800 flex items-center gap-2">
+                  <CheckCircle className="w-3 h-3" />
+                  {resource.title}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Selection Summary */}
+        {selectedResources.length > 0 && (
+          <div className="p-3 bg-blue-50 rounded border border-blue-200">
+            <div className="text-sm font-semibold text-blue-900 mb-2">
+              {selectedResources.length} resource{selectedResources.length !== 1 ? 's' : ''} selected
+            </div>
+            <div className="text-xs text-blue-800">
+              These will be sent to {booking.contact_email || 'the patron'} via email
+            </div>
+          </div>
+        )}
+
+        {/* Send Button */}
+        <Button
+          onClick={handleSendResources}
+          disabled={
+            selectedResources.length === 0 || sendResourcesMutation.isPending
+          }
+          className="w-full bg-green-600 hover:bg-green-700 text-white"
+          size="lg"
+        >
+          <Send className="w-4 h-4 mr-2" />
+          {sendResourcesMutation.isPending
+            ? 'Sending...'
+            : `Send ${selectedResources.length || 'Resources'}`}
+        </Button>
+      </CardContent>
+
+      {/* Preview Dialog */}
+      <Dialog open={!!previewResource} onOpenChange={() => setPreviewResource(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{previewResource?.title}</DialogTitle>
+            <DialogDescription>{previewResource?.description}</DialogDescription>
+          </DialogHeader>
+
+          {previewResource?.resource_url && (
+            <div className="space-y-3">
+              <div className="p-4 bg-gray-100 rounded flex items-center justify-center min-h-64">
+                <div className="text-center">
+                  <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                  <p className="text-sm text-gray-600">
+                    Resource preview would display here
+                  </p>
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="mt-3"
+                  >
+                    <a href={previewResource.resource_url} target="_blank" rel="noopener noreferrer">
+                      Open Full Resource
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </Card>
+  )
+}
+
+export default ResourceDistributionPanel
