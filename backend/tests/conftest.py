@@ -126,13 +126,40 @@ async def ensure_tables_created():
 
 @pytest.fixture
 async def test_db():
-    """Create a test database session."""
+    """Create a test database session with cleanup between tests."""
     await ensure_tables_created()
-    
+
     SessionLocal = get_session_factory()
-    async with SessionLocal() as session:
+    session = SessionLocal()
+
+    try:
         yield session
+    finally:
+        # Rollback any uncommitted transactions
         await session.rollback()
+        await session.close()
+
+        # Clean up test data to prevent unique constraint violations
+        # For SQLite, we need to disable foreign key constraints first
+        engine = get_engine()
+        async with engine.begin() as conn:
+            try:
+                # Disable FK constraints temporarily
+                await conn.exec_driver_sql('PRAGMA foreign_keys = OFF')
+
+                # Delete from all tables in reverse order (respecting FK dependencies)
+                from app.core.database import Base
+                for table in reversed(Base.metadata.sorted_tables):
+                    try:
+                        await conn.exec_driver_sql(f'DELETE FROM "{table.name}"')
+                    except Exception:
+                        pass
+
+                # Re-enable FK constraints
+                await conn.exec_driver_sql('PRAGMA foreign_keys = ON')
+            except Exception:
+                # Cleanup errors shouldn't break tests
+                pass
 
 
 @pytest.fixture
