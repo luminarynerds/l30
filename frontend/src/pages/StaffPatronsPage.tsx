@@ -196,6 +196,7 @@ import {
   RefreshCcw,
   Undo2,
   PauseCircle,
+  Barcode,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
@@ -215,6 +216,7 @@ import {
   getStatusAvatarClasses,
   type PatronStatus,
 } from "../components/staff/patrons"
+import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 
 type StatusFilter = "all" | "active" | "blocked"
 type FinesSubTab = "unpaid" | "history" | "payments" | "plan" | "analytics"
@@ -272,6 +274,9 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [editForm, setEditForm] = useState<Partial<Patron>>({})
   const [isSaving, setIsSaving] = useState(false)
   const [isTogglingBlock, setIsTogglingBlock] = useState(false)
+
+  // Card scan modal state
+  const [isCardScanOpen, setIsCardScanOpen] = useState(false)
 
   // Detail tabs
   const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history" | "communication">("profile")
@@ -1558,6 +1563,13 @@ export default function StaffPatronsPage(): React.ReactElement {
                 Search and manage library patrons
               </p>
             </div>
+            <button
+              onClick={() => setIsCardScanOpen(true)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium transition-colors"
+            >
+              <Barcode className="w-5 h-5" />
+              Scan Card
+            </button>
           </div>
 
           {/* Statistics Dashboard */}
@@ -4300,6 +4312,9 @@ export default function StaffPatronsPage(): React.ReactElement {
           </div>
         </div>
       )}
+
+      {/* Card Scan Modal */}
+      <CardScanModal isOpen={isCardScanOpen} onClose={() => setIsCardScanOpen(false)} />
     </div>
   )
 }
