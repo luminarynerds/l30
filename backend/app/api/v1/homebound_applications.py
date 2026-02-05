@@ -889,42 +889,192 @@ def _build_enrollment_response(
 @router.get("/enrollment/my/pause")
 async def get_enrollment_my_pause(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated),
 ):
-    """Get /enrollment/my/pause information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about pausing homebound enrollment.
+
+    Returns current enrollment status and pause capabilities.
+    """
+    result = await db.execute(
+        select(HomeboundEnrollment)
+        .where(HomeboundEnrollment.patron_id == current_user.id)
+    )
+    enrollment = result.scalar_one_or_none()
+
+    if not enrollment:
+        return {
+            "endpoint": "POST /homebound/enrollment/my/pause",
+            "description": "Pause your homebound enrollment",
+            "enrolled": False,
+            "message": "No active enrollment found",
+        }
+
+    return {
+        "endpoint": "POST /homebound/enrollment/my/pause",
+        "description": "Pause your homebound enrollment",
+        "enrolled": True,
+        "current_status": enrollment.status.value,
+        "can_pause": enrollment.status == HomeboundEnrollmentStatus.active,
+        "optional_parameters": {
+            "pause_until": "Date to automatically resume (YYYY-MM-DD)",
+            "reason": "Reason for pausing (optional)",
+        },
+        "notes": "Your deliveries will be temporarily stopped. You can resume at any time.",
+    }
 
 
 
 @router.get("/enrollment/my/preferences")
 async def get_enrollment_my_preferences(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated),
 ):
-    """Get /enrollment/my/preferences information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get current reading preferences for user's homebound enrollment.
+
+    Returns the patron's reading preference profile if enrolled.
+    """
+    # Get patron's enrollment
+    enrollment_result = await db.execute(
+        select(HomeboundEnrollment)
+        .where(HomeboundEnrollment.patron_id == current_user.id)
+    )
+    enrollment = enrollment_result.scalar_one_or_none()
+
+    if not enrollment:
+        return {
+            "endpoint": "PATCH /homebound/enrollment/my/preferences",
+            "description": "Update your reading preferences",
+            "enrolled": False,
+            "message": "No enrollment found",
+        }
+
+    # Get reading preferences
+    result = await db.execute(
+        select(ReadingPreferenceProfile)
+        .where(ReadingPreferenceProfile.enrollment_id == enrollment.id)
+    )
+    prefs = result.scalar_one_or_none()
+
+    if not prefs:
+        return {
+            "endpoint": "PATCH /homebound/enrollment/my/preferences",
+            "description": "Update your reading preferences",
+            "enrolled": True,
+            "preferences": None,
+            "message": "No preferences profile found",
+        }
+
+    return {
+        "endpoint": "PATCH /homebound/enrollment/my/preferences",
+        "description": "Update your reading preferences",
+        "enrolled": True,
+        "current_preferences": ReadingPreferenceProfileResponse.model_validate(prefs).model_dump(),
+        "updatable_fields": [
+            "preferred_genres",
+            "preferred_formats",
+            "preferred_authors",
+            "reading_level",
+            "interests",
+            "exclusions",
+            "items_per_delivery",
+            "prefer_fiction",
+            "prefer_nonfiction",
+            "prefer_large_print",
+            "prefer_audiobooks",
+        ],
+    }
 
 
 
 @router.get("/enrollment/my/resume")
 async def get_enrollment_my_resume(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated),
 ):
-    """Get /enrollment/my/resume information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about resuming paused homebound enrollment.
+
+    Returns current pause status and resume capabilities.
+    """
+    result = await db.execute(
+        select(HomeboundEnrollment)
+        .where(HomeboundEnrollment.patron_id == current_user.id)
+    )
+    enrollment = result.scalar_one_or_none()
+
+    if not enrollment:
+        return {
+            "endpoint": "POST /homebound/enrollment/my/resume",
+            "description": "Resume your paused homebound enrollment",
+            "enrolled": False,
+            "message": "No enrollment found",
+        }
+
+    return {
+        "endpoint": "POST /homebound/enrollment/my/resume",
+        "description": "Resume your paused homebound enrollment",
+        "enrolled": True,
+        "current_status": enrollment.status.value,
+        "can_resume": enrollment.status == HomeboundEnrollmentStatus.paused,
+        "paused_at": enrollment.paused_at.isoformat() if enrollment.paused_at else None,
+        "pause_reason": enrollment.pause_reason,
+        "pause_until": enrollment.pause_until.isoformat() if enrollment.pause_until else None,
+        "notes": "Resuming will reactivate your deliveries and calculate your next delivery date.",
+    }
 
 
 
 @router.get("/item-requests")
 async def get_item_requests(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_authenticated),
 ):
-    """Get /item-requests information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about creating item requests.
+
+    Returns guidance on how to request items for next delivery.
+    """
+    # Check if user has active enrollment
+    enrollment_result = await db.execute(
+        select(HomeboundEnrollment)
+        .where(
+            HomeboundEnrollment.patron_id == current_user.id,
+            HomeboundEnrollment.status == HomeboundEnrollmentStatus.active
+        )
+    )
+    enrollment = enrollment_result.scalar_one_or_none()
+
+    if not enrollment:
+        return {
+            "endpoint": "POST /homebound/item-requests",
+            "description": "Request specific items for your next delivery",
+            "enrolled": False,
+            "can_request": False,
+            "message": "You must have an active homebound enrollment to request items",
+        }
+
+    # Get count of pending requests
+    pending_count_result = await db.execute(
+        select(func.count(HomeboundItemRequest.id)).where(
+            HomeboundItemRequest.enrollment_id == enrollment.id,
+            HomeboundItemRequest.fulfilled == False
+        )
+    )
+    pending_count = pending_count_result.scalar() or 0
+
+    return {
+        "endpoint": "POST /homebound/item-requests",
+        "description": "Request specific items for your next delivery",
+        "enrolled": True,
+        "can_request": True,
+        "enrollment_id": enrollment.id,
+        "next_delivery": enrollment.next_scheduled_delivery.isoformat() if enrollment.next_scheduled_delivery else None,
+        "pending_requests": pending_count,
+        "required_fields": ["request_type", "title"],
+        "optional_fields": ["author", "isbn", "catalog_item_id", "notes", "priority"],
+        "request_types": ["specific_item", "subject_area", "author_works", "similar_to"],
+        "notes": "Requests will be fulfilled for your next scheduled delivery.",
+    }
 

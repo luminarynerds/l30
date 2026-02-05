@@ -1,3 +1,12 @@
+<!--
+Title: WCAG Accessibility Audit Report
+Purpose: Comprehensive WCAG 2.1 audit findings and recommendations
+Owner: QA Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: accessibility
+-->
+
 # WCAG 2.1 AA Accessibility Audit Report
 ## Little Schitt's Creek Library System - Frontend
 

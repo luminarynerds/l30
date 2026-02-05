@@ -29,6 +29,17 @@ docker --version && docker-compose --version
 python3 --version && node --version && npm --version
 ```
 
+### Supported Versions
+
+**Node.js:**
+- **Required:** Node.js 20 or newer (20 LTS recommended)
+- **Not Supported:** Node.js 18 and earlier
+- All CI/CD workflows use Node 20
+
+**Python:**
+- **Required:** Python 3.11 or newer
+- Production runs Python 3.11
+
 ---
 
 ## Setup Steps

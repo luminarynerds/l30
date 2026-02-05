@@ -1,3 +1,12 @@
+<!--
+Title: Accessibility Audit Index
+Purpose: Navigation guide for accessibility documentation
+Owner: QA Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: accessibility
+-->
+
 # Accessibility Audit - Document Index
 ## Little Schitt's Creek Library System - WCAG 2.1 AA
 

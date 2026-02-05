@@ -1,3 +1,12 @@
+<!--
+Title: LSC Library Staff Quick Reference
+Purpose: Quick reference guide for daily staff operations and procedures
+Owner: Training Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: training
+-->
+
 # LSC Library Staff Quick Reference
 
 **Version**: 1.0

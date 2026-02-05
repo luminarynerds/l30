@@ -1,3 +1,12 @@
+<!--
+Title: Monitoring Documentation Index
+Purpose: Monitoring documentation navigation and overview
+Owner: Operations Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: operations
+-->
+
 # Monitoring & Alerting System - Documentation Index
 
 ## Overview

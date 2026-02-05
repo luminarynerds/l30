@@ -1,6 +1,15 @@
+<!--
+Title: LSC Records Visibility Debug - START HERE
+Purpose: Debug guide for LSC records visibility issues (privacy filters)
+Owner: Engineering Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: debug
+-->
+
 # LSC Records Visibility Debug - START HERE
 
-**Status:** ✓ Debug Complete
+**Status:** Debug Complete
 **Branch:** `claude/debug-lsc-records-wjkei`
 **Commits:** 2 (50bfadd8, d9777f62)
 **Total Documentation:** 4 comprehensive files, 1539+ lines

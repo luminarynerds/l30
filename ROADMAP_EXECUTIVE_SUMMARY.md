@@ -1,3 +1,12 @@
+<!--
+Title: Little Schitt to Full ILS: Executive Summary
+Purpose: 26-week transformation roadmap from internal ops to full Integrated Library System
+Owner: Product Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: roadmap
+-->
+
 # Little Schitt to Full ILS: Executive Summary
 
 ## Vision

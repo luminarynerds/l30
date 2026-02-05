@@ -1,3 +1,12 @@
+<!--
+Title: Roadmap Documentation Overview
+Purpose: Roadmap documentation navigation and overview
+Owner: Product Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: roadmap
+-->
+
 # Little Schitt ILS Roadmap
 
 This directory contains comprehensive documentation for transforming Little Schitt from an internal library operations system into a complete, Toronto Public Library-comparable Integrated Library System.
@@ -253,4 +262,3 @@ These documents are **living documents**:
 **Last Updated:** 2026-01-31
 **Status:** Ready for Approval
 **Maintainer:** LSC Development Team
-

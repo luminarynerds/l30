@@ -1,3 +1,12 @@
+<!--
+Title: Test Accounts Quick Reference
+Purpose: Test account credentials and usage guide
+Owner: QA Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: testing
+-->
+
 # Test Accounts Quick Reference
 
 ## Quick Login Credentials
