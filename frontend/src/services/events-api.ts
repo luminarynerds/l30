@@ -155,6 +155,7 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
     if (filters.tag) params.set('tag', filters.tag)
     if (filters.featured_only) params.set('featured_only', 'true')
     if (filters.series_id) params.set('series_id', filters.series_id)
+    if (filters.search) params.set('search', filters.search)
     if (filters.page) params.set('page', String(filters.page))
     if (filters.per_page) params.set('per_page', String(filters.per_page))
 
