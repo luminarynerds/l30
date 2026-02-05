@@ -188,10 +188,15 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
           `/api/v1/catalog/search?${params.toString()}`
         )
 
+        // Validate response structure
+        if (!response || typeof response !== 'object') {
+          throw new Error('Invalid search response format')
+        }
+
         setSearchResults(response)
 
-        // Fetch availability for all items
-        if (response.items.length > 0) {
+        // Fetch availability for all items - validate items array exists
+        if (Array.isArray(response.items) && response.items.length > 0) {
           await fetchAvailability(response.items)
         }
       } catch (err) {
@@ -207,6 +212,11 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
      * Fetch availability information for items
      */
     const fetchAvailability = useCallback(async (items: CatalogItem[]) => {
+      // Validate items is an array before processing
+      if (!Array.isArray(items) || items.length === 0) {
+        return
+      }
+
       try {
         const availabilityData: Record<string, AvailabilityInfo> = {}
 
@@ -216,7 +226,9 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
             .then((data) => {
               availabilityData[item.id] = data
             })
-            .catch(() => {
+            .catch((err) => {
+              // Log error instead of silently failing
+              console.warn(`Failed to fetch availability for item ${item.id}:`, err)
               // Set a default unavailable state if fetch fails
               availabilityData[item.id] = {
                 item_id: item.id,
@@ -231,8 +243,8 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         await Promise.all(promises)
         setAvailability(availabilityData)
       } catch (err) {
-        // Silently fail - don't block UI if availability fails
-        console.error('Failed to fetch availability:', err)
+        // Log error for debugging - don't block UI if availability fails
+        console.error('Failed to fetch availability batch:', err)
       }
     }, [])
 
@@ -319,6 +331,22 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         return `${availInfo.available_copies} of ${availInfo.total_copies}`
       } else {
         return 'Not available'
+      }
+    }
+
+    const parseAvailabilityDate = (dateString?: string): string | null => {
+      if (!dateString) return null
+      try {
+        const date = new Date(dateString)
+        // Validate the date is valid
+        if (isNaN(date.getTime())) {
+          console.warn(`Invalid date string: ${dateString}`)
+          return null
+        }
+        return date.toLocaleDateString()
+      } catch {
+        console.warn(`Failed to parse date: ${dateString}`)
+        return null
       }
     }
 
@@ -597,9 +625,14 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                             {getAvailabilityLabel(itemAvailability)}
                           </p>
                           {itemAvailability.next_available_date && itemAvailability.status !== 'available' && (
-                            <p className="text-xs text-lsc-dark/60 mt-1">
-                              Next: {new Date(itemAvailability.next_available_date).toLocaleDateString()}
-                            </p>
+                            (() => {
+                              const nextDate = parseAvailabilityDate(itemAvailability.next_available_date)
+                              return nextDate ? (
+                                <p className="text-xs text-lsc-dark/60 mt-1">
+                                  Next: {nextDate}
+                                </p>
+                              ) : null
+                            })()
                           )}
                         </div>
                       )}

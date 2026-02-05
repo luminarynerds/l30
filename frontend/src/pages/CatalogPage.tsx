@@ -1156,7 +1156,7 @@ export default function CatalogPage(): React.ReactElement {
             )}
 
             {/* Pagination - when preferPagination is enabled */}
-            {preferPagination && data.pages > 1 && (
+            {preferPagination && data.total_pages > 1 && (
               <div className="flex items-center justify-center gap-2 pt-4">
                 <button
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
@@ -1167,11 +1167,11 @@ export default function CatalogPage(): React.ReactElement {
                   {t('common.previous')}
                 </button>
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                  {t('catalog.pageOf', { current: currentPage, total: data.pages })}
+                  {t('catalog.pageOf', { current: currentPage, total: data.total_pages })}
                 </span>
                 <button
-                  onClick={() => setCurrentPage(p => Math.min(data.pages, p + 1))}
-                  disabled={currentPage === data.pages}
+                  onClick={() => setCurrentPage(p => Math.min(data.total_pages, p + 1))}
+                  disabled={currentPage === data.total_pages}
                   className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lsc-cream dark:hover:bg-lsc-brown"
                   aria-label={t('common.next')}
                 >
