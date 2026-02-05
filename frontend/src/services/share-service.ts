@@ -261,7 +261,7 @@ export async function getShareStats(
 ): Promise<ShareStats | null> {
   try {
     const response = await fetchApi(
-      `/v1/sharing/stats/${resourceType}/${resourceId}`,
+      `/sharing/stats/${resourceType}/${resourceId}`,
       { method: 'GET' }
     )
 
