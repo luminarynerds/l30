@@ -291,6 +291,18 @@ from .outreach import (
     VisitStatus, VisitType, InstitutionalCardStatus, BulkCheckoutStatus,
     OutreachNotificationType, OutreachNotificationChannel
 )
+from .partner_collaboration import (
+    SharedEvent, SharedEventType, SharedEventStatus,
+    ResourceSharingRequest, ResourceRequestType, ResourceRequestStatus,
+    CoSponsoredProgram, CoSponsoredProgramStatus, ProgramSession,
+    PartnerContactDirectory,
+    PartnershipMeeting, MeetingType,
+    PartnershipAgreement, MOUStatus, AgreementAmendment,
+    JointGrantOpportunity, GrantOpportunityStatus,
+    PartnerImpactReport, ImpactMetric, ImpactMetricType,
+    PartnerRecognition, RecognitionType,
+    ThankYouMessage
+)
 from .review_response import (
     EventReviewResponse, StrainReviewResponse, IndieEbookReviewResponse,
     ResponseModerationStatus
