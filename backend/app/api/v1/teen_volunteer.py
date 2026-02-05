@@ -20,7 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...core.security import get_current_user
+# from ...core.security import get_current_user
 from ...models.user import User, UserRole
 from ...schemas.teen_volunteer import (
     TeenVolunteerRegister, TeenVolunteerProfile, TeenVolunteerUpdate,

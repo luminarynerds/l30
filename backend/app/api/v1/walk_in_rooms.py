@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...core.security import get_current_user
+# from ...core.security import get_current_user
 from ...models.room import Room, RoomOccupancySensor, RoomQueue, RoomReservation
 from ...models.user import User
 from ...services.walk_in_service import (
