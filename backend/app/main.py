@@ -18,7 +18,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties, indie_stripe_connect, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
-                     learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, marketing, material_cost, meta_tags, monitoring,
+                     learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, manga_cataloging, marketing, material_cost, meta_tags, monitoring,
                      notifications, organization_features, outreach, patron_communication,
                      patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, sip2, sparql, social_sharing, staff,
@@ -321,6 +321,7 @@ app.include_router(public_records.router, prefix="/api/v1")
 app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
+app.include_router(manga_cataloging.router, prefix="/api/v1")
 
 # Publisher and Manga data management
 app.include_router(publishers.router, prefix="/api/v1")
