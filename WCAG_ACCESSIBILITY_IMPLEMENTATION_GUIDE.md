@@ -1,3 +1,12 @@
+<!--
+Title: WCAG Accessibility Implementation Guide
+Purpose: Implementation guide with code examples for WCAG compliance
+Owner: Engineering Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: accessibility
+-->
+
 # WCAG 2.1 AA Accessibility Implementation Guide
 ## Little Schitt's Creek Library System - Frontend
 

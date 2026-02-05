@@ -1,3 +1,12 @@
+<!--
+Title: LSC Library System - Deployment Checklist
+Purpose: Step-by-step deployment procedures with verification steps
+Owner: Operations Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: deployment
+-->
+
 # LSC Library System - Deployment Checklist
 
 **Last Updated:** 2026-02-02

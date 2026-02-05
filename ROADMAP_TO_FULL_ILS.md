@@ -1,3 +1,12 @@
+<!--
+Title: Complete Path to Integrated Library System
+Purpose: Complete transformation roadmap to full ILS
+Owner: Product Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: roadmap
+-->
+
 # Little Schitt Roadmap to Full ILS Excellence
 
 Goal: Transform LSC from internal-only operations system to a complete public-facing Integrated Library System (ILS) that rivals Toronto Public Library.

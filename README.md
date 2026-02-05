@@ -75,6 +75,17 @@ Full documentation index: [/docs/index.md](/docs/index.md)
 - Python 3.11+ for backend
 - Node.js 20+ for frontend
 
+### Supported Versions
+
+**Node.js:**
+- Required: Node.js 20 or newer (20 LTS recommended)
+- All CI/CD workflows use Node 20
+- Earlier versions (18 and below) are not supported
+
+**Python:**
+- Required: Python 3.11 or newer
+- Production runs Python 3.11
+
 ### Get Started in 3 Steps
 
 **Step 1: Clone and configure**

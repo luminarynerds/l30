@@ -1,3 +1,12 @@
+<!--
+Title: Security Vulnerability Audit Report
+Purpose: Security vulnerability assessment - cleared for go-live
+Owner: Security Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: security
+-->
+
 # Security Vulnerability Audit Report
 
 **Date:** 2026-01-31

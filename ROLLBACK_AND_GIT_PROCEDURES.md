@@ -1,3 +1,12 @@
+<!--
+Title: Rollback and Git Procedures
+Purpose: Emergency rollback and git procedures
+Owner: Operations Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: deployment
+-->
+
 # 🔄 Code Rollback and Git Procedures for LSC
 
 ## Proper Way to Clean Rebuild (Without Losing Data)

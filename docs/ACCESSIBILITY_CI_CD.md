@@ -316,7 +316,7 @@ npm run test:e2e:report
 **Common Causes:**
 
 1. **Different Node version**
-   - Use Node 18+ (CI uses 18)
+   - Use Node 20+ (CI uses 20)
    - Check `node --version`
 
 2. **Cache issues**

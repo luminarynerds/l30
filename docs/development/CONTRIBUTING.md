@@ -9,6 +9,23 @@ Thank you for your interest in contributing to the LSC Library System! This docu
 3. Create a feature branch: `git checkout -b feature/your-feature`
 4. Set up your development environment (see README.md)
 
+## Prerequisites
+
+Before contributing, ensure you have the following installed:
+
+**Required:**
+- Docker 20.10 or later
+- Docker Compose 1.29 or later
+- Python 3.11 or newer
+- Node.js 20 or newer (20 LTS recommended)
+- Git 2.30 or later
+
+**Supported Versions:**
+- **Node.js:** Version 20+ only (CI uses Node 20)
+- **Python:** Version 3.11+ only
+
+For detailed setup instructions, see [Development Setup Guide](/docs/development/setup.md).
+
 ## Development Setup
 
 ### Backend

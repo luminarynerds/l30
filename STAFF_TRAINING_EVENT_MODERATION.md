@@ -1,3 +1,12 @@
+<!--
+Title: Staff Training: Event Moderation
+Purpose: Event moderation training guide for staff
+Owner: Training Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: training
+-->
+
 # Staff Training Guide: Event Review Moderation
 
 **Version**: 1.0
