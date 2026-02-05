@@ -20,7 +20,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      learning_gamification, learning_lessons, learning_paths,
                      learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, manga_cataloging, marketing, material_cost, meta_tags, monitoring,
                      notifications, organization_features, outreach, partner_collaboration, patron_communication,
-                     patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
+                     patron_segmentation, perfectionism_antidotes, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, shift_swap, signage, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines, staff_medical_emergency_alerts,
                      staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, storytime, strategic, streaming, support, tech_booking, staff_tech_booking, threat_response, training,
@@ -416,6 +416,9 @@ app.include_router(end_of_day.router, prefix="/api/v1")
 # Multi-branch and consortium management
 app.include_router(branches.router, prefix="/api/v1")
 app.include_router(consortiums.router, prefix="/api/v1")
+
+# Perfectionism antidotes
+app.include_router(perfectionism_antidotes.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
