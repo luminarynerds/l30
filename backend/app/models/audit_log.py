@@ -54,9 +54,18 @@ class AuditAction(str, Enum):
     CIRCULATION_UNDO_CHECKOUT = "CIRCULATION_UNDO_CHECKOUT"  # Undid an accidental checkout within 5 minutes
     CIRCULATION_REVERSE_RETURN = "CIRCULATION_REVERSE_RETURN"  # Reversed a mistaken return
     CIRCULATION_REVERT_ITEM_STATUS = "CIRCULATION_REVERT_ITEM_STATUS"  # Reverted item status change
+    CIRCULATION_UNDO_HOLD = "CIRCULATION_UNDO_HOLD"  # Cancelled a recently placed hold
+    CIRCULATION_UNDO_RENEWAL = "CIRCULATION_UNDO_RENEWAL"  # Undid a recent renewal
     FINE_WAIVE = "FINE_WAIVE"  # Fine was waived by staff
     REVERT_FINE_WAIVE = "REVERT_FINE_WAIVE"  # Reverted a fine waiver
+    FINE_PAYMENT_REVERSED = "FINE_PAYMENT_REVERSED"  # Reversed a fine payment
+    PATRON_SUSPENSION_REVERSED = "PATRON_SUSPENSION_REVERSED"  # Reversed patron suspension
     PATRON_RESTORE = "PATRON_RESTORE"  # Restored a soft-deleted patron
+    # Soft delete actions
+    SOFT_DELETE = "SOFT_DELETE"  # Soft deleted an entity
+    ENTITY_RESTORED = "ENTITY_RESTORED"  # Restored a soft-deleted entity
+    # Settings reversions
+    SETTINGS_REVERTED = "SETTINGS_REVERTED"  # System setting was reverted
 
 
 class AuditLog(Base):
