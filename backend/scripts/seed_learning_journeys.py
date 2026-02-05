@@ -55,7 +55,7 @@ from app.models.learning import Course, Enrollment, UserPreferences
 from app.models.event import Event
 from app.models.event_registration import EventRegistration, RegistrationStatus
 from app.models.circulation import Checkout, Hold, HoldStatus, CheckoutStatus
-from app.models.reading import ReadingList, ReadingListItem
+from app.models.reading_list import ReadingList, ListItem
 from app.models.catalog import CatalogItem
 from app.models.inventory import ItemCopy
 
@@ -167,19 +167,18 @@ async def get_or_create_course(db, course_name: str, course_type: str = "digital
     In real app, courses are usually pre-seeded by admins.
     """
     result = await db.execute(
-        select(Course).where(Course.name == course_name).limit(1)
+        select(Course).where(Course.title == course_name).limit(1)
     )
     course = result.scalar_one_or_none()
 
     if not course:
         # Create a simple course for demonstration
         course = Course(
-            name=course_name,
+            title=course_name,
             description=f"Course: {course_name}",
-            course_type=course_type,
-            level="beginner",
-            is_active=True,
-            created_by_id=None,  # System-created
+            difficulty="beginner",
+            is_published=True,
+            access_level="patron",
         )
         db.add(course)
         await db.flush()
@@ -192,6 +191,17 @@ async def get_sample_catalog_items(db, count: int = 5):
     result = await db.execute(select(CatalogItem).limit(count))
     items = result.scalars().all()
     return items if items else []
+
+
+async def can_checkout_item(db, item_id: int) -> bool:
+    """Check if an item doesn't already have an active checkout."""
+    result = await db.execute(
+        select(Checkout).where(
+            Checkout.item_id == item_id,
+            Checkout.status == CheckoutStatus.active
+        ).limit(1)
+    )
+    return result.scalar_one_or_none() is None
 
 
 async def get_sample_events(db, count: int = 3):
@@ -326,8 +336,13 @@ async def add_journey_activities(db, user, patron_data, catalog_items, events):
 
         # Teaching: Carmen checkouts accessible materials
         if catalog_items:
+            checkout_count = 0
             for i, item in enumerate(catalog_items[:3]):
                 try:
+                    # Check if item already has an active checkout
+                    if not await can_checkout_item(db, item.id):
+                        continue
+
                     item_copies = await db.execute(
                         select(ItemCopy).where(ItemCopy.catalog_item_id == item.id).limit(1)
                     )
@@ -343,10 +358,11 @@ async def add_journey_activities(db, user, patron_data, catalog_items, events):
                             due_date=datetime.now(timezone.utc) + timedelta(days=21),
                         )
                         db.add(checkout)
+                        checkout_count += 1
                 except Exception:
                     pass  # Skip if copies unavailable
 
-            print(f"  📚 Checked out {min(3, len(catalog_items))} accessible materials")
+            print(f"  📚 Checked out {checkout_count} accessible materials")
 
         print(f"  📊 Milestones: Enrolled in courses → Attended events → Building library habit")
 
@@ -392,8 +408,13 @@ async def add_journey_activities(db, user, patron_data, catalog_items, events):
 
         # Teaching: Amir checks out ebooks and tech resources
         if catalog_items:
+            checkout_count = 0
             for i, item in enumerate(catalog_items[:3]):
                 try:
+                    # Check if item already has an active checkout
+                    if not await can_checkout_item(db, item.id):
+                        continue
+
                     item_copies = await db.execute(
                         select(ItemCopy).where(ItemCopy.catalog_item_id == item.id).limit(1)
                     )
@@ -409,10 +430,11 @@ async def add_journey_activities(db, user, patron_data, catalog_items, events):
                             due_date=datetime.now(timezone.utc) + timedelta(days=28),
                         )
                         db.add(checkout)
+                        checkout_count += 1
                 except Exception:
                     pass
 
-            print(f"  📚 Checked out {min(3, len(catalog_items))} digital resources")
+            print(f"  📚 Checked out {checkout_count} digital resources")
 
         print(f"  📊 Milestones: Progressing through course sequence → Building digital skills → Digital equity")
 
@@ -459,8 +481,13 @@ async def add_journey_activities(db, user, patron_data, catalog_items, events):
 
         # Teaching: Sofia checks out maker/design materials
         if catalog_items:
+            checkout_count = 0
             for i, item in enumerate(catalog_items[:4]):
                 try:
+                    # Check if item already has an active checkout
+                    if not await can_checkout_item(db, item.id):
+                        continue
+
                     item_copies = await db.execute(
                         select(ItemCopy).where(ItemCopy.catalog_item_id == item.id).limit(1)
                     )
@@ -476,10 +503,11 @@ async def add_journey_activities(db, user, patron_data, catalog_items, events):
                             due_date=datetime.now(timezone.utc) + timedelta(days=21),
                         )
                         db.add(checkout)
+                        checkout_count += 1
                 except Exception:
                     pass
 
-            print(f"  📚 Checked out {min(4, len(catalog_items))} design & maker resources")
+            print(f"  📚 Checked out {checkout_count} design & maker resources")
 
         print(f"  📊 Milestones: Certifications obtained → Community builder → Modern library patron")
 
