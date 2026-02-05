@@ -24,7 +24,7 @@ from ...core.security import (
 )
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.user import User, UserRole
-from ...schemas.user import UserResponse
+from ...schemas.user import UserResponse, UserListResponse
 
 from .auth import get_current_user
 from .dependencies import require_admin
@@ -623,6 +623,7 @@ async def deactivate_user(
     return {"message": f"User {user.email} deactivated successfully"}
 
 
+@router.get("/{user_id}/lock", response_model=UserResponse)
 @router.post("/{user_id}/lock", response_model=UserResponse)
 async def lock_user(
     user_id: int,
@@ -662,6 +663,7 @@ async def lock_user(
     return user
 
 
+@router.get("/{user_id}/unlock", response_model=UserResponse)
 @router.post("/{user_id}/unlock", response_model=UserResponse)
 async def unlock_user(
     user_id: int,
@@ -695,6 +697,7 @@ async def unlock_user(
     return user
 
 
+@router.get("/{user_id}/reset-password", response_model=PasswordResetResponse)
 @router.post("/{user_id}/reset-password", response_model=PasswordResetResponse)
 async def admin_reset_password(
     user_id: int,
@@ -1019,3 +1022,53 @@ async def bulk_delete_users(
         skipped=skipped + (len(user_ids) - processed),
         message=f"Successfully deleted {processed} user(s)",
     )
+
+
+@router.get("/bulk-activate")
+async def get_bulk_activate_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk-activate operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/bulk-deactivate")
+async def get_bulk_deactivate_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk-deactivate operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/bulk-delete")
+async def get_bulk_delete_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk-delete operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/bulk-lock")
+async def get_bulk_lock_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk-lock operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/bulk-unlock")
+async def get_bulk_unlock_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk-unlock operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+

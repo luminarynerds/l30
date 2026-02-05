@@ -7,7 +7,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useAccessibility } from '../hooks/useAccessibility';
+import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { Clock, Coffee, X, Pause, Play } from 'lucide-react';
 
 interface SessionTimeAwarenessProps {
@@ -56,9 +56,9 @@ export function SessionTimeAwareness({
   onBreakStarted,
   onBreakEnded,
 }: SessionTimeAwarenessProps) {
-  const { settings } = useAccessibility();
-  const enabled = enabledProp ?? settings.breakReminders;
-  const breakInterval = (intervalProp ?? settings.breakIntervalMinutes ?? 25) * 60 * 1000;
+  const { settings } = useUnifiedAccessibility();
+  const enabled = enabledProp ?? settings.anxiety?.breakReminders;
+  const breakInterval = (intervalProp ?? settings.anxiety?.breakIntervalMinutes ?? 25) * 60 * 1000;
 
   const [session, setSession] = useState<SessionState>({
     startTime: Date.now(),

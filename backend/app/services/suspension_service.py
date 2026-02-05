@@ -16,6 +16,10 @@ from typing import Optional, Tuple
 from sqlalchemy import and_, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+# From time_config - circulation suspension thresholds
+from ..core.time_config import TimeConfig
+# From financial_config - fine thresholds
+from ..core.financial_config import FinancialConfig
 from ..core.error_codes import ErrorCode
 from ..core.exceptions import ConflictError
 from ..models.circulation import Checkout, CheckoutStatus
@@ -25,9 +29,10 @@ from ..models.user import PatronStatus, User
 logger = logging.getLogger(__name__)
 
 
-# Configuration constants for suspension thresholds
-OVERDUE_SUSPENSION_DAYS = 14  # Suspend after items overdue this many days
-FINE_SUSPENSION_THRESHOLD = Decimal("25.00")  # Suspend when fines exceed this amount
+# Configuration constants for suspension thresholds (From time_config and financial_config)
+_time_config = TimeConfig()
+OVERDUE_SUSPENSION_DAYS = _time_config.circulation.overdue_suspension_days  # From time_config.circulation
+FINE_SUSPENSION_THRESHOLD = Decimal(str(FinancialConfig.FINE_MAX_PER_USER))  # From financial_config
 
 
 def utc_now() -> datetime:

@@ -114,6 +114,32 @@
 
     <p>The following item(s) from your library account are now overdue. Please return them as soon as possible to avoid additional fines.</p>
 
+    {% if discreet_mode %}
+    <p style="margin: 15px 0; padding: 10px; background-color: #FFF9E6; border: 1px solid #E89B44;">
+        <strong>Privacy Mode Enabled:</strong> Item titles are not shown on this receipt for your privacy.
+        Please contact library staff or check online for details about overdue items.
+    </p>
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>Item #</th>
+                <th>Due Date</th>
+                <th>Days Overdue</th>
+                <th>Fine</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>Item {{ loop.index }}</td>
+                <td>{{ item.due_date }}</td>
+                <td>{{ item.days_overdue }}</td>
+                <td>${{ item.fine_amount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
     <table class="items-table">
         <thead>
             <tr>
@@ -136,6 +162,7 @@
             {% endfor %}
         </tbody>
     </table>
+    {% endif %}
 
     {% if total_fine > 0 %}
     <div class="amount-due">

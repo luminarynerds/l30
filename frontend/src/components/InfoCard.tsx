@@ -1,6 +1,6 @@
 import React from 'react'
 import { Clock, MapPin } from 'lucide-react'
-import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
+import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
 
 interface InfoCardProps {
@@ -12,14 +12,8 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
   const { t } = useTranslation()
 
   // Access accessibility settings for reduce motion
-  let reduceMotion = false
-  try {
-    const accessibility = useAccessibility()
-    reduceMotion = accessibility.reduceMotion
-  } catch {
-    // If not wrapped in AccessibilityProvider, use browser preference
-    reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  }
+  const { settings } = useUnifiedAccessibility()
+  const reduceMotion = settings.sensory?.reduceMotion || false
 
   if (type === 'hours') {
     return (

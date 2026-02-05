@@ -14,6 +14,7 @@ COPY scripts/ ./scripts/
 COPY *.py ./
 COPY alembic.ini .
 COPY alembic/ ./alembic/
+COPY entrypoint.sh .
 
 # Install Python dependencies
 RUN pip install --no-cache-dir .

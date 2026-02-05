@@ -1,19 +1,67 @@
 """Redis caching utilities for search and other operations."""
+import asyncio
 import json
 import hashlib
 import logging
 import ssl
-from typing import Optional, Any
+from dataclasses import dataclass
+from typing import Optional, Any, Dict, Callable, TypeVar
 from datetime import datetime
 
 import redis.asyncio as redis
 
 from .config import get_settings
 
+T = TypeVar('T')
+
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
 redis_client: Optional[redis.Redis] = None
+
+# Memory thresholds aligned with monitoring/alerts.yaml
+MEMORY_WARNING_THRESHOLD = 0.85  # 85% - triggers warning alert
+MEMORY_CRITICAL_THRESHOLD = 0.95  # 95% - triggers critical alert
+
+
+@dataclass
+class RedisMemoryStatus:
+    """Redis memory status information."""
+
+    used_memory: int
+    max_memory: int
+    used_memory_human: str
+    evicted_keys: int
+    memory_fragmentation_ratio: float
+    maxmemory_policy: str
+
+    @property
+    def usage_percent(self) -> float:
+        """Calculate memory usage percentage."""
+        if self.max_memory == 0:
+            return 0.0
+        return (self.used_memory / self.max_memory) * 100
+
+    @property
+    def is_warning(self) -> bool:
+        """Check if memory usage is at warning level."""
+        if self.max_memory == 0:
+            return False
+        return (self.used_memory / self.max_memory) >= MEMORY_WARNING_THRESHOLD
+
+    @property
+    def is_critical(self) -> bool:
+        """Check if memory usage is at critical level."""
+        if self.max_memory == 0:
+            return False
+        return (self.used_memory / self.max_memory) >= MEMORY_CRITICAL_THRESHOLD
+
+    @property
+    def available_memory(self) -> int:
+        """Calculate available memory in bytes."""
+        if self.max_memory == 0:
+            return -1  # Unlimited
+        return max(0, self.max_memory - self.used_memory)
 
 
 def _get_redis_ssl_context() -> Optional[ssl.SSLContext]:
@@ -162,3 +210,256 @@ async def invalidate_catalog_cache() -> int:
         Number of keys deleted
     """
     return await invalidate_cache("catalog:*")
+
+
+# =============================================================================
+# Cache Stampede Protection
+# =============================================================================
+
+# Default lock configuration
+DEFAULT_LOCK_TIMEOUT = 30  # seconds
+DEFAULT_LOCK_RETRY_DELAY = 0.1  # seconds
+DEFAULT_LOCK_MAX_RETRIES = 50
+
+
+async def get_cached_with_lock(
+    key: str,
+    fetch_func: Callable[[], Any],
+    ttl_seconds: int = 300,
+    lock_timeout: int = DEFAULT_LOCK_TIMEOUT,
+    lock_retry_delay: float = DEFAULT_LOCK_RETRY_DELAY,
+    lock_max_retries: int = DEFAULT_LOCK_MAX_RETRIES,
+) -> Optional[Any]:
+    """Get value from cache with stampede protection.
+
+    Uses a distributed lock to prevent multiple concurrent requests from
+    regenerating the same cached data simultaneously (thundering herd problem).
+
+    Args:
+        key: Cache key to retrieve/store
+        fetch_func: Async function to call to generate data on cache miss
+        ttl_seconds: Time-to-live in seconds (default: 300 = 5 minutes)
+        lock_timeout: Lock expiration in seconds (default: 30)
+        lock_retry_delay: Delay between retries in seconds (default: 0.1)
+        lock_max_retries: Maximum number of retries while waiting (default: 50)
+
+    Returns:
+        Cached or freshly generated value, or None on error
+    """
+    # Try to get from cache first
+    cached = await get_cached(key)
+    if cached is not None:
+        return cached
+
+    # Cache miss - try to acquire lock for regeneration
+    client = await get_redis()
+    lock_key = f"{key}:lock"
+    lock_acquired = False
+
+    try:
+        # Try to acquire distributed lock (atomic SET NX with expiration)
+        lock_acquired = await client.set(
+            lock_key, "1", nx=True, ex=lock_timeout
+        )
+
+        if not lock_acquired:
+            # Another process is generating the cache; wait and retry from cache
+            logger.debug(f"Lock not acquired for {key}, waiting for cache population")
+            for _ in range(lock_max_retries):
+                await asyncio.sleep(lock_retry_delay)
+                cached = await get_cached(key)
+                if cached is not None:
+                    return cached
+
+            # Still no cache after waiting - generate anyway to avoid failure
+            logger.warning(f"Cache still empty after waiting for {key}, generating data")
+
+        # Generate the data
+        data = await fetch_func()
+
+        # Save to cache
+        await set_cached(key, data, ttl_seconds)
+
+        return data
+
+    except Exception as e:
+        logger.warning(f"Error in get_cached_with_lock for {key}: {str(e)}")
+        # On error, try to generate data without caching
+        try:
+            return await fetch_func()
+        except Exception as fetch_error:
+            logger.error(f"Failed to fetch data for {key}: {str(fetch_error)}")
+            return None
+
+    finally:
+        # Release the lock if we acquired it
+        if lock_acquired:
+            try:
+                await client.delete(lock_key)
+            except Exception as e:
+                logger.warning(f"Failed to release lock for {key}: {str(e)}")
+
+
+# =============================================================================
+# Redis Memory Status and Monitoring
+# =============================================================================
+
+async def get_memory_status() -> Optional[RedisMemoryStatus]:
+    """Get Redis memory status information.
+
+    Returns:
+        RedisMemoryStatus object with memory metrics, or None if unavailable
+    """
+    try:
+        client = await get_redis()
+        info = await client.info("memory")
+        stats = await client.info("stats")
+
+        return RedisMemoryStatus(
+            used_memory=info.get("used_memory", 0),
+            max_memory=info.get("maxmemory", 0),
+            used_memory_human=info.get("used_memory_human", "0B"),
+            evicted_keys=stats.get("evicted_keys", 0),
+            memory_fragmentation_ratio=info.get("mem_fragmentation_ratio", 1.0),
+            maxmemory_policy=info.get("maxmemory_policy", "noeviction"),
+        )
+    except Exception as e:
+        logger.warning(f"Failed to get Redis memory status: {str(e)}")
+        return None
+
+
+async def check_memory_pressure() -> Dict[str, Any]:
+    """Check Redis memory pressure and return status.
+
+    Returns:
+        Dict with memory pressure information:
+        - status: "ok", "warning", or "critical"
+        - usage_percent: memory usage percentage
+        - evicted_keys: number of evicted keys
+        - message: human-readable status message
+    """
+    status = await get_memory_status()
+
+    if status is None:
+        return {
+            "status": "unknown",
+            "usage_percent": None,
+            "evicted_keys": None,
+            "message": "Unable to retrieve Redis memory status",
+        }
+
+    if status.max_memory == 0:
+        return {
+            "status": "warning",
+            "usage_percent": None,
+            "evicted_keys": status.evicted_keys,
+            "message": "Redis maxmemory not configured (unlimited) - recommend setting limit",
+        }
+
+    if status.is_critical:
+        return {
+            "status": "critical",
+            "usage_percent": status.usage_percent,
+            "evicted_keys": status.evicted_keys,
+            "message": f"Critical: Redis memory at {status.usage_percent:.1f}% ({status.used_memory_human})",
+        }
+
+    if status.is_warning:
+        return {
+            "status": "warning",
+            "usage_percent": status.usage_percent,
+            "evicted_keys": status.evicted_keys,
+            "message": f"Warning: Redis memory at {status.usage_percent:.1f}% ({status.used_memory_human})",
+        }
+
+    return {
+        "status": "ok",
+        "usage_percent": status.usage_percent,
+        "evicted_keys": status.evicted_keys,
+        "message": f"Redis memory healthy at {status.usage_percent:.1f}% ({status.used_memory_human})",
+    }
+
+
+async def verify_eviction_policy() -> Dict[str, Any]:
+    """Verify Redis eviction policy is configured correctly.
+
+    Returns:
+        Dict with policy verification results:
+        - configured: True if policy is set correctly
+        - policy: current maxmemory-policy value
+        - expected: expected policy (allkeys-lru)
+        - message: human-readable status message
+    """
+    expected_policy = "allkeys-lru"
+
+    try:
+        client = await get_redis()
+        config = await client.config_get("maxmemory-policy")
+        current_policy = config.get("maxmemory-policy", "noeviction")
+
+        is_correct = current_policy == expected_policy
+
+        if is_correct:
+            message = f"Eviction policy correctly set to {current_policy}"
+        else:
+            message = f"Eviction policy mismatch: got '{current_policy}', expected '{expected_policy}'"
+
+        return {
+            "configured": is_correct,
+            "policy": current_policy,
+            "expected": expected_policy,
+            "message": message,
+        }
+    except Exception as e:
+        logger.warning(f"Failed to verify eviction policy: {str(e)}")
+        return {
+            "configured": False,
+            "policy": None,
+            "expected": expected_policy,
+            "message": f"Unable to verify eviction policy: {str(e)}",
+        }
+
+
+async def get_cache_stats() -> Dict[str, Any]:
+    """Get comprehensive cache statistics.
+
+    Returns:
+        Dict with cache statistics including hit rate, memory usage, and eviction info
+    """
+    try:
+        client = await get_redis()
+        info = await client.info()
+
+        hits = info.get("keyspace_hits", 0)
+        misses = info.get("keyspace_misses", 0)
+        total = hits + misses
+        hit_rate = (hits / total * 100) if total > 0 else 0.0
+
+        return {
+            "connected": True,
+            "version": info.get("redis_version", "unknown"),
+            "uptime_days": info.get("uptime_in_days", 0),
+            "connected_clients": info.get("connected_clients", 0),
+            "memory": {
+                "used": info.get("used_memory_human", "0B"),
+                "used_bytes": info.get("used_memory", 0),
+                "max_bytes": info.get("maxmemory", 0),
+                "fragmentation_ratio": info.get("mem_fragmentation_ratio", 1.0),
+            },
+            "keyspace": {
+                "hits": hits,
+                "misses": misses,
+                "hit_rate_percent": round(hit_rate, 2),
+            },
+            "eviction": {
+                "policy": info.get("maxmemory_policy", "noeviction"),
+                "evicted_keys": info.get("evicted_keys", 0),
+                "expired_keys": info.get("expired_keys", 0),
+            },
+        }
+    except Exception as e:
+        logger.warning(f"Failed to get cache stats: {str(e)}")
+        return {
+            "connected": False,
+            "error": str(e),
+        }

@@ -1390,3 +1390,187 @@ def _convert_dispute(dispute) -> ClaimsReturnedDisputeResponse:
         item_title=item_title,
         reviewer_name=reviewer_name,
     )
+
+
+@router.get("/bulk/mark-lost")
+async def get_bulk_mark_lost_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk/mark-lost operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/bulk/mending-assign")
+async def get_bulk_mending_assign_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk/mending-assign operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/bulk/mending-priority")
+async def get_bulk_mending_priority_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk/mending-priority operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/bulk/write-off")
+async def get_bulk_write_off_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk/write-off operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/claims-returned/file")
+async def get_claims_returned_file(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /claims-returned/file information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/claims-returned/resolve")
+async def get_claims_returned_resolve(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /claims-returned/resolve information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/claims-returned/start-review")
+async def get_claims_returned_start_review(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /claims-returned/start-review information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/claims-returned/start-search")
+async def get_claims_returned_start_search(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /claims-returned/start-search information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/damaged-items/assess")
+async def get_damaged_items_assess(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /damaged-items/assess information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/damaged-items/mending")
+async def get_damaged_items_mending(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /damaged-items/mending information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/damaged-items/repair-complete")
+async def get_damaged_items_repair_complete(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /damaged-items/repair-complete information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/damaged-items/report")
+async def get_damaged_items_report(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /damaged-items/report information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/damaged-items/withdraw")
+async def get_damaged_items_withdraw(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /damaged-items/withdraw information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/lost-items/auto-convert")
+async def get_lost_items_auto_convert(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lost-items/auto-convert information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/lost-items/found")
+async def get_lost_items_found(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lost-items/found information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/lost-items/mark")
+async def get_lost_items_mark(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lost-items/mark information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/lost-items/{record_id}/write-off")
+async def get_lost_items__record_id__write_off(
+    record_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lost-items/{record_id}/write-off information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

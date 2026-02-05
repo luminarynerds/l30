@@ -24,6 +24,13 @@ class ItemType(str, Enum):
     other = "other"
 
 
+class SensitivityLevel(str, Enum):
+    """Sensitivity level for items - determines privacy handling in receipts/notices"""
+    PUBLIC = "public"  # Normal - full details in all receipts
+    SENSITIVE = "sensitive"  # Medical, legal, adult content - omit from printed receipts
+    CONFIDENTIAL = "confidential"  # Extremely sensitive - patron ID only on slips
+
+
 class MediaFormat(str, Enum):
     """Physical format for audio/video media"""
     dvd = "dvd"
@@ -164,6 +171,13 @@ class CatalogItem(Base):
 
     # Social sharing metrics
     share_count = Column(Integer, default=0, nullable=False)
+
+    # Privacy settings
+    sensitivity_level = Column(
+        SQLEnum(SensitivityLevel, name="sensitivitylevel", create_type=False),
+        default=SensitivityLevel.PUBLIC,
+        nullable=False,
+    )
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())

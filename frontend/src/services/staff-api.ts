@@ -349,6 +349,68 @@ export async function togglePatronBlock(token: string, patronId: number, blocked
   }
 }
 
+export interface BlockPatronRequest {
+  reason?: string
+}
+
+export interface BlockPatronResponse {
+  patron: Patron
+  message: string
+}
+
+export async function blockPatron(
+  token: string,
+  patronId: number,
+  reason?: string
+): Promise<BlockPatronResponse> {
+  try {
+    return await fetchApi<BlockPatronResponse>(`/staff/patrons/${patronId}/block`, {
+      method: 'POST',
+      token,
+      body: { blocked: true, reason },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to block patron')
+    }
+    throw error
+  }
+}
+
+export interface UpdatePatronStatusRequest {
+  status: PatronStatus
+  reason?: string
+  suspended_until?: string
+  date_of_death?: string
+  estate_contact_name?: string
+  estate_followup_required?: boolean
+}
+
+export interface UpdatePatronStatusResponse {
+  patron: Patron
+  message: string
+  previous_status: PatronStatus
+}
+
+export async function updatePatronStatus(
+  token: string,
+  patronId: number,
+  data: UpdatePatronStatusRequest
+): Promise<UpdatePatronStatusResponse> {
+  try {
+    return await fetchApi<UpdatePatronStatusResponse>(`/staff/patrons/${patronId}/status`, {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update patron status')
+    }
+    throw error
+  }
+}
+
 export async function getPatronCheckouts(token: string, patronId: number): Promise<PatronCheckout[]> {
   try {
     return await fetchApi<PatronCheckout[]>(`/staff/patrons/${patronId}/checkouts`, { token })

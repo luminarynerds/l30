@@ -488,12 +488,12 @@ export default function MakerspacePage(): React.ReactElement {
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-6 overflow-x-auto">
+          <nav className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors whitespace-nowrap ${
+                className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
                     ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
@@ -1085,8 +1085,8 @@ export default function MakerspacePage(): React.ReactElement {
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading workshops...</p>
               </div>
-            ) : eventsData?.items && eventsData.items.length > 0 ? (
-              eventsData.items.map((event) => (
+            ) : eventsData?.data && eventsData.data.length > 0 ? (
+              eventsData.data.map((event) => (
                 <div
                   key={event.id}
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"

@@ -1,0 +1,232 @@
+/**
+ * useDestructiveAction Hook
+ *
+ * Combines useConfirmedAction and useUndoableAction for a complete
+ * destructive action flow: confirm -> execute -> undo option
+ *
+ * @example
+ * ```tsx
+ * const { executeDestructive, canUndo, undo } = useDestructiveAction()
+ *
+ * const handleCancelHold = async () => {
+ *   await executeDestructive(
+ *     () => holds.cancel(holdId),
+ *     {
+ *       title: 'Cancel this hold?',
+ *       message: 'Your reservation will be cancelled.',
+ *       description: 'Hold cancelled',
+ *       type: 'destructive'
+ *     }
+ *   )
+ * }
+ * ```
+ */
+
+import React, { useState, useCallback, useRef } from 'react'
+import toast from 'react-hot-toast'
+import {
+  DestructiveActionConfig,
+  UseDestructiveActionReturn,
+  UndoableAction,
+  ConfirmationCancelledError,
+  UndoActionError,
+} from '../types/undo-actions'
+import { useNeurodivergentUX } from './useNeurodivergentUX'
+
+export function useDestructiveAction(): UseDestructiveActionReturn {
+  const [lastAction, setLastAction] = useState<UndoableAction | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [isConfirming, setIsConfirming] = useState(false)
+  const toastIdRef = useRef<string | null>(null)
+  const confirmResolveRef = useRef<((confirmed: boolean) => void) | null>(null)
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false)
+  const [confirmConfig, setConfirmConfig] = useState<DestructiveActionConfig | null>(null)
+
+  const { confirmActions, undoEnabled, undoWindowSeconds, shouldConfirm } =
+    useNeurodivergentUX()
+
+  const executeDestructive = useCallback(
+    async <T,>(
+      action: () => Promise<T> | T,
+      config: DestructiveActionConfig & { description: string }
+    ): Promise<T | null> => {
+      const shouldConfirmAction =
+        config.shouldConfirm !== false && (confirmActions || config.type === 'destructive')
+      const shouldShowUndo = config.shouldShowUndo !== false && undoEnabled
+
+      // Step 1: Show confirmation if needed
+      if (shouldConfirmAction) {
+        return new Promise((resolve) => {
+          setIsConfirming(true)
+          setConfirmConfig(config)
+          setShowConfirmDialog(true)
+
+          confirmResolveRef.current = async (confirmed: boolean) => {
+            setShowConfirmDialog(false)
+            setIsConfirming(false)
+
+            if (!confirmed) {
+              resolve(null)
+              return
+            }
+
+            // Step 2: Execute the action after confirmation
+            await executeAction(action, config, shouldShowUndo, resolve)
+          }
+        })
+      } else {
+        // Skip confirmation, go straight to execution
+        return new Promise((resolve) => {
+          executeAction(action, config, shouldShowUndo, resolve)
+        })
+      }
+    },
+    [confirmActions, undoEnabled, undoWindowSeconds, shouldConfirm]
+  )
+
+  const executeAction = useCallback(
+    async <T,>(
+      action: () => Promise<T> | T,
+      config: DestructiveActionConfig & { description: string },
+      shouldShowUndo: boolean,
+      resolve: (value: T | null) => void
+    ) => {
+      setIsLoading(true)
+      const actionId = `destructive_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+      const duration = config.duration || (undoWindowSeconds * 1000) || 5000
+
+      try {
+        // Execute the action
+        const result = await action()
+
+        if (config.onExecute) {
+          await config.onExecute()
+        }
+
+        // Store action for potential undo
+        if (shouldShowUndo) {
+          const newAction: UndoableAction = {
+            id: actionId,
+            description: config.description,
+            previousState: null,
+            currentState: result,
+            timestamp: Date.now(),
+            duration,
+          }
+
+          setLastAction(newAction)
+
+          // Dismiss any previous undo toast
+          if (toastIdRef.current) {
+            toast.dismiss(toastIdRef.current)
+          }
+
+          // Show undo toast
+          toastIdRef.current = toast.custom(
+            (t) => (
+              <div
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg max-w-sm ${
+                  config.type === 'destructive'
+                    ? 'bg-red-600'
+                    : config.type === 'important'
+                      ? 'bg-amber-600'
+                      : 'bg-lsc-dark'
+                } text-white`}
+              >
+                <div className="flex-1">
+                  <p className="text-sm font-medium">{config.description}</p>
+                </div>
+                <button
+                  onClick={async () => {
+                    toast.dismiss(t.id)
+                    await executeUndo(newAction, config)
+                  }}
+                  className="px-3 py-1 bg-white/20 hover:bg-white/30 text-white rounded-lg text-sm font-medium transition-colors flex-shrink-0"
+                  aria-label="Undo action button"
+                >
+                  Undo
+                </button>
+              </div>
+            ),
+            {
+              duration: Math.min(duration, 8000),
+              position: 'bottom-center',
+            }
+          )
+        } else {
+          // Just show a success toast if no undo
+          toast.success(config.description)
+        }
+
+        resolve(result)
+      } catch (error) {
+        console.error('Destructive action failed:', error)
+        toast.error(
+          error instanceof Error ? error.message : 'Action failed'
+        )
+        resolve(null)
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [undoWindowSeconds]
+  )
+
+  const executeUndo = useCallback(
+    async (action: UndoableAction, config: DestructiveActionConfig) => {
+      setIsLoading(true)
+      try {
+        if (config.onUndo) {
+          await config.onUndo()
+        }
+        toast.success('Action undone')
+        setLastAction(null)
+        toastIdRef.current = null
+      } catch (error) {
+        console.error('Undo failed:', error)
+        toast.error('Failed to undo action')
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    []
+  )
+
+  const undo = useCallback(async () => {
+    if (!lastAction) {
+      toast.error('Nothing to undo')
+      return
+    }
+
+    await executeUndo(lastAction, {})
+  }, [lastAction, executeUndo])
+
+  const handleConfirm = useCallback(() => {
+    if (confirmResolveRef.current) {
+      confirmResolveRef.current(true)
+      confirmResolveRef.current = null
+    }
+  }, [])
+
+  const handleCancel = useCallback(() => {
+    if (confirmResolveRef.current) {
+      confirmResolveRef.current(false)
+      confirmResolveRef.current = null
+    }
+    setShowConfirmDialog(false)
+    setIsConfirming(false)
+  }, [])
+
+  return {
+    executeDestructive,
+    canUndo: lastAction !== null && undoEnabled,
+    undo,
+    isLoading,
+    isConfirming,
+    // Dialog state for rendering
+    showConfirmDialog,
+    confirmConfig,
+    handleConfirm,
+    handleCancel,
+  }
+}

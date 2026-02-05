@@ -1012,7 +1012,18 @@ class MakerspaceWorkshop(Base):
     created_by = relationship("User", foreign_keys=[created_by_id])
     registrations = relationship("WorkshopRegistration", back_populates="workshop")
     room = relationship("Room")
-    parent_workshop = relationship("MakerspaceWorkshop", remote_side=[id], backref="child_workshops")
+    # Self-referential relationship with lazy loading to prevent circular reference GC issues
+    parent_workshop = relationship(
+        "MakerspaceWorkshop",
+        remote_side=[id],
+        back_populates="child_workshops",
+        lazy="select"
+    )
+    child_workshops = relationship(
+        "MakerspaceWorkshop",
+        back_populates="parent_workshop",
+        lazy="select"
+    )
 
     __table_args__ = (
         Index("ix_workshop_status_date", "status", "start_time"),

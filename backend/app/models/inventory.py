@@ -34,6 +34,7 @@ class DamageType(str, enum.Enum):
     STAINS = "stains"
     MISSING_PAGES = "missing_pages"
     BINDING_LOOSE = "binding_loose"
+    MISSING_DISC = "missing_disc"  # Missing DVD/CD/Blu-ray from media item
     OTHER = "other"
 
 
@@ -83,8 +84,19 @@ class ItemCopy(Base):
     location = Column(String(100))  # Simple location string like "Adult Fiction A-3"
     replacement_cost = Column(Numeric(10, 2))
 
-    # Notes
+    # Notes and special handling
     notes = Column(Text)
+    is_fragile = Column(
+        Boolean,
+        default=False,
+        nullable=False,
+        comment="Flag for fragile items; staff should handle with care during checkout"
+    )
+    handling_instructions = Column(
+        Text,
+        nullable=True,
+        comment="Special instructions for handling (e.g., check binding, use care with pages)"
+    )
 
     # Metadata
     created_at = Column(

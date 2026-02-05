@@ -15,7 +15,10 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select, update, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
+# From circulation_config - uses time_config and financial_config
 from ..core.circulation_config import OVERDUE_GRACE_HOURS
+# From time_config - for overdue thresholds
+from ..core.time_config import TimeConfig
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
 from ..models.permission import RoleSettings
@@ -26,12 +29,15 @@ logger = logging.getLogger(__name__)
 # Configuration constants (these can be overridden by FinePolicy)
 # FINE-FREE LIBRARY: Late fees are $0.00
 # Lost/damaged items still incur replacement costs (handled separately)
+# From time_config and financial_config
+_time_config = TimeConfig()
 FINE_FREE_MODE = True  # Master switch for fine-free operation
 OVERDUE_FINE_PER_DAY = Decimal("0.00")  # No late fees - we're fine-free!
 
 # Accountability: Items overdue more than this many days will pause checkout privileges
 # This is a soft block (not monetary) - returns item and privileges are restored
-OVERDUE_CHECKOUT_PAUSE_DAYS = 14
+# From time_config.circulation
+OVERDUE_CHECKOUT_PAUSE_DAYS = _time_config.circulation.overdue_suspension_days
 
 
 def utc_now() -> datetime:

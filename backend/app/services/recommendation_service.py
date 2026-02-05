@@ -18,6 +18,7 @@ Caching:
 import asyncio
 import json
 import logging
+from collections import OrderedDict
 from typing import Optional
 from datetime import datetime, timezone, timedelta
 
@@ -86,8 +87,9 @@ class RecommendationService:
         # Redis client for caching
         self._redis_client: Optional[aioredis.Redis] = None
         # In-memory fallback cache
-        self._cache = {}
+        self._cache: "OrderedDict[str, tuple[tuple[list[RecommendationResult], str], datetime]]" = OrderedDict()
         self._cache_ttl = 3600  # 1 hour
+        self._cache_max_entries = 1000
         # Cache metrics
         self._cache_hits = 0
         self._cache_misses = 0
@@ -622,10 +624,12 @@ class RecommendationService:
         if cache_key in self._cache:
             cached_data, cached_time = self._cache[cache_key]
             if (datetime.now(timezone.utc) - cached_time).total_seconds() < self._cache_ttl:
+                self._cache.move_to_end(cache_key)
                 # Track cache hit (in-memory)
                 self._cache_hits += 1
                 logger.debug(f"Cache HIT (in-memory) for ebook {ebook_id} recommendations")
                 return cached_data
+            del self._cache[cache_key]
 
         # Track cache miss
         self._cache_misses += 1
@@ -685,6 +689,22 @@ class RecommendationService:
             (recommendations, recommendation_type),
             datetime.now(timezone.utc)
         )
+        self._cache.move_to_end(cache_key)
+        self._prune_in_memory_cache()
+
+    def _prune_in_memory_cache(self) -> None:
+        """Remove expired entries and enforce a max size for in-memory cache."""
+        now = datetime.now(timezone.utc)
+        expired_keys = [
+            key
+            for key, (_, cached_time) in self._cache.items()
+            if (now - cached_time).total_seconds() >= self._cache_ttl
+        ]
+        for key in expired_keys:
+            del self._cache[key]
+
+        while len(self._cache) > self._cache_max_entries:
+            self._cache.popitem(last=False)
 
     async def clear_cache(self, ebook_id: Optional[int] = None):
         """Clear recommendation cache for a specific ebook or all ebooks."""

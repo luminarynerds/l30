@@ -8,6 +8,7 @@ Provides endpoints for:
 - Patron linking (cross-authentication)
 - Billing and cost sharing
 - White-labeling
+- Invoice export and automation
 """
 
 from datetime import date, datetime
@@ -15,6 +16,7 @@ from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -51,8 +53,9 @@ from ...schemas.multi_branch import (
     ConsortiumPatronLinkCreate,
     ConsortiumPatronLinkResponse,
 )
-from ...core.services.consortium_service import ConsortiumService
-from ...core.services.consortium_billing_service import ConsortiumBillingService
+from ...services.consortium_service import ConsortiumService
+from ...services.consortium_billing_service import ConsortiumBillingService
+from ...services.consortium_invoice_export_service import ConsortiumInvoiceExportService
 
 
 router = APIRouter(prefix="/consortiums", tags=["consortiums"])
@@ -70,6 +73,11 @@ async def get_consortium_service(db: AsyncSession = Depends(get_db)) -> Consorti
 async def get_billing_service(db: AsyncSession = Depends(get_db)) -> ConsortiumBillingService:
     """Get billing service instance."""
     return ConsortiumBillingService(db)
+
+
+async def get_invoice_export_service(db: AsyncSession = Depends(get_db)) -> ConsortiumInvoiceExportService:
+    """Get invoice export service instance."""
+    return ConsortiumInvoiceExportService(db)
 
 
 # =============================================================================
@@ -249,6 +257,7 @@ async def update_member(
     return member
 
 
+@router.get("/members/{member_id}/suspend", response_model=ConsortiumMemberResponse)
 @router.post("/members/{member_id}/suspend", response_model=ConsortiumMemberResponse)
 async def suspend_member(
     member_id: int,
@@ -267,6 +276,7 @@ async def suspend_member(
     return member
 
 
+@router.get("/members/{member_id}/activate", response_model=ConsortiumMemberResponse)
 @router.post("/members/{member_id}/activate", response_model=ConsortiumMemberResponse)
 async def activate_member(
     member_id: int,
@@ -393,6 +403,7 @@ async def get_patron_link(
     )
 
 
+@router.get("/patron-links/{user_id}/{member_id}/block")
 @router.post("/patron-links/{user_id}/{member_id}/block")
 async def block_patron_at_member(
     user_id: int,
@@ -415,6 +426,7 @@ async def block_patron_at_member(
 # BILLING ENDPOINTS
 # =============================================================================
 
+@router.get("/{consortium_id}/billing/generate")
 @router.post("/{consortium_id}/billing/generate")
 async def generate_billing(
     consortium_id: int,
@@ -471,6 +483,20 @@ async def get_billing_record(
     return record
 
 
+@router.get("/billing/create-invoice", response_model=dict)
+async def get_create_invoice_info(
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+):
+    """Get information about creating invoices."""
+    return {
+        "description": "Create an invoice for billing records",
+        "min_due_days": 7,
+        "max_due_days": 90,
+        "default_due_days": 30,
+        "requires_billing_ids": True,
+    }
+
+
 @router.post("/billing/create-invoice")
 async def create_invoice(
     billing_ids: list[int],
@@ -492,6 +518,28 @@ async def create_invoice(
     }
 
 
+@router.get("/billing/{billing_id}/pay", response_model=dict)
+async def get_payment_info(
+    billing_id: int,
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    service: ConsortiumBillingService = Depends(get_billing_service),
+):
+    """Get information about recording payment for a billing record."""
+    record = await service.get_billing_record(billing_id)
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Billing record not found"
+        )
+    return {
+        "billing_id": record.id,
+        "amount": record.amount,
+        "status": record.status,
+        "requires_payment_reference": False,
+        "can_record_payment": record.status in ["pending", "overdue"],
+    }
+
+
 @router.post("/billing/{billing_id}/pay", response_model=ConsortiumBillingResponse)
 async def record_payment(
     billing_id: int,
@@ -507,6 +555,27 @@ async def record_payment(
             detail="Billing record not found"
         )
     return record
+
+
+@router.get("/billing/{billing_id}/dispute", response_model=dict)
+async def get_dispute_info(
+    billing_id: int,
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    service: ConsortiumBillingService = Depends(get_billing_service),
+):
+    """Get information about disputing a billing record."""
+    record = await service.get_billing_record(billing_id)
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Billing record not found"
+        )
+    return {
+        "billing_id": record.id,
+        "status": record.status,
+        "can_dispute": record.status not in ["paid", "disputed"],
+        "dispute_reasons": ["incorrect_amount", "duplicate_charge", "service_not_received", "other"],
+    }
 
 
 @router.post("/billing/{billing_id}/dispute", response_model=ConsortiumBillingResponse)
@@ -606,3 +675,138 @@ async def get_searchable_systems(
         consortium_id, requesting_system_id
     )
     return {"library_system_ids": system_ids}
+
+
+# =============================================================================
+# INVOICE EXPORT ENDPOINTS
+# =============================================================================
+
+@router.get("/billing/{billing_id}/export/pdf")
+async def export_invoice_pdf(
+    billing_id: int,
+    service: ConsortiumBillingService = Depends(get_billing_service),
+    export_service: ConsortiumInvoiceExportService = Depends(get_invoice_export_service),
+):
+    """Export a single billing record as PDF invoice."""
+    record = await service.get_billing_record(billing_id)
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Billing record not found"
+        )
+
+    # Generate PDF
+    pdf_bytes = await export_service.generate_pdf_invoice(record)
+
+    # Return as downloadable file
+    filename = f"invoice_{record.invoice_number or billing_id}.pdf"
+    return StreamingResponse(
+        iter([pdf_bytes]),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+@router.get("/billing/{billing_id}/export/csv")
+async def export_invoice_csv(
+    billing_id: int,
+    service: ConsortiumBillingService = Depends(get_billing_service),
+    export_service: ConsortiumInvoiceExportService = Depends(get_invoice_export_service),
+):
+    """Export a single billing record as CSV."""
+    record = await service.get_billing_record(billing_id)
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Billing record not found"
+        )
+
+    # Generate CSV
+    csv_string = export_service.generate_csv_invoice([record])
+
+    # Return as downloadable file
+    filename = f"invoice_{record.invoice_number or billing_id}.csv"
+    return StreamingResponse(
+        iter([csv_string]),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+@router.post("/billing/export/bulk-pdf")
+async def export_invoices_bulk_pdf(
+    billing_ids: list[int],
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    service: ConsortiumBillingService = Depends(get_billing_service),
+    export_service: ConsortiumInvoiceExportService = Depends(get_invoice_export_service),
+):
+    """Export multiple billing records as separate PDF files (returns zip).
+
+    Note: For production, this should be optimized to return a zip file
+    containing all PDFs. Current implementation returns a JSON response
+    with download URLs.
+    """
+    records = []
+    for billing_id in billing_ids:
+        record = await service.get_billing_record(billing_id)
+        if record:
+            records.append(record)
+
+    if not records:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No billing records found"
+        )
+
+    return {
+        "message": "Invoice export ready",
+        "count": len(records),
+        "records": [
+            {
+                "billing_id": r.id,
+                "invoice_number": r.invoice_number,
+                "download_pdf": f"/consortiums/billing/{r.id}/export/pdf",
+                "download_csv": f"/consortiums/billing/{r.id}/export/csv",
+            }
+            for r in records
+        ],
+    }
+
+
+@router.post("/{consortium_id}/billing/export/csv-summary")
+async def export_consortium_billing_csv(
+    consortium_id: int,
+    member_id: int | None = Query(None),
+    status: BillingStatus | None = Query(None),
+    from_date: date | None = Query(None),
+    to_date: date | None = Query(None),
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    service: ConsortiumBillingService = Depends(get_billing_service),
+    export_service: ConsortiumInvoiceExportService = Depends(get_invoice_export_service),
+):
+    """Export all billing records for a period as CSV (for accounting software)."""
+    records = await service.list_billing_records(
+        consortium_id,
+        member_id=member_id,
+        status=status,
+        from_date=from_date,
+        to_date=to_date,
+        limit=10000,  # Get all records
+    )
+
+    if not records:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No billing records found for the specified criteria"
+        )
+
+    # Generate CSV
+    csv_string = export_service.generate_csv_invoice(records)
+
+    # Return as downloadable file
+    filename = f"consortium_{consortium_id}_billing_{from_date}_{to_date}.csv"
+    return StreamingResponse(
+        iter([csv_string]),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )

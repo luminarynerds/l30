@@ -28,7 +28,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { usePreferences } from '../../contexts/PreferencesContext'
-import { useNeurodivergentSettings } from '../../contexts/NeurodivergentSettingsContext'
+import { useUnifiedAccessibility } from '../../features/accessibility'
 import { PRESETS } from '../../lib/neurodivergent-presets'
 import type { SettingsPreset } from '../../types/neurodivergent-settings'
 import toast from 'react-hot-toast'
@@ -180,7 +180,13 @@ const presetIcons: Record<string, React.ReactNode> = {
 
 export const AccessibilitySettingsSection: React.FC = () => {
   const { preferences, updatePreferences, loading } = usePreferences()
-  const { settings, updateCategory, applyPreset, resetToDefaults } = useNeurodivergentSettings()
+  const {
+    settings,
+    updateCategory,
+    applyLegacyPreset,
+    resetSettings,
+    announceToScreenReader,
+  } = useUnifiedAccessibility()
   const [saving, setSaving] = useState(false)
 
   const handlePreferenceChange = async (key: string, value: boolean | string) => {
@@ -188,6 +194,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
     try {
       await updatePreferences({ [key]: value })
       toast.success('Settings updated')
+      announceToScreenReader(`${key} setting updated`)
     } catch {
       toast.error('Could not save settings. Please try again.')
     } finally {
@@ -196,13 +203,16 @@ export const AccessibilitySettingsSection: React.FC = () => {
   }
 
   const handlePresetSelect = (presetId: SettingsPreset) => {
-    applyPreset(presetId)
-    toast.success(`Applied "${PRESETS.find(p => p.id === presetId)?.name}" settings`)
+    applyLegacyPreset(presetId)
+    const presetName = PRESETS.find(p => p.id === presetId)?.name
+    toast.success(`Applied "${presetName}" settings`)
+    announceToScreenReader(`Applied ${presetName} preset`)
   }
 
   const handleReset = () => {
-    resetToDefaults()
+    resetSettings()
     toast.success('Settings reset to defaults')
+    announceToScreenReader('All settings reset to defaults')
   }
 
   if (loading) {
@@ -309,14 +319,14 @@ export const AccessibilitySettingsSection: React.FC = () => {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
             Choose a text size that is comfortable for you to read.
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {(['small', 'medium', 'large'] as const).map((size) => (
               <button
                 key={size}
                 onClick={() => handlePreferenceChange('font_size', size)}
                 disabled={saving}
                 className={`
-                  flex-1 py-3 px-4 rounded-xl font-medium transition-colors
+                  flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors whitespace-nowrap
                   ${preferences.font_size === size
                     ? 'bg-lsc-orange text-white'
                     : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'

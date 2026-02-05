@@ -43,6 +43,14 @@ class PartnerStatus(str, Enum):
     TERMINATED = "terminated"
 
 
+class PartnershipTier(str, Enum):
+    """Tier level for partnerships."""
+    BRONZE = "bronze"  # Basic partnership: standard visits + bulk checkouts
+    SILVER = "silver"  # Enhanced: dedicated programs + monthly collections
+    GOLD = "gold"  # Premium: custom programs + librarian consultation + ambassadors
+    PLATINUM = "platinum"  # VIP: all services + dedicated staff liaison
+
+
 class SchoolLevel(str, Enum):
     """School education level."""
     PRESCHOOL = "preschool"
@@ -132,6 +140,7 @@ class OutreachPartner(Base):
     name = Column(String(300), nullable=False)
     partner_type = Column(String(50), nullable=False, default=PartnerType.SCHOOL.value)
     status = Column(String(50), nullable=False, default=PartnerStatus.ACTIVE.value)
+    partnership_tier = Column(String(50), nullable=False, default=PartnershipTier.BRONZE.value)  # Partnership tier level
 
     # Address
     address_line1 = Column(String(255))

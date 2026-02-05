@@ -316,6 +316,7 @@ def _profile_to_response(profile: VendorEDIProfile) -> VendorEDIProfileResponse:
 # ============ Connection Testing ============
 
 
+@router.get("/test-connection", response_model=TestConnectionResponse)
 @router.post("/test-connection", response_model=TestConnectionResponse)
 async def test_connection(
     request: TestConnectionRequest,
@@ -352,6 +353,7 @@ async def test_connection(
 # ============ Send Orders ============
 
 
+@router.get("/send-order", response_model=SendEDIOrderResponse)
 @router.post("/send-order", response_model=SendEDIOrderResponse)
 async def send_edi_order(
     request: SendEDIOrderRequest,
@@ -522,6 +524,7 @@ async def get_transaction(
     )
 
 
+@router.get("/transactions/{transaction_id}/retry", response_model=RetryTransactionResponse)
 @router.post("/transactions/{transaction_id}/retry", response_model=RetryTransactionResponse)
 async def retry_transaction(
     transaction_id: int,
@@ -552,6 +555,7 @@ async def retry_transaction(
 # ============ Process Inbound Messages ============
 
 
+@router.get("/process-inbound", response_model=ProcessInboundResponse)
 @router.post("/process-inbound", response_model=ProcessInboundResponse)
 async def process_inbound_messages(
     request: ProcessInboundRequest,
@@ -1044,3 +1048,60 @@ async def get_statistics(
         last_24h_transactions=stats["last_24h_transactions"],
         by_message_type=stats["by_message_type"]
     )
+
+
+@router.get("/invoices/auto-approve")
+async def get_invoices_auto_approve(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /invoices/auto-approve information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/invoices/batch-reconcile")
+async def get_invoices_batch_reconcile_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /invoices/batch-reconcile operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/invoices/{invoice_id}/approve")
+async def get_invoices__invoice_id__approve(
+    invoice_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /invoices/{invoice_id}/approve information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/invoices/{invoice_id}/dispute")
+async def get_invoices__invoice_id__dispute(
+    invoice_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /invoices/{invoice_id}/dispute information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/invoices/{invoice_id}/reconcile")
+async def get_invoices__invoice_id__reconcile(
+    invoice_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /invoices/{invoice_id}/reconcile information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

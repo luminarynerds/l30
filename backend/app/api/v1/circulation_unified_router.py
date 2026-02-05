@@ -77,6 +77,7 @@ async def checkout_item_endpoint(
     return response
 
 
+@router.get("/staff/checkout", response_model=CheckoutResponse)
 @router.post("/staff/checkout", response_model=CheckoutResponse)
 async def staff_checkout_endpoint(
     patron_id: int = Query(...),
@@ -109,6 +110,7 @@ async def staff_checkout_endpoint(
 # =============================================================================
 
 
+@router.get("/return/{checkout_id}", response_model=CheckoutResponse)
 @router.post("/return/{checkout_id}", response_model=CheckoutResponse)
 async def checkin_endpoint(
     checkout_id: int,
@@ -128,6 +130,7 @@ async def checkin_endpoint(
     return response
 
 
+@router.get("/staff/checkin/{checkout_id}", response_model=CheckoutResponse)
 @router.post("/staff/checkin/{checkout_id}", response_model=CheckoutResponse)
 async def staff_checkin_endpoint(
     checkout_id: int,
@@ -158,6 +161,7 @@ async def staff_checkin_endpoint(
     return response
 
 
+@router.get("/staff/checkin-barcode", response_model=CheckoutResponse)
 @router.post("/staff/checkin-barcode", response_model=CheckoutResponse)
 async def staff_checkin_barcode_endpoint(
     barcode: str = Query(...),
@@ -181,6 +185,7 @@ async def staff_checkin_barcode_endpoint(
 # =============================================================================
 
 
+@router.get("/renew/{checkout_id}", response_model=CheckoutResponse)
 @router.post("/renew/{checkout_id}", response_model=CheckoutResponse)
 async def renew_endpoint(
     checkout_id: int,
@@ -200,6 +205,7 @@ async def renew_endpoint(
     return response
 
 
+@router.get("/staff/override-renew/{checkout_id}", response_model=CheckoutResponse)
 @router.post("/staff/override-renew/{checkout_id}", response_model=CheckoutResponse)
 async def staff_override_renew_endpoint(
     checkout_id: int,
@@ -263,3 +269,13 @@ NEXT STEPS FOR ACTUAL MIGRATION:
 4. Run tests to ensure backward compatibility
 5. Update API documentation to reflect consolidated endpoints
 """
+
+
+@router.get("/checkout")
+async def check_checkout(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /checkout."""
+    return {"status": "ok"}
+

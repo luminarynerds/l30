@@ -1,8 +1,9 @@
 """
 Authorization module for LSC Library.
-Provides permission and role settings checking.
+Provides permission and role settings checking with stampede protection.
 """
 
+import asyncio
 import logging
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
@@ -13,15 +14,23 @@ from fastapi import Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..api.v1.auth import get_current_user
 from ..core.database import get_db
 from ..models.permission import Permission, RolePermission, RoleSettings
 from ..models.user import User, UserRole
 
+# Note: get_current_user is imported locally in functions that use it
+# to avoid circular imports (authorization is imported by api.v1.auth)
+
 logger = logging.getLogger(__name__)
 
+
+def _get_current_user():
+    """Lazy import to avoid circular dependencies"""
+    from ..api.v1.auth import get_current_user
+    return get_current_user
+
 # =============================================================================
-# Permission Caching with TTL
+# Permission Caching with TTL and Stampede Protection
 # =============================================================================
 
 # Cache TTL in seconds (5 minutes)
@@ -30,6 +39,10 @@ PERMISSION_CACHE_TTL = 300
 # Cache data structure: {role: (permissions_set, timestamp)}
 _permissions_cache: dict[UserRole, tuple[set[str], datetime]] = {}
 _role_settings_cache: dict[UserRole, tuple[RoleSettings, datetime]] = {}
+
+# Locks for stampede protection
+_permissions_cache_lock = asyncio.Lock()
+_role_settings_cache_lock = asyncio.Lock()
 
 # Cache metrics
 _permission_cache_hits = 0
@@ -118,7 +131,11 @@ async def load_role_settings_cache(db: AsyncSession) -> None:
 
 
 async def get_user_permissions(user: User, db: AsyncSession) -> set[str]:
-    """Get all permission codes for a user based on their role."""
+    """Get all permission codes for a user based on their role.
+
+    Uses stampede protection to prevent multiple concurrent requests from
+    reloading the cache simultaneously (thundering herd problem).
+    """
     global _permission_cache_hits, _permission_cache_misses
 
     # Check if we have cached data and if it's still valid
@@ -129,10 +146,20 @@ async def get_user_permissions(user: User, db: AsyncSession) -> set[str]:
             logger.debug(f"Permission cache HIT for role {user.role}")
             return perms
 
-    # Cache miss or expired - reload cache
-    _permission_cache_misses += 1
-    logger.debug(f"Permission cache MISS for role {user.role}")
-    await load_permissions_cache(db)
+    # Cache miss or expired - acquire lock to prevent stampede
+    async with _permissions_cache_lock:
+        # Double-check cache after acquiring lock (another request may have populated it)
+        if user.role in _permissions_cache:
+            perms, cached_time = _permissions_cache[user.role]
+            if _is_cache_valid(cached_time):
+                _permission_cache_hits += 1
+                logger.debug(f"Permission cache HIT (after lock) for role {user.role}")
+                return perms
+
+        # Cache miss or expired - reload cache
+        _permission_cache_misses += 1
+        logger.debug(f"Permission cache MISS for role {user.role}")
+        await load_permissions_cache(db)
 
     # Return permissions (may be empty set if role has no permissions)
     if user.role in _permissions_cache:
@@ -158,7 +185,7 @@ def require_permission(permission_code: str) -> Callable:
     """
 
     async def permission_dependency(
-        current_user: User = Depends(get_current_user),
+        current_user: User = Depends(_get_current_user()),
         db: AsyncSession = Depends(get_db),
     ) -> User:
         if not await has_permission(current_user, permission_code, db):
@@ -177,7 +204,7 @@ def require_any_permission(*permission_codes: str) -> Callable:
     """
 
     async def permission_dependency(
-        current_user: User = Depends(get_current_user),
+        current_user: User = Depends(_get_current_user()),
         db: AsyncSession = Depends(get_db),
     ) -> User:
         user_perms = await get_user_permissions(current_user, db)
@@ -197,7 +224,7 @@ def require_all_permissions(*permission_codes: str) -> Callable:
     """
 
     async def permission_dependency(
-        current_user: User = Depends(get_current_user),
+        current_user: User = Depends(_get_current_user()),
         db: AsyncSession = Depends(get_db),
     ) -> User:
         user_perms = await get_user_permissions(current_user, db)
@@ -212,13 +239,40 @@ def require_all_permissions(*permission_codes: str) -> Callable:
     return permission_dependency
 
 
+def require_role(*required_roles: UserRole) -> Callable:
+    """
+    Dependency factory that requires a user to have one of the specified roles.
+
+    Usage:
+        @router.get("/admin")
+        async def admin_endpoint(current_user: User = Depends(require_role(UserRole.ADMIN))):
+            ...
+    """
+    async def role_dependency(
+        current_user: User = Depends(_get_current_user()),
+    ) -> User:
+        if current_user.role not in required_roles:
+            roles_str = ", ".join(r.value for r in required_roles)
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"This operation requires one of these roles: {roles_str}",
+            )
+        return current_user
+
+    return role_dependency
+
+
 # =============================================================================
 # Role Settings
 # =============================================================================
 
 
 async def get_role_settings(role: UserRole, db: AsyncSession) -> RoleSettings | None:
-    """Get settings for a specific role with TTL-based caching."""
+    """Get settings for a specific role with TTL-based caching.
+
+    Uses stampede protection to prevent multiple concurrent requests from
+    reloading the cache simultaneously (thundering herd problem).
+    """
     # Check if we have cached data and if it's still valid
     if role in _role_settings_cache:
         settings, cached_time = _role_settings_cache[role]
@@ -226,9 +280,18 @@ async def get_role_settings(role: UserRole, db: AsyncSession) -> RoleSettings | 
             logger.debug(f"Role settings cache HIT for role {role}")
             return settings
 
-    # Cache miss or expired - reload cache
-    logger.debug(f"Role settings cache MISS for role {role}")
-    await load_role_settings_cache(db)
+    # Cache miss or expired - acquire lock to prevent stampede
+    async with _role_settings_cache_lock:
+        # Double-check cache after acquiring lock (another request may have populated it)
+        if role in _role_settings_cache:
+            settings, cached_time = _role_settings_cache[role]
+            if _is_cache_valid(cached_time):
+                logger.debug(f"Role settings cache HIT (after lock) for role {role}")
+                return settings
+
+        # Cache miss or expired - reload cache
+        logger.debug(f"Role settings cache MISS for role {role}")
+        await load_role_settings_cache(db)
 
     # Return settings (may be None if role has no settings)
     if role in _role_settings_cache:

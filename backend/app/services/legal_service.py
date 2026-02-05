@@ -19,10 +19,10 @@ from ..models.legal import (
     EmergencyResource, ExpungementEligibility, FeeWaiverEligibility,
     FormCompletionSession, FormCompletionStatus, FormFinderQuestion,
     FormFinderRule, FormFinderWizardSession, FormStatus, LegalClinic,
-    LegalClinicRegistration, LegalContentAuditLog, LegalContentFeedback,
-    LegalForm, LegalFormLinkCheck, LegalFormPacket, LegalFormPacketItem,
-    LegalGlossaryTerm, LegalGuide, LegalResourceStatistics, LegalSearchLog,
-    LegalServiceProvider, LegalStaffGuideline, LegalTopic,
+    LegalClinicRegistration, LegalCollection, LegalContentAuditLog,
+    LegalContentFeedback, LegalForm, LegalFormLinkCheck, LegalFormPacket,
+    LegalFormPacketItem, LegalGlossaryTerm, LegalGuide, LegalResourceStatistics,
+    LegalSearchLog, LegalServiceProvider, LegalStaffGuideline, LegalTopic,
     KnowYourRightsGuide, ClinicStatus, RegistrationStatus, WizardSessionStatus
 )
 
@@ -2066,3 +2066,142 @@ async def get_broken_links(
     checks = result.scalars().all()
 
     return checks, total
+
+
+# ============================================================================
+# Legal Collection Services (Phase 1 Expansion)
+# ============================================================================
+
+async def list_collections(
+    db: AsyncSession,
+    situation: Optional[str] = None,
+    is_published: bool = True,
+    is_featured: Optional[bool] = None,
+    skip: int = 0,
+    limit: int = 100
+) -> tuple[list[LegalCollection], int]:
+    """List legal collections with optional filtering."""
+    query = select(LegalCollection)
+    count_query = select(func.count(LegalCollection.id))
+
+    # Apply filters
+    filters = [LegalCollection.is_published == is_published]
+    if situation:
+        filters.append(LegalCollection.situation == situation)
+    if is_featured is not None:
+        filters.append(LegalCollection.is_featured == is_featured)
+
+    query = query.where(and_(*filters))
+    count_query = count_query.where(and_(*filters))
+
+    # Get total count
+    count_result = await db.execute(count_query)
+    total = count_result.scalar()
+
+    # Get paginated results
+    query = query.order_by(
+        LegalCollection.is_featured.desc(),
+        LegalCollection.display_order,
+        LegalCollection.created_at.desc()
+    )
+    query = query.offset(skip).limit(limit)
+    result = await db.execute(query)
+    collections = result.scalars().all()
+
+    return collections, total
+
+
+async def get_collection_by_id(
+    db: AsyncSession,
+    collection_id: int
+) -> Optional[LegalCollection]:
+    """Get a legal collection by ID."""
+    result = await db.execute(
+        select(LegalCollection).where(LegalCollection.id == collection_id)
+    )
+    return result.scalar_one_or_none()
+
+
+async def get_collection_by_slug(
+    db: AsyncSession,
+    slug: str
+) -> Optional[LegalCollection]:
+    """Get a legal collection by slug."""
+    result = await db.execute(
+        select(LegalCollection).where(LegalCollection.slug == slug)
+    )
+    return result.scalar_one_or_none()
+
+
+async def create_collection(
+    db: AsyncSession,
+    collection_data: dict,
+    created_by_id: Optional[int] = None
+) -> LegalCollection:
+    """Create a new legal collection."""
+    collection = LegalCollection(
+        **collection_data,
+        created_by_id=created_by_id
+    )
+    db.add(collection)
+    await db.flush()
+    return collection
+
+
+async def update_collection(
+    db: AsyncSession,
+    collection_id: int,
+    update_data: dict
+) -> Optional[LegalCollection]:
+    """Update a legal collection."""
+    collection = await get_collection_by_id(db, collection_id)
+    if not collection:
+        return None
+
+    for key, value in update_data.items():
+        if value is not None:
+            setattr(collection, key, value)
+
+    collection.updated_at = datetime.now(timezone.utc)
+    await db.flush()
+    return collection
+
+
+async def increment_collection_views(
+    db: AsyncSession,
+    collection_id: int
+) -> None:
+    """Increment view count for a collection."""
+    collection = await get_collection_by_id(db, collection_id)
+    if collection:
+        collection.view_count = (collection.view_count or 0) + 1
+        collection.updated_at = datetime.now(timezone.utc)
+        await db.flush()
+
+
+async def record_collection_click(
+    db: AsyncSession,
+    collection_id: int
+) -> None:
+    """Record a click-through for a collection."""
+    collection = await get_collection_by_id(db, collection_id)
+    if collection:
+        collection.click_through_count = (collection.click_through_count or 0) + 1
+        collection.updated_at = datetime.now(timezone.utc)
+        await db.flush()
+
+
+async def record_collection_helpful(
+    db: AsyncSession,
+    collection_id: int,
+    was_helpful: bool
+) -> None:
+    """Record helpful/not helpful feedback for a collection."""
+    collection = await get_collection_by_id(db, collection_id)
+    if collection:
+        if was_helpful:
+            collection.helpful_count = (collection.helpful_count or 0) + 1
+        else:
+            collection.unhelpful_count = (collection.unhelpful_count or 0) + 1
+        collection.updated_at = datetime.now(timezone.utc)
+        await db.flush()

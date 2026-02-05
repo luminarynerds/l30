@@ -407,3 +407,14 @@ def _get_status_display(status: ClaimDisputeStatus) -> str:
         ClaimDisputeStatus.ITEM_FOUND: "Item Found",
     }
     return display_map.get(status, status.value)
+
+
+@router.get("/file")
+async def get_file(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /file information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

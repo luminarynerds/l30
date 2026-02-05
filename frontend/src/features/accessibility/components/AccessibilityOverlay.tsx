@@ -6,7 +6,7 @@
  * of the application to ensure overlays render correctly.
  */
 
-import { useAccessibility } from '../hooks/useAccessibility';
+import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { ColorBlindFilters } from './ColorBlindFilters';
 import { ReadingMask } from './ReadingMask';
 import { LineFocusGuide } from './LineFocusGuide';
@@ -22,7 +22,7 @@ interface AccessibilityOverlayProps {
  * Renders all accessibility overlay components based on user settings
  */
 export function AccessibilityOverlay({ disabled = false }: AccessibilityOverlayProps) {
-  const { settings } = useAccessibility();
+  const { settings } = useUnifiedAccessibility();
 
   if (disabled) return null;
 

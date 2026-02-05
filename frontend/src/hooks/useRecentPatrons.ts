@@ -7,6 +7,18 @@
  * - Pin/favorite patrons (starred patrons appear first)
  * - Clear history functionality
  * - Cross-tab synchronization via storage events
+ *
+ * SECURITY NOTE:
+ * This hook intentionally does NOT store sensitive PII (email, phone, address)
+ * in localStorage to protect patron privacy on shared workstations.
+ * Only minimal identification data is stored:
+ * - id: Required to fetch full patron data when needed
+ * - first_name, last_name: For display purposes only
+ * - library_card: For quick patron identification
+ * - is_active: For visual status indication
+ *
+ * Full patron details should always be fetched from the API when needed,
+ * not retrieved from localStorage cache.
  */
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
@@ -14,12 +26,17 @@ import type { Patron } from '@/services/staff-api'
 
 // ==================== Types ====================
 
+/**
+ * Minimal patron data stored in localStorage.
+ * SECURITY: Does NOT include email, phone, address, or other sensitive PII.
+ */
 export interface RecentPatron {
   id: number
   first_name: string
   last_name: string
   library_card: string | null
-  email: string
+  // SECURITY: email is intentionally NOT stored in localStorage to protect PII
+  // on shared workstations. Fetch from API when needed.
   is_active: boolean
   viewedAt: number // timestamp
   isPinned: boolean
@@ -40,6 +57,11 @@ export interface UseRecentPatronsReturn {
   clearHistory: () => void
   clearPinned: () => void
   isPinned: (patronId: number) => boolean
+  /**
+   * SECURITY: Clears ALL patron data from localStorage.
+   * Call this on user logout to protect patron privacy on shared workstations.
+   */
+  clearAllPatronData: () => void
 }
 
 // ==================== Constants ====================
@@ -118,15 +140,16 @@ export function useRecentPatrons(): UseRecentPatronsReturn {
   }, [])
 
   // Add a patron to recent list
+  // SECURITY: Only stores minimal data - no email or sensitive PII
   const addRecentPatron = useCallback((patron: Patron) => {
     setState(prev => {
       // Check if already pinned - don't add to recent if pinned
       const isPinned = prev.pinnedPatrons.some(p => p.id === patron.id)
       if (isPinned) {
-        // Just update the pinned patron's viewedAt
+        // Just update the pinned patron's viewedAt and non-sensitive fields
         const updatedPinned = prev.pinnedPatrons.map(p =>
           p.id === patron.id
-            ? { ...p, viewedAt: Date.now(), first_name: patron.first_name, last_name: patron.last_name, email: patron.email, is_active: patron.is_active }
+            ? { ...p, viewedAt: Date.now(), first_name: patron.first_name, last_name: patron.last_name, is_active: patron.is_active }
             : p
         )
         saveToStorage(PINNED_STORAGE_KEY, updatedPinned)
@@ -136,13 +159,13 @@ export function useRecentPatrons(): UseRecentPatronsReturn {
       // Remove existing entry if present
       const filtered = prev.recentPatrons.filter(p => p.id !== patron.id)
 
-      // Create new entry
+      // Create new entry with minimal data only (no email or sensitive PII)
       const newEntry: RecentPatron = {
         id: patron.id,
         first_name: patron.first_name,
         last_name: patron.last_name,
         library_card: patron.library_card,
-        email: patron.email,
+        // SECURITY: email intentionally omitted - not stored in localStorage
         is_active: patron.is_active,
         viewedAt: Date.now(),
         isPinned: false,
@@ -218,6 +241,19 @@ export function useRecentPatrons(): UseRecentPatronsReturn {
     })
   }, [])
 
+  /**
+   * SECURITY: Clear ALL patron data from localStorage.
+   * This should be called on user logout to protect patron privacy,
+   * especially on shared workstations in library environments.
+   */
+  const clearAllPatronData = useCallback(() => {
+    if (isStorageAvailable()) {
+      localStorage.removeItem(STORAGE_KEY)
+      localStorage.removeItem(PINNED_STORAGE_KEY)
+    }
+    setState({ recentPatrons: [], pinnedPatrons: [] })
+  }, [])
+
   // Check if a patron is pinned
   const isPinned = useCallback((patronId: number) => {
     return state.pinnedPatrons.some(p => p.id === patronId)
@@ -242,6 +278,7 @@ export function useRecentPatrons(): UseRecentPatronsReturn {
     clearHistory,
     clearPinned,
     isPinned,
+    clearAllPatronData,
   }
 }
 

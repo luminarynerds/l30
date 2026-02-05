@@ -122,6 +122,7 @@ async def create_simulated_reader(
     }
 
 
+@router.get("/scan")
 @router.post("/scan")
 async def simulate_tag_read(
     request: SimulateTagReadRequest,
@@ -141,6 +142,25 @@ async def simulate_tag_read(
     )
     await db.commit()
     return result
+
+
+@router.get("/batch-scan", response_model=dict)
+async def get_batch_scan_info(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get information about batch scan simulation."""
+    require_admin(current_user)
+    require_development()
+
+    return {
+        "description": "Simulate multiple RFID tags being read (stack of items)",
+        "max_count": 100,
+        "supports_delay": True,
+        "supports_filtering": True,
+        "available_filters": ["include_registered", "include_unregistered"],
+        "requires_session_id": True,
+    }
 
 
 @router.post("/batch-scan")
@@ -169,6 +189,7 @@ async def simulate_batch_read(
     }
 
 
+@router.get("/security-alert")
 @router.post("/security-alert")
 async def simulate_security_alert(
     request: SimulateSecurityAlertRequest,
@@ -189,6 +210,7 @@ async def simulate_security_alert(
     return result
 
 
+@router.get("/reader-status")
 @router.post("/reader-status")
 async def simulate_reader_status(
     request: SimulateReaderStatusRequest,
@@ -207,6 +229,25 @@ async def simulate_reader_status(
     )
     await db.commit()
     return result
+
+
+@router.get("/auto-scan/start", response_model=dict)
+async def get_auto_scan_start_info(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get information about starting auto scan."""
+    require_admin(current_user)
+    require_development()
+
+    return {
+        "description": "Start continuous automatic scanning simulation",
+        "default_interval_ms": 1000,
+        "min_interval_ms": 100,
+        "max_interval_ms": 60000,
+        "supports_filtering": True,
+        "requires_session_id": True,
+    }
 
 
 @router.post("/auto-scan/start")
@@ -233,6 +274,22 @@ async def start_auto_scan(
     }
 
 
+@router.get("/auto-scan/stop/{session_id}", response_model=dict)
+async def get_stop_scan_info(
+    session_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """Get information about stopping auto scan for a session."""
+    require_admin(current_user)
+    require_development()
+
+    return {
+        "session_id": session_id,
+        "action": "stop",
+        "description": "Stop automatic scanning for a specific session",
+    }
+
+
 @router.post("/auto-scan/stop/{session_id}")
 async def stop_auto_scan(
     session_id: int,
@@ -244,6 +301,20 @@ async def stop_auto_scan(
 
     await rfid_simulator.stop_auto_scan(session_id)
     return {"message": f"Auto-scan stopped for session {session_id}"}
+
+
+@router.get("/auto-scan/stop-all", response_model=dict)
+async def get_stop_all_info(
+    current_user: User = Depends(get_current_user),
+):
+    """Get information about stopping all auto scans."""
+    require_admin(current_user)
+    require_development()
+
+    return {
+        "action": "stop-all",
+        "description": "Stop all automatic scanning tasks",
+    }
 
 
 @router.post("/auto-scan/stop-all")
@@ -269,6 +340,7 @@ async def get_auto_scan_status(
     return rfid_simulator.get_auto_scan_status()
 
 
+@router.get("/test-tags")
 @router.post("/test-tags")
 async def create_test_tags(
     request: CreateTestTagsRequest,
