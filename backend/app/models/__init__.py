@@ -55,6 +55,8 @@ from .gamification import (Achievement, AchievementCategory, LabCompletion,
 from .inventory import (AcquisitionSource, AuditScan, ConditionChange,
                        DamageType, InventoryAudit, ItemCondition, ItemCopy)
 from .knowledge_base import KnowledgeEntry
+from .support_ticket import (SupportTicket, SupportTicketStatus,
+                             SupportTicketContactMethod)
 from .learning import (AccessLevel, Certificate, Course, Enrollment, FocusMode,
                       Lesson, LessonProgress, LessonType, LessonVariant,
                       Module, ProgressStatus, QuizQuestion, RoleRequiredSkill,
@@ -393,30 +395,27 @@ from .signage_advanced import (
     WeatherCondition, OccupancyLevel, SignageWeatherTrigger, SignageWeatherData,
     SignageOccupancySensor, SignageOccupancyTrigger, SignageContentOptimization
 )
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 from .focus_time import (
     FocusTimeStatus, FocusWorkType, ApprovalStatus, OverrideReason,
     FocusTimeBlock, FocusTimeApproval, FocusTimeOverride, FocusTimeTracking, FocusTimeSettings
+)
 from .patron_boundaries import (
     BoundaryType, BoundaryStatus, AppealStatus, EscalationLevel,
     PatronBoundary, OutOfScopeRequest, BoundaryTemplate, BoundaryPolicy,
     UnreasonableDemandLog, BoundaryEscalation
+)
 from .system_status import (
-    SystemStatus, IssueComponent, SystemStatusLog, SystemHealthMetricsfrom .task_batching import (
-=======
+    SystemStatus, IssueComponent, SystemStatusLog, SystemHealthMetrics
+)
 from .end_of_shift import (
     ShiftChecklistItemType, ChecklistItemStatus, ShiftChecklistSession, DailyWin
-=======
+)
 from .perfectionism_antidotes import (
     TaskPriority, TaskStatus, PerfectionismTask, TaskReflection
->>>>>>> pr-545-rebase
-=======
+)
 from .joy_capture import (
     JoyVisibility, MoodType, BrightSpot, PatronThankYou, JoyJarEntry
->>>>>>> pr-546-rebase
+)
 from .task_batching import (
->>>>>>> pr-544-rebase
     TaskBatchType, BatchSuggestReason, TaskBatchSuggestion, BatchProcessingSession
 )

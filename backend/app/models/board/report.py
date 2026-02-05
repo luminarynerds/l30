@@ -77,8 +77,8 @@ class BoardReport(Base):
     template = relationship("BoardReportTemplate", back_populates="reports")
 
     # Audit
-    created_by = Column(Integer, ForeignKey("user.id"), nullable=True)
-    last_updated_by = Column(Integer, ForeignKey("user.id"), nullable=True)
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    last_updated_by = Column(Integer, ForeignKey("users.id"), nullable=True)
 
 
 class BoardReportTemplate(Base):
@@ -108,7 +108,7 @@ class BoardReportTemplate(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
-    created_by = Column(Integer, ForeignKey("user.id"))
+    created_by = Column(Integer, ForeignKey("users.id"))
 
     # Relationships
     reports = relationship("BoardReport", back_populates="template")
@@ -148,4 +148,4 @@ class ReportSchedule(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
-    created_by = Column(Integer, ForeignKey("user.id"))
+    created_by = Column(Integer, ForeignKey("users.id"))
