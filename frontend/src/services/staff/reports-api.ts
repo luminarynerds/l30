@@ -31,8 +31,6 @@ export async function getStaffActivityFeed(token: string, limit = 10): Promise<A
   }
 }
 
-export async function getPatronStatistics(token: string): Promise<PatronStatistics> {
-// ==================== Reports API Functions ====================
 
 export async function getFinancialSummary(
   token: string,
