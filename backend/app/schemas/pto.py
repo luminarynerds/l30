@@ -1,0 +1,138 @@
+"""Pydantic schemas for PTO management"""
+
+from datetime import date, datetime
+from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, Field
+
+from app.models.pto import PTOType, PTORequestStatus
+
+
+class PTORequestCreate(BaseModel):
+    """Schema for creating a PTO request"""
+    start_date: date
+    end_date: date
+    pto_type: PTOType = PTOType.VACATION
+    reason: Optional[str] = None
+    coverage_notes: Optional[str] = None
+    delegation_notes: Optional[str] = None
+    auto_delegate: bool = False
+    gradual_return_enabled: bool = True
+
+
+class PTORequestUpdate(BaseModel):
+    """Schema for updating a PTO request"""
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+    reason: Optional[str] = None
+    delegation_notes: Optional[str] = None
+    auto_delegate: Optional[bool] = None
+
+
+class PTORequestResponse(BaseModel):
+    """Schema for PTO request response"""
+    id: int
+    user_id: int
+    start_date: date
+    end_date: date
+    pto_type: PTOType
+    status: PTORequestStatus
+    reason: Optional[str] = None
+    coverage_notes: Optional[str] = None
+    number_of_days: int
+    delegation_notes: Optional[str] = None
+    auto_delegate: bool
+    coverage_manager_assigned: Optional[int] = None
+    approved_by: Optional[int] = None
+    approval_date: Optional[datetime] = None
+    denial_reason: Optional[str] = None
+    gradual_return_enabled: bool
+    return_inbox_date: Optional[date] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class PTOBalanceResponse(BaseModel):
+    """Schema for PTO balance response"""
+    id: int
+    user_id: int
+    pto_type: PTOType
+    annual_allotment: float
+    accrued_days: float
+    used_days: float
+    pending_days: float
+    carryover_days: float
+    carryover_limit: float
+    year: int
+    last_accrual_date: Optional[datetime] = None
+    last_updated: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class PTOApprovalRequest(BaseModel):
+    """Schema for approving/denying PTO requests"""
+    notes: Optional[str] = Field(None, description="Approval notes or denial reason")
+    coverage_assessment: Optional[str] = Field(None, description="Coverage assessment or concerns")
+
+
+class PTOReminderResponse(BaseModel):
+    """Schema for PTO reminder response"""
+    id: int
+    user_id: int
+    pto_type: PTOType
+    days_available: float
+    reminder_type: str
+    message: str
+    sent_at: datetime
+    read_at: Optional[datetime] = None
+    dismissed_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class PTOVacationCelebrationResponse(BaseModel):
+    """Schema for vacation celebration response"""
+    id: int
+    pto_request_id: int
+    celebration_message: str
+    celebration_sent_at: Optional[datetime] = None
+    team_notified: bool
+    welcome_back_message: Optional[str] = None
+    welcome_back_sent_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class PTODelegationResponse(BaseModel):
+    """Schema for delegation handoff information"""
+    pto_request_id: int
+    user_id: int
+    start_date: date
+    end_date: date
+    auto_delegate_enabled: bool
+    delegation_notes: Optional[str] = None
+    coverage_manager: Optional[int] = None
+    coverage_notes: str
+
+
+class PTOInboxReturnResponse(BaseModel):
+    """Schema for gradual inbox return schedule"""
+    enabled: bool
+    return_date: Optional[date] = None
+    phases: Optional[List[Dict[str, Any]]] = None
+
+
+class PTOStatsResponse(BaseModel):
+    """Schema for PTO statistics"""
+    total_pto_requests: int
+    approved_count: int
+    pending_count: int
+    denied_count: int
+    team_on_pto: List[Dict[str, Any]]
+    upcoming_pto: List[PTORequestResponse]
