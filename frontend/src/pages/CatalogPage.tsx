@@ -35,6 +35,7 @@ import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 import { CatalogItemSkeletonList } from '@/components/skeletons/CatalogItemSkeleton'
 import { useDebounce } from '@/hooks/useDebounce'
+import { StreamingBadge } from '@/components/StreamingAvailability'
 
 // Debounce delay for filter inputs (in milliseconds)
 const FILTER_DEBOUNCE_DELAY = 400
