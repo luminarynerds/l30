@@ -105,6 +105,7 @@ const ReleaseRadarPage = lazy(() => import('../pages/ReleaseRadarPage'))
 const BoardManagementPage = lazy(() => import('../pages/BoardManagementPage'))
 const StaffManagementPage = lazy(() => import('../pages/StaffManagementPage'))
 const FinancialReportsPage = lazy(() => import('../pages/FinancialReportsPage'))
+const AnnualReportsPage = lazy(() => import('../pages/AnnualReportsPage'))
 const AcquisitionManagementPage = lazy(() => import('../pages/AcquisitionManagementPage'))
 // Indie Author pages
 const IndieCatalogPage = lazy(() => import('../pages/IndieCatalogPage'))
@@ -386,6 +387,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/board/public-comments" element={<RequireAuth requiredRoles={['ADMIN']}><BoardPublicCommentsAdminPage /></RequireAuth>} />
               <Route path="admin/staff" element={<RequireAuth requiredRoles={['ADMIN']}><StaffManagementPage /></RequireAuth>} />
               <Route path="admin/financial" element={<RequireAuth requiredRoles={['ADMIN']}><FinancialReportsPage /></RequireAuth>} />
+              <Route path="admin/annual-reports" element={<RequireAuth requiredRoles={['ADMIN', 'DIRECTOR', 'STAFF']}><AnnualReportsPage /></RequireAuth>} />
               <Route path="admin/acquisition" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AcquisitionManagementPage /></RequireAuth>} />
               <Route path="admin/databases" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminDatabasesPage /></RequireAuth>} />
               {/* Indie Author routes */}

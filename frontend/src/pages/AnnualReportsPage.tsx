@@ -1,0 +1,242 @@
+import { useState, useEffect } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import { FileText, Plus, RotateCcw, CheckCircle, AlertCircle, Loader2 } from 'lucide-react'
+import toast from 'react-hot-toast'
+import {
+  listAnnualReports,
+  generateAnnualReport,
+  AnnualReport,
+  ReportListResponse,
+} from '../services/annual-reports-api'
+import GenerateReportModal from '../components/annual-reports/GenerateReportModal'
+import ReportsList from '../components/annual-reports/ReportsList'
+
+const STATES = [
+  { code: 'CA', name: 'California' },
+  { code: 'TX', name: 'Texas' },
+  { code: 'NY', name: 'New York' },
+  { code: 'FL', name: 'Florida' },
+  { code: 'IL', name: 'Illinois' },
+]
+
+const currentYear = new Date().getFullYear()
+const FISCAL_YEARS = Array.from({ length: 10 }, (_, i) => currentYear - i)
+
+export default function AnnualReportsPage(): React.ReactElement {
+  const { user, token, isAuthenticated } = useAuth()
+  const [reports, setReports] = useState<AnnualReport[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [showGenerateModal, setShowGenerateModal] = useState(false)
+  const [filterFiscalYear, setFilterFiscalYear] = useState<number | undefined>()
+  const [filterStateCode, setFilterStateCode] = useState<string | undefined>()
+  const [refreshing, setRefreshing] = useState(false)
+
+  // Check authentication
+  useEffect(() => {
+    if (!isAuthenticated || !user) {
+      toast.error('Authentication required')
+      return
+    }
+
+    if (!['ADMIN', 'SUPER_ADMIN', 'STAFF', 'DIRECTOR'].includes(user.role)) {
+      toast.error('Staff access required')
+      return
+    }
+
+    loadReports()
+  }, [isAuthenticated, user])
+
+  const loadReports = async () => {
+    if (!token) return
+
+    setIsLoading(true)
+    try {
+      const data = await listAnnualReports(token, filterFiscalYear, filterStateCode)
+      setReports(data.reports || [])
+    } catch (err) {
+      console.error('Failed to load reports:', err)
+      toast.error('Failed to load annual reports')
+      setReports([])
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleGenerateReport = async (
+    fiscalYear: number,
+    stateCode: string,
+    libraryName: string
+  ) => {
+    if (!token) {
+      toast.error('Authentication required')
+      return
+    }
+
+    setRefreshing(true)
+    try {
+      const newReport = await generateAnnualReport(token, {
+        fiscal_year: fiscalYear,
+        state_code: stateCode,
+        library_name: libraryName,
+      })
+
+      toast.success(`Annual report generated for FY${fiscalYear}`)
+      setShowGenerateModal(false)
+
+      // Refresh the list
+      await loadReports()
+    } catch (err) {
+      console.error('Failed to generate report:', err)
+      toast.error('Failed to generate annual report')
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
+  const handleFilterChange = () => {
+    loadReports()
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <FileText className="w-8 h-8 text-blue-600" />
+              <h1 className="text-3xl font-bold text-gray-900">State Annual Reports</h1>
+            </div>
+            <button
+              onClick={() => setShowGenerateModal(true)}
+              className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+            >
+              <Plus className="w-5 h-5" />
+              Generate Report
+            </button>
+          </div>
+          <p className="text-gray-600">
+            Automated state annual report generation with pre-populated statistical data
+          </p>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Total Reports</p>
+                <p className="text-3xl font-bold text-gray-900">{reports.length}</p>
+              </div>
+              <FileText className="w-8 h-8 text-blue-600" />
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Validated</p>
+                <p className="text-3xl font-bold text-green-600">
+                  {reports.filter((r) => r.is_validated).length}
+                </p>
+              </div>
+              <CheckCircle className="w-8 h-8 text-green-600" />
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Needs Review</p>
+                <p className="text-3xl font-bold text-yellow-600">
+                  {reports.filter((r) => !r.is_validated).length}
+                </p>
+              </div>
+              <AlertCircle className="w-8 h-8 text-yellow-600" />
+            </div>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div className="bg-white rounded-lg shadow p-4 mb-6">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Fiscal Year
+              </label>
+              <select
+                value={filterFiscalYear || ''}
+                onChange={(e) => {
+                  setFilterFiscalYear(e.target.value ? parseInt(e.target.value) : undefined)
+                }}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">All Years</option>
+                {FISCAL_YEARS.map((year) => (
+                  <option key={year} value={year}>
+                    FY{year}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
+              <select
+                value={filterStateCode || ''}
+                onChange={(e) => setFilterStateCode(e.target.value || undefined)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">All States</option>
+                {STATES.map((state) => (
+                  <option key={state.code} value={state.code}>
+                    {state.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-end gap-2">
+              <button
+                onClick={handleFilterChange}
+                className="flex items-center gap-2 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Apply Filters
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Reports List */}
+        {isLoading ? (
+          <div className="bg-white rounded-lg shadow p-8 text-center">
+            <Loader2 className="w-8 h-8 text-blue-600 animate-spin mx-auto mb-4" />
+            <p className="text-gray-600">Loading reports...</p>
+          </div>
+        ) : reports.length > 0 ? (
+          <ReportsList reports={reports} onRefresh={loadReports} />
+        ) : (
+          <div className="bg-white rounded-lg shadow p-8 text-center">
+            <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <p className="text-gray-600 mb-4">No annual reports found</p>
+            <button
+              onClick={() => setShowGenerateModal(true)}
+              className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+            >
+              <Plus className="w-4 h-4" />
+              Create First Report
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Generate Report Modal */}
+      {showGenerateModal && (
+        <GenerateReportModal
+          onClose={() => setShowGenerateModal(false)}
+          onGenerate={handleGenerateReport}
+          isLoading={refreshing}
+          states={STATES}
+          fiscalYears={FISCAL_YEARS}
+        />
+      )}
+    </div>
+  )
+}
