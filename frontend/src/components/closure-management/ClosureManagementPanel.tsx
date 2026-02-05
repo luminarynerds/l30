@@ -1,0 +1,311 @@
+import React, { useState } from 'react'
+import {
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  Globe,
+  MapPin,
+  MessageSquare,
+  Phone,
+  Users,
+  X,
+} from 'lucide-react'
+
+interface BranchClosure {
+  id: number
+  branch_id: number
+  start_date: string
+  end_date: string
+  start_time?: string
+  end_time?: string
+  reason: string
+  description?: string
+  closure_documentation?: string
+  reopening_announcement?: string
+  patrons_with_holds_notified: boolean
+  staff_notified: boolean
+  partner_organizations_notified: boolean
+  website_updated: boolean
+  phone_message_updated: boolean
+  social_media_updated: boolean
+  google_maps_updated: boolean
+  apple_maps_updated: boolean
+  events_canceled: boolean
+  programs_rescheduled: boolean
+  created_at: string
+  created_by_id?: number
+}
+
+interface ClosureManagementPanelProps {
+  closure: BranchClosure
+  onClose: () => void
+  onUpdate: (closure: BranchClosure) => void
+}
+
+export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
+  closure,
+  onClose,
+  onUpdate,
+}) => {
+  const [activeTab, setActiveTab] = useState<
+    'overview' | 'notifications' | 'external' | 'events' | 'reopening'
+  >('overview')
+
+  const statusItems = [
+    {
+      icon: Users,
+      label: 'Patrons with Holds',
+      completed: closure.patrons_with_holds_notified,
+      description: 'Notify patrons with ready holds',
+    },
+    {
+      icon: Users,
+      label: 'Staff Notifications',
+      completed: closure.staff_notified,
+      description: 'Cascade notifications to staff',
+    },
+    {
+      icon: MapPin,
+      label: 'Partner Organizations',
+      completed: closure.partner_organizations_notified,
+      description: 'Notify partner organizations',
+    },
+    {
+      icon: Globe,
+      label: 'Website Updated',
+      completed: closure.website_updated,
+      description: 'Update website content',
+    },
+    {
+      icon: Phone,
+      label: 'Phone Message',
+      completed: closure.phone_message_updated,
+      description: 'Update phone system message',
+    },
+    {
+      icon: MessageSquare,
+      label: 'Social Media',
+      completed: closure.social_media_updated,
+      description: 'Update social media posts',
+    },
+    {
+      icon: MapPin,
+      label: 'Google Maps',
+      completed: closure.google_maps_updated,
+      description: 'Update Google Business Profile',
+    },
+    {
+      icon: MapPin,
+      label: 'Apple Maps',
+      completed: closure.apple_maps_updated,
+      description: 'Update Apple Maps',
+    },
+  ]
+
+  const eventItems = [
+    {
+      label: 'Events Canceled',
+      completed: closure.events_canceled,
+      description: 'Cancel today\'s events',
+    },
+    {
+      label: 'Programs Rescheduled',
+      completed: closure.programs_rescheduled,
+      description: 'Reschedule affected programs',
+    },
+  ]
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="sticky top-0 bg-gradient-to-r from-red-600 to-red-700 text-white p-6 flex justify-between items-start">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <AlertCircle className="w-6 h-6" />
+              <h2 className="text-2xl font-bold">Closure Management</h2>
+            </div>
+            <p className="text-red-100">{closure.reason}</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-white hover:bg-red-700 p-2 rounded"
+          >
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
+        {/* Tabs */}
+        <div className="border-b border-gray-200 sticky top-16 bg-gray-50">
+          <div className="flex gap-1 p-0">
+            {['overview', 'notifications', 'external', 'events', 'reopening'].map(
+              (tab) => (
+                <button
+                  key={tab}
+                  onClick={() =>
+                    setActiveTab(
+                      tab as
+                        | 'overview'
+                        | 'notifications'
+                        | 'external'
+                        | 'events'
+                        | 'reopening'
+                    )
+                  }
+                  className={`px-4 py-3 font-medium capitalize border-b-2 transition ${
+                    activeTab === tab
+                      ? 'border-red-600 text-red-600'
+                      : 'border-transparent text-gray-600 hover:text-gray-800'
+                  }`}
+                >
+                  {tab}
+                </button>
+              )
+            )}
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 space-y-6">
+          {activeTab === 'overview' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    Start Date
+                  </label>
+                  <p className="text-lg font-semibold">
+                    {new Date(closure.start_date).toLocaleDateString()}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">
+                    End Date
+                  </label>
+                  <p className="text-lg font-semibold">
+                    {new Date(closure.end_date).toLocaleDateString()}
+                  </p>
+                </div>
+              </div>
+
+              {closure.closure_documentation && (
+                <div>
+                  <label className="text-sm font-medium text-gray-600 block mb-2">
+                    Documentation
+                  </label>
+                  <div className="bg-gray-50 p-4 rounded border border-gray-200">
+                    {closure.closure_documentation}
+                  </div>
+                </div>
+              )}
+
+              <div className="bg-blue-50 border border-blue-200 rounded p-4">
+                <p className="text-sm text-blue-800">
+                  <strong>Created:</strong>{' '}
+                  {new Date(closure.created_at).toLocaleString()}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'notifications' && (
+            <div className="space-y-4">
+              {statusItems.slice(0, 3).map((item, index) => (
+                <div
+                  key={index}
+                  className="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50"
+                >
+                  <item.icon className="w-5 h-5 mt-1 flex-shrink-0" />
+                  <div className="flex-1">
+                    <h4 className="font-medium">{item.label}</h4>
+                    <p className="text-sm text-gray-600">{item.description}</p>
+                  </div>
+                  {item.completed ? (
+                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+                  ) : (
+                    <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'external' && (
+            <div className="space-y-4">
+              {statusItems.slice(3).map((item, index) => (
+                <div
+                  key={index}
+                  className="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50"
+                >
+                  <item.icon className="w-5 h-5 mt-1 flex-shrink-0" />
+                  <div className="flex-1">
+                    <h4 className="font-medium">{item.label}</h4>
+                    <p className="text-sm text-gray-600">{item.description}</p>
+                  </div>
+                  {item.completed ? (
+                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+                  ) : (
+                    <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'events' && (
+            <div className="space-y-4">
+              {eventItems.map((item, index) => (
+                <div
+                  key={index}
+                  className="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50"
+                >
+                  <Clock className="w-5 h-5 mt-1 flex-shrink-0" />
+                  <div className="flex-1">
+                    <h4 className="font-medium">{item.label}</h4>
+                    <p className="text-sm text-gray-600">{item.description}</p>
+                  </div>
+                  {item.completed ? (
+                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+                  ) : (
+                    <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'reopening' && (
+            <div className="space-y-4">
+              {closure.reopening_announcement ? (
+                <div>
+                  <label className="text-sm font-medium text-gray-600 block mb-2">
+                    Reopening Announcement
+                  </label>
+                  <div className="bg-green-50 border border-green-200 rounded p-4">
+                    <p className="text-green-800">{closure.reopening_announcement}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-yellow-50 border border-yellow-200 rounded p-4">
+                  <p className="text-yellow-800">
+                    No reopening announcement scheduled yet.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="bg-gray-50 border-t border-gray-200 p-6 flex justify-end gap-4">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded font-medium transition"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

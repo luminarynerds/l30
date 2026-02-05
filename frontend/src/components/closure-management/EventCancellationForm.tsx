@@ -1,0 +1,288 @@
+import React, { useState } from 'react'
+import {
+  Calendar,
+  AlertCircle,
+  CheckCircle,
+  X,
+  Mail,
+  Trash2,
+} from 'lucide-react'
+
+interface Event {
+  event_id: number
+  title: string
+  start_time?: string
+  end_time?: string
+  location?: string
+  category?: string
+  audience?: string
+}
+
+interface EventCancellationFormProps {
+  closureId: number
+  closureReason: string
+  startDate: string
+  endDate: string
+  affectedEvents: Event[]
+  onCancelEvents?: (eventIds: number[], message: string) => Promise<void>
+  isLoading?: boolean
+}
+
+export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
+  closureId,
+  closureReason,
+  startDate,
+  endDate,
+  affectedEvents,
+  onCancelEvents,
+  isLoading,
+}) => {
+  const [selectedEvents, setSelectedEvents] = useState<number[]>(
+    affectedEvents.map((e) => e.event_id)
+  )
+  const [cancellationMessage, setCancellationMessage] = useState(
+    `Due to an unexpected ${closureReason.toLowerCase()}, we have made the difficult decision to cancel this event. We sincerely apologize for any inconvenience and appreciate your understanding.`
+  )
+  const [notifyAttendees, setNotifyAttendees] = useState(true)
+  const [cancelledEventIds, setCancelledEventIds] = useState<number[]>([])
+
+  const handleToggleEvent = (eventId: number) => {
+    setSelectedEvents((prev) =>
+      prev.includes(eventId)
+        ? prev.filter((id) => id !== eventId)
+        : [...prev, eventId]
+    )
+  }
+
+  const handleSelectAll = () => {
+    if (selectedEvents.length === affectedEvents.length) {
+      setSelectedEvents([])
+    } else {
+      setSelectedEvents(affectedEvents.map((e) => e.event_id))
+    }
+  }
+
+  const handleCancel = async () => {
+    if (selectedEvents.length === 0) return
+
+    try {
+      await onCancelEvents?.(selectedEvents, cancellationMessage)
+      setCancelledEventIds([...cancelledEventIds, ...selectedEvents])
+      setSelectedEvents([])
+    } catch (err) {
+      console.error('Failed to cancel events:', err)
+    }
+  }
+
+  const remainingEvents = affectedEvents.filter(
+    (e) => !cancelledEventIds.includes(e.event_id)
+  )
+  const cancelledCount = cancelledEventIds.length
+
+  return (
+    <div className="space-y-6">
+      {/* Summary */}
+      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+        <div className="flex items-start gap-3">
+          <Calendar className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <h3 className="font-medium text-amber-900">
+              {affectedEvents.length} event(s) scheduled during closure
+            </h3>
+            <p className="text-sm text-amber-800 mt-1">
+              Select events to cancel and notify attendees. You can reschedule them later.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Status Summary */}
+      {cancelledCount > 0 && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3">
+          <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-green-800">
+            <p className="font-medium">
+              {cancelledCount} event(s) cancelled
+            </p>
+            <p className="mt-1">
+              Attendees have been notified. {remainingEvents.length} event(s) remaining.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Events List */}
+      {remainingEvents.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="font-medium text-gray-900">
+              Events to Cancel ({selectedEvents.length}/{remainingEvents.length})
+            </h4>
+            <button
+              onClick={handleSelectAll}
+              className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+            >
+              {selectedEvents.length === remainingEvents.length
+                ? 'Deselect All'
+                : 'Select All'}
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {remainingEvents.map((event) => (
+              <div
+                key={event.event_id}
+                className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition"
+              >
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={selectedEvents.includes(event.event_id)}
+                    onChange={() => handleToggleEvent(event.event_id)}
+                    className="w-5 h-5 rounded border-gray-300 text-blue-600 cursor-pointer mt-0.5"
+                  />
+                  <div className="flex-1">
+                    <h4 className="font-medium text-gray-900">
+                      {event.title}
+                    </h4>
+                    <div className="grid grid-cols-2 gap-3 mt-2 text-sm text-gray-600">
+                      {event.start_time && (
+                        <div>
+                          <span className="font-medium">Time:</span>{' '}
+                          {new Date(event.start_time).toLocaleString()}
+                        </div>
+                      )}
+                      {event.location && (
+                        <div>
+                          <span className="font-medium">Location:</span>{' '}
+                          {event.location}
+                        </div>
+                      )}
+                      {event.category && (
+                        <div>
+                          <span className="font-medium">Category:</span>{' '}
+                          {event.category}
+                        </div>
+                      )}
+                      {event.audience && (
+                        <div>
+                          <span className="font-medium">Audience:</span>{' '}
+                          {event.audience}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Cancellation Message */}
+      {selectedEvents.length > 0 && (
+        <div>
+          <h4 className="font-medium text-gray-900 mb-3">
+            Cancellation Message
+          </h4>
+          <div className="space-y-2">
+            <textarea
+              value={cancellationMessage}
+              onChange={(e) => setCancellationMessage(e.target.value)}
+              rows={4}
+              placeholder="Message to send to event attendees..."
+              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-sm"
+            />
+            <p className="text-xs text-gray-500">
+              This message will be sent to all registered attendees via email.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Notification Options */}
+      {selectedEvents.length > 0 && (
+        <div className="border border-gray-200 rounded-lg p-4">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={notifyAttendees}
+              onChange={(e) => setNotifyAttendees(e.target.checked)}
+              className="w-4 h-4 rounded border-gray-300"
+            />
+            <span className="font-medium text-gray-700">
+              Notify attendees via email
+            </span>
+          </label>
+          <p className="text-sm text-gray-600 mt-2 ml-6">
+            {notifyAttendees
+              ? `${selectedEvents.length} event(s) - attendees will receive cancellation notice`
+              : `${selectedEvents.length} event(s) - no notifications will be sent`}
+          </p>
+        </div>
+      )}
+
+      {/* Preview Message */}
+      {selectedEvents.length > 0 && notifyAttendees && (
+        <div>
+          <h4 className="font-medium text-gray-900 mb-2">Email Preview</h4>
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+            <div className="bg-white border border-gray-200 rounded p-4 max-h-40 overflow-y-auto text-sm">
+              <p className="font-medium text-gray-900 mb-2">Subject: Event Cancelled</p>
+              <p className="text-gray-700 whitespace-pre-wrap">
+                {`Dear Attendee,\n\nWe regret to inform you that the following event has been cancelled:\n\n${selectedEvents
+                  .map((id) => {
+                    const event = remainingEvents.find(
+                      (e) => e.event_id === id
+                    )
+                    return event?.title
+                  })
+                  .join(', ')}\n\n${cancellationMessage}\n\nThank you for your understanding.\n\nBest regards,\nYour Library Team`}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Action Buttons */}
+      <div className="flex gap-3">
+        {selectedEvents.length > 0 && (
+          <>
+            <button
+              onClick={handleCancel}
+              disabled={isLoading}
+              className="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white rounded font-medium flex items-center justify-center gap-2 transition disabled:opacity-50"
+            >
+              <X className="w-5 h-5" />
+              {isLoading ? 'Cancelling...' : `Cancel ${selectedEvents.length} Event(s)`}
+            </button>
+          </>
+        )}
+      </div>
+
+      {affectedEvents.length === 0 && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3">
+          <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-green-800">
+            <p className="font-medium">No events scheduled</p>
+            <p className="mt-1">
+              There are no events scheduled during the closure period.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {remainingEvents.length === 0 && affectedEvents.length > 0 && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3">
+          <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-green-800">
+            <p className="font-medium">All events cancelled</p>
+            <p className="mt-1">
+              All {cancelledCount} event(s) have been successfully cancelled and attendees notified.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
