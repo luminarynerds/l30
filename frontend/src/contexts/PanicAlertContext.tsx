@@ -1,0 +1,221 @@
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import {
+  triggerPanicAlert,
+  getMyNotificationPreferences,
+  setMyNotificationPreferences,
+  getActivePanicAlerts,
+  PanicAlert,
+  PanicAlertList,
+  PanicAlertNotificationPreferences,
+  PanicAlertNotificationPreferencesCreate,
+  PanicAlertSource,
+} from '@/services/panic-alert-api'
+import { usePanicAlertServiceWorker } from '@/hooks/usePanicAlertServiceWorker'
+
+export interface PanicAlertContextType {
+  // Current alert state
+  lastAlertTriggered: PanicAlert | null
+  isLoading: boolean
+  error: string | null
+
+  // Notification preferences
+  preferences: PanicAlertNotificationPreferences | null
+  preferencesLoading: boolean
+
+  // Active alerts (for managers/admins to see)
+  activeAlerts: PanicAlertList[]
+  activeAlertsLoading: boolean
+
+  // Methods
+  triggerAlert: (source: PanicAlertSource, notes?: string) => Promise<PanicAlert>
+  loadPreferences: () => Promise<void>
+  updatePreferences: (prefs: PanicAlertNotificationPreferencesCreate) => Promise<void>
+  loadActiveAlerts: (branchId?: number) => Promise<void>
+
+  // UI state for discreet button
+  showButton: boolean
+  buttonPosition: 'corner' | 'hidden'
+
+  // Device detection
+  isMobileDevice: boolean
+}
+
+export const PanicAlertContext = createContext<PanicAlertContextType | undefined>(
+  undefined,
+)
+
+export const PanicAlertProvider: React.FC<{
+  children: React.ReactNode
+}> = ({ children }) => {
+  const [lastAlertTriggered, setLastAlertTriggered] = useState<PanicAlert | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const [preferences, setPreferences] = useState<PanicAlertNotificationPreferences | null>(
+    null,
+  )
+  const [preferencesLoading, setPreferencesLoading] = useState(false)
+
+  const [activeAlerts, setActiveAlerts] = useState<PanicAlertList[]>([])
+  const [activeAlertsLoading, setActiveAlertsLoading] = useState(false)
+
+  const [showButton, setShowButton] = useState(true)
+  const [buttonPosition] = useState<'corner' | 'hidden'>('corner')
+
+  const [isMobileDevice, setIsMobileDevice] = useState(false)
+
+  // Track shake gesture on mobile
+  const shakeThresholdRef = useRef(15)
+  const lastShakeTimeRef = useRef(0)
+
+  // Register service worker for system freeze resilience
+  usePanicAlertServiceWorker()
+
+  // Detect mobile device
+  useEffect(() => {
+    const isMobile =
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent,
+      ) || navigator.maxTouchPoints > 2
+
+    setIsMobileDevice(isMobile)
+
+    // Setup shake detection if mobile
+    if (isMobile && 'DeviceMotionEvent' in window) {
+      const handleDeviceMotion = (event: DeviceMotionEvent) => {
+        const acceleration = event.accelerationIncludingGravity
+        if (!acceleration) return
+
+        const x = acceleration.x || 0
+        const y = acceleration.y || 0
+        const z = acceleration.z || 0
+
+        const shakeDetected =
+          Math.abs(x) > shakeThresholdRef.current ||
+          Math.abs(y) > shakeThresholdRef.current ||
+          Math.abs(z) > shakeThresholdRef.current
+
+        if (shakeDetected) {
+          const now = Date.now()
+          // Only trigger once per 2 seconds to avoid spam
+          if (now - lastShakeTimeRef.current > 2000) {
+            lastShakeTimeRef.current = now
+            // Auto-trigger panic alert on shake (with user's permission)
+            void triggerAlert('mobile_gesture')
+          }
+        }
+      }
+
+      window.addEventListener('devicemotion', handleDeviceMotion)
+      return () => window.removeEventListener('devicemotion', handleDeviceMotion)
+    }
+  }, [])
+
+  const triggerAlert = useCallback(
+    async (source: PanicAlertSource, notes?: string): Promise<PanicAlert> => {
+      setIsLoading(true)
+      setError(null)
+
+      try {
+        const alert = await triggerPanicAlert({
+          activation_source: source,
+          situation_notes: notes,
+          metadata: {
+            userAgent: navigator.userAgent,
+            timestamp: new Date().toISOString(),
+          },
+        })
+
+        setLastAlertTriggered(alert)
+
+        // If mobile with vibration enabled, vibrate
+        if (isMobileDevice && preferences?.vibration_enabled && 'vibrate' in navigator) {
+          navigator.vibrate([100, 50, 100]) // Pattern: 100ms vibrate, 50ms pause, 100ms vibrate
+        }
+
+        return alert
+      } catch (err) {
+        const errorMsg = err instanceof Error ? err.message : 'Failed to trigger alert'
+        setError(errorMsg)
+        throw err
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [isMobileDevice, preferences?.vibration_enabled],
+  )
+
+  const loadPreferences = useCallback(async () => {
+    setPreferencesLoading(true)
+    try {
+      const prefs = await getMyNotificationPreferences()
+      setPreferences(prefs)
+    } catch (err) {
+      console.error('Failed to load notification preferences:', err)
+    } finally {
+      setPreferencesLoading(false)
+    }
+  }, [])
+
+  const updatePreferences = useCallback(
+    async (prefs: PanicAlertNotificationPreferencesCreate) => {
+      try {
+        const updated = await setMyNotificationPreferences(prefs)
+        setPreferences(updated)
+      } catch (err) {
+        const errorMsg = err instanceof Error ? err.message : 'Failed to update preferences'
+        setError(errorMsg)
+        throw err
+      }
+    },
+    [],
+  )
+
+  const loadActiveAlerts = useCallback(async (branchId?: number) => {
+    setActiveAlertsLoading(true)
+    try {
+      const alerts = await getActivePanicAlerts(branchId)
+      setActiveAlerts(alerts)
+    } catch (err) {
+      console.error('Failed to load active alerts:', err)
+    } finally {
+      setActiveAlertsLoading(false)
+    }
+  }, [])
+
+  // Load preferences on mount
+  useEffect(() => {
+    void loadPreferences()
+  }, [loadPreferences])
+
+  const value: PanicAlertContextType = {
+    lastAlertTriggered,
+    isLoading,
+    error,
+    preferences,
+    preferencesLoading,
+    activeAlerts,
+    activeAlertsLoading,
+    triggerAlert,
+    loadPreferences,
+    updatePreferences,
+    loadActiveAlerts,
+    showButton,
+    buttonPosition,
+    isMobileDevice,
+  }
+
+  return (
+    <PanicAlertContext.Provider value={value}>
+      {children}
+    </PanicAlertContext.Provider>
+  )
+}
+
+export const usePanicAlert = (): PanicAlertContextType => {
+  const context = useContext(PanicAlertContext)
+  if (!context) {
+    throw new Error('usePanicAlert must be used within a PanicAlertProvider')
+  }
+  return context
+}

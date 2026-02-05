@@ -147,6 +147,8 @@ const TrainingCohortsPage = lazy(() => import('../pages/TrainingCohortsPage'))
 const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationPage'))
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
 const StaffHomeboundPage = lazy(() => import('../pages/StaffHomeboundPage'))
+// Panic Alert Management page
+const StaffPanicAlertsPage = lazy(() => import('../pages/StaffPanicAlertsPage'))
 // Streaming pages
 const StreamingPage = lazy(() => import('../pages/StreamingPage'))
 const StaffStreamingPage = lazy(() => import('../pages/StaffStreamingPage'))
@@ -346,6 +348,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/rfid/simulator" element={<RequireAuth requiredRoles={['ADMIN']}><RFIDSimulatorPage /></RequireAuth>} />
               <Route path="staff/streaming" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffStreamingPage /></RequireAuth>} />
               <Route path="staff/streaming/reports" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StreamingReportsPage /></RequireAuth>} />
+              <Route path="staff/panic-alerts" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffPanicAlertsPage /></RequireAuth>} />
               {/* Board routes */}
               <Route path="board" element={<BoardMembersPage />} />
               <Route path="board/members" element={<BoardMembersPage />} />
