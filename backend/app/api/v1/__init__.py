@@ -45,6 +45,7 @@ from .staff import fines as staff_fines
 from .staff import knowledge as staff_knowledge
 from .staff import lost_damaged as staff_lost_damaged
 from .staff import makerspace as staff_makerspace
+from .staff import medical_emergency_alerts as staff_medical_emergency_alerts
 from .staff import outreach as staff_outreach
 from .staff import patrons_account as staff_patrons_account
 from .staff import picks as staff_picks
