@@ -1,5 +1,5 @@
-// Circulation API exports
-export const circulations = {
+// Staff Circulation API exports
+export const staffCirculationAPI = {
   getCheckouts: async (patronId: string) => {
     const response = await fetch(`/api/v1/staff/patrons/${patronId}/checkouts`);
     return response.json();
@@ -28,6 +28,21 @@ export const circulations = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     });
+    return response.json();
+  },
+
+  getPatronInfo: async (patronId: string) => {
+    const response = await fetch(`/api/v1/staff/patrons/${patronId}`);
+    return response.json();
+  },
+
+  getItemInfo: async (itemId: string) => {
+    const response = await fetch(`/api/v1/staff/items/${itemId}`);
+    return response.json();
+  },
+
+  getFines: async (patronId: string) => {
+    const response = await fetch(`/api/v1/staff/patrons/${patronId}/fines`);
     return response.json();
   },
 };
