@@ -1,0 +1,287 @@
+/**
+ * Patron Session Details Card
+ *
+ * Display past session details with notes, resources, and impact recorded.
+ */
+
+import { useState } from 'react'
+import {
+  FileText,
+  Download,
+  TrendingUp,
+  BookOpen,
+  Award,
+  MessageSquare,
+  Calendar,
+  Clock,
+} from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { format } from 'date-fns'
+import * as techBookingAPI from '@/services/tech-booking-api'
+
+interface PatronSessionDetailsCardProps {
+  booking: techBookingAPI.BookingDetailResponse
+}
+
+export function PatronSessionDetailsCard({
+  booking,
+}: PatronSessionDetailsCardProps) {
+  const [expandedSection, setExpandedSection] = useState<string | null>(null)
+
+  const startTime = new Date(booking.start_time)
+  const endTime = new Date(booking.end_time)
+  const duration = Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60))
+
+  const impact = booking.impact_tracking
+  const confidenceImprovement = impact
+    ? impact.confidence_after && impact.confidence_before
+      ? impact.confidence_after - impact.confidence_before
+      : 0
+    : 0
+
+  return (
+    <Card className="overflow-hidden">
+      {/* Header */}
+      <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 pb-3">
+        <div className="flex items-start justify-between">
+          <div>
+            <CardTitle className="text-lg">
+              {booking.topic.replace(/_/g, ' ')}
+            </CardTitle>
+            <div className="flex items-center gap-2 mt-2 text-sm text-gray-600">
+              <Calendar className="w-4 h-4" />
+              {format(startTime, 'MMM d, yyyy')}
+              <Clock className="w-4 h-4 ml-3" />
+              {format(startTime, 'h:mm a')}
+            </div>
+          </div>
+          <Badge
+            variant={booking.status === 'completed' ? 'default' : 'secondary'}
+          >
+            {booking.status.replace(/_/g, ' ')}
+          </Badge>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4 pt-4">
+        {/* Quick Stats */}
+        {impact && (
+          <div className="grid grid-cols-2 gap-3 p-3 bg-green-50 rounded-lg border border-green-200">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">
+                +{confidenceImprovement}
+              </div>
+              <div className="text-xs text-green-700">Confidence Level</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">
+                {impact.satisfaction_rating || '—'}
+              </div>
+              <div className="text-xs text-green-700">Satisfaction</div>
+            </div>
+            {impact.goal_achieved && (
+              <div className="col-span-2 text-center">
+                <Badge className="bg-green-600">✓ Goal Achieved</Badge>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Session Notes */}
+        {booking.session_notes && booking.session_notes.length > 0 && (
+          <Collapsible
+            open={expandedSection === 'notes'}
+            onOpenChange={(open) =>
+              setExpandedSection(open ? 'notes' : null)
+            }
+          >
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full justify-start"
+              >
+                <FileText className="w-4 h-4 mr-2" />
+                Session Notes ({booking.session_notes.length})
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-3 mt-3">
+              {booking.session_notes.map((note) => (
+                <div key={note.id} className="p-3 bg-gray-50 rounded border">
+                  <p className="text-sm text-gray-700 mb-2">{note.content}</p>
+                  {note.topics_covered && note.topics_covered.length > 0 && (
+                    <div className="mb-2">
+                      <div className="text-xs font-semibold text-gray-600 mb-1">
+                        Topics Covered:
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {note.topics_covered.map((topic) => (
+                          <Badge key={topic} variant="secondary" className="text-xs">
+                            {topic}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {note.patron_comprehension_level && (
+                    <div className="text-xs text-gray-600">
+                      Comprehension Level: {note.patron_comprehension_level}/5
+                    </div>
+                  )}
+                </div>
+              ))}
+            </CollapsibleContent>
+          </Collapsible>
+        )}
+
+        {/* Resources */}
+        {booking.resources && booking.resources.length > 0 && (
+          <Collapsible
+            open={expandedSection === 'resources'}
+            onOpenChange={(open) =>
+              setExpandedSection(open ? 'resources' : null)
+            }
+          >
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full justify-start"
+              >
+                <BookOpen className="w-4 h-4 mr-2" />
+                Resources ({booking.resources.length})
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-2 mt-3">
+              {booking.resources.map((resource) => (
+                <div
+                  key={resource.id}
+                  className="p-3 bg-blue-50 rounded border border-blue-200 flex items-start justify-between gap-3"
+                >
+                  <div>
+                    <div className="font-medium text-sm text-gray-900">
+                      {resource.title}
+                    </div>
+                    {resource.description && (
+                      <div className="text-xs text-gray-600 mt-1">
+                        {resource.description}
+                      </div>
+                    )}
+                    {resource.sent_to_patron && (
+                      <div className="text-xs text-green-700 mt-1">
+                        ✓ Sent {resource.sent_at ? format(new Date(resource.sent_at), 'MMM d') : 'to you'}
+                      </div>
+                    )}
+                  </div>
+                  {resource.resource_url && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      asChild
+                      className="flex-shrink-0"
+                    >
+                      <a href={resource.resource_url} target="_blank" rel="noopener noreferrer">
+                        <Download className="w-4 h-4" />
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </CollapsibleContent>
+          </Collapsible>
+        )}
+
+        {/* Impact Summary */}
+        {impact && (
+          <Collapsible
+            open={expandedSection === 'impact'}
+            onOpenChange={(open) =>
+              setExpandedSection(open ? 'impact' : null)
+            }
+          >
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full justify-start"
+              >
+                <TrendingUp className="w-4 h-4 mr-2" />
+                Impact & Growth
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-3 mt-3">
+              {impact.skills_learned && impact.skills_learned.length > 0 && (
+                <div>
+                  <div className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <Award className="w-4 h-4" />
+                    Skills Learned
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {impact.skills_learned.map((skill) => (
+                      <Badge key={skill} className="bg-purple-100 text-purple-800">
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {impact.patron_feedback && (
+                <div>
+                  <div className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4" />
+                    Your Feedback
+                  </div>
+                  <div className="text-sm text-gray-700 italic">
+                    "{impact.patron_feedback}"
+                  </div>
+                </div>
+              )}
+
+              <div className="p-3 bg-indigo-50 rounded border border-indigo-200">
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <div className="text-gray-600">Before</div>
+                    <div className="text-lg font-bold text-indigo-600">
+                      {impact.confidence_before || '—'}/5
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">After</div>
+                    <div className="text-lg font-bold text-green-600">
+                      {impact.confidence_after || '—'}/5
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {impact.staff_recommendation && (
+                <div className="p-3 bg-yellow-50 rounded border border-yellow-200 text-sm">
+                  <div className="font-semibold text-yellow-900 mb-1">
+                    Recommendation for Follow-up
+                  </div>
+                  <div className="text-yellow-800">{impact.staff_recommendation}</div>
+                </div>
+              )}
+
+              {impact.interested_in_future_sessions && (
+                <Badge className="w-full justify-center bg-blue-100 text-blue-800">
+                  Interested in Future Sessions
+                </Badge>
+              )}
+            </CollapsibleContent>
+          </Collapsible>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+export default PatronSessionDetailsCard

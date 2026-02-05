@@ -1,0 +1,347 @@
+/**
+ * Staff Expertise Settings
+ *
+ * Configure tech expertise and availability from staff profile.
+ */
+
+import { useState } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { Save, Plus, X, Book, Clock, Users } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import * as techBookingAPI from '@/services/tech-booking-api'
+
+export function StaffExpertiseSettings() {
+  const [isEditing, setIsEditing] = useState(false)
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([])
+  const [maxConcurrent, setMaxConcurrent] = useState('3')
+  const [bio, setBio] = useState('')
+  const [languages, setLanguages] = useState<string[]>([])
+  const [isCoordinator, setIsCoordinator] = useState(false)
+  const [newLanguage, setNewLanguage] = useState('')
+
+  // Fetch tech topics
+  const { data: availableTopics = [] } = useQuery({
+    queryKey: ['tech-topics'],
+    queryFn: techBookingAPI.getTechTopics,
+  })
+
+  // Fetch current staff expertise
+  const { data: expertise, isLoading } = useQuery({
+    queryKey: ['staff-expertise'],
+    queryFn: techBookingAPI.getMyStaffExpertise,
+    onSuccess: (data) => {
+      setSelectedTopics(data.expertise_topics)
+      setMaxConcurrent(data.max_concurrent_sessions.toString())
+      setBio(data.bio || '')
+      setLanguages(data.languages || [])
+      setIsCoordinator(data.is_volunteer_coordinator)
+    },
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: (data: Partial<techBookingAPI.TechAssistanceStaff>) =>
+      expertise?.id
+        ? techBookingAPI.updateStaffExpertise(expertise.id, data)
+        : techBookingAPI.registerStaffExpertise(data),
+    onSuccess: () => {
+      toast.success('Expertise updated successfully')
+      setIsEditing(false)
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to update expertise')
+    },
+  })
+
+  const handleSave = () => {
+    if (selectedTopics.length === 0) {
+      toast.error('Please select at least one topic')
+      return
+    }
+
+    updateMutation.mutate({
+      expertise_topics: selectedTopics,
+      max_concurrent_sessions: parseInt(maxConcurrent),
+      bio: bio || undefined,
+      languages: languages.length > 0 ? languages : undefined,
+      is_volunteer_coordinator: isCoordinator,
+    })
+  }
+
+  const toggleTopic = (topicValue: string) => {
+    setSelectedTopics((prev) =>
+      prev.includes(topicValue)
+        ? prev.filter((t) => t !== topicValue)
+        : [...prev, topicValue]
+    )
+  }
+
+  const addLanguage = () => {
+    if (newLanguage && !languages.includes(newLanguage)) {
+      setLanguages([...languages, newLanguage])
+      setNewLanguage('')
+    }
+  }
+
+  if (isLoading) {
+    return <div>Loading...</div>
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Current Status */}
+      {expertise && !isEditing && (
+        <Card className="border-blue-200 bg-blue-50">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2 text-blue-900">
+                <Book className="w-5 h-5" />
+                Your Expertise Profile
+              </CardTitle>
+              <Button
+                onClick={() => setIsEditing(true)}
+                size="sm"
+                variant="outline"
+              >
+                Edit
+              </Button>
+            </div>
+          </CardHeader>
+
+          <CardContent className="space-y-4">
+            {/* Topics */}
+            <div>
+              <Label className="text-sm font-semibold text-blue-900">
+                Teaching Topics
+              </Label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {expertise.expertise_topics.map((topic) => (
+                  <Badge key={topic} className="bg-blue-200 text-blue-900">
+                    {topic.replace(/_/g, ' ')}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            {/* Bio */}
+            {expertise.bio && (
+              <div>
+                <Label className="text-sm font-semibold text-blue-900">Bio</Label>
+                <p className="text-sm text-blue-800 mt-1">{expertise.bio}</p>
+              </div>
+            )}
+
+            {/* Other Info */}
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <span className="text-blue-700 font-semibold">Max Concurrent:</span>
+                <span className="ml-2">{expertise.max_concurrent_sessions}</span>
+              </div>
+              {expertise.languages && expertise.languages.length > 0 && (
+                <div>
+                  <span className="text-blue-700 font-semibold">Languages:</span>
+                  <span className="ml-2">{expertise.languages.join(', ')}</span>
+                </div>
+              )}
+              {expertise.is_volunteer_coordinator && (
+                <div className="col-span-2">
+                  <Badge className="bg-purple-600">Volunteer Coordinator</Badge>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Edit Form */}
+      {isEditing && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Edit Expertise Settings</CardTitle>
+          </CardHeader>
+
+          <CardContent className="space-y-6">
+            {/* Topic Selection */}
+            <div className="space-y-3">
+              <Label className="text-base font-semibold flex items-center gap-2">
+                <Book className="w-4 h-4" />
+                Select Your Teaching Topics
+              </Label>
+              <div className="grid grid-cols-2 gap-3">
+                {availableTopics.map((topic) => (
+                  <button
+                    key={topic.value}
+                    onClick={() => toggleTopic(topic.value)}
+                    className={`p-3 rounded border-2 text-left transition-all ${
+                      selectedTopics.includes(topic.value)
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    <div className="font-medium text-sm">{topic.name}</div>
+                    <div className="text-xs text-gray-600 mt-1">
+                      {topic.description}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Max Concurrent Sessions */}
+            <div className="space-y-2">
+              <Label htmlFor="max-concurrent" className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                Max Concurrent Sessions
+              </Label>
+              <Select value={maxConcurrent} onValueChange={setMaxConcurrent}>
+                <SelectTrigger id="max-concurrent">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[1, 2, 3, 4, 5].map((num) => (
+                    <SelectItem key={num} value={num.toString()}>
+                      {num} session{num !== 1 ? 's' : ''}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-gray-600">
+                How many sessions can you conduct simultaneously?
+              </p>
+            </div>
+
+            {/* Bio */}
+            <div className="space-y-2">
+              <Label htmlFor="bio">Bio / Qualifications (optional)</Label>
+              <Textarea
+                id="bio"
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="e.g., 'I have 10 years of experience with email and smartphone technology.'"
+                rows={3}
+              />
+            </div>
+
+            {/* Languages */}
+            <div className="space-y-2">
+              <Label>Languages Spoken (optional)</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={newLanguage}
+                  onChange={(e) => setNewLanguage(e.target.value)}
+                  placeholder="e.g., Spanish"
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      addLanguage()
+                    }
+                  }}
+                />
+                <Button onClick={addLanguage} variant="outline" size="icon">
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
+              {languages.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {languages.map((lang) => (
+                    <Badge key={lang} variant="secondary" className="gap-1">
+                      {lang}
+                      <button
+                        onClick={() =>
+                          setLanguages(languages.filter((l) => l !== lang))
+                        }
+                        className="ml-1"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Volunteer Coordinator */}
+            <div className="flex items-center space-x-2 p-3 bg-purple-50 rounded border border-purple-200">
+              <Checkbox
+                id="coordinator"
+                checked={isCoordinator}
+                onCheckedChange={setIsCoordinator}
+              />
+              <Label htmlFor="coordinator" className="cursor-pointer flex-1">
+                <div className="font-semibold text-purple-900">
+                  I'm a Volunteer Tutor Coordinator
+                </div>
+                <div className="text-sm text-purple-700">
+                  Help recruit, train, and manage volunteer tech tutors
+                </div>
+              </Label>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-2 pt-4 border-t">
+              <Button
+                onClick={handleSave}
+                disabled={updateMutation.isPending}
+                className="flex-1 bg-blue-600 hover:bg-blue-700"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+              </Button>
+              <Button
+                onClick={() => setIsEditing(false)}
+                variant="outline"
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Quick Stats */}
+      {expertise && (
+        <div className="grid grid-cols-3 gap-3">
+          <Card>
+            <CardContent className="pt-4">
+              <div className="text-2xl font-bold text-blue-600">
+                {selectedTopics.length}
+              </div>
+              <div className="text-xs text-gray-600 mt-1">Topics</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-4">
+              <div className="text-2xl font-bold text-green-600">
+                {maxConcurrent}
+              </div>
+              <div className="text-xs text-gray-600 mt-1">Max Sessions</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-4">
+              <div className="text-2xl font-bold text-purple-600">
+                {languages.length}
+              </div>
+              <div className="text-xs text-gray-600 mt-1">Languages</div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default StaffExpertiseSettings
