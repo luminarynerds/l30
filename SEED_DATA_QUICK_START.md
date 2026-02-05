@@ -39,6 +39,63 @@ psql -h database -U lsc -d lsc_library -f verify_all_item_types.sql
 
 ---
 
+## 📚 EDUCATIONAL FEATURES - Learning Through Data
+
+The seed library includes **EDUCATIONAL LEARNING JOURNEYS** designed to teach developers how the system works:
+
+### 🎓 Three Learning Journey Profiles
+
+1. **Carmen's Accessibility Journey**
+   - Demonstrates how neurodivergent patrons use accessible services
+   - Shows accessibility preferences and accommodations
+   - Traces patron engagement: courses → events → community
+
+2. **Amir's Digital Literacy Path**
+   - Shows progression through structured digital learning
+   - Demonstrates digital equity services
+   - Traces skill development: basic → intermediate → advanced
+
+3. **Sofia's Makerspace Discovery**
+   - Demonstrates modern library services beyond circulation
+   - Shows certification and skill tracking
+   - Traces creative patron engagement with equipment
+
+### Seed Learning Journeys
+
+```bash
+python scripts/seed_learning_journeys.py
+```
+
+Creates three detailed patron profiles with:
+- Course enrollments by learning goal
+- Event registrations for community building
+- Item checkouts reflecting their interests
+- Accessibility preferences when applicable
+
+**Why use this?** Understand how different patron types interact with the system. Use these profiles to test features end-to-end.
+
+### Interactive Learning Tool (Debug Mode)
+
+```bash
+# Audit mode (checks if data is seeded)
+python debug_seeded_data.py
+
+# Learning mode (interactive exploration)
+python debug_seeded_data.py --learn
+```
+
+**Learning Mode Features**:
+- Explore the three learning journeys interactively
+- Discover accessibility features
+- Trace course enrollments and progression
+- View community event engagement
+- Check digital equity services
+- Explore individual patron profiles
+
+**Use this to**: Understand what seeded data exists and how to query it
+
+---
+
 ## Available Seed Scripts
 
 ### seed_all_item_types.py ⭐ **PRIMARY - USE THIS ONE**
@@ -353,15 +410,52 @@ Once seeded, browse items in the LSC Frontend:
 
 ---
 
+## Developer Workflow: Learn-by-Doing
+
+For developers new to the system:
+
+1. **Run the learning journeys seed**:
+   ```bash
+   python scripts/seed_learning_journeys.py
+   ```
+
+2. **Explore with interactive learning mode**:
+   ```bash
+   python debug_seeded_data.py --learn
+   ```
+   - Option [1]: Explore the three learning journeys
+   - Option [2]: Discover accessibility features
+   - Option [6]: Examine a patron's complete profile
+
+3. **Query the database to understand relationships**:
+   ```bash
+   # See what courses Carmen is taking
+   SELECT u.email, c.name FROM enrollment e
+   JOIN user u ON e.user_id = u.id
+   JOIN course c ON e.course_id = c.id
+   WHERE u.email LIKE '%accessibility%';
+   ```
+
+4. **Test features with these personas**:
+   - Log in as Carmen (accessibility journey) to test inclusive UI
+   - Log in as Amir to test digital literacy courses
+   - Log in as Sofia to test makerspace workflows
+
+5. **Trace end-to-end workflows**:
+   - Course → Enrollment → Progress tracking
+   - Event → Registration → Attendance tracking
+   - Equipment lending → Checkout → Return
+
 ## Next Steps
 
-1. ✅ Run `python scripts/seed_all_item_types.py`
-2. ✅ Verify with `python generate_seed_verification_report.py`
-3. ✅ Test API endpoints
-4. ✅ View in frontend UI
-5. ✅ Create sample patron accounts
-6. ✅ Perform checkout/hold workflows
-7. ✅ Test reports and analytics
+1. ✅ Run `python scripts/seed_learning_journeys.py` (learn how system works)
+2. ✅ Explore with `python debug_seeded_data.py --learn` (interactive discovery)
+3. ✅ Run `python scripts/seed_all_item_types.py` (catalog items)
+4. ✅ Verify with `python generate_seed_verification_report.py`
+5. ✅ Test features with the learning journey personas
+6. ✅ View in frontend UI
+7. ✅ Test API endpoints
+8. ✅ Perform checkout/hold workflows with test patrons
 
 ---
 
