@@ -3069,6 +3069,28 @@ def init_scheduler() -> None:
         misfire_grace_time=60,  # 1 minute grace period
     )
 
+    # Compliance deadline check at 8 AM
+    from .compliance_deadline_scheduler import check_compliance_deadlines
+    scheduler.add_job(
+        check_compliance_deadlines,
+        CronTrigger(hour=8, minute=0),
+        id="compliance_deadline_check",
+        name="Compliance Deadline Check",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
+    # Compliance escalation check (every Monday at 9 AM)
+    from .compliance_deadline_scheduler import escalate_overdue_compliance_items
+    scheduler.add_job(
+        escalate_overdue_compliance_items,
+        CronTrigger(day_of_week=0, hour=9, minute=0),  # Monday 9 AM
+        id="compliance_escalation_check",
+        name="Compliance Escalation Check",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
