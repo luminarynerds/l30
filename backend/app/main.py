@@ -26,7 +26,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, support, training,
                      patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
-                     staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines,
+                     staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines, staff_medical_emergency_alerts,
                      staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, training,
                      unified_search, users, z3950_cataloging)
 from .core.config import get_settings
@@ -285,6 +285,7 @@ app.include_router(staff_fines.router, prefix="/api/v1")
 app.include_router(staff_catalog.router, prefix="/api/v1")
 app.include_router(staff_collection_alerts.router, prefix="/api/v1")
 app.include_router(staff_error_recovery.router, prefix="/api/v1")
+app.include_router(staff_medical_emergency_alerts.router, prefix="/api/v1")
 app.include_router(staff_reports.router, prefix="/api/v1")
 app.include_router(staff_dashboard.router, prefix="/api/v1")
 app.include_router(staff_patrons_account.router, prefix="/api/v1")
