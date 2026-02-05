@@ -395,6 +395,9 @@ app.include_router(legal.router, prefix="/api/v1")
 # Support Tickets and Escalations
 app.include_router(support.router, prefix="/api/v1")
 
+# End-of-Day Automation
+app.include_router(end_of_day.router, prefix="/api/v1")
+
 # Multi-branch and consortium management
 app.include_router(branches.router, prefix="/api/v1")
 app.include_router(consortiums.router, prefix="/api/v1")

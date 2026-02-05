@@ -1,0 +1,692 @@
+/**
+ * End-of-Day Automation Page
+ *
+ * Comprehensive UI for staff to complete end-of-day closing in ~5 minutes:
+ * - Auto-generated closing checklist
+ * - One-click quick close
+ * - Individual task execution
+ * - Real-time progress tracking
+ * - Security check verification
+ * - Statistics summary
+ * - Auto-logout scheduling
+ */
+
+import { useState, useEffect, useCallback } from "react"
+import { useAuth } from "../contexts/AuthContext"
+import { useNavigate } from "react-router-dom"
+import {
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  PlayCircle,
+  BarChart3,
+  Lock,
+  LogOut,
+  RefreshCw,
+  Loader,
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  Package,
+  Send,
+  HardDrive,
+  Shield,
+  TrendingUp,
+  Calendar,
+  Zap,
+  AlertTriangle,
+  X,
+} from "lucide-react"
+import toast from "react-hot-toast"
+
+// Confirmation Dialog Component
+const ConfirmationDialog = ({
+  isOpen,
+  title,
+  message,
+  confirmText = "Confirm",
+  cancelText = "Cancel",
+  isDangerous = false,
+  onConfirm,
+  onCancel,
+}: {
+  isOpen: boolean
+  title: string
+  message: string
+  confirmText?: string
+  cancelText?: string
+  isDangerous?: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}) => {
+  if (!isOpen) return null
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg shadow-lg p-6 max-w-sm w-full mx-4">
+        <div className="flex items-start gap-3 mb-4">
+          {isDangerous ? (
+            <AlertTriangle size={24} className="text-red-600 flex-shrink-0 mt-1" />
+          ) : (
+            <AlertCircle size={24} className="text-blue-600 flex-shrink-0 mt-1" />
+          )}
+          <h2 className="text-lg font-bold text-gray-900">{title}</h2>
+        </div>
+        <p className="text-gray-600 mb-6">{message}</p>
+        <div className="flex gap-3 justify-end">
+          <button
+            onClick={onCancel}
+            className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition"
+          >
+            {cancelText}
+          </button>
+          <button
+            onClick={onConfirm}
+            className={`px-4 py-2 rounded-lg font-semibold text-white transition ${
+              isDangerous
+                ? "bg-red-600 hover:bg-red-700"
+                : "bg-blue-600 hover:bg-blue-700"
+            }`}
+          >
+            {confirmText}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+interface EODTask {
+  id: number
+  session_id: number
+  task_type: string
+  display_name: string
+  status: "pending" | "in_progress" | "completed" | "failed" | "skipped"
+  task_data: Record<string, unknown>
+  started_at: string
+  completed_at?: string
+  duration_seconds: number
+  error_message?: string
+}
+
+interface EODSession {
+  id: number
+  session_code: string
+  branch_location: string
+  status: string
+  started_at: string
+  completed_at?: string
+  total_duration_seconds: number
+  total_tasks: number
+  completed_tasks: number
+  failed_tasks: number
+  skipped_tasks: number
+  tasks: EODTask[]
+  auto_logout_at?: string
+  statistics_summary?: Record<string, unknown>
+}
+
+const TaskIcon = ({ taskType }: { taskType: string }) => {
+  const icons: Record<string, React.ReactNode> = {
+    close_registers: <Lock size={20} />,
+    process_holds: <Package size={20} />,
+    send_overdue_notices: <Send size={20} />,
+    backup_confirmation: <HardDrive size={20} />,
+    security_check: <Shield size={20} />,
+    statistics_summary: <BarChart3 size={20} />,
+    tomorrow_events: <Calendar size={20} />,
+    holds_pull_list: <FileText size={20} />,
+  }
+  return icons[taskType] || <Zap size={20} />
+}
+
+const StatusBadge = ({ status }: { status: string }) => {
+  const styles: Record<string, string> = {
+    pending: "bg-gray-100 text-gray-800",
+    in_progress: "bg-blue-100 text-blue-800",
+    completed: "bg-green-100 text-green-800",
+    failed: "bg-red-100 text-red-800",
+    skipped: "bg-yellow-100 text-yellow-800",
+  }
+
+  const labels: Record<string, string> = {
+    pending: "Pending",
+    in_progress: "In Progress",
+    completed: "Completed",
+    failed: "Failed",
+    skipped: "Skipped",
+  }
+
+  return (
+    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${styles[status]}`}>
+      {labels[status]}
+    </span>
+  )
+}
+
+export default function EndOfDayPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading } = useAuth()
+  const navigate = useNavigate()
+
+  const [session, setSession] = useState<EODSession | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [isExecuting, setIsExecuting] = useState(false)
+  const [expandedTask, setExpandedTask] = useState<number | null>(null)
+  const [elapsedSeconds, setElapsedSeconds] = useState(0)
+
+  // Confirmation dialog state
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false)
+  const [confirmAction, setConfirmAction] = useState<"quick-close" | "complete" | "logout" | null>(null)
+
+  // Redirect if not authenticated or not staff
+  useEffect(() => {
+    if (!authLoading && !user?.is_staff) {
+      navigate("/")
+      toast.error("Staff access required")
+    }
+  }, [authLoading, user, navigate])
+
+  // Timer effect
+  useEffect(() => {
+    if (!session || session.status === "completed") return
+
+    const interval = setInterval(() => {
+      setElapsedSeconds((s) => s + 1)
+    }, 1000)
+
+    return () => clearInterval(interval)
+  }, [session])
+
+  const startSession = useCallback(async () => {
+    if (!user?.branch_location) {
+      toast.error("Branch location not found")
+      return
+    }
+
+    setIsLoading(true)
+    try {
+      const response = await fetch("/api/v1/end-of-day/sessions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          branch_location: user.branch_location,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error("Failed to create EOD session")
+      }
+
+      const newSession: EODSession = await response.json()
+      setSession(newSession)
+      toast.success("EOD session started")
+    } catch (error) {
+      toast.error("Failed to start EOD session")
+      console.error(error)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [user, token])
+
+  const executeTask = useCallback(
+    async (taskId: number) => {
+      if (!session) return
+
+      setIsExecuting(true)
+      try {
+        const response = await fetch(`/api/v1/end-of-day/tasks/${taskId}/execute`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        })
+
+        if (!response.ok) {
+          throw new Error("Failed to execute task")
+        }
+
+        // Refresh session
+        const sessionResponse = await fetch(`/api/v1/end-of-day/sessions/${session.id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        if (sessionResponse.ok) {
+          const updatedSession: EODSession = await sessionResponse.json()
+          setSession(updatedSession)
+        }
+
+        toast.success("Task completed")
+      } catch (error) {
+        toast.error("Failed to execute task")
+        console.error(error)
+      } finally {
+        setIsExecuting(false)
+      }
+    },
+    [session, token]
+  )
+
+  const quickClose = useCallback(async () => {
+    if (!user?.branch_location) {
+      toast.error("Branch location not found")
+      return
+    }
+
+    setIsLoading(true)
+    try {
+      const response = await fetch(
+        `/api/v1/end-of-day/quick-close?branch_location=${encodeURIComponent(user.branch_location)}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error("Failed to execute quick close")
+      }
+
+      const result = await response.json()
+      toast.success(`Quick close completed in ${result.total_duration_seconds} seconds!`)
+
+      // Refresh session data
+      if (result.session_id) {
+        const sessionResponse = await fetch(`/api/v1/end-of-day/sessions/${result.session_id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        if (sessionResponse.ok) {
+          const updatedSession: EODSession = await sessionResponse.json()
+          setSession(updatedSession)
+        }
+      }
+    } catch (error) {
+      toast.error("Failed to complete quick close")
+      console.error(error)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [user, token])
+
+  const completeSession = useCallback(async () => {
+    if (!session) return
+
+    setIsLoading(true)
+    try {
+      const response = await fetch(`/api/v1/end-of-day/sessions/${session.id}/complete`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      })
+
+      if (!response.ok) {
+        throw new Error("Failed to complete session")
+      }
+
+      const completedSession: EODSession = await response.json()
+      setSession(completedSession)
+      toast.success("EOD session completed!")
+    } catch (error) {
+      toast.error("Failed to complete session")
+      console.error(error)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [session, token])
+
+  const scheduleLogout = useCallback(async () => {
+    if (!session) return
+
+    try {
+      const response = await fetch(`/api/v1/end-of-day/sessions/${session.id}/schedule-logout`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ logout_delay_minutes: 5 }),
+      })
+
+      if (!response.ok) {
+        throw new Error("Failed to schedule logout")
+      }
+
+      toast.success("Auto-logout scheduled for 5 minutes")
+    } catch (error) {
+      toast.error("Failed to schedule logout")
+      console.error(error)
+    }
+  }, [session, token])
+
+  // Confirmation handlers
+  const handleConfirmAction = useCallback(async () => {
+    setShowConfirmDialog(false)
+
+    if (confirmAction === "quick-close") {
+      await quickClose()
+    } else if (confirmAction === "complete") {
+      await completeSession()
+    } else if (confirmAction === "logout") {
+      await scheduleLogout()
+    }
+
+    setConfirmAction(null)
+  }, [confirmAction, quickClose, completeSession, scheduleLogout])
+
+  const showQuickCloseConfirm = useCallback(() => {
+    setConfirmAction("quick-close")
+    setShowConfirmDialog(true)
+  }, [])
+
+  const showCompleteConfirm = useCallback(() => {
+    setConfirmAction("complete")
+    setShowConfirmDialog(true)
+  }, [])
+
+  const showLogoutConfirm = useCallback(() => {
+    setConfirmAction("logout")
+    setShowConfirmDialog(true)
+  }, [])
+
+  const formatTime = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60)
+    const secs = seconds % 60
+    return `${mins}:${secs.toString().padStart(2, "0")}`
+  }
+
+  const progressPercent = session
+    ? Math.round((session.completed_tasks / session.total_tasks) * 100)
+    : 0
+
+  if (!session) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="bg-white rounded-lg shadow-lg p-8 text-center">
+            <Clock size={64} className="mx-auto mb-6 text-indigo-600" />
+            <h1 className="text-4xl font-bold mb-4 text-gray-900">End-of-Day Closing</h1>
+            <p className="text-lg text-gray-600 mb-8">
+              Automate your closing procedures and finish in 5 minutes instead of 20
+            </p>
+
+            <div className="space-y-4 mb-8">
+              <p className="text-gray-700">Ready to start closing for {user?.branch_location}?</p>
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+                <button
+                  onClick={startSession}
+                  disabled={isLoading}
+                  className="bg-indigo-600 text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-indigo-700 disabled:opacity-50 transition flex items-center justify-center gap-2 min-h-[48px]"
+                >
+                  {isLoading ? <Loader className="animate-spin" size={20} /> : <PlayCircle size={20} />}
+                  <span className="hidden sm:inline">Start Session</span>
+                  <span className="sm:hidden">Start</span>
+                </button>
+
+                <button
+                  onClick={showQuickCloseConfirm}
+                  disabled={isLoading}
+                  className="bg-green-600 text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-green-700 disabled:opacity-50 transition flex items-center justify-center gap-2 min-h-[48px]"
+                >
+                  {isLoading ? <Loader className="animate-spin" size={20} /> : <Zap size={20} />}
+                  <span className="hidden sm:inline">Quick Close</span>
+                  <span className="sm:hidden">Close</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="mb-6 md:mb-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">End-of-Day Closing</h1>
+              <p className="text-sm md:text-base text-gray-600">{user?.branch_location}</p>
+            </div>
+            <div className="text-right bg-white rounded-lg p-3 md:bg-transparent md:p-0">
+              <p className="text-3xl md:text-4xl font-bold text-indigo-600">{formatTime(elapsedSeconds)}</p>
+              <p className="text-xs md:text-sm text-gray-600">Elapsed Time</p>
+            </div>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="bg-white rounded-lg shadow p-4">
+            <div className="flex justify-between mb-2">
+              <span className="text-sm font-semibold text-gray-700">Progress</span>
+              <span className="text-sm font-semibold text-gray-700">
+                {session.completed_tasks} / {session.total_tasks} tasks
+              </span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-3">
+              <div
+                className="bg-green-500 h-3 rounded-full transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8">
+          {/* Tasks Column */}
+          <div className="md:col-span-2 space-y-4">
+            <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4">Closing Tasks</h2>
+
+            {session.tasks.map((task) => (
+              <div
+                key={task.id}
+                className={`border rounded-lg overflow-hidden transition ${
+                  expandedTask === task.id ? "bg-white shadow-lg" : "bg-white shadow"
+                }`}
+              >
+                <button
+                  onClick={() =>
+                    setExpandedTask(expandedTask === task.id ? null : task.id)
+                  }
+                  className="w-full p-3 md:p-4 flex items-center gap-3 md:gap-4 hover:bg-gray-50 transition min-h-[56px] md:min-h-auto"
+                >
+                  <div className="flex-shrink-0">
+                    {task.status === "completed" ? (
+                      <CheckCircle2 size={24} className="text-green-500" />
+                    ) : task.status === "failed" ? (
+                      <AlertCircle size={24} className="text-red-500" />
+                    ) : (
+                      <TaskIcon taskType={task.task_type} />
+                    )}
+                  </div>
+
+                  <div className="flex-grow text-left">
+                    <h3 className="font-semibold text-gray-900">{task.display_name}</h3>
+                    <p className="text-sm text-gray-600">{task.task_type}</p>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <StatusBadge status={task.status} />
+                    {expandedTask === task.id ? (
+                      <ChevronUp size={20} className="text-gray-500" />
+                    ) : (
+                      <ChevronDown size={20} className="text-gray-500" />
+                    )}
+                  </div>
+                </button>
+
+                {expandedTask === task.id && (
+                  <div className="border-t bg-gray-50 p-4 space-y-4">
+                    {task.status === "pending" && (
+                      <button
+                        onClick={() => executeTask(task.id)}
+                        disabled={isExecuting}
+                        className="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50 transition flex items-center justify-center gap-2"
+                      >
+                        {isExecuting ? <Loader className="animate-spin" size={20} /> : <PlayCircle size={20} />}
+                        Execute Task
+                      </button>
+                    )}
+
+                    {task.status === "in_progress" && (
+                      <div className="flex items-center gap-2 text-blue-600">
+                        <Loader className="animate-spin" size={20} />
+                        <span>Executing...</span>
+                      </div>
+                    )}
+
+                    {task.status === "completed" && task.task_data && (
+                      <div className="bg-white rounded p-3 text-sm">
+                        <div className="font-semibold text-gray-900 mb-2">Results:</div>
+                        <div className="space-y-1 text-gray-700">
+                          {Object.entries(task.task_data).map(([key, value]) => (
+                            <div key={key}>
+                              <span className="font-medium">{key}:</span> {String(value)}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {task.error_message && (
+                      <div className="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-700">
+                        {task.error_message}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-4 md:space-y-4">
+            {/* Session Summary */}
+            <div className="bg-white rounded-lg shadow p-4 md:p-6">
+              <h3 className="font-bold text-gray-900 mb-4">Session Summary</h3>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Session Code:</span>
+                  <span className="font-mono font-semibold">{session.session_code}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Status:</span>
+                  <span className="font-semibold capitalize">{session.status}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Completed:</span>
+                  <span className="font-semibold">{session.completed_tasks} / {session.total_tasks}</span>
+                </div>
+                {session.failed_tasks > 0 && (
+                  <div className="flex justify-between text-red-600">
+                    <span>Failed:</span>
+                    <span className="font-semibold">{session.failed_tasks}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Statistics */}
+            {session.statistics_summary && (
+              <div className="bg-white rounded-lg shadow p-6">
+                <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <BarChart3 size={20} />
+                  Today's Stats
+                </h3>
+                <div className="space-y-2 text-sm">
+                  {Object.entries(session.statistics_summary).map(([key, value]) => (
+                    <div key={key} className="flex justify-between">
+                      <span className="text-gray-600 capitalize">{key.replace(/_/g, " ")}:</span>
+                      <span className="font-semibold">{String(value)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Actions */}
+            {session.status !== "completed" && (
+              <div className="bg-white rounded-lg shadow p-4 md:p-6">
+                <button
+                  onClick={showCompleteConfirm}
+                  disabled={isLoading || session.completed_tasks < session.total_tasks}
+                  className="w-full bg-green-600 text-white py-2.5 md:py-3 rounded-lg font-semibold hover:bg-green-700 disabled:opacity-50 transition mb-3 min-h-[44px]"
+                >
+                  Complete Session
+                </button>
+                <button
+                  onClick={showQuickCloseConfirm}
+                  disabled={isLoading}
+                  className="w-full bg-indigo-600 text-white py-2.5 md:py-3 rounded-lg font-semibold hover:bg-indigo-700 disabled:opacity-50 transition min-h-[44px]"
+                >
+                  Execute Remaining
+                </button>
+              </div>
+            )}
+
+            {/* Auto-Logout */}
+            {session.status === "completed" && (
+              <div className="bg-white rounded-lg shadow p-4 md:p-6">
+                <button
+                  onClick={showLogoutConfirm}
+                  className="w-full bg-red-600 text-white py-2.5 md:py-3 rounded-lg font-semibold hover:bg-red-700 transition flex items-center justify-center gap-2 min-h-[44px]"
+                >
+                  <LogOut size={20} />
+                  <span className="hidden sm:inline">Schedule Auto-Logout</span>
+                  <span className="sm:hidden">Logout</span>
+                </button>
+                <p className="text-xs text-gray-500 text-center mt-3">
+                  You will be automatically logged out in 5 minutes
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Confirmation Dialogs */}
+        <ConfirmationDialog
+          isOpen={showConfirmDialog && confirmAction === "quick-close"}
+          title="Quick Close?"
+          message="This will automatically execute all remaining closing tasks. Make sure you're ready before confirming."
+          confirmText="Yes, Quick Close"
+          isDangerous={false}
+          onConfirm={handleConfirmAction}
+          onCancel={() => setShowConfirmDialog(false)}
+        />
+
+        <ConfirmationDialog
+          isOpen={showConfirmDialog && confirmAction === "complete"}
+          title="Complete Session?"
+          message="Mark this closing session as complete. You'll have the option to schedule auto-logout afterward."
+          confirmText="Complete"
+          isDangerous={false}
+          onConfirm={handleConfirmAction}
+          onCancel={() => setShowConfirmDialog(false)}
+        />
+
+        <ConfirmationDialog
+          isOpen={showConfirmDialog && confirmAction === "logout"}
+          title="Schedule Auto-Logout?"
+          message="You will be automatically logged out in 5 minutes. Make sure all tasks are complete before confirming."
+          confirmText="Schedule Logout"
+          isDangerous={true}
+          onConfirm={handleConfirmAction}
+          onCancel={() => setShowConfirmDialog(false)}
+        />
+      </div>
+    </div>
+  )
+}

@@ -104,6 +104,10 @@ from .book_drop import (
     CheckInStatistic, CheckInException,
     ExceptionType, SortDestination
 )
+from .end_of_day import (
+    EODTemplate, EODSession, EODTask, EODSecurityCheck, EODStatistics,
+    EODTaskType, EODTaskStatus, EODSessionStatus, SecurityCheckType
+)
 from .card_application import (
     LibraryCardApplication, CardApplicationStatus
 )

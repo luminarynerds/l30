@@ -39,6 +39,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
           { id: "fast-checkout", label: "⚡ Fast Checkout", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/checkout/streamlined" },
           { id: "patrons", label: "Patrons", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/patrons" },
           { id: "rooms", label: "Rooms", icon: <DoorOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/rooms" },
+          { id: "end-of-day", label: "Close Library", icon: <Clock aria-hidden="true" className="w-5 h-5" />, path: "/staff/end-of-day" },
         ]
       },
       {
@@ -98,6 +99,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "fast-checkout", label: "⚡ Fast Checkout", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/checkout/streamlined" },
         { id: "patrons", label: "Patrons", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/patrons" },
         { id: "rooms", label: "Rooms", icon: <DoorOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/rooms" },
+        { id: "end-of-day", label: "Close Library", icon: <Clock aria-hidden="true" className="w-5 h-5" />, path: "/staff/end-of-day" },
       ]
     },
     {

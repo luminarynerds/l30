@@ -2647,6 +2647,72 @@ def _render_daily_alerts_email(user: User, dashboard) -> str:
     """
 
 
+# =============================================================================
+# END-OF-DAY AUTO-LOGOUT JOB
+# =============================================================================
+
+async def process_eod_auto_logouts() -> None:
+    """Process end-of-day auto-logout scheduling.
+
+    Runs every minute to check for EOD sessions that have reached their
+    auto-logout time and mark them as eligible for logout.
+    """
+    try:
+        async with AsyncSessionLocal() as db:
+            from ..models.end_of_day import EODSession, EODSessionStatus
+
+            now = datetime.now(timezone.utc)
+
+            # Find sessions that have reached auto-logout time
+            result = await db.execute(
+                select(EODSession).where(
+                    and_(
+                        EODSession.auto_logout_at.isnot(None),
+                        EODSession.auto_logout_at <= now,
+                        EODSession.auto_logout_performed == False,
+                        EODSession.status == EODSessionStatus.COMPLETED,
+                    )
+                )
+            )
+            sessions = result.scalars().all()
+
+            for session in sessions:
+                try:
+                    # Mark as auto-logout performed
+                    session.auto_logout_performed = True
+
+                    # Log the auto-logout event
+                    audit_log = AuditLog(
+                        user_id=session.staff_id,
+                        action=AuditAction.LOGOUT,
+                        resource_type="EODSession",
+                        resource_id=session.id,
+                        description=f"Auto-logout triggered after EOD session {session.session_code}",
+                        timestamp=now,
+                    )
+                    db.add(audit_log)
+
+                    logger.info(
+                        f"EOD auto-logout triggered for session {session.session_code}",
+                        extra={"session_id": session.id, "staff_id": session.staff_id},
+                    )
+                except Exception as e:
+                    logger.error(
+                        f"Error processing EOD auto-logout for session {session.id}: {e}",
+                        exc_info=True,
+                    )
+
+            if sessions:
+                await db.commit()
+                logger.info(
+                    f"Processed {len(sessions)} EOD auto-logouts",
+                    extra={"logout_count": len(sessions)},
+                )
+
+    except Exception as e:
+        logger.error(f"Error in EOD auto-logout processing: {e}", exc_info=True)
+
+
 def init_scheduler() -> None:
     """Initialize and start the background job scheduler.
 
@@ -2991,6 +3057,16 @@ def init_scheduler() -> None:
         name="Send Consortium Payment Reminders",
         replace_existing=True,
         misfire_grace_time=3600,  # 1 hour grace period
+    )
+
+    # End-of-Day auto-logout processing (every minute)
+    scheduler.add_job(
+        process_eod_auto_logouts,
+        CronTrigger(minute="*"),  # Every minute
+        id="eod_auto_logout_processing",
+        name="End-of-Day Auto-Logout Processing",
+        replace_existing=True,
+        misfire_grace_time=60,  # 1 minute grace period
     )
 
     scheduler.start()
