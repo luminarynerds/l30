@@ -48,6 +48,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { clsx } from '@/utils/helpers'
 import ShareButton from '@/components/ShareButton'
+import { StreamingAvailability } from '@/components/StreamingAvailability'
 
 // Format icons mapping
 const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
