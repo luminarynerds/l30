@@ -15,6 +15,7 @@ Configuration is loaded from environment variables:
 import json
 import logging
 import os
+from datetime import datetime, timezone
 from typing import Optional, List, Dict
 from pymarc import Record
 
@@ -396,6 +397,55 @@ class Z3950Service:
         results = await self._search(query, source, 1)
 
         return results[0] if results else None
+
+    def mark_fields_as_imported(self, record_dict: Dict, source: str) -> Dict:
+        """
+        Mark all fields in a Z39.50 record as imported with source tracking.
+
+        Args:
+            record_dict: Extracted MARC fields dictionary
+            source: Z39.50 source identifier
+
+        Returns:
+            Dictionary with field origin metadata
+        """
+        field_metadata = {}
+
+        # Mark standard fields as imported
+        imported_fields = [
+            "title", "author", "isbn", "publisher", "publication_year",
+            "description", "subjects", "lc_call_number", "dewey_decimal"
+        ]
+
+        for field in imported_fields:
+            if field in record_dict and record_dict[field]:
+                # Map to MARC field tags
+                field_tag = self._get_marc_field_tag(field)
+                if field_tag:
+                    field_metadata[field_tag] = {
+                        "origin": "imported",
+                        "source": source,
+                        "protected": False,
+                        "imported_from": source,
+                        "imported_at": str(datetime.now(timezone.utc).isoformat()),
+                    }
+
+        return field_metadata
+
+    def _get_marc_field_tag(self, field_name: str) -> Optional[str]:
+        """Map field name to MARC field tag"""
+        mapping = {
+            "title": "245",
+            "author": "100",
+            "isbn": "020",
+            "publisher": "264",
+            "publication_year": "264",
+            "description": "520",
+            "subjects": "650",
+            "lc_call_number": "050",
+            "dewey_decimal": "082",
+        }
+        return mapping.get(field_name)
 
 
 # Singleton instance
