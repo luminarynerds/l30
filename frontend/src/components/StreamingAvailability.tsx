@@ -11,7 +11,6 @@ import {
 } from '../services/streaming-api'
 import {
   Play,
-  ExternalLink,
   Smartphone,
   Globe,
   Loader2,
@@ -19,6 +18,7 @@ import {
   CheckCircle,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 interface StreamingAvailabilityProps {
   catalogItemId: number
@@ -32,6 +32,7 @@ export default function StreamingAvailability({
   compact = false,
 }: StreamingAvailabilityProps) {
   const { token, isAuthenticated } = useAuth()
+  const { announceToScreenReader } = useAccessibility()
   const [loading, setLoading] = useState(true)
   const [availability, setAvailability] = useState<CatalogStreamingAvailability | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -48,10 +49,12 @@ export default function StreamingAvailability({
         setAvailability(data)
         setError(null)
       } catch (err: unknown) {
-        if (err.message?.includes('404') || err.message?.includes('not found')) {
+        const message = err instanceof Error ? err.message : 'Failed to check streaming availability'
+        if (message.includes('404') || message.includes('not found')) {
           setAvailability(null)
         } else {
-          setError(err.message || 'Failed to check streaming availability')
+          setError(message)
+          announceToScreenReader(message)
         }
       } finally {
         setLoading(false)
@@ -59,11 +62,12 @@ export default function StreamingAvailability({
     }
 
     fetchAvailability()
-  }, [token, catalogItemId])
+  }, [token, catalogItemId, announceToScreenReader])
 
   const handleCheckout = async (item: StreamingCatalogItem) => {
     if (!token) {
       toast.error('Please sign in to check out streaming content')
+      announceToScreenReader('Please sign in to check out streaming content')
       return
     }
 
@@ -71,12 +75,15 @@ export default function StreamingAvailability({
     try {
       await checkoutStreamingContent(token, item.id)
       toast.success(`"${item.title}" checked out successfully`)
+      announceToScreenReader(`Checked out ${item.title}`)
       // Open the streaming link
       if (item.web_deep_link) {
         window.open(item.web_deep_link, '_blank')
       }
     } catch (error: unknown) {
-      toast.error(error.message || 'Unable to check out. Please try again.')
+      const message = error instanceof Error ? error.message : 'Unable to check out. Please try again.'
+      toast.error(message)
+      announceToScreenReader(message)
     } finally {
       setCheckingOut(null)
     }
@@ -92,7 +99,15 @@ export default function StreamingAvailability({
   }
 
   if (error) {
-    return null // Silently fail for errors
+    return (
+      <div
+        className={`text-sm text-red-600 ${compact ? 'text-xs' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        {error}
+      </div>
+    )
   }
 
   if (!availability || !availability.has_streaming) {
@@ -102,23 +117,26 @@ export default function StreamingAvailability({
   if (compact) {
     return (
       <div className="flex items-center gap-2 flex-wrap">
-        {availability.streaming_options.map((option) => (
-          <a
-            key={option.id}
-            href={option.web_deep_link || '#'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium transition-colors ${
-              option.service_name === 'hoopla'
-                ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
-                : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-            }`}
-            title={`Stream on ${option.service_name ? formatServiceName(option.service_name as unknown) : 'streaming service'}`}
-          >
-            <Play className="w-3.5 h-3.5" />
-            {option.service_name ? formatServiceName(option.service_name as unknown) : 'Stream'}
-          </a>
-        ))}
+        {availability.streaming_options.map((option) => {
+          const serviceLabel = option.service_name ? formatServiceName(option.service_name as unknown) : 'streaming service'
+          return (
+            <a
+              key={option.id}
+              href={option.web_deep_link || '#'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+                option.service_name === 'hoopla'
+                  ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
+                  : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+              }`}
+              aria-label={`Stream on ${serviceLabel}`}
+            >
+              <Play className="w-3.5 h-3.5" aria-hidden="true" />
+              {serviceLabel}
+            </a>
+          )
+        })}
       </div>
     )
   }
@@ -131,7 +149,9 @@ export default function StreamingAvailability({
       </div>
 
       <div className="space-y-3">
-        {availability.streaming_options.map((option) => (
+        {availability.streaming_options.map((option) => {
+          const serviceLabel = option.service_name ? formatServiceName(option.service_name as unknown) : 'streaming service'
+          return (
           <div
             key={option.id}
             className="bg-white rounded-lg p-4 flex items-center justify-between"
@@ -149,9 +169,7 @@ export default function StreamingAvailability({
                 />
               </div>
               <div>
-                <p className="font-medium text-gray-900">
-                  {option.service_name ? formatServiceName(option.service_name as unknown) : 'Stream'}
-                </p>
+                <p className="font-medium text-gray-900">{serviceLabel}</p>
                 <div className="flex items-center gap-2 text-sm text-gray-500">
                   <span>{formatContentType(option.content_type)}</span>
                   {option.duration_minutes && (
@@ -181,6 +199,7 @@ export default function StreamingAvailability({
                   <button
                     onClick={() => handleCheckout(option)}
                     disabled={checkingOut === option.id || !option.is_available}
+                    aria-label={`Borrow on ${serviceLabel}`}
                     className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors ${
                       option.is_available
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
@@ -190,9 +209,9 @@ export default function StreamingAvailability({
                     {checkingOut === option.id ? (
                       <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none" aria-hidden="true" />
                     ) : (
-                      <Play className="w-4 h-4" />
+                      <Play className="w-4 h-4" aria-hidden="true" />
                     )}
-                    Check Out
+                    Borrow
                   </button>
                   {option.web_deep_link && (
                     <a
@@ -200,18 +219,18 @@ export default function StreamingAvailability({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-                      title="Open in browser"
+                      aria-label={`Open ${serviceLabel} in browser`}
                     >
-                      <Globe className="w-5 h-5" />
+                      <Globe className="w-5 h-5" aria-hidden="true" />
                     </a>
                   )}
                   {option.app_deep_link && (
                     <a
                       href={option.app_deep_link}
                       className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-                      title="Open in app"
+                      aria-label={`Open ${serviceLabel} in app`}
                     >
-                      <Smartphone className="w-5 h-5" />
+                      <Smartphone className="w-5 h-5" aria-hidden="true" />
                     </a>
                   )}
                 </>
@@ -220,7 +239,7 @@ export default function StreamingAvailability({
               )}
             </div>
           </div>
-        ))}
+        )})}
       </div>
 
       <p className="text-xs text-gray-500 mt-3">
