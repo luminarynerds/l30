@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, LogIn, LogOut, Monitor, MessageCircle, Heart, Database, Library, BookOpen, Calendar, Compass, HelpCircle, Globe, User, ChevronRight, CreditCard, Scale, Laptop } from 'lucide-react'
+import { ArrowRightLeft, Briefcase, MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, LogIn, LogOut, Monitor, MessageCircle, Heart, Database, Library, BookOpen, Calendar, Compass, HelpCircle, Globe, User, ChevronRight, CreditCard, Scale, Laptop, ShoppingCart } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
@@ -104,6 +104,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const isActive = (path: string): boolean => {
     return location.pathname.startsWith(path)
   }
+  const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))
 
   // Explore section - discovery resources
   const exploreItems = useMemo(
@@ -362,6 +363,37 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     </Link>
                   ))}
                 </div>
+
+                {isStaffUser && (
+                  <div className="mb-2 border-t border-lsc-border dark:border-lsc-dark/30 pt-2">
+                    <div className="flex items-center gap-2 px-4 py-2">
+                      <Briefcase aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                      <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                        Staff
+                      </span>
+                    </div>
+                    {[
+                      { to: '/staff', label: t('navigation.staff'), icon: Briefcase },
+                      { to: '/staff/circulation', label: 'Circulation', icon: ArrowRightLeft },
+                      { to: '/staff/acquisition', label: 'Acquisitions', icon: ShoppingCart },
+                    ].map(({ to, label, icon: Icon }) => (
+                      <Link
+                        key={to}
+                        to={to}
+                        className={clsx(
+                          'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                          isActive(to)
+                            ? 'bg-lsc-orange/10 text-lsc-orange'
+                            : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                        )}
+                        aria-current={isActive(to) ? 'page' : undefined}
+                      >
+                        <Icon aria-hidden="true" className="w-5 h-5" />
+                        <span className="text-base">{label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
 
                 {/* Settings Section */}
                 <div className="mb-2 border-t border-lsc-border dark:border-lsc-dark/30 pt-2">

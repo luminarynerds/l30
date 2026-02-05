@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop } from 'lucide-react'
+import { ArrowRightLeft, BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -56,6 +56,7 @@ export default function Layout(): React.ReactElement {
   const { isSticky, isVisible } = useStickyHeader(80)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
+  const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))
 
   // Memoized isActive function
   const isActive = useCallback((path: string, exact = false): boolean => {
@@ -310,6 +311,31 @@ export default function Layout(): React.ReactElement {
                               </span>
                               <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                             </Link>
+
+                            {isStaffUser && (
+                              <>
+                                <Link
+                                  to="/staff/circulation"
+                                  className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                >
+                                  <span className="flex items-center gap-3">
+                                    <ArrowRightLeft aria-hidden="true" className="w-4 h-4" />
+                                    Circulation
+                                  </span>
+                                  <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                                </Link>
+                                <Link
+                                  to="/staff/acquisition"
+                                  className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                >
+                                  <span className="flex items-center gap-3">
+                                    <ShoppingCart aria-hidden="true" className="w-4 h-4" />
+                                    Acquisitions
+                                  </span>
+                                  <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                                </Link>
+                              </>
+                            )}
                           </div>
 
                           {/* Settings section */}
