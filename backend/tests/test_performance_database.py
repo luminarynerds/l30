@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
     User, CatalogItem, Checkout, ItemCopy, Fine, Hold,
-    ReadingMinutes, Event, Community, AuditLog, ItemStatus
+    ReadingStats, Event, AuditLog, ItemStatus
 )
 from app.core.database import AsyncSessionLocal
 
@@ -497,7 +497,8 @@ class TestIndexEffectiveness:
         for query_text, index_name in queries:
             print(f"\nQuery: {index_name}")
             try:
-                stmt = text(f"EXPLAIN (ANALYZE, BUFFERS) {query_text.replace('?', \"'test'\")}")
+                modified_query = query_text.replace('?', "'test'")
+                stmt = text(f"EXPLAIN (ANALYZE, BUFFERS) {modified_query}")
                 result = await async_db.execute(stmt)
                 lines = result.all()
 
