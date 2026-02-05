@@ -30,11 +30,15 @@ from ..core.logging import get_logger
 from ..models.audit_log import AuditAction, AuditLog
 from ..models.catalog import CatalogItem
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ..models.event import Event
+from ..models.event_registration import EventRegistration, RegistrationStatus
+from ..models.event_review import EventReview
 from ..models.fine import Fine, FineStatus, FineType
 from ..models.job_failure import JobSeverity
 from ..models.multi_branch import BranchClosure, SystemSettings
 from ..models.notification import NotificationPreferences, NotificationType
 from ..models.permission import RoleSettings
+from ..models.reading import ReadingAchievement
 from ..models.sms import SMSNotificationType
 from ..models.room import Room, RoomReservation, ReservationStatus
 from ..models.user import User, UserRole
@@ -58,6 +62,7 @@ def get_overdue_fine_per_day() -> Decimal:
 # =============================================================================
 # CONSORTIUM BILLING SCHEDULED JOBS
 # =============================================================================
+
 
 async def generate_monthly_consortium_billing() -> None:
     """Generate billing for all monthly-cycle consortiums.
@@ -113,7 +118,9 @@ async def generate_monthly_consortium_billing() -> None:
                     )
 
     except Exception as e:
-        logger.error(f"Error in monthly consortium billing generation: {e}", exc_info=True)
+        logger.error(
+            f"Error in monthly consortium billing generation: {e}", exc_info=True
+        )
 
 
 async def generate_quarterly_consortium_billing() -> None:
@@ -183,7 +190,9 @@ async def generate_quarterly_consortium_billing() -> None:
                     )
 
     except Exception as e:
-        logger.error(f"Error in quarterly consortium billing generation: {e}", exc_info=True)
+        logger.error(
+            f"Error in quarterly consortium billing generation: {e}", exc_info=True
+        )
 
 
 async def mark_overdue_consortium_invoices() -> None:
@@ -304,7 +313,9 @@ async def calculate_daily_overdue_fines() -> None:
                 .where(
                     and_(
                         Checkout.due_date < now,
-                        Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+                        Checkout.status.in_(
+                            [CheckoutStatus.active, CheckoutStatus.overdue]
+                        ),
                         Checkout.returned_at.is_(None),
                     )
                 )
@@ -314,9 +325,7 @@ async def calculate_daily_overdue_fines() -> None:
             result = await db.execute(stmt)
             overdue_checkouts = result.unique().scalars().all()
 
-            logger.info(
-                f"Found {len(overdue_checkouts)} overdue checkouts to process"
-            )
+            logger.info(f"Found {len(overdue_checkouts)} overdue checkouts to process")
 
             fines_created = 0
             fines_updated = 0
@@ -365,7 +374,11 @@ async def calculate_daily_overdue_fines() -> None:
                         context={
                             "user_id": checkout.user_id,
                             "item_id": checkout.item_id,
-                            "due_date": checkout.due_date.isoformat() if checkout.due_date else None,
+                            "due_date": (
+                                checkout.due_date.isoformat()
+                                if checkout.due_date
+                                else None
+                            ),
                         },
                     )
                     continue
@@ -402,7 +415,9 @@ async def expire_old_holds() -> None:
         async with AsyncSessionLocal() as db:
             now = datetime.now(timezone.utc)
             # Threshold for notified_at fallback (for legacy NULL expires_at)
-            notified_at_expiry_threshold = now - timedelta(days=settings.hold_expiry_days)
+            notified_at_expiry_threshold = now - timedelta(
+                days=settings.hold_expiry_days
+            )
 
             # Find expired holds with FOR UPDATE SKIP LOCKED to prevent
             # duplicate processing by concurrent scheduler instances
@@ -600,17 +615,13 @@ async def send_overdue_notifications() -> None:
                 for checkout in checkouts:
                     # Use the checkout's updated_at as a proxy for last notification
                     # In a more robust system, you'd have a separate notification tracking table
-                    if (
-                        checkout.due_date + notification_interval < now
-                    ):
+                    if checkout.due_date + notification_interval < now:
                         should_notify = True
                         break
 
                 if should_notify:
                     # Build and send notification email
-                    success = await _send_overdue_notification_email(
-                        user, checkouts
-                    )
+                    success = await _send_overdue_notification_email(user, checkouts)
                     if success:
                         notifications_sent += 1
 
@@ -624,9 +635,7 @@ async def send_overdue_notifications() -> None:
 
 
 async def _send_hold_expired_notification(
-    user: User,
-    item: CatalogItem,
-    db: Optional[AsyncSession] = None
+    user: User, item: CatalogItem, db: Optional[AsyncSession] = None
 ) -> bool:
     """Send notification that a hold has expired.
 
@@ -703,7 +712,7 @@ async def _send_hold_expired_notification(
                     template.template_body,
                     {
                         "title": item.title[:50],  # Truncate long titles
-                    }
+                    },
                 )
 
                 # Queue the SMS
@@ -737,9 +746,7 @@ async def _send_hold_expired_notification(
 
 
 async def _send_hold_ready_notification(
-    user: User,
-    item: CatalogItem,
-    db: Optional[AsyncSession] = None
+    user: User, item: CatalogItem, db: Optional[AsyncSession] = None
 ) -> bool:
     """Send notification that a hold is ready for pickup.
 
@@ -798,7 +805,8 @@ async def _send_hold_ready_notification(
             ):
                 # Calculate expiry date for the SMS message
                 expires_date = (
-                    datetime.now(timezone.utc) + timedelta(days=settings.hold_expiry_days)
+                    datetime.now(timezone.utc)
+                    + timedelta(days=settings.hold_expiry_days)
                 ).strftime("%B %d")
 
                 # Get or render the SMS template
@@ -810,8 +818,8 @@ async def _send_hold_ready_notification(
                     {
                         "title": item.title[:50],  # Truncate long titles
                         "expires_date": expires_date,
-                        "phone": getattr(settings, 'library_phone', ""),
-                    }
+                        "phone": getattr(settings, "library_phone", ""),
+                    },
                 )
 
                 # Queue the SMS
@@ -890,7 +898,9 @@ async def send_hold_expiration_reminders() -> None:
             result = await db.execute(stmt)
             holds_to_remind = result.unique().scalars().all()
 
-            logger.info(f"Found {len(holds_to_remind)} holds needing expiration reminders")
+            logger.info(
+                f"Found {len(holds_to_remind)} holds needing expiration reminders"
+            )
 
             for hold in holds_to_remind:
                 holds_checked += 1
@@ -910,10 +920,12 @@ async def send_hold_expiration_reminders() -> None:
                         continue
 
                     # Send reminder notification
-                    notification_sent = await _send_hold_expiration_reminder_notification(
-                        user=hold.user,
-                        item=hold.item,
-                        expires_at=hold.expires_at,
+                    notification_sent = (
+                        await _send_hold_expiration_reminder_notification(
+                            user=hold.user,
+                            item=hold.item,
+                            expires_at=hold.expires_at,
+                        )
                     )
 
                     if notification_sent:
@@ -958,6 +970,332 @@ async def send_hold_expiration_reminders() -> None:
     except Exception as e:
         logger.error(f"Error in hold expiration reminder job: {e}", exc_info=True)
         raise
+
+
+async def send_smart_automated_communications() -> None:
+    """Send personalized, lifecycle-based patron communications.
+
+    This daily morning job powers the "set it and forget it" communication layer:
+    - Pre-due reminders (3 days before due date)
+    - Due-today reminders
+    - Overdue escalation notices (day 1/7/14/30)
+    - Hold pickup expiry reminders (tomorrow)
+    - Library card expiration prompts (next month)
+    - Win-back campaigns for inactive patrons (6+ months)
+    - Post-event feedback requests (day after event)
+    - Reading achievement milestone celebrations (newly unlocked)
+    """
+    logger.info("Starting smart automated communications job")
+    notifications_sent = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            now = datetime.now(timezone.utc)
+            today = now.date()
+
+            notifications_sent += await _send_due_date_communications(db, now)
+            notifications_sent += await _send_hold_expiring_tomorrow_communications(
+                db, now
+            )
+            notifications_sent += await _send_card_expiry_next_month_communications(
+                db, today
+            )
+            notifications_sent += await _send_inactive_patron_winback_communications(
+                db, now
+            )
+            notifications_sent += await _send_post_event_feedback_communications(
+                db, now
+            )
+            notifications_sent += await _send_reading_milestone_communications(db, now)
+
+        logger.info(
+            "Smart automated communications job completed",
+            extra={"notifications_sent": notifications_sent},
+        )
+    except Exception as e:
+        logger.error(f"Error in smart automated communications job: {e}", exc_info=True)
+        raise
+
+
+async def _send_due_date_communications(db: AsyncSession, now: datetime) -> int:
+    sent = 0
+    stmt = (
+        select(Checkout)
+        .options(
+            joinedload(Checkout.user),
+            joinedload(Checkout.item),
+            joinedload(Checkout.item_copy),
+        )
+        .where(
+            and_(
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+                Checkout.returned_at.is_(None),
+            )
+        )
+    )
+    checkouts = (await db.execute(stmt)).scalars().all()
+
+    grouped: dict[tuple[int, str], list[Checkout]] = {}
+    for checkout in checkouts:
+        if not checkout.user or not checkout.user.email or not checkout.due_date:
+            continue
+
+        days_delta = (checkout.due_date.date() - now.date()).days
+        template = None
+        if checkout.status == CheckoutStatus.active and days_delta == 3:
+            template = "predue_3_days"
+        elif checkout.status == CheckoutStatus.active and days_delta == 0:
+            template = "due_today"
+        elif checkout.status == CheckoutStatus.overdue:
+            overdue_days = max((now.date() - checkout.due_date.date()).days, 0)
+            if overdue_days in {1, 7, 14, 30}:
+                template = f"overdue_day_{overdue_days}"
+
+        if template:
+            grouped.setdefault((checkout.user_id, template), []).append(checkout)
+
+    for (_, template), patron_checkouts in grouped.items():
+        if await _send_due_date_email(
+            patron_checkouts[0].user, patron_checkouts, template, now
+        ):
+            sent += 1
+
+    return sent
+
+
+async def _send_due_date_email(
+    user: User, checkouts: list[Checkout], template: str, now: datetime
+) -> bool:
+    if template == "predue_3_days":
+        subject = "Friendly reminder: items due in 3 days"
+        intro = "Just a heads-up: these items are due in 3 days."
+    elif template == "due_today":
+        subject = "Reminder: your library items are due today"
+        intro = (
+            "These items are due today. Return or renew now to avoid overdue notices."
+        )
+    else:
+        day = template.split("_")[-1]
+        subject = f"Overdue notice (Day {day}) - please return your library items"
+        intro = (
+            f"This is your day {day} overdue notice. "
+            "Please return these items as soon as possible."
+        )
+
+    rows = ""
+    for checkout in checkouts:
+        title = checkout.item.title if checkout.item else "Library item"
+        due_str = checkout.due_date.strftime("%B %d, %Y")
+        rows += f"<li><strong>{title}</strong> (due {due_str})</li>"
+
+    html = f"""
+    <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
+        <h2 style=\"color: {COLORS['heading']};\">{settings.app_name} Reminder</h2>
+        <p>Hi {user.first_name},</p>
+        <p>{intro}</p>
+        <ul>{rows}</ul>
+        <p style=\"text-align: center; margin: 24px 0;\">
+            <a href=\"{settings.frontend_url}/account/checkouts\"
+               style=\"background-color: {COLORS['button']}; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;\">Manage My Items</a>
+        </p>
+        <p style=\"color: {COLORS['text_light']}; font-size: 12px;\">Sent {now.strftime('%B %d, %Y')} by {settings.app_name}.</p>
+    </div>
+    """
+    return await send_email(user.email, subject, html)
+
+
+async def _send_hold_expiring_tomorrow_communications(
+    db: AsyncSession, now: datetime
+) -> int:
+    sent = 0
+    tomorrow_start = datetime.combine(
+        now.date() + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc
+    )
+    tomorrow_end = tomorrow_start + timedelta(days=1)
+
+    stmt = (
+        select(Hold)
+        .options(joinedload(Hold.user), joinedload(Hold.item))
+        .where(
+            and_(
+                Hold.status == HoldStatus.ready,
+                Hold.expires_at.isnot(None),
+                Hold.expires_at >= tomorrow_start,
+                Hold.expires_at < tomorrow_end,
+                Hold.reminder_sent_at.is_(None),
+            )
+        )
+        .with_for_update(skip_locked=True)
+    )
+    holds = (await db.execute(stmt)).unique().scalars().all()
+
+    for hold in holds:
+        if not hold.user or not hold.user.email or not hold.item:
+            continue
+        if await _send_hold_expiration_reminder_notification(
+            hold.user, hold.item, hold.expires_at
+        ):
+            hold.reminder_sent_at = now
+            sent += 1
+
+    await db.commit()
+    return sent
+
+
+async def _send_card_expiry_next_month_communications(
+    db: AsyncSession, today: date
+) -> int:
+    # Send monthly on the first day to avoid duplicate notices.
+    if today.day != 1:
+        return 0
+
+    first_day_next_month = (today.replace(day=28) + timedelta(days=4)).replace(day=1)
+    second_month = (first_day_next_month.replace(day=28) + timedelta(days=4)).replace(
+        day=1
+    )
+
+    stmt = select(User).where(
+        and_(
+            User.is_active == True,
+            User.email.isnot(None),
+            User.card_expires_at.isnot(None),
+            User.card_expires_at >= first_day_next_month,
+            User.card_expires_at < second_month,
+            User.role.in_([UserRole.PATRON, UserRole.CHILD]),
+        )
+    )
+    users = (await db.execute(stmt)).scalars().all()
+
+    sent = 0
+    for user in users:
+        expires = user.card_expires_at.strftime("%B %d, %Y")
+        html = f"""
+        <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
+            <h2 style=\"color: {COLORS['heading']};\">Library Card Renewal Reminder</h2>
+            <p>Hi {user.first_name},</p>
+            <p>Your library card expires next month on <strong>{expires}</strong>.</p>
+            <p>Renew now so your borrowing, holds, and digital access stay uninterrupted.</p>
+        </div>
+        """
+        if await send_email(user.email, "Your library card expires next month", html):
+            sent += 1
+    return sent
+
+
+async def _send_inactive_patron_winback_communications(
+    db: AsyncSession, now: datetime
+) -> int:
+    # Send monthly to long-inactive patrons to avoid fatigue.
+    if now.day != 1:
+        return 0
+
+    inactivity_threshold = now - timedelta(days=180)
+    stmt = select(User).where(
+        and_(
+            User.is_active == True,
+            User.role.in_([UserRole.PATRON, UserRole.CHILD]),
+            User.email.isnot(None),
+            or_(User.last_login.is_(None), User.last_login <= inactivity_threshold),
+        )
+    )
+    users = (await db.execute(stmt)).scalars().all()
+    sent = 0
+    for user in users:
+        html = f"""
+        <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
+            <h2 style=\"color: {COLORS['heading']};\">We miss you at {settings.app_name}</h2>
+            <p>Hi {user.first_name},</p>
+            <p>It has been a while since your last visit. We’d love to welcome you back!</p>
+            <p>Check out new arrivals, upcoming programs, and fresh recommendations picked just for you.</p>
+        </div>
+        """
+        if await send_email(
+            user.email, "We miss you! Come back and see what's new", html
+        ):
+            sent += 1
+    return sent
+
+
+async def _send_post_event_feedback_communications(
+    db: AsyncSession, now: datetime
+) -> int:
+    yesterday_start = datetime.combine(
+        now.date() - timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc
+    )
+    today_start = datetime.combine(now.date(), datetime.min.time(), tzinfo=timezone.utc)
+
+    stmt = (
+        select(EventRegistration, Event)
+        .join(Event, Event.id == EventRegistration.event_id)
+        .where(
+            and_(
+                EventRegistration.status == RegistrationStatus.CONFIRMED.value,
+                Event.end_time.isnot(None),
+                Event.end_time >= yesterday_start,
+                Event.end_time < today_start,
+            )
+        )
+    )
+    rows = (await db.execute(stmt)).all()
+
+    sent = 0
+    for reg, event in rows:
+        existing_review = await db.execute(
+            select(EventReview.id).where(
+                and_(
+                    EventReview.event_id == event.id,
+                    EventReview.patron_email == reg.patron_email,
+                )
+            )
+        )
+        if existing_review.scalar_one_or_none() is not None:
+            continue
+
+        html = f"""
+        <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
+            <h2 style=\"color: {COLORS['heading']};\">How was {event.title}?</h2>
+            <p>Hi {reg.patron_name},</p>
+            <p>Thanks for attending! We’d love your feedback to make future events even better.</p>
+            <p>Please share a quick rating and comment when you have a moment.</p>
+        </div>
+        """
+        if await send_email(reg.patron_email, f"How was '{event.title}'?", html):
+            sent += 1
+
+    return sent
+
+
+async def _send_reading_milestone_communications(
+    db: AsyncSession, now: datetime
+) -> int:
+    window_start = now - timedelta(days=1)
+    stmt = (
+        select(ReadingAchievement, User)
+        .join(User, User.id == ReadingAchievement.user_id)
+        .where(
+            and_(
+                ReadingAchievement.unlocked_at >= window_start,
+                User.email.isnot(None),
+            )
+        )
+    )
+    rows = (await db.execute(stmt)).all()
+
+    sent = 0
+    for achievement, user in rows:
+        html = f"""
+        <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
+            <h2 style=\"color: {COLORS['heading']};\">🎉 Reading Milestone Unlocked!</h2>
+            <p>Hi {user.first_name},</p>
+            <p>You just earned <strong>{achievement.badge_name}</strong>.</p>
+            <p>{achievement.badge_description or 'Great work—keep reading!'}</p>
+        </div>
+        """
+        if await send_email(
+            user.email, f"🎉 You earned: {achievement.badge_name}", html
+        ):
+            sent += 1
+    return sent
 
 
 async def _send_hold_expiration_reminder_notification(
@@ -1045,6 +1383,7 @@ async def run_data_retention_jobs() -> None:
     try:
         async with AsyncSessionLocal() as db:
             from .data_retention_service import run_all_retention_jobs
+
             results = await run_all_retention_jobs(db)
 
         logger.info(
@@ -1061,7 +1400,9 @@ async def _send_overdue_notification_email(
 ) -> bool:
     """Send consolidated overdue notification email."""
     item_count = len(checkouts)
-    subject = f"Overdue Notice: {item_count} item{'s' if item_count > 1 else ''} overdue"
+    subject = (
+        f"Overdue Notice: {item_count} item{'s' if item_count > 1 else ''} overdue"
+    )
 
     # Build item list
     items_html = ""
@@ -1174,6 +1515,7 @@ async def process_room_no_shows() -> None:
     try:
         async with AsyncSessionLocal() as db:
             from . import room_service
+
             no_shows_processed = await room_service.process_no_shows(db)
             await db.commit()
 
@@ -1199,7 +1541,10 @@ async def complete_room_reservations() -> None:
     try:
         async with AsyncSessionLocal() as db:
             from . import room_service
-            reservations_completed = await room_service.complete_finished_reservations(db)
+
+            reservations_completed = await room_service.complete_finished_reservations(
+                db
+            )
             await db.commit()
 
         logger.info(
@@ -1299,13 +1644,10 @@ async def renew_annual_closures() -> None:
 
             # Find all annual closures where the end_date is before the current year
             # This means closures from last year or earlier that haven't been renewed yet
-            stmt = (
-                select(BranchClosure)
-                .where(
-                    and_(
-                        BranchClosure.is_annual == True,
-                        BranchClosure.end_date < date(current_year, 1, 1),
-                    )
+            stmt = select(BranchClosure).where(
+                and_(
+                    BranchClosure.is_annual == True,
+                    BranchClosure.end_date < date(current_year, 1, 1),
                 )
             )
             result = await db.execute(stmt)
@@ -1339,15 +1681,12 @@ async def renew_annual_closures() -> None:
                         )
 
                     # Check if a closure with same branch, reason, and dates already exists
-                    existing_stmt = (
-                        select(BranchClosure)
-                        .where(
-                            and_(
-                                BranchClosure.branch_id == closure.branch_id,
-                                BranchClosure.start_date == new_start_date,
-                                BranchClosure.end_date == new_end_date,
-                                BranchClosure.reason == closure.reason,
-                            )
+                    existing_stmt = select(BranchClosure).where(
+                        and_(
+                            BranchClosure.branch_id == closure.branch_id,
+                            BranchClosure.start_date == new_start_date,
+                            BranchClosure.end_date == new_end_date,
+                            BranchClosure.reason == closure.reason,
                         )
                     )
                     existing_result = await db.execute(existing_stmt)
@@ -1605,7 +1944,9 @@ async def process_child_to_adult_transitions() -> None:
             if system_settings:
                 transition_age = system_settings.age_transition_threshold or 18
                 auto_transition_enabled = system_settings.auto_transition_enabled
-                forgive_reading_minutes = system_settings.forgive_reading_minutes_on_transition
+                forgive_reading_minutes = (
+                    system_settings.forgive_reading_minutes_on_transition
+                )
 
             if not auto_transition_enabled:
                 logger.info("Automatic child-to-adult transitions are disabled")
@@ -1614,9 +1955,7 @@ async def process_child_to_adult_transitions() -> None:
             # Calculate the cutoff birth date - users born on or before this date are eligible
             # They must have turned `transition_age` today or earlier
             cutoff_birth_date = date(
-                today.year - transition_age,
-                today.month,
-                today.day
+                today.year - transition_age, today.month, today.day
             )
 
             # Find all CHILD users who have reached the transition age
@@ -1712,9 +2051,11 @@ async def process_child_to_adult_transitions() -> None:
                     # Send notification to the transitioned user
                     if user.email:
                         try:
-                            notification_sent = await _send_account_transition_notification(
-                                user=user,
-                                reading_minutes_forgiven=reading_minutes_forgiven,
+                            notification_sent = (
+                                await _send_account_transition_notification(
+                                    user=user,
+                                    reading_minutes_forgiven=reading_minutes_forgiven,
+                                )
                             )
                             if notification_sent:
                                 notifications_sent += 1
@@ -1726,10 +2067,12 @@ async def process_child_to_adult_transitions() -> None:
                     # Send notification to parent/guardian
                     if parent_guardian_email:
                         try:
-                            parent_notification_sent = await _send_parent_transition_notification(
-                                parent_email=parent_guardian_email,
-                                child_name=user.full_name,
-                                child_age=user.age or transition_age,
+                            parent_notification_sent = (
+                                await _send_parent_transition_notification(
+                                    parent_email=parent_guardian_email,
+                                    child_name=user.full_name,
+                                    child_age=user.age or transition_age,
+                                )
                             )
                             if parent_notification_sent:
                                 parent_notifications_sent += 1
@@ -1768,7 +2111,9 @@ async def process_child_to_adult_transitions() -> None:
         )
 
     except Exception as e:
-        logger.error(f"Fatal error in child-to-adult transition job: {e}", exc_info=True)
+        logger.error(
+            f"Fatal error in child-to-adult transition job: {e}", exc_info=True
+        )
         raise
 
 
@@ -2010,7 +2355,7 @@ async def aggregate_outreach_statistics() -> None:
         async with AsyncSessionLocal() as db:
             from .outreach_service import (
                 generate_monthly_outreach_statistics,
-                sync_outreach_to_program_statistics
+                sync_outreach_to_program_statistics,
             )
 
             # Calculate previous month's date range
@@ -2021,16 +2366,12 @@ async def aggregate_outreach_statistics() -> None:
 
             # Generate outreach statistics
             stats = await generate_monthly_outreach_statistics(
-                db,
-                period_start=first_of_prev_month,
-                period_end=last_of_prev_month
+                db, period_start=first_of_prev_month, period_end=last_of_prev_month
             )
 
             # Sync to ProgramStatistics for IMLS reporting
             await sync_outreach_to_program_statistics(
-                db,
-                period_start=first_of_prev_month,
-                period_end=last_of_prev_month
+                db, period_start=first_of_prev_month, period_end=last_of_prev_month
             )
 
         logger.info(
@@ -2065,7 +2406,9 @@ async def process_expired_institutional_cards_job() -> None:
             extra={"cards_expired": cards_expired},
         )
     except Exception as e:
-        logger.error(f"Error processing expired institutional cards: {e}", exc_info=True)
+        logger.error(
+            f"Error processing expired institutional cards: {e}", exc_info=True
+        )
         raise
 
 
@@ -2110,7 +2453,9 @@ async def cleanup_job_logs() -> None:
             stats = await cleanup_old_job_logs(days=settings.job_log_retention_days)
             ctx.add_metric("execution_logs_deleted", stats["execution_logs_deleted"])
             ctx.add_metric("failed_records_deleted", stats["failed_records_deleted"])
-            ctx.items_processed = stats["execution_logs_deleted"] + stats["failed_records_deleted"]
+            ctx.items_processed = (
+                stats["execution_logs_deleted"] + stats["failed_records_deleted"]
+            )
             ctx.items_succeeded = ctx.items_processed
         except Exception as e:
             logger.error(f"Error cleaning up job logs: {e}", exc_info=True)
@@ -2228,11 +2573,16 @@ async def send_daily_operational_alerts() -> None:
             await db.commit()
             logger.info(
                 f"Generated daily operational alerts for {alert_count} staff members",
-                extra={"staff_count": alert_count, "total_alerts": dashboard.total_alerts},
+                extra={
+                    "staff_count": alert_count,
+                    "total_alerts": dashboard.total_alerts,
+                },
             )
 
     except Exception as e:
-        logger.error(f"Error in daily operational alerts generation: {e}", exc_info=True)
+        logger.error(
+            f"Error in daily operational alerts generation: {e}", exc_info=True
+        )
 
 
 def _render_daily_alerts_email(user: User, dashboard) -> str:
@@ -2241,19 +2591,18 @@ def _render_daily_alerts_email(user: User, dashboard) -> str:
 
     alerts_html = []
     for alert in dashboard.alerts:
-        severity_icon = {
-            "critical": "🚨",
-            "warning": "⚠️",
-            "info": "ℹ️"
-        }.get(alert.severity, "•")
+        severity_icon = {"critical": "🚨", "warning": "⚠️", "info": "ℹ️"}.get(
+            alert.severity, "•"
+        )
 
         severity_color = {
             "critical": "#C0392B",
             "warning": "#E67E22",
-            "info": "#3498DB"
+            "info": "#3498DB",
         }.get(alert.severity, "#95A5A6")
 
-        alerts_html.append(f"""
+        alerts_html.append(
+            f"""
         <div style="border-left: 4px solid {severity_color}; padding: 15px; margin: 10px 0; background-color: #F8F9FA; border-radius: 4px;">
             <h3 style="color: {severity_color}; margin-top: 0;">
                 {severity_icon} {alert.description}
@@ -2262,7 +2611,8 @@ def _render_daily_alerts_email(user: User, dashboard) -> str:
                 <strong>Count:</strong> {alert.count}
             </p>
         </div>
-        """)
+        """
+        )
 
     return f"""
     <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto;">
@@ -2317,13 +2667,12 @@ def init_scheduler() -> None:
     if settings.scheduler_job_store == "sqlalchemy" and engine is not None:
         try:
             from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
+
             # Use synchronous URL for APScheduler job store
             # APScheduler's SQLAlchemyJobStore doesn't support async
             sync_url = settings.database_url.replace(
                 "postgresql+asyncpg://", "postgresql://"
-            ).replace(
-                "sqlite+aiosqlite://", "sqlite://"
-            )
+            ).replace("sqlite+aiosqlite://", "sqlite://")
             jobstores["default"] = SQLAlchemyJobStore(
                 url=sync_url,
                 tablename="apscheduler_jobs",
@@ -2499,6 +2848,16 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
+    # Smart automated patron communications at 9 AM
+    scheduler.add_job(
+        send_smart_automated_communications,
+        CronTrigger(hour=9, minute=0),
+        id="smart_automated_communications",
+        name="Smart Automated Patron Communications",
+        replace_existing=True,
+        misfire_grace_time=3600,  # 1 hour grace period
+    )
+
     # Outreach: Overdue bulk checkout notifications at 8 AM
     scheduler.add_job(
         process_outreach_overdue_checkouts,
@@ -2658,6 +3017,7 @@ def init_scheduler() -> None:
                 "database_renewal_notifications (8:00 AM)",
                 "homebound_delivery_reminders (8:00 AM)",
                 "hold_expiration_reminders (8:00 AM)",
+                "smart_automated_communications (9:00 AM)",
                 "outreach_overdue_checkouts (8:00 AM)",
                 "outreach_visit_reminders (9:00 AM)",
                 "homebound_feedback_requests (10:00 AM)",
@@ -2668,9 +3028,17 @@ def init_scheduler() -> None:
                 "generate_quarterly_consortium_billing (1st of Q months, 12:00 AM)",
                 "mark_overdue_consortium_invoices (1:00 AM)",
                 "send_consortium_payment_reminders (Friday, 9:00 AM)",
-                "failed_job_retries (every 10 minutes)" if settings.scheduler_retry_enabled else None,
+                (
+                    "failed_job_retries (every 10 minutes)"
+                    if settings.scheduler_retry_enabled
+                    else None
+                ),
                 "job_log_cleanup (4:00 AM)",
-                f"cache_refresh (every {settings.cache_refresh_interval_minutes} minutes)" if settings.cache_warming_enabled else None,
+                (
+                    f"cache_refresh (every {settings.cache_refresh_interval_minutes} minutes)"
+                    if settings.cache_warming_enabled
+                    else None
+                ),
             ],
         },
     )
@@ -2761,11 +3129,12 @@ async def send_database_renewal_notifications() -> None:
 
                     # Check if this notification was already sent
                     existing_notification = await db.execute(
-                        select(DatabaseRenewalNotification)
-                        .where(
+                        select(DatabaseRenewalNotification).where(
                             and_(
-                                DatabaseRenewalNotification.subscription_id == subscription.id,
-                                DatabaseRenewalNotification.notification_type == notification_type,
+                                DatabaseRenewalNotification.subscription_id
+                                == subscription.id,
+                                DatabaseRenewalNotification.notification_type
+                                == notification_type,
                             )
                         )
                     )
@@ -2775,8 +3144,16 @@ async def send_database_renewal_notifications() -> None:
                     # Determine recipient email
                     recipient_email = (
                         subscription.renewal_contact_email
-                        or (subscription.vendor.support_email if subscription.vendor else None)
-                        or (subscription.vendor.account_rep_email if subscription.vendor else None)
+                        or (
+                            subscription.vendor.support_email
+                            if subscription.vendor
+                            else None
+                        )
+                        or (
+                            subscription.vendor.account_rep_email
+                            if subscription.vendor
+                            else None
+                        )
                     )
 
                     if not recipient_email:
@@ -2807,7 +3184,10 @@ async def send_database_renewal_notifications() -> None:
                         notifications_sent += 1
                         logger.info(
                             f"Sent {notification_type} renewal reminder for: {subscription.name}",
-                            extra={"subscription_id": subscription.id, "days_until_expiry": days_until_expiry},
+                            extra={
+                                "subscription_id": subscription.id,
+                                "days_until_expiry": days_until_expiry,
+                            },
                         )
 
                 except Exception as e:
@@ -2851,7 +3231,9 @@ async def _send_database_renewal_email(
         True if email was sent successfully, False otherwise
     """
     if notification_type == "expired":
-        subject = f"[ACTION REQUIRED] Database Subscription Expired: {subscription.name}"
+        subject = (
+            f"[ACTION REQUIRED] Database Subscription Expired: {subscription.name}"
+        )
         urgency_color = "#D32F2F"  # Red
         urgency_message = "This subscription has expired today."
     elif notification_type == "7_day":
