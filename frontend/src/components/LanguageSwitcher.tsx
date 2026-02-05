@@ -4,10 +4,14 @@
  */
 
 import { useState, useRef, useEffect } from 'react'
-import { Globe, Check } from 'lucide-react'
+import { Globe, Check, ChevronDown } from 'lucide-react'
 import { useTranslation } from '../i18n/I18nContext'
 import { languages, Language } from '../i18n/translations'
 import { clsx } from '../utils/helpers'
+
+// Primary languages shown by default, others in collapsible section
+const PRIMARY_LANGUAGES: Language[] = ['en', 'es', 'fr']
+const SECONDARY_LANGUAGES: Language[] = ['de', 'zh', 'ar', 'ru']
 
 interface LanguageSwitcherProps {
   inline?: boolean
@@ -16,6 +20,7 @@ interface LanguageSwitcherProps {
 export default function LanguageSwitcher({ inline = false }: LanguageSwitcherProps) {
   const { language, setLanguage, t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
+  const [showMoreLanguages, setShowMoreLanguages] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // Close dropdown when clicking outside
@@ -47,13 +52,47 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
   const handleLanguageChange = (lang: Language) => {
     setLanguage(lang)
     setIsOpen(false)
+    setShowMoreLanguages(false)
+  }
+
+  const renderLanguageButton = (lang: Language) => {
+    const langInfo = languages[lang]
+    const isActive = language === lang
+
+    return (
+      <button
+        key={lang}
+        onClick={() => handleLanguageChange(lang)}
+        className={clsx(
+          'w-full px-3 py-2 text-left flex items-center gap-3 transition-colors',
+          isActive
+            ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light'
+            : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-dark/50'
+        )}
+        role="menuitem"
+        aria-current={isActive ? 'true' : undefined}
+      >
+        <span className="text-2xl" aria-hidden="true">
+          {langInfo.flag}
+        </span>
+        <div className="flex-1">
+          <div className="font-medium">{langInfo.nativeName}</div>
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            {langInfo.name}
+          </div>
+        </div>
+        {isActive && (
+          <Check className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        )}
+      </button>
+    )
   }
 
   // Inline mode - just render the language buttons directly
   if (inline) {
     return (
       <div className="flex flex-col" role="group" aria-label={t('header.languageSelector')}>
-        {(Object.keys(languages) as Language[]).map((lang) => {
+        {PRIMARY_LANGUAGES.map((lang) => {
           const langInfo = languages[lang]
           const isActive = language === lang
 
@@ -79,6 +118,55 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
             </button>
           )
         })}
+
+        {SECONDARY_LANGUAGES.length > 0 && (
+          <div className="pt-2 border-t border-lsc-border dark:border-lsc-dark/30">
+            <button
+              onClick={() => setShowMoreLanguages(!showMoreLanguages)}
+              className="w-full px-2 py-2 text-left flex items-center gap-2 transition-colors rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20"
+              aria-expanded={showMoreLanguages}
+            >
+              <span className="flex-1 font-medium text-xs uppercase tracking-wider">More languages</span>
+              <ChevronDown
+                className={clsx('w-4 h-4 transition-transform', {
+                  'rotate-180': showMoreLanguages,
+                })}
+                aria-hidden="true"
+              />
+            </button>
+
+            {showMoreLanguages && (
+              <div className="pt-2 space-y-1">
+                {SECONDARY_LANGUAGES.map((lang) => {
+                  const langInfo = languages[lang]
+                  const isActive = language === lang
+
+                  return (
+                    <button
+                      key={lang}
+                      onClick={() => handleLanguageChange(lang)}
+                      className={clsx(
+                        'w-full px-2 py-2 text-left flex items-center gap-3 transition-colors rounded-lg text-sm',
+                        isActive
+                          ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20'
+                      )}
+                      aria-current={isActive ? 'true' : undefined}
+                    >
+                      <span className="text-lg" aria-hidden="true">
+                        {langInfo.flag}
+                      </span>
+                      <span className="flex-1 font-medium">{langInfo.nativeName}</span>
+                      {isActive && (
+                        <Check className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     )
   }
@@ -104,38 +192,35 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
           <div className="px-3 py-2 text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
             {t('accessibility.language')}
           </div>
-          {(Object.keys(languages) as Language[]).map((lang) => {
-            const langInfo = languages[lang]
-            const isActive = language === lang
 
-            return (
+          {PRIMARY_LANGUAGES.map((lang) => renderLanguageButton(lang))}
+
+          {SECONDARY_LANGUAGES.length > 0 && (
+            <>
+              <div className="my-1 border-t border-lsc-border dark:border-lsc-dark/30" />
+
               <button
-                key={lang}
-                onClick={() => handleLanguageChange(lang)}
-                className={clsx(
-                  'w-full px-3 py-2 text-left flex items-center gap-3 transition-colors',
-                  isActive
-                    ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-dark/50'
-                )}
+                onClick={() => setShowMoreLanguages(!showMoreLanguages)}
+                className="w-full px-3 py-2 text-left flex items-center gap-3 transition-colors text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-dark/50"
                 role="menuitem"
-                aria-current={isActive ? 'true' : undefined}
               >
-                <span className="text-2xl" aria-hidden="true">
-                  {langInfo.flag}
-                </span>
-                <div className="flex-1">
-                  <div className="font-medium">{langInfo.nativeName}</div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {langInfo.name}
-                  </div>
-                </div>
-                {isActive && (
-                  <Check className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-                )}
+                <span className="text-lg">+</span>
+                <span className="flex-1 font-medium">{showMoreLanguages ? 'Hide more' : 'More languages'}</span>
+                <ChevronDown
+                  className={clsx('w-4 h-4 transition-transform', {
+                    'rotate-180': showMoreLanguages,
+                  })}
+                  aria-hidden="true"
+                />
               </button>
-            )
-          })}
+
+              {showMoreLanguages && (
+                <>
+                  {SECONDARY_LANGUAGES.map((lang) => renderLanguageButton(lang))}
+                </>
+              )}
+            </>
+          )}
         </div>
       )}
     </div>
