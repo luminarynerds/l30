@@ -147,6 +147,14 @@ from .homebound import (
     VolunteerHourLog, DeliveryRoute, Delivery, DeliveryItem,
     DeliveryFeedback, HomeboundItemRequest
 )
+from .teen_volunteer import (
+    TeenVolunteer, TeenVolunteerStatus, TeenVolunteerTask, TaskDifficulty,
+    TaskType, ParentGuardianConsent, ConsentStatus, TeenVolunteerHourLog,
+    SchoolVerificationLetter, SchoolVerificationLetterStatus,
+    MentorshipPairing, MentorshipStatus, CollegeApplicationSupport,
+    TeenAdvisoryBoardMember, TeenAchievement, AchievementType,
+    SummerReadingHelperAssignment
+)
 from .law_enforcement_request import (
     LawEnforcementRequest, RequestType,
     LegalReviewStatus, WorkflowStatus, ChecklistItemType,
