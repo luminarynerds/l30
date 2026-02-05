@@ -9,6 +9,7 @@ SEED PHASES (run in order):
 
 Phase 1: CORE DATA
   - seed_test_accounts.py: Create admin, staff, patron accounts
+  - seed_branches.py: Create library system, branches, regions, locations
   - seed_comprehensive.py: Create catalog items, events, announcements
 
 Phase 2: LEARNING & EDUCATION (NEW!)
@@ -60,6 +61,7 @@ from datetime import datetime
 SEEDS = [
     # Phase 1: Core Data
     ("seed_test_accounts", "Phase 1: Core Data - Test Accounts", 1),
+    ("seed_branches", "Phase 1: Core Data - Library Branches & Locations", 1),
     ("seed_comprehensive", "Phase 1: Core Data - Comprehensive", 1),
 
     # Phase 2: Learning & Education (NEW!)
