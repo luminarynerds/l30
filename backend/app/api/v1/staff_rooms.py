@@ -12,7 +12,7 @@ from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.room import (RecurrencePattern, ReservationStatus, Room,
                             RoomEquipment, RoomReservation, RoomType,
-                            RoomUsageStats)
+                            RoomUsageStats, RoomPrepNote, RoomWaitlist)
 from ...models.user import User, UserRole
 from ...schemas.room import (EquipmentCreate, EquipmentResponse, EquipmentUpdate,
                              NoShowReport, PopularTimesReport,
@@ -20,7 +20,9 @@ from ...schemas.room import (EquipmentCreate, EquipmentResponse, EquipmentUpdate
                              ReservationDetailResponse, ReservationListResponse,
                              ReservationResponse, RoomCreate, RoomListResponse,
                              RoomResponse, RoomUpdate, RoomUtilizationReport,
-                             StaffOverrideCreate, UsageReportResponse)
+                             StaffOverrideCreate, UsageReportResponse,
+                             PrepNoteCreate, PrepNoteUpdate, PrepNoteResponse,
+                             PrepNoteListResponse, WaitlistListResponse)
 from ...services import room_service
 from .auth import get_current_user
 
@@ -1106,4 +1108,176 @@ async def get_equipment_details(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
 
     return EquipmentResponse.model_validate(equipment)
+
+
+# ============================================================================
+# Prep Notes Management
+# ============================================================================
+
+@router.get("/reservations/{reservation_id}/prep-notes", response_model=PrepNoteResponse)
+@limiter.limit("60/minute")
+async def get_reservation_prep_notes(
+    request: Request,
+    reservation_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Get prep notes for a reservation."""
+    result = await db.execute(
+        select(RoomPrepNote).where(RoomPrepNote.reservation_id == reservation_id)
+    )
+    prep_note = result.scalar_one_or_none()
+    if not prep_note:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Prep notes not found")
+
+    return PrepNoteResponse.model_validate(prep_note)
+
+
+@router.post("/reservations/{reservation_id}/prep-notes", response_model=PrepNoteResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("60/minute")
+async def create_reservation_prep_notes(
+    request: Request,
+    reservation_id: int,
+    prep_note_data: PrepNoteCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Create or update prep notes for a reservation."""
+    # Check if reservation exists
+    result = await db.execute(
+        select(RoomReservation).where(RoomReservation.id == reservation_id)
+    )
+    reservation = result.scalar_one_or_none()
+    if not reservation:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
+
+    # Check if prep notes already exist
+    existing = await db.execute(
+        select(RoomPrepNote).where(RoomPrepNote.reservation_id == reservation_id)
+    )
+    prep_note = existing.scalar_one_or_none()
+
+    if prep_note:
+        # Update existing
+        prep_note.setup_instructions = prep_note_data.setup_instructions
+        prep_note.equipment_to_setup = prep_note_data.equipment_to_setup
+        prep_note.special_requirements = prep_note_data.special_requirements
+    else:
+        # Create new
+        prep_note = RoomPrepNote(
+            reservation_id=reservation_id,
+            setup_instructions=prep_note_data.setup_instructions,
+            equipment_to_setup=prep_note_data.equipment_to_setup,
+            special_requirements=prep_note_data.special_requirements,
+        )
+        db.add(prep_note)
+
+    await db.flush()
+    return PrepNoteResponse.model_validate(prep_note)
+
+
+@router.put("/prep-notes/{prep_note_id}", response_model=PrepNoteResponse)
+@limiter.limit("60/minute")
+async def update_prep_notes(
+    request: Request,
+    prep_note_id: int,
+    prep_note_data: PrepNoteUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Update prep notes."""
+    result = await db.execute(
+        select(RoomPrepNote).where(RoomPrepNote.id == prep_note_id)
+    )
+    prep_note = result.scalar_one_or_none()
+    if not prep_note:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Prep notes not found")
+
+    if prep_note_data.setup_instructions is not None:
+        prep_note.setup_instructions = prep_note_data.setup_instructions
+    if prep_note_data.equipment_to_setup is not None:
+        prep_note.equipment_to_setup = prep_note_data.equipment_to_setup
+    if prep_note_data.special_requirements is not None:
+        prep_note.special_requirements = prep_note_data.special_requirements
+    if prep_note_data.is_completed is not None:
+        prep_note.is_completed = prep_note_data.is_completed
+        if prep_note_data.is_completed:
+            prep_note.completed_at = datetime.now(timezone.utc)
+            prep_note.completed_by = current_user.id
+
+    await db.flush()
+    return PrepNoteResponse.model_validate(prep_note)
+
+
+@router.get("/prep-notes/incomplete", response_model=PrepNoteListResponse)
+@limiter.limit("60/minute")
+async def list_incomplete_prep_notes(
+    request: Request,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    room_id: int | None = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """List incomplete prep notes."""
+    query = select(RoomPrepNote).where(RoomPrepNote.is_completed == False)
+
+    if room_id:
+        query = query.join(RoomReservation).where(RoomReservation.room_id == room_id)
+
+    # Count total
+    count_result = await db.execute(select(func.count(RoomPrepNote.id)).where(RoomPrepNote.is_completed == False))
+    total = count_result.scalar() or 0
+
+    # Get paginated results
+    query = query.order_by(RoomPrepNote.created_at).limit(per_page).offset((page - 1) * per_page)
+    result = await db.execute(query)
+    prep_notes = list(result.scalars().all())
+
+    return PrepNoteListResponse(
+        items=[PrepNoteResponse.model_validate(note) for note in prep_notes],
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
+
+
+# ============================================================================
+# Waitlist Management
+# ============================================================================
+
+@router.get("/rooms/{room_id}/waitlist", response_model=WaitlistListResponse)
+@limiter.limit("60/minute")
+async def get_room_waitlist(
+    request: Request,
+    room_id: int,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Get waitlist for a specific room."""
+    # Verify room exists
+    room_result = await db.execute(select(Room).where(Room.id == room_id))
+    if not room_result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+
+    query = select(RoomWaitlist).where(RoomWaitlist.room_id == room_id)
+
+    # Count total
+    count_result = await db.execute(select(func.count(RoomWaitlist.id)).where(RoomWaitlist.room_id == room_id))
+    total = count_result.scalar() or 0
+
+    # Get paginated results
+    query = query.order_by(RoomWaitlist.created_at).limit(per_page).offset((page - 1) * per_page)
+    result = await db.execute(query)
+    waitlist_entries = list(result.scalars().all())
+
+    from ...schemas.room import WaitlistResponse
+    return WaitlistListResponse(
+        items=[WaitlistResponse.model_validate(entry) for entry in waitlist_entries],
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
 
