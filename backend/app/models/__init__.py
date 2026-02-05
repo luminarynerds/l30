@@ -395,4 +395,6 @@ from .signage_advanced import (
 )
 from .joy_capture import (
     JoyVisibility, MoodType, BrightSpot, PatronThankYou, JoyJarEntry
+from .task_batching import (
+    TaskBatchType, BatchSuggestReason, TaskBatchSuggestion, BatchProcessingSession
 )
