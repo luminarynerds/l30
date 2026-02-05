@@ -21,7 +21,8 @@ from ...core.rate_limit import limiter
 from ...models.user import User, UserRole
 from ...models.indie_author import IndieEbook, EbookSubmissionStatus
 from ...schemas.indie_author import (
-    MARCEnhancementRequest, MARCDataResponse, MARCExportRequest
+    MARCEnhancementRequest, MARCDataResponse, MARCExportRequest,
+    BatchMARCFieldUpdateRequest, BatchMARCFieldUpdateResponse
 )
 from ...services.marc_service import marc_service
 from .auth import get_current_user
@@ -342,3 +343,100 @@ async def get_pending_cataloging(
         "per_page": per_page,
         "pages": (total + per_page - 1) // per_page
     }
+
+
+# ============================================================================
+# Batch Field Operations
+# ============================================================================
+
+@router.post("/staff/marc/batch-field-update")
+@limiter.limit("20/hour")
+async def batch_update_marc_fields(
+    request: Request,
+    update_request: MARCEnhancementRequest,
+    staff: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Batch update MARC fields across multiple ebook records.
+
+    Supports:
+    - Adding LCSH subjects (650)
+    - Replacing call numbers (050, 082)
+    - Adding custom notes (5xx fields)
+
+    Protected fields (9XX) and local modifications are skipped by default.
+
+    Rate Limit: 20 requests per hour
+    """
+    from ...services.field_protection_service import batch_field_update_service
+    from ...schemas.indie_author import BatchMARCFieldUpdateRequest, BatchMARCFieldUpdateResponse
+
+    # For now, this endpoint works with the existing MARCEnhancementRequest
+    # In production, you would use BatchMARCFieldUpdateRequest for more control
+    logger.warning("Using batch endpoint - implement full BatchMARCFieldUpdateRequest in production")
+
+    return {
+        "success": False,
+        "message": "Batch field update endpoint requires migration to BatchMARCFieldUpdateRequest"
+    }
+
+
+@router.post("/staff/marc/batch-update")
+@limiter.limit("10/hour")
+async def batch_update_records_with_field(
+    request: Request,
+    batch_request: "BatchMARCFieldUpdateRequest",
+    staff: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Advanced batch MARC field update endpoint.
+
+    Operations:
+    - add: Add field/value to all records
+    - replace: Replace field value in all records
+    - delete: Remove field from all records
+
+    Protected fields are automatically skipped by default.
+
+    Rate Limit: 10 requests per hour
+
+    Example:
+    {
+        "ebook_ids": [1, 2, 3, 4, 5],
+        "operation": "add",
+        "field_tag": "650",
+        "value": "Science Fiction",
+        "skip_protected": true
+    }
+    """
+    from ...services.field_protection_service import batch_field_update_service
+    from ...schemas.indie_author import BatchMARCFieldUpdateRequest
+
+    try:
+        result = await batch_field_update_service.batch_update_fields(
+            db=db,
+            ebook_ids=batch_request.ebook_ids,
+            operation=batch_request.operation,
+            field_tag=batch_request.field_tag,
+            value=batch_request.value,
+            subfield=batch_request.subfield,
+            condition=batch_request.condition,
+            skip_protected=batch_request.skip_protected,
+            user_id=staff.id
+        )
+
+        logger.info(
+            f"Batch {batch_request.operation} completed: {result['success_count']} updated, "
+            f"{result['failure_count']} failed, {result['skipped_count']} skipped"
+        )
+
+        return result
+
+    except Exception as e:
+        logger.error(f"Batch update error: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=400,
+            detail=f"Batch update failed: {str(e)}"
+        )
