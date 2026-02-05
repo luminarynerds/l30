@@ -3091,6 +3091,10 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
+    # Initialize tech booking scheduled jobs
+    from .tech_booking_scheduler import initialize_tech_booking_jobs
+    initialize_tech_booking_jobs(scheduler)
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",

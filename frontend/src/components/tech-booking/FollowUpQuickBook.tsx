@@ -1,0 +1,214 @@
+/**
+ * Follow-Up Quick Book Component
+ *
+ * One-click follow-up session rebooking based on recommendations.
+ */
+
+import { useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { ArrowRight, Zap, CheckCircle } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { addDays, format } from 'date-fns'
+import * as techBookingAPI from '@/services/tech-booking-api'
+
+interface FollowUpQuickBookProps {
+  originalBooking: techBookingAPI.BookingDetailResponse
+  onFollowUpBooked: (booking: techBookingAPI.TechAssistanceBooking) => void
+}
+
+export function FollowUpQuickBook({
+  originalBooking,
+  onFollowUpBooked,
+}: FollowUpQuickBookProps) {
+  const [suggestedTiming, setSuggestedTiming] = useState('1 week')
+  const [showBooking, setShowBooking] = useState(false)
+
+  const followUp = originalBooking.follow_ups?.[0]
+  const impact = originalBooking.impact_tracking
+
+  const createFollowUpMutation = useMutation({
+    mutationFn: async () => {
+      // Calculate suggested date based on timing
+      let daysToAdd = 7 // default 1 week
+      if (suggestedTiming === '2 weeks') daysToAdd = 14
+      if (suggestedTiming === '2 weeks') daysToAdd = 14
+      if (suggestedTiming === '1 month') daysToAdd = 30
+
+      const suggestedDate = addDays(new Date(), daysToAdd)
+      const startTime = new Date(suggestedDate)
+      startTime.setHours(10, 0, 0, 0) // Default 10 AM
+
+      const endTime = new Date(startTime)
+      endTime.setHours(11, 0, 0, 0) // 1 hour session
+
+      return techBookingAPI.createBooking({
+        start_time: startTime.toISOString(),
+        end_time: endTime.toISOString(),
+        topic: originalBooking.topic,
+        skill_level: 'intermediate', // Assume improved from original
+        description: `Follow-up session: ${originalBooking.session_notes?.[0]?.recommendations || 'Continue learning'}`,
+        contact_name: originalBooking.contact_name,
+        contact_email: originalBooking.contact_email,
+        contact_phone: originalBooking.contact_phone,
+      })
+    },
+    onSuccess: (booking) => {
+      toast.success('Follow-up session booked! Confirmation sent via email')
+      onFollowUpBooked(booking)
+      setShowBooking(false)
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to book follow-up')
+    },
+  })
+
+  if (!followUp || !impact) return null
+
+  const confidenceImprovement = impact.confidence_after
+    ? impact.confidence_after - (impact.confidence_before || 0)
+    : 0
+
+  const shouldSuggestFollowUp =
+    !impact.goal_achieved || confidenceImprovement < 2 || !impact.interested_in_future_sessions
+
+  if (!shouldSuggestFollowUp && followUp.status === 'not_needed')
+    return null
+
+  return (
+    <Card className="border-purple-500 bg-gradient-to-r from-purple-50 to-indigo-50">
+      <CardHeader>
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-2">
+            <Zap className="w-5 h-5 text-purple-600" />
+            <CardTitle className="text-purple-900">
+              {followUp?.status === 'pending' ? 'Follow-up Recommended' : 'Quick Rebook'}
+            </CardTitle>
+          </div>
+          {impact.interested_in_future_sessions && (
+            <Badge className="bg-green-600">Patron Interested</Badge>
+          )}
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {/* Recommendation Details */}
+        <div className="space-y-3">
+          <div className="p-3 bg-white rounded border border-purple-200">
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">
+              Why a Follow-up?
+            </h4>
+            <ul className="text-sm text-gray-700 space-y-1">
+              {!impact.goal_achieved && (
+                <li className="flex items-center gap-2">
+                  <span className="text-purple-600">•</span>
+                  Primary goal not yet achieved
+                </li>
+              )}
+              {confidenceImprovement < 2 && (
+                <li className="flex items-center gap-2">
+                  <span className="text-purple-600">•</span>
+                  More practice recommended ({confidenceImprovement} level improvement)
+                </li>
+              )}
+              {impact.interested_in_future_sessions && (
+                <li className="flex items-center gap-2">
+                  <span className="text-purple-600">•</span>
+                  Patron expressed interest in continuing
+                </li>
+              )}
+            </ul>
+          </div>
+
+          {/* Staff Recommendation */}
+          {impact.staff_recommendation && (
+            <div className="p-3 bg-blue-50 rounded border border-blue-200">
+              <h4 className="text-sm font-semibold text-blue-900 mb-1">
+                Recommendation
+              </h4>
+              <p className="text-sm text-blue-800">{impact.staff_recommendation}</p>
+            </div>
+          )}
+        </div>
+
+        {/* Timing Selection */}
+        {!showBooking ? (
+          <Button
+            onClick={() => setShowBooking(true)}
+            className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+            size="lg"
+          >
+            <Zap className="w-4 h-4 mr-2" />
+            Book Follow-up Session
+          </Button>
+        ) : (
+          <div className="space-y-3 p-3 bg-white rounded border border-purple-300">
+            <Label htmlFor="timing" className="text-sm font-semibold">
+              When should the follow-up be?
+            </Label>
+            <Select value={suggestedTiming} onValueChange={setSuggestedTiming}>
+              <SelectTrigger id="timing">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1 week">1 Week ({format(addDays(new Date(), 7), 'MMM d')})</SelectItem>
+                <SelectItem value="2 weeks">2 Weeks ({format(addDays(new Date(), 14), 'MMM d')})</SelectItem>
+                <SelectItem value="1 month">1 Month ({format(addDays(new Date(), 30), 'MMM d')})</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <div className="p-3 bg-purple-50 rounded text-sm text-purple-900">
+              <div className="font-semibold mb-1">Session Details:</div>
+              <div>Topic: {originalBooking.topic.replace(/_/g, ' ')}</div>
+              <div>Duration: 1 hour</div>
+              <div>Time: 10:00 AM (can reschedule after booking)</div>
+            </div>
+
+            <div className="flex gap-2">
+              <Button
+                onClick={() => createFollowUpMutation.mutate()}
+                disabled={createFollowUpMutation.isPending}
+                className="flex-1 bg-green-600 hover:bg-green-700"
+              >
+                {createFollowUpMutation.isPending ? (
+                  'Booking...'
+                ) : (
+                  <>
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                    Confirm Booking
+                  </>
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setShowBooking(false)}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Alternative: Patron Decides Later */}
+        <div className="text-center">
+          <p className="text-xs text-gray-600">
+            Patron can also rebook anytime from their booking history
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+export default FollowUpQuickBook
