@@ -19,6 +19,30 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpO
 engine = create_async_engine(DATABASE_URL)
 async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
+# Content rating mapping - normalize to lowercase database enum values
+RATING_MAP = {
+    "G": "g",
+    "PG": "pg",
+    "PG-13": "pg13",
+    "R": "r",
+    "NC-17": "nc17",
+    "E": "e",
+    "E10+": "e10",
+    "T": "t",
+    "M": "m",
+    "AO": "ao",
+    "Explicit": "explicit",
+    "Clean": "clean",
+    "Unrated": "unrated",
+    "Not Rated": "not_rated",
+}
+
+def normalize_rating(rating):
+    """Normalize content rating to database enum value."""
+    if not rating:
+        return None
+    return RATING_MAP.get(rating, rating.lower())
+
 # Comprehensive Catalog Items - All Required Types
 CATALOG_ITEMS = [
     # =============================================
@@ -765,7 +789,7 @@ async def seed_all():
                             "runtime": item.get("runtime_minutes"),
                             "media_format": item.get("media_format"),
                             "disc_count": item.get("disc_count"),
-                            "content_rating": item.get("content_rating"),
+                            "content_rating": normalize_rating(item.get("content_rating")),
                             "studio": item.get("studio"),
                             "artist": item.get("artist"),
                             "track_count": item.get("track_count"),
@@ -830,7 +854,7 @@ async def seed_all():
                             "runtime": item.get("runtime_minutes"),
                             "media_format": item.get("media_format"),
                             "disc_count": item.get("disc_count"),
-                            "content_rating": item.get("content_rating"),
+                            "content_rating": normalize_rating(item.get("content_rating")),
                             "studio": item.get("studio"),
                             "artist": item.get("artist"),
                             "track_count": item.get("track_count"),

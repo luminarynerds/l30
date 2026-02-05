@@ -27,7 +27,6 @@ from app.models import (
 from app.core.database import AsyncSessionLocal
 from app.core.security import get_redis_client
 from app.services.catalog_search_service import CatalogSearchService
-from app.schemas.catalog import SearchRequest
 
 # Initialize redis client at module level
 redis_client = get_redis_client()
