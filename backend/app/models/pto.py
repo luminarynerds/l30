@@ -40,7 +40,7 @@ class PTORequest(Base):
     __tablename__ = "pto_requests"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("user.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     start_date = Column(Date, nullable=False)
     end_date = Column(Date, nullable=False)
     pto_type = Column(SQLEnum(PTOType), default=PTOType.VACATION, nullable=False)
@@ -51,14 +51,14 @@ class PTORequest(Base):
 
     # Coverage planning
     coverage_notes = Column(Text, nullable=True, default="Coverage is manageable with team coordination")
-    coverage_manager_assigned = Column(Integer, ForeignKey("user.id"), nullable=True)
+    coverage_manager_assigned = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Delegate work items while away
     delegation_notes = Column(Text, nullable=True)
     auto_delegate = Column(Boolean, default=False)
 
     # Approval tracking
-    approved_by = Column(Integer, ForeignKey("user.id"), nullable=True)
+    approved_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     approval_date = Column(DateTime, nullable=True)
     denial_reason = Column(Text, nullable=True)
 
@@ -94,7 +94,7 @@ class PTOApproval(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False)
-    approver_id = Column(Integer, ForeignKey("user.id"), nullable=False)
+    approver_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     status = Column(SQLEnum(PTORequestStatus), nullable=False)
     notes = Column(Text, nullable=True)
     coverage_assessment = Column(Text, nullable=True)
@@ -113,7 +113,7 @@ class PTOBalance(Base):
     __tablename__ = "pto_balance"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("user.id"), unique=True, nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False, index=True)
     pto_type = Column(SQLEnum(PTOType), nullable=False)
 
     # Accrual tracking
@@ -141,7 +141,7 @@ class PTOReminder(Base):
     __tablename__ = "pto_reminders"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("user.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     pto_type = Column(SQLEnum(PTOType), nullable=False)
 
     # Reminder details
