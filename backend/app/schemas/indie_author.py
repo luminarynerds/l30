@@ -813,6 +813,61 @@ class MARCDataResponse(BaseModel):
     marc_exported_at: Optional[datetime] = None
 
 
+class FieldMetadata(BaseModel):
+    """Metadata about a MARC field's origin and protection status"""
+    origin: str = Field(..., description="local, imported, or auto_generated")
+    protected: bool = Field(False, description="Whether field is protected from overlay")
+    created_by: Optional[int] = Field(None, description="User ID who created field")
+    created_at: Optional[datetime] = Field(None, description="When field was created")
+    last_modified_by: Optional[int] = Field(None, description="User ID who last modified")
+    last_modified_at: Optional[datetime] = Field(None, description="When field was last modified")
+
+
+class BatchMARCFieldUpdateRequest(BaseModel):
+    """Request to batch update MARC fields across multiple records"""
+    ebook_ids: list[int] = Field(..., min_length=1, max_length=500, description="IDs of ebooks to update")
+    operation: str = Field(..., pattern=r"^(add|replace|delete)$", description="add, replace, or delete")
+    field_tag: str = Field(..., pattern=r"^[0-9]{3}$", description="MARC field tag (e.g., 650)")
+    subfield: Optional[str] = Field(None, description="Subfield code (e.g., 'a')")
+    value: Optional[str] = Field(None, max_length=2000, description="Value to add/replace (not for delete)")
+    condition: Optional[dict] = Field(None, description="Optional conditions (e.g., {genre: fiction})")
+    skip_protected: bool = Field(True, description="Skip records with protected fields")
+
+
+class BatchMARCFieldUpdateResponse(BaseModel):
+    """Response from batch MARC field update"""
+    success: bool
+    total_attempted: int
+    success_count: int
+    failure_count: int
+    skipped_count: int
+    message: str
+    updated_records: list[int] = Field(default_factory=list)
+    failed_records: list[dict] = Field(default_factory=list)  # [{"id": 1, "error": "..."}]
+    skipped_records: list[dict] = Field(default_factory=list)  # [{"id": 1, "reason": "..."}]
+
+
+class OverlayProtectionSettings(BaseModel):
+    """Settings for field protection during Z39.50 overlay"""
+    protect_9xx_fields: bool = Field(True, description="Protect local 9XX fields")
+    protect_local_notes: bool = Field(True, description="Protect 5xx local notes")
+    protect_custom_subjects: bool = Field(True, description="Protect LCSH subjects modified locally")
+    merge_strategy: str = Field("preserve_local", pattern=r"^(preserve_local|replace_all|merge)$")
+    on_conflict: str = Field("keep_local", pattern=r"^(keep_local|use_imported)$")
+
+
+class OverlayHistoryEntry(BaseModel):
+    """Record of a single overlay operation"""
+    overlay_id: str = Field(..., description="Unique overlay operation ID")
+    source: str = Field(..., description="Z39.50 source (loc or oclc)")
+    timestamp: datetime
+    user_id: int = Field(..., description="Staff member who performed overlay")
+    fields_updated: dict = Field(..., description="Map of field tags to update status")
+    fields_protected: list[str] = Field(default_factory=list, description="Fields protected during overlay")
+    fields_merged: dict = Field(default_factory=dict, description="Fields that were merged")
+    notes: Optional[str] = None
+
+
 class MARCExportRequest(BaseModel):
     """Request for MARC export"""
     ebook_ids: list[int] = Field(..., min_length=1, max_length=100)

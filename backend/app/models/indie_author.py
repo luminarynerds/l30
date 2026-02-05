@@ -86,6 +86,13 @@ class BorrowStatus(str, Enum):
     EXPIRED = "expired"
 
 
+class FieldOrigin(str, Enum):
+    """Origin of a MARC field (local vs. imported)"""
+    LOCAL = "local"              # Created locally by staff
+    IMPORTED = "imported"        # From Z39.50 or copy cataloging
+    AUTO_GENERATED = "auto_generated"  # Generated automatically (leader, 008, control number)
+
+
 # ============================================================================
 # Models
 # ============================================================================
@@ -242,6 +249,15 @@ class IndieEbook(Base):
     cataloged_at = Column(DateTime(timezone=True), nullable=True)
     marc_exported = Column(Boolean, default=False, nullable=False)
     marc_exported_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Field Origin Tracking (for local field protection during overlay)
+    marc_field_metadata = Column(JSON, default=dict)  # Tracks origin/protection of each field
+    # Format: {"650": {"origin": "local", "protected": true, "created_by": 5, "created_at": "2026-02-04T..."}}
+
+    # Z39.50 Overlay History
+    last_overlay_source = Column(String(100), nullable=True)  # "loc" or "oclc"
+    last_overlay_at = Column(DateTime(timezone=True), nullable=True)
+    overlay_history = Column(JSON, default=list)  # List of all overlay operations
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
