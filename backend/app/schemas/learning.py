@@ -290,6 +290,30 @@ class UserPreferencesBase(BaseModel):
     focus_mode: FocusMode = FocusMode.balanced
     hide_streaks: bool = False
     preferred_content_variant: str = "default"
+    # Dashboard layout customization
+    dashboard_layout: dict = Field(default_factory=dict)
+    sidebar_collapsed: bool = False
+    compact_mode: bool = False
+    # Favorite actions and shortcuts
+    favorite_actions: List[Any] = Field(default_factory=list)
+    action_shortcuts: dict = Field(default_factory=dict)
+    # Notification preferences
+    notification_preferences: dict = Field(default_factory=dict)
+    email_digests_enabled: bool = True
+    digest_frequency: str = "daily"
+    quiet_hours_start: Optional[str] = None
+    quiet_hours_end: Optional[str] = None
+    # Workflow and productivity settings
+    workflow_templates: List[Any] = Field(default_factory=list)
+    default_list_view: str = "grid"
+    auto_expand_details: bool = False
+    keyboard_shortcuts_enabled: bool = True
+    search_filters_saved: dict = Field(default_factory=dict)
+    # Productivity settings
+    focus_timer_duration: int = 25
+    break_duration: int = 5
+    enable_focus_timer: bool = False
+    enable_break_reminders: bool = False
 
 
 class UserPreferencesUpdate(BaseModel):
@@ -301,6 +325,30 @@ class UserPreferencesUpdate(BaseModel):
     focus_mode: Optional[FocusMode] = None
     hide_streaks: Optional[bool] = None
     preferred_content_variant: Optional[str] = None
+    # Dashboard layout customization
+    dashboard_layout: Optional[dict] = None
+    sidebar_collapsed: Optional[bool] = None
+    compact_mode: Optional[bool] = None
+    # Favorite actions and shortcuts
+    favorite_actions: Optional[List[Any]] = None
+    action_shortcuts: Optional[dict] = None
+    # Notification preferences
+    notification_preferences: Optional[dict] = None
+    email_digests_enabled: Optional[bool] = None
+    digest_frequency: Optional[str] = None
+    quiet_hours_start: Optional[str] = None
+    quiet_hours_end: Optional[str] = None
+    # Workflow and productivity settings
+    workflow_templates: Optional[List[Any]] = None
+    default_list_view: Optional[str] = None
+    auto_expand_details: Optional[bool] = None
+    keyboard_shortcuts_enabled: Optional[bool] = None
+    search_filters_saved: Optional[dict] = None
+    # Productivity settings
+    focus_timer_duration: Optional[int] = None
+    break_duration: Optional[int] = None
+    enable_focus_timer: Optional[bool] = None
+    enable_break_reminders: Optional[bool] = None
 
 
 class UserPreferencesResponse(UserPreferencesBase):
