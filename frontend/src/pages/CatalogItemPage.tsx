@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import {
@@ -95,7 +96,7 @@ function getStatusConfig(status: string): { label: string; className: string; de
     case 'checked_out':
       return {
         label: 'Checked Out',
-        className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange-light/50',
+        className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange-light',
         description: 'Another patron is currently borrowing this item. You can place a hold, and we will email you when it is returned (usually within 3 weeks).',
       }
     case 'on_hold':
@@ -119,7 +120,7 @@ function getStatusConfig(status: string): { label: string; className: string; de
     case 'damaged':
       return {
         label: 'Damaged',
-        className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-600',
+        className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200',
         description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available, or call (555) 123-4567.',
       }
     default:
@@ -227,6 +228,8 @@ function PlaceHoldModal({
 }): React.ReactElement {
   const { explicitConfirmations, announceToScreenReader } = useAccessibility()
   const modalRef = useRef<HTMLDivElement>(null)
+  const [selectedFormat, setSelectedFormat] = useState(formatItemType(item.item_type))
+  const [pickupLocation, setPickupLocation] = useState(item.location || 'Main Library')
 
   // Focus trap
   useEffect(() => {
@@ -304,6 +307,40 @@ function PlaceHoldModal({
             You can cancel this hold at any time from your account page.
           </p>
         )}
+        <div className="space-y-4 mb-4">
+          <div>
+            <label htmlFor="hold-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Format
+            </label>
+            <select
+              id="hold-format"
+              value={selectedFormat}
+              onChange={(event) => {
+                setSelectedFormat(event.target.value)
+                announceToScreenReader(`Format set to ${event.target.value}`)
+              }}
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            >
+              <option value={selectedFormat}>{selectedFormat}</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="pickup-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Pickup location
+            </label>
+            <select
+              id="pickup-location"
+              value={pickupLocation}
+              onChange={(event) => {
+                setPickupLocation(event.target.value)
+                announceToScreenReader(`Pickup location set to ${event.target.value}`)
+              }}
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            >
+              <option value={pickupLocation}>{pickupLocation}</option>
+            </select>
+          </div>
+        </div>
         <div className="flex gap-3 justify-end">
           <button
             onClick={onClose}
@@ -574,9 +611,9 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
                   {similarItem.title}
-                </h4>
+                </h3>
                 {similarItem.author && (
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                     {similarItem.author}
@@ -619,6 +656,7 @@ export default function CatalogItemPage(): React.ReactElement {
   const [listsWithItem, setListsWithItem] = useState<Set<number>>(new Set())
   const [isSpeaking, setIsSpeaking] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const addToListButtonRef = useRef<HTMLButtonElement>(null)
 
   const {
     data: item,
@@ -652,17 +690,30 @@ export default function CatalogItemPage(): React.ReactElement {
     }
   }, [item, favorites])
 
+  const closeListDropdown = useCallback((restoreFocus: boolean): void => {
+    setShowListDropdown(false)
+    if (restoreFocus) {
+      window.setTimeout(() => addToListButtonRef.current?.focus(), 0)
+    }
+  }, [])
+
   // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent): void {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowListDropdown(false)
+        closeListDropdown(false)
       }
     }
     if (showListDropdown) {
       document.addEventListener('mousedown', handleClickOutside)
       return () => document.removeEventListener('mousedown', handleClickOutside)
     }
+  }, [showListDropdown, closeListDropdown])
+
+  useEffect(() => {
+    if (!showListDropdown) return
+    const firstItem = dropdownRef.current?.querySelector<HTMLElement>('[data-list-item]')
+    firstItem?.focus()
   }, [showListDropdown])
 
   // Text-to-speech handler - defined with useCallback before the useEffect that uses it
@@ -704,7 +755,7 @@ export default function CatalogItemPage(): React.ReactElement {
         case 'Escape':
           stopSpeaking()
           setIsSpeaking(false)
-          setShowListDropdown(false)
+          closeListDropdown(true)
           break
         case 'r':
           if (!e.ctrlKey && !e.metaKey && item) {
@@ -717,7 +768,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [item, handleSpeak])
+  }, [item, handleSpeak, closeListDropdown])
 
   // Announce page load to screen reader
   useEffect(() => {
@@ -744,7 +795,9 @@ export default function CatalogItemPage(): React.ReactElement {
       }
       refetchFavorites()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update favorite')
+      const message = error instanceof Error ? error.message : 'Failed to update favorite'
+      toast.error(message)
+      announceToScreenReader(message)
     } finally {
       setIsLoadingFavorite(false)
     }
@@ -758,9 +811,12 @@ export default function CatalogItemPage(): React.ReactElement {
       toast.success('Added to list')
       announceToScreenReader('Added to list')
       setListsWithItem(new Set(listsWithItem).add(listId))
+      closeListDropdown(true)
       refetchLists()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to add to list')
+      const message = error instanceof Error ? error.message : 'Failed to add to list'
+      toast.error(message)
+      announceToScreenReader(message)
     }
   }
 
@@ -781,9 +837,11 @@ export default function CatalogItemPage(): React.ReactElement {
       refetchLists()
       setNewListName('')
       setShowCreateListForm(false)
-      setShowListDropdown(false)
+      closeListDropdown(true)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to create list')
+      const message = error instanceof Error ? error.message : 'Failed to create list'
+      toast.error(message)
+      announceToScreenReader(message)
     } finally {
       setCreatingList(false)
     }
@@ -792,6 +850,46 @@ export default function CatalogItemPage(): React.ReactElement {
   const handleCancelCreateList = (): void => {
     setNewListName('')
     setShowCreateListForm(false)
+  }
+
+  const handleListMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      closeListDropdown(true)
+      return
+    }
+
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+
+    const items = Array.from(
+      dropdownRef.current?.querySelectorAll<HTMLButtonElement>('[data-list-item]') ?? []
+    )
+    if (!items.length) return
+
+    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement)
+    let nextIndex = currentIndex
+
+    switch (event.key) {
+      case 'ArrowDown':
+        nextIndex = currentIndex === -1 ? 0 : Math.min(currentIndex + 1, items.length - 1)
+        break
+      case 'ArrowUp':
+        nextIndex = currentIndex === -1 ? items.length - 1 : Math.max(currentIndex - 1, 0)
+        break
+      case 'Home':
+        nextIndex = 0
+        break
+      case 'End':
+        nextIndex = items.length - 1
+        break
+      default:
+        break
+    }
+
+    if (nextIndex !== currentIndex) {
+      event.preventDefault()
+      items[nextIndex]?.focus()
+    }
   }
 
   if (isLoading) {
@@ -824,6 +922,7 @@ export default function CatalogItemPage(): React.ReactElement {
   }
 
   const statusConfig = getStatusConfig(item.status)
+  const statusDescriptionId = 'status-description'
   const subjects = item.subjects?.split(',').map((s) => s.trim()).filter(Boolean) || []
   const readingTime = getReadingTimeEstimate(item.page_count, item.item_type)
   const complexity = getComplexityRating(item.page_count, item.item_type)
@@ -856,7 +955,18 @@ export default function CatalogItemPage(): React.ReactElement {
             {showImages !== false && (
               <div className="flex-shrink-0">
                 <div className="w-48 h-64 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center shadow-md">
-                  {getItemIcon(item.item_type)}
+                  {item.cover_url ? (
+                    <img
+                      src={item.cover_url}
+                      alt={`${item.title} cover`}
+                      className="w-full h-full object-cover rounded-2xl"
+                    />
+                  ) : (
+                    <>
+                      {getItemIcon(item.item_type)}
+                      <span className="sr-only">Cover image not available</span>
+                    </>
+                  )}
                 </div>
               </div>
             )}
@@ -876,10 +986,15 @@ export default function CatalogItemPage(): React.ReactElement {
                   </span>
                   <span
                     className={clsx('text-sm px-3 py-1 rounded-full font-medium', statusConfig.className)}
-                    title={statusConfig.description}
+                    aria-describedby={simplifiedView ? 'status-description-sr' : statusDescriptionId}
                   >
                     {statusConfig.label}
                   </span>
+                  {simplifiedView && (
+                    <span id="status-description-sr" className="sr-only">
+                      {statusConfig.description}
+                    </span>
+                  )}
                 </div>
                 <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   {item.title}
@@ -952,10 +1067,41 @@ export default function CatalogItemPage(): React.ReactElement {
 
               {/* Status description */}
               {!simplifiedView && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg">
+                <p
+                  id={statusDescriptionId}
+                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg"
+                >
                   {statusConfig.description}
                 </p>
               )}
+
+              {/* Availability table */}
+              <div className="mb-6">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  Availability
+                </h2>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-sm text-left">
+                    <caption className="sr-only">
+                      Availability details for this item
+                    </caption>
+                    <thead className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <tr>
+                        <th scope="col" className="px-3 py-2">Location</th>
+                        <th scope="col" className="px-3 py-2">Status</th>
+                        <th scope="col" className="px-3 py-2">Format</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="border-t border-lsc-border dark:border-earth-700">
+                        <td className="px-3 py-2">{item.location || 'Main Library'}</td>
+                        <td className="px-3 py-2">{statusConfig.label}</td>
+                        <td className="px-3 py-2">{formatItemType(item.item_type)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
               {/* Action buttons */}
               <div className="flex flex-wrap gap-3 mb-6">
@@ -1039,13 +1185,15 @@ export default function CatalogItemPage(): React.ReactElement {
                 {user && token && (
                   <div className="relative" ref={dropdownRef}>
                     <button
+                      ref={addToListButtonRef}
                       onClick={() => setShowListDropdown(!showListDropdown)}
                       className={clsx(
                         'inline-flex items-center gap-2 px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown font-medium',
                         reduceMotion ? 'transition-none' : 'transition-colors'
                       )}
                       aria-expanded={showListDropdown}
-                      aria-haspopup="listbox"
+                      aria-haspopup="menu"
+                      aria-controls="add-to-list-menu"
                     >
                       <List aria-hidden="true" className="w-5 h-5" />
                       Add to List
@@ -1055,8 +1203,10 @@ export default function CatalogItemPage(): React.ReactElement {
                     {showListDropdown && (
                       <div
                         className="absolute top-full mt-2 left-0 w-64 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl shadow-lg z-10 max-h-80 overflow-y-auto"
-                        role="listbox"
+                        id="add-to-list-menu"
+                        role="menu"
                         aria-label="Select a list"
+                        onKeyDown={handleListMenuKeyDown}
                       >
                         {lists.length === 0 ? (
                           <div className="p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 text-center">
@@ -1071,8 +1221,8 @@ export default function CatalogItemPage(): React.ReactElement {
                                   key={list.id}
                                   onClick={() => handleAddToList(list.id)}
                                   disabled={isInList}
-                                  role="option"
-                                  aria-selected={isInList}
+                                  data-list-item
+                                  role="menuitem"
                                   className={clsx(
                                     'w-full px-4 py-2 text-left flex items-center justify-between hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors',
                                     isInList && 'opacity-50 cursor-not-allowed'
@@ -1138,6 +1288,8 @@ export default function CatalogItemPage(): React.ReactElement {
                           ) : (
                             <button
                               onClick={handleCreateNewList}
+                              data-list-item
+                              role="menuitem"
                               className="w-full px-4 py-2 text-left flex items-center gap-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors text-sm text-lsc-orange dark:text-lsc-orange-light font-medium"
                             >
                               <Plus aria-hidden="true" className="w-4 h-4" />
