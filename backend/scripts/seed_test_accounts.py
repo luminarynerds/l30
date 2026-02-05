@@ -26,8 +26,18 @@ from app.core.security import hash_password
 from app.models.user import User, UserRole, PatronStatus, NoticePreference
 
 
-# Test account definitions
+# Test account definitions - All required roles for comprehensive testing
 TEST_ACCOUNTS = [
+    # SUPER_ADMIN - Full system access
+    {
+        "email": "superadmin@library.test",
+        "password": "SuperAdmin123!",
+        "first_name": "Super",
+        "last_name": "Admin",
+        "role": UserRole.SUPER_ADMIN,
+        "description": "Super Admin - Full system access"
+    },
+    # ADMIN - System administration and user management
     {
         "email": "admin@library.test",
         "password": "Admin123!",
@@ -36,6 +46,25 @@ TEST_ACCOUNTS = [
         "role": UserRole.ADMIN,
         "description": "Admin Account - Full system access"
     },
+    # DIRECTOR - Library Director with sensitive operations access
+    {
+        "email": "director@library.test",
+        "password": "Director123!",
+        "first_name": "Library",
+        "last_name": "Director",
+        "role": UserRole.DIRECTOR,
+        "description": "Director Account - Access to sensitive operations"
+    },
+    # LEGAL - Legal counsel with law enforcement request access
+    {
+        "email": "legal@library.test",
+        "password": "Legal123!",
+        "first_name": "Legal",
+        "last_name": "Counsel",
+        "role": UserRole.LEGAL,
+        "description": "Legal Account - Law enforcement request access"
+    },
+    # STAFF - General library staff
     {
         "email": "staff@library.test",
         "password": "Staff123!",
@@ -44,6 +73,24 @@ TEST_ACCOUNTS = [
         "role": UserRole.STAFF,
         "description": "Staff Account - Staff member operations"
     },
+    # STAFF - Multiple staff for different branches
+    {
+        "email": "staff.main@library.test",
+        "password": "Staff123!",
+        "first_name": "Main",
+        "last_name": "Branch Staff",
+        "role": UserRole.STAFF,
+        "description": "Staff Account - Main branch operations"
+    },
+    {
+        "email": "staff.downtown@library.test",
+        "password": "Staff123!",
+        "first_name": "Downtown",
+        "last_name": "Branch Staff",
+        "role": UserRole.STAFF,
+        "description": "Staff Account - Downtown branch operations"
+    },
+    # PATRON - Regular patron
     {
         "email": "patron.reader@library.test",
         "password": "Patron123!",
@@ -52,6 +99,7 @@ TEST_ACCOUNTS = [
         "role": UserRole.PATRON,
         "description": "Patron 1 - Regular patron"
     },
+    # PATRON - Active patron with testing scenarios
     {
         "email": "patron.active@library.test",
         "password": "Patron123!",
@@ -59,6 +107,42 @@ TEST_ACCOUNTS = [
         "last_name": "Member",
         "role": UserRole.PATRON,
         "description": "Patron 2 - Active patron for testing"
+    },
+    # CHILD - Child patron (COPPA compliance) - Will link to guardian@library.test
+    {
+        "email": "child@library.test",
+        "password": "Child123!",
+        "first_name": "Child",
+        "last_name": "User",
+        "role": UserRole.CHILD,
+        "description": "Child Patron - COPPA compliance test"
+    },
+    # PATRON - Guardian for child patron
+    {
+        "email": "guardian@library.test",
+        "password": "Guardian123!",
+        "first_name": "Guardian",
+        "last_name": "Parent",
+        "role": UserRole.PATRON,
+        "description": "Parent/Guardian - For child patron testing"
+    },
+    # BOOKMOBILE - Bookmobile service staff
+    {
+        "email": "bookmobile@library.test",
+        "password": "Bookmobile123!",
+        "first_name": "Book",
+        "last_name": "Mobile",
+        "role": UserRole.BOOKMOBILE,
+        "description": "Bookmobile Staff - Mobile library services"
+    },
+    # HOMEBOND - Homebound delivery service patron
+    {
+        "email": "homebound@library.test",
+        "password": "Homebound123!",
+        "first_name": "Home",
+        "last_name": "Bound",
+        "role": UserRole.HOMEBOND,
+        "description": "Homebound Patron - Home delivery services"
     },
 ]
 
@@ -70,6 +154,10 @@ async def seed_test_accounts():
     Creates or updates test accounts, checking for existing accounts to avoid
     duplicates. All accounts are created with proper password hashing and
     configured for testing.
+
+    Special handling:
+    - Guardian is created first (if needed)
+    - Child account is linked to guardian via parent_guardian_id
     """
     async with AsyncSessionLocal() as db:
         print("\n" + "=" * 70)
@@ -78,8 +166,58 @@ async def seed_test_accounts():
 
         created_count = 0
         skipped_count = 0
+        guardian_id = None
 
+        # First pass: Create guardian account (needed for child linkage)
         for account_data in TEST_ACCOUNTS:
+            if account_data["role"] == UserRole.PATRON and account_data.get("description", "").startswith("Parent/Guardian"):
+                email = account_data["email"]
+                result = await db.execute(
+                    select(User).where(User.email == email)
+                )
+                guardian = result.scalar_one_or_none()
+
+                if guardian:
+                    guardian_id = guardian.id
+                    print(f"⊘ SKIPPED: {email} (Guardian - already exists)")
+                    print(f"  Reason: Account already exists\n")
+                    skipped_count += 1
+                else:
+                    try:
+                        guardian = User(
+                            email=email,
+                            password_hash=hash_password(account_data["password"]),
+                            first_name=account_data["first_name"],
+                            last_name=account_data["last_name"],
+                            role=account_data["role"],
+                            is_active=True,
+                            patron_status=PatronStatus.ACTIVE,
+                            notice_preference=NoticePreference.EMAIL,
+                            email_verified=True,
+                            track_reading_history=True,
+                        )
+                        db.add(guardian)
+                        await db.flush()
+                        guardian_id = guardian.id
+
+                        print(f"✓ CREATED: {email} (Guardian Account)")
+                        print(f"  Name: {guardian.full_name}")
+                        print(f"  Role: {guardian.role.value}")
+                        print(f"  Description: {account_data['description']}")
+                        print(f"  User ID: {guardian.id}\n")
+
+                        created_count += 1
+                    except Exception as e:
+                        await db.rollback()
+                        print(f"✗ ERROR: {email} (Guardian)")
+                        print(f"  Reason: {str(e)}\n")
+
+        # Second pass: Create all other accounts (including child linked to guardian)
+        for account_data in TEST_ACCOUNTS:
+            # Skip guardian (already created)
+            if account_data["role"] == UserRole.PATRON and account_data.get("description", "").startswith("Parent/Guardian"):
+                continue
+
             email = account_data["email"]
 
             # Check if account already exists
@@ -97,6 +235,10 @@ async def seed_test_accounts():
 
             # Create new user account
             try:
+                parent_id = None
+                if account_data["role"] == UserRole.CHILD and guardian_id:
+                    parent_id = guardian_id
+
                 user = User(
                     email=email,
                     password_hash=hash_password(account_data["password"]),
@@ -108,6 +250,7 @@ async def seed_test_accounts():
                     notice_preference=NoticePreference.EMAIL,
                     email_verified=True,  # Skip verification for test accounts
                     track_reading_history=True,
+                    parent_guardian_id=parent_id,  # Link child to guardian
                 )
 
                 db.add(user)
@@ -117,6 +260,8 @@ async def seed_test_accounts():
                 print(f"  Name: {user.full_name}")
                 print(f"  Role: {user.role.value}")
                 print(f"  Description: {account_data['description']}")
+                if parent_id:
+                    print(f"  Guardian ID: {parent_id}")
                 print(f"  User ID: {user.id}\n")
 
                 created_count += 1
