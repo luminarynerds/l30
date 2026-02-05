@@ -36,7 +36,7 @@ from ....services.patron_recovery_service import (
     list_recoverable_patrons,
 )
 from ..auth import get_current_user
-from ..dependencies import require_staff
+from ...dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
