@@ -1,0 +1,696 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AlertCircle, Volume2, RotateCcw, LogOut, Printer } from 'lucide-react';
+import { format } from 'date-fns';
+import { useAuth } from '../hooks/useAuth';
+import { checkoutAPI } from '../api/circulation-api';
+import { staffCirculationAPI } from '../api/staff/circulation-api';
+import { notificationAPI } from '../api/notification-api';
+
+interface CheckoutItem {
+  id: string;
+  barcode: string;
+  title: string;
+  author: string;
+  dueDate: string;
+  timestamp: number;
+}
+
+interface CheckoutError {
+  barcode: string;
+  message: string;
+  type: 'invalid' | 'already_checked_out' | 'not_found' | 'patron_blocked';
+  timestamp: number;
+}
+
+export const StreamlinedCheckoutPage: React.FC = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const barcodeInputRef = useRef<HTMLInputElement>(null);
+
+  // State management
+  const [mode, setMode] = useState<'patron' | 'items' | 'done'>('patron');
+  const [patronCard, setPatronCard] = useState('');
+  const [patronInfo, setPatronInfo] = useState<any>(null);
+  const [checkedOutItems, setCheckedOutItems] = useState<CheckoutItem[]>([]);
+  const [errors, setErrors] = useState<CheckoutError[]>([]);
+  const [currentBarcode, setCurrentBarcode] = useState('');
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [totalFines, setTotalFines] = useState(0);
+  const [receipt, setReceipt] = useState<string | null>(null);
+  const [printInProgress, setPrintInProgress] = useState(false);
+
+  // Audio feedback
+  const successAudioRef = useRef<HTMLAudioElement>(null);
+  const errorAudioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    // Focus barcode input
+    if (barcodeInputRef.current) {
+      barcodeInputRef.current.focus();
+    }
+  }, [mode]);
+
+  // Play beep sound
+  const playSound = (type: 'success' | 'error') => {
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    if (type === 'success') {
+      oscillator.frequency.value = 800; // Higher pitch for success
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.1);
+    } else {
+      oscillator.frequency.value = 400; // Lower pitch for error
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.2);
+    }
+  };
+
+  // Handle patron card scan
+  const handlePatronCardScan = async (barcode: string) => {
+    if (!barcode.trim()) return;
+
+    setIsProcessing(true);
+    try {
+      // Search for patron by card barcode
+      const searchResults = await staffCirculationAPI.searchPatrons(barcode);
+
+      if (searchResults.length === 0) {
+        playSound('error');
+        setErrors([...errors, {
+          barcode,
+          message: 'Patron card not found',
+          type: 'not_found',
+          timestamp: Date.now()
+        }]);
+        setPatronCard('');
+        return;
+      }
+
+      const patron = searchResults[0];
+
+      // Check patron status
+      if (patron.status === 'BLOCKED') {
+        playSound('error');
+        setErrors([...errors, {
+          barcode,
+          message: `Patron account blocked: ${patron.block_reason || 'No reason specified'}`,
+          type: 'patron_blocked',
+          timestamp: Date.now()
+        }]);
+        setPatronCard('');
+        return;
+      }
+
+      if (patron.status === 'SUSPENDED') {
+        playSound('error');
+        setErrors([...errors, {
+          barcode,
+          message: `Patron account suspended until ${patron.suspended_until}`,
+          type: 'patron_blocked',
+          timestamp: Date.now()
+        }]);
+        setPatronCard('');
+        return;
+      }
+
+      // Get patron details including fines
+      const checkouts = await staffCirculationAPI.getPatronCheckouts(patron.id);
+      const fines = await staffCirculationAPI.getPatronFineHistory(patron.id);
+
+      const totalUnpaidFines = fines
+        .filter((f: any) => f.status === 'unpaid')
+        .reduce((sum: number, f: any) => sum + f.amount - f.amount_paid, 0);
+
+      playSound('success');
+      setPatronInfo({
+        id: patron.id,
+        name: patron.name,
+        email: patron.email,
+        checkoutCount: checkouts.length,
+        fineBalance: totalUnpaidFines,
+        cardExpiry: patron.card_expires_at
+      });
+      setPatronCard(barcode);
+      setMode('items');
+      setTotalFines(totalUnpaidFines);
+      setErrors([]); // Clear errors when patron successfully scanned
+      setCurrentBarcode('');
+    } catch (error) {
+      playSound('error');
+      setErrors([...errors, {
+        barcode,
+        message: 'Error scanning patron card. Try again.',
+        type: 'invalid',
+        timestamp: Date.now()
+      }]);
+      setPatronCard('');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Handle item barcode scan
+  const handleItemScan = async (barcode: string) => {
+    if (!barcode.trim() || mode !== 'items') return;
+
+    // Check if patron card scanned again (signals done)
+    if (barcode === patronCard) {
+      playSound('success');
+      handleCheckoutComplete();
+      return;
+    }
+
+    // Check for duplicate
+    if (checkedOutItems.some(item => item.barcode === barcode)) {
+      playSound('error');
+      setErrors([...errors, {
+        barcode,
+        message: 'Item already checked out in this session',
+        type: 'already_checked_out',
+        timestamp: Date.now()
+      }]);
+      setCurrentBarcode('');
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const response = await staffCirculationAPI.staffCheckoutItem(
+        patronInfo.id,
+        barcode
+      );
+
+      if (response.success === false) {
+        playSound('error');
+        setErrors([...errors, {
+          barcode,
+          message: response.message || 'Checkout failed',
+          type: 'invalid',
+          timestamp: Date.now()
+        }]);
+        setCurrentBarcode('');
+        return;
+      }
+
+      // Successful checkout
+      playSound('success');
+      setCheckedOutItems([...checkedOutItems, {
+        id: response.checkout.id,
+        barcode,
+        title: response.item.title,
+        author: response.item.author || 'Unknown Author',
+        dueDate: response.checkout.due_date,
+        timestamp: Date.now()
+      }]);
+      setCurrentBarcode('');
+      setErrors([]); // Clear errors on successful scan
+    } catch (error: any) {
+      playSound('error');
+      setErrors([...errors, {
+        barcode,
+        message: error.message || 'Error processing item. Try again.',
+        type: 'invalid',
+        timestamp: Date.now()
+      }]);
+      setCurrentBarcode('');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Handle checkout complete
+  const handleCheckoutComplete = async () => {
+    if (checkedOutItems.length === 0) {
+      setMode('patron');
+      setPatronInfo(null);
+      setPatronCard('');
+      return;
+    }
+
+    setMode('done');
+
+    // Generate receipt
+    const receiptContent = generateReceipt();
+    setReceipt(receiptContent);
+
+    // Auto-print receipt
+    setTimeout(() => {
+      printReceipt();
+    }, 500);
+  };
+
+  // Generate receipt
+  const generateReceipt = (): string => {
+    const now = new Date();
+    const itemsHTML = checkedOutItems.map(item => `
+      <tr>
+        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${item.title}</td>
+        <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: right;">
+          ${format(new Date(item.dueDate), 'MMM dd, yyyy')}
+        </td>
+      </tr>
+    `).join('');
+
+    return `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Checkout Receipt</title>
+        <style>
+          body { font-family: 'Courier New', monospace; margin: 0; padding: 20px; }
+          .receipt { max-width: 400px; margin: 0 auto; }
+          .header { text-align: center; margin-bottom: 20px; }
+          .patron-info { margin-bottom: 15px; }
+          .items-table { width: 100%; margin: 15px 0; border-collapse: collapse; }
+          .items-table th { text-align: left; padding: 8px; border-bottom: 2px solid #000; }
+          .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #666; }
+          .total { font-weight: bold; font-size: 16px; margin: 15px 0; }
+          .due-date { color: #d32f2f; font-weight: bold; }
+        </style>
+      </head>
+      <body>
+        <div class="receipt">
+          <div class="header">
+            <h2>CHECKOUT RECEIPT</h2>
+            <p>${format(now, 'PPp')}</p>
+          </div>
+
+          <div class="patron-info">
+            <strong>${patronInfo.name}</strong><br>
+            Items Checked Out: <strong>${checkedOutItems.length}</strong>
+          </div>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>ITEM</th>
+                <th style="text-align: right;">DUE DATE</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsHTML}
+            </tbody>
+          </table>
+
+          <div class="total">
+            Total: ${checkedOutItems.length} item${checkedOutItems.length !== 1 ? 's' : ''}
+          </div>
+
+          ${totalFines > 0 ? `
+            <div style="background: #fff3cd; padding: 10px; border: 1px solid #ffc107; border-radius: 4px; margin: 15px 0;">
+              <strong>Outstanding Fines: $${totalFines.toFixed(2)}</strong>
+            </div>
+          ` : ''}
+
+          <div class="footer">
+            <p>Thank you for using our library!</p>
+            <p>Questions? Contact staff.</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+  };
+
+  // Print receipt
+  const printReceipt = () => {
+    if (!receipt) return;
+
+    setPrintInProgress(true);
+    const printWindow = window.open('', '', 'width=400,height=600');
+    if (printWindow) {
+      printWindow.document.write(receipt);
+      printWindow.document.close();
+      printWindow.print();
+      setTimeout(() => {
+        printWindow.close();
+        setPrintInProgress(false);
+      }, 1000);
+    }
+  };
+
+  // Handle undo last scan
+  const handleUndoLastScan = async () => {
+    if (checkedOutItems.length === 0) return;
+
+    const lastItem = checkedOutItems[checkedOutItems.length - 1];
+
+    try {
+      // Call API to return the checkout
+      await staffCirculationAPI.staffCheckinItem(lastItem.barcode);
+
+      // Remove from list
+      setCheckedOutItems(checkedOutItems.slice(0, -1));
+      playSound('success');
+    } catch (error: any) {
+      playSound('error');
+      setErrors([...errors, {
+        barcode: lastItem.barcode,
+        message: 'Failed to undo scan: ' + (error.message || 'Unknown error'),
+        type: 'invalid',
+        timestamp: Date.now()
+      }]);
+    }
+  };
+
+  // Handle barcode input
+  const handleBarcodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCurrentBarcode(e.target.value);
+  };
+
+  const handleBarcodeKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (mode === 'patron') {
+        handlePatronCardScan(currentBarcode);
+      } else if (mode === 'items') {
+        handleItemScan(currentBarcode);
+      }
+    }
+  };
+
+  // Reset for next patron
+  const handleReset = () => {
+    setMode('patron');
+    setPatronCard('');
+    setPatronInfo(null);
+    setCheckedOutItems([]);
+    setErrors([]);
+    setCurrentBarcode('');
+    setTotalFines(0);
+    setReceipt(null);
+  };
+
+  // Remove specific error
+  const removeError = (timestamp: number) => {
+    setErrors(errors.filter(e => e.timestamp !== timestamp));
+  };
+
+  // Render patron mode
+  if (mode === 'patron') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+        <div className="max-w-2xl mx-auto">
+          <button
+            onClick={() => navigate('/')}
+            className="mb-4 inline-flex items-center gap-2 px-4 py-2 bg-white rounded-lg shadow hover:shadow-md transition-shadow"
+          >
+            <LogOut size={20} />
+            Exit
+          </button>
+
+          <div className="bg-white rounded-lg shadow-lg p-8">
+            <h1 className="text-4xl font-bold text-center mb-2 text-gray-800">
+              Fast Checkout
+            </h1>
+            <p className="text-center text-gray-600 mb-8">
+              Scan patron card to begin
+            </p>
+
+            <div className="mb-6">
+              <input
+                ref={barcodeInputRef}
+                type="text"
+                value={currentBarcode}
+                onChange={handleBarcodeChange}
+                onKeyPress={handleBarcodeKeyPress}
+                placeholder="Scan patron card..."
+                disabled={isProcessing}
+                className="w-full px-6 py-4 text-xl border-2 border-indigo-300 rounded-lg focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:bg-gray-100"
+                autoFocus
+              />
+            </div>
+
+            {/* Error Messages */}
+            {errors.length > 0 && (
+              <div className="mb-6 space-y-2">
+                {errors.map((error, idx) => (
+                  <div
+                    key={error.timestamp}
+                    className="bg-red-50 border-l-4 border-red-500 p-4 flex justify-between items-start"
+                  >
+                    <div className="flex gap-3">
+                      <AlertCircle className="text-red-500 flex-shrink-0 mt-0.5" size={20} />
+                      <div>
+                        <p className="font-semibold text-red-800">{error.message}</p>
+                        <p className="text-sm text-red-700">Barcode: {error.barcode}</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => removeError(error.timestamp)}
+                      className="text-red-500 hover:text-red-700 text-sm"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+              <p className="text-gray-700">
+                📱 Position scanner or barcode reader to receive scan
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Render items mode
+  if (mode === 'items' && patronInfo) {
+    const earliestDueDate = checkedOutItems.length > 0
+      ? new Date(Math.min(...checkedOutItems.map(i => new Date(i.dueDate).getTime())))
+      : null;
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
+        <div className="max-w-4xl mx-auto">
+          {/* Header */}
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-4xl font-bold text-gray-800">Fast Checkout</h1>
+              <p className="text-lg text-gray-600">{patronInfo.name}</p>
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={handleUndoLastScan}
+                disabled={checkedOutItems.length === 0}
+                className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+              >
+                <RotateCcw size={20} />
+                Undo Last
+              </button>
+              <button
+                onClick={handleReset}
+                className="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+              >
+                <LogOut size={20} />
+                Done & Print
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Main scanning area */}
+            <div className="lg:col-span-2">
+              <div className="bg-white rounded-lg shadow-lg p-8">
+                <p className="text-center text-gray-600 mb-6 text-lg">
+                  Scan items or patron card again to finish
+                </p>
+
+                <input
+                  ref={barcodeInputRef}
+                  type="text"
+                  value={currentBarcode}
+                  onChange={handleBarcodeChange}
+                  onKeyPress={handleBarcodeKeyPress}
+                  placeholder="Scan item barcode..."
+                  disabled={isProcessing}
+                  className="w-full px-6 py-6 text-2xl font-bold text-center border-2 border-green-300 rounded-lg focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
+                  autoFocus
+                />
+
+                {/* Items list */}
+                <div className="mt-8">
+                  {checkedOutItems.length === 0 ? (
+                    <p className="text-center text-gray-500 py-8">No items scanned yet</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {checkedOutItems.map((item, idx) => (
+                        <div
+                          key={item.id}
+                          className="bg-green-50 border border-green-200 rounded-lg p-4 flex justify-between items-start"
+                        >
+                          <div>
+                            <p className="font-bold text-gray-800">
+                              {idx + 1}. {item.title}
+                            </p>
+                            <p className="text-sm text-gray-600">{item.author}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-xs text-gray-500">Due:</p>
+                            <p className="font-bold text-green-700">
+                              {format(new Date(item.dueDate), 'MMM dd')}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Error messages */}
+                {errors.length > 0 && (
+                  <div className="mt-6 space-y-2">
+                    {errors.slice(-3).map((error) => (
+                      <div
+                        key={error.timestamp}
+                        className="bg-red-50 border-l-4 border-red-500 p-4 flex justify-between items-start"
+                      >
+                        <div className="flex gap-3">
+                          <AlertCircle className="text-red-500 flex-shrink-0 mt-0.5" size={20} />
+                          <div>
+                            <p className="font-semibold text-red-800">{error.message}</p>
+                            <p className="text-xs text-red-700">{error.barcode}</p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => removeError(error.timestamp)}
+                          className="text-red-500 hover:text-red-700 text-xs font-bold"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Sidebar stats */}
+            <div className="space-y-4">
+              <div className="bg-white rounded-lg shadow-lg p-6">
+                <p className="text-gray-600 text-sm mb-2">ITEMS CHECKED OUT</p>
+                <p className="text-5xl font-bold text-green-600">
+                  {checkedOutItems.length}
+                </p>
+              </div>
+
+              {earliestDueDate && (
+                <div className="bg-white rounded-lg shadow-lg p-6">
+                  <p className="text-gray-600 text-sm mb-2">EARLIEST DUE DATE</p>
+                  <p className="text-2xl font-bold text-indigo-600">
+                    {format(earliestDueDate, 'MMM dd')}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {Math.ceil((earliestDueDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days away
+                  </p>
+                </div>
+              )}
+
+              {totalFines > 0 && (
+                <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-6">
+                  <p className="text-gray-600 text-sm mb-2">OUTSTANDING FINES</p>
+                  <p className="text-3xl font-bold text-yellow-600">
+                    ${totalFines.toFixed(2)}
+                  </p>
+                </div>
+              )}
+
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+                <Volume2 className="mx-auto mb-2 text-blue-600" size={24} />
+                <p className="text-sm text-blue-800">Audio feedback enabled</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Render done mode
+  if (mode === 'done') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-100 p-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-white rounded-lg shadow-lg p-8 text-center">
+            <div className="mb-6">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+                <span className="text-4xl">✓</span>
+              </div>
+            </div>
+
+            <h1 className="text-4xl font-bold mb-2 text-gray-800">
+              Checkout Complete!
+            </h1>
+            <p className="text-xl text-gray-600 mb-8">
+              {checkedOutItems.length} item{checkedOutItems.length !== 1 ? 's' : ''} checked out for {patronInfo?.name}
+            </p>
+
+            <div className="bg-gray-50 rounded-lg p-6 mb-6 text-left">
+              <h2 className="font-bold text-lg mb-4">Checked Out Items:</h2>
+              <div className="space-y-2">
+                {checkedOutItems.map((item, idx) => (
+                  <div key={item.id} className="border-b pb-3 last:border-b-0">
+                    <p className="font-semibold">{idx + 1}. {item.title}</p>
+                    <p className="text-sm text-gray-600">{item.author}</p>
+                    <p className="text-sm font-bold text-green-700">
+                      Due: {format(new Date(item.dueDate), 'EEEE, MMMM d, yyyy')}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {totalFines > 0 && (
+              <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-4 mb-6">
+                <p className="font-bold text-yellow-800">
+                  Outstanding Fines: ${totalFines.toFixed(2)}
+                </p>
+              </div>
+            )}
+
+            <div className="flex gap-4">
+              <button
+                onClick={() => printReceipt()}
+                disabled={printInProgress}
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-blue-500 text-white font-bold rounded-lg hover:bg-blue-600 disabled:bg-gray-400 transition-colors"
+              >
+                <Printer size={20} />
+                Print Receipt
+              </button>
+              <button
+                onClick={handleReset}
+                className="flex-1 px-6 py-3 bg-green-500 text-white font-bold rounded-lg hover:bg-green-600 transition-colors"
+              >
+                Next Patron
+              </button>
+              <button
+                onClick={() => navigate('/')}
+                className="flex-1 px-6 py-3 bg-gray-500 text-white font-bold rounded-lg hover:bg-gray-600 transition-colors"
+              >
+                Exit
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+};
+
+export default StreamlinedCheckoutPage;
