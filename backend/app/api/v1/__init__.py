@@ -42,6 +42,7 @@ from .staff import collection_alerts as staff_collection_alerts
 from .staff import dashboard as staff_dashboard
 from .staff import error_recovery as staff_error_recovery
 from .staff import fines as staff_fines
+from .staff import knowledge as staff_knowledge
 from .staff import lost_damaged as staff_lost_damaged
 from .staff import makerspace as staff_makerspace
 from .staff import outreach as staff_outreach
