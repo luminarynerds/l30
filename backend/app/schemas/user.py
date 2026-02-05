@@ -8,22 +8,23 @@ from ..models.user import UserRole
 
 def validate_email_allow_test(value: str) -> str:
     """Validate email but allow .test domain for testing."""
+    import re
     from email_validator import validate_email, EmailNotValidError
 
+    # Check if this is a .test domain - bypass email-validator for these
+    if '.test' in value.lower():
+        # Do basic email format validation with regex
+        email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(email_pattern, value):
+            raise ValueError(f"Invalid email format: {value}")
+        return value.lower()
+
     try:
-        # Try normal validation first
+        # For non-test emails, use normal validation
         validated = validate_email(value, check_deliverability=True)
         return validated.normalized
-    except EmailNotValidError:
-        # If it fails, check if it's a .test domain
-        if value.endswith('.test') or '@library.test' in value:
-            # For test domains, do basic validation without deliverability check
-            try:
-                validated = validate_email(value, check_deliverability=False)
-                return validated.normalized
-            except EmailNotValidError as e:
-                raise ValueError(f"Invalid email: {e}") from e
-        raise
+    except EmailNotValidError as e:
+        raise ValueError(f"Invalid email: {e}") from e
 
 
 # Custom email type that allows .test domains
