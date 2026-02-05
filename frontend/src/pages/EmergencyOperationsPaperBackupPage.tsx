@@ -1,0 +1,441 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  FileText,
+  ChevronLeft,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  Download,
+  Eye,
+  EyeOff,
+  Filter,
+  Printer,
+  Clock,
+  User,
+  Barcode,
+  CheckSquare,
+  Square,
+} from "lucide-react"
+import toast from "react-hot-toast"
+import { emergencyOperationsAPI } from "../services/emergency-operations-api"
+
+interface PaperSubmission {
+  id: number
+  form_id: number
+  form_type: string
+  transaction_date: string
+  staff_initials: string
+  patron_id?: number | null
+  item_barcode?: string | null
+  synced: boolean
+  synced_at?: string | null
+  sync_resolution?: string | null
+  created_at: string
+}
+
+export default function EmergencyOperationsPaperBackupPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [submissions, setSubmissions] = useState<PaperSubmission[]>([])
+  const [filterType, setFilterType] = useState<string | null>(null)
+  const [filterSynced, setFilterSynced] = useState<boolean | null>(null)
+  const [selectedSubmissions, setSelectedSubmissions] = useState<Set<number>>(new Set())
+  const [expandedSubmission, setExpandedSubmission] = useState<number | null>(null)
+  const [isSyncing, setIsSyncing] = useState(false)
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/auth/login")
+      return
+    }
+
+    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase())) {
+      navigate("/")
+      return
+    }
+
+    loadSubmissions()
+  }, [isAuthenticated, user?.role, navigate])
+
+  const loadSubmissions = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      const data = await emergencyOperationsAPI.paperBackup.getPendingSubmissions(filterType, 999)
+      setSubmissions(data)
+    } catch (error) {
+      console.error("Error loading submissions:", error)
+      toast.error("Failed to load paper submissions")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [filterType])
+
+  const handleSyncSubmission = async (submissionId: number) => {
+    try {
+      setIsSyncing(true)
+      await emergencyOperationsAPI.dataSyncAPI.dataSync.queueSyncItem({
+        sync_source: "paper_forms",
+        entity_type: "paper_submission",
+        entity_data: { submission_id: submissionId },
+      })
+
+      toast.success("Submission queued for sync")
+      loadSubmissions()
+    } catch (error) {
+      console.error("Error syncing submission:", error)
+      toast.error("Failed to sync submission")
+    } finally {
+      setIsSyncing(false)
+    }
+  }
+
+  const handleBatchSync = async () => {
+    if (selectedSubmissions.size === 0) {
+      toast.error("Please select submissions to sync")
+      return
+    }
+
+    try {
+      setIsSyncing(true)
+      for (const id of selectedSubmissions) {
+        await emergencyOperationsAPI.dataSyncAPI.dataSync.queueSyncItem({
+          sync_source: "paper_forms",
+          entity_type: "paper_submission",
+          entity_data: { submission_id: id },
+        })
+      }
+
+      toast.success(`${selectedSubmissions.size} submissions queued for sync`)
+      setSelectedSubmissions(new Set())
+      loadSubmissions()
+    } catch (error) {
+      console.error("Error batch syncing:", error)
+      toast.error("Failed to sync submissions")
+    } finally {
+      setIsSyncing(false)
+    }
+  }
+
+  const toggleSubmissionSelection = (id: number) => {
+    const newSelection = new Set(selectedSubmissions)
+    if (newSelection.has(id)) {
+      newSelection.delete(id)
+    } else {
+      newSelection.add(id)
+    }
+    setSelectedSubmissions(newSelection)
+  }
+
+  const toggleSelectAll = () => {
+    if (selectedSubmissions.size === filteredSubmissions.length) {
+      setSelectedSubmissions(new Set())
+    } else {
+      setSelectedSubmissions(new Set(filteredSubmissions.map((s) => s.id)))
+    }
+  }
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
+  const formTypes = [...new Set(submissions.map((s) => s.form_type))]
+
+  const filteredSubmissions = submissions.filter((submission) => {
+    if (filterType && submission.form_type !== filterType) return false
+    if (filterSynced !== null && submission.synced !== filterSynced) return false
+    return true
+  })
+
+  const stats = {
+    total: submissions.length,
+    pending: submissions.filter((s) => !s.synced).length,
+    synced: submissions.filter((s) => s.synced).length,
+  }
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      <StaffSidebar />
+
+      <div className="flex-1 p-8">
+        {/* Header */}
+        <div className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-blue-600">
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+            <div>
+              <h1 className="text-4xl font-bold text-gray-900">Paper Backup Submissions</h1>
+              <p className="text-gray-600 mt-1">Manage and sync offline transactions</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Statistics */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-gray-900">Total Submissions</h3>
+              <FileText className="w-5 h-5 text-blue-600" />
+            </div>
+            <div className="text-3xl font-bold text-blue-600">{stats.total}</div>
+          </div>
+
+          <div className="bg-white rounded-lg border-2 border-yellow-200 p-6">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-yellow-900">Pending Sync</h3>
+              <AlertCircle className="w-5 h-5 text-yellow-600" />
+            </div>
+            <div className="text-3xl font-bold text-yellow-600">{stats.pending}</div>
+          </div>
+
+          <div className="bg-white rounded-lg border-2 border-green-200 p-6">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-green-900">Synced</h3>
+              <CheckCircle2 className="w-5 h-5 text-green-600" />
+            </div>
+            <div className="text-3xl font-bold text-green-600">{stats.synced}</div>
+          </div>
+        </div>
+
+        {/* Filters and Actions */}
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-4 mb-6 flex gap-4 flex-wrap items-end">
+          <div>
+            <label className="block font-semibold mb-2 text-sm">Filter by Type</label>
+            <select
+              value={filterType || ""}
+              onChange={(e) => setFilterType(e.target.value || null)}
+              className="p-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+            >
+              <option value="">All Types</option>
+              {formTypes.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-semibold mb-2 text-sm">Filter by Status</label>
+            <select
+              value={filterSynced === null ? "" : filterSynced ? "synced" : "pending"}
+              onChange={(e) => {
+                if (e.target.value === "pending") setFilterSynced(false)
+                else if (e.target.value === "synced") setFilterSynced(true)
+                else setFilterSynced(null)
+              }}
+              className="p-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+            >
+              <option value="">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="synced">Synced</option>
+            </select>
+          </div>
+
+          <button
+            onClick={() => {
+              setFilterType(null)
+              setFilterSynced(null)
+            }}
+            className="px-3 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg transition-colors text-sm font-semibold"
+          >
+            Clear Filters
+          </button>
+
+          {selectedSubmissions.size > 0 && (
+            <button
+              onClick={handleBatchSync}
+              disabled={isSyncing}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold disabled:opacity-50 flex items-center gap-2 ml-auto"
+            >
+              {isSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+              Sync {selectedSubmissions.size} Items
+            </button>
+          )}
+        </div>
+
+        {/* Submissions List */}
+        <div className="bg-white rounded-lg border-2 border-gray-200 overflow-hidden">
+          <div className="p-4 bg-gray-100 border-b-2 border-gray-200 flex items-center justify-between">
+            <h3 className="font-bold text-lg">Submissions ({filteredSubmissions.length})</h3>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={selectedSubmissions.size === filteredSubmissions.length && filteredSubmissions.length > 0}
+                onChange={toggleSelectAll}
+                className="w-4 h-4"
+              />
+              <span className="text-sm font-semibold">Select All</span>
+            </label>
+          </div>
+
+          <div className="divide-y-2 divide-gray-200">
+            {filteredSubmissions.length > 0 ? (
+              filteredSubmissions.map((submission) => (
+                <div key={submission.id} className="p-4 hover:bg-gray-50 transition-colors">
+                  <div className="flex items-center gap-3 mb-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedSubmissions.has(submission.id)}
+                      onChange={() => toggleSubmissionSelection(submission.id)}
+                      className="w-4 h-4"
+                    />
+
+                    <div
+                      className="flex-1 cursor-pointer"
+                      onClick={() =>
+                        setExpandedSubmission(expandedSubmission === submission.id ? null : submission.id)
+                      }
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3 flex-1">
+                          {submission.synced ? (
+                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                          ) : (
+                            <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                          )}
+
+                          <div className="flex-1">
+                            <div className="font-semibold text-gray-900">
+                              {submission.form_type} - {submission.staff_initials}
+                            </div>
+                            <div className="text-sm text-gray-600">
+                              {new Date(submission.transaction_date).toLocaleString()}
+                            </div>
+                          </div>
+                        </div>
+
+                        <span
+                          className={`px-3 py-1 rounded-full text-xs font-bold ${
+                            submission.synced
+                              ? "bg-green-100 text-green-800"
+                              : "bg-yellow-100 text-yellow-800"
+                          }`}
+                        >
+                          {submission.synced ? "SYNCED" : "PENDING"}
+                        </span>
+
+                        {expandedSubmission === submission.id ? (
+                          <EyeOff className="w-4 h-4 text-gray-600 ml-3" />
+                        ) : (
+                          <Eye className="w-4 h-4 text-gray-600 ml-3" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Expanded Details */}
+                  {expandedSubmission === submission.id && (
+                    <div className="mt-4 pt-4 border-t-2 border-gray-200 space-y-3 ml-7">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="font-semibold text-gray-900 text-sm">Form Type:</label>
+                          <p className="text-sm text-gray-600">{submission.form_type}</p>
+                        </div>
+
+                        <div>
+                          <label className="font-semibold text-gray-900 text-sm">Staff Initials:</label>
+                          <p className="text-sm text-gray-600">{submission.staff_initials}</p>
+                        </div>
+
+                        {submission.patron_id && (
+                          <div>
+                            <label className="font-semibold text-gray-900 text-sm flex items-center gap-1">
+                              <User className="w-4 h-4" />
+                              Patron ID:
+                            </label>
+                            <p className="text-sm text-gray-600">{submission.patron_id}</p>
+                          </div>
+                        )}
+
+                        {submission.item_barcode && (
+                          <div>
+                            <label className="font-semibold text-gray-900 text-sm flex items-center gap-1">
+                              <Barcode className="w-4 h-4" />
+                              Item Barcode:
+                            </label>
+                            <p className="text-sm text-gray-600 font-mono">{submission.item_barcode}</p>
+                          </div>
+                        )}
+
+                        <div>
+                          <label className="font-semibold text-gray-900 text-sm flex items-center gap-1">
+                            <Clock className="w-4 h-4" />
+                            Created:
+                          </label>
+                          <p className="text-sm text-gray-600">{new Date(submission.created_at).toLocaleString()}</p>
+                        </div>
+
+                        {submission.synced && submission.synced_at && (
+                          <div>
+                            <label className="font-semibold text-gray-900 text-sm flex items-center gap-1">
+                              <CheckCircle2 className="w-4 h-4" />
+                              Synced:
+                            </label>
+                            <p className="text-sm text-gray-600">
+                              {new Date(submission.synced_at).toLocaleString()}
+                            </p>
+                          </div>
+                        )}
+
+                        {submission.sync_resolution && (
+                          <div>
+                            <label className="font-semibold text-gray-900 text-sm">Resolution:</label>
+                            <p className="text-sm text-gray-600 capitalize">{submission.sync_resolution}</p>
+                          </div>
+                        )}
+                      </div>
+
+                      {!submission.synced && (
+                        <button
+                          onClick={() => handleSyncSubmission(submission.id)}
+                          disabled={isSyncing}
+                          className="w-full mt-3 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
+                        >
+                          {isSyncing ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <CheckCircle2 className="w-4 h-4" />
+                          )}
+                          Sync This Submission
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))
+            ) : (
+              <div className="p-8 text-center text-gray-600">
+                <FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                <p className="font-semibold">No submissions to display</p>
+                <p className="text-sm mt-1">All paper submissions have been synced</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Instructions */}
+        <div className="mt-8 bg-blue-50 border-2 border-blue-200 rounded-lg p-6">
+          <h3 className="font-bold text-blue-900 mb-3">Paper Submission Processing</h3>
+          <ol className="space-y-2 text-sm text-blue-800 list-decimal list-inside">
+            <li>Staff submits paper forms during offline mode</li>
+            <li>Forms are recorded with transaction date and staff initials</li>
+            <li>Once system comes back online, forms appear in this list</li>
+            <li>Select submissions and click "Sync" to process them</li>
+            <li>System automatically validates and integrates data</li>
+            <li>Status updates to "SYNCED" when complete</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  )
+}
