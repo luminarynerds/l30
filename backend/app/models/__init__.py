@@ -1,6 +1,7 @@
 from .acquisition import (Fund, FundStatus, PurchaseOrder, PurchaseOrderItem,
                          PurchaseOrderStatus, SelectionListItem,
                          SelectionPriority, SelectionSource, Vendor)
+from .publisher_data import Publisher
 from .ai_tools import AITool
 from .announcements import Announcement, AnnouncementPriority
 from .board import (ActionItemPriority, ActionItemStatus, AgendaItem,
