@@ -393,3 +393,7 @@ from .signage_advanced import (
     WeatherCondition, OccupancyLevel, SignageWeatherTrigger, SignageWeatherData,
     SignageOccupancySensor, SignageOccupancyTrigger, SignageContentOptimization
 )
+from .focus_time import (
+    FocusTimeStatus, FocusWorkType, ApprovalStatus, OverrideReason,
+    FocusTimeBlock, FocusTimeApproval, FocusTimeOverride, FocusTimeTracking, FocusTimeSettings
+)
