@@ -663,10 +663,12 @@ class TestEdgeCaseInputs:
         assert payload["sub"] == long_subject
 
     def test_password_with_null_bytes(self):
-        """Password with null bytes should be handled."""
+        """Password with null bytes should be rejected."""
         password = "password\x00with\x00nulls123"
-        hashed = hash_password(password)
-        assert verify_password(password, hashed) is True
+        # Bcrypt doesn't allow null bytes, so this should raise PasswordValidationError
+        with pytest.raises(PasswordValidationError) as exc:
+            hash_password(password)
+        assert "invalid characters" in str(exc.value).lower() or "null" in str(exc.value).lower()
 
     def test_password_with_unicode(self):
         """Password with unicode should be handled."""
