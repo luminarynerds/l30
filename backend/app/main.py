@@ -37,6 +37,7 @@ from .core.rate_limit import limiter
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.memory_profiler import MemoryProfilerMiddleware
 from .middleware.security_headers import SecurityHeadersMiddleware
+from .middleware.caching_headers import CachingHeadersMiddleware
 from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
 from .services.sip2.server import init_sip2_server, shutdown_sip2_server
@@ -169,6 +170,9 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 # Security headers middleware (runs last, added first)
 app.add_middleware(SecurityHeadersMiddleware)
+
+# Caching headers middleware - adds Cache-Control headers for efficient caching
+app.add_middleware(CachingHeadersMiddleware)
 
 # Endpoint tracking middleware (if enabled in settings)
 if settings.enable_endpoint_tracking:
