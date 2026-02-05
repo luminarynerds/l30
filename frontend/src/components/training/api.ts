@@ -197,15 +197,15 @@ export const learningApi = {
   },
 
   async getMyStats(): Promise<UserStats> {
-    return fetchLearningApi('/stats');
+    return fetchLearningApi('/gamification/stats');
   },
 
   async getAchievements(): Promise<Array<{ id: number; slug: string; name: string; description: string; icon: string; xp_value: number; earned_at?: string }>> {
-    return fetchLearningApi('/my-achievements');
+    return fetchLearningApi('/gamification/my-achievements');
   },
 
   async getAllAchievements(): Promise<Array<{ id: number; slug: string; name: string; description: string; icon: string; xp_value: number; category: string }>> {
-    return fetchLearningApi('/achievements');
+    return fetchLearningApi('/gamification/achievements');
   },
 
   async getAllCourses(): Promise<CourseListItem[]> {
