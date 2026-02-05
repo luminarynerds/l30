@@ -13,10 +13,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy ALL source files BEFORE pip install (critical for editable installs)
 # If we only copy pyproject.toml, pip will build from an empty directory
 # and won't include the actual package source code
-COPY backend/pyproject.toml .
-COPY backend/app/ ./app/
-COPY backend/alembic.ini .
-COPY backend/alembic/ ./alembic/
+COPY pyproject.toml .
+COPY app/ ./app/
+COPY alembic.ini .
+COPY alembic/ ./alembic/
 
 # Build wheels for faster installation
 # Install hatchling for the build backend specified in pyproject.toml
@@ -41,18 +41,17 @@ WORKDIR /app
 COPY --from=builder /root/.local /home/appuser/.local
 
 # Copy application code
-COPY --chown=appuser:appuser backend/pyproject.toml .
-COPY --chown=appuser:appuser backend/app/ ./app/
-COPY --chown=appuser:appuser backend/alembic.ini .
-COPY --chown=appuser:appuser backend/alembic/ ./alembic/
-COPY --chown=appuser:appuser backend/scripts/ ./scripts/
+COPY --chown=appuser:appuser pyproject.toml .
+COPY --chown=appuser:appuser app/ ./app/
+COPY --chown=appuser:appuser alembic.ini .
+COPY --chown=appuser:appuser alembic/ ./alembic/
+COPY --chown=appuser:appuser scripts/ ./scripts/
 
 # Set Python path to use local packages
 ENV PATH=/home/appuser/.local/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PIP_NO_CACHE_DIR=1 \
-    WEB_CONCURRENCY=4
+    PIP_NO_CACHE_DIR=1
 
 # Switch to non-root user
 USER appuser
@@ -64,5 +63,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
 EXPOSE 8000
 
 # Run with gunicorn in production for better performance
-# Worker count can be overridden via WEB_CONCURRENCY env var
-CMD ["sh", "-c", "gunicorn -w ${WEB_CONCURRENCY} -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000 --timeout 60 --access-logfile - --error-logfile - --log-level info app.main:app"]
+CMD ["gunicorn", "-w", "4", "-k", "uvicorn.workers.UvicornWorker", "-b", "0.0.0.0:8000", "--timeout", "60", "--access-logfile", "-", "--error-logfile", "-", "--log-level", "info", "app.main:app"]
