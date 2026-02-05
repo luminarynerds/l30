@@ -350,8 +350,8 @@ class TestTokenRefreshFlow:
         payload = verify_token(token, check_blacklist=False)
         assert payload["sub"] == "user-123"
 
-        # Wait past expiry
-        time.sleep(1.2)
+        # Wait past expiry (give extra margin to account for timing variations)
+        time.sleep(2)
 
         # Should now be expired
         with pytest.raises(jwt.ExpiredSignatureError):
