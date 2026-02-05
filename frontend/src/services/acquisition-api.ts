@@ -413,6 +413,30 @@ export async function emailVendor(poId: number, data?: EmailVendorData): Promise
   }
 }
 
+
+
+export interface CollectionInsightItem {
+  key: string
+  title: string
+  author?: string | null
+  isbn?: string | null
+  reason: string
+  score: number
+  source: string
+  metadata: Record<string, string | number>
+}
+
+export interface CollectionIntelligenceReport {
+  patrons_searched_missing: CollectionInsightItem[]
+  popular_titles_not_owned: CollectionInsightItem[]
+  series_missing_volumes: CollectionInsightItem[]
+  high_hold_ratio_items: CollectionInsightItem[]
+  outdated_subjects: CollectionInsightItem[]
+  peer_library_gaps: CollectionInsightItem[]
+  missing_award_winners: CollectionInsightItem[]
+  trending_topics_without_coverage: CollectionInsightItem[]
+}
+
 // Selection List API
 export async function getSelectionList(params?: {
   status?: string
@@ -483,6 +507,29 @@ export async function convertSelectionToPO(data: { item_ids: number[]; vendor_id
     }
     throw error
   }
+}
+
+
+
+export async function getCollectionIntelligenceReport(): Promise<CollectionIntelligenceReport> {
+  const token = getAccessToken()
+  return await fetchApi<CollectionIntelligenceReport>('/acquisition/collection-intelligence/report', { ...(token ? { token } : {}) })
+}
+
+export async function addInsightToPurchaseConsideration(data: {
+  title: string
+  author?: string
+  isbn?: string
+  notes: string
+  source?: string
+  source_id?: string
+}): Promise<{ message: string; selection_item_id: number }> {
+  const token = getAccessToken()
+  return await fetchApi<{ message: string; selection_item_id: number }>('/acquisition/collection-intelligence/add-to-selection', {
+    method: 'POST',
+    ...(token ? { token } : {}),
+    body: data,
+  })
 }
 
 // External Search API
