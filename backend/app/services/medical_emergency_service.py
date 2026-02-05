@@ -21,7 +21,7 @@ from ..models.emergency_alert import (
     StaffMedicalTraining, PatronMedicalInfo, AEDLocation, FirstAidKitLocation
 )
 from ..models.user import User, UserRole
-from ..models.branch import Branch
+from ..models.multi_branch import Branch
 
 
 async def trigger_medical_emergency_alert(

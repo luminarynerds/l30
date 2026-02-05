@@ -33,11 +33,12 @@ from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.catalog import CatalogItem, ItemType
 from ..models.inventory import ItemCopy
 from ..models.user import User, PatronStatus
-from ..models.event import Event, EventRegistration
-from ..models.program import Program, ProgramRegistration
+from ..models.event import Event
+from ..models.event_registration import EventRegistration
+# from ..models.program import Program, ProgramRegistration  # TODO: These models don't exist yet
 from ..models.fine import Fine
 from ..models.acquisition import Fund
-from ..models.end_of_day import EndOfDayReport
+# from ..models.end_of_day import EndOfDayReport  # TODO: This model doesn't exist, use EODSession instead
 from ..models.organization_features import OrganizationFeatures
 from ..models.usage_statistics import (
     CirculationStatistics,
