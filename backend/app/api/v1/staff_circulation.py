@@ -576,6 +576,249 @@ async def check_checkin_barcode(
     return {"status": "ok"}
 
 
+# =============================================================================
+# CHECKOUT PROBLEM RESOLUTION - One-click solutions for checkout issues
+# =============================================================================
+
+
+class ResolutionRequest(BaseModel):
+    """Base request for resolution actions"""
+    pass
+
+
+class OverrideFineBlockRequest(ResolutionRequest):
+    """Override fine block and allow checkout"""
+    override_reason: Optional[str] = None
+
+
+class OverrideCardExpirationRequest(ResolutionRequest):
+    """Override expired card after staff verification"""
+    verification_notes: Optional[str] = None
+
+
+class OverrideCheckoutLimitRequest(ResolutionRequest):
+    """Allow checkout exceeding patron's limit"""
+    override_reason: Optional[str] = None
+
+
+class OverrideItemHoldRequest(ResolutionRequest):
+    """Override hold on item"""
+    override_reason: Optional[str] = None
+
+
+class WaiveFinesRequest(ResolutionRequest):
+    """Waive all unpaid fines"""
+    waive_reason: Optional[str] = None
+
+
+class RecordPaymentRequest(ResolutionRequest):
+    """Record fine payment"""
+    amount_paid: Decimal
+    payment_method: str = "cash"
+
+
+class SwapItemsRequest(ResolutionRequest):
+    """Return one item and checkout another"""
+    item_to_return_id: int
+    item_to_checkout_id: int
+
+
+class UpdateItemStatusRequest(ResolutionRequest):
+    """Update item status to available"""
+    pass
+
+
+class ClearSuspensionRequest(ResolutionRequest):
+    """Clear patron suspension"""
+    pass
+
+
+class RenewCardRequest(ResolutionRequest):
+    """Renew patron's library card"""
+    new_expiry_days: int = 365
+
+
+@router.post("/resolution/override-fine-block/{patron_id}")
+async def override_fine_block(
+    patron_id: int,
+    request: OverrideFineBlockRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Override fine block and allow checkout despite outstanding fines."""
+    from ...services.checkout_resolution_service import CheckoutResolutionService
+
+    service = CheckoutResolutionService(db)
+    result = await service.override_fine_block(
+        patron_id=patron_id,
+        override_reason=request.override_reason,
+    )
+    return result
+
+
+@router.post("/resolution/override-card-expiration/{patron_id}")
+async def override_card_expiration(
+    patron_id: int,
+    request: OverrideCardExpirationRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Override expired library card after staff verification."""
+    from ...services.checkout_resolution_service import CheckoutResolutionService
+
+    service = CheckoutResolutionService(db)
+    result = await service.override_card_expiration(
+        patron_id=patron_id,
+        verification_notes=request.verification_notes,
+    )
+    return result
+
+
+@router.post("/resolution/override-checkout-limit/{patron_id}")
+async def override_checkout_limit(
+    patron_id: int,
+    request: OverrideCheckoutLimitRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Allow patron to temporarily exceed checkout limit."""
+    from ...services.checkout_resolution_service import CheckoutResolutionService
+
+    service = CheckoutResolutionService(db)
+    result = await service.override_checkout_limit(
+        patron_id=patron_id,
+        override_reason=request.override_reason,
+    )
+    return result
+
+
+@router.post("/resolution/override-item-hold/{item_id}")
+async def override_item_hold(
+    item_id: int,
+    request: OverrideItemHoldRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Override hold on item by canceling the hold."""
+    from ...services.checkout_resolution_service import CheckoutResolutionService
+
+    service = CheckoutResolutionService(db)
+    result = await service.override_item_hold(
+        item_id=item_id,
+        override_reason=request.override_reason,
+    )
+    return result
+
+
+@router.post("/resolution/update-item-status/{item_id}")
+async def update_item_status(
+    item_id: int,
+    request: UpdateItemStatusRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update lost/damaged item status to available."""
+    from ...services.checkout_resolution_service import CheckoutResolutionService
+
+    service = CheckoutResolutionService(db)
+    result = await service.override_item_status(item_id=item_id)
+    return result
+
+
+@router.post("/resolution/waive-fines/{patron_id}")
+async def waive_fines(
+    patron_id: int,
+    request: WaiveFinesRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Waive all unpaid fines for a patron."""
+    from ...services.checkout_resolution_service import CheckoutResolutionService
+
+    service = CheckoutResolutionService(db)
+    result = await service.waive_fines(
+        patron_id=patron_id,
+        waive_reason=request.waive_reason,
+        staff_member_id=staff_user.id,
+    )
+    return result
+
+
+@router.post("/resolution/record-payment/{patron_id}")
+async def record_fine_payment(
+    patron_id: int,
+    request: RecordPaymentRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Record fine payment from checkout desk."""
+    from ...services.checkout_resolution_service import CheckoutResolutionService
+
+    service = CheckoutResolutionService(db)
+    result = await service.record_fine_payment(
+        patron_id=patron_id,
+        amount_paid=request.amount_paid,
+        payment_method=request.payment_method,
+    )
+    return result
+
+
+@router.post("/resolution/swap-items/{patron_id}")
+async def swap_items(
+    patron_id: int,
+    request: SwapItemsRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return one item and checkout another in single transaction."""
+    from ...services.checkout_resolution_service import CheckoutResolutionService
+
+    service = CheckoutResolutionService(db)
+    action_result, return_response, checkout_response = await service.swap_items(
+        patron_id=patron_id,
+        item_to_return_id=request.item_to_return_id,
+        item_to_checkout_id=request.item_to_checkout_id,
+    )
+
+    return {
+        "action": action_result,
+        "returned": return_response,
+        "checked_out": checkout_response,
+    }
+
+
+@router.post("/resolution/clear-suspension/{patron_id}")
+async def clear_suspension(
+    patron_id: int,
+    request: ClearSuspensionRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Clear patron suspension."""
+    from ...services.checkout_resolution_service import CheckoutResolutionService
+
+    service = CheckoutResolutionService(db)
+    result = await service.clear_patron_suspension(patron_id=patron_id)
+    return result
+
+
+@router.post("/resolution/renew-card/{patron_id}")
+async def renew_library_card(
+    patron_id: int,
+    request: RenewCardRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Renew patron's library card expiration date."""
+    from ...services.checkout_resolution_service import CheckoutResolutionService
+
+    service = CheckoutResolutionService(db)
+    result = await service.renew_patron_card(
+        patron_id=patron_id,
+        new_expiry_days=request.new_expiry_days,
+    )
+    return result
+
 
 @router.get("/checkin/{checkout_id}")
 async def get_checkin__checkout_id_(

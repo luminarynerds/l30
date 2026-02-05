@@ -31,6 +31,8 @@ import type { Patron, PatronCheckout } from '@/services/staff-api'
 import type { Fine, HoldResponse } from '@/services/circulation-api'
 import toast from 'react-hot-toast'
 import { AccessibleModal } from '../training/AccessibleModal'
+import ProblemResolutionAlert from './ProblemResolutionAlert'
+import type { CheckoutProblem } from './ProblemResolutionAlert'
 
 // ==================== Types ====================
 
@@ -83,6 +85,10 @@ export default function CheckoutModal({
   const [barcode, setBarcode] = useState('')
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [recentCheckouts, setRecentCheckouts] = useState<CheckoutResult[]>([])
+
+  // Problem resolution state
+  const [currentProblem, setCurrentProblem] = useState<CheckoutProblem | null>(null)
+  const [lastCheckedOutItem, setLastCheckedOutItem] = useState<any>(null)
 
   // Hold state
   const [holdItemId, setHoldItemId] = useState<number | null>(null)
@@ -216,6 +222,7 @@ export default function CheckoutModal({
       if (!token || !patronState.patron || !barcode.trim() || isCheckingOut) return
 
       setIsCheckingOut(true)
+      setCurrentProblem(null)
       try {
         const checkout = await staffCheckoutItem(
           token,
@@ -240,7 +247,7 @@ export default function CheckoutModal({
 
         onCheckoutComplete?.()
         barcodeInputRef.current?.focus()
-      } catch (error) {
+      } catch (error: any) {
         const errorMessage = error instanceof Error ? error.message : 'Checkout failed'
         const result: CheckoutResult = {
           success: false,
@@ -249,7 +256,16 @@ export default function CheckoutModal({
           timestamp: new Date().toLocaleTimeString(),
         }
         setRecentCheckouts(prev => [result, ...prev].slice(0, 5))
-        toast.error(errorMessage)
+
+        // Check if error response includes problem details
+        if (error.response?.details?.[0]?.problem) {
+          const problem = error.response.details[0].problem as CheckoutProblem
+          setCurrentProblem(problem)
+          setLastCheckedOutItem(barcode.trim())
+          toast.error(`${problem.title} - See details below`)
+        } else {
+          toast.error(errorMessage)
+        }
       } finally {
         setIsCheckingOut(false)
       }
@@ -487,6 +503,31 @@ export default function CheckoutModal({
                 )}
               </button>
             </form>
+
+            {/* Problem Resolution Alert */}
+            {currentProblem && patronState.patron && (
+              <div className="mt-4">
+                <ProblemResolutionAlert
+                  problem={currentProblem}
+                  patronId={patronState.patron.id}
+                  onResolutionComplete={(result) => {
+                    toast.success('Resolution action completed')
+                    setCurrentProblem(null)
+                    // Reload patron checkouts/fines
+                    setPatronState(prev => ({
+                      ...prev,
+                      loadingCheckouts: true,
+                    }))
+                  }}
+                  onOverride={(actionType) => {
+                    toast.info(`${actionType} enabled - proceed with checkout`)
+                    setCurrentProblem(null)
+                    // Allow re-attempting checkout with override
+                    barcodeInputRef.current?.focus()
+                  }}
+                />
+              </div>
+            )}
 
             {/* Recent Checkouts */}
             {recentCheckouts.length > 0 && (
