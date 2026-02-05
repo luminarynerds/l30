@@ -516,3 +516,54 @@ class ConditionCheckResponse(BaseModel):
     condition_changed: bool
     previous_condition: Optional[str]
     exception_created: bool
+
+
+# =============================================================================
+# Fast Processing Schemas
+# =============================================================================
+
+class DestinationSummary(BaseModel):
+    """Running count of items by destination"""
+    total: int
+    shelve: int
+    holds: int
+    transit: int
+    exceptions: int
+
+
+class DamageCheckRequirement(BaseModel):
+    """Information about whether damage check is required"""
+    check_in_result_id: int
+    barcode: str
+    requires_check: bool
+    reason: Optional[str]
+    item_title: Optional[str]
+
+
+class ClaimsReturnedResolution(BaseModel):
+    """Request to resolve claims returned exception inline"""
+    check_in_result_id: int
+    resolution_notes: str = Field(..., min_length=1, max_length=500)
+
+
+class FastProcessingScanRequest(BaseModel):
+    """Request for fast continuous scanning without stopping"""
+    session_id: int
+    barcode: str
+    check_damage: Optional[bool] = False  # Only if flagged items
+    damage_status: Optional[str] = None  # Only if check_damage=True
+
+
+class FastProcessingResponse(BaseModel):
+    """Response with sorting cue information"""
+    check_in_result_id: int
+    barcode: str
+    status: CheckInResultStatus
+    sort_destination: Optional[SortDestination]
+    sort_color: str  # "green", "yellow", "blue", "red"
+    sort_sound: str  # "shelve", "holds", "transit", "exception"
+    hold_patron_name: Optional[str]
+    destination_branch: Optional[str]
+    requires_damage_check: bool
+    exception_message: Optional[str]
+    destination_summary: DestinationSummary

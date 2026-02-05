@@ -678,6 +678,88 @@ class BookDropService:
 
         return False
 
+    def should_prompt_damage_check(self, result: CheckInResult, exceptions: list[dict]) -> bool:
+        """
+        Determine if damage check should be prompted for this item.
+
+        Only prompt for damage check if:
+        - Item was previously flagged as damaged, OR
+        - There are exceptions requiring inspection
+        """
+        # If item already marked as damaged in exceptions
+        damage_exceptions = [e for e in exceptions if e.get("type") == ExceptionType.DAMAGED_ITEM]
+        if damage_exceptions:
+            return True
+
+        # If returned after loss, might need inspection
+        if any(e.get("type") == ExceptionType.LOST_ITEM_RETURNED for e in exceptions):
+            return True
+
+        return False
+
+    async def get_destination_summary(self, session_id: int) -> dict:
+        """
+        Get running count by destination for a check-in session.
+
+        Returns counts for: shelve, holds, transit, exceptions
+        """
+        results = await self.get_session_results(session_id, limit=10000)
+
+        summary = {
+            "shelve": 0,
+            "holds": 0,
+            "transit": 0,
+            "exceptions": 0,
+            "total": len(results)
+        }
+
+        for result in results:
+            if result.sort_destination == SortDestination.RESHELVE:
+                summary["shelve"] += 1
+            elif result.sort_destination == SortDestination.HOLD_SHELF:
+                summary["holds"] += 1
+            elif result.sort_destination == SortDestination.TRANSIT:
+                summary["transit"] += 1
+            elif result.sort_destination in [SortDestination.EXCEPTION, SortDestination.CONDITION_CHECK]:
+                summary["exceptions"] += 1
+
+        return summary
+
+    async def mark_claims_returned_resolved(
+        self,
+        result: CheckInResult,
+        resolution_notes: str,
+        resolved_by: User
+    ) -> CheckInResult:
+        """
+        Handle inline resolution of claims returned exception.
+
+        Mark the exception as resolved and update the result.
+        """
+        result.exception_resolved = True
+        result.resolved_by_id = resolved_by.id
+        result.resolved_at = utc_now()
+        result.resolution_notes = resolution_notes
+
+        # Find and update the related exception
+        exception_result = await self.db.execute(
+            select(CheckInException)
+            .where(CheckInException.check_in_result_id == result.id)
+        )
+        exception = exception_result.scalar_one_or_none()
+
+        if exception:
+            exception.resolved = True
+            exception.resolved_by_id = resolved_by.id
+            exception.resolved_at = utc_now()
+            exception.action_taken = resolution_notes
+
+        logger.info(
+            f"Resolved claims returned for check-in result {result.id}: {resolution_notes}"
+        )
+
+        return result
+
     async def _determine_final_status(
         self,
         result: CheckInResult,

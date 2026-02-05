@@ -628,6 +628,94 @@ export async function getSessionResults(
   }
 }
 
+// ==================== Fast Processing ====================
+
+/**
+ * Fast continuous scanning endpoint for high-volume processing
+ */
+export async function fastProcessingScan(
+  token: string,
+  sessionId: number,
+  barcode: string,
+  checkDamage?: boolean,
+  damageStatus?: string
+): Promise<any> {
+  try {
+    return await fetchApi<any>(`/book-drop/sessions/${sessionId}/fast-scan`, {
+      method: 'POST',
+      token,
+      body: {
+        session_id: sessionId,
+        barcode,
+        check_damage: checkDamage || false,
+        damage_status: damageStatus,
+      },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to process barcode')
+    }
+    throw error
+  }
+}
+
+/**
+ * Get running count by destination for a session
+ */
+export async function getDestinationSummary(token: string, sessionId: number): Promise<any> {
+  try {
+    return await fetchApi<any>(`/book-drop/sessions/${sessionId}/destination-summary`, {
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to get destination summary')
+    }
+    throw error
+  }
+}
+
+/**
+ * Resolve claims returned exception inline
+ */
+export async function resolveClaimsReturned(
+  token: string,
+  resultId: number,
+  resolutionNotes: string
+): Promise<any> {
+  try {
+    return await fetchApi<any>(`/book-drop/check-in-results/${resultId}/resolve-claims-returned`, {
+      method: 'POST',
+      token,
+      body: {
+        check_in_result_id: resultId,
+        resolution_notes: resolutionNotes,
+      },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to resolve claims returned')
+    }
+    throw error
+  }
+}
+
+/**
+ * Get damage check requirement for a result
+ */
+export async function getDamageCheckRequirement(token: string, resultId: number): Promise<any> {
+  try {
+    return await fetchApi<any>(`/book-drop/check-in-results/${resultId}/damage-check-required`, {
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to get damage check requirement')
+    }
+    throw error
+  }
+}
+
 // ==================== Exceptions ====================
 
 /**

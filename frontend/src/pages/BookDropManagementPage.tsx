@@ -88,6 +88,7 @@ import {
   Users,
   FileText,
   Send,
+  Zap,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -571,6 +572,14 @@ export default function BookDropManagementPage(): React.ReactElement {
                   Start Session
                 </button>
               )}
+              <button
+                onClick={() => navigate("/staff/book-drop/fast-process")}
+                className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-colors"
+                title="Fast continuous scanning - 100 items in under 10 minutes"
+              >
+                <Zap className="w-4 h-4" />
+                Fast Process
+              </button>
             </div>
           </div>
 
