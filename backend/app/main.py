@@ -11,7 +11,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
                      ai_tools, announcements, annual_reports, api_status, audit_logs, audit_reversal, auth, bibframe_catalog, board, book_challenges,
                      book_clubs, board_committees, board_motions, board_public_comments, board_reports, branches, cannabis_strains, card_applications, catalog,
-                     cipa_compliance, circulation, compliance, consortiums, content_flags, edi, emergency_operations, emergency_routing, end_of_day, faq_chatbot, financial_reports,
+                     cipa_compliance, circulation, compliance, consortiums, content_flags, edi, emergency_operations, emergency_routing, end_of_day, end_of_shift, faq_chatbot, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
                      homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
                      indie_admin_advanced, indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
@@ -412,6 +412,9 @@ app.include_router(support.router, prefix="/api/v1")
 
 # End-of-Day Automation
 app.include_router(end_of_day.router, prefix="/api/v1")
+
+# End-of-Shift Checklist
+app.include_router(end_of_shift.router, prefix="/api/v1")
 
 # Multi-branch and consortium management
 app.include_router(branches.router, prefix="/api/v1")
