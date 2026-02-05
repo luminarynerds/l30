@@ -75,7 +75,7 @@ from . import (
     cipa_compliance,
     circulation,
     cohorts,
-    compliance,
+    # compliance,  # DISABLED: broken import cycle
     community,
     consortiums,
     content_flags,
@@ -241,7 +241,7 @@ __all__ = [
     "circulation",
     "cohorts",
     "community",
-    "compliance",
+    # "compliance",  # DISABLED: broken import cycle
     "consortiums",
     "content_flags",
     "database_subscriptions",
