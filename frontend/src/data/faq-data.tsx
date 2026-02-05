@@ -553,14 +553,15 @@ export const faqCategories: FAQCategory[] = [
       },
       {
         question: 'Do you have computers available?',
-        quickAnswer: 'Yes! 12 at Main, 6 at Elmdale. 60-min sessions.',
+        quickAnswer: 'Yes! 12 at Main, 6 at Elmdale. Up to 2-hour sessions.',
         answer: (
           <div className="space-y-3">
             <p><strong>Yes!</strong></p>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li><strong>Main branch:</strong> 12 computers</li>
               <li><strong>Elmdale:</strong> 6 computers</li>
-              <li><strong>Session length:</strong> 60 minutes</li>
+              <li><strong>Session length:</strong> Up to 2 hours</li>
+              <li><strong>High-demand periods:</strong> Sessions may be shortened so everyone gets a turn</li>
               <li><strong>Extensions:</strong> Available if no one is waiting</li>
             </ul>
             <p className="text-sm mt-3">We also have laptops you can use inside the library.</p>
