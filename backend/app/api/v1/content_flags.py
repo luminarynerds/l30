@@ -24,10 +24,14 @@ from ...schemas.event_review import (
     ContentFlagResponse,
     ContentFlagListResponse,
     ContentFlagFeedbackRequest,
-    ContentFlagStatisticsResponse
+    ContentFlagStatisticsResponse,
+    ContentFlagReviewContent,
 )
+from ...models.event_review import EventReview
+from ...models.event import Event
 from ...services.content_flagging_service import ContentFlaggingService
-from ..v1.auth import get_current_user
+from .auth import get_current_user
+from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +49,36 @@ async def require_staff(user: User = Depends(get_current_user)) -> User:
     return user
 
 
+async def build_review_content(flag: ContentFlag, db: AsyncSession) -> Optional[ContentFlagReviewContent]:
+    """Load review content details for a flag when available."""
+    if flag.review_type != "event_review":
+        return None
+
+    result = await db.execute(
+        select(EventReview, Event.title)
+        .join(Event, EventReview.event_id == Event.id, isouter=True)
+        .where(EventReview.id == flag.review_id)
+    )
+    row = result.first()
+    if not row:
+        return None
+
+    review, event_title = row
+    return ContentFlagReviewContent(
+        review_id=review.id,
+        review_type=flag.review_type,
+        comment=review.comment,
+        rating=review.rating,
+        patron_email=review.patron_email,
+        moderation_status=review.moderation_status,
+        is_removed=review.is_removed,
+        event_id=review.event_id,
+        event_title=event_title,
+        created_at=review.created_at,
+        updated_at=review.updated_at,
+    )
+
+
 # =============================================================================
 # Content Flags Endpoints
 # =============================================================================
@@ -53,9 +87,14 @@ async def require_staff(user: User = Depends(get_current_user)) -> User:
 async def get_flagged_content(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
-    review_type: Optional[str] = Query(None),
-    status: Optional[str] = Query(None),
-    min_score: int = Query(70, ge=0, le=100),
+    review_type: Optional[str] = Query(None, description="Filter by review type (event_review, indie_review, etc.)"),
+    status: Optional[str] = Query(None, description="Filter by status (PENDING, RESOLVED, FALSE_POSITIVE, FALSE_NEGATIVE)"),
+    min_score: int = Query(70, ge=0, le=100, description="Minimum confidence score (flag severity)"),
+    max_score: Optional[int] = Query(None, ge=0, le=100, description="Maximum confidence score"),
+    flag_type: Optional[str] = Query(None, description="Filter by flag type (SPAM, HATE_SPEECH, EXCESSIVE_CAPS, etc.)"),
+    date_from: Optional[datetime] = Query(None, description="Filter flags created on or after this date"),
+    date_to: Optional[datetime] = Query(None, description="Filter flags created on or before this date"),
+    resolved_by: Optional[str] = Query(None, description="Filter by assigned moderator (staff email)"),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db)
 ):
@@ -68,6 +107,11 @@ async def get_flagged_content(
     - review_type: Filter by review type (event_review, indie_review, etc.)
     - status: Filter by status (PENDING, RESOLVED, FALSE_POSITIVE, FALSE_NEGATIVE)
     - min_score: Minimum confidence score to include (default: 70)
+    - max_score: Maximum confidence score to include
+    - flag_type: Filter by flag type (SPAM, HATE_SPEECH, EXCESSIVE_CAPS, SUSPICIOUS_PATTERN, OFF_TOPIC, DUPLICATE)
+    - date_from: Filter flags created on or after this date (ISO format)
+    - date_to: Filter flags created on or before this date (ISO format)
+    - resolved_by: Filter by assigned moderator (staff email who resolved/is assigned)
 
     Returns:
     - items: List of flagged content with AI scores and details
@@ -89,7 +133,27 @@ async def get_flagged_content(
         if review_type:
             filters.append(ContentFlag.review_type == review_type)
 
+        if flag_type:
+            try:
+                from ...models.content_flag import FlagType as ModelFlagType
+                filters.append(ContentFlag.flag_type == ModelFlagType(flag_type))
+            except ValueError:
+                raise HTTPException(status_code=400, detail=f"Invalid flag_type: {flag_type}")
+
         filters.append(ContentFlag.confidence_score >= min_score)
+
+        if max_score is not None:
+            filters.append(ContentFlag.confidence_score <= max_score)
+
+        # Date range filters
+        if date_from:
+            filters.append(ContentFlag.created_at >= date_from)
+        if date_to:
+            filters.append(ContentFlag.created_at <= date_to)
+
+        # Assigned moderator filter
+        if resolved_by:
+            filters.append(ContentFlag.resolved_by == resolved_by)
 
         if filters:
             from sqlalchemy import and_
@@ -162,6 +226,8 @@ async def get_flag_details(
         if not flag:
             raise HTTPException(status_code=404, detail="Flag not found")
 
+        review_content = await build_review_content(flag, db)
+
         return ContentFlagResponse(
             id=flag.id,
             review_id=flag.review_id,
@@ -176,7 +242,8 @@ async def get_flag_details(
             is_correct_flag=flag.is_correct_flag,
             staff_feedback=flag.staff_feedback,
             created_at=flag.created_at,
-            updated_at=flag.updated_at
+            updated_at=flag.updated_at,
+            review_content=review_content,
         )
 
     except HTTPException:
@@ -186,6 +253,7 @@ async def get_flag_details(
         raise HTTPException(status_code=500, detail="Failed to fetch flag details")
 
 
+@router.get("/{flag_id}/resolve", response_model=ContentFlagResponse)
 @router.patch("/{flag_id}/resolve", response_model=ContentFlagResponse)
 async def resolve_flag(
     flag_id: int,
@@ -264,6 +332,7 @@ async def resolve_flag(
         raise HTTPException(status_code=500, detail="Failed to resolve flag")
 
 
+@router.get("/{flag_id}/feedback", response_model=ContentFlagResponse)
 @router.post("/{flag_id}/feedback", response_model=ContentFlagResponse)
 async def submit_flag_feedback(
     flag_id: int,

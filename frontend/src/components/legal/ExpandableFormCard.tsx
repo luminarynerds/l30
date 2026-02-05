@@ -1,0 +1,296 @@
+import { useState } from 'react'
+import { Heart, MessageCircle, ChevronDown, FileText, ExternalLink } from 'lucide-react'
+import { LegalForm } from '@/services/legal-api'
+import CollapsibleSection from './CollapsibleSection'
+import SaveButton from './SaveButton'
+import GlossaryTermLink from './GlossaryTermLink'
+import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
+
+interface ExpandableFormCardProps {
+  form: LegalForm
+  onFeedback?: (formId: number, wasHelpful: boolean) => void
+}
+
+const difficultyColors = {
+  simple: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
+  moderate: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
+  complex: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
+}
+
+export default function ExpandableFormCard({
+  form,
+  onFeedback,
+}: ExpandableFormCardProps): React.ReactElement {
+  const [isExpanded, setIsExpanded] = useState(false)
+  const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean | null>(null)
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
+  const { searchTerms } = useGlossaryTerms()
+
+  const handleFeedback = (wasHelpful: boolean) => {
+    onFeedback?.(form.id, wasHelpful)
+    setFeedbackSubmitted(wasHelpful)
+  }
+
+  const toggleSection = (sectionId: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionId]: !prev[sectionId],
+    }))
+  }
+
+  const difficultyColor = difficultyColors[form.difficulty_level as keyof typeof difficultyColors] || difficultyColors.moderate
+
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors">
+      {/* Header */}
+      <div className="p-6 border-b border-lsc-border dark:border-earth-700">
+        <div className="flex items-start gap-4">
+          <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg flex-shrink-0">
+            <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="text-left group"
+            >
+              <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
+                {form.plain_language_title || form.title}
+              </h3>
+            </button>
+            {form.description && (
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                {form.description}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {form.form_number && (
+                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                  {form.form_number}
+                </span>
+              )}
+              {form.topic_name && (
+                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                  {form.topic_name}
+                </span>
+              )}
+              <span className={`px-2 py-0.5 rounded text-xs font-medium ${difficultyColor}`}>
+                {form.difficulty_level}
+              </span>
+              {form.filing_fee !== null && form.filing_fee > 0 && (
+                <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
+                  Fee: ${form.filing_fee}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Expand button and form link */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {form.form_url && (
+              <a
+                href={form.form_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded transition-colors"
+                title="Open form"
+              >
+                <ExternalLink className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              </a>
+            )}
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded transition-colors"
+              aria-label={isExpanded ? 'Collapse' : 'Expand'}
+            >
+              <ChevronDown
+                className={`w-5 h-5 text-lsc-dark dark:text-earth-50 transition-transform ${
+                  isExpanded ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Expanded sections */}
+      {isExpanded && (
+        <div className="px-6 py-4 space-y-3 border-t border-lsc-border dark:border-earth-700">
+          {/* When to use section */}
+          {form.when_to_use && (
+            <CollapsibleSection
+              title="When to Use This Form"
+              badge="Info"
+              isOpen={expandedSections['when'] || false}
+              onToggle={() => toggleSection('when')}
+              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+            >
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{form.when_to_use}</p>
+            </CollapsibleSection>
+          )}
+
+          {/* Instructions section */}
+          {form.instructions_url && (
+            <CollapsibleSection
+              title="Instructions"
+              badge="Guide"
+              isOpen={expandedSections['instructions'] || false}
+              onToggle={() => toggleSection('instructions')}
+              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+            >
+              <a
+                href={form.instructions_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+              >
+                Open form instructions
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </CollapsibleSection>
+          )}
+
+          {/* Jurisdiction section */}
+          {form.jurisdiction && (
+            <CollapsibleSection
+              title="Court Information"
+              badge={form.jurisdiction}
+              isOpen={expandedSections['jurisdiction'] || false}
+              onToggle={() => toggleSection('jurisdiction')}
+              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+            >
+              <div className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p>
+                  <strong>Jurisdiction:</strong> {form.jurisdiction}
+                </p>
+                {form.status && (
+                  <p>
+                    <strong>Status:</strong> <span className="capitalize">{form.status}</span>
+                  </p>
+                )}
+              </div>
+            </CollapsibleSection>
+          )}
+
+          {/* Languages section */}
+          {form.languages_available && form.languages_available.length > 0 && (
+            <CollapsibleSection
+              title="Available Languages"
+              badge={form.languages_available.length.toString()}
+              isOpen={expandedSections['languages'] || false}
+              onToggle={() => toggleSection('languages')}
+              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+            >
+              <div className="flex flex-wrap gap-2">
+                {form.languages_available.map((lang) => (
+                  <span
+                    key={lang}
+                    className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 rounded text-xs text-lsc-dark dark:text-lsc-cream"
+                  >
+                    {lang}
+                  </span>
+                ))}
+              </div>
+            </CollapsibleSection>
+          )}
+
+          {/* Tips section */}
+          <CollapsibleSection
+            title="Common Tips"
+            badge="Help"
+            isOpen={expandedSections['tips'] || false}
+            onToggle={() => toggleSection('tips')}
+            className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
+          >
+            <ul className="space-y-2 text-sm text-blue-900 dark:text-blue-200">
+              <li className="flex gap-2">
+                <span className="flex-shrink-0">•</span>
+                <span>Fill out all required fields completely and clearly</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="flex-shrink-0">•</span>
+                <span>Use black or blue ink if printing</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="flex-shrink-0">•</span>
+                <span>Keep copies for your records</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="flex-shrink-0">•</span>
+                <span>If unsure about any field, consult the instructions</span>
+              </li>
+            </ul>
+          </CollapsibleSection>
+
+          {/* Legal terms glossary */}
+          {(() => {
+            const relevantTerms = searchTerms('court affidavit summons testimony')
+            return relevantTerms.length > 0 ? (
+              <CollapsibleSection
+                title="Legal Terms Explained"
+                badge={relevantTerms.length.toString()}
+                isOpen={expandedSections['glossary'] || false}
+                onToggle={() => toggleSection('glossary')}
+                className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800"
+              >
+                <div className="space-y-3 text-sm">
+                  {relevantTerms.slice(0, 3).map((term) => (
+                    <div key={term.term} className="text-amber-900 dark:text-amber-200">
+                      <GlossaryTermLink
+                        term={term.term}
+                        definition={term.definition}
+                        className="font-semibold"
+                      />
+                      <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">
+                        {term.definition}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CollapsibleSection>
+            ) : null
+          })()}
+        </div>
+      )}
+
+      {/* Footer */}
+      <div className="px-6 py-4 bg-lsc-cream/50 dark:bg-earth-900/50 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
+        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+          <span className="inline-flex items-center gap-1">Form available in {form.languages_available?.length || 1} language(s)</span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <SaveButton
+            id={form.id}
+            type="form"
+            title={form.title || form.plain_language_title || 'Form'}
+            description={form.description}
+            showLabel={true}
+          />
+
+          {feedbackSubmitted === null ? (
+            <>
+              <button
+                onClick={() => handleFeedback(true)}
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                title="This form was helpful"
+              >
+                <Heart className="w-3 h-3" />
+                Helpful
+              </button>
+              <button
+                onClick={() => handleFeedback(false)}
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                title="This form was not helpful"
+              >
+                <MessageCircle className="w-3 h-3" />
+                Not helpful
+              </button>
+            </>
+          ) : (
+            <span className="text-xs text-green-600 dark:text-green-400 font-medium">✓ Feedback recorded</span>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

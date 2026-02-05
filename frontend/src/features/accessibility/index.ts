@@ -29,14 +29,32 @@
 // ============================================================================
 
 /**
- * Provider component - wrap your app with this
+ * Legacy provider component (deprecated - use UnifiedAccessibilityProvider)
  */
 export { AccessibilityProvider } from './context/AccessibilityContext';
 
 /**
- * Main hook for accessing settings
+ * Unified provider component - consolidates both accessibility systems
+ */
+export {
+  UnifiedAccessibilityProvider,
+  UnifiedAccessibilityContext,
+} from './context/UnifiedAccessibilityContext';
+export type { UnifiedAccessibilityContextType } from './context/UnifiedAccessibilityContext';
+
+/**
+ * Legacy hook for accessing settings (deprecated - use useUnifiedAccessibility)
  */
 export { useAccessibility } from './hooks/useAccessibility';
+
+/**
+ * Unified hook for accessing settings - works with both modern and legacy presets
+ */
+export {
+  useUnifiedAccessibility,
+  useNeurodivergentSettings,
+} from './hooks/useUnifiedAccessibility';
+export type { UseUnifiedAccessibilityReturn } from './hooks/useUnifiedAccessibility';
 
 // ============================================================================
 // Type Exports

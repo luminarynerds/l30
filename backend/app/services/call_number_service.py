@@ -1,8 +1,8 @@
 """
 Call Number Sorting Service
 
-Implements sorting algorithms for Library of Congress (LC) and Dewey Decimal
-call numbers to ensure proper shelf ordering in library catalogs.
+Implements sorting algorithms for Library of Congress (LC), Dewey Decimal,
+and Manga/Graphic Novel call numbers to ensure proper shelf ordering in library catalogs.
 
 Library of Congress Call Number Format:
 - Class letters (1-3): A, AB, ABC
@@ -19,6 +19,17 @@ Dewey Decimal Call Number Format:
 - Date/volume: 2024
 
 Example Dewey: 813.54 S655m 2020
+
+Manga/Graphic Novel Call Number Format:
+- Prefix: GN, MANGA, or COMIC
+- Series title or author: (Author Name | Series Name)
+- Volume number: v.1, v.2, etc.
+- Optional year
+
+Example Manga:
+  GN NARUTO v.1
+  MANGA "Attack on Titan" v.3
+  COMIC "Spider-Man" v.42 2020
 """
 
 import re
@@ -98,6 +109,33 @@ class ParsedDeweyCallNumber:
         )
 
 
+@dataclass
+class ParsedMangaCallNumber:
+    """Parsed components of a Manga/Graphic Novel call number."""
+
+    prefix: str  # GN, MANGA, COMIC
+    series_name: str  # Series or author name
+    volume_number: Optional[int]  # Volume number (numeric for proper sorting)
+    year: Optional[int]
+    copy: Optional[int]
+    raw: str
+
+    def sort_key(self) -> Tuple:
+        """
+        Generate a tuple for sorting Manga call numbers.
+
+        Returns tuple that can be compared with < > operators
+        for proper shelf order. Volumes are sorted numerically.
+        """
+        return (
+            self.prefix,  # GN, MANGA, COMIC
+            self.series_name.lower(),  # Series name, case-insensitive
+            self.volume_number or 0,  # Volume number (0 if not specified)
+            self.year or 0,  # Year
+            self.copy or 0,  # Copy number
+        )
+
+
 class CallNumberService:
     """
     Service for parsing and sorting library call numbers.
@@ -154,6 +192,26 @@ class CallNumberService:
         (?P<year>\d{4})?                   # Year
         \s*
         (?:v\.?\s*(?P<volume>\d+))?        # Volume
+        \s*
+        (?:c\.?\s*(?P<copy>\d+))?          # Copy number
+        \s*
+        $
+        """,
+        re.VERBOSE | re.IGNORECASE,
+    )
+
+    # Manga/Graphic Novel call number regex pattern
+    # Matches: GN NARUTO v.1, MANGA "Attack on Titan" v.3, COMIC Spider-Man v.42 2020
+    MANGA_PATTERN = re.compile(
+        r"""
+        ^
+        (?P<prefix>GN|MANGA|COMIC)         # Prefix: GN, MANGA, or COMIC
+        \s+
+        (?:["']?(?P<series_name>[^"'\d]+?)["']?)  # Series/author name
+        \s*
+        (?:v\.?\s*(?P<volume>\d+))?        # Volume number
+        \s*
+        (?P<year>\d{4})?                   # Year
         \s*
         (?:c\.?\s*(?P<copy>\d+))?          # Copy number
         \s*
@@ -278,6 +336,56 @@ class CallNumberService:
         )
 
     @classmethod
+    def parse_manga_call_number(cls, call_number: str) -> ParsedMangaCallNumber:
+        """
+        Parse a Manga/Graphic Novel call number into sortable components.
+
+        Args:
+            call_number: Raw call number string
+
+        Returns:
+            ParsedMangaCallNumber with extracted components
+
+        Examples:
+            >>> CallNumberService.parse_manga_call_number("GN NARUTO v.1")
+            ParsedMangaCallNumber(prefix='GN', series_name='NARUTO', volume_number=1, ...)
+
+            >>> CallNumberService.parse_manga_call_number('MANGA "Attack on Titan" v.3')
+            ParsedMangaCallNumber(prefix='MANGA', series_name='Attack on Titan', volume_number=3, ...)
+        """
+        call_number = call_number.strip()
+        match = cls.MANGA_PATTERN.match(call_number)
+
+        if not match:
+            # Return a minimal parsed result for non-matching strings
+            return ParsedMangaCallNumber(
+                prefix="GN",
+                series_name=call_number,
+                volume_number=None,
+                year=None,
+                copy=None,
+                raw=call_number,
+            )
+
+        series_name = match.group("series_name")
+        if series_name:
+            series_name = series_name.strip()
+        else:
+            series_name = ""
+
+        volume_str = match.group("volume")
+        volume_number = int(volume_str) if volume_str else None
+
+        return ParsedMangaCallNumber(
+            prefix=match.group("prefix").upper(),
+            series_name=series_name,
+            volume_number=volume_number,
+            year=int(match.group("year")) if match.group("year") else None,
+            copy=int(match.group("copy")) if match.group("copy") else None,
+            raw=call_number,
+        )
+
+    @classmethod
     def is_lc_call_number(cls, call_number: str) -> bool:
         """
         Determine if a call number is Library of Congress format.
@@ -316,13 +424,31 @@ class CallNumberService:
         return bool(re.match(r"^\d{3}", call_number))
 
     @classmethod
+    def is_manga_call_number(cls, call_number: str) -> bool:
+        """
+        Determine if a call number is Manga/Graphic Novel format.
+
+        Manga call numbers start with GN, MANGA, or COMIC prefix.
+
+        Args:
+            call_number: Call number string to check
+
+        Returns:
+            True if the call number appears to be Manga format
+        """
+        if not call_number:
+            return False
+        call_number = call_number.strip()
+        # Manga/GN starts with GN, MANGA, or COMIC
+        return bool(re.match(r"^(GN|MANGA|COMIC)\s", call_number, re.IGNORECASE))
+
+    @classmethod
     def get_sort_key(cls, call_number: str) -> Tuple:
         """
-        Get a sort key for any call number (LC or Dewey).
+        Get a sort key for any call number (LC, Dewey, or Manga).
 
         Automatically detects the call number type and returns
-        an appropriate sort key. LC and Dewey sort separately
-        with LC coming before Dewey alphabetically.
+        an appropriate sort key. Sort order: Manga, LC, Dewey, Unknown.
 
         Args:
             call_number: Call number string
@@ -333,14 +459,18 @@ class CallNumberService:
         if not call_number:
             return ("ZZZ", 0)  # Empty sorts to end
 
-        if cls.is_lc_call_number(call_number):
-            parsed = cls.parse_lc_call_number(call_number)
-            # Prefix with 'A' to sort LC before Dewey
+        if cls.is_manga_call_number(call_number):
+            parsed = cls.parse_manga_call_number(call_number)
+            # Prefix with 'A' to sort Manga first
             return ("A",) + parsed.sort_key()
+        elif cls.is_lc_call_number(call_number):
+            parsed = cls.parse_lc_call_number(call_number)
+            # Prefix with 'B' to sort LC after Manga
+            return ("B",) + parsed.sort_key()
         elif cls.is_dewey_call_number(call_number):
             parsed = cls.parse_dewey_call_number(call_number)
-            # Prefix with 'B' to sort Dewey after LC
-            return ("B",) + parsed.sort_key()
+            # Prefix with 'C' to sort Dewey after LC
+            return ("C",) + parsed.sort_key()
         else:
             # Unknown format - sort alphabetically at end
             return ("Z", call_number)
@@ -493,6 +623,65 @@ class CallNumberService:
         return "".join(parts)
 
     @classmethod
+    def normalize_manga_call_number(cls, call_number: str) -> str:
+        """
+        Normalize a Manga/Graphic Novel call number to standard format.
+
+        Args:
+            call_number: Raw call number
+
+        Returns:
+            Normalized call number string
+
+        Example:
+            >>> CallNumberService.normalize_manga_call_number("gn naruto v.1")
+            'GN NARUTO v.1'
+        """
+        parsed = cls.parse_manga_call_number(call_number)
+
+        parts = [parsed.prefix]
+        parts.append(f" {parsed.series_name}")
+
+        if parsed.volume_number is not None:
+            parts.append(f" v.{parsed.volume_number}")
+
+        if parsed.year:
+            parts.append(f" {parsed.year}")
+
+        if parsed.copy:
+            parts.append(f" c.{parsed.copy}")
+
+        return "".join(parts)
+
+    @classmethod
+    def format_manga_spine_label(cls, call_number: str) -> str:
+        """
+        Format a Manga call number for spine label printing.
+
+        Provides a compact format suitable for printing on spine labels.
+
+        Args:
+            call_number: Call number string
+
+        Returns:
+            Formatted spine label text
+
+        Example:
+            >>> CallNumberService.format_manga_spine_label("GN NARUTO v.1")
+            'GN\nNARUTO\nv.1'
+        """
+        parsed = cls.parse_manga_call_number(call_number)
+
+        # Multi-line format for spine labels
+        lines = [parsed.prefix]
+        lines.append(parsed.series_name.upper() if parsed.series_name else "")
+
+        if parsed.volume_number is not None:
+            lines.append(f"v.{parsed.volume_number}")
+
+        return "\n".join(line for line in lines if line)
+
+    @classmethod
     def get_shelf_location_range(
         cls,
         call_number: str,
@@ -548,6 +737,21 @@ class CallNumberService:
             else:
                 # Return unit range
                 return (f"{num:03d}", f"{num:03d}")
+
+        elif cls.is_manga_call_number(call_number):
+            parsed = cls.parse_manga_call_number(call_number)
+
+            if range_type == "class":
+                # Return the prefix (GN, MANGA, COMIC)
+                return (parsed.prefix, parsed.prefix)
+            elif range_type == "subclass":
+                # Return prefix + first letter of series
+                first_letter = parsed.series_name[0].upper() if parsed.series_name else ""
+                label = f"{parsed.prefix} {first_letter}"
+                return (label, label)
+            else:
+                # Return series name range
+                return (parsed.series_name, parsed.series_name)
 
         return (call_number, call_number)
 

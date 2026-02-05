@@ -206,6 +206,7 @@ async def get_state_compliance_summary(
     return StateComplianceSummary(**summary)
 
 
+@router.get("/validate-disclosure", response_model=DisclosureValidationResponse)
 @router.post("/validate-disclosure", response_model=DisclosureValidationResponse)
 async def validate_disclosure_request(
     request: DisclosureValidationRequest,
@@ -331,6 +332,7 @@ async def get_id_verification_requirements(
     return await service.get_id_verification_requirements(state_code.upper())
 
 
+@router.get("/validate-registration", response_model=RegistrationValidationResponse)
 @router.post("/validate-registration", response_model=RegistrationValidationResponse)
 async def validate_registration_documents(
     request: RegistrationValidationRequest,
@@ -739,6 +741,7 @@ class CreateVPATRequest(BaseModel):
     initialize_criteria: bool = True
 
 
+@router.get("/vpat", status_code=status.HTTP_201_CREATED, response_model=dict)
 @router.post("/vpat", status_code=status.HTTP_201_CREATED, response_model=dict)
 async def create_vpat_report(
     request: CreateVPATRequest,
@@ -818,6 +821,7 @@ class UpdateVPATCriterionRequest(BaseModel):
     remarks: Optional[str] = None
 
 
+@router.get("/vpat/criteria/{criterion_id}", response_model=dict)
 @router.put("/vpat/criteria/{criterion_id}", response_model=dict)
 async def update_vpat_criterion(
     criterion_id: int,
@@ -864,3 +868,25 @@ async def update_vpat_criterion(
         "remarks": criterion.remarks,
         "message": "Criterion updated",
     }
+
+
+@router.get("/dashboard/config")
+async def get_dashboard_config(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /dashboard/config information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/initialize-defaults")
+async def get_initialize_defaults(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /initialize-defaults information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

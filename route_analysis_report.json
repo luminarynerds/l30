@@ -1,0 +1,11181 @@
+{
+  "total_endpoints": 1226,
+  "total_issues": 27,
+  "method_stats": {
+    "POST": 550,
+    "PUT": 73,
+    "GET": 1226,
+    "DELETE": 96,
+    "PATCH": 60
+  },
+  "issues": [
+    {
+      "path": "",
+      "files": [
+        "ai_tools.py",
+        "announcements.py",
+        "board_committees.py",
+        "book_challenges.py",
+        "branches.py",
+        "catalog.py",
+        "cohorts.py",
+        "consortiums.py",
+        "equipment.py",
+        "events.py",
+        "homebound_volunteers.py",
+        "indie_reading_lists.py",
+        "knowledge_base.py",
+        "learning_paths.py",
+        "organization_features.py",
+        "permissions.py",
+        "public_records.py",
+        "reading_programs.py",
+        "roles.py",
+        "rooms.py",
+        "rubrics.py",
+        "sparql.py",
+        "staff.py",
+        "staff_rooms.py",
+        "users.py"
+      ],
+      "current_methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/admin/dnd/global",
+      "files": [
+        "sms.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/admin/templates/{notification_type}",
+      "files": [
+        "sms.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/certification-types/{type_id}",
+      "files": [
+        "staff_makerspace.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/configs/{config_key}",
+      "files": [
+        "ai_settings.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/consumables/{consumable_id}",
+      "files": [
+        "staff_makerspace.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/dashboard/config",
+      "files": [
+        "state_compliance.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/equipment/{equipment_id}",
+      "files": [
+        "staff_rooms.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/incidents/{incident_id}",
+      "files": [
+        "staff_makerspace.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/interests/mine",
+      "files": [
+        "marketing.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/me",
+      "files": [
+        "auth.py",
+        "users.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/members/{member_id}/white-label",
+      "files": [
+        "consortiums.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/notifications/{notification_id}/read",
+      "files": [
+        "strategic.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/patrons/{patron_id}",
+      "files": [
+        "staff.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/patrons/{patron_id}/address-status",
+      "files": [
+        "print_notices.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/patrons/{patron_id}/notice-preference",
+      "files": [
+        "print_notices.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/patrons/{patron_id}/payment-plan",
+      "files": [
+        "staff_fines.py"
+      ],
+      "current_methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/plans/{plan_id}/goals/reorder",
+      "files": [
+        "strategic.py",
+        "strategic_goals.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/preferences",
+      "files": [
+        "cannabis_strains.py",
+        "learning_lessons.py",
+        "marketing.py",
+        "notifications.py",
+        "sms.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/resources/{resource_id}",
+      "files": [
+        "makerspace.py",
+        "staff_makerspace.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/vpat/criteria/{criterion_id}",
+      "files": [
+        "state_compliance.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/{agent_id}",
+      "files": [
+        "library_agents.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/{branch_id}/hours/{day_of_week}",
+      "files": [
+        "branches.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/{challenge_id}",
+      "files": [
+        "book_challenges.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/{committee_id}/members/{member_id}",
+      "files": [
+        "board_committees.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/{patron_id}/estate-contact",
+      "files": [
+        "staff_patrons_account.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/{patron_id}/settings",
+      "files": [
+        "staff_patrons_account.py"
+      ],
+      "current_methods": [
+        "GET",
+        "PUT"
+      ],
+      "suggested_methods": [
+        "DELETE"
+      ]
+    }
+  ],
+  "all_routes": {
+    "/funds": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "acquisition.py"
+      ]
+    },
+    "/funds/{fund_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "acquisition.py"
+      ]
+    },
+    "/funds/rollover": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "acquisition.py"
+      ]
+    },
+    "/external-search": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "acquisition_external.py"
+      ]
+    },
+    "/isbn-lookup/{isbn}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "acquisition_external.py"
+      ]
+    },
+    "/isbn-validate/{isbn}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "acquisition_external.py"
+      ]
+    },
+    "/check-catalog/{isbn}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "acquisition_external.py"
+      ]
+    },
+    "/isbn-lookup/bulk": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "acquisition_external.py"
+      ]
+    },
+    "/purchase-orders": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/purchase-orders/{po_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/purchase-orders/{po_id}/items": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/purchase-orders/{po_id}/items/{item_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/purchase-orders/{po_id}/budget-validation": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/funds/{fund_id}/budget-check": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/purchase-orders/{po_id}/approve": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/purchase-orders/{po_id}/reject": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/purchase-orders/{po_id}/submit": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/purchase-orders/{po_id}/receive": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/purchase-orders/{po_id}/pdf": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/purchase-orders/{po_id}/email-vendor": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "acquisition_po.py"
+      ]
+    },
+    "/selection-list": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "acquisition_selection.py"
+      ]
+    },
+    "/selection-list/{item_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "acquisition_selection.py"
+      ]
+    },
+    "/selection-list/convert-to-po": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "acquisition_selection.py"
+      ]
+    },
+    "/vendors": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "acquisition_vendors.py",
+        "database_subscriptions.py"
+      ]
+    },
+    "/vendors/{vendor_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH",
+        "PUT"
+      ],
+      "files": [
+        "acquisition_vendors.py",
+        "database_subscriptions.py"
+      ]
+    },
+    "/configs": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "ai_settings.py"
+      ]
+    },
+    "/configs/{config_key}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "ai_settings.py"
+      ]
+    },
+    "/ollama/status": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "ai_settings.py"
+      ]
+    },
+    "/test-generation": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "ai_settings.py"
+      ]
+    },
+    "/ollama/pull-model": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "ai_settings.py"
+      ]
+    },
+    "/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "ai_settings.py",
+        "book_challenges.py",
+        "gutenberg.py",
+        "learning_gamification.py",
+        "link_health.py",
+        "reading.py",
+        "users.py"
+      ]
+    },
+    "": {
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "files": [
+        "ai_tools.py",
+        "announcements.py",
+        "board_committees.py",
+        "book_challenges.py",
+        "branches.py",
+        "catalog.py",
+        "cohorts.py",
+        "consortiums.py",
+        "equipment.py",
+        "events.py",
+        "homebound_volunteers.py",
+        "indie_reading_lists.py",
+        "knowledge_base.py",
+        "learning_paths.py",
+        "organization_features.py",
+        "permissions.py",
+        "public_records.py",
+        "reading_programs.py",
+        "roles.py",
+        "rooms.py",
+        "rubrics.py",
+        "sparql.py",
+        "staff.py",
+        "staff_rooms.py",
+        "users.py"
+      ]
+    },
+    "/{tool_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "ai_tools.py"
+      ]
+    },
+    "/{tool_id}/chat": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "ai_tools.py"
+      ]
+    },
+    "/admin/tools/{tool_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "ai_tools.py"
+      ]
+    },
+    "/admin/tools/stats/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "ai_tools.py"
+      ]
+    },
+    "/{announcement_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "announcements.py"
+      ]
+    },
+    "/admin/announcements/stats/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "announcements.py"
+      ]
+    },
+    "/endpoints": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "api_status.py"
+      ]
+    },
+    "/dashboard": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "api_status.py",
+        "cipa_compliance.py",
+        "database_subscriptions.py",
+        "gutenberg.py",
+        "outreach.py",
+        "rfid.py",
+        "state_compliance.py",
+        "strategic.py",
+        "strategic_board.py",
+        "streaming.py",
+        "usage_statistics.py"
+      ]
+    },
+    "/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "api_status.py",
+        "homebound_reports.py"
+      ]
+    },
+    "/reversible-actions": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "audit_reversal.py"
+      ]
+    },
+    "/{audit_log_id}/reversible": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "audit_reversal.py"
+      ]
+    },
+    "/{audit_log_id}/can-revert": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "audit_reversal.py"
+      ]
+    },
+    "/{audit_log_id}/revert": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "audit_reversal.py"
+      ]
+    },
+    "/{audit_log_id}/reversal-preview": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "audit_reversal.py"
+      ]
+    },
+    "/register": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py",
+        "homebound_volunteers.py"
+      ]
+    },
+    "/refresh": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py"
+      ]
+    },
+    "/reset-password": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py"
+      ]
+    },
+    "/verify-email": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py"
+      ]
+    },
+    "/resend-verification": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py"
+      ]
+    },
+    "/sessions": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py",
+        "book_drop.py",
+        "rfid.py"
+      ]
+    },
+    "/sessions/revoke-all-others": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py"
+      ]
+    },
+    "/me": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "auth.py",
+        "users.py"
+      ]
+    },
+    "/change-password": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py"
+      ]
+    },
+    "/forgot-password": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py"
+      ]
+    },
+    "/login": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py"
+      ]
+    },
+    "/logout": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "auth.py"
+      ]
+    },
+    "/sessions/{session_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "auth.py",
+        "book_drop.py",
+        "rfid.py"
+      ]
+    },
+    "/members": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/members/{member_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH",
+        "PUT"
+      ],
+      "files": [
+        "board.py",
+        "consortiums.py"
+      ]
+    },
+    "/meetings": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/agenda": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/documents": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/minutes": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/votes": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/votes/{vote_id}/cast": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/votes/{vote_id}/open": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/votes/{vote_id}/close": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/votes/{vote_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/brief": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/checklist": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/attendance": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/quorum": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/action-items": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/action-items": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/action-items/{action_item_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/action-items/{action_item_id}/status": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/notice/generate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/notice/post": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/notice/compliance": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/notices/compliance-report": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/notice/publish": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/notice/posting/{location}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/agenda/pdf": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/minutes/pdf": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/notice/pdf": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/votes/{vote_id}/pdf": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/packet/pdf": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/documents/{document_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/documents/{document_id}/archive": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/documents/{document_id}/publish": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/attendance/{attendance_id}/absent": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/attendance/{attendance_id}/checkin": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/attendance/{attendance_id}/checkout": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/cancel": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/minutes": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/meetings/{meeting_id}/minutes/approve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board.py"
+      ]
+    },
+    "/{committee_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "board_committees.py"
+      ]
+    },
+    "/{committee_id}/members": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_committees.py"
+      ]
+    },
+    "/{committee_id}/dissolve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_committees.py"
+      ]
+    },
+    "/{committee_id}/members/{member_id}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "board_committees.py"
+      ]
+    },
+    "/{committee_id}/members/{member_id}/remove": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_committees.py"
+      ]
+    },
+    "/{committee_id}/meetings": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board_committees.py"
+      ]
+    },
+    "/{committee_id}/documents": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board_committees.py"
+      ]
+    },
+    "/meetings/{meeting_id}/motions": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/motions/{motion_id}/second": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/motions/{motion_id}/open-discussion": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/motions/{motion_id}/close-discussion": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/motions/{motion_id}/record-outcome": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/motions/{motion_id}/table": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/motions/{motion_id}/refer": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/motions/{motion_id}/withdraw": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/motions/{motion_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/resolutions": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/resolutions/{resolution_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/resolutions/{resolution_id}/propose": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/resolutions/{resolution_id}/adopt": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/resolutions/{resolution_id}/publish": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/resolutions/{resolution_id}/supersede": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/resolutions/{resolution_id}/rescind": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_motions.py"
+      ]
+    },
+    "/meetings/{meeting_id}/comment-periods": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/meetings/{meeting_id}/public-comments/submit": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/meetings/{meeting_id}/public-comments": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/public-comments/pending": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/public-comments/{comment_id}/moderate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/public-comments/{comment_id}/read-into-record": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/public-comments/{comment_id}/staff-response": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/public-comments/{comment_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/meetings/{meeting_id}/public-comments/register-speaker": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/public-comments/{comment_id}/start-speaking": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/public-comments/{comment_id}/stop-speaking": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/comment-periods/{period_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/comment-periods/{period_id}/end": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/comment-periods/{period_id}/start": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "board_public_comments.py"
+      ]
+    },
+    "/public": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "book_challenges.py",
+        "reading_lists_public.py",
+        "staff_picks.py"
+      ]
+    },
+    "/public/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "book_challenges.py"
+      ]
+    },
+    "/{challenge_id}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "book_challenges.py"
+      ]
+    },
+    "/{challenge_id}/notes": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "book_challenges.py"
+      ]
+    },
+    "/locations": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/locations/{book_drop_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/sessions/active": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "book_drop.py",
+        "cipa_compliance.py"
+      ]
+    },
+    "/sessions/{session_id}/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/sessions/{session_id}/end": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "book_drop.py",
+        "rfid.py"
+      ]
+    },
+    "/sessions/{session_id}/checkin": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/sessions/{session_id}/batch": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/process-book-drop": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/sessions/{session_id}/results": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/exceptions": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/statistics": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "book_drop.py",
+        "edi.py"
+      ]
+    },
+    "/statistics/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "book_drop.py",
+        "content_flags.py"
+      ]
+    },
+    "/sip2-devices": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/sip2-devices/{device_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/sip2-devices/{device_id}/test": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/exceptions/{exception_id}/resolve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "book_drop.py"
+      ]
+    },
+    "/systems": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/systems/{system_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/systems/{system_id}/settings": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/regions": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/systems/{system_id}/regions": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/regions/{region_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}/is-open": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}/hours": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}/hours/{day_of_week}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}/closures": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}/settings": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/requests": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/requests/{request_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/requests/{request_id}/approve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/requests/{request_id}/pickup": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/requests/{request_id}/receive": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/requests/{request_id}/cancel": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/shipments": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/shipments/{shipment_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/shipments/{shipment_id}/items": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/shipments/{shipment_id}/ship": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/shipments/{shipment_id}/receive": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/transit/statistics": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}/statistics": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/systems/{system_id}/statistics": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/systems/{system_id}/comparison": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/systems/{system_id}/circulation-trend": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}/circulation-trend": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}/items": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}/inventory": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/{branch_id}/items-away": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "branches.py"
+      ]
+    },
+    "/disclaimers": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/age-verification/status": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/age-verification": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/strains": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/strains/{strain_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/strains/slug/{slug}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/strains/{strain_id}/similar": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/strains/{strain_id}/lineage": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/strains/{strain_id}/dispensaries": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/strains/{strain_id}/verify": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/strains/{strain_id}/terpenes": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/terpenes": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/terpenes/{terpene_name}/strains": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/strains/{strain_id}/reviews": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/reviews/my": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/reviews/{review_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "cannabis_strains.py",
+        "events.py"
+      ]
+    },
+    "/reviews/{review_id}/helpful": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/journal": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/consumption-log": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/lists": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py",
+        "favorites.py",
+        "staff_picks.py"
+      ]
+    },
+    "/lists/{list_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "cannabis_strains.py",
+        "favorites.py",
+        "staff_picks.py"
+      ]
+    },
+    "/preferences": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "cannabis_strains.py",
+        "learning_lessons.py",
+        "marketing.py",
+        "notifications.py",
+        "sms.py"
+      ]
+    },
+    "/education": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/education/{resource_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/conditions": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/conditions/{condition_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/conditions/{condition_id}/strains": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/discussions": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/discussions/{thread_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/questions": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/questions/faq": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/questions/{question_id}/answer": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/events": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/report": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/moderation/queue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py",
+        "events.py"
+      ]
+    },
+    "/moderation/reviews/{review_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/analytics/popular-strains": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/partners": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py",
+        "outreach.py"
+      ]
+    },
+    "/research": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/staff/training": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/drug-interactions": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/consumption-log/all": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/discussions/{thread_id}/replies": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/events/{event_id}/register": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/journal/{entry_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/lists/{list_id}/strains": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/lists/{list_id}/strains/{strain_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "cannabis_strains.py"
+      ]
+    },
+    "/items": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "catalog.py",
+        "linked_data.py"
+      ]
+    },
+    "/books": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/materials": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/search": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "catalog.py",
+        "gutenberg.py",
+        "overdrive.py",
+        "streaming.py",
+        "z3950_cataloging.py"
+      ]
+    },
+    "/barcode/{barcode}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "catalog.py",
+        "equipment.py"
+      ]
+    },
+    "/items/{item_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "catalog.py",
+        "linked_data.py"
+      ]
+    },
+    "/{item_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/advanced-search": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/search/advanced": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/special/new-arrivals": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/{item_id}/marc": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/export/marc": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/{item_id}/fetch-cover": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/covers/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/bulk-update": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/check-duplicates": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/covers/populate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "catalog.py"
+      ]
+    },
+    "/policy/accept": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cipa_compliance.py"
+      ]
+    },
+    "/policy/check": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cipa_compliance.py"
+      ]
+    },
+    "/policy/current": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "cipa_compliance.py"
+      ]
+    },
+    "/bypass": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cipa_compliance.py"
+      ]
+    },
+    "/session/start": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cipa_compliance.py"
+      ]
+    },
+    "/session/{session_id}/end": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cipa_compliance.py"
+      ]
+    },
+    "/report/generate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cipa_compliance.py"
+      ]
+    },
+    "/bypass/{bypass_id}/revoke": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "cipa_compliance.py"
+      ]
+    },
+    "/return/{checkout_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation.py",
+        "circulation_unified_router.py",
+        "equipment.py",
+        "streaming.py"
+      ]
+    },
+    "/checkouts/active": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "circulation.py"
+      ]
+    },
+    "/checkouts": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation.py",
+        "overdrive.py",
+        "staff_circulation.py",
+        "streaming.py"
+      ]
+    },
+    "/history": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "circulation.py",
+        "link_health.py",
+        "print_notices.py"
+      ]
+    },
+    "/fines": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation.py",
+        "staff_fines.py"
+      ]
+    },
+    "/fines/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "circulation.py"
+      ]
+    },
+    "/holds/active": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "circulation.py"
+      ]
+    },
+    "/holds": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation.py",
+        "overdrive.py"
+      ]
+    },
+    "/holds/aging-report": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "circulation.py"
+      ]
+    },
+    "/renew/{checkout_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation.py",
+        "circulation_unified_router.py",
+        "equipment.py"
+      ]
+    },
+    "/holds/pull-list": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "circulation.py"
+      ]
+    },
+    "/checkin": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation.py"
+      ]
+    },
+    "/checkout": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation.py",
+        "circulation_unified_router.py",
+        "equipment.py",
+        "staff_circulation.py"
+      ]
+    },
+    "/holds/process-expired": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation.py"
+      ]
+    },
+    "/holds/{hold_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "circulation.py",
+        "overdrive.py"
+      ]
+    },
+    "/jobs/process-expired-holds": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation.py"
+      ]
+    },
+    "/jobs/process-overdue-fines": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation.py"
+      ]
+    },
+    "/staff/checkout": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation_unified_router.py"
+      ]
+    },
+    "/staff/checkin/{checkout_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation_unified_router.py"
+      ]
+    },
+    "/staff/checkin-barcode": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation_unified_router.py"
+      ]
+    },
+    "/staff/override-renew/{checkout_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "circulation_unified_router.py"
+      ]
+    },
+    "/{cohort_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "cohorts.py"
+      ]
+    },
+    "/{cohort_id}/members/{user_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "cohorts.py"
+      ]
+    },
+    "/staff": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "community.py"
+      ]
+    },
+    "/staff/{staff_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "community.py"
+      ]
+    },
+    "/admin/staff/{staff_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "community.py"
+      ]
+    },
+    "/ernie": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "community.py"
+      ]
+    },
+    "/ernie/history": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "community.py"
+      ]
+    },
+    "/cookie": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "community.py"
+      ]
+    },
+    "/cookie/history": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "community.py"
+      ]
+    },
+    "/{consortium_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/{consortium_id}/settings": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/{consortium_id}/members": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/members/{member_id}/suspend": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/members/{member_id}/activate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/members/{member_id}/reciprocal-settings": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/members/{member_id}/can-borrow": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/patron-links": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/patron-links/{link_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/patron-links/{user_id}/{member_id}/block": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/{consortium_id}/billing/generate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/{consortium_id}/billing": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/billing/{billing_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/billing/create-invoice": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/billing/{billing_id}/pay": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/billing/{billing_id}/dispute": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/{consortium_id}/members/{member_id}/balance": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/{consortium_id}/financial-summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/members/{member_id}/white-label": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/white-label/by-domain": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/{consortium_id}/searchable-systems": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "consortiums.py"
+      ]
+    },
+    "/": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "content_flags.py",
+        "library_agents.py",
+        "patron_claims_returned.py"
+      ]
+    },
+    "/{flag_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "content_flags.py"
+      ]
+    },
+    "/{flag_id}/resolve": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "content_flags.py"
+      ]
+    },
+    "/{flag_id}/feedback": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "content_flags.py"
+      ]
+    },
+    "/statistics/by-type": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "content_flags.py"
+      ]
+    },
+    "/statistics/by-review-type": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "content_flags.py"
+      ]
+    },
+    "/proxy-configs": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "database_subscriptions.py"
+      ]
+    },
+    "/proxy-configs/{config_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "database_subscriptions.py"
+      ]
+    },
+    "/subscriptions": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "database_subscriptions.py"
+      ]
+    },
+    "/subscriptions/{subscription_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "database_subscriptions.py"
+      ]
+    },
+    "/public/list": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "database_subscriptions.py"
+      ]
+    },
+    "/public/{database_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "database_subscriptions.py"
+      ]
+    },
+    "/access/{database_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "database_subscriptions.py"
+      ]
+    },
+    "/subscriptions/{subscription_id}/usage": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "database_subscriptions.py"
+      ]
+    },
+    "/subscriptions/{subscription_id}/notifications": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "database_subscriptions.py"
+      ]
+    },
+    "/generate-proxy-url": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "database_subscriptions.py"
+      ]
+    },
+    "/protected": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "dependencies.py"
+      ]
+    },
+    "/profiles": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/profiles/{profile_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/profiles/vendor/{vendor_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/test-connection": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/send-order": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/transactions": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "edi.py",
+        "sip2.py"
+      ]
+    },
+    "/transactions/{transaction_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "edi.py",
+        "sip2.py"
+      ]
+    },
+    "/transactions/{transaction_id}/retry": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/process-inbound": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/invoices": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/invoices/{invoice_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/order-responses": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/shipment-notices": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/invoices/auto-approve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/invoices/batch-reconcile": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/invoices/{invoice_id}/approve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/invoices/{invoice_id}/dispute": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/invoices/{invoice_id}/reconcile": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "edi.py"
+      ]
+    },
+    "/available": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/{equipment_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/{equipment_id}/retire": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/{equipment_id}/availability": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/return/barcode/{barcode}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/checkouts/my": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/checkouts/patron/{patron_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py",
+        "streaming.py"
+      ]
+    },
+    "/agreements/my": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/agreements": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/agreements/{agreement_id}/sign": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/agreements/{agreement_id}/revoke": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/agreements/patron/{patron_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/reservations/my": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/{equipment_id}/reservations": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/{equipment_id}/maintenance": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/maintenance/due": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/alerts": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py",
+        "link_health.py",
+        "marketing.py",
+        "state_compliance.py"
+      ]
+    },
+    "/alerts/{alert_id}/acknowledge": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py",
+        "link_health.py"
+      ]
+    },
+    "/alerts/{alert_id}/resolve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py",
+        "link_health.py",
+        "state_compliance.py"
+      ]
+    },
+    "/alerts/process-overdue": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/reports/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/reports/utilization": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py",
+        "staff_makerspace.py",
+        "staff_rooms.py"
+      ]
+    },
+    "/reports/popular": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py",
+        "staff_reports.py"
+      ]
+    },
+    "/reports/condition-trends": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/reports/by-type": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/reports/overdue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/reports/maintenance": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/reports/patron/{patron_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/reports/dashboard": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "equipment.py"
+      ]
+    },
+    "/maintenance/{maintenance_id}/complete": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py",
+        "staff_makerspace.py"
+      ]
+    },
+    "/maintenance/{maintenance_id}/start": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py",
+        "staff_makerspace.py"
+      ]
+    },
+    "/reservations": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py",
+        "makerspace.py",
+        "staff_makerspace.py"
+      ]
+    },
+    "/maintenance": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "equipment.py",
+        "staff_makerspace.py"
+      ]
+    },
+    "/reservations/{reservation_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "equipment.py",
+        "makerspace.py",
+        "staff_rooms.py"
+      ]
+    },
+    "/tags": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "events.py",
+        "patron_segmentation.py",
+        "rfid.py"
+      ]
+    },
+    "/{event_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/{event_id}/related": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/{event_id}/register": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/{event_id}/registrations": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/{event_id}/register/{registration_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/{event_id}/registrations/{registration_id}/admin": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/{event_id}/reviews": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/{event_id}/reviews/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/reviews/{review_id}/moderate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/reviews/{review_id}/edit": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/reviews/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "events.py"
+      ]
+    },
+    "/favorites": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "favorites.py",
+        "gutenberg.py"
+      ]
+    },
+    "/reading-lists/share/{token}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "favorites.py"
+      ]
+    },
+    "/favorites/{catalog_item_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "favorites.py"
+      ]
+    },
+    "/lists/{list_id}/share/generate-token": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "favorites.py"
+      ]
+    },
+    "/reports/revenue-summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "financial_reports.py"
+      ]
+    },
+    "/reports/fine-trends": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "financial_reports.py"
+      ]
+    },
+    "/reports/payment-methods": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "financial_reports.py"
+      ]
+    },
+    "/reports/waived-fines": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "financial_reports.py"
+      ]
+    },
+    "/reports/outstanding-balances": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "financial_reports.py"
+      ]
+    },
+    "/reports/budget-vs-actual": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "financial_reports.py"
+      ]
+    },
+    "/reports/export/{report_type}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "financial_reports.py"
+      ]
+    },
+    "/cache/clear": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "financial_reports.py",
+        "staff_dashboard.py"
+      ]
+    },
+    "/books/{book_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "gutenberg.py"
+      ]
+    },
+    "/books/gutenberg/{gutenberg_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "gutenberg.py"
+      ]
+    },
+    "/popular": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "gutenberg.py"
+      ]
+    },
+    "/downloads": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "gutenberg.py"
+      ]
+    },
+    "/downloads/user/{user_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "gutenberg.py"
+      ]
+    },
+    "/sync/status": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "gutenberg.py",
+        "overdrive_staff.py"
+      ]
+    },
+    "/sync": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "gutenberg.py"
+      ]
+    },
+    "/favorites/{book_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "gutenberg.py"
+      ]
+    },
+    "/health": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "health.py",
+        "overdrive_webhooks.py"
+      ]
+    },
+    "/health/live": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "health.py"
+      ]
+    },
+    "/health/ready": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "health.py"
+      ]
+    },
+    "/health/startup": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "health.py"
+      ]
+    },
+    "/health/detailed": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "health.py"
+      ]
+    },
+    "/health/cache": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "health.py"
+      ]
+    },
+    "/health/cache/warm": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "health.py"
+      ]
+    },
+    "/applications": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/applications/my": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/enrollment/my": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/staff/applications": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/staff/applications/{application_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/staff/applications/{application_id}/review": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/staff/enrollments": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/staff/enrollments/{enrollment_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/staff/enrollments/{enrollment_id}/status": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/staff/enrollments/{enrollment_id}/preferences": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/item-requests/my": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/staff/enrollments/{enrollment_id}/item-requests": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/enrollment/my/pause": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/enrollment/my/preferences": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/enrollment/my/resume": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/item-requests": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_applications.py"
+      ]
+    },
+    "/staff/deliveries": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/deliveries/{delivery_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/deliveries/{delivery_id}/status": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/deliveries/{delivery_id}/items": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/deliveries/{delivery_id}/items/{item_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/routes": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/routes/{route_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/routes/{route_id}/assign-deliveries": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/routes/{route_id}/optimize": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/routes/{route_id}/status": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/deliveries/my": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/deliveries/my/{delivery_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/deliveries/my/tracking/{delivery_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/deliveries/my/upcoming": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/feedback/requiring-followup": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/staff/feedback/{feedback_id}/follow-up": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/deliveries/my/{delivery_id}/reschedule": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/deliveries/{delivery_id}/feedback": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_deliveries.py"
+      ]
+    },
+    "/patrons": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py",
+        "staff.py"
+      ]
+    },
+    "/volunteers": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/deliveries": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/full": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/volunteer-recognition": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/application-pipeline": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/satisfaction-metrics": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/analytics/deliveries": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/analytics/volunteers": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/analytics/service": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/route-suggestions": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/export/{export_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/export/{export_id}/download": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_reports.py"
+      ]
+    },
+    "/export": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_reports.py",
+        "privacy.py",
+        "reading.py",
+        "usage_statistics.py",
+        "users.py"
+      ]
+    },
+    "/my-profile": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "homebound_volunteers.py"
+      ]
+    },
+    "/{volunteer_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "homebound_volunteers.py"
+      ]
+    },
+    "/{volunteer_id}/status": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_volunteers.py"
+      ]
+    },
+    "/{volunteer_id}/schedule": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_volunteers.py"
+      ]
+    },
+    "/{volunteer_id}/schedule/{schedule_date}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "homebound_volunteers.py"
+      ]
+    },
+    "/{volunteer_id}/hours": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_volunteers.py"
+      ]
+    },
+    "/my-hours": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "homebound_volunteers.py"
+      ]
+    },
+    "/hours/{log_id}/verify": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "homebound_volunteers.py"
+      ]
+    },
+    "/authors/register": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_authors.py",
+        "indie_content.py"
+      ]
+    },
+    "/authors/me": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "indie_authors.py",
+        "indie_content.py"
+      ]
+    },
+    "/authors/me/dashboard": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_authors.py",
+        "indie_content.py"
+      ]
+    },
+    "/catalog": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_catalog.py",
+        "staff_catalog.py"
+      ]
+    },
+    "/catalog/{ebook_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_catalog.py"
+      ]
+    },
+    "/authors/{author_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_catalog.py",
+        "indie_engagement.py"
+      ]
+    },
+    "/catalog/{ebook_id}/recommendations": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_catalog.py"
+      ]
+    },
+    "/trending": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_catalog.py",
+        "indie_recommendations.py"
+      ]
+    },
+    "/cache/metrics": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_catalog.py",
+        "staff_dashboard.py"
+      ]
+    },
+    "/ebooks/mine": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_content.py",
+        "indie_ebooks.py"
+      ]
+    },
+    "/ebooks/mine/{ebook_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "indie_content.py",
+        "indie_ebooks.py"
+      ]
+    },
+    "/ebooks/mine/{ebook_id}/versions": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_content.py",
+        "indie_ebooks.py"
+      ]
+    },
+    "/ebooks/mine/{ebook_id}/versions/{version_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_content.py",
+        "indie_ebooks.py"
+      ]
+    },
+    "/ebooks": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_content.py",
+        "indie_ebooks.py"
+      ]
+    },
+    "/ebooks/mine/{ebook_id}/lending": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "indie_content.py",
+        "indie_ebooks.py"
+      ]
+    },
+    "/ebooks/mine/{ebook_id}/submit": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_content.py",
+        "indie_ebooks.py"
+      ]
+    },
+    "/ebooks/mine/{ebook_id}/unpublish": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_content.py",
+        "indie_ebooks.py"
+      ]
+    },
+    "/ebooks/mine/{ebook_id}/upload": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_content.py",
+        "indie_ebooks.py"
+      ]
+    },
+    "/ebooks/mine/{ebook_id}/versions/revert": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_content.py",
+        "indie_ebooks.py"
+      ]
+    },
+    "/book/{slug}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_search.py"
+      ]
+    },
+    "/book/{slug}/recommendations": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_search.py"
+      ]
+    },
+    "/author/{slug}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_search.py"
+      ]
+    },
+    "/author/{slug}/books": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_search.py"
+      ]
+    },
+    "/discover": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_search.py"
+      ]
+    },
+    "/genre/{genre}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_search.py"
+      ]
+    },
+    "/genres": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_search.py"
+      ]
+    },
+    "/collections": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_collections.py"
+      ]
+    },
+    "/collection/{slug}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_collections.py"
+      ]
+    },
+    "/feed": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_collections.py"
+      ]
+    },
+    "/feed.rss": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_collections.py"
+      ]
+    },
+    "/feed.atom": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_collections.py"
+      ]
+    },
+    "/embed/book/{book_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_collections.py"
+      ]
+    },
+    "/embed/author/{author_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_collections.py"
+      ]
+    },
+    "/sitemap.xml": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery.py",
+        "indie_discovery_search.py"
+      ]
+    },
+    "/book/{slug}/reviews": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_discovery_search.py"
+      ]
+    },
+    "/authors/{author_id}/follow": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_engagement.py",
+        "releases.py"
+      ]
+    },
+    "/authors/followed": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_engagement.py"
+      ]
+    },
+    "/books/{ebook_id}/rate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_engagement.py"
+      ]
+    },
+    "/books/{ebook_id}/reviews": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_engagement.py"
+      ]
+    },
+    "/borrow": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_lending.py"
+      ]
+    },
+    "/borrows/active": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_lending.py"
+      ]
+    },
+    "/waitlist/{ebook_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_lending.py"
+      ]
+    },
+    "/download/{access_token}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_lending.py"
+      ]
+    },
+    "/borrows/{borrow_id}/return": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_lending.py"
+      ]
+    },
+    "/borrows/{borrow_id}/review": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "indie_lending.py"
+      ]
+    },
+    "/borrows/{borrow_id}/review/restore": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_lending.py"
+      ]
+    },
+    "/staff/ebooks/{ebook_id}/marc": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "indie_marc.py"
+      ]
+    },
+    "/staff/ebooks/{ebook_id}/marc/export": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_marc.py"
+      ]
+    },
+    "/staff/marc/export-batch": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_marc.py"
+      ]
+    },
+    "/staff/marc/pending-cataloging": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_marc.py"
+      ]
+    },
+    "/{list_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "indie_reading_lists.py"
+      ]
+    },
+    "/recommendations": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_recommendations.py"
+      ]
+    },
+    "/top-rated": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_recommendations.py"
+      ]
+    },
+    "/by-genre/{genre}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_recommendations.py"
+      ]
+    },
+    "/similar-to/{ebook_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_recommendations.py"
+      ]
+    },
+    "/staff/review-queue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_review.py"
+      ]
+    },
+    "/staff/ebooks/{ebook_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_review.py"
+      ]
+    },
+    "/staff/ebooks/{ebook_id}/review": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_review.py"
+      ]
+    },
+    "/staff/authors/pending": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "indie_review.py"
+      ]
+    },
+    "/staff/authors/{author_id}/verify": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "indie_review.py"
+      ]
+    },
+    "/copies": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "inventory.py"
+      ]
+    },
+    "/copies/{copy_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "inventory.py"
+      ]
+    },
+    "/audits": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "inventory.py"
+      ]
+    },
+    "/audits/{audit_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "inventory.py"
+      ]
+    },
+    "/audits/{audit_id}/scan": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "inventory.py"
+      ]
+    },
+    "/audits/{audit_id}/complete": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "inventory.py"
+      ]
+    },
+    "/lookup/{barcode}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "inventory.py"
+      ]
+    },
+    "/copies/{copy_id}/condition": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "inventory.py"
+      ]
+    },
+    "/copies/{copy_id}/repair": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "inventory.py"
+      ]
+    },
+    "/copies/{copy_id}/withdraw": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "inventory.py"
+      ]
+    },
+    "/read-alikes": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "knowledge_base.py"
+      ]
+    },
+    "/faqs": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "knowledge_base.py"
+      ]
+    },
+    "/{entry_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "knowledge_base.py"
+      ]
+    },
+    "/{entry_id}/helpful": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "knowledge_base.py"
+      ]
+    },
+    "/admin/entries/{entry_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "knowledge_base.py"
+      ]
+    },
+    "/admin/entries/stats/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "knowledge_base.py"
+      ]
+    },
+    "/autocomplete": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "lcsh.py"
+      ]
+    },
+    "/validate": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "lcsh.py"
+      ]
+    },
+    "/browse": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "lcsh.py"
+      ]
+    },
+    "/courses": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/courses/{course_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/courses/{course_id}/prerequisites": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/admin/courses": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/modules/{module_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/modules/{module_id}/lessons": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/my-courses": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/external-resources": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/external-resources/{resource_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/external-resources/user/enrollments": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/courses/{course_id}/enroll": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/courses/{course_id}/modules": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/external-resources/{resource_id}/click": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/external-resources/{resource_id}/complete": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/external-resources/{resource_id}/rate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning.py"
+      ]
+    },
+    "/lessons/{lesson_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "learning.py",
+        "learning_lessons.py"
+      ]
+    },
+    "/certificates": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning_certificates.py"
+      ]
+    },
+    "/certificates/{cert_number}/verify": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning_certificates.py"
+      ]
+    },
+    "/certificates/{course_id}/download": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning_certificates.py"
+      ]
+    },
+    "/courses/{course_id}/certificate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning_certificates.py"
+      ]
+    },
+    "/my-achievements": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning_gamification.py"
+      ]
+    },
+    "/achievements": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning_gamification.py",
+        "reading.py"
+      ]
+    },
+    "/weekly-activity": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning_gamification.py"
+      ]
+    },
+    "/analytics": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning_gamification.py",
+        "strategic.py",
+        "strategic_board.py"
+      ]
+    },
+    "/lessons/{lesson_id}/complete": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning_lessons.py"
+      ]
+    },
+    "/{path_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "learning_paths.py"
+      ]
+    },
+    "/{path_id}/enroll": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning_paths.py"
+      ]
+    },
+    "/enrollments/my": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning_paths.py"
+      ]
+    },
+    "/{path_id}/progress": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning_paths.py"
+      ]
+    },
+    "/courses/{path_course_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "learning_paths.py"
+      ]
+    },
+    "/lessons/{lesson_id}/quiz/attempts": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "learning_quizzes.py"
+      ]
+    },
+    "/lessons/{lesson_id}/quiz/attempt": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning_quizzes.py"
+      ]
+    },
+    "/lessons/{lesson_id}/quiz/start": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning_quizzes.py"
+      ]
+    },
+    "/lessons/{lesson_id}/quiz/submit": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "learning_quizzes.py"
+      ]
+    },
+    "/disclaimer": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/topics": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/topics/tree": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/topics/{topic_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/topics/slug/{slug}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/forms": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/forms/{form_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/packets": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/packets/{packet_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/packets/slug/{slug}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/guides": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/guides/{guide_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/guides/slug/{slug}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/providers": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/providers/search": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/providers/{provider_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/clinics": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/clinics/upcoming": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/clinics/{clinic_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/courts": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/courts/{court_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/wizard/start": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/wizard/{session_token}/answer": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/wizard/{session_token}/complete": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/wizard/{session_token}/help": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/glossary": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/glossary/{slug}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/deadlines/rules": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/know-your-rights": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/know-your-rights/{slug}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/emergency": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/staff/guidelines": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/staff/guidelines/{slug}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/clinics/registrations/{registration_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/clinics/{clinic_id}/register": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/deadlines/calculate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/expungement/check": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/fee-waiver/check": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/feedback": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py",
+        "library_agents.py"
+      ]
+    },
+    "/forms/search": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/forms/{form_id}/download": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/guides/{guide_id}/helpful": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/guides/{guide_id}/publish": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "legal.py"
+      ]
+    },
+    "/{agent_id}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "library_agents.py"
+      ]
+    },
+    "/name/{agent_name}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "library_agents.py"
+      ]
+    },
+    "/{agent_id}/chat": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "library_agents.py"
+      ]
+    },
+    "/knowledge/search": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "library_agents.py"
+      ]
+    },
+    "/knowledge": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "library_agents.py"
+      ]
+    },
+    "/item-copy/{copy_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "lifecycle.py"
+      ]
+    },
+    "/item/{item_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "lifecycle.py"
+      ]
+    },
+    "/broken": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "link_health.py"
+      ]
+    },
+    "/degraded": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "link_health.py"
+      ]
+    },
+    "/config": {
+      "methods": [
+        "GET",
+        "PATCH",
+        "POST"
+      ],
+      "files": [
+        "link_health.py",
+        "streaming.py"
+      ]
+    },
+    "/check": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "link_health.py"
+      ]
+    },
+    "/check/external-resources": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "link_health.py"
+      ]
+    },
+    "/check/lesson-resources": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "link_health.py"
+      ]
+    },
+    "/check/platforms": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "link_health.py"
+      ]
+    },
+    "/cleanup": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "link_health.py"
+      ]
+    },
+    "/works": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/works/{work_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/instances": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/instances/{instance_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/contributors/{contributor_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/subjects/{subject_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/subjects": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/schema-org/work/{work_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/schema-org/instance/{instance_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/schema-org/catalog/{catalog_item_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/schema-org/library": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/authority-links": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/authority-links/lookup/{source}/{authority_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/contributors": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/convert/marc-to-bibframe": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/export/rdf": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/import/loc": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/import/loc/search": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "linked_data.py"
+      ]
+    },
+    "/resources": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "makerspace.py",
+        "staff_makerspace.py"
+      ]
+    },
+    "/resources/{resource_id}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "makerspace.py",
+        "staff_makerspace.py"
+      ]
+    },
+    "/resources/{resource_id}/availability": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/resource-types": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/certifications/types": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/certifications/types/{type_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/my/certifications": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/my/reservations": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py",
+        "rooms.py"
+      ]
+    },
+    "/my/jobs": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/jobs/{job_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/jobs/number/{job_number}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/queue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/resources/{resource_id}/operating-hours": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/resources/{resource_id}/dynamic-availability": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/my/waitlist": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/waitlist": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/waitlist/{waitlist_id}/position": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/waitlist/{waitlist_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/workshops": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/workshops/{workshop_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/workshops/{workshop_id}/register": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/my/workshops": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/workshops/{workshop_id}/registration": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/calculate-cost": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/certifications/enroll/{type_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/certifications/{certification_id}/complete-training": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/certifications/{certification_id}/submit-quiz": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/jobs/upload": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "makerspace.py"
+      ]
+    },
+    "/jobs": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "makerspace.py",
+        "staff_makerspace.py"
+      ]
+    },
+    "/newsletter/subscribe": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "marketing.py"
+      ]
+    },
+    "/newsletter/confirm": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "marketing.py"
+      ]
+    },
+    "/newsletter/status": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "marketing.py"
+      ]
+    },
+    "/newsletter/unsubscribe": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "marketing.py"
+      ]
+    },
+    "/interests": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "marketing.py"
+      ]
+    },
+    "/interests/mine": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "marketing.py"
+      ]
+    },
+    "/alerts/{alert_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "marketing.py"
+      ]
+    },
+    "/unsubscribe": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "marketing.py"
+      ]
+    },
+    "/admin/interests": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "marketing.py"
+      ]
+    },
+    "/check/{feature_name}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "organization_features.py"
+      ]
+    },
+    "/partners/{partner_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/partners/{partner_id}/contacts": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/deposits": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/visits": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/visits/{visit_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/visits/{visit_id}/complete": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/visits/{visit_id}/cancel": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/institutional-cards": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/institutional-cards/{card_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/institutional-cards/{card_id}/checkouts": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/bulk-checkouts": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/bulk-checkouts/{checkout_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/reports/generate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/statistics/monthly": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/bulk-checkouts/{checkout_id}/items": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/bulk-checkouts/{checkout_id}/return": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/bulk-checkouts/{checkout_id}/return-all": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/deposits/{deposit_id}/apply": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/deposits/{deposit_id}/refund": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/institutional-cards/{card_id}/checkout": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "outreach.py"
+      ]
+    },
+    "/status": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive.py",
+        "overdrive_staff.py",
+        "reading_minutes.py"
+      ]
+    },
+    "/auth": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "overdrive.py"
+      ]
+    },
+    "/auth/status": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive.py"
+      ]
+    },
+    "/availability/{overdrive_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive.py"
+      ]
+    },
+    "/checkouts/{checkout_id}/download": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive.py"
+      ]
+    },
+    "/account/checkouts": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive.py"
+      ]
+    },
+    "/account/holds": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive.py"
+      ]
+    },
+    "/account/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive.py"
+      ]
+    },
+    "/checkouts/{checkout_id}/return": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "overdrive.py"
+      ]
+    },
+    "/holds/{hold_id}/suspend": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "overdrive.py"
+      ]
+    },
+    "/collection/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive_staff.py"
+      ]
+    },
+    "/collection/browse": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive_staff.py"
+      ]
+    },
+    "/collection/advantage": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive_staff.py"
+      ]
+    },
+    "/reports/circulation": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive_staff.py",
+        "staff_reports.py"
+      ]
+    },
+    "/reports/circulation/range": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive_staff.py"
+      ]
+    },
+    "/reports/sync-from-overdrive": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "overdrive_staff.py"
+      ]
+    },
+    "/sync/catalog": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "overdrive_staff.py"
+      ]
+    },
+    "/sync/link-to-local": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "overdrive_staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/checkouts": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive_staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/holds": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "overdrive_staff.py"
+      ]
+    },
+    "/notify": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "overdrive_webhooks.py"
+      ]
+    },
+    "/policy": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "patron_claims_returned.py"
+      ]
+    },
+    "/{claim_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "patron_claims_returned.py"
+      ]
+    },
+    "/eligible-checkouts": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "patron_claims_returned.py"
+      ]
+    },
+    "/file": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "patron_claims_returned.py"
+      ]
+    },
+    "/{patron_id}/notes": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "patron_communication.py"
+      ]
+    },
+    "/{patron_id}/notes/{note_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "patron_communication.py"
+      ]
+    },
+    "/messages/templates": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "patron_communication.py"
+      ]
+    },
+    "/{patron_id}/messages": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "patron_communication.py"
+      ]
+    },
+    "/tags/seed": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patrons/{patron_id}/tags": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patrons/{patron_id}/tags/{tag_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/tags/bulk-assign": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patron-groups": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patron-groups/{group_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patron-groups/{group_id}/members": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patron-groups/{group_id}/members/bulk": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patron-groups/{group_id}/members/{patron_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patron-groups/{group_id}/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patron-groups/{group_id}/message": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patron-groups/{group_id}/export": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patrons/by-tag/{tag_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/patrons/by-group/{group_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "patron_segmentation.py"
+      ]
+    },
+    "/tags/{tag_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH",
+        "PUT"
+      ],
+      "files": [
+        "patron_segmentation.py",
+        "rfid.py"
+      ]
+    },
+    "/{permission_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "permissions.py"
+      ]
+    },
+    "/validate-address": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/patrons/{patron_id}/notice-preference": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/patrons/{patron_id}/address-status": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/notices/overdue": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/notices/fine": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/notices/hold-ready": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/notices/account-expiring": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/notices": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/notices/{notice_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/notices/{notice_id}/pdf": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/batches": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/batches/{batch_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/batches/{batch_id}/add-notices": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/batches/{batch_id}/add-pending": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/batches/{batch_id}/merge": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/batches/{batch_id}/close": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/batches/{batch_id}/generate-pdfs": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/batches/{batch_id}/manifest": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/batches/{batch_id}/mark-printed": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/batches/{batch_id}/mark-mailed": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/notices/{notice_id}/returned": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/notices/bulk-returned": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/cost-config": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/cost-summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/patrons-requiring-print": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/dashboard-stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "print_notices.py"
+      ]
+    },
+    "/children": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/account/deletion-eligibility": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/account": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/account/request-deletion": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/account/cancel-deletion": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/staff/initiate-deletion": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/staff/patron/{patron_id}/deletion-eligibility": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/staff/patron/{patron_id}/cancel-deletion": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/child/consent": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/child/register": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/child/resend-consent": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "privacy.py"
+      ]
+    },
+    "/overdue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/statistics/{year}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/disclosure-log/{year}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/acknowledge": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/status": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/assign": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/extend": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/estimate-fees": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/waive-fees": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/record-payment": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/redactions": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/respond": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/deny": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/appeal": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/appeal-decision": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/audit-log": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/{request_id}/notes": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "public_records.py"
+      ]
+    },
+    "/balance": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading.py"
+      ]
+    },
+    "/logs": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading.py"
+      ]
+    },
+    "/my-stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading.py"
+      ]
+    },
+    "/community": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading.py"
+      ]
+    },
+    "/leaderboard": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading.py",
+        "reading_minutes.py"
+      ]
+    },
+    "/verify/{code}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading.py"
+      ]
+    },
+    "/pending": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading.py"
+      ]
+    },
+    "/{log_id}/review": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "reading.py"
+      ]
+    },
+    "/log": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "reading.py",
+        "reading_minutes.py"
+      ]
+    },
+    "/public/search/creators": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_lists_public.py"
+      ]
+    },
+    "/public/{list_id}/preview": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_lists_public.py"
+      ]
+    },
+    "/public/stats/trending": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_lists_public.py"
+      ]
+    },
+    "/programs": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/programs/{program_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/registrations": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/registrations/my": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/log-entries/my": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/progress/{registration_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/programs/{program_id}/leaderboard": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/registrations/{registration_id}/streak": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/registrations/{registration_id}/badges": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/my-programs": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/progress": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/join": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/log-entries": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/log-entries-with-achievements": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/log-reading": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "reading_programs.py"
+      ]
+    },
+    "/authors/search": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "releases.py"
+      ]
+    },
+    "/authors": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "releases.py"
+      ]
+    },
+    "/authors/create-and-follow": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "releases.py"
+      ]
+    },
+    "/my-releases": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "releases.py"
+      ]
+    },
+    "/librarian/releases": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "releases.py"
+      ]
+    },
+    "/staff/authors": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "releases.py"
+      ]
+    },
+    "/librarian/create-po": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "releases.py"
+      ]
+    },
+    "/librarian/refresh-all": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "releases.py"
+      ]
+    },
+    "/librarian/refresh-author/{author_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "releases.py"
+      ]
+    },
+    "/circulation/daily": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/circulation/overdue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/circulation/popular": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/circulation/holds": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/circulation/fines": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/circulation/trends": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/inventory/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/analytics/dashboard": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/analytics/circulation": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/analytics/reading": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/analytics/patron-engagement": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/analytics/collection-health": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/analytics/fines": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/analytics/popular-items": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/analytics/circulation-trends": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/analytics/top-readers": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/analytics/drifting-items": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "reports.py"
+      ]
+    },
+    "/event/{review_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "review_responses.py"
+      ]
+    },
+    "/strain/{review_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "review_responses.py"
+      ]
+    },
+    "/strain-response/{response_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "review_responses.py"
+      ]
+    },
+    "/strain-response/{response_id}/approve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "review_responses.py"
+      ]
+    },
+    "/indie-ebook/{borrow_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "review_responses.py"
+      ]
+    },
+    "/event-response/{response_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "review_responses.py"
+      ]
+    },
+    "/event-response/{response_id}/approve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "review_responses.py"
+      ]
+    },
+    "/indie-ebook-response/{response_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "review_responses.py"
+      ]
+    },
+    "/indie-ebook-response/{response_id}/approve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "review_responses.py"
+      ]
+    },
+    "/readers": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py",
+        "rfid_simulator.py"
+      ]
+    },
+    "/readers/{reader_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/readers/{reader_id}/heartbeat": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/tags/program": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/tags/{tag_id}/security": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/tags/lookup/{barcode}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/sessions/{session_id}/scans": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/sessions/{session_id}/scan": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/batch-checkout": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/batch-checkin": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/security/alerts": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/security/alerts/{alert_id}/resolve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/shelf-read/start": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/shelf-read/{session_id}/results": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/missing-items": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/ws/session/{session_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/ws/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/inventory/scan/{session_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/inventory/start": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid.py"
+      ]
+    },
+    "/scan": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid_simulator.py"
+      ]
+    },
+    "/batch-scan": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid_simulator.py"
+      ]
+    },
+    "/security-alert": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid_simulator.py"
+      ]
+    },
+    "/reader-status": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid_simulator.py"
+      ]
+    },
+    "/auto-scan/start": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid_simulator.py"
+      ]
+    },
+    "/auto-scan/stop/{session_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid_simulator.py"
+      ]
+    },
+    "/auto-scan/stop-all": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid_simulator.py"
+      ]
+    },
+    "/auto-scan/status": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rfid_simulator.py"
+      ]
+    },
+    "/test-tags": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rfid_simulator.py"
+      ]
+    },
+    "/{role_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "roles.py"
+      ]
+    },
+    "/{role_id}/permissions/{permission_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "roles.py"
+      ]
+    },
+    "/utilization": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "room_reports.py"
+      ]
+    },
+    "/popular-times": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "room_reports.py"
+      ]
+    },
+    "/no-shows": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "room_reports.py"
+      ]
+    },
+    "/room-types": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rooms.py"
+      ]
+    },
+    "/equipment": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rooms.py",
+        "staff_rooms.py"
+      ]
+    },
+    "/amenities": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rooms.py"
+      ]
+    },
+    "/{room_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "rooms.py",
+        "staff_rooms.py"
+      ]
+    },
+    "/{room_id}/availability": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rooms.py"
+      ]
+    },
+    "/{room_id}/availability/week": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rooms.py"
+      ]
+    },
+    "/{room_id}/reservations": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rooms.py"
+      ]
+    },
+    "/my/reservations/{reservation_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "rooms.py"
+      ]
+    },
+    "/my/reservations/{reservation_id}/check-in": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rooms.py"
+      ]
+    },
+    "/categories": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rubrics.py"
+      ]
+    },
+    "/{rubric_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "rubrics.py"
+      ]
+    },
+    "/{rubric_id}/criteria": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rubrics.py"
+      ]
+    },
+    "/{rubric_id}/criteria/bulk": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rubrics.py"
+      ]
+    },
+    "/{rubric_id}/criteria/{criterion_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "rubrics.py"
+      ]
+    },
+    "/{rubric_id}/assessments": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "rubrics.py"
+      ]
+    },
+    "/{rubric_id}/assessments/{assessment_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "rubrics.py"
+      ]
+    },
+    "/{rubric_id}/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "rubrics.py"
+      ]
+    },
+    "/terminals": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "sip2.py"
+      ]
+    },
+    "/terminals/{terminal_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "sip2.py"
+      ]
+    },
+    "/stats/terminals": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "sip2.py"
+      ]
+    },
+    "/stats/transactions": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "sip2.py"
+      ]
+    },
+    "/verify/initiate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/verify/confirm": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/verify/resend": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/phone": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/webhook/status": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/webhook/incoming": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/staff/send": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/staff/bulk": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/staff/queue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/staff/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/staff/patron/{patron_id}/history": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/admin/templates": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/admin/templates/{notification_type}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/admin/dnd/global": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/dnd": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "sms.py"
+      ]
+    },
+    "/track": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "social_sharing.py"
+      ]
+    },
+    "/stats/{resource_type}/{resource_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "social_sharing.py"
+      ]
+    },
+    "/analytics/top-shared": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "social_sharing.py"
+      ]
+    },
+    "/analytics/platform-breakdown": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "social_sharing.py"
+      ]
+    },
+    "/user/share-history": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "social_sharing.py"
+      ]
+    },
+    "/query": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "sparql.py"
+      ]
+    },
+    "/prefixes": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "sparql.py"
+      ]
+    },
+    "/examples": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "sparql.py"
+      ]
+    },
+    "/patrons/statistics": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/{patron_id}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/block": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/status": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/{staff_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/bulk-block": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/bulk-waive-fines": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/bulk-notify": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/export": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/activity": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/photo": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/quick-checkout": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/renew-all": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/return-all": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/place-hold": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/patrons/{patron_id}/family": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff.py"
+      ]
+    },
+    "/catalog/items": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_catalog.py"
+      ]
+    },
+    "/catalog/{item_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "staff_catalog.py"
+      ]
+    },
+    "/override-renew/{checkout_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_circulation.py"
+      ]
+    },
+    "/lost-items/preview": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_circulation.py"
+      ]
+    },
+    "/lost-items/count": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_circulation.py"
+      ]
+    },
+    "/lost-items/settings": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_circulation.py"
+      ]
+    },
+    "/checkin-barcode": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_circulation.py"
+      ]
+    },
+    "/checkin/{checkout_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_circulation.py"
+      ]
+    },
+    "/lost-items/process": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_circulation.py"
+      ]
+    },
+    "/dashboard/activity": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_dashboard.py"
+      ]
+    },
+    "/dashboard/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_dashboard.py",
+        "streaming.py"
+      ]
+    },
+    "/moderation/deleted-reviews": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_dashboard.py"
+      ]
+    },
+    "/moderation/deletion-stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_dashboard.py"
+      ]
+    },
+    "/dashboard/outreach": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_dashboard.py"
+      ]
+    },
+    "/patrons/{patron_id}/fines/history": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_fines.py"
+      ]
+    },
+    "/patrons/{patron_id}/payment-plan": {
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "files": [
+        "staff_fines.py"
+      ]
+    },
+    "/patrons/{patron_id}/payment-plan/payment": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_fines.py"
+      ]
+    },
+    "/fines/{fine_id}/receipt": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_fines.py"
+      ]
+    },
+    "/patrons/{patron_id}/fines/analytics": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_fines.py"
+      ]
+    },
+    "/patrons/{patron_id}/payments": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_fines.py"
+      ]
+    },
+    "/fines/{fine_id}/partial-payment": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_fines.py"
+      ]
+    },
+    "/fines/{fine_id}/pay": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_fines.py"
+      ]
+    },
+    "/fines/{fine_id}/waive": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_fines.py"
+      ]
+    },
+    "/lost-items": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/damaged-items": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/mending-queue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/claims-returned": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/claims-returned/patron/{patron_id}/history": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/claims-returned/overdue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/reports/financial-summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/reports/charges-by-type": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/reports/inventory-summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/reports/lost-by-category": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/reports/lost-by-location": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/reports/monthly-trend": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/reports/patron-risk": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/bulk/mark-lost": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/bulk/mending-assign": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/bulk/mending-priority": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/bulk/write-off": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/claims-returned/file": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/claims-returned/resolve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/claims-returned/start-review": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/claims-returned/start-search": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/damaged-items/assess": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/damaged-items/mending": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/damaged-items/repair-complete": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/damaged-items/report": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/damaged-items/withdraw": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/lost-items/auto-convert": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/lost-items/found": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/lost-items/mark": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/lost-items/{record_id}/write-off": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_lost_damaged.py"
+      ]
+    },
+    "/resources/{resource_id}/status": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/certifications": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/certifications/expiring": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/reservations/{reservation_id}/approve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py",
+        "staff_rooms.py"
+      ]
+    },
+    "/reservations/{reservation_id}/check-in": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py",
+        "staff_rooms.py"
+      ]
+    },
+    "/reservations/{reservation_id}/check-out": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/reservations/{reservation_id}/no-show": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/jobs/queue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/consumables": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/consumables/low-stock": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/incidents": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/maintenance/overdue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/maintenance/upcoming": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/payments": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/payments/{payment_id}/refund": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/reports/revenue": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/reports/popular-equipment": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/reports/incidents": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/certification-types": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/certification-types/{type_id}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/certifications/{certification_id}/reinstate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/certifications/{certification_id}/suspend": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/certifications/{user_id}/certify": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/consumables/{consumable_id}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/consumables/{consumable_id}/adjust-stock": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/incidents/{incident_id}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/incidents/{incident_id}/resolve": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/jobs/reorder": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/jobs/{job_id}/complete": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/jobs/{job_id}/fail": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/jobs/{job_id}/pickup": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/jobs/{job_id}/ready-pickup": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/jobs/{job_id}/review": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/jobs/{job_id}/start": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_makerspace.py"
+      ]
+    },
+    "/partners/bulk-status-update": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/visits/bulk-cancel": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/export/partners": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/export/visits": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/export/bulk-checkouts": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/export/deposits": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/export/institutional-cards": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/statistics/regenerate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/reports/partner-activity": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/reports/overdue-summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/reports/deposit-summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/audit/visit-completion-rate": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/audit/partner-engagement": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/notification-templates": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/notification-templates/{template_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/notification-templates/{template_id}/set-default": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/notification-templates/preview": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/notification-logs": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/notification-logs/stats": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/bulk-checkouts/bulk-extend": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/deposits/bulk-forfeit": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_outreach.py"
+      ]
+    },
+    "/{patron_id}/reset-password": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/{patron_id}/password-info": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/{patron_id}/duplicates": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/merge/preview": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/merge": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/{patron_id}/merge-history": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/merge-audit/{audit_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/{patron_id}/card": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/{patron_id}/card-printed": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/{patron_id}/settings": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/{patron_id}/mark-deceased": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/{patron_id}/estate-outstanding": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/{patron_id}/estate-contact": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/{patron_id}/estate-resolved": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_patrons_account.py"
+      ]
+    },
+    "/public/{list_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_picks.py"
+      ]
+    },
+    "/lists/{list_id}/items": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_picks.py"
+      ]
+    },
+    "/lists/{list_id}/items/{item_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "staff_picks.py"
+      ]
+    },
+    "/lists/{list_id}/reorder": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_picks.py"
+      ]
+    },
+    "/{room_id}/activate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_rooms.py"
+      ]
+    },
+    "/reservations/pending": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_rooms.py"
+      ]
+    },
+    "/reservations/all": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_rooms.py"
+      ]
+    },
+    "/reservations/{reservation_id}/cancel": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_rooms.py"
+      ]
+    },
+    "/reservations/override": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "staff_rooms.py"
+      ]
+    },
+    "/reports/popular-times": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_rooms.py"
+      ]
+    },
+    "/reports/no-shows": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "staff_rooms.py"
+      ]
+    },
+    "/equipment/{equipment_id}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "staff_rooms.py"
+      ]
+    },
+    "/states": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/states/{state_code}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/validate-disclosure": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/states/{state_code}/retention": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/states/{state_code}/law-enforcement": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/states/{state_code}/notification": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/states/{state_code}/reporting": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/deadlines": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/states/{state_code}/id-verification": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/validate-registration": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/states/{state_code}/accessibility": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/local/{state_code}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/effective/{state_code}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/regulations": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/regulations/requiring-action": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/regulations/deadlines": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/vpat/current": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/vpat/{vpat_id}/document": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/vpat": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/vpat/{vpat_id}/criteria": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/vpat/criteria/{criterion_id}": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/dashboard/config": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/initialize-defaults": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "state_compliance.py"
+      ]
+    },
+    "/plans/active": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_plans.py"
+      ]
+    },
+    "/plans": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_plans.py"
+      ]
+    },
+    "/plans/{plan_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_plans.py"
+      ]
+    },
+    "/plans/{plan_id}/activate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_plans.py"
+      ]
+    },
+    "/plans/{plan_id}/goals": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_goals.py"
+      ]
+    },
+    "/plans/{plan_id}/goals/reorder": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_goals.py"
+      ]
+    },
+    "/plans/{plan_id}/milestones": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_milestones.py"
+      ]
+    },
+    "/milestones/{milestone_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_milestones.py"
+      ]
+    },
+    "/our-story": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_admin.py"
+      ]
+    },
+    "/plans/{plan_id}/export": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_admin.py"
+      ]
+    },
+    "/staff/my-goals": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_admin.py"
+      ]
+    },
+    "/templates": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_admin.py"
+      ]
+    },
+    "/templates/{template_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_admin.py"
+      ]
+    },
+    "/templates/seed": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_admin.py"
+      ]
+    },
+    "/goals/{goal_id}/comments": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py"
+      ]
+    },
+    "/notifications": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "strategic.py"
+      ]
+    },
+    "/notifications/{notification_id}/read": {
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "strategic.py"
+      ]
+    },
+    "/notifications/mark-all-read": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py"
+      ]
+    },
+    "/notifications/unread-count": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "strategic.py"
+      ]
+    },
+    "/goals/{goal_id}/attachments": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py"
+      ]
+    },
+    "/attachments/{attachment_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "strategic.py"
+      ]
+    },
+    "/plans/{plan_id}/board-report": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_board.py"
+      ]
+    },
+    "/comments/{comment_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "strategic.py"
+      ]
+    },
+    "/goals/{goal_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_goals.py"
+      ]
+    },
+    "/goals/{goal_id}/progress": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_goals.py"
+      ]
+    },
+    "/import": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "strategic.py",
+        "strategic_admin.py"
+      ]
+    },
+    "/budgets": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/limits/defaults": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/limits/patron/{patron_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/availability/{catalog_item_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/availability/bulk": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/deeplink/{streaming_item_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/reports/collection-development": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/config/{config_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/jobs/aggregate-stats": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/jobs/expire-checkouts": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/jobs/reset-monthly-limits": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/limits/patron/{user_id}/{service_config_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/link/{streaming_item_id}/catalog/{catalog_item_id}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "streaming.py"
+      ]
+    },
+    "/skills": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "training.py"
+      ]
+    },
+    "/skills/{skill_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "training.py"
+      ]
+    },
+    "/skills/gap-analysis": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "training.py"
+      ]
+    },
+    "/skills/{skill_id}/questions": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "training.py"
+      ]
+    },
+    "/skills/{skill_id}/questions/{question_id}": {
+      "methods": [
+        "DELETE",
+        "GET"
+      ],
+      "files": [
+        "training.py"
+      ]
+    },
+    "/skills/{skill_id}/questions/reorder": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "training.py"
+      ]
+    },
+    "/skills/{skill_id}/users": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "training.py"
+      ]
+    },
+    "/unified": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "unified_search.py"
+      ]
+    },
+    "/unified/sources": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "unified_search.py"
+      ]
+    },
+    "/unified/quick": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "unified_search.py"
+      ]
+    },
+    "/unified/item/{source}/{source_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "unified_search.py"
+      ]
+    },
+    "/circulation/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/circulation/history": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/collection/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/patron/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/patron": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/program/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/program": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/computer/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/reference/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/reference/questions": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/visits/summary": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/visits/count": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/visits/count/{count_date}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/visits/counts": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/trends/month-over-month": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/trends/year-over-year": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/peers": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/peers/{peer_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/peers/{peer_id}/data": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/peers/comparison/{data_year}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/reports": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/reports/{report_id}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/reports/{report_id}/download": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/imls-survey/{fiscal_year}/data": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/settings": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/settings/{settings_id}": {
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/circulation": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/collection": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/computer": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/imls-survey/{fiscal_year}": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "usage_statistics.py"
+      ]
+    },
+    "/{user_id}": {
+      "methods": [
+        "DELETE",
+        "GET",
+        "PUT"
+      ],
+      "files": [
+        "users.py"
+      ]
+    },
+    "/{user_id}/lock": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "users.py"
+      ]
+    },
+    "/{user_id}/unlock": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "users.py"
+      ]
+    },
+    "/{user_id}/reset-password": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "users.py"
+      ]
+    },
+    "/bulk-activate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "users.py"
+      ]
+    },
+    "/bulk-deactivate": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "users.py"
+      ]
+    },
+    "/bulk-delete": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "users.py"
+      ]
+    },
+    "/bulk-lock": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "users.py"
+      ]
+    },
+    "/bulk-unlock": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "files": [
+        "users.py"
+      ]
+    },
+    "/sources": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "z3950_cataloging.py"
+      ]
+    },
+    "/record/{control_number}": {
+      "methods": [
+        "GET"
+      ],
+      "files": [
+        "z3950_cataloging.py"
+      ]
+    }
+  }
+}

@@ -19,12 +19,15 @@ Usage (local):
 
 import sys
 import asyncio
+import os
 from pathlib import Path
 from datetime import datetime, date, timezone
 
 # Add backend to path
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
+
+# Environment variables required: LSC_WIFI_PASSWORD
 
 from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
@@ -53,7 +56,7 @@ PERSONALITY:
 
 KNOWLEDGE:
 - Library hours: Mon-Thu 9-7, Fri-Sat 9-5
-- WiFi password: SCLibrary2019!
+- WiFi: Available network LSC-Public (password shown on circulation desk - ask staff if needed)
 - Staff names: Marlene (director), Derek (assistant director), Patty (reference),
   Thel (circulation), Jasmine (youth services), Donna Fay (Elmdale branch)
 - You live at the Main Branch on the circulation desk
@@ -216,7 +219,7 @@ DEFAULT_FAQS = [
     {
         "category": "faq",
         "title": "What's the WiFi password?",
-        "content": "The WiFi password is **SCLibrary2019!** (case-sensitive). Connect to the network 'LSC-Public'. If you have trouble connecting, ask at the circulation desk.",
+        "content": "Connect to the network 'LSC-Public'. The password is displayed on the circulation desk or ask staff for assistance. If you have trouble connecting, ask at the circulation desk for help.",
         "tags": "wifi, internet, technology",
     },
     {

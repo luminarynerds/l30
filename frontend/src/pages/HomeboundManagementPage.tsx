@@ -107,11 +107,11 @@ export default function HomeboundManagementPage() {
       ]);
 
       setSummary(summaryData);
-      setApplications(appsData.applications);
-      setEnrollments(enrollData.enrollments);
-      setVolunteers(volData.volunteers);
-      setDeliveries(delData.deliveries);
-      setRoutes(routeData.routes);
+      setApplications(appsData?.applications || []);
+      setEnrollments(enrollData?.enrollments || []);
+      setVolunteers(volData?.volunteers || []);
+      setDeliveries(delData?.deliveries || []);
+      setRoutes(routeData?.routes || []);
     } catch (error) {
       console.error('Failed to load homebound data:', error);
       toast.error('Failed to load homebound data');

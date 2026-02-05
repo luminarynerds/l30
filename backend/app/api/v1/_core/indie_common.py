@@ -16,8 +16,8 @@ from sqlalchemy import select, func, or_, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ...models.user import User
-from ...models.indie_author import (
+from ....models.user import User
+from ....models.indie_author import (
     IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus,
     IndieEbookBorrow, IndieEbookWaitlist

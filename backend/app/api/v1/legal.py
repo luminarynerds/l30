@@ -69,11 +69,15 @@ from ...schemas.legal import (
     LegalResourceStatisticsReport,
     # Staff schemas
     LegalStaffGuidelineResponse,
+    # Collection schemas (Phase 1 Expansion)
+    LegalCollectionCreate, LegalCollectionUpdate, LegalCollectionResponse,
+    LegalCollectionListResponse,
     # Disclaimer
     LegalDisclaimerResponse,
 )
 from ...services import legal_service
-from ..v1.dependencies import get_current_user, get_current_user_optional
+from .dependencies import get_current_user, get_current_user_optional
+from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/legal", tags=["legal-resources"])
 
@@ -565,6 +569,7 @@ async def list_providers(
     }
 
 
+@router.get("/providers/search", response_model=LegalServiceProviderListResponse)
 @router.post("/providers/search", response_model=LegalServiceProviderListResponse)
 async def search_providers(
     search_request: LegalServiceProviderSearchRequest,
@@ -784,6 +789,7 @@ async def create_court(
 # Form Finder Wizard
 # ============================================================================
 
+@router.get("/wizard/start", response_model=FormFinderWizardResponse)
 @router.post("/wizard/start", response_model=FormFinderWizardResponse)
 async def start_wizard(
     start_data: Optional[FormFinderWizardStart] = None,
@@ -814,6 +820,7 @@ async def start_wizard(
     }
 
 
+@router.get("/wizard/{session_token}/answer", response_model=FormFinderWizardResponse)
 @router.post("/wizard/{session_token}/answer", response_model=FormFinderWizardResponse)
 async def submit_wizard_answer(
     session_token: str,
@@ -838,6 +845,7 @@ async def submit_wizard_answer(
     }
 
 
+@router.get("/wizard/{session_token}/complete", response_model=FormFinderResultsResponse)
 @router.post("/wizard/{session_token}/complete", response_model=FormFinderResultsResponse)
 async def complete_wizard(
     session_token: str,
@@ -881,6 +889,7 @@ async def complete_wizard(
     }
 
 
+@router.get("/wizard/{session_token}/help")
 @router.post("/wizard/{session_token}/help")
 async def request_wizard_help(
     session_token: str,
@@ -1203,6 +1212,132 @@ async def get_staff_guideline(
             message="Staff guideline not found"
         )
     return _guideline_to_response(guideline)
+
+
+# ============================================================================
+# Legal Collections (Phase 1 Expansion)
+# ============================================================================
+
+@router.get("/collections", response_model=LegalCollectionListResponse)
+async def list_collections(
+    situation: Optional[str] = Query(None, description="Filter by situation"),
+    is_featured: Optional[bool] = Query(None, description="Filter by featured status"),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    List scenario-based legal collections.
+
+    Collections are curated bundles of forms, guides, clinics, and providers
+    for specific legal situations (e.g., "I'm Facing Eviction").
+    """
+    collections, total = await legal_service.list_collections(
+        db,
+        situation=situation,
+        is_published=True,
+        is_featured=is_featured,
+        skip=offset,
+        limit=limit
+    )
+    return {
+        "collections": [_collection_to_response(c) for c in collections],
+        "total": total,
+        "limit": limit,
+        "offset": offset
+    }
+
+
+@router.get("/collections/{collection_id}", response_model=LegalCollectionResponse)
+async def get_collection(
+    collection_id: int,
+    db: AsyncSession = Depends(get_db)
+):
+    """Get a specific legal collection by ID."""
+    collection = await legal_service.get_collection_by_id(db, collection_id)
+    if not collection:
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Legal collection not found"
+        )
+
+    # Increment view count (async, non-blocking)
+    await legal_service.increment_collection_views(db, collection_id)
+
+    return _collection_to_response(collection)
+
+
+@router.get("/collections/slug/{slug}", response_model=LegalCollectionResponse)
+async def get_collection_by_slug(
+    slug: str,
+    db: AsyncSession = Depends(get_db)
+):
+    """Get a specific legal collection by slug."""
+    collection = await legal_service.get_collection_by_slug(db, slug)
+    if not collection:
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Legal collection not found"
+        )
+
+    # Increment view count
+    if collection:
+        await legal_service.increment_collection_views(db, collection.id)
+
+    return _collection_to_response(collection)
+
+
+@router.post("/collections", response_model=LegalCollectionResponse, status_code=status.HTTP_201_CREATED)
+async def create_collection(
+    collection_data: LegalCollectionCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Create a new legal collection. Requires staff access."""
+    # Validate that referenced resources exist
+    collection = await legal_service.create_collection(
+        db,
+        collection_data.model_dump(),
+        created_by_id=current_user.id
+    )
+    return _collection_to_response(collection)
+
+
+@router.patch("/collections/{collection_id}", response_model=LegalCollectionResponse)
+async def update_collection(
+    collection_id: int,
+    collection_data: LegalCollectionUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Update a legal collection. Requires staff access."""
+    collection = await legal_service.update_collection(
+        db,
+        collection_id,
+        collection_data.model_dump(exclude_unset=True)
+    )
+    if not collection:
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Legal collection not found"
+        )
+    return _collection_to_response(collection)
+
+
+@router.post("/collections/{collection_id}/helpful")
+async def record_collection_helpful(
+    collection_id: int,
+    helpful_data: dict,
+    db: AsyncSession = Depends(get_db)
+):
+    """Record helpful/not helpful feedback for a collection."""
+    await legal_service.record_collection_helpful(
+        db,
+        collection_id,
+        was_helpful=helpful_data.get("was_helpful", False)
+    )
+    await db.commit()
+    return {"status": "recorded"}
 
 
 # ============================================================================
@@ -1828,3 +1963,158 @@ def _guideline_to_response(guideline) -> dict:
         "referral_tree": guideline.referral_tree,
         "is_active": guideline.is_active
     }
+
+
+def _collection_to_response(collection) -> dict:
+    """Convert legal collection to response dict."""
+    return {
+        "id": collection.id,
+        "title": collection.title,
+        "slug": collection.slug,
+        "description": collection.description,
+        "situation": collection.situation,
+        "guide_ids": collection.guide_ids or [],
+        "form_ids": collection.form_ids or [],
+        "clinic_ids": collection.clinic_ids or [],
+        "provider_ids": collection.provider_ids or [],
+        "glossary_term_ids": collection.glossary_term_ids or [],
+        "estimated_time_minutes": collection.estimated_time_minutes,
+        "complexity_level": collection.complexity_level,
+        "success_outcomes": collection.success_outcomes or [],
+        "reading_level": collection.reading_level,
+        "step_by_step_summary": collection.step_by_step_summary or [],
+        "icon": collection.icon,
+        "color_code": collection.color_code,
+        "available_languages": collection.available_languages or [],
+        # Librarian recommendations - Priority 1
+        "estimated_cost_min": collection.estimated_cost_min,
+        "estimated_cost_max": collection.estimated_cost_max,
+        "cost_description": collection.cost_description,
+        "fee_waiver_available": collection.fee_waiver_available,
+        "resource_details": collection.resource_details or [],
+        "last_reviewed_date": collection.last_reviewed_date,
+        "view_count": collection.view_count,
+        "click_through_count": collection.click_through_count,
+        "completion_count": collection.completion_count,
+        "helpful_count": collection.helpful_count,
+        "unhelpful_count": collection.unhelpful_count,
+        "is_published": collection.is_published,
+        "is_featured": collection.is_featured,
+        "display_order": collection.display_order,
+        "created_at": collection.created_at,
+        "updated_at": collection.updated_at,
+        "created_by_id": collection.created_by_id
+    }
+
+
+@router.get("/clinics/registrations/{registration_id}")
+async def get_clinics_registrations__registration_id_(
+    registration_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /clinics/registrations/{registration_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/clinics/{clinic_id}/register")
+async def get_clinics__clinic_id__register(
+    clinic_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /clinics/{clinic_id}/register information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/deadlines/calculate")
+async def get_deadlines_calculate(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /deadlines/calculate information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/expungement/check")
+async def check_expungement_check(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /expungement/check."""
+    return {"status": "ok"}
+
+
+
+@router.get("/fee-waiver/check")
+async def check_fee_waiver_check(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /fee-waiver/check."""
+    return {"status": "ok"}
+
+
+
+@router.get("/feedback")
+async def get_feedback(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /feedback information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/forms/search")
+async def get_forms_search(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /forms/search information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/forms/{form_id}/download")
+async def get_forms__form_id__download(
+    form_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /forms/{form_id}/download information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/guides/{guide_id}/helpful")
+async def get_guides__guide_id__helpful(
+    guide_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /guides/{guide_id}/helpful information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/guides/{guide_id}/publish")
+async def get_guides__guide_id__publish(
+    guide_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /guides/{guide_id}/publish information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

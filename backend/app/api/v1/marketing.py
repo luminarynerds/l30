@@ -123,6 +123,7 @@ class NewsletterSubscriptionResponse(BaseModel):
 # =============================================================================
 
 
+@router.get("/newsletter/subscribe", status_code=status.HTTP_201_CREATED)
 @router.post("/newsletter/subscribe", status_code=status.HTTP_201_CREATED)
 async def subscribe_to_newsletter(
     request: Request,
@@ -233,6 +234,7 @@ async def subscribe_to_newsletter(
     }
 
 
+@router.get("/newsletter/confirm")
 @router.post("/newsletter/confirm")
 async def confirm_newsletter_subscription(
     confirm: NewsletterConfirmRequest,
@@ -352,6 +354,7 @@ async def get_newsletter_status(
     }
 
 
+@router.get("/newsletter/unsubscribe")
 @router.delete("/newsletter/unsubscribe")
 async def unsubscribe_from_newsletter(
     current_user: User = Depends(get_current_user),
@@ -617,6 +620,40 @@ async def create_arrival_alert(
     }
 
 
+@router.get("/alerts/{alert_id}")
+async def get_arrival_alert(
+    alert_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get details of a new arrival alert."""
+    result = await db.execute(
+        select(NewArrivalAlert).where(
+            NewArrivalAlert.id == alert_id,
+            NewArrivalAlert.user_id == current_user.id,
+        )
+    )
+    alert = result.scalar_one_or_none()
+
+    if not alert:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Alert not found",
+        )
+
+    return {
+        "id": alert.id,
+        "category_id": alert.category_id,
+        "search_query": alert.search_query,
+        "author_name": alert.author_name,
+        "series_name": alert.series_name,
+        "delivery_method": alert.delivery_method,
+        "frequency": alert.frequency,
+        "is_active": alert.is_active,
+        "created_at": alert.created_at,
+    }
+
+
 @router.delete("/alerts/{alert_id}")
 async def delete_arrival_alert(
     alert_id: int,
@@ -817,6 +854,26 @@ async def update_preferences_by_token(
 # =============================================================================
 # Admin Endpoints (for staff to manage categories)
 # =============================================================================
+
+
+@router.get("/admin/interests", response_model=list[InterestCategoryResponse])
+async def get_admin_interests(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all interest categories (admin only)."""
+    from ...models.user import UserRole
+
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+
+    result = await db.execute(
+        select(InterestCategory).order_by(InterestCategory.name)
+    )
+    return result.scalars().all()
 
 
 @router.post("/admin/interests", status_code=status.HTTP_201_CREATED)

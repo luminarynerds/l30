@@ -106,7 +106,18 @@ class BoardMotion(Base):
 
     # Relationships
     meeting = relationship("BoardMeeting", backref="motions")
-    parent_motion = relationship("BoardMotion", remote_side=[id], backref="amendments")
+    # Self-referential relationship with lazy loading to prevent circular reference GC issues
+    parent_motion = relationship(
+        "BoardMotion",
+        remote_side=[id],
+        back_populates="amendments",
+        lazy="select"
+    )
+    amendments = relationship(
+        "BoardMotion",
+        back_populates="parent_motion",
+        lazy="select"
+    )
     moved_by = relationship("BoardMember", foreign_keys=[moved_by_id])
     seconded_by = relationship("BoardMember", foreign_keys=[seconded_by_id])
     vote = relationship("BoardVote")

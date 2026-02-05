@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Search, X, Filter, History, Tag, ChevronDown, Users, Layers, GraduationCap } from 'lucide-react'
+import { Search, X, Filter, History, Tag, ChevronDown, Users, Layers } from 'lucide-react'
 import type { EventFilters } from '@/services/api'
 
 interface EventFiltersProps {
@@ -19,10 +19,13 @@ const CATEGORIES = [
   'Tech Class',
   'Community',
   'Reading',
+  'Sports Cards',
+  'WNBA',
   'Other',
 ]
 
-// Separated: Age-based audiences
+// Age-based audiences and skill levels
+// Note: These share the same backend filter field (audience), so they're shown together
 const AUDIENCES = [
   'Children',
   'Teens',
@@ -30,10 +33,6 @@ const AUDIENCES = [
   'Seniors',
   'Families',
   'All Ages',
-]
-
-// Separated: Skill levels (previously mixed with audiences)
-const SKILL_LEVELS = [
   'Beginner',
   'All Levels',
 ]
@@ -114,7 +113,6 @@ export default function EventFilters({
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     category: true,
     audience: false,
-    level: false,
     tags: false,
   })
 
@@ -306,13 +304,13 @@ export default function EventFilters({
           </div>
         </FilterSection>
 
-        {/* Audience Section (Age Groups) */}
+        {/* Audience & Skill Level Section */}
         <FilterSection
-          title="Audience"
+          title="Audience / Skill Level"
           icon={<Users className="w-4 h-4" />}
           isExpanded={expandedSections.audience}
           onToggle={() => toggleSection('audience')}
-          hasActiveFilter={AUDIENCES.includes(filters.audience || '')}
+          hasActiveFilter={!!filters.audience}
         >
           <div className="flex flex-wrap gap-2">
             {AUDIENCES.map((audience) => (
@@ -321,26 +319,6 @@ export default function EventFilters({
                 label={audience}
                 isSelected={filters.audience === audience}
                 onClick={() => handleAudienceClick(audience)}
-              />
-            ))}
-          </div>
-        </FilterSection>
-
-        {/* Skill Level Section */}
-        <FilterSection
-          title="Skill Level"
-          icon={<GraduationCap className="w-4 h-4" />}
-          isExpanded={expandedSections.level}
-          onToggle={() => toggleSection('level')}
-          hasActiveFilter={SKILL_LEVELS.includes(filters.audience || '')}
-        >
-          <div className="flex flex-wrap gap-2">
-            {SKILL_LEVELS.map((level) => (
-              <FilterChip
-                key={level}
-                label={level}
-                isSelected={filters.audience === level}
-                onClick={() => handleAudienceClick(level)}
               />
             ))}
           </div>

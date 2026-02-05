@@ -1,0 +1,88 @@
+/**
+ * IconButton component for icon-only buttons with required ARIA labels
+ * Ensures WCAG compliance by requiring aria-label for all icon buttons
+ *
+ * Features:
+ * - Required aria-label for accessibility
+ * - Touch target compliant (minimum 44x44px)
+ * - Consistent focus states
+ * - Dark mode support
+ */
+
+import React from 'react'
+import { clsx } from '@/utils/helpers'
+
+interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Required: descriptive label for screen readers */
+  ariaLabel: string
+  /** Icon component to display */
+  icon: React.ReactNode
+  /** Visual variant for button styling */
+  variant?: 'default' | 'danger' | 'success' | 'info'
+  /** Button size - defaults to md */
+  size?: 'sm' | 'md' | 'lg'
+  /** Whether to show hover background */
+  showBackground?: boolean
+  /** Custom className for additional styling */
+  className?: string
+  /** Whether button is disabled */
+  disabled?: boolean
+  /** Click handler */
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void
+  /** Tooltip title attribute */
+  title?: string
+}
+
+const variantStyles = {
+  default: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream',
+  danger: 'text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300',
+  success: 'text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300',
+  info: 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300',
+}
+
+const backgroundStyles = {
+  default: 'hover:bg-lsc-cream dark:hover:bg-lsc-brown/30',
+  danger: 'hover:bg-red-50 dark:hover:bg-red-900/20',
+  success: 'hover:bg-green-50 dark:hover:bg-green-900/20',
+  info: 'hover:bg-blue-50 dark:hover:bg-blue-900/20',
+}
+
+const sizeStyles = {
+  sm: 'p-1 min-h-[40px] min-w-[40px]',
+  md: 'p-2 min-h-[44px] min-w-[44px]',
+  lg: 'p-3 min-h-[48px] min-w-[48px]',
+}
+
+export function IconButton({
+  ariaLabel,
+  icon,
+  variant = 'default',
+  size = 'md',
+  showBackground = true,
+  className,
+  disabled = false,
+  title,
+  ...props
+}: IconButtonProps): React.ReactElement {
+  return (
+    <button
+      className={clsx(
+        'inline-flex items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation',
+        sizeStyles[size],
+        variantStyles[variant],
+        showBackground && backgroundStyles[variant],
+        className
+      )}
+      aria-label={ariaLabel}
+      disabled={disabled}
+      title={title || ariaLabel}
+      {...props}
+    >
+      <span aria-hidden="true" className="flex items-center justify-center">
+        {icon}
+      </span>
+    </button>
+  )
+}
+
+export default IconButton

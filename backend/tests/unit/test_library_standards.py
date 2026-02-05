@@ -276,6 +276,154 @@ class TestCallNumberSorting:
         # All LC should come before all Dewey
         assert max(lc_indices) < min(dewey_indices)
 
+    def test_parse_manga_call_number_basic(self):
+        """Test parsing basic Manga call number."""
+        from app.services.call_number_service import CallNumberService
+
+        parsed = CallNumberService.parse_manga_call_number("GN NARUTO v.1")
+        assert parsed.prefix == "GN"
+        assert parsed.series_name == "NARUTO"
+        assert parsed.volume_number == 1
+        assert parsed.year is None
+
+    def test_parse_manga_call_number_with_quotes(self):
+        """Test parsing Manga call number with quoted series name."""
+        from app.services.call_number_service import CallNumberService
+
+        parsed = CallNumberService.parse_manga_call_number('MANGA "Attack on Titan" v.3')
+        assert parsed.prefix == "MANGA"
+        assert parsed.series_name == "Attack on Titan"
+        assert parsed.volume_number == 3
+
+    def test_parse_manga_call_number_comic_format(self):
+        """Test parsing COMIC prefix format."""
+        from app.services.call_number_service import CallNumberService
+
+        parsed = CallNumberService.parse_manga_call_number("COMIC Spider-Man v.42 2020")
+        assert parsed.prefix == "COMIC"
+        assert parsed.series_name == "Spider-Man"
+        assert parsed.volume_number == 42
+        assert parsed.year == 2020
+
+    def test_is_manga_call_number(self):
+        """Test Manga call number detection."""
+        from app.services.call_number_service import CallNumberService
+
+        assert CallNumberService.is_manga_call_number("GN NARUTO v.1")
+        assert CallNumberService.is_manga_call_number("MANGA Attack on Titan v.3")
+        assert CallNumberService.is_manga_call_number("COMIC Spider-Man v.42")
+        assert not CallNumberService.is_manga_call_number("PS3557")
+        assert not CallNumberService.is_manga_call_number("813.54")
+        assert not CallNumberService.is_manga_call_number("")
+
+    def test_sort_manga_call_numbers_by_volume(self):
+        """Test sorting Manga call numbers respects volume order."""
+        from app.services.call_number_service import CallNumberService
+
+        call_numbers = [
+            "GN NARUTO v.5",
+            "GN NARUTO v.1",
+            "GN NARUTO v.3",
+            "GN NARUTO v.10",  # Numeric sort, not string sort
+        ]
+
+        sorted_numbers = CallNumberService.sort_call_numbers(call_numbers)
+
+        # Verify numeric volume sorting (v.1, v.3, v.5, v.10 not v.1, v.10, v.3, v.5)
+        assert sorted_numbers[0] == "GN NARUTO v.1"
+        assert sorted_numbers[1] == "GN NARUTO v.3"
+        assert sorted_numbers[2] == "GN NARUTO v.5"
+        assert sorted_numbers[3] == "GN NARUTO v.10"
+
+    def test_sort_manga_multiple_series(self):
+        """Test sorting Manga call numbers across different series."""
+        from app.services.call_number_service import CallNumberService
+
+        call_numbers = [
+            "MANGA Bleach v.2",
+            "GN Naruto v.2",
+            "MANGA Bleach v.1",
+            "GN Naruto v.1",
+        ]
+
+        sorted_numbers = CallNumberService.sort_call_numbers(call_numbers)
+
+        # GN should come before MANGA (alphabetically)
+        gn_indices = [i for i, cn in enumerate(sorted_numbers) if cn.startswith("GN")]
+        manga_indices = [i for i, cn in enumerate(sorted_numbers) if cn.startswith("MANGA")]
+        assert max(gn_indices) < min(manga_indices)
+
+        # Within each prefix, Bleach should come before Naruto
+        bleach_idx = sorted_numbers.index("MANGA Bleach v.1")
+        naruto_idx = sorted_numbers.index("GN Naruto v.1")
+        assert bleach_idx < naruto_idx  # Alphabetically, Bleach < Naruto
+
+    def test_normalize_manga_call_number(self):
+        """Test normalizing Manga call numbers."""
+        from app.services.call_number_service import CallNumberService
+
+        normalized = CallNumberService.normalize_manga_call_number("gn naruto v.1")
+        assert normalized == "GN naruto v.1"
+
+        normalized = CallNumberService.normalize_manga_call_number('manga "attack on titan" v.3 2020')
+        assert normalized == 'MANGA attack on titan v.3 2020'
+
+    def test_format_manga_spine_label(self):
+        """Test formatting Manga call numbers for spine labels."""
+        from app.services.call_number_service import CallNumberService
+
+        label = CallNumberService.format_manga_spine_label("GN NARUTO v.1")
+        lines = label.split("\n")
+        assert lines[0] == "GN"
+        assert lines[1] == "NARUTO"
+        assert lines[2] == "v.1"
+
+        label = CallNumberService.format_manga_spine_label("MANGA Attack on Titan v.3")
+        lines = label.split("\n")
+        assert lines[0] == "MANGA"
+        assert lines[1] == "ATTACK ON TITAN"
+        assert lines[2] == "v.3"
+
+    def test_get_shelf_location_range_manga(self):
+        """Test getting shelf location ranges for Manga call numbers."""
+        from app.services.call_number_service import CallNumberService
+
+        # Class level (just the prefix)
+        start, end = CallNumberService.get_shelf_location_range("GN NARUTO v.1", "class")
+        assert start == "GN" and end == "GN"
+
+        # Subclass level (prefix + first letter)
+        start, end = CallNumberService.get_shelf_location_range("GN NARUTO v.1", "subclass")
+        assert start == "GN N" and end == "GN N"
+
+        # Number level (series name)
+        start, end = CallNumberService.get_shelf_location_range("GN NARUTO v.1", "number")
+        assert start == "NARUTO" and end == "NARUTO"
+
+    def test_mixed_format_sorting(self):
+        """Test sorting mixed Manga, LC, and Dewey call numbers."""
+        from app.services.call_number_service import CallNumberService
+
+        call_numbers = [
+            "813.54 S655",       # Dewey
+            "GN NARUTO v.1",     # Manga
+            "PS3557.R3355",      # LC
+            "MANGA Bleach v.2",  # Manga
+            "025.04 C737",       # Dewey
+        ]
+
+        sorted_numbers = CallNumberService.sort_call_numbers(call_numbers)
+
+        # Manga should come first, then LC, then Dewey
+        manga_indices = [i for i, cn in enumerate(sorted_numbers) if cn.startswith("GN") or cn.startswith("MANGA")]
+        lc_indices = [i for i, cn in enumerate(sorted_numbers) if cn[0].isalpha() and not cn.startswith("GN") and not cn.startswith("MANGA")]
+        dewey_indices = [i for i, cn in enumerate(sorted_numbers) if cn[0].isdigit()]
+
+        if manga_indices:
+            assert max(manga_indices) < min(lc_indices) if lc_indices else True
+        if lc_indices and dewey_indices:
+            assert max(lc_indices) < min(dewey_indices)
+
 
 class TestBarcodeValidation:
     """Tests for barcode format validation."""

@@ -1,0 +1,167 @@
+/**
+ * useUndoableAction Hook
+ *
+ * Provides undo functionality for reversible actions.
+ * Shows a toast with undo button for a configurable duration.
+ *
+ * @example
+ * ```tsx
+ * const { executeUndoable, canUndo, undo } = useUndoableAction()
+ *
+ * const handleRenew = async () => {
+ *   await executeUndoable(
+ *     () => renewCheckout(checkoutId),
+ *     { description: 'Item renewed', duration: 5000 }
+ *   )
+ * }
+ * ```
+ */
+
+import { useState, useCallback, useRef } from 'react'
+import toast from 'react-hot-toast'
+import {
+  UndoableAction,
+  UndoConfig,
+  UseUndoableActionReturn,
+  UndoActionError,
+} from '../types/undo-actions'
+import { useNeurodivergentUX } from './useNeurodivergentUX'
+
+export function useUndoableAction(): UseUndoableActionReturn {
+  const [lastAction, setLastAction] = useState<UndoableAction | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const toastIdRef = useRef<string | null>(null)
+  const { undoEnabled, undoWindowSeconds } = useNeurodivergentUX()
+
+  const executeUndoable = useCallback(
+    async <T,>(
+      action: () => Promise<T> | T,
+      config: UndoConfig & { description: string }
+    ): Promise<T | null> => {
+      if (!undoEnabled) {
+        // If undo is disabled, just execute the action without undo support
+        setIsLoading(true)
+        try {
+          if (config.onExecute) {
+            await config.onExecute()
+          }
+          return await action()
+        } catch (error) {
+          console.error('Action execution failed:', error)
+          toast.error('Action failed')
+          return null
+        } finally {
+          setIsLoading(false)
+        }
+      }
+
+      setIsLoading(true)
+      const actionId = `undo_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+      const duration = config.duration || (undoWindowSeconds * 1000) || 5000
+
+      try {
+        // Execute the action
+        const result = await action()
+
+        if (config.onExecute) {
+          await config.onExecute()
+        }
+
+        // Store action for potential undo
+        const newAction: UndoableAction = {
+          id: actionId,
+          description: config.description,
+          previousState: null,
+          currentState: result,
+          timestamp: Date.now(),
+          duration,
+        }
+
+        setLastAction(newAction)
+
+        // Dismiss any previous undo toast
+        if (toastIdRef.current) {
+          toast.dismiss(toastIdRef.current)
+        }
+
+        // Show undo toast if config allows
+        if (config.autoClose !== false) {
+          toastIdRef.current = toast.custom(
+            (t) => (
+              <div className="flex items-center gap-3 bg-lsc-dark text-lsc-cream px-4 py-3 rounded-xl shadow-lg max-w-sm">
+                <div className="flex-1">
+                  <p className="text-sm font-medium">{config.description}</p>
+                </div>
+                <button
+                  onClick={async () => {
+                    toast.dismiss(t.id)
+                    await executeUndo(newAction, config)
+                  }}
+                  className="px-3 py-1 bg-lsc-orange text-lsc-dark rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors flex-shrink-0"
+                >
+                  Undo
+                </button>
+              </div>
+            ),
+            {
+              duration: Math.min(duration, 8000), // Max 8 seconds for toast display
+              position: 'bottom-center',
+            }
+          )
+        }
+
+        return result
+      } catch (error) {
+        console.error('Undo action failed:', error)
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : 'Action failed'
+        )
+        throw new UndoActionError(
+          error instanceof Error ? error.message : 'Action failed'
+        )
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [undoEnabled, undoWindowSeconds]
+  )
+
+  const executeUndo = useCallback(
+    async (action: UndoableAction, config: UndoConfig) => {
+      setIsLoading(true)
+      try {
+        if (config.onUndo) {
+          await config.onUndo()
+        }
+        toast.success('Action undone')
+        setLastAction(null)
+        toastIdRef.current = null
+      } catch (error) {
+        console.error('Undo failed:', error)
+        toast.error('Failed to undo action')
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    []
+  )
+
+  const undo = useCallback(async () => {
+    if (!lastAction) {
+      toast.error('Nothing to undo')
+      return
+    }
+
+    await executeUndo(lastAction, {})
+  }, [lastAction, executeUndo])
+
+  return {
+    executeUndoable,
+    canUndo: lastAction !== null && undoEnabled,
+    undo,
+    lastAction,
+    isLoading,
+  }
+}

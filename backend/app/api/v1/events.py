@@ -26,7 +26,8 @@ from ...schemas.event_registration import (RegistrationCreate,
                                            RegistrationResponse)
 from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
                                      EventReviewSummary, EventReviewDetailResponse,
-                                     ReviewModerationAction, ReviewModerationQueue)
+                                     ReviewModerationAction, ReviewModerationQueue,
+                                     EventReviewEditRequest)
 from .auth import get_current_user
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -74,6 +75,7 @@ async def list_events(
     tag: str | None = Query(None, description="Filter by tag"),
     featured_only: bool = Query(False, description="Only show featured events"),
     series_id: str | None = Query(None, description="Filter by series ID"),
+    search: str | None = Query(None, description="Search in title and description"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -106,6 +108,16 @@ async def list_events(
     if series_id:
         query = query.where(Event.series_id == series_id)
         count_query = count_query.where(Event.series_id == series_id)
+
+    if search:
+        # Case-insensitive search in title and description
+        search_pattern = f"%{search}%"
+        search_filter = or_(
+            Event.title.ilike(search_pattern),
+            Event.description.ilike(search_pattern)
+        )
+        query = query.where(search_filter)
+        count_query = count_query.where(search_filter)
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
@@ -382,6 +394,7 @@ async def delete_event(
     return {"message": "Event deleted successfully"}
 
 
+@router.get("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
 async def register_for_event(
     event_id: int, registration: RegistrationCreate, db: AsyncSession = Depends(get_db)
@@ -527,6 +540,7 @@ async def get_event_registrations(
     }
 
 
+@router.get("/{event_id}/register/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/{event_id}/register/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_registration(
     event_id: int,
@@ -588,6 +602,7 @@ async def cancel_registration(
     return response
 
 
+@router.get("/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT)
 async def staff_cancel_registration(
     event_id: int,
@@ -894,6 +909,7 @@ async def get_moderation_queue(
     return items
 
 
+@router.get("/reviews/{review_id}/moderate", response_model=EventReviewDetailResponse)
 @router.post("/reviews/{review_id}/moderate", response_model=EventReviewDetailResponse)
 async def moderate_review(
     review_id: int,
@@ -952,6 +968,48 @@ async def moderate_review(
     return EventReviewDetailResponse.model_validate(review)
 
 
+@router.get("/reviews/{review_id}/edit", response_model=EventReviewDetailResponse)
+@router.patch("/reviews/{review_id}/edit", response_model=EventReviewDetailResponse)
+async def edit_review_by_staff(
+    review_id: int,
+    edit: EventReviewEditRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Edit a review comment as part of moderation workflow.
+    This action approves the review after edits unless removed separately.
+    """
+    result = await db.execute(select(EventReview).where(EventReview.id == review_id))
+    review = result.scalar_one_or_none()
+    if not review:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
+
+    now = datetime.now(timezone.utc)
+
+    review.comment = edit.comment
+    review.moderation_status = ReviewModerationStatus.APPROVED.value
+    review.moderated_by = current_user.email
+    review.moderated_at = now
+    if edit.reason:
+        review.moderation_reason = f"Edited by staff: {edit.reason}"
+    else:
+        review.moderation_reason = "Edited by staff"
+
+    review.is_removed = 0
+    review.removal_reason = None
+    review.removed_by = None
+    review.removed_at = None
+
+    await db.commit()
+    await db.refresh(review)
+
+    logger.info(f"Review {review_id} edited by {current_user.email}")
+
+    return EventReviewDetailResponse.model_validate(review)
+
+
+@router.get("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_review_by_staff(
     review_id: int,

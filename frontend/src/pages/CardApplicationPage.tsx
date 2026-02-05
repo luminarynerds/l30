@@ -1,0 +1,612 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { CreditCard, CheckCircle, AlertCircle, Clock, ArrowRight, User, Mail, Phone, MapPin, Calendar, IdCard } from 'lucide-react'
+import { submitCardApplication, checkApplicationStatus, CardApplication, CardApplicationCreate } from '@/services/card-applications-api'
+
+const US_STATES = [
+  { value: 'AL', label: 'Alabama' }, { value: 'AK', label: 'Alaska' }, { value: 'AZ', label: 'Arizona' },
+  { value: 'AR', label: 'Arkansas' }, { value: 'CA', label: 'California' }, { value: 'CO', label: 'Colorado' },
+  { value: 'CT', label: 'Connecticut' }, { value: 'DE', label: 'Delaware' }, { value: 'FL', label: 'Florida' },
+  { value: 'GA', label: 'Georgia' }, { value: 'HI', label: 'Hawaii' }, { value: 'ID', label: 'Idaho' },
+  { value: 'IL', label: 'Illinois' }, { value: 'IN', label: 'Indiana' }, { value: 'IA', label: 'Iowa' },
+  { value: 'KS', label: 'Kansas' }, { value: 'KY', label: 'Kentucky' }, { value: 'LA', label: 'Louisiana' },
+  { value: 'ME', label: 'Maine' }, { value: 'MD', label: 'Maryland' }, { value: 'MA', label: 'Massachusetts' },
+  { value: 'MI', label: 'Michigan' }, { value: 'MN', label: 'Minnesota' }, { value: 'MS', label: 'Mississippi' },
+  { value: 'MO', label: 'Missouri' }, { value: 'MT', label: 'Montana' }, { value: 'NE', label: 'Nebraska' },
+  { value: 'NV', label: 'Nevada' }, { value: 'NH', label: 'New Hampshire' }, { value: 'NJ', label: 'New Jersey' },
+  { value: 'NM', label: 'New Mexico' }, { value: 'NY', label: 'New York' }, { value: 'NC', label: 'North Carolina' },
+  { value: 'ND', label: 'North Dakota' }, { value: 'OH', label: 'Ohio' }, { value: 'OK', label: 'Oklahoma' },
+  { value: 'OR', label: 'Oregon' }, { value: 'PA', label: 'Pennsylvania' }, { value: 'RI', label: 'Rhode Island' },
+  { value: 'SC', label: 'South Carolina' }, { value: 'SD', label: 'South Dakota' }, { value: 'TN', label: 'Tennessee' },
+  { value: 'TX', label: 'Texas' }, { value: 'UT', label: 'Utah' }, { value: 'VT', label: 'Vermont' },
+  { value: 'VA', label: 'Virginia' }, { value: 'WA', label: 'Washington' }, { value: 'WV', label: 'West Virginia' },
+  { value: 'WI', label: 'Wisconsin' }, { value: 'WY', label: 'Wyoming' },
+]
+
+const ID_TYPES = [
+  { value: 'driver_license', label: "Driver's License" },
+  { value: 'state_id', label: 'State ID' },
+  { value: 'passport', label: 'Passport' },
+  { value: 'utility_bill', label: 'Utility Bill' },
+  { value: 'other', label: 'Other' },
+]
+
+function StatusBadge({ status }: { status: string }) {
+  const styles = {
+    pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    under_review: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+  }
+
+  const labels = {
+    pending: 'Pending Review',
+    under_review: 'Under Review',
+    approved: 'Approved',
+    denied: 'Denied',
+  }
+
+  return (
+    <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${styles[status as keyof typeof styles] || styles.pending}`}>
+      {labels[status as keyof typeof labels] || status}
+    </span>
+  )
+}
+
+export default function CardApplicationPage(): React.ReactElement {
+  const [activeTab, setActiveTab] = useState<'apply' | 'check'>('apply')
+  const [formData, setFormData] = useState<CardApplicationCreate>({
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    date_of_birth: '',
+    address_line1: '',
+    address_line2: '',
+    city: '',
+    state: '',
+    zip_code: '',
+    id_type: '',
+    id_number_last4: '',
+  })
+  const [checkEmail, setCheckEmail] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [submittedApplication, setSubmittedApplication] = useState<CardApplication | null>(null)
+  const [checkedApplication, setCheckedApplication] = useState<CardApplication | null>(null)
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ): void => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
+  }
+
+  const handleSubmit = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    setSubmitStatus('idle')
+    setErrorMessage('')
+
+    try {
+      const data: CardApplicationCreate = {
+        first_name: formData.first_name,
+        last_name: formData.last_name,
+        email: formData.email,
+        address_line1: formData.address_line1,
+        city: formData.city,
+        state: formData.state,
+        zip_code: formData.zip_code,
+      }
+
+      if (formData.phone) data.phone = formData.phone
+      if (formData.date_of_birth) data.date_of_birth = formData.date_of_birth
+      if (formData.address_line2) data.address_line2 = formData.address_line2
+      if (formData.id_type) data.id_type = formData.id_type
+      if (formData.id_number_last4) data.id_number_last4 = formData.id_number_last4
+
+      const application = await submitCardApplication(data)
+      setSubmittedApplication(application)
+      setSubmitStatus('success')
+      setFormData({
+        first_name: '',
+        last_name: '',
+        email: '',
+        phone: '',
+        date_of_birth: '',
+        address_line1: '',
+        address_line2: '',
+        city: '',
+        state: '',
+        zip_code: '',
+        id_type: '',
+        id_number_last4: '',
+      })
+    } catch (error) {
+      setSubmitStatus('error')
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to submit application')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleCheckStatus = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    setErrorMessage('')
+    setCheckedApplication(null)
+
+    try {
+      const application = await checkApplicationStatus(checkEmail)
+      setCheckedApplication(application)
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to check status')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <main className="space-y-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Header */}
+      <section className="text-center py-6">
+        <div className="flex items-center justify-center gap-3 mb-4">
+          <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
+            <CreditCard aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Library Card Application
+          </h1>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
+          Apply for a free library card and unlock access to our entire collection, digital resources, and programs.
+        </p>
+      </section>
+
+      {/* Info Banner */}
+      <section className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-800/50 flex items-center justify-center flex-shrink-0">
+            <Clock aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          </div>
+          <div>
+            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Application Review Process</h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Applications are reviewed by our staff within 1-2 business days. Once approved, you will receive your library card number via email and can pick up your physical card at any branch.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Tabs */}
+      <div className="flex border-b border-lsc-border dark:border-earth-700">
+        <button
+          onClick={() => setActiveTab('apply')}
+          className={`px-6 py-3 font-medium text-sm transition-colors ${
+            activeTab === 'apply'
+              ? 'border-b-2 border-lsc-orange text-lsc-orange'
+              : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+          }`}
+        >
+          Apply for a Card
+        </button>
+        <button
+          onClick={() => setActiveTab('check')}
+          className={`px-6 py-3 font-medium text-sm transition-colors ${
+            activeTab === 'check'
+              ? 'border-b-2 border-lsc-orange text-lsc-orange'
+              : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+          }`}
+        >
+          Check Application Status
+        </button>
+      </div>
+
+      {/* Apply Tab */}
+      {activeTab === 'apply' && (
+        <>
+          {submitStatus === 'success' && submittedApplication ? (
+            <section className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-8 text-center">
+              <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-800/50 flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+              </div>
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                Application Submitted!
+              </h2>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+                Thank you, {submittedApplication.first_name}! Your library card application has been received. We will review it and notify you at <strong>{submittedApplication.email}</strong> within 1-2 business days.
+              </p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-6">
+                Application ID: #{submittedApplication.id}
+              </p>
+              <button
+                onClick={() => {
+                  setSubmitStatus('idle')
+                  setSubmittedApplication(null)
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
+              >
+                Submit Another Application
+              </button>
+            </section>
+          ) : (
+            <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+              <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
+                Application Form
+              </h2>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Personal Information */}
+                <div>
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                    <User className="w-5 h-5" />
+                    Personal Information
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="first_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        First Name <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        required
+                        value={formData.first_name}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        placeholder="John"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="last_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        Last Name <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        required
+                        value={formData.last_name}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        placeholder="Doe"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Contact Information */}
+                <div>
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                    <Mail className="w-5 h-5" />
+                    Contact Information
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        Email <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        placeholder="john.doe@email.com"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="phone" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        Phone
+                      </label>
+                      <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        placeholder="(555) 123-4567"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="date_of_birth" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        Date of Birth
+                      </label>
+                      <input
+                        type="date"
+                        id="date_of_birth"
+                        name="date_of_birth"
+                        value={formData.date_of_birth}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Address */}
+                <div>
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                    <MapPin className="w-5 h-5" />
+                    Address
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="address_line1" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        Street Address <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="address_line1"
+                        name="address_line1"
+                        required
+                        value={formData.address_line1}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        placeholder="123 Main Street"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="address_line2" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        Apt, Suite, Unit (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        id="address_line2"
+                        name="address_line2"
+                        value={formData.address_line2}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        placeholder="Apt 4B"
+                      />
+                    </div>
+                    <div className="grid md:grid-cols-3 gap-4">
+                      <div>
+                        <label htmlFor="city" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                          City <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="city"
+                          name="city"
+                          required
+                          value={formData.city}
+                          onChange={handleInputChange}
+                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                          placeholder="Little Schitt Creek"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="state" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                          State <span className="text-red-500">*</span>
+                        </label>
+                        <select
+                          id="state"
+                          name="state"
+                          required
+                          value={formData.state}
+                          onChange={handleInputChange}
+                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        >
+                          <option value="">Select...</option>
+                          {US_STATES.map((s) => (
+                            <option key={s.value} value={s.value}>{s.label}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor="zip_code" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                          ZIP Code <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="zip_code"
+                          name="zip_code"
+                          required
+                          value={formData.zip_code}
+                          onChange={handleInputChange}
+                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                          placeholder="12345"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ID Verification (Optional) */}
+                <div>
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                    <IdCard className="w-5 h-5" />
+                    ID Verification (Optional)
+                  </h3>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+                    Providing ID information can speed up your application review.
+                  </p>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="id_type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        ID Type
+                      </label>
+                      <select
+                        id="id_type"
+                        name="id_type"
+                        value={formData.id_type}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      >
+                        <option value="">Select...</option>
+                        {ID_TYPES.map((t) => (
+                          <option key={t.value} value={t.value}>{t.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="id_number_last4" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        Last 4 Digits of ID
+                      </label>
+                      <input
+                        type="text"
+                        id="id_number_last4"
+                        name="id_number_last4"
+                        maxLength={4}
+                        value={formData.id_number_last4}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        placeholder="1234"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Error Message */}
+                {submitStatus === 'error' && (
+                  <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+                    <p className="text-red-700 dark:text-red-400">{errorMessage}</p>
+                  </div>
+                )}
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white font-medium rounded-xl transition-colors"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin" />
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      <CreditCard className="w-5 h-5" />
+                      Submit Application
+                    </>
+                  )}
+                </button>
+              </form>
+            </section>
+          )}
+        </>
+      )}
+
+      {/* Check Status Tab */}
+      {activeTab === 'check' && (
+        <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
+            Check Your Application Status
+          </h2>
+          <form onSubmit={handleCheckStatus} className="space-y-6">
+            <div>
+              <label htmlFor="check_email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                Email Address
+              </label>
+              <input
+                type="email"
+                id="check_email"
+                value={checkEmail}
+                onChange={(e) => setCheckEmail(e.target.value)}
+                required
+                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                placeholder="Enter the email used in your application"
+              />
+            </div>
+
+            {errorMessage && !checkedApplication && (
+              <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+                <p className="text-red-700 dark:text-red-400">{errorMessage}</p>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white font-medium rounded-xl transition-colors"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin" />
+                  Checking...
+                </>
+              ) : (
+                'Check Status'
+              )}
+            </button>
+          </form>
+
+          {/* Application Status Result */}
+          {checkedApplication && (
+            <div className="mt-8 p-6 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+                  Application #{checkedApplication.id}
+                </h3>
+                <StatusBadge status={checkedApplication.status} />
+              </div>
+              <dl className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Applicant</dt>
+                  <dd className="text-lsc-dark dark:text-lsc-cream font-medium">{checkedApplication.full_name}</dd>
+                </div>
+                <div>
+                  <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Submitted</dt>
+                  <dd className="text-lsc-dark dark:text-lsc-cream font-medium">
+                    {new Date(checkedApplication.submitted_at).toLocaleDateString()}
+                  </dd>
+                </div>
+                {checkedApplication.reviewed_at && (
+                  <>
+                    <div>
+                      <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Reviewed</dt>
+                      <dd className="text-lsc-dark dark:text-lsc-cream font-medium">
+                        {new Date(checkedApplication.reviewed_at).toLocaleDateString()}
+                      </dd>
+                    </div>
+                    {checkedApplication.reviewed_by_name && (
+                      <div>
+                        <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Reviewed By</dt>
+                        <dd className="text-lsc-dark dark:text-lsc-cream font-medium">{checkedApplication.reviewed_by_name}</dd>
+                      </div>
+                    )}
+                  </>
+                )}
+                {checkedApplication.assigned_card_number && (
+                  <div className="col-span-2 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                    <dt className="text-green-700 dark:text-green-400 font-medium mb-1">Your Library Card Number</dt>
+                    <dd className="text-2xl font-mono font-bold text-green-800 dark:text-green-300">
+                      {checkedApplication.assigned_card_number}
+                    </dd>
+                    <p className="text-sm text-green-600 dark:text-green-400 mt-2">
+                      Visit any branch to pick up your physical card.
+                    </p>
+                  </div>
+                )}
+                {checkedApplication.denial_reason && (
+                  <div className="col-span-2 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                    <dt className="text-red-700 dark:text-red-400 font-medium mb-1">Reason for Denial</dt>
+                    <dd className="text-red-800 dark:text-red-300">{checkedApplication.denial_reason}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Already have an account? */}
+      <section className="text-center py-4">
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+          Already have an account?{' '}
+          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium">
+            Sign in here
+          </Link>
+        </p>
+      </section>
+    </main>
+  )
+}

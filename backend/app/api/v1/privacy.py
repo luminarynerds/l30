@@ -731,6 +731,19 @@ async def check_my_deletion_eligibility(
     return await check_deletion_eligibility(db, current_user)
 
 
+@router.get("/account", response_model=DeletionEligibilityResponse)
+async def get_account_status(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check current account status and deletion eligibility.
+
+    Returns information about account deletion status and any blockers.
+    """
+    return await check_deletion_eligibility(db, current_user)
+
+
 @router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_my_account(
     request: Request,
@@ -811,6 +824,19 @@ async def delete_my_account(
         "deleted_at": datetime.now(timezone.utc).isoformat(),
         "email_blocked_until": (datetime.now(timezone.utc) + timedelta(days=EMAIL_BLOCK_PERIOD_DAYS)).isoformat(),
     }
+
+
+@router.get("/account/request-deletion", response_model=DeletionEligibilityResponse)
+async def check_deletion_request_status(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check if account deletion can be requested.
+
+    Returns eligibility status and any blockers preventing deletion.
+    """
+    return await check_deletion_eligibility(db, current_user)
 
 
 @router.post("/account/request-deletion", response_model=DeletionRequestResponse)
@@ -903,6 +929,19 @@ async def request_account_deletion(
     )
 
 
+@router.get("/account/cancel-deletion", response_model=DeletionEligibilityResponse)
+async def check_deletion_cancellation_status(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check if a scheduled deletion can be cancelled.
+
+    Returns account status including whether deletion is currently pending.
+    """
+    return await check_deletion_eligibility(db, current_user)
+
+
 @router.post("/account/cancel-deletion")
 async def cancel_account_deletion(
     request: Request,
@@ -947,6 +986,7 @@ async def cancel_account_deletion(
 # =============================================================================
 
 
+@router.get("/staff/initiate-deletion")
 @router.post("/staff/initiate-deletion")
 async def staff_initiate_deletion(
     request: Request,
@@ -1081,6 +1121,7 @@ async def staff_check_patron_deletion_eligibility(
     return await check_deletion_eligibility(db, patron)
 
 
+@router.get("/staff/patron/{patron_id}/cancel-deletion")
 @router.post("/staff/patron/{patron_id}/cancel-deletion")
 async def staff_cancel_patron_deletion(
     request: Request,
@@ -1253,3 +1294,133 @@ Thank you,
         subject=subject,
         html_content=f"<pre style='font-family: Arial, sans-serif;'>{body}</pre>",
     )
+
+
+class PatronPrivacySettingsResponse(BaseModel):
+    """Response with patron's privacy settings."""
+    discreet_receipts: bool
+    allow_staff_access_to_history: bool
+    track_reading_history: bool
+    notification_frequency: str
+
+
+class PatronPrivacySettingsUpdate(BaseModel):
+    """Request to update patron privacy settings."""
+    discreet_receipts: Optional[bool] = None
+    allow_staff_access_to_history: Optional[bool] = None
+    track_reading_history: Optional[bool] = None
+    notification_frequency: Optional[str] = None
+
+
+@router.get("/settings")
+async def get_privacy_settings(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get current patron privacy settings."""
+    return PatronPrivacySettingsResponse(
+        discreet_receipts=current_user.discreet_receipts,
+        allow_staff_access_to_history=current_user.allow_staff_access_to_history,
+        track_reading_history=current_user.track_reading_history,
+        notification_frequency=current_user.notification_frequency,
+    )
+
+
+@router.put("/settings")
+async def update_privacy_settings(
+    settings_update: PatronPrivacySettingsUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update patron privacy settings.
+
+    Privacy-conscious defaults:
+    - discreet_receipts: True (hides item titles from printed notices)
+    - allow_staff_access_to_history: False (patrons must opt-in to staff viewing)
+    - track_reading_history: False (reading activity not tracked by default)
+    - notification_frequency: 'instant' (immediate notifications, can switch to daily/weekly)
+    """
+    if settings_update.discreet_receipts is not None:
+        current_user.discreet_receipts = settings_update.discreet_receipts
+
+    if settings_update.allow_staff_access_to_history is not None:
+        current_user.allow_staff_access_to_history = settings_update.allow_staff_access_to_history
+
+    if settings_update.track_reading_history is not None:
+        current_user.track_reading_history = settings_update.track_reading_history
+
+    if settings_update.notification_frequency is not None:
+        if settings_update.notification_frequency not in ['instant', 'daily', 'weekly', 'never']:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="notification_frequency must be 'instant', 'daily', 'weekly', or 'never'"
+            )
+        current_user.notification_frequency = settings_update.notification_frequency
+
+    # Log privacy setting changes in audit
+    await db.execute(
+        update(AuditLog.__table__).values(
+            admin_id=current_user.id,
+            target_user_id=current_user.id,
+            action=AuditAction.PRIVACY_SETTING_CHANGED,
+            details={
+                "discreet_receipts": current_user.discreet_receipts,
+                "allow_staff_access_to_history": current_user.allow_staff_access_to_history,
+                "track_reading_history": current_user.track_reading_history,
+                "notification_frequency": current_user.notification_frequency,
+            },
+        )
+    )
+
+    await db.commit()
+
+    logger.info(
+        f"Privacy settings updated for user {current_user.id}",
+        extra={
+            "user_id": current_user.id,
+            "settings": {
+                "discreet_receipts": current_user.discreet_receipts,
+                "allow_staff_access_to_history": current_user.allow_staff_access_to_history,
+            }
+        }
+    )
+
+    return PatronPrivacySettingsResponse(
+        discreet_receipts=current_user.discreet_receipts,
+        allow_staff_access_to_history=current_user.allow_staff_access_to_history,
+        track_reading_history=current_user.track_reading_history,
+        notification_frequency=current_user.notification_frequency,
+    )
+
+
+@router.get("/child/consent")
+async def get_child_consent(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /child/consent information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/child/register")
+async def get_child_register(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /child/register information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/child/resend-consent")
+async def get_child_resend_consent(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /child/resend-consent information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

@@ -75,6 +75,12 @@ class ReadingProgramCreate(BaseModel):
     )  # "minutes", "books", "pages"
     reading_goal_value: Optional[int] = Field(None, ge=1)
     is_active: bool = True
+    # School partnership fields
+    is_school_program: bool = False
+    partner_id: Optional[int] = None
+    curriculum_alignment: Optional[str] = Field(None, max_length=100)
+    grade_levels: List[str] = []
+    reading_levels: List[str] = []
 
 
 class ReadingProgramResponse(BaseModel):
@@ -92,6 +98,12 @@ class ReadingProgramResponse(BaseModel):
     reading_goal_type: Optional[str]
     reading_goal_value: Optional[int]
     is_active: bool
+    # School partnership fields
+    is_school_program: bool
+    partner_id: Optional[int]
+    curriculum_alignment: Optional[str]
+    grade_levels: List[str]
+    reading_levels: List[str]
     created_at: datetime
     created_by_id: Optional[int]
 
@@ -263,3 +275,336 @@ class LogEntryWithAchievementsResponse(BaseModel):
     log_entry: ReadingLogEntryResponse
     new_achievements: List[ReadingAchievementResponse]
     achievements_earned: int
+
+
+# ============================================================================
+# School Reading Partnership Schemas
+# ============================================================================
+
+
+class SharedReadingListItemCreate(BaseModel):
+    """Schema for adding item to shared reading list."""
+
+    isbn: Optional[str] = None
+    title: str = Field(..., min_length=1, max_length=500)
+    author: Optional[str] = Field(None, max_length=200)
+    reading_level: Optional[str] = None
+    description: Optional[str] = None
+    book_cover_url: Optional[str] = None
+    tags: List[str] = []
+    librarian_notes: Optional[str] = None
+    teacher_notes: Optional[str] = None
+
+
+class SharedReadingListItemResponse(BaseModel):
+    """Schema for shared reading list item response."""
+
+    id: int
+    reading_list_id: int
+    isbn: Optional[str]
+    title: str
+    author: Optional[str]
+    reading_level: Optional[str]
+    description: Optional[str]
+    book_cover_url: Optional[str]
+    tags: List[str]
+    librarian_notes: Optional[str]
+    teacher_notes: Optional[str]
+    suggested_by_id: Optional[int]
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class SharedReadingListCreate(BaseModel):
+    """Schema for creating a shared reading list."""
+
+    name: str = Field(..., min_length=1, max_length=300)
+    description: Optional[str] = None
+    partner_id: int
+    program_id: Optional[int] = None
+    curriculum_alignment: Optional[str] = Field(None, max_length=100)
+    grade_levels: List[str] = []
+    reading_levels: List[str] = []
+    topics: List[str] = []
+    is_active: bool = True
+
+
+class SharedReadingListResponse(BaseModel):
+    """Schema for shared reading list response."""
+
+    id: int
+    name: str
+    description: Optional[str]
+    partner_id: int
+    program_id: Optional[int]
+    curriculum_alignment: Optional[str]
+    grade_levels: List[str]
+    reading_levels: List[str]
+    topics: List[str]
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
+    created_by_id: Optional[int]
+    items: List[SharedReadingListItemResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class SchoolBadgeCreate(BaseModel):
+    """Schema for creating a school-specific badge."""
+
+    badge_name: str = Field(..., min_length=1, max_length=200)
+    badge_description: Optional[str] = None
+    badge_icon_url: Optional[str] = None
+    threshold_type: str = Field(..., pattern="^(minutes|books|pages|achievement_count|streak)$")
+    threshold_value: int = Field(..., ge=1)
+    is_active: bool = True
+
+
+class SchoolBadgeResponse(BaseModel):
+    """Schema for school badge response."""
+
+    id: int
+    partner_id: int
+    badge_name: str
+    badge_description: Optional[str]
+    badge_icon_url: Optional[str]
+    threshold_type: str
+    threshold_value: int
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class SchoolBadgeEarnedResponse(BaseModel):
+    """Schema for earned school badge."""
+
+    id: int
+    badge_id: int
+    user_id: int
+    earned_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============================================================================
+# Family Engagement Schemas
+# ============================================================================
+
+
+class FamilyChallengRegistrationCreate(BaseModel):
+    """Schema for registering family in reading challenge."""
+
+    challenge_id: int
+    parent_user_id: int
+    child_user_id: int
+    parent_goal: Optional[int] = None
+    child_goal: Optional[int] = None
+
+
+class FamilyChallengRegistrationResponse(BaseModel):
+    """Schema for family challenge registration response."""
+
+    id: int
+    challenge_id: int
+    parent_user_id: int
+    child_user_id: int
+    parent_progress: int
+    child_progress: int
+    combined_progress: int
+    registered_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class FamilyReadingChallengeCreate(BaseModel):
+    """Schema for creating family reading challenge."""
+
+    program_id: int
+    name: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    challenge_type: str = Field(..., pattern="^(parent-child|sibling|family)$")
+    goal_type: str = Field(..., pattern="^(minutes|books|pages)$")
+    goal_value: int = Field(..., ge=1)
+    start_date: date
+    end_date: date
+    parent_reward_description: Optional[str] = None
+    child_reward_description: Optional[str] = None
+
+
+class FamilyReadingChallengeResponse(BaseModel):
+    """Schema for family reading challenge response."""
+
+    id: int
+    program_id: int
+    name: str
+    description: Optional[str]
+    challenge_type: str
+    goal_type: str
+    goal_value: int
+    start_date: date
+    end_date: date
+    parent_reward_description: Optional[str]
+    child_reward_description: Optional[str]
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class TakeHomeReadingBundleCreate(BaseModel):
+    """Schema for creating take-home reading bundle."""
+
+    partner_id: int
+    name: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    bundle_theme: Optional[str] = None
+    book_count: int = Field(0, ge=0)
+    grade_levels: List[str] = []
+    reading_levels: List[str] = []
+    copies_available: int = Field(1, ge=1)
+
+
+class TakeHomeReadingBundleResponse(BaseModel):
+    """Schema for take-home bundle response."""
+
+    id: int
+    partner_id: int
+    name: str
+    description: Optional[str]
+    bundle_theme: Optional[str]
+    book_count: int
+    grade_levels: List[str]
+    reading_levels: List[str]
+    copies_available: int
+    copies_distributed: int
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============================================================================
+# Professional Development Schemas
+# ============================================================================
+
+
+class TeacherTrainingModuleCreate(BaseModel):
+    """Schema for creating training module."""
+
+    partner_id: int
+    title: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    content_url: Optional[str] = None
+    duration_minutes: Optional[int] = None
+    category: str = Field(..., pattern="^(reading-strategies|engagement|assessment|technology)$")
+    level: str = Field(..., pattern="^(beginner|intermediate|advanced)$")
+
+
+class TeacherTrainingModuleResponse(BaseModel):
+    """Schema for training module response."""
+
+    id: int
+    partner_id: int
+    title: str
+    description: Optional[str]
+    content_url: Optional[str]
+    duration_minutes: Optional[int]
+    category: str
+    level: str
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class TrainingCompletionResponse(BaseModel):
+    """Schema for training completion response."""
+
+    id: int
+    module_id: int
+    user_id: int
+    started_at: Optional[datetime]
+    completed_at: Optional[datetime]
+    status: str
+    quiz_score: Optional[int]
+    passed_assessment: bool
+
+    class Config:
+        from_attributes = True
+
+
+class ReadingAmbassadorCertificationCreate(BaseModel):
+    """Schema for creating ambassador certification."""
+
+    user_id: int
+    partner_id: int
+    certification_level: str = Field(..., pattern="^(level-1|level-2|level-3)$")
+    certification_name: str
+
+
+class ReadingAmbassadorCertificationResponse(BaseModel):
+    """Schema for ambassador certification response."""
+
+    id: int
+    user_id: int
+    partner_id: int
+    certification_level: str
+    certification_name: str
+    required_modules_completed: int
+    total_modules_required: int
+    certified_at: Optional[datetime]
+    expires_at: Optional[datetime]
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class LibrarianConsultationSlotCreate(BaseModel):
+    """Schema for creating consultation slot."""
+
+    partner_id: int
+    librarian_id: int
+    title: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    consultation_type: str = Field(..., pattern="^(curriculum-planning|reading-strategies|assessment|program-design)$")
+    scheduled_date: date
+    start_time: str  # HH:MM format
+    end_time: str
+    duration_minutes: int = 30
+    max_participants: int = 10
+
+
+class LibrarianConsultationSlotResponse(BaseModel):
+    """Schema for consultation slot response."""
+
+    id: int
+    partner_id: int
+    librarian_id: int
+    title: str
+    description: Optional[str]
+    consultation_type: str
+    scheduled_date: date
+    start_time: str
+    end_time: str
+    duration_minutes: int
+    max_participants: int
+    current_participants: int
+    is_booked: bool
+    is_completed: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True

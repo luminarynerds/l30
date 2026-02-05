@@ -117,6 +117,64 @@ export interface SelectionListCreateData {
   source?: string
 }
 
+export interface PurchaseOrder {
+  id: number
+  po_number: string
+  vendor_id: number
+  vendor_name?: string
+  fund_id: number
+  fund_name?: string
+  status: 'draft' | 'submitted' | 'approved' | 'ordered' | 'partially_received' | 'received' | 'cancelled'
+  total_amount: number
+  notes: string | null
+  order_date: string | null
+  expected_delivery_date: string | null
+  created_by: number
+  created_at: string
+  updated_at: string
+  items?: PurchaseOrderItem[]
+}
+
+export interface PurchaseOrderItem {
+  id: number
+  purchase_order_id: number
+  title: string
+  author: string | null
+  isbn: string | null
+  publisher: string | null
+  quantity: number
+  unit_price: number
+  total_price: number
+  status: 'pending' | 'ordered' | 'received' | 'cancelled'
+  received_quantity: number
+  notes: string | null
+  selection_list_item_id: number | null
+}
+
+export interface PurchaseOrderCreateData {
+  vendor_id: number
+  fund_id: number
+  notes?: string
+  expected_delivery_date?: string
+}
+
+export interface POItemCreateData {
+  title: string
+  author?: string
+  isbn?: string
+  publisher?: string
+  quantity: number
+  unit_price: number
+  notes?: string
+  selection_list_item_id?: number
+}
+
+export interface EmailVendorData {
+  subject?: string
+  message?: string
+  include_po_details?: boolean
+}
+
 // Funds API
 export async function getFunds(params?: {
   fiscal_year?: number
@@ -260,6 +318,92 @@ export async function updateVendor(id: number, data: VendorUpdateData): Promise<
       method: 'PATCH',
       ...(token ? { token } : {}),
       body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
+}
+
+// Purchase Orders API
+export async function getPurchaseOrders(params?: {
+  vendor_id?: number
+  fund_id?: number
+  status?: string
+  page?: number
+  per_page?: number
+}): Promise<{ items: PurchaseOrder[]; total: number }> {
+  const token = getAccessToken()
+  const searchParams = new URLSearchParams()
+  if (params?.vendor_id) searchParams.set('vendor_id', params.vendor_id.toString())
+  if (params?.fund_id) searchParams.set('fund_id', params.fund_id.toString())
+  if (params?.status) searchParams.set('status', params.status)
+  if (params?.page) searchParams.set('page', params.page.toString())
+  if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
+  const query = searchParams.toString() ? `?${searchParams}` : ''
+  try {
+    return await fetchApi<{ items: PurchaseOrder[]; total: number }>(`/acquisition/purchase-orders${query}`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
+}
+
+export async function getPurchaseOrder(id: number): Promise<PurchaseOrder> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<PurchaseOrder>(`/acquisition/purchase-orders/${id}`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
+}
+
+export async function createPurchaseOrder(data: PurchaseOrderCreateData): Promise<PurchaseOrder> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<PurchaseOrder>('/acquisition/purchase-orders', {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
+}
+
+export async function addPOItem(poId: number, data: POItemCreateData): Promise<PurchaseOrderItem> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<PurchaseOrderItem>(`/acquisition/purchase-orders/${poId}/items`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Request failed')
+    }
+    throw error
+  }
+}
+
+export async function emailVendor(poId: number, data?: EmailVendorData): Promise<{ message: string; email_sent_to: string }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ message: string; email_sent_to: string }>(`/acquisition/purchase-orders/${poId}/email-vendor`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data || {},
     })
   } catch (error) {
     if (isApiError(error)) {

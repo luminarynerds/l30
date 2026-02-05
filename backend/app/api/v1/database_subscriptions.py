@@ -172,6 +172,7 @@ async def update_proxy_config(
     return config
 
 
+@router.get("/proxy-configs/{config_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/proxy-configs/{config_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_proxy_config(
     config_id: int,
@@ -578,6 +579,42 @@ async def get_public_database(
 # ============ ACCESS LOGGING ============
 
 
+@router.get("/access/{database_id}", response_model=ProxyUrlResponse)
+async def check_database_access(
+    database_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+):
+    """
+    Check if a database is accessible without logging the access.
+
+    Returns the appropriate access URL if available.
+    """
+    result = await db.execute(
+        select(DatabaseSubscription)
+        .options(selectinload(DatabaseSubscription.proxy_config))
+        .where(DatabaseSubscription.id == database_id)
+    )
+    subscription = result.scalar_one_or_none()
+
+    if not subscription:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Database not found")
+
+    if not subscription.is_active or subscription.subscription_end < date.today():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This database subscription is not currently available"
+        )
+
+    return ProxyUrlResponse(
+        database_id=subscription.id,
+        database_name=subscription.name,
+        original_url=subscription.access_url,
+        proxy_url=subscription.get_proxy_url(),
+        requires_authentication=subscription.requires_proxy and subscription.proxy_config.requires_library_card if subscription.proxy_config else False,
+    )
+
+
 @router.post("/access/{database_id}", status_code=status.HTTP_201_CREATED)
 async def log_database_access(
     database_id: int,
@@ -831,3 +868,14 @@ async def generate_proxy_url(
         proxy_url=subscription.get_proxy_url(),
         requires_authentication=subscription.requires_proxy and subscription.proxy_config.requires_library_card if subscription.proxy_config else False,
     )
+
+
+@router.get("/generate-proxy-url")
+async def get_generate_proxy_url(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /generate-proxy-url information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

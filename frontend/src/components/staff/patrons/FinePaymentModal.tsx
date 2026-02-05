@@ -1,0 +1,215 @@
+import React, { useState, useCallback } from 'react'
+import { X, Loader2, AlertCircle } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
+import { makePartialPayment, type Patron, type PaymentMethod } from '@/services/staff-api'
+import toast from 'react-hot-toast'
+
+interface FinePaymentModalProps {
+  isOpen: boolean
+  onClose: () => void
+  onPaymentSuccess?: () => void
+  balance: number
+  patronId: number
+  fineId: number
+}
+
+const PAYMENT_METHODS: PaymentMethod[] = ['cash', 'card', 'check', 'online', 'other']
+
+export function FinePaymentModal({
+  isOpen,
+  onClose,
+  onPaymentSuccess,
+  balance,
+  patronId,
+  fineId,
+}: FinePaymentModalProps) {
+  const [paymentAmount, setPaymentAmount] = useState<string>(balance.toFixed(2))
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash')
+  const [notes, setNotes] = useState('')
+  const [isProcessing, setIsProcessing] = useState(false)
+
+  // Reset form when modal opens
+  React.useEffect(() => {
+    if (isOpen) {
+      setPaymentAmount(balance.toFixed(2))
+      setPaymentMethod('cash')
+      setNotes('')
+    }
+  }, [isOpen, balance])
+
+  const handlePayFull = useCallback(() => {
+    setPaymentAmount(balance.toFixed(2))
+  }, [balance])
+
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault()
+
+      const amount = parseFloat(paymentAmount)
+      if (isNaN(amount) || amount <= 0) {
+        toast.error('Please enter a valid payment amount')
+        return
+      }
+
+      if (amount > balance) {
+        toast.error(`Payment amount cannot exceed balance of $${balance.toFixed(2)}`)
+        return
+      }
+
+      setIsProcessing(true)
+      try {
+        await makePartialPayment(fineId, {
+          amount,
+          payment_method: paymentMethod,
+          notes: notes || undefined,
+        })
+
+        toast.success(`Payment of $${amount.toFixed(2)} recorded successfully`)
+        onPaymentSuccess?.()
+        onClose()
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'Failed to process payment')
+      } finally {
+        setIsProcessing(false)
+      }
+    },
+    [paymentAmount, balance, paymentMethod, notes, fineId, onPaymentSuccess, onClose]
+  )
+
+  if (!isOpen) return null
+
+  return (
+    <FocusTrap
+      focusTrapOptions={{
+        initialFocus: 'body',
+        allowOutsideClick: true,
+        escapeDeactivates: false,
+        fallbackFocus: () => document.body,
+        returnFocusOnDeactivate: true,
+      }}
+    >
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="presentation">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full"
+        >
+          <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+              Record Fine Payment
+            </h2>
+            <button
+              onClick={onClose}
+              className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              aria-label="Close payment modal"
+            >
+              <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            </button>
+          </div>
+
+          <div className="p-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Outstanding Balance</p>
+                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  ${balance.toFixed(2)}
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="payment-amount" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  Payment Amount <span className="text-red-600">*</span>
+                </label>
+                <div className="flex gap-2">
+                  <div className="flex-1 relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
+                      $
+                    </span>
+                    <input
+                      id="payment-amount"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={paymentAmount}
+                      onChange={(e) => setPaymentAmount(e.target.value)}
+                      className="w-full pl-8 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      placeholder="0.00"
+                      required
+                      aria-required="true"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handlePayFull}
+                    className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-2xl transition-colors whitespace-nowrap"
+                  >
+                    Full Amount
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="payment-method" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  Payment Method <span className="text-red-600">*</span>
+                </label>
+                <select
+                  id="payment-method"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  required
+                  aria-required="true"
+                >
+                  {PAYMENT_METHODS.map((method) => (
+                    <option key={method} value={method}>
+                      {method.charAt(0).toUpperCase() + method.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  Notes (optional)
+                </label>
+                <textarea
+                  id="notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  rows={2}
+                  placeholder="Payment reference, check number, etc."
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  disabled={isProcessing}
+                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isProcessing}
+                  className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+                >
+                  {isProcessing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    'Record Payment'
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </FocusTrap>
+  )
+}

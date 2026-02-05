@@ -5,7 +5,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, case, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -121,6 +121,8 @@ async def list_announcements(
     homepage_only: bool = Query(
         default=False, description="Only return homepage announcements"
     ),
+    page: int = Query(1, ge=1, description="Page number (1-indexed)"),
+    per_page: int = Query(50, ge=1, le=200, description="Results per page"),
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> List[AnnouncementResponse]:
@@ -163,23 +165,22 @@ async def list_announcements(
         query = query.where(Announcement.show_on_homepage == True)
 
     # Order by priority (urgent first), then created date
-    priority_order = {
-        AnnouncementPriority.URGENT: 0,
-        AnnouncementPriority.IMPORTANT: 1,
-        AnnouncementPriority.NORMAL: 2,
-    }
-
-    query = query.order_by(Announcement.created_at.desc())
-
-    result = await db.execute(query)
-    announcements = result.scalars().all()
-
-    # Sort by priority
-    announcements = sorted(
-        announcements, key=lambda a: (priority_order.get(a.priority, 3), -a.id)
+    priority_rank = case(
+        (Announcement.priority == AnnouncementPriority.URGENT, 0),
+        (Announcement.priority == AnnouncementPriority.IMPORTANT, 1),
+        (Announcement.priority == AnnouncementPriority.NORMAL, 2),
+        else_=3,
     )
 
-    return announcements
+    offset = (page - 1) * per_page
+    query = (
+        query.order_by(priority_rank.asc(), Announcement.created_at.desc())
+        .offset(offset)
+        .limit(per_page)
+    )
+
+    result = await db.execute(query)
+    return result.scalars().all()
 
 
 @router.get("/{announcement_id}", response_model=AnnouncementResponse)

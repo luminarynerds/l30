@@ -1,0 +1,321 @@
+import { useState, useEffect } from 'react'
+import { Book, Clock, Users, ChevronDown, ChevronUp, CheckCircle2, AlertCircle, Loader } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { clsx } from '@/utils/helpers'
+import { useAuth } from '@/contexts/AuthContext'
+
+interface Course {
+  id: number
+  title: string
+  description: string
+  duration_minutes: number
+  difficulty_level: 'beginner' | 'intermediate' | 'advanced'
+  next_session_day?: string
+  next_session_time?: string
+  modules?: string
+  prerequisites?: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+function CourseCard({
+  course,
+  isExpanded,
+  onToggle,
+  onEnroll,
+  isEnrolling
+}: {
+  course: Course
+  isExpanded: boolean
+  onToggle: () => void
+  onEnroll: (courseId: number) => void
+  isEnrolling: boolean
+}) {
+  const difficultyColors = {
+    beginner: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
+    intermediate: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
+    advanced: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',
+  }
+
+  const difficultyLabel = {
+    beginner: 'Good starting point',
+    intermediate: 'Build on basics',
+    advanced: 'For experienced researchers',
+  }
+
+  // Parse modules if it's a JSON string
+  let parsedModules: any[] = []
+  if (course.modules) {
+    try {
+      parsedModules = JSON.parse(course.modules)
+    } catch (e) {
+      parsedModules = []
+    }
+  }
+
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-lsc-border dark:border-earth-700">
+      <button
+        onClick={onToggle}
+        className="w-full p-5 flex items-start gap-4 text-left hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+        aria-expanded={isExpanded}
+        aria-controls={`course-${course.id}`}
+      >
+        <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
+          <Book className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+            {course.title}
+          </h3>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            {course.description}
+          </p>
+          <div className="flex flex-wrap items-center gap-3 mt-3">
+            <span className={clsx('text-xs font-medium px-2.5 py-1 rounded-full', difficultyColors[course.difficulty_level])}>
+              {difficultyLabel[course.difficulty_level]}
+            </span>
+            <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <Clock className="w-4 h-4" aria-hidden="true" />
+              <span>{course.duration_minutes} minutes</span>
+            </div>
+            {course.next_session_day && (
+              <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <Users className="w-4 h-4" aria-hidden="true" />
+                <span>{course.next_session_day} {course.next_session_time ? `@ ${course.next_session_time}` : ''}</span>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
+          {isExpanded ? (
+            <ChevronUp className="w-5 h-5" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="w-5 h-5" aria-hidden="true" />
+          )}
+        </div>
+      </button>
+
+      {isExpanded && (
+        <div id={`course-${course.id}`} className="px-5 pb-5 border-t border-lsc-border dark:border-earth-700 space-y-4">
+          <div>
+            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm mb-3">
+              What You'll Learn
+            </h4>
+            {parsedModules.length > 0 ? (
+              <div className="space-y-3">
+                {parsedModules.map((module: any, idx: number) => (
+                  <div key={idx} className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                      <div className="flex-1">
+                        <h5 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          {module.title}
+                        </h5>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                          {module.duration}
+                        </p>
+                        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2">
+                          {module.description}
+                        </p>
+                        {module.key_topics && module.key_topics.length > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-1">
+                            {module.key_topics.map((topic: string, topicIdx: number) => (
+                              <span
+                                key={topicIdx}
+                                className="text-xs bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded"
+                              >
+                                {topic}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                Course modules coming soon.
+              </p>
+            )}
+          </div>
+
+          <div className="pt-2 border-t border-lsc-border dark:border-earth-700">
+            <button
+              onClick={() => onEnroll(course.id)}
+              disabled={isEnrolling}
+              className={clsx(
+                'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800',
+                isEnrolling
+                  ? 'bg-lsc-orange/50 text-white cursor-not-allowed'
+                  : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+              )}
+              aria-busy={isEnrolling}
+            >
+              {isEnrolling && <Loader className="w-4 h-4 animate-spin" aria-hidden="true" />}
+              {isEnrolling ? 'Enrolling...' : 'Enroll in Course'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function GenealogyTrainingPage(): React.ReactElement {
+  const [courses, setCourses] = useState<Course[]>([])
+  const [expandedCourse, setExpandedCourse] = useState<number | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [enrollingCourse, setEnrollingCourse] = useState<number | null>(null)
+  const { isAuthenticated } = useAuth()
+
+  useEffect(() => {
+    const loadCourses = async () => {
+      try {
+        const response = await fetch('/api/v1/genealogy/courses')
+        if (!response.ok) throw new Error('Failed to load courses')
+        const data = await response.json()
+        setCourses(data)
+      } catch (error) {
+        console.error('Error loading courses:', error)
+        toast.error('Failed to load courses')
+        setCourses([])
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadCourses()
+  }, [])
+
+  const handleEnroll = async (courseId: number) => {
+    if (!isAuthenticated) {
+      toast.error('Please log in to enroll in courses')
+      return
+    }
+
+    setEnrollingCourse(courseId)
+    try {
+      const response = await fetch('/api/v1/genealogy/enrollment', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          course_id: courseId,
+        }),
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to enroll')
+      }
+
+      toast.success('Successfully enrolled in course!')
+    } catch (error) {
+      console.error('Error enrolling:', error)
+      toast.error(error instanceof Error ? error.message : 'Failed to enroll in course')
+    } finally {
+      setEnrollingCourse(null)
+    }
+  }
+
+  return (
+    <div className="space-y-8 max-w-4xl mx-auto">
+      {/* Header */}
+      <div className="text-center space-y-3">
+        <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          Genealogy Research Training
+        </h1>
+        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+          Learn the fundamentals of family history research through our structured courses.
+        </p>
+      </div>
+
+      {/* Key Information */}
+      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-5 flex gap-4">
+        <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="text-sm">
+          <p className="font-medium text-blue-900 dark:text-blue-100 mb-2">
+            Getting Started
+          </p>
+          <ul className="space-y-1 text-blue-800 dark:text-blue-200 list-disc list-inside">
+            <li>
+              All courses are <strong>free</strong> for library cardholders
+            </li>
+            <li>
+              Start with <strong>Getting Started with Genealogy</strong> if you're new
+            </li>
+            <li>
+              No computer experience needed—we'll show you everything
+            </li>
+            <li>
+              Questions during class? Ask anytime—no such thing as a silly question
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* Course List */}
+      <div>
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          Available Courses
+        </h2>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader className="w-6 h-6 animate-spin text-lsc-orange" aria-hidden="true" />
+            <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading courses...</span>
+          </div>
+        ) : courses.length > 0 ? (
+          <div className="space-y-3">
+            {courses.map(course => (
+              <CourseCard
+                key={course.id}
+                course={course}
+                isExpanded={expandedCourse === course.id}
+                onToggle={() => setExpandedCourse(expandedCourse === course.id ? null : course.id)}
+                onEnroll={handleEnroll}
+                isEnrolling={enrollingCourse === course.id}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p>No courses available yet. Check back soon!</p>
+          </div>
+        )}
+      </div>
+
+      {/* Registration Info */}
+      <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg mb-3">
+          How to Register
+        </h3>
+        <ol className="space-y-3 text-lsc-dark/80 dark:text-lsc-cream/80 list-decimal list-inside">
+          <li>Choose a course that interests you above</li>
+          <li>Click "Enroll in Course"</li>
+          <li>Contact Patricia Williams (our genealogy expert) with any questions</li>
+          <li>Attend during the scheduled time at your library location</li>
+          <li>Bring questions and notebook (computer optional)</li>
+        </ol>
+      </div>
+
+      {/* Contact Genealogist */}
+      <div className="bg-lsc-orange/5 border border-lsc-orange/30 rounded-xl p-6 text-center">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          Have questions before registering? Need a different time?
+        </p>
+        <a
+          href="/genealogy/ask-genealogist"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"
+        >
+          Ask a Genealogist
+        </a>
+      </div>
+    </div>
+  )
+}

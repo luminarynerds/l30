@@ -180,6 +180,7 @@ async def get_ollama_status(
         return OllamaStatus(connected=False, base_url=base_url, error=str(e))
 
 
+@router.get("/test-generation", response_model=TestGenerationResponse)
 @router.post("/test-generation", response_model=TestGenerationResponse)
 async def test_generation(
     request: TestGenerationRequest,
@@ -251,6 +252,7 @@ async def test_generation(
         return TestGenerationResponse(success=False, error=str(e))
 
 
+@router.get("/ollama/pull-model")
 @router.post("/ollama/pull-model")
 async def pull_ollama_model(
     model_name: str,
