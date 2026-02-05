@@ -397,4 +397,6 @@ from .patron_boundaries import (
     BoundaryType, BoundaryStatus, AppealStatus, EscalationLevel,
     PatronBoundary, OutOfScopeRequest, BoundaryTemplate, BoundaryPolicy,
     UnreasonableDemandLog, BoundaryEscalation
+from .task_batching import (
+    TaskBatchType, BatchSuggestReason, TaskBatchSuggestion, BatchProcessingSession
 )
