@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Monitor,
@@ -17,6 +17,7 @@ import {
   Users,
   ArrowRight,
 } from 'lucide-react'
+import { getUpcomingClasses, getTechHelpOptions, getQuickAccessSections, TechClass, TechHelpOption, QuickAccessSection } from '@/services/tech-support-api'
 
 type TabId = 'resources' | 'classes' | 'help'
 
@@ -31,44 +32,12 @@ interface QuickAccessSection {
   links: QuickLink[]
 }
 
-const quickAccessSections: QuickAccessSection[] = [
-  {
-    title: 'Internet & WiFi',
-    icon: <Wifi aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Free Library WiFi Info', url: '#' },
-      { name: 'Low-Cost Internet Programs', url: '#' },
-      { name: 'WiFi Hotspot Lending', url: '#' },
-    ],
-  },
-  {
-    title: 'Devices',
-    icon: <Laptop aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Laptop Lending Program', url: '#' },
-      { name: 'Tablet Borrowing', url: '#' },
-      { name: 'E-Reader Checkout', url: '#' },
-    ],
-  },
-  {
-    title: 'Learning',
-    icon: <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Northstar Digital Literacy', url: 'https://www.digitalliteracyassessment.org' },
-      { name: 'GCFGlobal Free Learning', url: 'https://edu.gcfglobal.org' },
-      { name: 'LinkedIn Learning', url: '#' },
-    ],
-  },
-  {
-    title: 'Printing & Scanning',
-    icon: <Printer aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Print from Home', url: '#' },
-      { name: 'Scanning Services', url: '#' },
-      { name: 'Fax Services', url: '#' },
-    ],
-  },
-]
+const sectionIconMap: Record<string, React.ReactNode> = {
+  'Internet & WiFi': <Wifi aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+  'Devices': <Laptop aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+  'Learning': <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+  'Printing & Scanning': <Printer aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+}
 
 const categories = [
   { id: 'basics', label: 'Computer Basics', icon: <Monitor aria-hidden="true" className="w-4 h-4" /> },
@@ -78,69 +47,46 @@ const categories = [
   { id: 'apps', label: 'Productivity Apps', icon: <Laptop aria-hidden="true" className="w-4 h-4" /> },
 ]
 
-const upcomingClasses = [
-  {
-    title: 'Computer Basics for Beginners',
-    date: 'Every Tuesday',
-    time: '10:00 AM - 12:00 PM',
-    location: 'Library Computer Lab',
-    level: 'Beginner',
-    description: 'Learn mouse, keyboard, and basic computer navigation.',
-  },
-  {
-    title: 'Introduction to Email',
-    date: 'Every Wednesday',
-    time: '2:00 PM - 3:30 PM',
-    location: 'Library Computer Lab',
-    level: 'Beginner',
-    description: 'Set up and use email effectively and safely.',
-  },
-  {
-    title: 'Smartphone Basics',
-    date: 'Every Thursday',
-    time: '6:00 PM - 7:30 PM',
-    location: 'Meeting Room A',
-    level: 'Beginner',
-    description: 'Get the most out of your iPhone or Android device.',
-  },
-  {
-    title: 'Online Safety & Security',
-    date: 'First Saturday of Month',
-    time: '10:00 AM - 12:00 PM',
-    location: 'Library Computer Lab',
-    level: 'All Levels',
-    description: 'Protect yourself from scams, phishing, and identity theft.',
-  },
-]
-
-const techHelpOptions = [
-  {
-    title: 'Drop-In Tech Help',
-    icon: <HelpCircle aria-hidden="true" className="w-6 h-6" />,
-    description: 'Get one-on-one help with your technology questions. No appointment needed!',
-    schedule: 'Mon, Wed, Fri: 2 PM - 4 PM',
-    location: 'Library Reference Desk',
-  },
-  {
-    title: 'Tech Appointments',
-    icon: <Calendar aria-hidden="true" className="w-6 h-6" />,
-    description: 'Book a 30-minute session with a tech volunteer for personalized help.',
-    schedule: 'By appointment',
-    location: 'Library Computer Lab',
-  },
-  {
-    title: 'Tech Help Hotline',
-    icon: <Phone aria-hidden="true" className="w-6 h-6" />,
-    description: 'Call for quick tech questions or to schedule an appointment.',
-    schedule: 'Mon-Fri: 9 AM - 5 PM',
-    phone: '(555) 123-4567 ext. 5',
-  },
-]
+const helpOptionIconMap: Record<string, React.ReactNode> = {
+  'Drop-In Tech Help': <HelpCircle aria-hidden="true" className="w-6 h-6" />,
+  'Tech Appointments': <Calendar aria-hidden="true" className="w-6 h-6" />,
+  'Tech Help Hotline': <Phone aria-hidden="true" className="w-6 h-6" />,
+}
 
 export default function TechSupportPage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
+
+  const [upcomingClasses, setUpcomingClasses] = useState<TechClass[]>([])
+  const [techHelpOptions, setTechHelpOptions] = useState<TechHelpOption[]>([])
+  const [quickAccessSections, setQuickAccessSections] = useState<QuickAccessSection[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+        const [classes, helpOptions, resources] = await Promise.all([
+          getUpcomingClasses(),
+          getTechHelpOptions(),
+          getQuickAccessSections(),
+        ])
+        setUpcomingClasses(classes)
+        setTechHelpOptions(helpOptions)
+        setQuickAccessSections(resources)
+      } catch (err) {
+        setError('Failed to load tech support information')
+        console.error('Error fetching tech support data:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [])
 
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: 'resources', label: 'Tech Resources', icon: <Monitor aria-hidden="true" className="w-4 h-4" /> },
@@ -170,6 +116,23 @@ export default function TechSupportPage(): React.ReactElement {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
+        {/* Error Alert */}
+        {error && (
+          <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
+            <p className="text-red-800 dark:text-red-200">{error}</p>
+          </div>
+        )}
+
+        {/* Loading State */}
+        {loading && (
+          <div className="text-center py-16">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-orange"></div>
+            <p className="mt-4 text-lsc-dark dark:text-lsc-cream">Loading tech support information...</p>
+          </div>
+        )}
+
+        {!loading && (
+          <>
         {/* Interactive Guides CTA */}
         <Link to="/tech-support" className="block mb-8">
           <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/40 dark:border-lsc-orange/30 rounded-2xl p-6 hover:border-lsc-orange/60 dark:hover:border-lsc-orange/50 transition-colors">
@@ -208,7 +171,7 @@ export default function TechSupportPage(): React.ReactElement {
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
               >
                 <div className="flex items-center gap-2 mb-3">
-                  {section.icon}
+                  {sectionIconMap[section.title]}
                   <h3 className="font-medium text-lsc-dark dark:text-earth-50">{section.title}</h3>
                 </div>
                 <ul className="space-y-2">
@@ -382,7 +345,7 @@ export default function TechSupportPage(): React.ReactElement {
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center"
               >
                 <div className="inline-flex p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl mb-4">
-                  <div className="text-lsc-orange dark:text-lsc-orange-light">{option.icon}</div>
+                  <div className="text-lsc-orange dark:text-lsc-orange-light">{helpOptionIconMap[option.title]}</div>
                 </div>
                 <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{option.description}</p>
@@ -410,6 +373,8 @@ export default function TechSupportPage(): React.ReactElement {
               </div>
             ))}
           </div>
+        )}
+          </>
         )}
       </div>
     </div>
