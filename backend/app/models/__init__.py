@@ -396,6 +396,10 @@ from .signage_advanced import (
 from .focus_time import (
     FocusTimeStatus, FocusWorkType, ApprovalStatus, OverrideReason,
     FocusTimeBlock, FocusTimeApproval, FocusTimeOverride, FocusTimeTracking, FocusTimeSettings
+from .patron_boundaries import (
+    BoundaryType, BoundaryStatus, AppealStatus, EscalationLevel,
+    PatronBoundary, OutOfScopeRequest, BoundaryTemplate, BoundaryPolicy,
+    UnreasonableDemandLog, BoundaryEscalation
 from .task_batching import (
     TaskBatchType, BatchSuggestReason, TaskBatchSuggestion, BatchProcessingSession
 )
