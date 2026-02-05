@@ -1,0 +1,349 @@
+"""
+PTO Service - Business logic for PTO management
+
+Handles:
+- PTO request creation and management
+- Balance calculations and accruals
+- Approval workflows
+- Positive messaging and reminders
+- Coverage coordination
+"""
+
+from datetime import datetime, date, timedelta
+from typing import List, Optional, Dict
+from sqlalchemy import and_, or_
+from sqlalchemy.orm import Session
+
+from app.models.pto import (
+    PTORequest, PTORequestStatus, PTOType, PTOBalance, PTOApproval, PTOReminder, PTOVacationCelebration
+)
+from app.models.user import User
+
+
+class PTOService:
+    """Service for managing PTO requests and balances"""
+
+    @staticmethod
+    def create_pto_request(
+        db: Session,
+        user_id: int,
+        start_date: date,
+        end_date: date,
+        pto_type: PTOType,
+        reason: Optional[str] = None,
+        coverage_notes: Optional[str] = None,
+        delegation_notes: Optional[str] = None,
+        auto_delegate: bool = False,
+        gradual_return_enabled: bool = True,
+    ) -> PTORequest:
+        """
+        Create a new PTO request.
+        Encourages advance planning and coverage coordination.
+        """
+        request = PTORequest(
+            user_id=user_id,
+            start_date=start_date,
+            end_date=end_date,
+            pto_type=pto_type,
+            reason=reason,
+            coverage_notes=coverage_notes or "Coverage is manageable with team coordination",
+            delegation_notes=delegation_notes,
+            auto_delegate=auto_delegate,
+            gradual_return_enabled=gradual_return_enabled,
+            status=PTORequestStatus.SUBMITTED,
+        )
+        db.add(request)
+        db.commit()
+        db.refresh(request)
+        return request
+
+    @staticmethod
+    def approve_pto_request(
+        db: Session,
+        request_id: int,
+        approver_id: int,
+        coverage_assessment: Optional[str] = None,
+        notes: Optional[str] = None,
+    ) -> PTORequest:
+        """
+        Approve a PTO request.
+        Updates balance and tracks approval history.
+        """
+        request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+        if not request:
+            raise ValueError(f"PTO request {request_id} not found")
+
+        request.status = PTORequestStatus.APPROVED
+        request.approved_by = approver_id
+        request.approval_date = datetime.utcnow()
+
+        # Create approval record
+        approval = PTOApproval(
+            pto_request_id=request_id,
+            approver_id=approver_id,
+            status=PTORequestStatus.APPROVED,
+            coverage_assessment=coverage_assessment,
+            notes=notes,
+        )
+        db.add(approval)
+
+        # Update balance
+        PTOService._update_balance_with_approved_request(db, request)
+
+        db.commit()
+        db.refresh(request)
+        return request
+
+    @staticmethod
+    def deny_pto_request(
+        db: Session,
+        request_id: int,
+        approver_id: int,
+        denial_reason: str,
+        notes: Optional[str] = None,
+    ) -> PTORequest:
+        """Deny a PTO request with reason"""
+        request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+        if not request:
+            raise ValueError(f"PTO request {request_id} not found")
+
+        request.status = PTORequestStatus.DENIED
+        request.approved_by = approver_id
+        request.denial_reason = denial_reason
+        request.approval_date = datetime.utcnow()
+
+        # Create denial record
+        approval = PTOApproval(
+            pto_request_id=request_id,
+            approver_id=approver_id,
+            status=PTORequestStatus.DENIED,
+            notes=notes or denial_reason,
+        )
+        db.add(approval)
+
+        db.commit()
+        db.refresh(request)
+        return request
+
+    @staticmethod
+    def _update_balance_with_approved_request(db: Session, request: PTORequest):
+        """Update PTO balance when request is approved"""
+        days = request.number_of_days
+        balance = db.query(PTOBalance).filter(
+            and_(
+                PTOBalance.user_id == request.user_id,
+                PTOBalance.pto_type == request.pto_type,
+                PTOBalance.year == date.today().year,
+            )
+        ).first()
+
+        if balance:
+            balance.used_days += days
+            balance.pending_days = max(0, balance.pending_days - days)
+            db.add(balance)
+
+    @staticmethod
+    def get_user_pto_balance(db: Session, user_id: int, pto_type: PTOType, year: int = None) -> Optional[PTOBalance]:
+        """Get current PTO balance for user"""
+        if year is None:
+            year = date.today().year
+
+        return db.query(PTOBalance).filter(
+            and_(
+                PTOBalance.user_id == user_id,
+                PTOBalance.pto_type == pto_type,
+                PTOBalance.year == year,
+            )
+        ).first()
+
+    @staticmethod
+    def initialize_pto_balance(
+        db: Session,
+        user_id: int,
+        pto_type: PTOType,
+        annual_allotment: float,
+        year: int = None,
+    ) -> PTOBalance:
+        """Initialize PTO balance for a user"""
+        if year is None:
+            year = date.today().year
+
+        balance = PTOBalance(
+            user_id=user_id,
+            pto_type=pto_type,
+            annual_allotment=annual_allotment,
+            accrued_days=annual_allotment,
+            year=year,
+        )
+        db.add(balance)
+        db.commit()
+        db.refresh(balance)
+        return balance
+
+    @staticmethod
+    def get_available_days(db: Session, user_id: int, pto_type: PTOType) -> float:
+        """Calculate available PTO days for user"""
+        balance = PTOService.get_user_pto_balance(db, user_id, pto_type)
+        if not balance:
+            return 0.0
+
+        available = balance.accrued_days - balance.used_days - balance.pending_days
+        return max(0.0, available)
+
+    @staticmethod
+    def generate_pto_reminder(
+        db: Session,
+        user_id: int,
+        pto_type: PTOType,
+        reminder_type: str,
+    ) -> PTOReminder:
+        """
+        Generate PTO reminder.
+        Positive messaging: "You have X days to use" - encourages advance planning
+        """
+        balance = PTOService.get_user_pto_balance(db, user_id, pto_type)
+        if not balance:
+            raise ValueError(f"No PTO balance found for user {user_id}")
+
+        available_days = PTOService.get_available_days(db, user_id, pto_type)
+
+        # Create positive messaging based on reminder type
+        if reminder_type == "balance_warning":
+            if available_days > 0:
+                message = f"You have {available_days:.1f} {pto_type.value} days to use before year-end. Start planning your time off!"
+            else:
+                message = "Consider planning vacation time to restore your well-being."
+        elif reminder_type == "upcoming_expiry":
+            message = f"Only {available_days:.1f} days remaining this year. Taking time off refreshes you—don't let it expire!"
+        elif reminder_type == "encouragement":
+            message = "Time off isn't weakness. You deserve rest. Plan some vacation time to come back refreshed!"
+        else:
+            message = f"You have {available_days:.1f} {pto_type.value} days available."
+
+        reminder = PTOReminder(
+            user_id=user_id,
+            pto_type=pto_type,
+            days_available=available_days,
+            reminder_type=reminder_type,
+            message=message,
+        )
+        db.add(reminder)
+        db.commit()
+        db.refresh(reminder)
+        return reminder
+
+    @staticmethod
+    def create_vacation_celebration(
+        db: Session,
+        request_id: int,
+    ) -> PTOVacationCelebration:
+        """
+        Create a celebration for staff taking vacation.
+        Reinforces positive culture: "Time off isn't weakness"
+        """
+        request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+        if not request:
+            raise ValueError(f"PTO request {request_id} not found")
+
+        user = request.user
+        celebration_message = f"Celebrate {user.name}! They're taking well-deserved time off to return refreshed and recharged. Coverage is managed and they'll be back stronger! 🎉"
+        welcome_back_message = f"Welcome back {user.name}! We're thrilled to see you refreshed. Take it at your own pace as you ease back in."
+
+        celebration = PTOVacationCelebration(
+            pto_request_id=request_id,
+            celebration_message=celebration_message,
+            welcome_back_message=welcome_back_message,
+        )
+        db.add(celebration)
+        db.commit()
+        db.refresh(celebration)
+        return celebration
+
+    @staticmethod
+    def get_pending_approvals(db: Session, manager_id: int = None) -> List[PTORequest]:
+        """Get pending PTO requests for approval"""
+        query = db.query(PTORequest).filter(PTORequest.status == PTORequestStatus.SUBMITTED)
+
+        if manager_id:
+            query = query.filter(PTORequest.coverage_manager_assigned == manager_id)
+
+        return query.order_by(PTORequest.start_date).all()
+
+    @staticmethod
+    def get_upcoming_pto(db: Session, days_ahead: int = 30) -> List[PTORequest]:
+        """Get upcoming approved PTO requests"""
+        today = date.today()
+        future_date = today + timedelta(days=days_ahead)
+
+        return db.query(PTORequest).filter(
+            and_(
+                PTORequest.status == PTORequestStatus.APPROVED,
+                PTORequest.start_date <= future_date,
+                PTORequest.end_date >= today,
+            )
+        ).order_by(PTORequest.start_date).all()
+
+    @staticmethod
+    def get_gradual_inbox_return_schedule(db: Session, request_id: int) -> Dict:
+        """
+        Get the gradual inbox return schedule.
+        Returns important messages first, then lower-priority items.
+        Prevents staff from being "buried" upon return.
+        """
+        request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+        if not request:
+            raise ValueError(f"PTO request {request_id} not found")
+
+        if not request.gradual_return_enabled:
+            return {"enabled": False}
+
+        end_date = request.end_date
+        return_date = request.return_inbox_date or end_date + timedelta(days=1)
+
+        # Stagger email/message return over 3 days
+        schedule = {
+            "enabled": True,
+            "return_date": return_date,
+            "phases": [
+                {
+                    "phase": 1,
+                    "date": return_date,
+                    "focus": "Critical/urgent items only",
+                    "percentage": 10,
+                },
+                {
+                    "phase": 2,
+                    "date": return_date + timedelta(days=1),
+                    "focus": "Important items + critical follow-ups",
+                    "percentage": 40,
+                },
+                {
+                    "phase": 3,
+                    "date": return_date + timedelta(days=2),
+                    "focus": "Everything else, resume normal flow",
+                    "percentage": 100,
+                },
+            ],
+        }
+        return schedule
+
+    @staticmethod
+    def get_delegation_handoff(db: Session, request_id: int) -> Dict:
+        """
+        Get delegation information for coverage while away.
+        Auto-delegates tasks if enabled.
+        """
+        request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+        if not request:
+            raise ValueError(f"PTO request {request_id} not found")
+
+        return {
+            "pto_request_id": request_id,
+            "user_id": request.user_id,
+            "start_date": request.start_date,
+            "end_date": request.end_date,
+            "auto_delegate_enabled": request.auto_delegate,
+            "delegation_notes": request.delegation_notes,
+            "coverage_manager": request.coverage_manager_assigned,
+            "coverage_notes": request.coverage_notes,
+        }
