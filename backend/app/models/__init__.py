@@ -396,4 +396,6 @@ from .signage_advanced import (
 from .focus_time import (
     FocusTimeStatus, FocusWorkType, ApprovalStatus, OverrideReason,
     FocusTimeBlock, FocusTimeApproval, FocusTimeOverride, FocusTimeTracking, FocusTimeSettings
+from .task_batching import (
+    TaskBatchType, BatchSuggestReason, TaskBatchSuggestion, BatchProcessingSession
 )
