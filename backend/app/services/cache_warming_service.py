@@ -331,6 +331,117 @@ async def _warm_branding_config() -> CacheWarmingResult:
         )
 
 
+async def _warm_popular_authors() -> CacheWarmingResult:
+    """Cache frequently accessed authors and their popular works."""
+    start = time.perf_counter()
+    try:
+        from ..core.cache import set_cached
+        from ..models.catalog import CatalogItem
+
+        async with AsyncSessionLocal() as session:
+            # Get top 20 most frequently borrowed authors
+            stmt = (
+                select(CatalogItem.author, func.count(CatalogItem.id).label("count"))
+                .where(CatalogItem.author.isnot(None))
+                .group_by(CatalogItem.author)
+                .order_by(func.count(CatalogItem.id).desc())
+                .limit(20)
+            )
+            result = await session.execute(stmt)
+            authors = result.all()
+
+            # Cache author summary data
+            for author, count in authors:
+                if author:
+                    cache_key = f"author:{author}"
+                    await set_cached(
+                        cache_key,
+                        {
+                            "name": author,
+                            "item_count": count,
+                        },
+                        ttl_seconds=3600,  # 1 hour
+                    )
+
+        duration = (time.perf_counter() - start) * 1000
+        logger.info(f"Cached {len(authors)} popular authors in {duration:.2f}ms")
+        return CacheWarmingResult(
+            cache_name="popular_authors",
+            success=True,
+            items_cached=len(authors),
+            duration_ms=duration,
+        )
+    except Exception as e:
+        duration = (time.perf_counter() - start) * 1000
+        logger.warning(f"Popular authors warming failed: {e}")
+        return CacheWarmingResult(
+            cache_name="popular_authors",
+            success=False,
+            duration_ms=duration,
+            error=str(e),
+        )
+
+
+async def _warm_catalog_search_suggestions() -> CacheWarmingResult:
+    """Cache frequently searched terms and popular search results."""
+    start = time.perf_counter()
+    try:
+        from ..core.cache import set_cached
+        from ..models.catalog import CatalogItem
+
+        async with AsyncSessionLocal() as session:
+            # Get top 50 most borrowed items (common search results)
+            stmt = (
+                select(CatalogItem)
+                .where(CatalogItem.total_checkouts > 0)
+                .order_by(CatalogItem.total_checkouts.desc())
+                .limit(50)
+            )
+            result = await session.execute(stmt)
+            items = result.scalars().all()
+
+            # Cache search suggestions for popular terms
+            popular_terms = {}
+            for item in items:
+                if item.title:
+                    term = item.title[:3].lower()  # First 3 chars as search prefix
+                    if term not in popular_terms:
+                        popular_terms[term] = []
+                    if len(popular_terms[term]) < 5:
+                        popular_terms[term].append({
+                            "id": item.id,
+                            "title": item.title,
+                            "author": item.author,
+                        })
+
+            # Cache search suggestions
+            for term, suggestions in popular_terms.items():
+                cache_key = f"search:suggestions:{term}"
+                await set_cached(
+                    cache_key,
+                    suggestions,
+                    ttl_seconds=1800,  # 30 minutes
+                )
+
+        duration = (time.perf_counter() - start) * 1000
+        logger.info(f"Cached {len(popular_terms)} search suggestion groups in {duration:.2f}ms")
+        return CacheWarmingResult(
+            cache_name="search_suggestions",
+            success=True,
+            items_cached=len(popular_terms),
+            duration_ms=duration,
+        )
+    except Exception as e:
+        duration = (time.perf_counter() - start) * 1000
+        logger.warning(f"Search suggestions warming failed: {e}")
+        return CacheWarmingResult(
+            cache_name="search_suggestions",
+            success=False,
+            duration_ms=duration,
+            error=str(e),
+        )
+
+
 async def warm_caches(
     include_recommendations: bool = True,
     include_catalog: bool = True,
@@ -365,6 +476,8 @@ async def warm_caches(
     # Optional caches based on flags
     if include_catalog:
         results.append(await _warm_popular_catalog_items())
+        results.append(await _warm_popular_authors())
+        results.append(await _warm_catalog_search_suggestions())
 
     if include_recommendations:
         results.append(await _warm_recommendation_service())

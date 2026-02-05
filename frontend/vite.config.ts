@@ -22,15 +22,37 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // Optimize chunk size thresholds for better code splitting
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true,
+        drop_debugger: true,
+      },
+    },
     rollupOptions: {
       output: {
-        manualChunks: {
+        manualChunks: (id) => {
           // Vendor chunk for React and related packages
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router-dom')) {
+            return 'vendor-react'
+          }
           // UI and state management libraries
-          'vendor-ui': ['@tanstack/react-query', 'react-hot-toast'],
+          if (id.includes('node_modules/@tanstack/react-query') || id.includes('node_modules/react-hot-toast')) {
+            return 'vendor-ui'
+          }
           // Date and utility libraries
-          'vendor-utils': ['date-fns', 'clsx', 'tailwind-merge'],
+          if (id.includes('node_modules/date-fns') || id.includes('node_modules/clsx') || id.includes('node_modules/tailwind-merge')) {
+            return 'vendor-utils'
+          }
+          // Heavy hooks - split into separate chunk for lazy loading
+          if (id.includes('useNeurodivergentUX') || id.includes('useServiceWorker') || id.includes('useReconnectingWebSocket')) {
+            return 'heavy-hooks'
+          }
+          // Neurodivergent components - can be lazy loaded
+          if (id.includes('neurodivergent/')) {
+            return 'neurodivergent-components'
+          }
         },
       },
     },
