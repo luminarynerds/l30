@@ -1,0 +1,429 @@
+/**
+ * Intelligent Problem Resolution Alert for Checkout Issues
+ *
+ * Displays detailed problem information and one-click resolution actions
+ * when a checkout fails. Replaces generic error messages with actionable solutions.
+ *
+ * Features:
+ * - Problem description with context (hold patron, fine amount, etc.)
+ * - Suggested solutions
+ * - One-click action buttons for staff
+ * - Severity-based styling (info, warning, error, critical)
+ * - Loading states for resolution actions
+ */
+
+import React, { useState } from 'react'
+import {
+  AlertCircle,
+  AlertTriangle,
+  AlertOctagon,
+  Info,
+  Check,
+  Lock,
+  Gift,
+  CreditCard,
+  ArrowsH,
+  ID,
+  ShieldCheck,
+  BookmarkIcon,
+  PhoneIcon,
+  UserTieIcon,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+
+interface ResolutionAction {
+  action_type: string
+  label: string
+  description: string
+  required_input?: string
+  icon?: string
+}
+
+interface ProblemContext {
+  [key: string]: any
+}
+
+export interface CheckoutProblem {
+  problem_type: string
+  title: string
+  description: string
+  context: ProblemContext
+  solutions: string[]
+  actions: ResolutionAction[]
+  severity: 'info' | 'warning' | 'error' | 'critical'
+}
+
+interface ProblemResolutionAlertProps {
+  problem: CheckoutProblem
+  patronId?: number
+  itemId?: number
+  onResolutionComplete?: (result: any) => void
+  onOverride?: (actionType: string) => void
+  loading?: boolean
+}
+
+const severityStyles = {
+  info: {
+    bg: 'bg-blue-50',
+    border: 'border-blue-200',
+    header: 'bg-blue-100 text-blue-800',
+    icon: Info,
+  },
+  warning: {
+    bg: 'bg-yellow-50',
+    border: 'border-yellow-200',
+    header: 'bg-yellow-100 text-yellow-800',
+    icon: AlertTriangle,
+  },
+  error: {
+    bg: 'bg-red-50',
+    border: 'border-red-200',
+    header: 'bg-red-100 text-red-800',
+    icon: AlertCircle,
+  },
+  critical: {
+    bg: 'bg-orange-50',
+    border: 'border-orange-300',
+    header: 'bg-orange-100 text-orange-900',
+    icon: AlertOctagon,
+  },
+}
+
+const iconMap: { [key: string]: React.ReactNode } = {
+  check: <Check size={16} />,
+  'lock-open': <Lock size={16} className="transform rotate-180" />,
+  'exclamation-triangle': <AlertTriangle size={16} />,
+  refresh: <ArrowsH size={16} />,
+  'credit-card': <CreditCard size={16} />,
+  gift: <Gift size={16} />,
+  'id-card': <ID size={16} />,
+  'shield-check': <ShieldCheck size={16} />,
+  bookmark: <BookmarkIcon size={16} />,
+  phone: <PhoneIcon size={16} />,
+  'user-tie': <UserTieIcon size={16} />,
+  'plus': <span className="text-lg font-bold">+</span>,
+  'arrows-h': <ArrowsH size={16} />,
+  'check-circle': <Check size={16} />,
+}
+
+const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
+  problem,
+  patronId,
+  itemId,
+  onResolutionComplete,
+  onOverride,
+  loading = false,
+}) => {
+  const [actionLoading, setActionLoading] = useState<string | null>(null)
+  const [inputValue, setInputValue] = useState<string>('')
+  const [inputAmount, setInputAmount] = useState<number | null>(null)
+
+  const styles = severityStyles[problem.severity]
+  const IconComponent = styles.icon
+
+  const handleActionClick = async (action: ResolutionAction) => {
+    if (action.required_input && !inputValue && !inputAmount) {
+      toast.error(`Please enter ${action.required_input}`)
+      return
+    }
+
+    setActionLoading(action.action_type)
+
+    try {
+      if (action.action_type === 'override') {
+        // Inform parent component to proceed with override
+        onOverride?.(action.action_type)
+        return
+      }
+
+      // Handle specific action types with API calls
+      const result = await handleResolutionAction(action)
+
+      if (result.success) {
+        toast.success(result.message)
+        onResolutionComplete?.(result)
+        setInputValue('')
+        setInputAmount(null)
+      } else {
+        toast.error(result.message || 'Action failed')
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Action failed')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const handleResolutionAction = async (action: ResolutionAction): Promise<any> => {
+    if (!patronId && !itemId) {
+      throw new Error('Missing patron or item ID')
+    }
+
+    // Map action types to API endpoints
+    const apiMap: { [key: string]: string } = {
+      waive: `/staff/resolution/waive-fines/${patronId}`,
+      pay: `/staff/resolution/record-payment/${patronId}`,
+      renew_card: `/staff/resolution/renew-card/${patronId}`,
+      swap_item: `/staff/resolution/swap-items/${patronId}`,
+      update_status: `/staff/resolution/update-item-status/${itemId}`,
+      place_hold: `/holds`,
+      unsuspend: `/staff/resolution/clear-suspension/${patronId}`,
+      contact_supervisor: null, // No API call needed
+      contact_management: null, // No API call needed
+    }
+
+    const endpoint = apiMap[action.action_type]
+
+    if (!endpoint) {
+      return {
+        success: true,
+        message: action.description,
+      }
+    }
+
+    try {
+      const token = localStorage.getItem('token')
+
+      // Prepare request body based on action type
+      let body: any = {}
+
+      if (action.action_type === 'waive') {
+        body = { waive_reason: inputValue }
+      } else if (action.action_type === 'pay') {
+        body = {
+          amount_paid: inputAmount,
+          payment_method: 'cash',
+        }
+      } else if (action.action_type === 'renew_card') {
+        body = { new_expiry_days: 365 }
+      } else if (action.action_type === 'swap_item') {
+        body = {
+          item_to_return_id: problem.context.items_checked_out?.[0]?.checkout_id,
+          item_to_checkout_id: itemId,
+        }
+      }
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Action failed')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  }
+
+  return (
+    <div
+      className={`rounded-lg border-2 ${styles.border} ${styles.bg} overflow-hidden`}
+    >
+      {/* Header */}
+      <div className={`${styles.header} px-4 py-3 flex items-start gap-3`}>
+        <IconComponent size={20} className="flex-shrink-0 mt-0.5" />
+        <div className="flex-1">
+          <h3 className="font-bold text-lg">{problem.title}</h3>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="p-4 space-y-4">
+        {/* Problem Description */}
+        <p className="text-gray-700 text-sm leading-relaxed">
+          {problem.description}
+        </p>
+
+        {/* Context Details */}
+        {Object.keys(problem.context).length > 0 && (
+          <div className="bg-white/50 rounded p-3 space-y-2">
+            <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+              Details
+            </p>
+            <div className="space-y-1 text-sm text-gray-700">
+              {problem.context.hold_patron && (
+                <p>
+                  <span className="font-semibold">On hold for:</span>{' '}
+                  {problem.context.hold_patron}
+                </p>
+              )}
+              {problem.context.total_unpaid !== undefined && (
+                <p>
+                  <span className="font-semibold">Outstanding fines:</span> $
+                  {problem.context.total_unpaid.toFixed(2)}
+                </p>
+              )}
+              {problem.context.fine_count !== undefined && (
+                <p>
+                  <span className="font-semibold">Fine records:</span>{' '}
+                  {problem.context.fine_count}
+                </p>
+              )}
+              {problem.context.current_count !== undefined && (
+                <p>
+                  <span className="font-semibold">Currently checked out:</span>{' '}
+                  {problem.context.current_count} / {problem.context.max_checkouts}
+                </p>
+              )}
+              {problem.context.days_expired !== undefined && (
+                <p>
+                  <span className="font-semibold">Days expired:</span>{' '}
+                  {problem.context.days_expired}
+                </p>
+              )}
+              {problem.context.overdue_count !== undefined && (
+                <p>
+                  <span className="font-semibold">Overdue items:</span>{' '}
+                  {problem.context.overdue_count}
+                </p>
+              )}
+              {problem.context.days_overdue_max !== undefined && (
+                <p>
+                  <span className="font-semibold">Days overdue:</span>{' '}
+                  {problem.context.days_overdue_max}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Suggested Solutions */}
+        {problem.solutions.length > 0 && (
+          <div className="bg-white/50 rounded p-3">
+            <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">
+              Suggested Solutions
+            </p>
+            <ul className="space-y-1">
+              {problem.solutions.map((solution, idx) => (
+                <li key={idx} className="text-sm text-gray-700 flex gap-2">
+                  <span className="text-blue-500 font-bold">•</span>
+                  <span>{solution}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Input Fields for Actions with Required Input */}
+        {problem.actions.some((a) => a.required_input) && (
+          <div className="space-y-3 bg-white/50 rounded p-3">
+            {problem.actions
+              .filter((a) => a.required_input)
+              .map((action, idx) => (
+                <div key={idx}>
+                  {action.required_input === 'payment_amount' && (
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">
+                        Payment Amount
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        placeholder="$0.00"
+                        value={inputAmount ?? ''}
+                        onChange={(e) =>
+                          setInputAmount(
+                            e.target.value ? parseFloat(e.target.value) : null
+                          )
+                        }
+                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  )}
+                  {action.required_input === 'waive_reason' && (
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">
+                        Reason for Waiving
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g., Library error, Hardship"
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  )}
+                  {action.required_input === 'override_reason' && (
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">
+                        Override Reason
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g., Staff discretion, Exception approved"
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  )}
+                  {action.required_input === 'verification_notes' && (
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">
+                        Verification Notes
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g., ID verified, Renewal processed"
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        {problem.actions.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-2">
+            {problem.actions.map((action, idx) => (
+              <button
+                key={idx}
+                onClick={() => handleActionClick(action)}
+                disabled={actionLoading === action.action_type || loading}
+                title={action.description}
+                className={`
+                  inline-flex items-center gap-2 px-3 py-2 rounded font-medium text-sm
+                  transition-colors duration-200
+                  ${
+                    action.action_type === 'override'
+                      ? 'bg-blue-500 hover:bg-blue-600 text-white disabled:bg-blue-300'
+                      : action.action_type === 'waive'
+                        ? 'bg-green-500 hover:bg-green-600 text-white disabled:bg-green-300'
+                        : action.action_type === 'pay'
+                          ? 'bg-purple-500 hover:bg-purple-600 text-white disabled:bg-purple-300'
+                          : 'bg-gray-500 hover:bg-gray-600 text-white disabled:bg-gray-300'
+                  }
+                `}
+              >
+                {actionLoading === action.action_type && (
+                  <span className="inline-block animate-spin">⏳</span>
+                )}
+                {!actionLoading && iconMap[action.icon || 'check'] && (
+                  <span className="flex-shrink-0">
+                    {iconMap[action.icon || 'check']}
+                  </span>
+                )}
+                <span>{action.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default ProblemResolutionAlert

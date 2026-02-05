@@ -466,7 +466,10 @@ export async function staffCheckoutItem(token: string, patronId: number, barcode
     })
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Checkout failed')
+      const err = new Error(error.detail || 'Checkout failed') as any
+      // Preserve the full error response for problem details
+      err.response = error
+      throw err
     }
     throw error
   }
