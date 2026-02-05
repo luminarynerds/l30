@@ -1,0 +1,54 @@
+"""End-of-Shift Checklist API"""
+from datetime import datetime
+from fastapi import APIRouter, Depends
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.api import deps
+from app.models.end_of_shift import DailyWin, ShiftChecklistSession
+from app.models.user import User
+
+router = APIRouter()
+
+@router.post("/staff/shift-sessions")
+async def create_shift_session(
+    db: AsyncSession = Depends(deps.get_db),
+    current_user: User = Depends(deps.require_staff),
+):
+    session = ShiftChecklistSession(
+        organization_id=current_user.organization_id,
+        staff_id=current_user.id,
+        shift_date=datetime.utcnow(),
+        total_items=5,
+    )
+    db.add(session)
+    await db.commit()
+    await db.refresh(session)
+    return {"session_id": session.id}
+
+@router.post("/staff/daily-wins")
+async def log_daily_win(
+    win_description: str,
+    is_public: bool = False,
+    db: AsyncSession = Depends(deps.get_db),
+    current_user: User = Depends(deps.require_staff),
+):
+    win = DailyWin(
+        organization_id=current_user.organization_id,
+        staff_id=current_user.id,
+        win_description=win_description,
+        is_public=is_public,
+    )
+    db.add(win)
+    await db.commit()
+    return {"message": "Daily win logged"}
+
+@router.get("/staff/daily-wins")
+async def get_daily_wins(
+    db: AsyncSession = Depends(deps.get_db),
+    current_user: User = Depends(deps.require_staff),
+):
+    result = await db.execute(
+        select(DailyWin).where(DailyWin.staff_id == current_user.id).order_by(DailyWin.win_date.desc()).limit(20)
+    )
+    wins = result.scalars().all()
+    return {"wins": [{"id": w.id, "description": w.win_description, "date": w.win_date.isoformat()} for w in wins]}
