@@ -11,7 +11,8 @@ from ..core.config import get_settings
 from ..core.email import COLORS, send_email
 from ..models.room import (RecurrencePattern, ReservationStatus, Room,
                            RoomEquipment, RoomReservation, RoomType,
-                           RoomUsageStats)
+                           RoomUsageStats, RoomWaitlist, RoomWaitlistStatus,
+                           RoomPrepNote)
 from ..models.user import User
 
 logger = logging.getLogger(__name__)
@@ -101,6 +102,7 @@ async def validate_reservation_rules(
     start_time: datetime,
     end_time: datetime,
     user: User | None = None,
+    exclude_reservation_id: int | None = None,
 ) -> list[str]:
     """
     Validate reservation against room rules.
@@ -157,6 +159,29 @@ async def validate_reservation_rules(
                 errors.append(f"Room opens at {day_hours['open']}")
             if end_time.time() > close_time:
                 errors.append(f"Room closes at {day_hours['close']}")
+
+    # Check patron-specific rules if user provided
+    if user:
+        # Check 1 reservation per day rule for patrons
+        same_day_query = (
+            select(RoomReservation)
+            .where(RoomReservation.patron_id == user.id)
+            .where(RoomReservation.status.in_([
+                ReservationStatus.pending,
+                ReservationStatus.confirmed,
+                ReservationStatus.checked_in,
+            ]))
+            .where(func.date(RoomReservation.start_time) == start_time.date())
+        )
+
+        if exclude_reservation_id:
+            same_day_query = same_day_query.where(RoomReservation.id != exclude_reservation_id)
+
+        result = await db.execute(same_day_query)
+        existing_today = result.scalar_one_or_none()
+
+        if existing_today:
+            errors.append("You already have a reservation for this day. Maximum 1 reservation per day per patron.")
 
     return errors
 
@@ -417,6 +442,111 @@ async def check_in_reservation(
     return reservation
 
 
+async def add_to_waitlist(
+    db: AsyncSession,
+    room: Room,
+    patron: User,
+    desired_start_time: datetime,
+    desired_end_time: datetime,
+    waitlist_duration_days: int = 7,
+) -> RoomWaitlist:
+    """
+    Add a patron to the room waitlist for a specific time slot.
+
+    Returns the created waitlist entry.
+    """
+    waitlist_entry = RoomWaitlist(
+        room_id=room.id,
+        patron_id=patron.id,
+        desired_start_time=desired_start_time,
+        desired_end_time=desired_end_time,
+        expires_at=datetime.now(timezone.utc) + timedelta(days=waitlist_duration_days),
+    )
+    db.add(waitlist_entry)
+    return waitlist_entry
+
+
+async def get_active_waitlist(
+    db: AsyncSession,
+    room_id: int,
+) -> list[RoomWaitlist]:
+    """Get active waitlist entries for a room sorted by creation date (FIFO)."""
+    result = await db.execute(
+        select(RoomWaitlist)
+        .where(RoomWaitlist.room_id == room_id)
+        .where(RoomWaitlist.status == RoomWaitlistStatus.pending)
+        .where(RoomWaitlist.expires_at > datetime.now(timezone.utc))
+        .order_by(RoomWaitlist.created_at)
+    )
+    return list(result.scalars().all())
+
+
+async def notify_waitlist_if_available(
+    db: AsyncSession,
+    room: Room,
+    released_start_time: datetime,
+    released_end_time: datetime,
+) -> int:
+    """
+    Check waitlist for patrons who might be interested in the newly released slot.
+
+    Returns count of patrons notified.
+    """
+    waitlist = await get_active_waitlist(db, room.id)
+    notified_count = 0
+
+    for entry in waitlist:
+        # Check if the released slot matches the patron's desired time
+        # Allow flexibility: released slot overlaps with desired window
+        if (released_start_time < entry.desired_end_time and
+            released_end_time > entry.desired_start_time):
+
+            # Check if slot is still available
+            is_available = await check_room_availability(
+                db, room.id, released_start_time, released_end_time
+            )
+
+            if is_available:
+                entry.status = RoomWaitlistStatus.notified
+                entry.notified_at = datetime.now(timezone.utc)
+
+                # Send notification email
+                patron_result = await db.execute(
+                    select(User).where(User.id == entry.patron_id)
+                )
+                patron = patron_result.scalar_one_or_none()
+
+                if patron:
+                    await send_waitlist_notification(
+                        entry, room, patron,
+                        released_start_time, released_end_time
+                    )
+                    notified_count += 1
+
+    return notified_count
+
+
+async def expire_old_waitlist_entries(db: AsyncSession) -> int:
+    """
+    Mark expired waitlist entries as expired.
+
+    Returns the count of expired entries.
+    """
+    now = datetime.now(timezone.utc)
+    result = await db.execute(
+        select(RoomWaitlist)
+        .where(RoomWaitlist.status == RoomWaitlistStatus.pending)
+        .where(RoomWaitlist.expires_at <= now)
+        .with_for_update()
+    )
+    expired = result.scalars().all()
+
+    for entry in expired:
+        entry.status = RoomWaitlistStatus.expired
+
+    return len(expired)
+
+
 async def process_no_shows(db: AsyncSession) -> int:
     """
     Process reservations that have passed the no-show grace period.
@@ -438,6 +568,20 @@ async def process_no_shows(db: AsyncSession) -> int:
 
     for reservation in no_shows:
         reservation.status = ReservationStatus.no_show
+
+        # Notify waitlist when a slot becomes available
+        room_result = await db.execute(
+            select(Room).where(Room.id == reservation.room_id)
+        )
+        room = room_result.scalar_one_or_none()
+
+        if room:
+            await notify_waitlist_if_available(
+                db, room,
+                reservation.start_time,
+                reservation.end_time
+            )
+
         logger.info(
             f"Marked reservation {reservation.id} as no-show",
             extra={"room_id": reservation.room_id, "patron_id": reservation.patron_id}
@@ -678,6 +822,64 @@ async def get_popular_times(
 # ============================================================================
 # Email Functions
 # ============================================================================
+
+async def send_waitlist_notification(
+    waitlist_entry: RoomWaitlist,
+    room: Room,
+    patron: User,
+    available_start_time: datetime,
+    available_end_time: datetime,
+) -> bool:
+    """Send notification when a waitlisted time slot becomes available."""
+    if not patron.email:
+        return False
+
+    start_formatted = available_start_time.strftime("%A, %B %d, %Y at %I:%M %p")
+    end_formatted = available_end_time.strftime("%I:%M %p")
+    name = patron.first_name
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Great News! A Room Became Available</h2>
+        <p>Hi {name},</p>
+        <p>The {room.name} has become available during a time you're interested in!</p>
+
+        <div style="background-color: #D4EDDA; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: #155724; margin-top: 0;">{room.name}</h3>
+            <table style="width: 100%;">
+                <tr>
+                    <td style="padding: 10px 0; font-weight: bold; color: #155724;">Date & Time:</td>
+                    <td style="padding: 10px 0; color: #155724;">{start_formatted} - {end_formatted}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px 0; font-weight: bold; color: #155724;">Capacity:</td>
+                    <td style="padding: 10px 0; color: #155724;">{room.capacity} people</td>
+                </tr>
+            </table>
+        </div>
+
+        <p style="color: {COLORS['body']};">
+            This slot will only be held for a short time, so book quickly to secure it!
+        </p>
+
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{settings.frontend_url}/rooms/{room.id}/book?start={available_start_time.isoformat()}&end={available_end_time.isoformat()}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                Book This Time Slot
+            </a>
+        </p>
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+
+    return await send_email(patron.email, f"Room Available: {room.name}", html)
+
 
 async def send_reservation_confirmation(
     reservation: RoomReservation,

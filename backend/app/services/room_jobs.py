@@ -131,3 +131,28 @@ async def send_room_reservation_reminders() -> None:
     except Exception as e:
         logger.error(f"Error sending room reminders: {e}", exc_info=True)
         raise
+
+
+async def cleanup_expired_waitlist() -> None:
+    """Clean up expired waitlist entries.
+
+    This job runs daily and:
+    1. Finds waitlist entries that have expired
+    2. Marks them as expired
+    """
+    logger.info("Starting waitlist cleanup job")
+    expired_count = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from . import room_service
+            expired_count = await room_service.expire_old_waitlist_entries(db)
+            await db.commit()
+
+        logger.info(
+            "Waitlist cleanup job completed",
+            extra={"expired_count": expired_count},
+        )
+    except Exception as e:
+        logger.error(f"Error cleaning up expired waitlist: {e}", exc_info=True)
+        raise
