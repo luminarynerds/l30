@@ -177,6 +177,7 @@ const PasswordResetGuide = lazy(() => import('../pages/guides/PasswordResetGuide
 const EmailOnPhoneGuide = lazy(() => import('../pages/guides/EmailOnPhoneGuide'))
 const LibraryCardGuide = lazy(() => import('../pages/guides/LibraryCardGuide'))
 const ScamRecognitionGuide = lazy(() => import('../pages/guides/ScamRecognitionGuide'))
+const CheckPrintJobsGuide = lazy(() => import('../pages/guides/CheckPrintJobsGuide'))
 // Seed Library (Cannabis)
 const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 // Careers page
@@ -429,6 +430,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="guides/email-on-phone" element={<EmailOnPhoneGuide />} />
               <Route path="guides/library-card" element={<LibraryCardGuide />} />
               <Route path="guides/scam-recognition" element={<ScamRecognitionGuide />} />
+              <Route path="guides/check-print-jobs" element={<CheckPrintJobsGuide />} />
               <Route path="staff/funds" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AcquisitionFundsPage /></RequireAuth>} />
               <Route path="staff/vendors" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AcquisitionVendorsPage /></RequireAuth>} />
               <Route path="staff/selection-list" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><SelectionListPage /></RequireAuth>} />
