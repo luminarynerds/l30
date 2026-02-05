@@ -1,0 +1,206 @@
+import React from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Check, Clock, AlertCircle } from 'lucide-react';
+import { apiClient } from '../../services/api';
+
+interface ChecklistItem {
+  id: string;
+  title: string;
+  description: string;
+  due_days: number;
+  completed: boolean;
+  completed_at: string | null;
+}
+
+interface Checklist {
+  id: number;
+  user_id: number;
+  title: string;
+  description: string;
+  checklist_items: ChecklistItem[];
+  is_completed: boolean;
+  start_date: string;
+  completed_date: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export default function OnboardingChecklist() {
+  const queryClient = useQueryClient();
+  const userId = (window as any).__userId; // Get from context or auth
+
+  const { data: checklists, isLoading } = useQuery({
+    queryKey: ['onboarding-checklists', userId],
+    queryFn: async () => {
+      if (!userId) return [];
+      const response = await apiClient.get(`/staff-knowledge/onboarding-checklists/user/${userId}`);
+      return response.data as Checklist[];
+    },
+    enabled: !!userId,
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: { checklist_id: number; items: ChecklistItem[] }) => {
+      await apiClient.put(`/staff-knowledge/onboarding-checklists/${data.checklist_id}`, {
+        checklist_items: data.items,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['onboarding-checklists', userId] });
+    },
+  });
+
+  const toggleItem = (checklist: Checklist, itemId: string) => {
+    const newItems = checklist.checklist_items.map(item =>
+      item.id === itemId
+        ? {
+            ...item,
+            completed: !item.completed,
+            completed_at: !item.completed ? new Date().toISOString() : null,
+          }
+        : item
+    );
+    updateMutation.mutate({ checklist_id: checklist.id, items: newItems });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="text-center py-12">
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  if (!checklists || checklists.length === 0) {
+    return (
+      <div className="text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
+        <p className="text-gray-600">No onboarding checklists assigned yet.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {checklists.map(checklist => {
+        const completedItems = checklist.checklist_items.filter(item => item.completed).length;
+        const totalItems = checklist.checklist_items.length;
+        const progressPercent = (completedItems / totalItems) * 100;
+        const daysElapsed = Math.floor(
+          (Date.now() - new Date(checklist.start_date).getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        return (
+          <div
+            key={checklist.id}
+            className="bg-white border border-gray-200 rounded-lg p-6"
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-1">
+                  {checklist.title}
+                </h3>
+                {checklist.description && (
+                  <p className="text-gray-600 text-sm">{checklist.description}</p>
+                )}
+              </div>
+              {checklist.is_completed && (
+                <div className="bg-green-100 border border-green-300 rounded-full p-3">
+                  <Check className="w-6 h-6 text-green-600" />
+                </div>
+              )}
+            </div>
+
+            {/* Progress Bar */}
+            <div className="mb-6">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-gray-700">
+                  Progress: {completedItems}/{totalItems}
+                </span>
+                <span className="text-sm text-gray-600">
+                  {Math.round(progressPercent)}%
+                </span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div
+                  className={`h-2 rounded-full transition-all ${
+                    progressPercent === 100 ? 'bg-green-600' : 'bg-blue-600'
+                  }`}
+                  style={{ width: `${progressPercent}%` }}
+                ></div>
+              </div>
+            </div>
+
+            {/* Checklist Items */}
+            <div className="space-y-3">
+              {checklist.checklist_items.map(item => {
+                const itemDueDate = new Date(checklist.start_date);
+                itemDueDate.setDate(itemDueDate.getDate() + item.due_days);
+                const isOverdue =
+                  !item.completed && new Date() > itemDueDate;
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`flex items-start gap-3 p-3 rounded-lg border ${
+                      item.completed
+                        ? 'bg-green-50 border-green-200'
+                        : isOverdue
+                          ? 'bg-red-50 border-red-200'
+                          : 'bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    <button
+                      onClick={() => toggleItem(checklist, item.id)}
+                      className={`mt-1 flex-shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition ${
+                        item.completed
+                          ? 'bg-green-600 border-green-600'
+                          : isOverdue
+                            ? 'border-red-400 hover:border-red-600'
+                            : 'border-gray-300 hover:border-blue-500'
+                      }`}
+                    >
+                      {item.completed && (
+                        <Check className="w-3 h-3 text-white" />
+                      )}
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <p
+                        className={`font-medium ${
+                          item.completed
+                            ? 'text-gray-600 line-through'
+                            : 'text-gray-900'
+                        }`}
+                      >
+                        {item.title}
+                      </p>
+                      {item.description && (
+                        <p className="text-sm text-gray-600 mt-1">
+                          {item.description}
+                        </p>
+                      )}
+                      <div className="flex items-center gap-2 mt-2 text-xs text-gray-600">
+                        <Clock className="w-3 h-3" />
+                        Due in {item.due_days} days
+                        {item.completed && (
+                          <span className="ml-2 text-green-700 font-medium">
+                            Completed
+                          </span>
+                        )}
+                        {isOverdue && (
+                          <span className="ml-2 text-red-700 font-medium flex items-center gap-1">
+                            <AlertCircle className="w-3 h-3" />
+                            Overdue
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,0 +1,277 @@
+import React, { useState } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { ArrowLeft, Bookmark, Flag, ThumbsUp, ThumbsDown, History, AlertCircle } from 'lucide-react';
+import { apiClient } from '../../services/api';
+
+interface ArticleViewerProps {
+  articleId: number;
+  onBack: () => void;
+}
+
+interface Article {
+  id: number;
+  title: string;
+  description: string;
+  content: string;
+  content_type: string;
+  category: string;
+  subcategory: string;
+  current_version: number;
+  view_count: number;
+  bookmark_count: number;
+  helpful_count: number;
+  unhelpful_count: number;
+  created_at: string;
+  updated_at: string;
+  versions: Version[];
+}
+
+interface Version {
+  id: number;
+  version_number: number;
+  title: string;
+  change_notes: string;
+  created_at: string;
+}
+
+export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps) {
+  const [showVersionHistory, setShowVersionHistory] = useState(false);
+  const [showFlagForm, setShowFlagForm] = useState(false);
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [flagReason, setFlagReason] = useState('');
+  const [flagDescription, setFlagDescription] = useState('');
+
+  const { data: article, isLoading } = useQuery({
+    queryKey: ['article', articleId],
+    queryFn: async () => {
+      const response = await apiClient.get(`/staff-knowledge/articles/${articleId}`);
+      return response.data as Article;
+    },
+  });
+
+  const bookmarkMutation = useMutation({
+    mutationFn: async () => {
+      if (isBookmarked) {
+        await apiClient.delete(`/staff-knowledge/bookmarks/${articleId}`);
+      } else {
+        await apiClient.post('/staff-knowledge/bookmarks', { article_id: articleId });
+      }
+    },
+    onSuccess: () => setIsBookmarked(!isBookmarked),
+  });
+
+  const flagMutation = useMutation({
+    mutationFn: async () => {
+      await apiClient.post('/staff-knowledge/flags', {
+        article_id: articleId,
+        reason: flagReason,
+        description: flagDescription,
+      });
+    },
+    onSuccess: () => {
+      setShowFlagForm(false);
+      setFlagReason('');
+      setFlagDescription('');
+      alert('Content flagged for review. Thank you!');
+    },
+  });
+
+  const helpfulMutation = useMutation({
+    mutationFn: async (helpful: boolean) => {
+      await apiClient.post(`/staff-knowledge/articles/${articleId}/helpful`, { helpful });
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="text-center py-12">
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  if (!article) {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">
+        Article not found.
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto">
+      {/* Header */}
+      <div className="flex items-center gap-4 mb-6">
+        <button
+          onClick={onBack}
+          className="p-2 hover:bg-gray-100 rounded-lg transition"
+        >
+          <ArrowLeft className="w-6 h-6 text-gray-600" />
+        </button>
+        <h1 className="text-3xl font-bold text-gray-900">{article.title}</h1>
+      </div>
+
+      {/* Metadata */}
+      <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+          <div>
+            <p className="text-gray-600">Category</p>
+            <p className="font-medium text-gray-900">{article.category}</p>
+          </div>
+          <div>
+            <p className="text-gray-600">Type</p>
+            <p className="font-medium text-gray-900">{article.content_type.replace('_', ' ')}</p>
+          </div>
+          <div>
+            <p className="text-gray-600">Version</p>
+            <p className="font-medium text-gray-900">v{article.current_version}</p>
+          </div>
+          <div>
+            <p className="text-gray-600">Last Updated</p>
+            <p className="font-medium text-gray-900">
+              {new Date(article.updated_at).toLocaleDateString()}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="bg-white rounded-lg border border-gray-200 p-8 mb-6">
+        {article.description && (
+          <p className="text-gray-700 mb-6 text-lg">{article.description}</p>
+        )}
+        <div className="prose prose-sm max-w-none">
+          {article.content.split('\n').map((paragraph, index) => (
+            <p key={index} className="text-gray-700 mb-4 whitespace-pre-wrap">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+        <h3 className="font-semibold text-gray-900 mb-4">Found this helpful?</h3>
+        <div className="flex flex-wrap gap-3">
+          <button
+            onClick={() => helpfulMutation.mutate(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-green-50 hover:bg-green-100 border border-green-200 rounded-lg text-green-700 font-medium transition"
+          >
+            <ThumbsUp className="w-4 h-4" />
+            Yes ({article.helpful_count})
+          </button>
+          <button
+            onClick={() => helpfulMutation.mutate(false)}
+            className="flex items-center gap-2 px-4 py-2 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg text-red-700 font-medium transition"
+          >
+            <ThumbsDown className="w-4 h-4" />
+            No ({article.unhelpful_count})
+          </button>
+          <button
+            onClick={() => bookmarkMutation.mutate()}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${
+              isBookmarked
+                ? 'bg-yellow-100 hover:bg-yellow-200 border border-yellow-300 text-yellow-700'
+                : 'bg-gray-100 hover:bg-gray-200 border border-gray-300 text-gray-700'
+            }`}
+          >
+            <Bookmark className="w-4 h-4" />
+            {isBookmarked ? 'Bookmarked' : 'Bookmark'}
+          </button>
+          <button
+            onClick={() => setShowFlagForm(!showFlagForm)}
+            className="flex items-center gap-2 px-4 py-2 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-lg text-orange-700 font-medium transition"
+          >
+            <Flag className="w-4 h-4" />
+            Flag
+          </button>
+        </div>
+      </div>
+
+      {/* Flag Form */}
+      {showFlagForm && (
+        <div className="bg-orange-50 border border-orange-200 rounded-lg p-6 mb-6">
+          <div className="flex items-center gap-2 mb-4 text-orange-800">
+            <AlertCircle className="w-5 h-5" />
+            <h4 className="font-semibold">Flag for Review</h4>
+          </div>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Reason
+              </label>
+              <select
+                value={flagReason}
+                onChange={e => setFlagReason(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+              >
+                <option value="">Select a reason...</option>
+                <option value="outdated">Outdated Information</option>
+                <option value="incorrect">Incorrect Information</option>
+                <option value="unclear">Unclear or Confusing</option>
+                <option value="incomplete">Incomplete</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={flagDescription}
+                onChange={e => setFlagDescription(e.target.value)}
+                placeholder="Please describe the issue..."
+                rows={4}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+              />
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => flagMutation.mutate()}
+                disabled={!flagReason || !flagDescription || flagMutation.isPending}
+                className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:bg-gray-400 text-white rounded-lg font-medium transition"
+              >
+                Submit Flag
+              </button>
+              <button
+                onClick={() => setShowFlagForm(false)}
+                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Version History */}
+      <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <button
+          onClick={() => setShowVersionHistory(!showVersionHistory)}
+          className="flex items-center gap-2 font-semibold text-gray-900 hover:text-blue-600 transition"
+        >
+          <History className="w-5 h-5" />
+          Version History
+        </button>
+
+        {showVersionHistory && article.versions && (
+          <div className="mt-4 space-y-3">
+            {article.versions.map(version => (
+              <div key={version.id} className="border-l-4 border-blue-300 pl-4 py-2">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="font-medium text-gray-900">v{version.version_number}</span>
+                  <span className="text-sm text-gray-600">
+                    {new Date(version.created_at).toLocaleDateString()}
+                  </span>
+                </div>
+                {version.change_notes && (
+                  <p className="text-sm text-gray-600">{version.change_notes}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
