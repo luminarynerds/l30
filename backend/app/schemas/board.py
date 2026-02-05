@@ -882,3 +882,147 @@ class CommentPeriodResponse(CommentPeriodBase):
 
     class Config:
         from_attributes = True
+
+
+# ============ Board Report Schemas ============
+
+
+class BoardReportBase(BaseModel):
+    """Base schema for board reports."""
+    title: str = Field(..., max_length=500)
+    description: Optional[str] = None
+    report_period_start: datetime
+    report_period_end: datetime
+    comparison_period_start: Optional[datetime] = None
+    comparison_period_end: Optional[datetime] = None
+
+
+class BoardReportCreate(BoardReportBase):
+    """Schema for creating a board report."""
+    template_id: Optional[int] = None
+    recipient_emails: Optional[List[str]] = None
+
+
+class BoardReportGenerateRequest(BaseModel):
+    """Request to generate a board report."""
+    start_date: datetime
+    end_date: datetime
+    template_id: Optional[int] = None
+    include_comparison: bool = True
+    export_format: str = Field("both", pattern="^(powerpoint|pdf|both)$")
+    send_to_emails: Optional[List[str]] = None
+
+
+class BoardReportResponse(BoardReportBase):
+    """Response containing board report data and files."""
+    id: int
+    status: str
+    frequency: str
+    executive_summary: Optional[str] = None
+    key_metrics: Optional[dict] = None
+    narrative_prompts: Optional[dict] = None
+    stats_snapshot: Optional[dict] = None
+    file_powerpoint: Optional[bool] = None
+    file_pdf: Optional[bool] = None
+    format_generated: str
+    email_sent: bool = False
+    email_sent_at: Optional[datetime] = None
+    created_at: datetime
+    generated_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class BoardReportTemplateBase(BaseModel):
+    """Base schema for board report templates."""
+    name: str = Field(..., max_length=255)
+    description: Optional[str] = None
+    is_default: bool = False
+    is_active: bool = True
+    include_sections: dict  # {circulation: bool, financial: bool, ...}
+    colors: Optional[dict] = None
+    logo_url: Optional[str] = Field(None, max_length=1000)
+    branding: Optional[dict] = None
+    header_text: Optional[str] = None
+    footer_text: Optional[str] = None
+    chart_config: Optional[dict] = None
+
+
+class BoardReportTemplateCreate(BoardReportTemplateBase):
+    """Schema for creating a report template."""
+    pass
+
+
+class BoardReportTemplateUpdate(BaseModel):
+    """Schema for updating a report template."""
+    name: Optional[str] = Field(None, max_length=255)
+    description: Optional[str] = None
+    is_default: Optional[bool] = None
+    is_active: Optional[bool] = None
+    include_sections: Optional[dict] = None
+    colors: Optional[dict] = None
+    logo_url: Optional[str] = Field(None, max_length=1000)
+    branding: Optional[dict] = None
+    header_text: Optional[str] = None
+    footer_text: Optional[str] = None
+    chart_config: Optional[dict] = None
+
+
+class BoardReportTemplateResponse(BoardReportTemplateBase):
+    """Response containing template details."""
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class BoardReportScheduleBase(BaseModel):
+    """Base schema for report generation schedules."""
+    name: str = Field(..., max_length=255)
+    is_active: bool = True
+    frequency: str = Field(..., pattern="^(monthly|quarterly|annually)$")
+    day_of_month: Optional[int] = Field(None, ge=1, le=31)
+    day_of_week: Optional[int] = Field(None, ge=0, le=6)
+    time_of_day: Optional[str] = Field(None, pattern="^([01]?[0-9]|2[0-3]):[0-5][0-9]$")
+    template_id: Optional[int] = None
+    recipient_user_ids: Optional[List[int]] = None
+    recipient_emails: Optional[List[str]] = None
+    report_format: str = Field("both", pattern="^(powerpoint|pdf|both)$")
+    include_comparison: bool = True
+
+
+class BoardReportScheduleCreate(BoardReportScheduleBase):
+    """Schema for creating a schedule."""
+    pass
+
+
+class BoardReportScheduleUpdate(BaseModel):
+    """Schema for updating a schedule."""
+    name: Optional[str] = Field(None, max_length=255)
+    is_active: Optional[bool] = None
+    frequency: Optional[str] = Field(None, pattern="^(monthly|quarterly|annually)$")
+    day_of_month: Optional[int] = Field(None, ge=1, le=31)
+    day_of_week: Optional[int] = Field(None, ge=0, le=6)
+    time_of_day: Optional[str] = Field(None, pattern="^([01]?[0-9]|2[0-3]):[0-5][0-9]$")
+    template_id: Optional[int] = None
+    recipient_user_ids: Optional[List[int]] = None
+    recipient_emails: Optional[List[str]] = None
+    report_format: Optional[str] = Field(None, pattern="^(powerpoint|pdf|both)$")
+    include_comparison: Optional[bool] = None
+
+
+class BoardReportScheduleResponse(BoardReportScheduleBase):
+    """Response containing schedule details."""
+    id: int
+    last_run_at: Optional[datetime] = None
+    next_run_at: Optional[datetime] = None
+    last_status: Optional[str] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
