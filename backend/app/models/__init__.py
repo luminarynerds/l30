@@ -395,4 +395,6 @@ from .signage_advanced import (
 )
 from .end_of_shift import (
     ShiftChecklistItemType, ChecklistItemStatus, ShiftChecklistSession, DailyWin
+from .task_batching import (
+    TaskBatchType, BatchSuggestReason, TaskBatchSuggestion, BatchProcessingSession
 )
