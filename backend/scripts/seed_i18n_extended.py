@@ -113,7 +113,7 @@ async def seed_extended_i18n():
         for item_data in I18N_CATALOG_ITEMS:
             # Check if item already exists
             result = await db.execute(
-                text("SELECT id FROM catalog_item WHERE title = :title"),
+                text("SELECT id FROM catalog_items WHERE title = :title"),
                 {"title": item_data["title"]}
             )
             existing = result.scalar_one_or_none()
@@ -126,27 +126,27 @@ async def seed_extended_i18n():
                 # Insert catalog item
                 await db.execute(
                     text("""
-                        INSERT INTO catalog_item
-                        (title, title_sort, description, item_type, isbn, author,
-                         language, source, created_at, updated_at)
-                        VALUES (:title, :title_sort, :description, :item_type, :isbn,
-                                :author, :language, 'i18n_extended_seed', now(), now())
+                        INSERT INTO catalog_items
+                        (title, description, item_type, isbn, author, status, cataloging_status, sensitivity_level, share_count, created_at, updated_at)
+                        VALUES (:title, :description, :item_type, :isbn, :author, :status, :cataloging_status, :sensitivity_level, 0, now(), now())
                     """),
                     {
                         "title": item_data["title"],
-                        "title_sort": item_data["title_sort"],
                         "description": item_data["description"],
                         "item_type": item_data["item_type"],
                         "isbn": item_data.get("isbn"),
                         "author": item_data.get("author"),
-                        "language": item_data.get("language", "eng"),
+                        "status": "available",
+                        "cataloging_status": "CATALOGED",
+                        "sensitivity_level": "PUBLIC",
                     }
                 )
 
                 added_count += 1
                 print(f"✅ Added: {item_data['title']}")
                 print(f"   Author: {item_data.get('author')}")
-                print(f"   Language: {item_data.get('language', 'eng').upper()}")
+                if item_data.get('language'):
+                    print(f"   Language: {item_data.get('language', 'eng').upper()}")
 
                 # Show sample of special characters
                 if any(c in item_data["title"] for c in "éèêêñüö"):
@@ -182,7 +182,7 @@ async def add_patron_language_preferences():
         for patron_data in I18N_PATRON_NOTES:
             # Try to find existing patron
             result = await db.execute(
-                text("SELECT id FROM \"user\" WHERE email = :email"),
+                text("SELECT id FROM users WHERE email = :email"),
                 {"email": patron_data["email"]}
             )
             patron_id = result.scalar_one_or_none()
@@ -192,7 +192,7 @@ async def add_patron_language_preferences():
                     # Update existing patron's notes
                     await db.execute(
                         text("""
-                            UPDATE \"user\"
+                            UPDATE users
                             SET notes = :note,
                                 preferred_language = :lang
                             WHERE id = :id
@@ -239,7 +239,7 @@ async def verify_extended_i18n():
         for search_char, description in [("é", "French accents"), ("ñ", "Spanish tildes"), ("ü", "German umlauts")]:
             result = await db.execute(
                 text("""
-                    SELECT COUNT(*) FROM catalog_item
+                    SELECT COUNT(*) FROM catalog_items
                     WHERE title ILIKE :pattern OR description ILIKE :pattern
                 """),
                 {"pattern": f"%{search_char}%"}
@@ -254,7 +254,7 @@ async def verify_extended_i18n():
         for indicator in rtl_indicators:
             result = await db.execute(
                 text("""
-                    SELECT COUNT(*) FROM catalog_item
+                    SELECT COUNT(*) FROM catalog_items
                     WHERE title ILIKE :pattern OR description ILIKE :pattern
                 """),
                 {"pattern": f"%{indicator}%"}
@@ -270,7 +270,7 @@ async def verify_extended_i18n():
         for emoji in emoji_list:
             result = await db.execute(
                 text("""
-                    SELECT COUNT(*) FROM catalog_item
+                    SELECT COUNT(*) FROM catalog_items
                     WHERE title ILIKE :pattern OR description ILIKE :pattern
                 """),
                 {"pattern": f"%{emoji}%"}
