@@ -61,10 +61,12 @@ class SIP2FieldMapping:
         ItemStatus.in_transit: 10,  # In transit
         ItemStatus.lost: 12,  # Lost
         ItemStatus.damaged: 1,  # Other
-        ItemStatus.withdrawn: 1,  # Other
-        ItemStatus.on_order: 2,  # On order
-        ItemStatus.in_processing: 6,  # In process
-        ItemStatus.missing: 13,  # Missing
+        ItemStatus.damaged_withdrawn: 1,  # Other
+        ItemStatus.claims_returned: 9,  # Returned
+        ItemStatus.lost_by_patron: 12,  # Lost
+        ItemStatus.lost_in_transit: 12,  # Lost
+        ItemStatus.damaged_repairable: 6,  # In process
+        ItemStatus.in_mending: 6,  # In process
     }
 
     # Media type mappings
