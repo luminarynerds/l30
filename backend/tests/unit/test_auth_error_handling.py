@@ -10,6 +10,7 @@ Tests for:
 import pytest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch, MagicMock
+from starlette.requests import Request
 
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -17,6 +18,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User, UserRole
 from app.core.security import hash_password, create_verification_token
+
+
+@pytest.fixture(autouse=True)
+def disable_rate_limiter():
+    """Disable rate limiter for all tests in this module."""
+    with patch("app.core.rate_limit.limiter"):
+        yield
+
+
+def create_mock_request(client_host: str = "127.0.0.1") -> MagicMock:
+    """Create a mock Request object that passes validation."""
+    mock_request = MagicMock(spec=Request)
+    mock_request.client = MagicMock()
+    mock_request.client.host = client_host
+    return mock_request
 
 
 @pytest.mark.unit
@@ -50,8 +66,7 @@ class TestRegistrationEmailFailure:
             side_effect=Exception("SMTP connection failed"),
         ):
             # Mock the request object
-            mock_request = MagicMock()
-            mock_request.client.host = "127.0.0.1"
+            mock_request = create_mock_request()
 
             # This should NOT raise despite email failure
             result = await register(mock_request, user_data, test_db)
@@ -91,8 +106,7 @@ class TestRegistrationEmailFailure:
             new_callable=AsyncMock,
             side_effect=Exception("Connection refused"),
         ):
-            mock_request = MagicMock()
-            mock_request.client.host = "127.0.0.1"
+            mock_request = create_mock_request()
 
             with caplog.at_level(logging.WARNING):
                 await register(mock_request, user_data, test_db)
@@ -131,8 +145,7 @@ class TestPasswordResetEmailFailure:
             new_callable=AsyncMock,
             side_effect=Exception("Email service unavailable"),
         ):
-            mock_request = MagicMock()
-            mock_request.client.host = "127.0.0.1"
+            mock_request = create_mock_request()
 
             # This should NOT raise despite email failure
             result = await forgot_password(mock_request, request_data, test_db)
@@ -164,8 +177,7 @@ class TestPasswordResetEmailFailure:
             "app.api.v1.auth.send_password_reset_email",
             email_mock,
         ):
-            mock_request = MagicMock()
-            mock_request.client.host = "127.0.0.1"
+            mock_request = create_mock_request()
 
             result = await forgot_password(mock_request, request_data, test_db)
 
@@ -210,8 +222,7 @@ class TestResendVerificationEmailFailure:
             new_callable=AsyncMock,
             side_effect=Exception("Mail server timeout"),
         ):
-            mock_request = MagicMock()
-            mock_request.client.host = "127.0.0.1"
+            mock_request = create_mock_request()
 
             # This should NOT raise despite email failure
             result = await resend_verification(mock_request, request_data, test_db)
@@ -248,8 +259,7 @@ class TestEmailServiceResilience:
             new_callable=AsyncMock,
             side_effect=email_exception,
         ):
-            mock_request = MagicMock()
-            mock_request.client.host = "127.0.0.1"
+            mock_request = create_mock_request()
 
             # 1. Registration should work
             user_data = UserCreate(
@@ -304,8 +314,7 @@ class TestEmailErrorLogging:
             new_callable=AsyncMock,
             side_effect=sensitive_error,
         ):
-            mock_request = MagicMock()
-            mock_request.client.host = "127.0.0.1"
+            mock_request = create_mock_request()
 
             result = await register(mock_request, user_data, test_db)
 
