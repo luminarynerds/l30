@@ -1,0 +1,236 @@
+import React, { useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
+import { onboardingApi } from '@/services/onboarding-api';
+import { Loader2, CheckCircle2, Clock, AlertCircle, Server } from 'lucide-react';
+
+interface SystemAccessRequestFormProps {
+  onboardingId: number;
+  provisioning: any[];
+  onSuccess?: () => void;
+}
+
+export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = ({
+  onboardingId,
+  provisioning,
+  onSuccess,
+}) => {
+  const { toast } = useToast();
+  const [showRequestForm, setShowRequestForm] = useState(false);
+  const [selectedSystem, setSelectedSystem] = useState<number | null>(null);
+
+  // Fetch available systems
+  const { data: systems = [] } = useQuery({
+    queryKey: ['systems'],
+    queryFn: () => onboardingApi.listSystems(),
+    retry: false,
+  });
+
+  const requestMutation = useMutation({
+    mutationFn: (systemId: number) =>
+      onboardingApi.requestSystemAccess(onboardingId, systemId),
+    onSuccess: () => {
+      toast({
+        title: 'Success',
+        description: 'System access requested',
+      });
+      setShowRequestForm(false);
+      setSelectedSystem(null);
+      onSuccess?.();
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Error',
+        description: error.response?.data?.detail || 'Failed to request access',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleRequestAccess = (systemId: number) => {
+    requestMutation.mutate(systemId);
+  };
+
+  const getProvisioning = (systemId: number) => {
+    return provisioning.find((p) => p.system_access_id === systemId);
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'provisioned':
+        return <CheckCircle2 className="w-5 h-5 text-green-600" />;
+      case 'requested':
+        return <Clock className="w-5 h-5 text-blue-600" />;
+      default:
+        return <AlertCircle className="w-5 h-5 text-orange-600" />;
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'provisioned':
+        return 'bg-green-100 text-green-800';
+      case 'requested':
+        return 'bg-blue-100 text-blue-800';
+      case 'pending_approval':
+        return 'bg-orange-100 text-orange-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <CardTitle className="flex items-center gap-2">
+          <Server className="w-5 h-5" />
+          System Access Provisioning
+        </CardTitle>
+        <Button
+          onClick={() => setShowRequestForm(!showRequestForm)}
+          size="sm"
+          variant={showRequestForm ? 'secondary' : 'outline'}
+        >
+          Request Access
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Request Form */}
+        {showRequestForm && (
+          <div className="p-4 border rounded-lg bg-gray-50 space-y-3">
+            <h3 className="font-semibold">Select System to Request Access</h3>
+            <div className="space-y-2">
+              {systems.map((system) => {
+                const prov = getProvisioning(system.id);
+                const isRequested = !!prov;
+
+                return (
+                  <button
+                    key={system.id}
+                    onClick={() => {
+                      if (!isRequested) {
+                        handleRequestAccess(system.id);
+                      }
+                    }}
+                    disabled={isRequested || requestMutation.isPending}
+                    className={`w-full text-left p-3 border rounded-lg transition ${
+                      isRequested
+                        ? 'bg-green-50 border-green-200 cursor-not-allowed opacity-50'
+                        : 'hover:bg-white cursor-pointer'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium">{system.system_name}</p>
+                        <p className="text-xs text-gray-600 mt-1">
+                          {system.description}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <Badge variant="outline" className="mb-1">
+                          {system.access_type}
+                        </Badge>
+                        {isRequested && (
+                          <CheckCircle2 className="w-5 h-5 text-green-600 mx-auto mt-1" />
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <Button
+              variant="outline"
+              onClick={() => setShowRequestForm(false)}
+              className="w-full"
+            >
+              Close
+            </Button>
+          </div>
+        )}
+
+        {/* Provisioning List */}
+        <div className="space-y-3">
+          {provisioning && provisioning.length > 0 ? (
+            provisioning.map((prov) => (
+              <div
+                key={prov.id}
+                className={`p-4 border rounded-lg transition ${
+                  prov.status === 'provisioned'
+                    ? 'bg-green-50 border-green-200'
+                    : 'hover:bg-gray-50'
+                }`}
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-semibold">
+                        {prov.system_access?.system_name}
+                      </h3>
+                      <Badge className={getStatusColor(prov.status)}>
+                        {prov.status}
+                      </Badge>
+                    </div>
+                    {prov.system_access?.description && (
+                      <p className="text-sm text-gray-600">
+                        {prov.system_access.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex-shrink-0">
+                    {getStatusIcon(prov.status)}
+                  </div>
+                </div>
+
+                <div className="text-xs text-gray-600 space-y-1">
+                  <p>Type: {prov.system_access?.access_type}</p>
+                  {prov.provisioned_at && (
+                    <p>
+                      Provisioned:{' '}
+                      {new Date(prov.provisioned_at).toLocaleDateString()}
+                    </p>
+                  )}
+                  {prov.credentials_provided && (
+                    <p className="text-green-600 font-medium">
+                      ✓ Credentials provided
+                    </p>
+                  )}
+                </div>
+
+                {prov.system_access?.provisioning_instructions && (
+                  <details className="mt-3">
+                    <summary className="text-sm font-medium cursor-pointer text-blue-600 hover:text-blue-800">
+                      View Setup Instructions
+                    </summary>
+                    <div className="mt-2 p-3 bg-gray-50 rounded text-xs text-gray-700 whitespace-pre-wrap">
+                      {prov.system_access.provisioning_instructions}
+                    </div>
+                  </details>
+                )}
+              </div>
+            ))
+          ) : (
+            <p className="text-gray-500 text-center py-8">
+              No system access requested yet
+            </p>
+          )}
+        </div>
+
+        {systems.length > 0 && provisioning.length === systems.length && (
+          <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <p className="text-sm font-medium text-green-800">
+                All systems have been provisioned!
+              </p>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};

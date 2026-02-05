@@ -1,0 +1,213 @@
+import React, { useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/hooks/use-toast';
+import { onboardingApi } from '@/services/onboarding-api';
+import { Loader2, CheckCircle2, AlertCircle, FileText } from 'lucide-react';
+
+interface PolicyAcknowledgmentFormProps {
+  onboardingId: number;
+  acknowledgedPolicies: any[];
+  onSuccess?: () => void;
+}
+
+export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> = ({
+  onboardingId,
+  acknowledgedPolicies,
+  onSuccess,
+}) => {
+  const { toast } = useToast();
+  const [expandedPolicyId, setExpandedPolicyId] = useState<number | null>(null);
+  const [checkedPolicies, setCheckedPolicies] = useState<Set<number>>(
+    new Set(acknowledgedPolicies.map((p) => p.policy_id))
+  );
+
+  // Fetch available policies
+  const { data: policies = [] } = useQuery({
+    queryKey: ['policies'],
+    queryFn: () => onboardingApi.listPolicies(),
+    retry: false,
+  });
+
+  const acknowledgeMutation = useMutation({
+    mutationFn: (policyId: number) =>
+      onboardingApi.acknowledgePolicy(onboardingId, policyId),
+    onSuccess: (data) => {
+      toast({
+        title: 'Success',
+        description: 'Policy acknowledged successfully',
+      });
+      onSuccess?.();
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Error',
+        description: error.response?.data?.detail || 'Failed to acknowledge policy',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleAcknowledge = (policyId: number) => {
+    if (checkedPolicies.has(policyId)) {
+      // Already acknowledged
+      return;
+    }
+
+    acknowledgeMutation.mutate(policyId);
+    setCheckedPolicies((prev) => new Set([...prev, policyId]));
+  };
+
+  const mandatoryPolicies = policies.filter((p) => p.is_mandatory);
+  const acknowledgedCount = checkedPolicies.size;
+  const mandatoryCount = mandatoryPolicies.length;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <FileText className="w-5 h-5" />
+          Policy Acknowledgments
+        </CardTitle>
+        {mandatoryPolicies.length > 0 && (
+          <div className="mt-2">
+            <div className="flex items-center justify-between text-sm mb-2">
+              <span className="text-gray-600">Completion</span>
+              <span className="font-semibold">
+                {acknowledgedCount}/{mandatoryCount}
+              </span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                style={{
+                  width: `${mandatoryCount > 0 ? (acknowledgedCount / mandatoryCount) * 100 : 0}%`,
+                }}
+              ></div>
+            </div>
+          </div>
+        )}
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {policies && policies.length > 0 ? (
+          <div className="space-y-3">
+            {policies.map((policy) => {
+              const isAcknowledged = checkedPolicies.has(policy.id);
+              const isMandatory = policy.is_mandatory;
+
+              return (
+                <div
+                  key={policy.id}
+                  className={`border rounded-lg transition ${
+                    isAcknowledged
+                      ? 'bg-green-50 border-green-200'
+                      : 'hover:bg-gray-50'
+                  }`}
+                >
+                  <div className="p-4">
+                    <div className="flex items-start gap-4">
+                      <div className="flex-shrink-0 mt-1">
+                        {isAcknowledged ? (
+                          <CheckCircle2 className="w-6 h-6 text-green-600" />
+                        ) : (
+                          <AlertCircle className="w-6 h-6 text-orange-600" />
+                        )}
+                      </div>
+
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="font-semibold">{policy.title}</h3>
+                          {isMandatory && (
+                            <Badge className="bg-red-100 text-red-800">Mandatory</Badge>
+                          )}
+                          {isAcknowledged && (
+                            <Badge className="bg-green-100 text-green-800">
+                              Acknowledged
+                            </Badge>
+                          )}
+                        </div>
+
+                        {policy.description && (
+                          <p className="text-sm text-gray-600 mb-2">
+                            {policy.description}
+                          </p>
+                        )}
+
+                        <p className="text-xs text-gray-500">
+                          v{policy.version} • Effective:{' '}
+                          {new Date(policy.effective_date).toLocaleDateString()}
+                        </p>
+                      </div>
+
+                      <div className="flex-shrink-0">
+                        {isAcknowledged ? (
+                          <Badge className="bg-green-100 text-green-800">✓</Badge>
+                        ) : (
+                          <Button
+                            size="sm"
+                            onClick={() => handleAcknowledge(policy.id)}
+                            disabled={acknowledgeMutation.isPending}
+                            className="gap-2"
+                          >
+                            {acknowledgeMutation.isPending && (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            )}
+                            Acknowledge
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Expandable Content */}
+                    {expandedPolicyId === policy.id && (
+                      <div className="mt-4 pt-4 border-t">
+                        <div className="bg-gray-50 p-3 rounded text-sm text-gray-700 max-h-64 overflow-y-auto whitespace-pre-wrap">
+                          {policy.content}
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setExpandedPolicyId(null)}
+                          className="mt-3"
+                        >
+                          Hide Content
+                        </Button>
+                      </div>
+                    )}
+
+                    {expandedPolicyId !== policy.id && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setExpandedPolicyId(policy.id)}
+                        className="mt-3"
+                      >
+                        View Full Policy
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-gray-500 text-center py-8">No policies available</p>
+        )}
+
+        {mandatoryCount > 0 && acknowledgedCount === mandatoryCount && (
+          <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <p className="text-sm font-medium text-green-800">
+                All mandatory policies have been acknowledged!
+              </p>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
