@@ -16,6 +16,7 @@ import Footer from './Footer'
 import HeaderSearch from './HeaderSearch'
 import LibraryStatusBanner from './LibraryStatusBanner'
 import NavigationProgress from './NavigationProgress'
+import { PanicAlertSystem } from './PanicAlertSystem'
 import { clsx } from '../utils/helpers'
 
 // Memoized navigation link component for better performance
@@ -138,6 +139,9 @@ export default function Layout(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex flex-col">
+      {/* Panic Alert System - discreet safety alert for staff */}
+      {isStaffUser && <PanicAlertSystem />}
+
       {/* Skip links for accessibility */}
       <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:top-4 focus-within:left-4 focus-within:z-[60] focus-within:flex focus-within:gap-2">
         <a
