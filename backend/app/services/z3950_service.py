@@ -15,6 +15,7 @@ Configuration is loaded from environment variables:
 import json
 import logging
 import os
+from datetime import datetime, timezone
 from typing import Optional, List, Dict
 from pymarc import Record
 
@@ -449,6 +450,3 @@ class Z3950Service:
 
 # Singleton instance
 z3950_service = Z3950Service()
-
-# Import at end to avoid circular imports
-from datetime import datetime, timezone
