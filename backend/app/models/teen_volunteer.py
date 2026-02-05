@@ -525,7 +525,7 @@ class SchoolVerificationLetter(Base):
     # Additional notes
     special_notes = Column(Text, nullable=True)  # Achievements to highlight, etc.
 
-    created_at = Column(DateTime(timezone=timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
