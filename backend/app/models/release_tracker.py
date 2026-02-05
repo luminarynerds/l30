@@ -121,8 +121,13 @@ class TrackerBook(Base):
     )
     raw_categories = Column(JSONB, server_default="[]")
     publisher = Column(String(255))
+    publisher_id = Column(Integer, ForeignKey("publishers.id", ondelete="SET NULL"), nullable=True, index=True)
     page_count = Column(Integer)
     language = Column(String(10), default="en")
+
+    # Out-of-print status for tracked releases
+    out_of_print_status = Column(String(50), nullable=True, default="in_print")  # in_print, out_of_print, reprinting
+    out_of_print_date = Column(String(50), nullable=True)
 
     # Pricing
     list_price = Column(Numeric(10, 2))
@@ -140,6 +145,7 @@ class TrackerBook(Base):
 
     # Relationships
     author = relationship("TrackerAuthor", back_populates="books")
+    publisher = relationship("Publisher", foreign_keys="TrackerBook.publisher_id")
 
     @property
     def author_name(self) -> str | None:
