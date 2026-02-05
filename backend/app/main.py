@@ -14,7 +14,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      cipa_compliance, circulation, compliance, consortiums, content_flags, edi, emergency_operations, emergency_routing, end_of_day, faq_chatbot, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
                      homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
-                     indie_admin_advanced, indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
+                     indie_admin_advanced, indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks, joy_capture,
                      indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties, indie_stripe_connect, inventory, intelligent_scheduling, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
@@ -416,6 +416,9 @@ app.include_router(end_of_day.router, prefix="/api/v1")
 # Multi-branch and consortium management
 app.include_router(branches.router, prefix="/api/v1")
 app.include_router(consortiums.router, prefix="/api/v1")
+
+# Joy capture system
+app.include_router(joy_capture.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
