@@ -398,6 +398,91 @@ class UsageReportResponse(BaseModel):
     equipment_usage: dict[str, int]  # Equipment code -> usage count
 
 
+# ============================================================================
+# Waitlist Schemas
+# ============================================================================
+
+class WaitlistCreate(BaseModel):
+    """Schema for adding a patron to the waitlist."""
+    room_id: int
+    desired_start_time: datetime
+    desired_end_time: datetime
+
+    @model_validator(mode="after")
+    def validate_time_range(self) -> "WaitlistCreate":
+        if self.desired_end_time <= self.desired_start_time:
+            raise ValueError("desired_end_time must be after desired_start_time")
+        return self
+
+
+class WaitlistResponse(BaseModel):
+    """Schema for waitlist entry response."""
+    id: int
+    room_id: int
+    patron_id: int
+    desired_start_time: datetime
+    desired_end_time: datetime
+    status: str
+    notified_at: datetime | None
+    created_at: datetime
+    expires_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class WaitlistListResponse(BaseModel):
+    """Response for waitlist listing."""
+    items: list[WaitlistResponse]
+    total: int
+    page: int
+    per_page: int
+
+
+# ============================================================================
+# Prep Notes Schemas
+# ============================================================================
+
+class PrepNoteCreate(BaseModel):
+    """Schema for creating prep notes."""
+    setup_instructions: str | None = None
+    equipment_to_setup: list[str] | None = None
+    special_requirements: str | None = None
+
+
+class PrepNoteUpdate(BaseModel):
+    """Schema for updating prep notes."""
+    setup_instructions: str | None = None
+    equipment_to_setup: list[str] | None = None
+    special_requirements: str | None = None
+    is_completed: bool | None = None
+
+
+class PrepNoteResponse(BaseModel):
+    """Schema for prep note response."""
+    id: int
+    reservation_id: int
+    setup_instructions: str | None
+    equipment_to_setup: list[str] | None
+    special_requirements: str | None
+    is_completed: bool
+    completed_by: int | None
+    completed_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class PrepNoteListResponse(BaseModel):
+    """Response for prep notes listing."""
+    items: list[PrepNoteResponse]
+    total: int
+    page: int
+    per_page: int
+
+
 # Forward reference resolution
 RoomAvailabilityResponse.model_rebuild()
 ReservationDetailResponse.model_rebuild()

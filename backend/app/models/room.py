@@ -244,6 +244,100 @@ class RoomEquipment(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
+class RoomWaitlistStatus(str, Enum):
+    """Status of a waitlist entry."""
+    pending = "pending"  # Waiting for a cancellation
+    notified = "notified"  # Room became available, patron notified
+    expired = "expired"  # Waitlist entry expired
+
+
+class RoomWaitlist(Base):
+    """Waitlist for rooms during popular times."""
+    __tablename__ = "room_waitlist"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Room and patron references
+    room_id = Column(
+        Integer,
+        ForeignKey("rooms.id", ondelete="CASCADE"),
+        nullable=False
+    )
+    patron_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    # Desired time window
+    desired_start_time = Column(DateTime(timezone=True), nullable=False)
+    desired_end_time = Column(DateTime(timezone=True), nullable=False)
+
+    # Status tracking
+    status = Column(
+        SQLEnum(RoomWaitlistStatus, name="roomwaitliststatus", create_type=False),
+        default=RoomWaitlistStatus.pending,
+        nullable=False,
+    )
+
+    # Notification tracking
+    notified_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    expires_at = Column(DateTime(timezone=True), nullable=False)  # Auto-expire after 7 days
+
+    # Relationships
+    room = relationship("Room")
+    patron = relationship("User", backref="room_waitlist_entries")
+
+    __table_args__ = (
+        # Index for finding active waitlist entries for a room
+        Index("ix_waitlist_room_status", "room_id", "status"),
+        # Index for finding patron's waitlist entries
+        Index("ix_waitlist_patron_status", "patron_id", "status"),
+        # Index for cleanup jobs
+        Index("ix_waitlist_expires", "expires_at", "status"),
+    )
+
+
+class RoomPrepNote(Base):
+    """Preparation notes for staff to set up a room."""
+    __tablename__ = "room_prep_notes"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Reservation reference
+    reservation_id = Column(
+        Integer,
+        ForeignKey("room_reservations.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    # Staff setup requirements
+    setup_instructions = Column(Text, nullable=True)
+    equipment_to_setup = Column(ARRAY(String(100)), nullable=True, default=list)
+    special_requirements = Column(Text, nullable=True)
+
+    # Status tracking
+    is_completed = Column(Boolean, default=False)
+    completed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    reservation = relationship("RoomReservation", backref="prep_notes")
+    completed_by_user = relationship("User", foreign_keys=[completed_by])
+
+    __table_args__ = (
+        # Index for finding incomplete notes for upcoming reservations
+        Index("ix_prep_notes_incomplete", "is_completed"),
+    )
+
+
 class RoomUsageStats(Base):
     """Aggregated usage statistics for rooms (updated periodically)."""
     __tablename__ = "room_usage_stats"
