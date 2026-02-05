@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Monitor,
   ExternalLink,
@@ -14,6 +15,7 @@ import {
   Clock,
   BookOpen,
   Users,
+  ArrowRight,
 } from 'lucide-react'
 
 type TabId = 'resources' | 'classes' | 'help'
@@ -168,6 +170,29 @@ export default function TechSupportPage(): React.ReactElement {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
+        {/* Interactive Guides CTA */}
+        <Link to="/tech-support" className="block mb-8">
+          <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/40 dark:border-lsc-orange/30 rounded-2xl p-6 hover:border-lsc-orange/60 dark:hover:border-lsc-orange/50 transition-colors">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+                  Self-Service Tech Guides
+                </h2>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                  Need help with password resets, WiFi, printing, or email? Try our interactive step-by-step guides first—most problems can be solved in 10-15 minutes without waiting for staff help.
+                </p>
+                <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light font-medium">
+                  Browse All Guides
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                </div>
+              </div>
+              <div className="p-3 bg-lsc-orange/20 dark:bg-lsc-orange/30 rounded-xl flex-shrink-0">
+                <HelpCircle aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              </div>
+            </div>
+          </div>
+        </Link>
+
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
