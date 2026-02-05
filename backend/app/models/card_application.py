@@ -1,0 +1,108 @@
+"""
+Library Card Application Model
+
+Provides a workflow for patrons to apply for library cards with staff approval.
+"""
+from enum import Enum
+
+from sqlalchemy import (
+    Boolean, Column, DateTime, Index, Integer, String, Text
+)
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
+from ..core.database import Base
+
+
+class CardApplicationStatus(str, Enum):
+    """Status of library card application."""
+    pending = "pending"
+    under_review = "under_review"
+    approved = "approved"
+    denied = "denied"
+
+
+class LibraryCardApplication(Base):
+    """Application for a library card requiring staff approval."""
+    __tablename__ = "library_card_applications"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Applicant information (stored even if user doesn't exist yet)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True, index=True
+    )
+
+    # Application details
+    first_name = Column(String(100), nullable=False)
+    last_name = Column(String(100), nullable=False)
+    email = Column(String(255), nullable=False, index=True)
+    phone = Column(String(20), nullable=True)
+    date_of_birth = Column(DateTime(timezone=True), nullable=True)
+
+    # Address information
+    address_line1 = Column(String(200), nullable=False)
+    address_line2 = Column(String(200), nullable=True)
+    city = Column(String(100), nullable=False)
+    state = Column(String(50), nullable=False)
+    zip_code = Column(String(20), nullable=False)
+
+    # Identification for verification
+    id_type = Column(String(50), nullable=True)  # e.g., "driver_license", "passport", "utility_bill"
+    id_number_last4 = Column(String(4), nullable=True)  # Last 4 digits only for privacy
+
+    # Application status
+    status = Column(
+        SQLEnum(CardApplicationStatus, name="cardapplicationstatus", create_type=False),
+        default=CardApplicationStatus.pending,
+        nullable=False
+    )
+
+    # Processing information
+    submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+    reviewed_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
+    )
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    review_notes = Column(Text, nullable=True)
+    denial_reason = Column(Text, nullable=True)
+
+    # Generated card number (assigned upon approval)
+    assigned_card_number = Column(String(50), nullable=True, unique=True, index=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    user = relationship("User", foreign_keys=[user_id], backref="card_applications")
+    reviewer = relationship("User", foreign_keys=[reviewed_by_id])
+
+    __table_args__ = (
+        Index("ix_card_applications_status_submitted", "status", "submitted_at"),
+        Index("ix_card_applications_email_status", "email", "status"),
+    )
+
+    @property
+    def full_name(self) -> str:
+        """Return the applicant's full name."""
+        return f"{self.first_name} {self.last_name}"
+
+    @property
+    def is_pending(self) -> bool:
+        """Check if application is pending."""
+        return self.status == CardApplicationStatus.pending
+
+    @property
+    def is_approved(self) -> bool:
+        """Check if application was approved."""
+        return self.status == CardApplicationStatus.approved
+
+    @property
+    def is_denied(self) -> bool:
+        """Check if application was denied."""
+        return self.status == CardApplicationStatus.denied

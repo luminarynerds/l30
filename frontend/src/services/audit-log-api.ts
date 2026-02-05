@@ -42,12 +42,41 @@ export interface PrivacyAuditLogsResponse {
   logs: PrivacyAuditLog[]
 }
 
+export interface StaffAuditLog {
+  id: number
+  admin_id: number | null
+  admin_email: string | null
+  action: string
+  target_user_id: number | null
+  target_user_email: string | null
+  ip_address: string | null
+  created_at: string
+}
+
+export interface StaffAuditLogsResponse {
+  total: number
+  page: number
+  page_size: number
+  total_pages: number
+  logs: StaffAuditLog[]
+}
+
 export interface AuditLogFilters {
   user_id?: number
   user_email?: string
   resource_type?: string
   action?: string
   days_back?: number
+  page?: number
+  page_size?: number
+}
+
+export interface StaffAuditLogFilters {
+  admin_id?: number
+  admin_email?: string
+  action?: string
+  start_date?: string
+  end_date?: string
   page?: number
   page_size?: number
 }
@@ -79,6 +108,36 @@ export async function getPrivacyAuditLogs(
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch audit logs')
+    }
+    throw error
+  }
+}
+
+/**
+ * Get staff activity audit logs with optional filtering
+ */
+export async function getStaffAuditLogs(
+  token: string,
+  filters?: StaffAuditLogFilters
+): Promise<StaffAuditLogsResponse> {
+  try {
+    const params = new URLSearchParams()
+    if (filters?.admin_id) params.set('admin_id', filters.admin_id.toString())
+    if (filters?.admin_email) params.set('admin_email', filters.admin_email)
+    if (filters?.action) params.set('action', filters.action)
+    if (filters?.start_date) params.set('start_date', filters.start_date)
+    if (filters?.end_date) params.set('end_date', filters.end_date)
+    if (filters?.page) params.set('page', filters.page.toString())
+    if (filters?.page_size) params.set('page_size', filters.page_size.toString())
+
+    const queryString = params.toString() ? `?${params.toString()}` : ''
+    return await fetchApi<StaffAuditLogsResponse>(
+      `/admin/audit/staff-activity${queryString}`,
+      { token }
+    )
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch staff audit logs')
     }
     throw error
   }
@@ -202,6 +261,45 @@ export function getActionLabel(action: string): string {
 }
 
 /**
+ * Get human-readable label for staff audit actions
+ */
+export function getStaffActionLabel(action: string): string {
+  const labels: Record<string, string> = {
+    CREATE_USER: 'Created user',
+    UPDATE_USER: 'Updated user',
+    DELETE_USER: 'Deleted user',
+    LOCK_USER: 'Locked user',
+    UNLOCK_USER: 'Unlocked user',
+    ACTIVATE_USER: 'Activated user',
+    DEACTIVATE_USER: 'Deactivated user',
+    RESET_PASSWORD: 'Reset user password',
+    CHANGE_ROLE: 'Changed user role',
+    BULK_LOCK: 'Bulk lock',
+    BULK_UNLOCK: 'Bulk unlock',
+    BULK_ACTIVATE: 'Bulk activate',
+    BULK_DEACTIVATE: 'Bulk deactivate',
+    BULK_DELETE: 'Bulk delete',
+    GDPR_DELETION_REQUESTED: 'GDPR deletion requested',
+    GDPR_DELETION_CANCELLED: 'GDPR deletion cancelled',
+    GDPR_DELETION_COMPLETED: 'GDPR deletion completed',
+    GDPR_DATA_EXPORTED: 'GDPR data exported',
+    STAFF_INITIATED_DELETION: 'Staff-initiated deletion',
+    CHILD_TO_ADULT_TRANSITION: 'Child to adult transition',
+    PATRON_MERGE: 'Patron merge',
+    REVERT_USER_UPDATE: 'Reverted user update',
+    REVERT_LOCK_USER: 'Reverted lock',
+    REVERT_UNLOCK_USER: 'Reverted unlock',
+    REVERT_PRIVACY_CHANGE: 'Reverted privacy change',
+    REVERT_PATRON_MERGE: 'Reverted patron merge',
+    PRIVACY_CHANGE_READING_LIST: 'Reading list privacy change',
+    PRIVACY_CHANGE_STRAIN_LIST: 'Strain list privacy change',
+    PRIVACY_CHANGE_FAVORITES: 'Favorites privacy change',
+    PRIVACY_CHANGE_GENERIC: 'Privacy change',
+  }
+  return labels[action] || action.replace(/_/g, ' ').toLowerCase()
+}
+
+/**
  * Get human-readable label for resource type
  */
 export function getResourceTypeLabel(resourceType: string | null): string {
@@ -244,4 +342,40 @@ export const AUDIT_ACTIONS = [
   { value: 'PRIVACY_CHANGE_STRAIN_LIST', label: 'Strain List Privacy' },
   { value: 'PRIVACY_CHANGE_FAVORITES', label: 'Favorites Privacy' },
   { value: 'PRIVACY_CHANGE_GENERIC', label: 'Generic Privacy' },
+]
+
+/**
+ * Staff audit actions for filtering
+ */
+export const STAFF_AUDIT_ACTIONS = [
+  { value: 'CREATE_USER', label: 'Create user' },
+  { value: 'UPDATE_USER', label: 'Update user' },
+  { value: 'DELETE_USER', label: 'Delete user' },
+  { value: 'LOCK_USER', label: 'Lock user' },
+  { value: 'UNLOCK_USER', label: 'Unlock user' },
+  { value: 'ACTIVATE_USER', label: 'Activate user' },
+  { value: 'DEACTIVATE_USER', label: 'Deactivate user' },
+  { value: 'RESET_PASSWORD', label: 'Reset password' },
+  { value: 'CHANGE_ROLE', label: 'Change role' },
+  { value: 'BULK_LOCK', label: 'Bulk lock' },
+  { value: 'BULK_UNLOCK', label: 'Bulk unlock' },
+  { value: 'BULK_ACTIVATE', label: 'Bulk activate' },
+  { value: 'BULK_DEACTIVATE', label: 'Bulk deactivate' },
+  { value: 'BULK_DELETE', label: 'Bulk delete' },
+  { value: 'GDPR_DELETION_REQUESTED', label: 'GDPR deletion requested' },
+  { value: 'GDPR_DELETION_CANCELLED', label: 'GDPR deletion cancelled' },
+  { value: 'GDPR_DELETION_COMPLETED', label: 'GDPR deletion completed' },
+  { value: 'GDPR_DATA_EXPORTED', label: 'GDPR data exported' },
+  { value: 'STAFF_INITIATED_DELETION', label: 'Staff-initiated deletion' },
+  { value: 'CHILD_TO_ADULT_TRANSITION', label: 'Child to adult transition' },
+  { value: 'PATRON_MERGE', label: 'Patron merge' },
+  { value: 'REVERT_USER_UPDATE', label: 'Revert user update' },
+  { value: 'REVERT_LOCK_USER', label: 'Revert lock user' },
+  { value: 'REVERT_UNLOCK_USER', label: 'Revert unlock user' },
+  { value: 'REVERT_PRIVACY_CHANGE', label: 'Revert privacy change' },
+  { value: 'REVERT_PATRON_MERGE', label: 'Revert patron merge' },
+  { value: 'PRIVACY_CHANGE_READING_LIST', label: 'Reading list privacy change' },
+  { value: 'PRIVACY_CHANGE_STRAIN_LIST', label: 'Strain list privacy change' },
+  { value: 'PRIVACY_CHANGE_FAVORITES', label: 'Favorites privacy change' },
+  { value: 'PRIVACY_CHANGE_GENERIC', label: 'Generic privacy change' },
 ]

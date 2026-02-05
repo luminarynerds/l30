@@ -7,6 +7,8 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+# From circulation_config - uses time_config
+from ..core.circulation_config import LOAN_PERIOD_DAYS
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.lifecycle import LifecycleEventType
@@ -19,13 +21,14 @@ from ..core.authorization import (
 )
 from .hold_service import process_expired_holds
 from .fine_service import check_and_create_overdue_fine
+from .collection_alert_service import check_last_copy_alert, check_low_inventory_alerts
 from ..core.exceptions import ResourceNotFoundError, BusinessLogicError, ConflictError
 from ..core.error_codes import ErrorCode
 
 logger = logging.getLogger(__name__)
 
-# Configuration constants
-LOAN_PERIOD_DAYS = 21
+# Configuration constants (From circulation_config -> time_config.circulation)
+# LOAN_PERIOD_DAYS imported from circulation_config
 
 
 def utc_now() -> datetime:
@@ -168,6 +171,10 @@ async def create_checkout(
     item.status = ItemStatus.checked_out
 
     await db.flush()
+
+    # Check for collection alerts after checkout is created
+    await check_last_copy_alert(db, item_id)
+    await check_low_inventory_alerts(db, item_id, item.location)
 
     return checkout
 

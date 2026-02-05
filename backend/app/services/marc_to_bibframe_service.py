@@ -43,6 +43,8 @@ from ..models.bibframe import (
     WorkType,
 )
 from ..models.catalog import CatalogItem
+from ..utils.title_extraction_utils import normalize_title_for_sorting
+from ..utils.identifier_normalizer import IdentifierNormalizer
 
 
 class MarcToBibframeService:
@@ -740,32 +742,39 @@ class MarcToBibframeService:
         return None
 
     def _extract_isbns(self, record: Record) -> tuple[Optional[str], Optional[str]]:
-        """Extract ISBN-10 and ISBN-13 from 020."""
+        """
+        Extract ISBN-10 and ISBN-13 from 020.
+
+        Uses centralized identifier normalization for consistent ISBN handling
+        and checksum validation across services.
+        """
         isbn_10 = None
         isbn_13 = None
 
         for field_020 in record.get_fields("020"):
             isbn = field_020.get("a", "")
-            # Clean up ISBN
-            isbn_clean = re.sub(r"[^0-9Xx]", "", isbn)
-
-            if len(isbn_clean) == 13:
-                isbn_13 = isbn_clean
-            elif len(isbn_clean) == 10:
-                isbn_10 = isbn_clean
-                # Convert to ISBN-13 if we don't have one
-                if not isbn_13:
-                    isbn_13 = self._isbn10_to_isbn13(isbn_clean)
+            if isbn:
+                # Use centralized normalization
+                i10, i13 = IdentifierNormalizer.normalize_isbn(isbn)
+                if i10 and not isbn_10:
+                    isbn_10 = i10
+                if i13 and not isbn_13:
+                    isbn_13 = i13
 
         return isbn_10, isbn_13
 
     def _extract_lccn(self, record: Record) -> Optional[str]:
-        """Extract LCCN from 010."""
+        """
+        Extract LCCN from 010.
+
+        Uses centralized identifier normalization for consistent whitespace
+        handling across services.
+        """
         field_010 = record.get("010")
         if field_010:
             lccn = field_010.get("a", "").strip()
-            # Normalize LCCN
-            return re.sub(r"\s+", "", lccn)
+            if lccn:
+                return IdentifierNormalizer.normalize_lccn(lccn)
         return None
 
     def _extract_oclc(self, record: Record) -> Optional[str]:
@@ -786,14 +795,18 @@ class MarcToBibframeService:
         return None
 
     def _extract_issn(self, record: Record) -> Optional[str]:
-        """Extract ISSN from 022."""
+        """
+        Extract ISSN from 022.
+
+        Uses centralized identifier normalization for consistent ISSN formatting
+        across services.
+        """
         field_022 = record.get("022")
         if field_022:
             issn = field_022.get("a", "")
-            # Normalize ISSN format
-            issn_clean = re.sub(r"[^0-9Xx]", "", issn)
-            if len(issn_clean) == 8:
-                return f"{issn_clean[:4]}-{issn_clean[4:]}"
+            if issn:
+                normalized = IdentifierNormalizer.normalize_issn(issn)
+                return normalized if normalized else None
         return None
 
     def _extract_publication_info(
@@ -1136,12 +1149,12 @@ class MarcToBibframeService:
     # =========================================================================
 
     def _generate_sort_title(self, title: str) -> str:
-        """Generate a sortable title by removing leading articles."""
-        title_lower = title.lower()
-        for article in ["the ", "a ", "an ", "le ", "la ", "les ", "el ", "los ", "las ", "der ", "die ", "das "]:
-            if title_lower.startswith(article):
-                return title[len(article):]
-        return title
+        """
+        Generate a sortable title by removing leading articles.
+
+        Uses centralized title normalization utility.
+        """
+        return normalize_title_for_sorting(title)
 
     def _generate_sort_name(self, name: str) -> str:
         """Generate a sortable name."""
@@ -1161,33 +1174,26 @@ class MarcToBibframeService:
         return name
 
     def _isbn10_to_isbn13(self, isbn10: str) -> str:
-        """Convert ISBN-10 to ISBN-13."""
-        if len(isbn10) != 10:
-            return isbn10
+        """
+        Convert ISBN-10 to ISBN-13.
 
-        # Remove check digit, add 978 prefix
-        isbn12 = "978" + isbn10[:-1]
-
-        # Calculate new check digit
-        total = 0
-        for i, digit in enumerate(isbn12):
-            if digit.isdigit():
-                weight = 1 if i % 2 == 0 else 3
-                total += int(digit) * weight
-
-        check = (10 - (total % 10)) % 10
-        return isbn12 + str(check)
+        Uses centralized identifier normalization for consistent conversion
+        and checksum calculation across services.
+        """
+        _, isbn_13 = IdentifierNormalizer.normalize_isbn(isbn10)
+        return isbn_13 if isbn_13 else isbn10
 
     def _normalize_isbn(self, isbn: str) -> Optional[str]:
-        """Normalize ISBN to ISBN-13 format."""
+        """
+        Normalize ISBN to ISBN-13 format.
+
+        Uses centralized identifier normalization for consistent handling
+        and validation across services.
+        """
         if not isbn:
             return None
-        isbn_clean = re.sub(r"[^0-9Xx]", "", isbn)
-        if len(isbn_clean) == 13:
-            return isbn_clean
-        elif len(isbn_clean) == 10:
-            return self._isbn10_to_isbn13(isbn_clean)
-        return None
+        _, isbn_13 = IdentifierNormalizer.normalize_isbn(isbn)
+        return isbn_13
 
     def _catalog_item_type_to_work_type(self, item_type) -> WorkType:
         """Map CatalogItem.item_type to BIBFRAME WorkType."""

@@ -251,6 +251,8 @@ async def deactivate_room(
     return None
 
 
+@router.get("/{room_id}/activate")
+@limiter.limit("10/minute")
 @router.post("/{room_id}/activate")
 @limiter.limit("10/minute")
 async def activate_room(
@@ -488,6 +490,8 @@ async def get_reservation_details(
     )
 
 
+@router.get("/reservations/{reservation_id}/approve", response_model=ReservationResponse)
+@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/approve", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def approve_reservation(
@@ -580,6 +584,8 @@ async def approve_reservation(
     )
 
 
+@router.get("/reservations/{reservation_id}/cancel", response_model=ReservationResponse)
+@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/cancel", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def staff_cancel_reservation(
@@ -647,6 +653,8 @@ async def staff_cancel_reservation(
     )
 
 
+@router.get("/reservations/override", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 @router.post("/reservations/override", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_override_booking(
@@ -747,6 +755,8 @@ async def create_override_booking(
     )
 
 
+@router.get("/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
+@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def staff_check_in_patron(
@@ -1077,3 +1087,23 @@ async def get_no_show_report(
         by_day_of_week=by_day,
         repeat_no_show_patrons=repeat_no_shows,
     )
+
+
+@router.get("/equipment/{equipment_id}", response_model=EquipmentResponse)
+@limiter.limit("60/minute")
+async def get_equipment_details(
+    request: Request,
+    equipment_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Get detailed information about a specific equipment item."""
+    result = await db.execute(
+        select(RoomEquipment).where(RoomEquipment.id == equipment_id)
+    )
+    equipment = result.scalar_one_or_none()
+    if not equipment:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
+
+    return EquipmentResponse.model_validate(equipment)
+

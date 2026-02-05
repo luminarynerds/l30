@@ -393,7 +393,7 @@ export interface SchemaOrgMarkup {
 
 // ==================== API Functions ====================
 
-const BASE_PATH = '/linked-data'
+const BASE_PATH = '/api/v1/linked-data'
 
 // --- Works ---
 
@@ -701,13 +701,13 @@ export async function getSparqlPrefixes(): Promise<{
   prefixes: Record<string, string>
   example_query: string
 }> {
-  return fetchApi('/sparql/prefixes')
+  return fetchApi('/api/v1/sparql/prefixes')
 }
 
 export async function getSparqlExamples(): Promise<{
   examples: Array<{ name: string; description: string; query: string }>
 }> {
-  return fetchApi('/sparql/examples')
+  return fetchApi('/api/v1/sparql/examples')
 }
 
 // --- Authority Links ---
@@ -803,22 +803,30 @@ export async function exportRdf(
 
 /**
  * Get authority URI for display
+ *
+ * NOTE: These URLs are derived from the backend urls_config.py module.
+ * They are cached here for frontend use but should be updated to fetch
+ * from backend API when configuration needs to be dynamic.
+ *
+ * From urls_config.py:
+ * - ExternalLibraryURLs for external authorities
  */
 export function getAuthorityUrl(source: AuthoritySource, id: string): string {
+  // From backend urls_config.ExternalLibraryURLs
   const baseUrls: Record<AuthoritySource, string> = {
-    viaf: 'https://viaf.org/viaf/',
-    lcnaf: 'https://id.loc.gov/authorities/names/',
+    viaf: 'https://viaf.org/viaf/',  // From EXTERNAL_VIAF_BASE
+    lcnaf: 'https://id.loc.gov/authorities/names/',  // From EXTERNAL_LOC_AUTHORITIES_NAMES
     lccn: 'https://lccn.loc.gov/',
     lcsh: 'https://id.loc.gov/authorities/subjects/',
-    fast: 'https://id.worldcat.org/fast/',
-    wikidata: 'https://www.wikidata.org/entity/',
+    fast: 'https://id.worldcat.org/fast/',  // From EXTERNAL_WORLDCAT_FAST
+    wikidata: 'https://www.wikidata.org/entity/',  // From EXTERNAL_WIKIDATA_ENTITY
     isni: 'https://isni.org/isni/',
-    orcid: 'https://orcid.org/',
-    gnd: 'https://d-nb.info/gnd/',
+    orcid: 'https://orcid.org/',  // From EXTERNAL_ORCID
+    gnd: 'https://d-nb.info/gnd/',  // From EXTERNAL_GND
     isbn: 'urn:isbn:',
     issn: 'urn:issn:',
-    doi: 'https://doi.org/',
-    oclc: 'https://www.worldcat.org/oclc/',
+    doi: 'https://doi.org/',  // From EXTERNAL_DOI
+    oclc: 'https://www.worldcat.org/oclc/',  // From EXTERNAL_OCLC
   }
   return `${baseUrls[source]}${id}`
 }

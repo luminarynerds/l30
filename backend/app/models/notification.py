@@ -67,6 +67,9 @@ class NotificationType(str, Enum):
     # Review response notifications
     REVIEW_RESPONSE = "review_response"  # When author/staff responds to a review
 
+    # Staff daily alerts
+    STAFF_DAILY_ALERT = "staff_daily_alert"  # Morning dashboard with operational alerts
+
 
 class NotificationStatus(str, Enum):
     """Status of a notification in the queue"""
@@ -160,6 +163,11 @@ class NotificationPreferences(Base):
     board_meeting_reminder_days = Column(Integer, default=7, nullable=False)  # Days before meeting
     board_vote_reminder_hours = Column(Integer, default=24, nullable=False)  # Hours before vote deadline
     board_action_item_reminder_days = Column(Integer, default=3, nullable=False)  # Days before due
+
+    # Staff daily alert preferences (for morning dashboard notifications)
+    email_staff_daily_alert = Column(Boolean, default=True, nullable=False)
+    staff_daily_alert_time = Column(String(5), default="07:00", nullable=False)  # HH:MM format, default 7 AM
+    staff_daily_alert_days = Column(JSON, default=["monday", "tuesday", "wednesday", "thursday", "friday"], nullable=False)  # Days of week to send
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())

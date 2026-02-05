@@ -217,7 +217,7 @@ export const SkillsList: React.FC<{
                   </td>
                   <td className="px-6 py-4 text-sm">
                     <div className="flex flex-wrap gap-2">
-                      {skill.proficiency_levels.map((level) => (
+                      {skill.proficiency_levels?.map((level) => (
                         <span
                           key={level}
                           className={`inline-block rounded-full px-2 py-1 text-xs font-medium capitalize ${

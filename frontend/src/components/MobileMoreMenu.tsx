@@ -114,6 +114,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
       { to: '/databases', label: t('navigation.databases'), icon: Database },
       { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
+      { to: '/banned-books', label: 'Banned Books', icon: BookOpen },
     ],
     [t]
   )
@@ -364,6 +365,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   ))}
                 </div>
 
+<<<<<<< HEAD
                 {isStaffUser && (
                   <div className="mb-2 border-t border-lsc-border dark:border-lsc-dark/30 pt-2">
                     <div className="flex items-center gap-2 px-4 py-2">
@@ -392,6 +394,30 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                         <span className="text-base">{label}</span>
                       </Link>
                     ))}
+=======
+                {/* Staff Section - Only for staff/admin users */}
+                {isAuthenticated && user && ['SUPER_ADMIN', 'ADMIN', 'STAFF', 'BOOKMOBILE'].includes(user.role) && (
+                  <div className="mb-2">
+                    <div className="flex items-center gap-2 px-4 py-2">
+                      <Briefcase aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
+                      <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                        {t('navigation.staff')}
+                      </span>
+                    </div>
+                    <Link
+                      to="/staff"
+                      className={clsx(
+                        'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        isActive('/staff')
+                          ? 'bg-lsc-orange/10 text-lsc-orange'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                      )}
+                      aria-current={isActive('/staff') ? 'page' : undefined}
+                    >
+                      <Briefcase aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{t('navigation.staffDashboard')}</span>
+                    </Link>
+>>>>>>> origin/main
                   </div>
                 )}
 

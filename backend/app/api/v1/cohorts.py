@@ -388,6 +388,7 @@ async def add_member(
     )
 
 
+@router.get("/{cohort_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/{cohort_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_member(
     cohort_id: int,

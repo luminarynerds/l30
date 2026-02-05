@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { ArrowRightLeft, BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart } from 'lucide-react'
+import { ArrowRightLeft, BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart, Trees } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -73,6 +73,7 @@ export default function Layout(): React.ReactElement {
       { to: '/databases', label: t('navigation.databases'), icon: Database },
       { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
       { to: '/seed-library', label: 'Seed Library', icon: Leaf },
+      { to: '/banned-books', label: 'Banned Books', icon: BookOpen },
     ],
     [t]
   )
@@ -92,6 +93,15 @@ export default function Layout(): React.ReactElement {
     () => [
       { to: '/events', label: t('navigation.events'), icon: Calendar },
       { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen },
+    ],
+    [t]
+  )
+
+  const genealogyItems = useMemo(
+    () => [
+      { to: '/genealogy/training', label: 'Research Training', icon: GraduationCap },
+      { to: '/genealogy/ask-genealogist', label: 'Ask a Genealogist', icon: MessageCircle },
+      { to: '/genealogy/archives', label: 'Community Archives', icon: Library },
     ],
     [t]
   )
@@ -169,13 +179,12 @@ export default function Layout(): React.ReactElement {
                 className="flex items-center gap-3 flex-shrink-0"
                 aria-label={`${t('header.libraryFullName')} - ${t('navigation.home')}`}
               >
-                {/* Logo placeholder - replace with actual logo */}
-                <div
-                  className="w-10 h-10 rounded-xl bg-lsc-orange/20 flex items-center justify-center flex-shrink-0"
+                <img
+                  src="/logo.svg"
+                  alt=""
+                  className="w-10 h-10 rounded-lg flex-shrink-0 object-contain"
                   aria-hidden="true"
-                >
-                  <BookOpen className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-                </div>
+                />
                 <div className="hidden sm:block">
                   <span className="text-lg font-serif font-bold leading-tight block">
                     {t('header.libraryName')}
@@ -211,6 +220,14 @@ export default function Layout(): React.ReactElement {
                     label={t('navigation.programsAndEvents')}
                     icon={Calendar}
                     items={programsEventsItems}
+                    isActive={isActive}
+                  />
+
+                  {/* Genealogy dropdown - family history and local archives */}
+                  <NavDropdown
+                    label="Genealogy"
+                    icon={Trees}
+                    items={genealogyItems}
                     isActive={isActive}
                   />
 

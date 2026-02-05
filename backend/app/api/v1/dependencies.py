@@ -5,18 +5,25 @@ This module provides standardized authentication and authorization dependencies
 for all API endpoints. Use these instead of defining local authorization helpers.
 
 Usage:
-    from .dependencies import require_staff, require_admin, require_super_admin
+    from .dependencies import require_staff, require_admin, require_super_admin, get_age_verified_user
 
     @router.get("/protected")
     async def protected_endpoint(user: User = Depends(require_staff)):
+        ...
+
+    @router.get("/cannabis-content")
+    async def cannabis_endpoint(verified_user: User = Depends(get_age_verified_user)):
         ...
 """
 
 from typing import Optional
 
 from fastapi import Depends, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.database import get_db
 from ...models.user import User, UserRole
+from ...services.cannabis_strain_service import CannabisStrainService
 from .auth import get_current_user, get_optional_user
 
 # Alias for backward compatibility
@@ -140,3 +147,73 @@ def check_admin_access(user: User) -> None:
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",
         )
+
+
+# =============================================================================
+# Cannabis Content Access Dependencies
+# =============================================================================
+
+
+async def get_age_verified_user(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Dependency that requires age verification (21+).
+
+    This dependency checks if the current user has verified their age and
+    returns the authenticated user. It raises a 403 Forbidden exception if
+    the user has not completed age verification.
+
+    Use this dependency for any endpoint that serves cannabis-related content
+    to ensure age verification compliance.
+
+    Usage in endpoints:
+        @router.get("/strains")
+        async def list_strains(
+            verified_user: User = Depends(get_age_verified_user),
+        ):
+            # verified_user is guaranteed to be age-verified
+            pass
+
+    Returns:
+        User: The authenticated and age-verified user
+
+    Raises:
+        HTTPException: 403 Forbidden if user has not verified their age
+    """
+    verification = await CannabisStrainService.check_age_verification(
+        db, current_user.id
+    )
+    if not verification:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Age verification required. You must confirm you are 21+ to access cannabis strain information.",
+        )
+    return current_user
+
+
+async def verify_age_for_user(
+    db: AsyncSession,
+    user: Optional[User],
+) -> bool:
+    """
+    Check if an optional user has age verification.
+
+    This helper is useful for conditional age verification checks within
+    endpoint bodies where the user is optional.
+
+    Args:
+        db: Database session
+        user: The user to check (can be None)
+
+    Returns:
+        bool: True if user is verified, False if not verified or user is None
+
+    Raises:
+        HTTPException: If the function is used where it should raise instead
+    """
+    if not user:
+        return False
+    verification = await CannabisStrainService.check_age_verification(db, user.id)
+    return verification is not None

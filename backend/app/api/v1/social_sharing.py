@@ -13,10 +13,12 @@ from ...models import (
 )
 from .dependencies import get_current_user
 from ...models.user import User
+from .auth import get_current_user
 
 router = APIRouter(prefix="/v1/sharing", tags=["sharing"])
 
 
+@router.get("/track")
 @router.post("/track")
 async def track_share(
     resource_type: ShareableResourceType = Query(..., description="Type of resource being shared"),

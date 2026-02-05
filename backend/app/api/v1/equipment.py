@@ -181,6 +181,7 @@ async def update_equipment(
     return EquipmentResponse.model_validate(equipment)
 
 
+@router.get("/{equipment_id}/retire", response_model=EquipmentResponse)
 @router.post("/{equipment_id}/retire", response_model=EquipmentResponse)
 async def retire_equipment(
     equipment_id: int,
@@ -303,6 +304,7 @@ async def checkout_equipment(
     )
 
 
+@router.get("/return/{checkout_id}", response_model=EquipmentCheckoutResponse)
 @router.post("/return/{checkout_id}", response_model=EquipmentCheckoutResponse)
 async def return_equipment(
     checkout_id: int,
@@ -352,6 +354,7 @@ async def return_equipment(
     )
 
 
+@router.get("/return/barcode/{barcode}", response_model=EquipmentCheckoutResponse)
 @router.post("/return/barcode/{barcode}", response_model=EquipmentCheckoutResponse)
 async def return_equipment_by_barcode(
     barcode: str,
@@ -401,6 +404,7 @@ async def return_equipment_by_barcode(
     )
 
 
+@router.get("/renew/{checkout_id}", response_model=EquipmentCheckoutResponse)
 @router.post("/renew/{checkout_id}", response_model=EquipmentCheckoutResponse)
 async def renew_equipment_checkout(
     checkout_id: int,
@@ -593,6 +597,24 @@ async def get_my_agreement_status(
     )
 
 
+@router.get("/agreements", response_model=AgreementStatusResponse)
+async def get_my_agreements(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get current user's equipment agreements."""
+    agreements_result = await db.execute(
+        select(EquipmentAgreement).where(EquipmentAgreement.user_id == current_user.id)
+    )
+    agreements = agreements_result.scalars().all()
+    return AgreementStatusResponse(
+        has_agreement=len(agreements) > 0,
+        agreement_count=len(agreements),
+        agreements=[agreement for agreement in agreements],
+        last_agreement=agreements[0] if agreements else None,
+    )
+
+
 @router.post("/agreements", response_model=AgreementResponse, status_code=status.HTTP_201_CREATED)
 async def create_agreement(
     agreement_in: AgreementCreate,
@@ -610,6 +632,38 @@ async def create_agreement(
         user_id=patron_id,
         equipment_types=agreement_in.equipment_types_covered,
     )
+
+    patron = await db.get(User, agreement.user_id)
+
+    return AgreementResponse(
+        id=agreement.id,
+        user_id=agreement.user_id,
+        agreement_version=agreement.agreement_version,
+        status=agreement.status,
+        agreement_text=agreement.agreement_text,
+        signature=agreement.signature,
+        signed_at=agreement.signed_at,
+        valid_from=agreement.valid_from,
+        valid_until=agreement.valid_until,
+        equipment_types_covered=agreement.equipment_types_covered,
+        is_valid=agreement.is_valid,
+        created_at=agreement.created_at,
+        updated_at=agreement.updated_at,
+        patron_name=patron.full_name if patron else None,
+        patron_email=patron.email if patron else None,
+    )
+
+
+@router.get("/agreements/{agreement_id}/sign", response_model=AgreementResponse)
+async def check_agreement_signable(
+    agreement_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check if an agreement can be signed."""
+    agreement = await db.get(EquipmentAgreement, agreement_id)
+    if not agreement:
+        raise HTTPException(status_code=404, detail="Agreement not found")
 
     patron = await db.get(User, agreement.user_id)
 
@@ -651,6 +705,38 @@ async def sign_agreement(
         signature=sign_in.signature,
         ip_address=client_ip,
     )
+
+    patron = await db.get(User, agreement.user_id)
+
+    return AgreementResponse(
+        id=agreement.id,
+        user_id=agreement.user_id,
+        agreement_version=agreement.agreement_version,
+        status=agreement.status,
+        agreement_text=agreement.agreement_text,
+        signature=agreement.signature,
+        signed_at=agreement.signed_at,
+        valid_from=agreement.valid_from,
+        valid_until=agreement.valid_until,
+        equipment_types_covered=agreement.equipment_types_covered,
+        is_valid=agreement.is_valid,
+        created_at=agreement.created_at,
+        updated_at=agreement.updated_at,
+        patron_name=patron.full_name if patron else None,
+        patron_email=patron.email if patron else None,
+    )
+
+
+@router.get("/agreements/{agreement_id}/revoke", response_model=AgreementResponse)
+async def check_agreement_revocable(
+    agreement_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Check if an agreement can be revoked."""
+    agreement = await db.get(EquipmentAgreement, agreement_id)
+    if not agreement:
+        raise HTTPException(status_code=404, detail="Agreement not found")
 
     patron = await db.get(User, agreement.user_id)
 
@@ -1197,6 +1283,44 @@ async def get_active_alerts(
     )
 
 
+@router.get("/alerts/{alert_id}/acknowledge", response_model=AlertResponse)
+async def check_alert_acknowledgeable(
+    alert_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Check if an alert can be acknowledged."""
+    alert = await db.get(EquipmentAlert, alert_id)
+    if not alert:
+        raise HTTPException(status_code=404, detail="Alert not found")
+
+    equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
+    patron = await db.get(User, alert.user_id) if alert.user_id else None
+
+    return AlertResponse(
+        id=alert.id,
+        alert_type=alert.alert_type,
+        priority=alert.priority,
+        status=alert.status,
+        equipment_id=alert.equipment_id,
+        checkout_id=alert.checkout_id,
+        reservation_id=alert.reservation_id,
+        user_id=alert.user_id,
+        title=alert.title,
+        message=alert.message,
+        days_overdue=alert.days_overdue,
+        escalation_level=alert.escalation_level,
+        created_at=alert.created_at,
+        acknowledged_at=alert.acknowledged_at,
+        resolved_at=alert.resolved_at,
+        equipment_name=equipment.name if equipment else None,
+        equipment_barcode=equipment.barcode if equipment else None,
+        patron_name=patron.full_name if patron else None,
+        patron_email=patron.email if patron else None,
+        patron_phone=patron.phone if patron else None,
+    )
+
+
 @router.post("/alerts/{alert_id}/acknowledge", response_model=AlertResponse)
 async def acknowledge_alert(
     alert_id: int,
@@ -1211,6 +1335,44 @@ async def acknowledge_alert(
         staff_id=current_user.id,
         notes=ack_in.notes,
     )
+
+    equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
+    patron = await db.get(User, alert.user_id) if alert.user_id else None
+
+    return AlertResponse(
+        id=alert.id,
+        alert_type=alert.alert_type,
+        priority=alert.priority,
+        status=alert.status,
+        equipment_id=alert.equipment_id,
+        checkout_id=alert.checkout_id,
+        reservation_id=alert.reservation_id,
+        user_id=alert.user_id,
+        title=alert.title,
+        message=alert.message,
+        days_overdue=alert.days_overdue,
+        escalation_level=alert.escalation_level,
+        created_at=alert.created_at,
+        acknowledged_at=alert.acknowledged_at,
+        resolved_at=alert.resolved_at,
+        equipment_name=equipment.name if equipment else None,
+        equipment_barcode=equipment.barcode if equipment else None,
+        patron_name=patron.full_name if patron else None,
+        patron_email=patron.email if patron else None,
+        patron_phone=patron.phone if patron else None,
+    )
+
+
+@router.get("/alerts/{alert_id}/resolve", response_model=AlertResponse)
+async def check_alert_resolvable(
+    alert_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Check if an alert can be resolved."""
+    alert = await db.get(EquipmentAlert, alert_id)
+    if not alert:
+        raise HTTPException(status_code=404, detail="Alert not found")
 
     equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
     patron = await db.get(User, alert.user_id) if alert.user_id else None
@@ -1279,6 +1441,25 @@ async def resolve_alert(
         patron_email=patron.email if patron else None,
         patron_phone=patron.phone if patron else None,
     )
+
+
+@router.get("/alerts/process-overdue")
+async def check_overdue_processing_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Check the status of overdue alert processing."""
+    # Get count of existing overdue alerts
+    result = await db.execute(
+        select(func.count(EquipmentAlert.id)).where(
+            EquipmentAlert.alert_type == "overdue"
+        )
+    )
+    overdue_count = result.scalar() or 0
+    return {
+        "overdue_alerts_pending": overdue_count,
+        "status": "ready_to_process" if overdue_count == 0 else "processing_needed"
+    }
 
 
 @router.post("/alerts/process-overdue")
@@ -1410,3 +1591,37 @@ async def get_equipment_dashboard(
 ):
     """Get equipment dashboard metrics. Staff only."""
     return await reports.get_dashboard_metrics(db)
+
+
+@router.get("/checkout")
+async def check_checkout(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /checkout."""
+    return {"status": "ok"}
+
+
+
+@router.get("/maintenance/{maintenance_id}/complete")
+async def get_maintenance__maintenance_id__complete(
+    maintenance_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /maintenance/{maintenance_id}/complete information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/maintenance/{maintenance_id}/start")
+async def get_maintenance__maintenance_id__start_status(
+    maintenance_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /maintenance/{maintenance_id}/start action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+

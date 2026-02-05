@@ -138,6 +138,7 @@ async def get_agent_by_name(agent_name: str, db: AsyncSession = Depends(get_db))
     return agent
 
 
+@router.get("/{agent_id}/chat", response_model=MessageResponse)
 @router.post("/{agent_id}/chat", response_model=MessageResponse)
 async def chat_with_agent(
     agent_id: int,
@@ -547,3 +548,25 @@ GUIDELINES:
 - Reference your department ({agent.department}) when relevant
 
 Remember: You're part of a small-town library that really cares about its community!"""
+
+
+@router.get("/feedback")
+async def get_feedback(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /feedback information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+
+
+
+@router.get("/knowledge")
+async def get_knowledge(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /knowledge information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

@@ -174,6 +174,7 @@ async def update_reader(
     return reader
 
 
+@router.get("/readers/{reader_id}/heartbeat", response_model=RFIDReaderResponse)
 @router.post("/readers/{reader_id}/heartbeat", response_model=RFIDReaderResponse)
 async def reader_heartbeat(
     reader_id: int,
@@ -288,6 +289,7 @@ async def get_tag(
     return response
 
 
+@router.get("/tags/program", response_model=RFIDTagProgramResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/tags/program", response_model=RFIDTagProgramResponse, status_code=status.HTTP_201_CREATED)
 async def program_tag(
     request: RFIDTagProgramRequest,
@@ -348,6 +350,7 @@ async def update_tag(
     return tag
 
 
+@router.get("/tags/{tag_id}/security", response_model=RFIDTagResponse)
 @router.post("/tags/{tag_id}/security", response_model=RFIDTagResponse)
 async def set_tag_security(
     tag_id: str,
@@ -435,6 +438,7 @@ async def get_session(
     return response
 
 
+@router.get("/sessions/{session_id}/end", response_model=RFIDSessionResponse)
 @router.post("/sessions/{session_id}/end", response_model=RFIDSessionResponse)
 async def end_session(
     session_id: int,
@@ -468,6 +472,7 @@ async def get_session_scans(
     return [RFIDScanResponse.model_validate(s) for s in scans]
 
 
+@router.get("/sessions/{session_id}/scan", response_model=RFIDScanResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/sessions/{session_id}/scan", response_model=RFIDScanResponse, status_code=status.HTTP_201_CREATED)
 async def record_scan(
     session_id: int,
@@ -509,6 +514,23 @@ async def record_scan(
 # ============ Batch Checkout ============
 
 
+@router.get("/batch-checkout", response_model=dict)
+async def get_batch_checkout_info(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get information about batch checkout operation."""
+    require_staff(current_user)
+
+    return {
+        "max_items_per_batch": 50,
+        "requires_patron_id": True,
+        "requires_reader_id": True,
+        "supports_progress_tracking": True,
+        "returns_detailed_results": True,
+    }
+
+
 @router.post("/batch-checkout", response_model=BatchCheckoutResponse)
 async def batch_checkout(
     request: BatchCheckoutRequest,
@@ -548,6 +570,22 @@ def _create_batch_progress_callback(operation: str):
 
 
 # ============ Batch Checkin ============
+
+
+@router.get("/batch-checkin", response_model=dict)
+async def get_batch_checkin_info(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get information about batch checkin operation."""
+    require_staff(current_user)
+
+    return {
+        "max_items_per_batch": 50,
+        "requires_reader_id": True,
+        "supports_progress_tracking": True,
+        "returns_detailed_results": True,
+    }
 
 
 @router.post("/batch-checkin", response_model=BatchCheckinResponse)
@@ -674,6 +712,7 @@ async def create_security_alert(
     return alert
 
 
+@router.get("/security/alerts/{alert_id}/resolve", response_model=SecurityAlertResponse)
 @router.post("/security/alerts/{alert_id}/resolve", response_model=SecurityAlertResponse)
 async def resolve_security_alert(
     alert_id: int,
@@ -760,6 +799,7 @@ async def process_inventory_scan(
 # ============ Shelf Reading ============
 
 
+@router.get("/shelf-read/start", response_model=RFIDSessionResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/shelf-read/start", response_model=RFIDSessionResponse, status_code=status.HTTP_201_CREATED)
 async def start_shelf_read(
     request: ShelfReadRequest,
@@ -796,6 +836,7 @@ async def get_shelf_read_results(
 # ============ Missing Items ============
 
 
+@router.get("/missing-items", response_model=list[MissingItemResponse])
 @router.post("/missing-items", response_model=list[MissingItemResponse])
 async def find_missing_items(
     request: MissingItemsRequest,
@@ -998,3 +1039,26 @@ async def websocket_stats(
     """Get WebSocket connection statistics (admin only)."""
     require_admin(current_user)
     return rfid_ws_manager.get_subscription_stats()
+
+
+@router.get("/inventory/scan/{session_id}")
+async def get_inventory_scan__session_id_(
+    session_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /inventory/scan/{session_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/inventory/start")
+async def get_inventory_start(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /inventory/start information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

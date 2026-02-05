@@ -1299,6 +1299,100 @@ class LegalStaffGuidelineResponse(BaseModel):
 
 
 # ============================================================================
+# Legal Collection Schemas (Phase 1 Expansion)
+# ============================================================================
+
+class LegalCollectionBase(BaseModel):
+    """Base schema for scenario-based legal collections."""
+    title: str = Field(..., min_length=1, max_length=300)
+    slug: str = Field(..., min_length=1, max_length=150, pattern=r"^[a-z0-9-]+$")
+    description: str = Field(..., min_length=10)
+    situation: str = Field(..., min_length=1, max_length=100)
+    guide_ids: list[int] = Field(default_factory=list)
+    form_ids: list[int] = Field(default_factory=list)
+    clinic_ids: list[int] = Field(default_factory=list)
+    provider_ids: list[int] = Field(default_factory=list)
+    glossary_term_ids: list[int] = Field(default_factory=list)
+    estimated_time_minutes: Optional[int] = None
+    complexity_level: Optional[str] = Field(None, pattern=r"^(beginner|intermediate|advanced)$")
+    success_outcomes: list[str] = Field(default_factory=list)
+    reading_level: str = "college"
+    step_by_step_summary: list[dict] = Field(default_factory=list)
+    icon: Optional[str] = Field(None, max_length=50)
+    color_code: Optional[str] = Field(None, max_length=20)
+    available_languages: list[str] = Field(default_factory=list)
+    # Librarian recommendations - Priority 1
+    estimated_cost_min: int = 0
+    estimated_cost_max: Optional[int] = None
+    cost_description: Optional[str] = Field(None, max_length=255)
+    fee_waiver_available: bool = True
+    resource_details: list[dict] = Field(default_factory=list)
+    last_reviewed_date: Optional[datetime] = None
+    is_published: bool = False
+    is_featured: bool = False
+    display_order: int = 0
+
+
+class LegalCollectionCreate(LegalCollectionBase):
+    """Schema for creating a legal collection."""
+    pass
+
+
+class LegalCollectionUpdate(BaseModel):
+    """Schema for updating a legal collection."""
+    title: Optional[str] = Field(None, min_length=1, max_length=300)
+    description: Optional[str] = Field(None, min_length=10)
+    situation: Optional[str] = Field(None, min_length=1, max_length=100)
+    guide_ids: Optional[list[int]] = None
+    form_ids: Optional[list[int]] = None
+    clinic_ids: Optional[list[int]] = None
+    provider_ids: Optional[list[int]] = None
+    glossary_term_ids: Optional[list[int]] = None
+    estimated_time_minutes: Optional[int] = None
+    complexity_level: Optional[str] = Field(None, pattern=r"^(beginner|intermediate|advanced)$")
+    success_outcomes: Optional[list[str]] = None
+    reading_level: Optional[str] = None
+    step_by_step_summary: Optional[list[dict]] = None
+    icon: Optional[str] = Field(None, max_length=50)
+    color_code: Optional[str] = Field(None, max_length=20)
+    available_languages: Optional[list[str]] = None
+    # Librarian recommendations - Priority 1
+    estimated_cost_min: Optional[int] = None
+    estimated_cost_max: Optional[int] = None
+    cost_description: Optional[str] = Field(None, max_length=255)
+    fee_waiver_available: Optional[bool] = None
+    resource_details: Optional[list[dict]] = None
+    last_reviewed_date: Optional[datetime] = None
+    is_published: Optional[bool] = None
+    is_featured: Optional[bool] = None
+    display_order: Optional[int] = None
+
+
+class LegalCollectionResponse(LegalCollectionBase):
+    """Response schema for legal collection."""
+    id: int
+    view_count: int
+    click_through_count: int
+    completion_count: int
+    helpful_count: int
+    unhelpful_count: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    created_by_id: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+
+class LegalCollectionListResponse(BaseModel):
+    """Paginated list of legal collections."""
+    collections: list[LegalCollectionResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+# ============================================================================
 # Disclaimer Schema
 # ============================================================================
 

@@ -1,0 +1,307 @@
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight, HelpCircle, Phone, AlertCircle, CheckCircle, Printer } from 'lucide-react'
+import EscalationModal from './EscalationModal'
+import RelatedGuides from './RelatedGuides'
+import GuideFeedback from './GuideFeedback'
+
+export interface WalkthroughStep {
+  id: string
+  title: string
+  content: string | React.ReactNode
+  tips?: string[]
+  troubleshooting?: string
+  hasCheckpoint?: boolean
+}
+
+interface GuidedWalkthroughProps {
+  guideId: string
+  title: string
+  description: string
+  steps: WalkthroughStep[]
+  onComplete?: () => void
+}
+
+export default function GuidedWalkthrough({
+  guideId,
+  title,
+  description,
+  steps,
+  onComplete,
+}: GuidedWalkthroughProps): React.ReactElement {
+  const [currentStepIndex, setCurrentStepIndex] = useState(0)
+  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set())
+  const [showEscalation, setShowEscalation] = useState(false)
+  const [needsHelp, setNeedsHelp] = useState(false)
+
+  const currentStep = steps[currentStepIndex]
+  const progress = ((currentStepIndex + 1) / steps.length) * 100
+  const isLastStep = currentStepIndex === steps.length - 1
+
+  const handleMarkComplete = () => {
+    const newCompleted = new Set(completedSteps)
+    newCompleted.add(currentStep.id)
+    setCompletedSteps(newCompleted)
+
+    if (isLastStep) {
+      onComplete?.()
+    } else {
+      setCurrentStepIndex(currentStepIndex + 1)
+    }
+  }
+
+  const handleNext = () => {
+    if (currentStepIndex < steps.length - 1) {
+      setCurrentStepIndex(currentStepIndex + 1)
+    }
+  }
+
+  const handlePrevious = () => {
+    if (currentStepIndex > 0) {
+      setCurrentStepIndex(currentStepIndex - 1)
+    }
+  }
+
+  const handleRestart = () => {
+    setCurrentStepIndex(0)
+    setCompletedSteps(new Set())
+    setNeedsHelp(false)
+  }
+
+  if (needsHelp) {
+    return (
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+        <div className="max-w-3xl mx-auto px-4 py-12">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 border border-lsc-border dark:border-earth-700">
+            <div className="text-center">
+              <Phone className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
+              <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
+                Need Extra Help?
+              </h2>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+                Our tech support team is here to help you through this process.
+              </p>
+
+              <EscalationModal
+                guideTitle={title}
+                stepNumber={currentStepIndex + 1}
+                totalSteps={steps.length}
+              />
+
+              <button
+                onClick={handleRestart}
+                className="mt-6 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              >
+                Back to Guide
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <div className="max-w-3xl mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <button
+              onClick={() => window.history.back()}
+              className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Back
+            </button>
+            <button
+              onClick={() => window.print()}
+              className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors print:hidden"
+            >
+              <Printer className="w-4 h-4" />
+              Print Guide
+            </button>
+          </div>
+          <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-2">{title}</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{description}</p>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              Step {currentStepIndex + 1} of {steps.length}
+            </span>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              {Math.round(progress)}%
+            </span>
+          </div>
+          <div className="w-full bg-lsc-border dark:bg-earth-700 rounded-full h-2">
+            <div
+              className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Step Indicators */}
+        <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
+          {steps.map((step, index) => (
+            <button
+              key={step.id}
+              onClick={() => setCurrentStepIndex(index)}
+              className={`flex items-center gap-2 px-3 py-2 rounded-full whitespace-nowrap transition-colors flex-shrink-0 ${
+                index === currentStepIndex
+                  ? 'bg-lsc-orange text-white'
+                  : completedSteps.has(step.id)
+                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700'
+              }`}
+            >
+              {completedSteps.has(step.id) && <CheckCircle className="w-4 h-4" />}
+              <span className="text-sm font-medium">Step {index + 1}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Main Content */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 border border-lsc-border dark:border-earth-700 mb-8">
+          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+            {currentStep.title}
+          </h2>
+
+          <div className="prose dark:prose-invert max-w-none mb-6">
+            {typeof currentStep.content === 'string' ? (
+              <p className="text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{currentStep.content}</p>
+            ) : (
+              currentStep.content
+            )}
+          </div>
+
+          {/* Tips */}
+          {currentStep.tips && currentStep.tips.length > 0 && (
+            <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6">
+              <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-3 flex items-center gap-2">
+                <HelpCircle className="w-4 h-4 text-lsc-orange" />
+                Helpful Tips
+              </h3>
+              <ul className="space-y-2">
+                {currentStep.tips.map((tip, index) => (
+                  <li key={index} className="text-sm text-lsc-dark dark:text-lsc-cream flex gap-2">
+                    <span className="text-lsc-orange">•</span>
+                    <span>{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Troubleshooting */}
+          {currentStep.troubleshooting && (
+            <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-900/50 rounded-xl p-4 mb-6">
+              <h3 className="font-semibold text-orange-900 dark:text-orange-100 mb-2 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4" />
+                Troubleshooting
+              </h3>
+              <p className="text-sm text-orange-800 dark:text-orange-200">{currentStep.troubleshooting}</p>
+            </div>
+          )}
+
+          {/* Checkpoint Message */}
+          {currentStep.hasCheckpoint && (
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/50 rounded-xl p-4 mb-6">
+              <p className="text-sm text-green-800 dark:text-green-200">
+                ✓ This step is complete. Ready to move forward?
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-between">
+          <div className="flex gap-3">
+            <button
+              onClick={handlePrevious}
+              disabled={currentStepIndex === 0}
+              className="flex items-center gap-2 px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Previous
+            </button>
+            <button
+              onClick={handleNext}
+              disabled={isLastStep}
+              className="flex items-center gap-2 px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              Skip
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              onClick={() => setNeedsHelp(true)}
+              className="px-6 py-3 rounded-2xl border border-lsc-orange dark:border-lsc-orange-light text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors font-medium"
+            >
+              Need Help?
+            </button>
+            <button
+              onClick={handleMarkComplete}
+              className="px-6 py-3 rounded-2xl bg-lsc-orange hover:bg-lsc-orange text-white font-medium transition-colors"
+            >
+              {isLastStep ? 'Complete' : 'Next Step'}
+            </button>
+          </div>
+        </div>
+
+        {/* Restart Button */}
+        <div className="mt-6 text-center print:hidden">
+          <button
+            onClick={handleRestart}
+            className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+          >
+            Start Over
+          </button>
+        </div>
+
+        {/* Feedback & Related Guides - Only show on completion */}
+        {currentStepIndex === steps.length - 1 && (
+          <div className="print:hidden">
+            <GuideFeedback
+              guideId={guideId}
+              guideTitle={title}
+              onSubmitFeedback={() => {
+                // Feedback submitted
+              }}
+            />
+
+            <RelatedGuides currentGuideId={guideId} />
+          </div>
+        )}
+      </div>
+
+      {/* Print Styles */}
+      <style>{`
+        @media print {
+          body {
+            background: white;
+            color: black;
+          }
+          .print\\:hidden {
+            display: none !important;
+          }
+          h1, h2, h3 {
+            break-after: avoid;
+            page-break-after: avoid;
+          }
+          .bg-lsc-cream,
+          .bg-lsc-white,
+          .bg-earth-800,
+          .border {
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+        }
+      `}</style>
+    </div>
+  )
+}

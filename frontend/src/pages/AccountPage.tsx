@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
-import { NeurodivergentSettingsProvider } from '../contexts/NeurodivergentSettingsContext'
 import {
   lookupItemByBarcode,
   selfCheckoutItem,
@@ -44,6 +43,8 @@ import {
   PasswordFormData,
 } from '../hooks/useSecurity'
 import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
+import { useDestructiveAction } from '../hooks/useDestructiveAction'
+import { DestructiveActionDialog } from '../components/dialogs/DestructiveActionDialog'
 import { formatDate, isOverdue } from '../utils/helpers'
 
 type AuthMode = 'login' | 'register'
@@ -68,6 +69,14 @@ export default function AccountPage(): React.ReactElement {
   const notificationPrefs = useNotificationPreferences(token)
   const sessions = useSessions(token)
   const passwordChange = usePasswordChange(token)
+  const {
+    executeDestructive,
+    showConfirmDialog,
+    confirmConfig,
+    handleConfirm,
+    handleCancel,
+    isLoading: isDestructiveLoading,
+  } = useDestructiveAction()
 
   // Self-checkout state
   const [barcodeInput, setBarcodeInput] = useState('')
@@ -294,8 +303,9 @@ export default function AccountPage(): React.ReactElement {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 hover:text-lsc-dark"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                   </button>
                 </div>
               </div>
@@ -392,8 +402,7 @@ export default function AccountPage(): React.ReactElement {
   }
 
   return (
-    <NeurodivergentSettingsProvider>
-      <div className="min-h-screen bg-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-cream dark:bg-lsc-dark">
         <div className="max-w-7xl mx-auto py-8 px-4">
           <div className="flex justify-between items-center mb-8">
             <div>
@@ -1291,8 +1300,9 @@ export default function AccountPage(): React.ReactElement {
                               type="button"
                               onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                               className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                              aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
                             >
-                              {showCurrentPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                              {showCurrentPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                             </button>
                           </div>
                         </div>
@@ -1313,8 +1323,9 @@ export default function AccountPage(): React.ReactElement {
                               type="button"
                               onClick={() => setShowNewPassword(!showNewPassword)}
                               className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                              aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
                             >
-                              {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                              {showNewPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                             </button>
                           </div>
                           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
@@ -1338,8 +1349,9 @@ export default function AccountPage(): React.ReactElement {
                               type="button"
                               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                               className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                              aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                             >
-                              {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                              {showConfirmPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                             </button>
                           </div>
                         </div>
@@ -1478,8 +1490,21 @@ export default function AccountPage(): React.ReactElement {
             </div>
           </div>
         </div>
+
+        {/* Destructive Action Confirmation Dialog */}
+        {confirmConfig && (
+          <DestructiveActionDialog
+            isOpen={showConfirmDialog}
+            title={confirmConfig.title}
+            message={confirmConfig.message}
+            type={confirmConfig.type}
+            isDangerous={confirmConfig.isDangerous}
+            isLoading={isDestructiveLoading}
+            onConfirm={handleConfirm}
+            onCancel={handleCancel}
+          />
+        )}
       </div>
     </div>
-    </NeurodivergentSettingsProvider>
   )
 }

@@ -47,10 +47,21 @@ class EbookFormat(str, Enum):
 
 
 class ContentRating(str, Enum):
-    """Content rating for age-appropriateness"""
-    GENERAL = "general"  # All ages
-    TEEN = "teen"  # 13+
-    MATURE = "mature"  # 18+ (separate section, age-gated)
+    """Content rating for age-appropriateness - uses standard MPAA-style ratings"""
+    G = "g"              # General Audiences - All ages
+    PG = "pg"            # Parental Guidance - Some material may not be suitable for children
+    PG13 = "pg13"        # Parents Strongly Cautioned - Some material may be inappropriate for children under 13
+    R = "r"              # Restricted - Under 17 requires parent/guardian
+    NC17 = "nc17"        # No one 17 and under admitted
+    E = "e"              # Everyone (alternate)
+    E10 = "e10"          # Everyone 10+ (alternate)
+    T = "t"              # Teen (alternate)
+    M = "m"              # Mature (alternate)
+    AO = "ao"            # Adults Only (alternate)
+    EXPLICIT = "explicit"  # Explicit content
+    CLEAN = "clean"      # Clean/edited version
+    UNRATED = "unrated"  # No rating assigned
+    NOT_RATED = "not_rated"  # Explicitly not rated
 
 
 class ReviewDecision(str, Enum):
@@ -73,6 +84,13 @@ class BorrowStatus(str, Enum):
     ACTIVE = "active"
     RETURNED = "returned"
     EXPIRED = "expired"
+
+
+class FieldOrigin(str, Enum):
+    """Origin of a MARC field (local vs. imported)"""
+    LOCAL = "local"              # Created locally by staff
+    IMPORTED = "imported"        # From Z39.50 or copy cataloging
+    AUTO_GENERATED = "auto_generated"  # Generated automatically (leader, 008, control number)
 
 
 # ============================================================================
@@ -125,6 +143,13 @@ class IndieAuthor(Base):
     # Trust Level (increases with successful publications)
     trust_level = Column(Integer, default=0, nullable=False)  # 0=new, 1=established, 2=trusted
 
+    # Stripe Connect (Zero-knowledge banking: only IDs stored, not banking data)
+    stripe_account_id = Column(String(255), nullable=True, unique=True, index=True)  # Stripe's account ID
+    stripe_connected_at = Column(DateTime(timezone=True), nullable=True)  # When they connected
+    stripe_verified = Column(Boolean, default=False, nullable=False)  # Stripe completed verification
+    stripe_charges_enabled = Column(Boolean, default=False, nullable=False)  # Can receive transfers
+    stripe_oauth_state = Column(String(255), nullable=True)  # Temporary state for OAuth (cleared after use)
+
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -171,7 +196,7 @@ class IndieEbook(Base):
     # Content Rating
     content_rating = Column(
         SQLEnum(ContentRating, name="contentrating", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=ContentRating.GENERAL,
+        default=ContentRating.G,
         nullable=False,
         index=True
     )
@@ -224,6 +249,15 @@ class IndieEbook(Base):
     cataloged_at = Column(DateTime(timezone=True), nullable=True)
     marc_exported = Column(Boolean, default=False, nullable=False)
     marc_exported_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Field Origin Tracking (for local field protection during overlay)
+    marc_field_metadata = Column(JSON, default=dict)  # Tracks origin/protection of each field
+    # Format: {"650": {"origin": "local", "protected": true, "created_by": 5, "created_at": "2026-02-04T..."}}
+
+    # Z39.50 Overlay History
+    last_overlay_source = Column(String(100), nullable=True)  # "loc" or "oclc"
+    last_overlay_at = Column(DateTime(timezone=True), nullable=True)
+    overlay_history = Column(JSON, default=list)  # List of all overlay operations
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -438,3 +472,159 @@ class PublicDomainHash(Base):
     source = Column(String(100), nullable=True)  # e.g., "Project Gutenberg"
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+# ============================================================================
+# Royalty & Payment Models
+# ============================================================================
+
+class RoyaltyTransactionStatus(str, Enum):
+    """Status of a royalty transaction"""
+    PENDING = "pending"           # Calculated but not yet confirmed
+    EARNED = "earned"             # Confirmed, waiting for payout batch
+    PAID = "paid"                 # Successfully paid to author
+
+
+class RoyaltyTransaction(Base):
+    """
+    Track individual royalty transactions from ebook checkouts.
+    Each successful borrow (when returned) generates a royalty transaction.
+    """
+    __tablename__ = "royalty_transactions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+    borrow_id = Column(Integer, ForeignKey("indie_ebook_borrows.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+
+    # Royalty Details
+    amount = Column(Float, nullable=False)  # Royalty amount in dollars
+    royalty_rate = Column(Float, nullable=False)  # The rate used ($0.15, etc)
+    status = Column(
+        SQLEnum(RoyaltyTransactionStatus, name="royaltytransactionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=RoyaltyTransactionStatus.PENDING,
+        nullable=False,
+        index=True
+    )
+
+    # Timing
+    transaction_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    paid_date = Column(DateTime(timezone=True), nullable=True)
+
+    # Notes (for audit trail)
+    notes = Column(Text, nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    author = relationship("IndieAuthor")
+    ebook = relationship("IndieEbook")
+    borrow = relationship("IndieEbookBorrow")
+
+
+class AuthorBalance(Base):
+    """
+    Denormalized balance tracking for each author.
+    Updated whenever royalty transactions are created/modified.
+    Improves query performance for author earnings dashboards.
+    """
+    __tablename__ = "author_balances"
+
+    id = Column(Integer, primary_key=True, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+
+    # Running totals
+    available_balance = Column(Float, default=0.0, nullable=False)  # Earnings not yet paid
+    paid_balance = Column(Float, default=0.0, nullable=False)       # Lifetime earnings paid out
+    pending_payout_amount = Column(Float, default=0.0, nullable=False)  # Amount in active payout request
+
+    # Statistics
+    total_transactions = Column(Integer, default=0, nullable=False)
+    total_checkouts = Column(Integer, default=0, nullable=False)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    last_payout_date = Column(DateTime(timezone=True), nullable=True)
+
+    # Relationships
+    author = relationship("IndieAuthor")
+
+
+class AuthorPayoutHistory(Base):
+    """
+    Track individual payout transactions to authors.
+    Records of money actually transferred to their Stripe accounts.
+    """
+    __tablename__ = "author_payout_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    # Payout Details
+    amount = Column(Float, nullable=False)  # Amount paid
+    stripe_transfer_id = Column(String(255), unique=True, nullable=True)  # Stripe transfer ID
+
+    # Status
+    status = Column(String(50), nullable=False, index=True)  # success, failed, pending
+    error_message = Column(Text, nullable=True)  # If failed, why
+
+    # Timing
+    requested_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    processed_at = Column(DateTime(timezone=True), nullable=True)  # When transfer completed
+
+    # Metadata
+    transaction_count = Column(Integer, default=1)  # How many checkouts rolled up
+    notes = Column(Text, nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    author = relationship("IndieAuthor")
+
+
+class PayoutFrequency(str, Enum):
+    """How often author wants payouts"""
+    MANUAL = "manual"      # Only when admin processes
+    WEEKLY = "weekly"      # Every Sunday
+    BIWEEKLY = "biweekly"  # Every other Sunday
+    MONTHLY = "monthly"    # Last day of month
+    QUARTERLY = "quarterly"  # Last day of quarter
+
+
+class AuthorPayoutSettings(Base):
+    """
+    Author preferences for how they receive royalty payouts.
+    Controls frequency, minimum amounts, notification preferences, etc.
+    """
+    __tablename__ = "author_payout_settings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+
+    # Payout Preferences
+    payout_frequency = Column(
+        SQLEnum(PayoutFrequency, name="payoutfrequency", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=PayoutFrequency.MANUAL,
+        nullable=False
+    )
+    minimum_payout_amount = Column(Float, default=25.0, nullable=False)  # Don't payout if less than this
+
+    # Notification Preferences
+    notify_on_payout = Column(Boolean, default=True, nullable=False)  # Email when paid
+    notify_on_checkout = Column(Boolean, default=False, nullable=False)  # Email every checkout
+    notify_earnings_summary = Column(Boolean, default=True, nullable=False)  # Weekly/monthly summary
+
+    # Contact
+    notification_email = Column(String(255), nullable=True)  # Override user email if different
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    author = relationship("IndieAuthor")

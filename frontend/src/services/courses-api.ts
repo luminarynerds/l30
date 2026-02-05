@@ -162,6 +162,98 @@ export interface LessonResourceCreateData {
   sort_order?: number
 }
 
+// Enrollment types
+export interface CourseEnrollment {
+  id: number
+  user_id: number
+  course_id: number
+  status: 'enrolled' | 'in_progress' | 'completed'
+  enrolled_at: string
+  started_at: string | null
+  completed_at: string | null
+  progress_percentage: number
+}
+
+// Lesson completion types
+export interface LessonCompletion {
+  id: number
+  user_id: number
+  lesson_id: number
+  completed_at: string
+  xp_earned: number
+}
+
+// Quiz types
+export interface QuizAttempt {
+  id: number
+  user_id: number
+  lesson_id: number
+  started_at: string
+  completed_at: string | null
+  score: number | null
+  passed: boolean | null
+  answers: Record<string, unknown>
+}
+
+export interface QuizSubmission {
+  answers: Record<number, string | string[]>
+}
+
+export interface QuizResult {
+  attempt_id: number
+  score: number
+  passed: boolean
+  total_questions: number
+  correct_answers: number
+  xp_earned: number
+  feedback: QuizQuestionFeedback[]
+}
+
+export interface QuizQuestionFeedback {
+  question_id: number
+  is_correct: boolean
+  correct_answer: string | string[]
+  explanation: string | null
+}
+
+// External resource types
+export interface ExternalResource {
+  id: number
+  title: string
+  description: string | null
+  url: string
+  resource_type: 'article' | 'video' | 'podcast' | 'book' | 'course' | 'tool' | 'other'
+  difficulty: 'beginner' | 'intermediate' | 'advanced' | null
+  estimated_minutes: number | null
+  tags: string[]
+  is_featured: boolean
+  click_count: number
+  completion_count: number
+  average_rating: number | null
+  created_at: string
+  updated_at: string | null
+}
+
+export interface ExternalResourceCreateData {
+  title: string
+  description?: string
+  url: string
+  resource_type: 'article' | 'video' | 'podcast' | 'book' | 'course' | 'tool' | 'other'
+  difficulty?: 'beginner' | 'intermediate' | 'advanced'
+  estimated_minutes?: number
+  tags?: string[]
+  is_featured?: boolean
+}
+
+export interface ExternalResourceRating {
+  id: number
+  user_id: number
+  resource_id: number
+  rating: number
+  review: string | null
+  created_at: string
+}
+
 // Helper function for authenticated requests
 async function authFetch(url: string, options?: RequestInit) {
   const token = getAccessToken()
@@ -366,5 +458,71 @@ export async function importCoursesFromJson(courses: CourseImportData[]): Promis
   return authFetch(`${API_BASE}/learning/courses/import/bulk`, {
     method: 'POST',
     body: JSON.stringify({ courses }),
+  })
+}
+
+// ============ ENROLLMENT API ============
+
+export async function enrollInCourse(courseId: number): Promise<CourseEnrollment> {
+  return authFetch(`${API_BASE}/learning/courses/${courseId}/enroll`, {
+    method: 'POST',
+  })
+}
+
+// ============ LESSON PROGRESS API ============
+
+export async function completeLesson(lessonId: number): Promise<LessonCompletion> {
+  return authFetch(`${API_BASE}/learning/lessons/${lessonId}/complete`, {
+    method: 'POST',
+  })
+}
+
+// ============ QUIZ API ============
+
+export async function startQuiz(lessonId: number): Promise<QuizAttempt> {
+  return authFetch(`${API_BASE}/learning/lessons/${lessonId}/quiz/start`, {
+    method: 'POST',
+  })
+}
+
+export async function attemptQuiz(lessonId: number, data: QuizSubmission): Promise<QuizAttempt> {
+  return authFetch(`${API_BASE}/learning/lessons/${lessonId}/quiz/attempt`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+export async function submitQuiz(lessonId: number, data: QuizSubmission): Promise<QuizResult> {
+  return authFetch(`${API_BASE}/learning/lessons/${lessonId}/quiz/submit`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+// ============ EXTERNAL RESOURCES API ============
+
+export async function createExternalResource(data: ExternalResourceCreateData): Promise<ExternalResource> {
+  return authFetch(`${API_BASE}/learning/external-resources`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+export async function trackResourceClick(resourceId: number): Promise<{ click_count: number }> {
+  return authFetch(`${API_BASE}/learning/external-resources/${resourceId}/click`, {
+    method: 'POST',
+  })
+}
+
+export async function completeExternalResource(resourceId: number): Promise<{ completion_count: number }> {
+  return authFetch(`${API_BASE}/learning/external-resources/${resourceId}/complete`, {
+    method: 'POST',
+  })
+}
+
+export async function rateExternalResource(resourceId: number, data: { rating: number; review?: string }): Promise<ExternalResourceRating> {
+  return authFetch(`${API_BASE}/learning/external-resources/${resourceId}/rate`, {
+    method: 'POST',
+    body: JSON.stringify(data),
   })
 }

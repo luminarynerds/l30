@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import {
@@ -27,6 +28,8 @@ import {
   BookText,
   Eye,
   Keyboard,
+  Settings,
+  X,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -43,9 +46,10 @@ import {
   type ReadingList,
 } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
-import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { clsx } from '@/utils/helpers'
 import ShareButton from '@/components/ShareButton'
+import StreamingAvailability from '@/components/StreamingAvailability'
 
 // Format icons mapping
 const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
@@ -93,7 +97,7 @@ function getStatusConfig(status: string): { label: string; className: string; de
     case 'checked_out':
       return {
         label: 'Checked Out',
-        className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange-light/50',
+        className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange-light',
         description: 'Another patron is currently borrowing this item. You can place a hold, and we will email you when it is returned (usually within 3 weeks).',
       }
     case 'on_hold':
@@ -117,7 +121,7 @@ function getStatusConfig(status: string): { label: string; className: string; de
     case 'damaged':
       return {
         label: 'Damaged',
-        className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-600',
+        className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200',
         description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available, or call (555) 123-4567.',
       }
     default:
@@ -181,6 +185,39 @@ function stopSpeaking(): void {
   }
 }
 
+// Similar Items Preferences
+interface SimilarItemsPreferences {
+  enabled: boolean
+  count: 3 | 6 | 9
+  strategy: 'subject' | 'author' | 'type' | 'mixed'
+}
+
+const DEFAULT_SIMILAR_ITEMS_PREFS: SimilarItemsPreferences = {
+  enabled: true,
+  count: 3,
+  strategy: 'mixed',
+}
+
+function getSimilarItemsPreferences(): SimilarItemsPreferences {
+  try {
+    const stored = localStorage.getItem('similarItemsPreferences')
+    if (stored) {
+      return { ...DEFAULT_SIMILAR_ITEMS_PREFS, ...JSON.parse(stored) }
+    }
+  } catch (err) {
+    console.error('Failed to load similar items preferences:', err)
+  }
+  return DEFAULT_SIMILAR_ITEMS_PREFS
+}
+
+function saveSimilarItemsPreferences(prefs: SimilarItemsPreferences): void {
+  try {
+    localStorage.setItem('similarItemsPreferences', JSON.stringify(prefs))
+  } catch (err) {
+    console.error('Failed to save similar items preferences:', err)
+  }
+}
+
 function PlaceHoldModal({
   item,
   onClose,
@@ -190,8 +227,10 @@ function PlaceHoldModal({
   onClose: () => void
   onSuccess: () => void
 }): React.ReactElement {
-  const { explicitConfirmations, announceToScreenReader } = useAccessibility()
+  const { explicitConfirmations, announceToScreenReader } = useUnifiedAccessibility()
   const modalRef = useRef<HTMLDivElement>(null)
+  const [selectedFormat, setSelectedFormat] = useState(formatItemType(item.item_type))
+  const [pickupLocation, setPickupLocation] = useState(item.location || 'Main Library')
 
   // Focus trap
   useEffect(() => {
@@ -269,6 +308,40 @@ function PlaceHoldModal({
             You can cancel this hold at any time from your account page.
           </p>
         )}
+        <div className="space-y-4 mb-4">
+          <div>
+            <label htmlFor="hold-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Format
+            </label>
+            <select
+              id="hold-format"
+              value={selectedFormat}
+              onChange={(event) => {
+                setSelectedFormat(event.target.value)
+                announceToScreenReader(`Format set to ${event.target.value}`)
+              }}
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            >
+              <option value={selectedFormat}>{selectedFormat}</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="pickup-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Pickup location
+            </label>
+            <select
+              id="pickup-location"
+              value={pickupLocation}
+              onChange={(event) => {
+                setPickupLocation(event.target.value)
+                announceToScreenReader(`Pickup location set to ${event.target.value}`)
+              }}
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            >
+              <option value={pickupLocation}>{pickupLocation}</option>
+            </select>
+          </div>
+        </div>
         <div className="flex gap-3 justify-end">
           <button
             onClick={onClose}
@@ -301,29 +374,89 @@ function PlaceHoldModal({
 
 // Similar Items Component
 function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
-  const { data: similarItems, isLoading } = useQuery({
-    queryKey: ['similar-items', item.id, item.subjects],
-    queryFn: async () => {
-      // Try to find similar items by subject or author
-      const params = new URLSearchParams()
-      if (item.subjects) {
-        const firstSubject = item.subjects.split(',')[0]?.trim()
-        if (firstSubject) params.append('q', firstSubject)
-      } else if (item.author) {
-        params.append('q', item.author)
-      }
-      params.append('per_page', '4')
+  const [preferences, setPreferences] = useState<SimilarItemsPreferences>(getSimilarItemsPreferences)
+  const [showSettings, setShowSettings] = useState(false)
 
-      const res = await fetch(`/api/v1/catalog?${params}`)
-      if (!res.ok) return { items: [] }
-      const data = await res.json()
-      // Filter out the current item
-      return {
-        items: data.items.filter((i: CatalogItem) => i.id !== item.id).slice(0, 3)
+  const { data: similarItems, isLoading } = useQuery({
+    queryKey: ['similar-items', item.id, item.subjects, item.author, item.item_type, preferences.strategy, preferences.count],
+    queryFn: async () => {
+      // Try multiple strategies based on user preference
+      let allSimilarItems: CatalogItem[] = []
+
+      const fetchByParam = async (key: string, value: string) => {
+        const params = new URLSearchParams()
+        params.append(key, value)
+        params.append('per_page', '10')
+
+        try {
+          const res = await fetch(`/api/v1/catalog?${params}`)
+          if (res.ok) {
+            const data = await res.json()
+            return data.items
+          }
+        } catch (err) {
+          console.error(`Failed to fetch similar items by ${key}:`, err)
+        }
+        return []
       }
+
+      // Apply strategy based on user preference
+      if (preferences.strategy === 'subject' && item.subjects) {
+        const subjects = item.subjects.split(',').map(s => s.trim()).filter(Boolean)
+        for (const subject of subjects.slice(0, 3)) {
+          const items = await fetchByParam('q', subject)
+          allSimilarItems.push(...items)
+        }
+      } else if (preferences.strategy === 'author' && item.author) {
+        const items = await fetchByParam('q', item.author)
+        allSimilarItems.push(...items)
+      } else if (preferences.strategy === 'type') {
+        const items = await fetchByParam('item_type', item.item_type)
+        allSimilarItems.push(...items)
+      } else {
+        // Mixed strategy (default)
+        // Try subject first
+        if (item.subjects) {
+          const subjects = item.subjects.split(',').map(s => s.trim()).filter(Boolean)
+          for (const subject of subjects.slice(0, 3)) {
+            const items = await fetchByParam('q', subject)
+            allSimilarItems.push(...items)
+          }
+        }
+
+        // Then author if needed
+        if (allSimilarItems.length < preferences.count && item.author) {
+          const items = await fetchByParam('q', item.author)
+          allSimilarItems.push(...items)
+        }
+
+        // Then type if still needed
+        if (allSimilarItems.length < preferences.count) {
+          const items = await fetchByParam('item_type', item.item_type)
+          allSimilarItems.push(...items)
+        }
+      }
+
+      // Remove duplicates and filter out current item
+      const uniqueItems = Array.from(
+        new Map(allSimilarItems.map(i => [i.id, i])).values()
+      ).filter(i => i.id !== item.id)
+
+      // Return based on user's count preference
+      return { items: uniqueItems.slice(0, preferences.count) }
     },
-    enabled: !!(item.subjects || item.author),
+    enabled: preferences.enabled && !!(item.subjects || item.author || item.item_type),
   })
+
+  const handlePreferenceChange = (updates: Partial<SimilarItemsPreferences>) => {
+    const newPrefs = { ...preferences, ...updates }
+    setPreferences(newPrefs)
+    saveSimilarItemsPreferences(newPrefs)
+  }
+
+  if (!preferences.enabled) {
+    return <></>
+  }
 
   if (isLoading) {
     return (
@@ -335,51 +468,171 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
 
   if (!similarItems?.items?.length) {
     return (
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">
-        No similar items found at this time.
-      </p>
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            No similar items found at this time.
+          </p>
+          <button
+            onClick={() => setShowSettings(!showSettings)}
+            className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+            aria-label="Similar items settings"
+          >
+            <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          </button>
+        </div>
+        {showSettings && renderSettingsPanel()}
+      </div>
     )
   }
 
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      {similarItems.items.map((similarItem: CatalogItem) => (
-        <Link
-          key={similarItem.id}
-          to={`/catalog/${similarItem.id}`}
-          className="block p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+  const renderSettingsPanel = () => (
+    <div className="mb-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl border border-lsc-border dark:border-earth-700">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Similar Items Settings</h3>
+        <button
+          onClick={() => setShowSettings(false)}
+          className="p-1 rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors"
+          aria-label="Close settings"
         >
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 bg-lsc-white dark:bg-earth-800 rounded flex items-center justify-center flex-shrink-0">
-              {FORMAT_ICONS[similarItem.item_type] ? (
-                <span className="text-lsc-orange scale-[0.4]">
-                  {FORMAT_ICONS[similarItem.item_type]?.icon}
-                </span>
-              ) : (
-                <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
-                {similarItem.title}
-              </h4>
-              {similarItem.author && (
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
-                  {similarItem.author}
-                </p>
-              )}
-              <span className={clsx(
-                'inline-block mt-1 text-xs px-2 py-0.5 rounded',
-                similarItem.status === 'available'
-                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                  : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'
-              )}>
-                {similarItem.status === 'available' ? 'Available' : similarItem.status.replace('_', ' ')}
-              </span>
-            </div>
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="space-y-4">
+        {/* Number of items */}
+        <div>
+          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            Number of items to show
+          </label>
+          <div className="flex gap-2">
+            {[3, 6, 9].map((count) => (
+              <button
+                key={count}
+                onClick={() => handlePreferenceChange({ count: count as 3 | 6 | 9 })}
+                className={clsx(
+                  'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
+                  preferences.count === count
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10'
+                )}
+              >
+                {count}
+              </button>
+            ))}
           </div>
-        </Link>
-      ))}
+        </div>
+
+        {/* Matching strategy */}
+        <div>
+          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            Matching strategy
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { value: 'mixed', label: 'Mixed (Recommended)', desc: 'Try subjects, then author, then type' },
+              { value: 'subject', label: 'By Subject', desc: 'Match by subject tags only' },
+              { value: 'author', label: 'By Author', desc: 'Match by same author only' },
+              { value: 'type', label: 'By Type', desc: 'Match by item type only' },
+            ].map((strategy) => (
+              <button
+                key={strategy.value}
+                onClick={() => handlePreferenceChange({ strategy: strategy.value as any })}
+                className={clsx(
+                  'p-3 rounded-lg text-left text-sm transition-colors',
+                  preferences.strategy === strategy.value
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10'
+                )}
+              >
+                <div className="font-medium">{strategy.label}</div>
+                <div className={clsx(
+                  'text-xs mt-1',
+                  preferences.strategy === strategy.value
+                    ? 'text-white/90'
+                    : 'text-lsc-dark/60 dark:text-lsc-cream/60'
+                )}>
+                  {strategy.desc}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Toggle similar items */}
+        <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
+          <button
+            onClick={() => handlePreferenceChange({ enabled: false })}
+            className="w-full px-4 py-2 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors text-sm font-medium"
+          >
+            Hide Similar Items Section
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          Found {similarItems.items.length} similar item{similarItems.items.length !== 1 ? 's' : ''}
+        </p>
+        <button
+          onClick={() => setShowSettings(!showSettings)}
+          className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+          aria-label="Similar items settings"
+        >
+          <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+        </button>
+      </div>
+
+      {showSettings && renderSettingsPanel()}
+
+      <div className={clsx(
+        'grid gap-4',
+        preferences.count === 3 && 'grid-cols-1 sm:grid-cols-3',
+        preferences.count === 6 && 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+        preferences.count === 9 && 'grid-cols-1 sm:grid-cols-3'
+      )}>
+        {similarItems.items.map((similarItem: CatalogItem) => (
+          <Link
+            key={similarItem.id}
+            to={`/catalog/${similarItem.id}`}
+            className="block p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 bg-lsc-white dark:bg-earth-800 rounded flex items-center justify-center flex-shrink-0">
+                {FORMAT_ICONS[similarItem.item_type] ? (
+                  <span className="text-lsc-orange scale-[0.4]">
+                    {FORMAT_ICONS[similarItem.item_type]?.icon}
+                  </span>
+                ) : (
+                  <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                  {similarItem.title}
+                </h3>
+                {similarItem.author && (
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                    {similarItem.author}
+                  </p>
+                )}
+                <span className={clsx(
+                  'inline-block mt-1 text-xs px-2 py-0.5 rounded',
+                  similarItem.status === 'available'
+                    ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                    : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'
+                )}>
+                  {similarItem.status === 'available' ? 'Available' : similarItem.status.replace('_', ' ')}
+                </span>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }
@@ -392,7 +645,7 @@ export default function CatalogItemPage(): React.ReactElement {
     reduceMotion,
     showImages,
     announceToScreenReader,
-  } = useAccessibility()
+  } = useUnifiedAccessibility()
 
   const [showHoldModal, setShowHoldModal] = useState(false)
   const [showListDropdown, setShowListDropdown] = useState(false)
@@ -404,6 +657,7 @@ export default function CatalogItemPage(): React.ReactElement {
   const [listsWithItem, setListsWithItem] = useState<Set<number>>(new Set())
   const [isSpeaking, setIsSpeaking] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const addToListButtonRef = useRef<HTMLButtonElement>(null)
 
   const {
     data: item,
@@ -437,17 +691,30 @@ export default function CatalogItemPage(): React.ReactElement {
     }
   }, [item, favorites])
 
+  const closeListDropdown = useCallback((restoreFocus: boolean): void => {
+    setShowListDropdown(false)
+    if (restoreFocus) {
+      window.setTimeout(() => addToListButtonRef.current?.focus(), 0)
+    }
+  }, [])
+
   // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent): void {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowListDropdown(false)
+        closeListDropdown(false)
       }
     }
     if (showListDropdown) {
       document.addEventListener('mousedown', handleClickOutside)
       return () => document.removeEventListener('mousedown', handleClickOutside)
     }
+  }, [showListDropdown, closeListDropdown])
+
+  useEffect(() => {
+    if (!showListDropdown) return
+    const firstItem = dropdownRef.current?.querySelector<HTMLElement>('[data-list-item]')
+    firstItem?.focus()
   }, [showListDropdown])
 
   // Text-to-speech handler - defined with useCallback before the useEffect that uses it
@@ -489,7 +756,7 @@ export default function CatalogItemPage(): React.ReactElement {
         case 'Escape':
           stopSpeaking()
           setIsSpeaking(false)
-          setShowListDropdown(false)
+          closeListDropdown(true)
           break
         case 'r':
           if (!e.ctrlKey && !e.metaKey && item) {
@@ -502,7 +769,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [item, handleSpeak])
+  }, [item, handleSpeak, closeListDropdown])
 
   // Announce page load to screen reader
   useEffect(() => {
@@ -529,7 +796,9 @@ export default function CatalogItemPage(): React.ReactElement {
       }
       refetchFavorites()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update favorite')
+      const message = error instanceof Error ? error.message : 'Failed to update favorite'
+      toast.error(message)
+      announceToScreenReader(message)
     } finally {
       setIsLoadingFavorite(false)
     }
@@ -543,9 +812,12 @@ export default function CatalogItemPage(): React.ReactElement {
       toast.success('Added to list')
       announceToScreenReader('Added to list')
       setListsWithItem(new Set(listsWithItem).add(listId))
+      closeListDropdown(true)
       refetchLists()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to add to list')
+      const message = error instanceof Error ? error.message : 'Failed to add to list'
+      toast.error(message)
+      announceToScreenReader(message)
     }
   }
 
@@ -566,9 +838,11 @@ export default function CatalogItemPage(): React.ReactElement {
       refetchLists()
       setNewListName('')
       setShowCreateListForm(false)
-      setShowListDropdown(false)
+      closeListDropdown(true)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to create list')
+      const message = error instanceof Error ? error.message : 'Failed to create list'
+      toast.error(message)
+      announceToScreenReader(message)
     } finally {
       setCreatingList(false)
     }
@@ -577,6 +851,46 @@ export default function CatalogItemPage(): React.ReactElement {
   const handleCancelCreateList = (): void => {
     setNewListName('')
     setShowCreateListForm(false)
+  }
+
+  const handleListMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      closeListDropdown(true)
+      return
+    }
+
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+
+    const items = Array.from(
+      dropdownRef.current?.querySelectorAll<HTMLButtonElement>('[data-list-item]') ?? []
+    )
+    if (!items.length) return
+
+    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement)
+    let nextIndex = currentIndex
+
+    switch (event.key) {
+      case 'ArrowDown':
+        nextIndex = currentIndex === -1 ? 0 : Math.min(currentIndex + 1, items.length - 1)
+        break
+      case 'ArrowUp':
+        nextIndex = currentIndex === -1 ? items.length - 1 : Math.max(currentIndex - 1, 0)
+        break
+      case 'Home':
+        nextIndex = 0
+        break
+      case 'End':
+        nextIndex = items.length - 1
+        break
+      default:
+        break
+    }
+
+    if (nextIndex !== currentIndex) {
+      event.preventDefault()
+      items[nextIndex]?.focus()
+    }
   }
 
   if (isLoading) {
@@ -609,6 +923,7 @@ export default function CatalogItemPage(): React.ReactElement {
   }
 
   const statusConfig = getStatusConfig(item.status)
+  const statusDescriptionId = 'status-description'
   const subjects = item.subjects?.split(',').map((s) => s.trim()).filter(Boolean) || []
   const readingTime = getReadingTimeEstimate(item.page_count, item.item_type)
   const complexity = getComplexityRating(item.page_count, item.item_type)
@@ -641,7 +956,18 @@ export default function CatalogItemPage(): React.ReactElement {
             {showImages !== false && (
               <div className="flex-shrink-0">
                 <div className="w-48 h-64 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center shadow-md">
-                  {getItemIcon(item.item_type)}
+                  {item.cover_url ? (
+                    <img
+                      src={item.cover_url}
+                      alt={`${item.title} cover`}
+                      className="w-full h-full object-cover rounded-2xl"
+                    />
+                  ) : (
+                    <>
+                      {getItemIcon(item.item_type)}
+                      <span className="sr-only">Cover image not available</span>
+                    </>
+                  )}
                 </div>
               </div>
             )}
@@ -661,10 +987,15 @@ export default function CatalogItemPage(): React.ReactElement {
                   </span>
                   <span
                     className={clsx('text-sm px-3 py-1 rounded-full font-medium', statusConfig.className)}
-                    title={statusConfig.description}
+                    aria-describedby={simplifiedView ? 'status-description-sr' : statusDescriptionId}
                   >
                     {statusConfig.label}
                   </span>
+                  {simplifiedView && (
+                    <span id="status-description-sr" className="sr-only">
+                      {statusConfig.description}
+                    </span>
+                  )}
                 </div>
                 <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   {item.title}
@@ -737,10 +1068,41 @@ export default function CatalogItemPage(): React.ReactElement {
 
               {/* Status description */}
               {!simplifiedView && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg">
+                <p
+                  id={statusDescriptionId}
+                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg"
+                >
                   {statusConfig.description}
                 </p>
               )}
+
+              {/* Availability table */}
+              <div className="mb-6">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  Availability
+                </h2>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-sm text-left">
+                    <caption className="sr-only">
+                      Availability details for this item
+                    </caption>
+                    <thead className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <tr>
+                        <th scope="col" className="px-3 py-2">Location</th>
+                        <th scope="col" className="px-3 py-2">Status</th>
+                        <th scope="col" className="px-3 py-2">Format</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="border-t border-lsc-border dark:border-earth-700">
+                        <td className="px-3 py-2">{item.location || 'Main Library'}</td>
+                        <td className="px-3 py-2">{statusConfig.label}</td>
+                        <td className="px-3 py-2">{formatItemType(item.item_type)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
               {/* Action buttons */}
               <div className="flex flex-wrap gap-3 mb-6">
@@ -824,13 +1186,15 @@ export default function CatalogItemPage(): React.ReactElement {
                 {user && token && (
                   <div className="relative" ref={dropdownRef}>
                     <button
+                      ref={addToListButtonRef}
                       onClick={() => setShowListDropdown(!showListDropdown)}
                       className={clsx(
                         'inline-flex items-center gap-2 px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown font-medium',
                         reduceMotion ? 'transition-none' : 'transition-colors'
                       )}
                       aria-expanded={showListDropdown}
-                      aria-haspopup="listbox"
+                      aria-haspopup="menu"
+                      aria-controls="add-to-list-menu"
                     >
                       <List aria-hidden="true" className="w-5 h-5" />
                       Add to List
@@ -840,8 +1204,10 @@ export default function CatalogItemPage(): React.ReactElement {
                     {showListDropdown && (
                       <div
                         className="absolute top-full mt-2 left-0 w-64 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl shadow-lg z-10 max-h-80 overflow-y-auto"
-                        role="listbox"
+                        id="add-to-list-menu"
+                        role="menu"
                         aria-label="Select a list"
+                        onKeyDown={handleListMenuKeyDown}
                       >
                         {lists.length === 0 ? (
                           <div className="p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 text-center">
@@ -856,8 +1222,8 @@ export default function CatalogItemPage(): React.ReactElement {
                                   key={list.id}
                                   onClick={() => handleAddToList(list.id)}
                                   disabled={isInList}
-                                  role="option"
-                                  aria-selected={isInList}
+                                  data-list-item
+                                  role="menuitem"
                                   className={clsx(
                                     'w-full px-4 py-2 text-left flex items-center justify-between hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors',
                                     isInList && 'opacity-50 cursor-not-allowed'
@@ -923,6 +1289,8 @@ export default function CatalogItemPage(): React.ReactElement {
                           ) : (
                             <button
                               onClick={handleCreateNewList}
+                              data-list-item
+                              role="menuitem"
                               className="w-full px-4 py-2 text-left flex items-center gap-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors text-sm text-lsc-orange dark:text-lsc-orange-light font-medium"
                             >
                               <Plus aria-hidden="true" className="w-4 h-4" />
@@ -1147,6 +1515,12 @@ export default function CatalogItemPage(): React.ReactElement {
           </dl>
         </div>
       </div>
+
+      {/* Streaming availability section */}
+      <StreamingAvailability
+        catalogItemId={item.id}
+        catalogItemTitle={item.title}
+      />
 
       {/* Similar items section */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
