@@ -393,3 +393,6 @@ from .signage_advanced import (
     WeatherCondition, OccupancyLevel, SignageWeatherTrigger, SignageWeatherData,
     SignageOccupancySensor, SignageOccupancyTrigger, SignageContentOptimization
 )
+from .end_of_shift import (
+    ShiftChecklistItemType, ChecklistItemStatus, ShiftChecklistSession, DailyWin
+)
