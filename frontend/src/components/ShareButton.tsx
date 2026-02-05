@@ -158,8 +158,13 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   // Fetch share statistics on mount
   useEffect(() => {
     const loadStats = async () => {
-      const statsData = await getShareStats(resourceType, resourceId)
-      setStats(statsData)
+      try {
+        const statsData = await getShareStats(resourceType, resourceId)
+        setStats(statsData)
+      } catch (error) {
+        // Silently fail - share stats are non-critical
+        console.debug('Share stats unavailable:', error)
+      }
     }
 
     loadStats()
