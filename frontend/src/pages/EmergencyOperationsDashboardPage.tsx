@@ -1,0 +1,341 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  AlertTriangle,
+  Shield,
+  Wifi,
+  WifiOff,
+  Phone,
+  FileText,
+  Zap,
+  Building2,
+  Package,
+  Users,
+  Clock,
+  Activity,
+  RefreshCw,
+  Plus,
+  Settings,
+  ChevronRight,
+  CheckCircle2,
+  AlertCircle,
+  XCircle,
+  Loader2,
+} from "lucide-react"
+import toast from "react-hot-toast"
+import { emergencyOperationsAPI } from "../services/emergency-operations-api"
+
+interface DashboardStats {
+  offline_status: boolean
+  pending_sync_items: number
+  paper_submissions: number
+  active_closures: number
+  active_cascades: number
+  active_hubs: number
+}
+
+export default function EmergencyOperationsDashboardPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [stats, setStats] = useState<DashboardStats>({
+    offline_status: false,
+    pending_sync_items: 0,
+    paper_submissions: 0,
+    active_closures: 0,
+    active_cascades: 0,
+    active_hubs: 0,
+  })
+  const [offlineStatus, setOfflineStatus] = useState<any>(null)
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/auth/login")
+      return
+    }
+
+    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase())) {
+      navigate("/")
+      return
+    }
+
+    loadDashboardData()
+  }, [isAuthenticated, user?.role, navigate])
+
+  const loadDashboardData = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      const [status, syncStats, papers, closures, cascades, hubs] = await Promise.all([
+        emergencyOperationsAPI.offlineMode.getOfflineModeStatus(),
+        emergencyOperationsAPI.dataSync.getSyncStatistics(),
+        emergencyOperationsAPI.paperBackup.getPendingSubmissions(undefined, 999),
+        emergencyOperationsAPI.buildingClosure.getActiveClosures(),
+        emergencyOperationsAPI.emergencyContact.getActiveCascades(),
+        emergencyOperationsAPI.communityResourceHub.getActiveHubs(),
+      ])
+
+      setOfflineStatus(status)
+      setStats({
+        offline_status: status.is_offline,
+        pending_sync_items: syncStats.pending,
+        paper_submissions: papers.length,
+        active_closures: closures.length,
+        active_cascades: cascades.length,
+        active_hubs: hubs.length,
+      })
+    } catch (error) {
+      console.error("Error loading dashboard data:", error)
+      toast.error("Failed to load emergency operations data")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
+  const StatCard = ({
+    icon: Icon,
+    title,
+    value,
+    color,
+    onClick,
+  }: {
+    icon: any
+    title: string
+    value: number | string
+    color: string
+    onClick: () => void
+  }) => (
+    <button
+      onClick={onClick}
+      className={`p-6 rounded-lg border-2 hover:shadow-lg transition-all cursor-pointer ${color}`}
+    >
+      <div className="flex items-center justify-between mb-4">
+        <Icon className="w-6 h-6" />
+        <ChevronRight className="w-5 h-5 opacity-50" />
+      </div>
+      <div className="text-3xl font-bold mb-1">{value}</div>
+      <div className="text-sm text-gray-600">{title}</div>
+    </button>
+  )
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      <StaffSidebar />
+
+      <div className="flex-1 p-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Emergency Operations</h1>
+          <p className="text-gray-600">Crisis management and continuity planning dashboard</p>
+        </div>
+
+        {/* Offline Status Alert */}
+        {stats.offline_status && (
+          <div className="mb-6 p-4 bg-red-50 border-2 border-red-200 rounded-lg flex items-start gap-3">
+            <WifiOff className="w-6 h-6 text-red-600 mt-1 flex-shrink-0" />
+            <div>
+              <h3 className="font-bold text-red-900">System Offline</h3>
+              <p className="text-sm text-red-700 mt-1">
+                Offline mode is active. Paper backup procedures are in effect.
+              </p>
+              {offlineStatus?.estimated_restoration && (
+                <p className="text-sm text-red-600 mt-1">
+                  Estimated restoration: {new Date(offlineStatus.estimated_restoration).toLocaleString()}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Quick Actions */}
+        <div className="mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+          {!stats.offline_status && (
+            <button
+              onClick={() => navigate("/emergency-operations/offline-mode")}
+              className="p-4 bg-yellow-50 border-2 border-yellow-200 rounded-lg hover:bg-yellow-100 transition-colors text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <WifiOff className="w-5 h-5 text-yellow-700" />
+                <span className="font-bold text-yellow-900">Activate Offline Mode</span>
+              </div>
+              <p className="text-sm text-yellow-700">Prepare for system outage</p>
+            </button>
+          )}
+
+          {stats.offline_status && (
+            <button
+              onClick={() => navigate("/emergency-operations/data-sync")}
+              className="p-4 bg-blue-50 border-2 border-blue-200 rounded-lg hover:bg-blue-100 transition-colors text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <RefreshCw className="w-5 h-5 text-blue-700" />
+                <span className="font-bold text-blue-900">Monitor Data Sync</span>
+              </div>
+              <p className="text-sm text-blue-700">{stats.pending_sync_items} items pending</p>
+            </button>
+          )}
+
+          <button
+            onClick={() => navigate("/emergency-operations/cascades")}
+            className="p-4 bg-purple-50 border-2 border-purple-200 rounded-lg hover:bg-purple-100 transition-colors text-left"
+          >
+            <div className="flex items-center gap-3 mb-2">
+              <Phone className="w-5 h-5 text-purple-700" />
+              <span className="font-bold text-purple-900">Emergency Contacts</span>
+            </div>
+            <p className="text-sm text-purple-700">{stats.active_cascades} active cascades</p>
+          </button>
+
+          <button
+            onClick={() => navigate("/emergency-operations/closures")}
+            className="p-4 bg-red-50 border-2 border-red-200 rounded-lg hover:bg-red-100 transition-colors text-left"
+          >
+            <div className="flex items-center gap-3 mb-2">
+              <Building2 className="w-5 h-5 text-red-700" />
+              <span className="font-bold text-red-900">Building Closures</span>
+            </div>
+            <p className="text-sm text-red-700">{stats.active_closures} active closures</p>
+          </button>
+        </div>
+
+        {/* Statistics Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+          <StatCard
+            icon={FileText}
+            title="Paper Submissions"
+            value={stats.paper_submissions}
+            color="bg-orange-50 border-orange-200"
+            onClick={() => navigate("/emergency-operations/paper-backup")}
+          />
+
+          <StatCard
+            icon={Zap}
+            title="Sync Items Pending"
+            value={stats.pending_sync_items}
+            color="bg-cyan-50 border-cyan-200"
+            onClick={() => navigate("/emergency-operations/data-sync")}
+          />
+
+          <StatCard
+            icon={Package}
+            title="Recovery Projects"
+            value={stats.active_closures}
+            color="bg-pink-50 border-pink-200"
+            onClick={() => navigate("/emergency-operations/recovery")}
+          />
+
+          <StatCard
+            icon={Users}
+            title="Active Contact Cascades"
+            value={stats.active_cascades}
+            color="bg-indigo-50 border-indigo-200"
+            onClick={() => navigate("/emergency-operations/cascades")}
+          />
+
+          <StatCard
+            icon={Shield}
+            title="Community Hubs Active"
+            value={stats.active_hubs}
+            color="bg-green-50 border-green-200"
+            onClick={() => navigate("/emergency-operations/community-hubs")}
+          />
+
+          <StatCard
+            icon={AlertTriangle}
+            title="System Status"
+            value={stats.offline_status ? "OFFLINE" : "ONLINE"}
+            color={stats.offline_status ? "bg-red-50 border-red-200" : "bg-green-50 border-green-200"}
+            onClick={() => navigate("/emergency-operations/status")}
+          />
+        </div>
+
+        {/* Management Sections */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Critical Actions */}
+          <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-red-600" />
+              Critical Actions
+            </h2>
+            <div className="space-y-3">
+              <button
+                onClick={() => navigate("/emergency-operations/closures")}
+                className="w-full p-3 text-left bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors"
+              >
+                <div className="font-semibold text-red-900">Announce Building Closure</div>
+                <div className="text-sm text-red-700">Notify all patrons and staff</div>
+              </button>
+              <button
+                onClick={() => navigate("/emergency-operations/cascades")}
+                className="w-full p-3 text-left bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg transition-colors"
+              >
+                <div className="font-semibold text-purple-900">Execute Contact Cascade</div>
+                <div className="text-sm text-purple-700">Notify emergency contacts</div>
+              </button>
+              <button
+                onClick={() => navigate("/emergency-operations/community-hubs")}
+                className="w-full p-3 text-left bg-green-50 hover:bg-green-100 border border-green-200 rounded-lg transition-colors"
+              >
+                <div className="font-semibold text-green-900">Activate Resource Hub</div>
+                <div className="text-sm text-green-700">Provide community services</div>
+              </button>
+            </div>
+          </div>
+
+          {/* Recovery & Assessment */}
+          <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+              <RefreshCw className="w-5 h-5 text-blue-600" />
+              Recovery & Assessment
+            </h2>
+            <div className="space-y-3">
+              <button
+                onClick={() => navigate("/emergency-operations/recovery")}
+                className="w-full p-3 text-left bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-lg transition-colors"
+              >
+                <div className="font-semibold text-orange-900">Collection Recovery Projects</div>
+                <div className="text-sm text-orange-700">Track damaged items and repairs</div>
+              </button>
+              <button
+                onClick={() => navigate("/emergency-operations/assessment")}
+                className="w-full p-3 text-left bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 rounded-lg transition-colors"
+              >
+                <div className="font-semibold text-cyan-900">Post-Disaster Assessment</div>
+                <div className="text-sm text-cyan-700">Document damage and recovery needs</div>
+              </button>
+              <button
+                onClick={() => navigate("/emergency-operations/insurance")}
+                className="w-full p-3 text-left bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-colors"
+              >
+                <div className="font-semibold text-indigo-900">Insurance Documentation</div>
+                <div className="text-sm text-indigo-700">Manage claims and recovery</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Service Continuity Info */}
+        <div className="mt-6 bg-blue-50 border-2 border-blue-200 rounded-lg p-6">
+          <h3 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
+            <Activity className="w-5 h-5" />
+            Service Continuity Status
+          </h3>
+          <p className="text-sm text-blue-800">
+            All critical services have continuity plans in place. Recovery Time Objectives (RTO) have been
+            established for each service. Paper backup procedures are available for offline operations.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
