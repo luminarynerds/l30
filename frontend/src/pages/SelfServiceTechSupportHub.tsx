@@ -84,6 +84,16 @@ const guides: Guide[] = [
     category: 'printing',
   },
   {
+    id: 'check-print-jobs',
+    title: 'Check Your Print Job Status',
+    description: 'See if your print job is queued, printing, or ready to pick up at the library.',
+    icon: <Printer className="w-6 h-6" />,
+    route: '/guides/check-print-jobs',
+    duration: '5-10 minutes',
+    difficulty: 'beginner',
+    category: 'printing',
+  },
+  {
     id: 'library-card',
     title: 'Get Your Library Card',
     description: 'Easy step-by-step guide to apply for your free library card in person or online.',
