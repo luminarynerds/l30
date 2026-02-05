@@ -457,7 +457,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
         <div>
           <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">
-            <strong>About our numbers:</strong> We have access to 45,000 eBooks through the state consortium. Popular titles have waitlists due to publisher licensing limits. Some services require a library card to authenticate. We list these limits so you know what to expect.
+            <strong>About our numbers:</strong> We have access to 45,000 eBooks through the state consortium. eBook licenses are often much more expensive than print copies and can expire after a set number of checkouts or time period, so we can’t always buy unlimited access. Popular titles have waitlists due to publisher licensing limits. Some services require a library card to authenticate. We list these limits so you know what to expect.
           </p>
         </div>
       </div>
