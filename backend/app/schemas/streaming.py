@@ -405,3 +405,17 @@ class DeepLinkResponse(BaseModel):
     web_deep_link: str | None = None
     requires_checkout: bool = True
     is_checked_out: bool = False
+
+
+# ============================================================================
+# Paginated Response Schemas
+# ============================================================================
+
+
+class PaginatedStreamingCheckoutsResponse(BaseModel):
+    """Paginated response for streaming checkouts."""
+    items: list[StreamingCheckoutResponse] = Field(..., description="List of streaming checkouts")
+    total: int = Field(..., ge=0, description="Total number of checkouts")
+    page: int = Field(..., ge=1, description="Current page number")
+    per_page: int = Field(..., ge=1, description="Items per page")
+    pages: int = Field(..., ge=0, description="Total number of pages")
