@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
 """
 Reading Programs Seeder for Little Schitt Creek Regional Library
-Seeds reading programs data for the public reading programs pages
+Seeds reading programs data for the public reading programs pages using ORM models.
 """
 import sys
-import os
-from pathlib import Path
-from datetime import datetime, date, timedelta, timezone
 import asyncio
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-from sqlalchemy.orm import sessionmaker
+from pathlib import Path
+from datetime import date
 
-backend_path = Path(__file__).parent.parent
-sys.path.insert(0, str(backend_path))
+# Add backend to path
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library")
-engine = create_async_engine(DATABASE_URL)
-async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+
+from app.core.database import AsyncSessionLocal
+from app.models.reading import (
+    ReadingProgram,
+    ReadingProgramType,
+    ReadingRegistration,
+    ReadingLogEntry,
+    ReadingAchievement,
+)
+from app.models.user import User
 
 
 def get_reading_programs():
@@ -26,10 +31,9 @@ def get_reading_programs():
     current_year = today.year
 
     programs = [
-        # Summer Reading Programs
         {
             "name": "Summer Reading Challenge 2026 - Kids",
-            "description": "Read your way through summer! Log books and minutes to earn prizes and badges. Perfect for children ages 0-12. Read 20 books or 1,000 minutes to complete the challenge and earn your certificate!",
+            "description": "Read your way through summer! Log books and minutes to earn prizes and badges.",
             "program_type": "summer",
             "age_group": "Children",
             "target_age_min": 0,
@@ -42,7 +46,7 @@ def get_reading_programs():
         },
         {
             "name": "Summer Reading Challenge 2026 - Teens",
-            "description": "Level up your summer with books! Track your reading, unlock achievements, and compete with friends. For teens ages 13-18. Goal: Read 10 books or 2,000 minutes.",
+            "description": "Level up your summer with books! Track your reading, unlock achievements, and compete with friends.",
             "program_type": "summer",
             "age_group": "Teens",
             "target_age_min": 13,
@@ -55,7 +59,7 @@ def get_reading_programs():
         },
         {
             "name": "Summer Reading Challenge 2026 - Adults",
-            "description": "Rediscover the joy of reading this summer! Join our adult summer reading program and explore new genres, participate in book discussions, and win prizes. Goal: Read 5 books.",
+            "description": "Rediscover the joy of reading this summer! Join our adult summer reading program.",
             "program_type": "summer",
             "age_group": "Adults",
             "target_age_min": 18,
@@ -66,10 +70,9 @@ def get_reading_programs():
             "reading_goal_value": 5,
             "is_active": True,
         },
-        # Winter Reading Program
         {
             "name": "Cozy Winter Reading Challenge 2026",
-            "description": "Beat the winter blues with books! Track your reading during the cold months and earn cozy rewards. Open to all ages. Goal: 500 minutes of reading.",
+            "description": "Beat the winter blues with books! Track your reading during the cold months.",
             "program_type": "winter",
             "age_group": "All Ages",
             "target_age_min": None,
@@ -80,10 +83,9 @@ def get_reading_programs():
             "reading_goal_value": 500,
             "is_active": True,
         },
-        # Year-Round Programs
         {
             "name": "1000 Books Before Kindergarten",
-            "description": "Start your child's reading journey early! Track 1,000 books read aloud to your child before they start kindergarten. It's easier than you think - just 3 books a day gets you there in about a year!",
+            "description": "Start your child's reading journey early! Track 1,000 books read aloud.",
             "program_type": "year_round",
             "age_group": "Children",
             "target_age_min": 0,
@@ -96,7 +98,7 @@ def get_reading_programs():
         },
         {
             "name": "Read to Reduce",
-            "description": "Our signature program for school-age children! Log reading minutes to 'pay down' a virtual reading balance. Great for building reading habits and tracking progress. Contact us to set up your balance.",
+            "description": "Log reading minutes to pay down a virtual reading balance.",
             "program_type": "year_round",
             "age_group": "Children",
             "target_age_min": 5,
@@ -109,7 +111,7 @@ def get_reading_programs():
         },
         {
             "name": "Adult Book Bingo 2026",
-            "description": "Challenge yourself to read outside your comfort zone! Complete rows on your bingo card by reading books that fit different categories. Each bingo earns an entry into our quarterly prize drawing.",
+            "description": "Challenge yourself to read outside your comfort zone!",
             "program_type": "year_round",
             "age_group": "Adults",
             "target_age_min": 18,
@@ -120,10 +122,9 @@ def get_reading_programs():
             "reading_goal_value": 25,
             "is_active": True,
         },
-        # Special Programs
         {
             "name": "March is Reading Month Challenge",
-            "description": "Celebrate National Reading Month with us! A special month-long reading challenge for families. Read together 15 minutes a day and track your progress.",
+            "description": "A special month-long reading challenge for families.",
             "program_type": "special",
             "age_group": "All Ages",
             "target_age_min": None,
@@ -136,7 +137,7 @@ def get_reading_programs():
         },
         {
             "name": "Indigenous Authors Spotlight",
-            "description": "Join us in celebrating Indigenous authors and stories. Read books by Indigenous authors and participate in special programs and discussions throughout November.",
+            "description": "Celebrating Indigenous authors and stories throughout November.",
             "program_type": "special",
             "age_group": "All Ages",
             "target_age_min": None,
@@ -149,7 +150,7 @@ def get_reading_programs():
         },
         {
             "name": "Spooky Season Reading Challenge",
-            "description": "Get into the Halloween spirit with spooky reads! Mystery, horror, thrillers, or just cozy autumn vibes - whatever gives you chills. Open to teens and adults.",
+            "description": "Get into the Halloween spirit with spooky reads!",
             "program_type": "special",
             "age_group": "Teens",
             "target_age_min": 13,
@@ -166,88 +167,283 @@ def get_reading_programs():
 
 
 async def seed_reading_programs():
-    """Seed reading programs for public pages."""
-    print("=" * 70)
-    print("📚 LSC Library Reading Programs Seeder")
-    print("=" * 70)
+    """Seed reading programs using ORM models."""
+    print("\n" + "=" * 70)
+    print("LSC Reading Programs Seeder")
+    print("=" * 70 + "\n")
 
     programs = get_reading_programs()
 
-    try:
-        async with async_session() as session:
-            # Get a user ID for created_by_id (optional field but good to have)
+    async with AsyncSessionLocal() as session:
+        try:
             result = await session.execute(
-                text("SELECT id FROM users WHERE role IN ('ADMIN', 'STAFF') LIMIT 1")
+                select(User).where(User.role.in_(["ADMIN", "STAFF"])).limit(1)
             )
-            row = result.fetchone()
-            created_by_id = row[0] if row else None
+            created_by_user = result.scalar_one_or_none()
+            created_by_id = created_by_user.id if created_by_user else None
 
             added = 0
-            for program in programs:
-                # Check if program already exists
+            for program_data in programs:
                 result = await session.execute(
-                    text("SELECT id FROM reading_programs WHERE name = :name"),
-                    {"name": program["name"]}
+                    select(ReadingProgram).where(ReadingProgram.name == program_data["name"])
                 )
-                if result.fetchone():
-                    print(f"  ℹ️  '{program['name']}' already exists, skipping")
+                existing = result.scalar_one_or_none()
+
+                if existing:
+                    print(f"  SKIPPED: '{program_data['name']}'")
                     continue
 
-                # Insert program
-                await session.execute(
-                    text("""
-                        INSERT INTO reading_programs
-                        (name, description, program_type, age_group, target_age_min, target_age_max,
-                         start_date, end_date, reading_goal_type, reading_goal_value, is_active,
-                         created_by_id)
-                        VALUES
-                        (:name, :description, :program_type, :age_group, :target_age_min, :target_age_max,
-                         :start_date, :end_date, :reading_goal_type, :reading_goal_value, :is_active,
-                         :created_by_id)
-                    """),
-                    {
-                        "name": program["name"],
-                        "description": program["description"],
-                        "program_type": program["program_type"],
-                        "age_group": program["age_group"],
-                        "target_age_min": program["target_age_min"],
-                        "target_age_max": program["target_age_max"],
-                        "start_date": program["start_date"],
-                        "end_date": program["end_date"],
-                        "reading_goal_type": program["reading_goal_type"],
-                        "reading_goal_value": program["reading_goal_value"],
-                        "is_active": program["is_active"],
-                        "created_by_id": created_by_id,
-                    }
-                )
-                added += 1
-                goal_display = f"{program['reading_goal_value']} {program['reading_goal_type']}"
-                print(f"  ✅ Added '{program['name']}' [{program['program_type'].upper()}] - Goal: {goal_display}")
+                try:
+                    program = ReadingProgram(
+                        name=program_data["name"],
+                        description=program_data["description"],
+                        program_type=ReadingProgramType(program_data["program_type"]),
+                        age_group=program_data["age_group"],
+                        target_age_min=program_data["target_age_min"],
+                        target_age_max=program_data["target_age_max"],
+                        start_date=program_data["start_date"],
+                        end_date=program_data["end_date"],
+                        reading_goal_type=program_data["reading_goal_type"],
+                        reading_goal_value=program_data["reading_goal_value"],
+                        is_active=program_data["is_active"],
+                        created_by_id=created_by_id,
+                        is_school_program=False,
+                        grade_levels=[],
+                        reading_levels=[],
+                    )
+
+                    session.add(program)
+                    await session.flush()
+                    added += 1
+
+                    goal_display = f"{program_data['reading_goal_value']} {program_data['reading_goal_type']}"
+                    print(f"  CREATED: {program_data['name']}")
+                    print(f"  Goal: {goal_display}, ID: {program.id}\n")
+
+                except Exception as e:
+                    await session.rollback()
+                    print(f"  ERROR: {str(e)}\n")
 
             await session.commit()
-            print(f"\n{'=' * 70}")
-            print(f"✅ Seeding Complete! Added {added} reading programs")
-            print(f"{'=' * 70}")
-            print(f"""
-Summary by type:
-  🌞 Summer programs: 3
-  ❄️  Winter programs: 1
-  📅 Year-round programs: 3
-  ⭐ Special programs: 3
+            print("=" * 70)
+            print(f"SEEDED: {added} programs")
+            print("=" * 70 + "\n")
+            return added
 
-Programs cover all age groups:
-  👶 Children (0-12)
-  🧑 Teens (13-18)
-  👤 Adults (18+)
-  👨‍👩‍👧‍👦 All Ages
-            """)
+        except Exception as e:
+            print(f"ERROR: {str(e)}\n")
+            raise
+
+
+async def seed_reading_registrations():
+    """Seed reading registrations."""
+    print("\n" + "=" * 70)
+    print("LSC Reading Registrations Seeder")
+    print("=" * 70 + "\n")
+
+    async with AsyncSessionLocal() as session:
+        try:
+            programs_result = await session.execute(select(ReadingProgram))
+            programs = programs_result.scalars().all()
+
+            users_result = await session.execute(
+                select(User).where(User.role == "PATRON").limit(10)
+            )
+            patrons = users_result.scalars().all()
+
+            if not programs or not patrons:
+                print("  WARNING: No programs or patrons found\n")
+                return 0
+
+            added = 0
+            for program in programs[:3]:
+                for patron in patrons[:5]:
+                    result = await session.execute(
+                        select(ReadingRegistration).where(
+                            (ReadingRegistration.user_id == patron.id)
+                            & (ReadingRegistration.program_id == program.id)
+                        )
+                    )
+                    if result.scalar_one_or_none():
+                        continue
+
+                    try:
+                        reg = ReadingRegistration(
+                            user_id=patron.id,
+                            program_id=program.id,
+                            goal_target=program.reading_goal_value,
+                        )
+                        session.add(reg)
+                        await session.flush()
+                        added += 1
+
+                        print(f"  CREATED: {patron.first_name} -> {program.name}")
+                        print(f"  Registration ID: {reg.id}\n")
+
+                    except Exception as e:
+                        await session.rollback()
+                        print(f"  ERROR: {str(e)}\n")
+
+            await session.commit()
+            print("=" * 70)
+            print(f"SEEDED: {added} registrations")
+            print("=" * 70 + "\n")
+            return added
+
+        except Exception as e:
+            print(f"ERROR: {str(e)}\n")
+            raise
+
+
+async def seed_reading_log_entries():
+    """Seed reading log entries."""
+    print("\n" + "=" * 70)
+    print("LSC Reading Log Entries Seeder")
+    print("=" * 70 + "\n")
+
+    async with AsyncSessionLocal() as session:
+        try:
+            registrations_result = await session.execute(select(ReadingRegistration))
+            registrations = registrations_result.scalars().all()
+
+            if not registrations:
+                print("  WARNING: No registrations found\n")
+                return 0
+
+            added = 0
+            for reg in registrations:
+                for i in range(3):
+                    try:
+                        entry = ReadingLogEntry(
+                            registration_id=reg.id,
+                            books_read=i + 1,
+                            minutes_read=(i + 1) * 30,
+                            pages_read=(i + 1) * 50,
+                            title=f"Sample Book {i + 1}",
+                            author=f"Author {i + 1}",
+                            notes=f"Read on day {i + 1}",
+                            rating=4 + (i % 2),
+                        )
+                        session.add(entry)
+                        await session.flush()
+                        added += 1
+
+                        print(f"  CREATED: Log entry for registration {reg.id}")
+                        print(f"  Books: {entry.books_read}, Minutes: {entry.minutes_read}\n")
+
+                    except Exception as e:
+                        await session.rollback()
+                        print(f"  ERROR: {str(e)}\n")
+
+            await session.commit()
+            print("=" * 70)
+            print(f"SEEDED: {added} log entries")
+            print("=" * 70 + "\n")
+            return added
+
+        except Exception as e:
+            print(f"ERROR: {str(e)}\n")
+            raise
+
+
+async def seed_reading_achievements():
+    """Seed reading achievements."""
+    print("\n" + "=" * 70)
+    print("LSC Reading Achievements Seeder")
+    print("=" * 70 + "\n")
+
+    templates = [
+        {"badge_id": "first-book", "badge_name": "First Book Reader", "badge_description": "Read your first book!"},
+        {"badge_id": "bookworm", "badge_name": "Bookworm", "badge_description": "Read 10 books!"},
+        {"badge_id": "speed-reader", "badge_name": "Speed Reader", "badge_description": "Read 500+ minutes!"},
+        {"badge_id": "goal-achiever", "badge_name": "Goal Achiever", "badge_description": "Reached your goal!"},
+    ]
+
+    async with AsyncSessionLocal() as session:
+        try:
+            registrations_result = await session.execute(select(ReadingRegistration))
+            registrations = registrations_result.scalars().all()
+
+            if not registrations:
+                print("  WARNING: No registrations found\n")
+                return 0
+
+            added = 0
+            for reg in registrations:
+                for i in range(2):
+                    template = templates[i % len(templates)]
+
+                    result = await session.execute(
+                        select(ReadingAchievement).where(
+                            (ReadingAchievement.user_id == reg.user_id)
+                            & (ReadingAchievement.program_id == reg.program_id)
+                            & (ReadingAchievement.badge_id == template["badge_id"])
+                        )
+                    )
+                    if result.scalar_one_or_none():
+                        continue
+
+                    try:
+                        achievement = ReadingAchievement(
+                            user_id=reg.user_id,
+                            program_id=reg.program_id,
+                            badge_id=template["badge_id"],
+                            badge_name=template["badge_name"],
+                            badge_description=template["badge_description"],
+                        )
+                        session.add(achievement)
+                        await session.flush()
+                        added += 1
+
+                        print(f"  CREATED: {template['badge_name']}")
+                        print(f"  User ID: {reg.user_id}, Program ID: {reg.program_id}\n")
+
+                    except Exception as e:
+                        await session.rollback()
+                        print(f"  ERROR: {str(e)}\n")
+
+            await session.commit()
+            print("=" * 70)
+            print(f"SEEDED: {added} achievements")
+            print("=" * 70 + "\n")
+            return added
+
+        except Exception as e:
+            print(f"ERROR: {str(e)}\n")
+            raise
+
+
+async def main():
+    """Main entry point."""
+    try:
+        print("\n" + "=" * 70)
+        print("READING PROGRAM DATA SEEDING - ORM VERSION")
+        print("=" * 70)
+
+        programs_added = await seed_reading_programs()
+        registrations_added = await seed_reading_registrations()
+        log_entries_added = await seed_reading_log_entries()
+        achievements_added = await seed_reading_achievements()
+
+        print("\n" + "=" * 70)
+        print("SEEDING COMPLETE - SUMMARY")
+        print("=" * 70)
+        print(f"""
+Programs: {programs_added}
+Registrations: {registrations_added}
+Log Entries: {log_entries_added}
+Achievements: {achievements_added}
+
+Total: {programs_added + registrations_added + log_entries_added + achievements_added} records
+        """)
+        print("=" * 70 + "\n")
+        return 0
 
     except Exception as e:
-        print(f"\n❌ Error: {e}")
-        import traceback
-        traceback.print_exc()
-        raise
+        print(f"FATAL ERROR: {str(e)}\n")
+        return 1
 
 
 if __name__ == "__main__":
-    asyncio.run(seed_reading_programs())
+    exit_code = asyncio.run(main())
+    sys.exit(exit_code)
