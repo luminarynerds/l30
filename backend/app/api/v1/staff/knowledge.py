@@ -9,9 +9,9 @@ from sqlalchemy import select, func, or_, and_, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ...core.database import get_db
-from ...models.user import User
-from ...models.knowledge_base import (
+from ....core.database import get_db
+from ....models.user import User
+from ....models.knowledge_base import (
     StaffKnowledgeArticle,
     ArticleVersion,
     DecisionTree,
@@ -21,9 +21,9 @@ from ...models.knowledge_base import (
     ArticleBookmark,
     ContentFlag,
 )
-from .auth import get_current_user
-from .dependencies import require_staff, get_current_user_optional
-from ...schemas.staff_knowledge import (
+from ..auth import get_current_user, get_current_user_optional
+from ....models.user import UserRole
+from ....schemas.staff_knowledge import (
     StaffKnowledgeArticleCreate,
     StaffKnowledgeArticleUpdate,
     StaffKnowledgeArticleResponse,
@@ -51,6 +51,17 @@ from ...schemas.staff_knowledge import (
 )
 
 router = APIRouter(prefix="/staff-knowledge", tags=["Staff Knowledge Base"])
+
+
+# Helper dependency
+async def require_staff(current_user: User = Depends(get_current_user)) -> User:
+    """Dependency that requires the user to have staff or admin role."""
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff or admin role required"
+        )
+    return current_user
 
 
 # ==================== Staff Knowledge Articles ====================

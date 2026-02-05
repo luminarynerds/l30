@@ -450,7 +450,7 @@ class ShiftSwapAudit(Base):
     action = Column(String(50), nullable=False)  # created_listing, claimed_shift, approved_swap, etc.
     shift_date = Column(Date, nullable=True)
     description = Column(Text, nullable=True)
-    metadata = Column(String(1000), nullable=True)  # JSON string with additional data
+    action_metadata = Column(String(1000), nullable=True)  # JSON string with additional data
 
     # Timestamp
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
