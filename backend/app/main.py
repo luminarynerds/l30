@@ -20,7 +20,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      learning_gamification, learning_lessons, learning_paths,
                      learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, marketing, material_cost, meta_tags, monitoring,
                      notifications, organization_features, outreach, patron_communication,
-                     patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
+                     patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_fines,
                      staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, support, training,
@@ -321,6 +321,9 @@ app.include_router(public_records.router, prefix="/api/v1")
 app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
+
+# Publisher and Manga data management
+app.include_router(publishers.router, prefix="/api/v1")
 
 # BIBFRAME and Linked Data
 app.include_router(linked_data.router, prefix="/api/v1")
