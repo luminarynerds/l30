@@ -4,11 +4,15 @@ Acquisition - Selection List API Endpoints
 Provides endpoints for:
 - Selection list (wishlist) management
 - Converting selection items to purchase orders
+- Collection development intelligence report
 """
+from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal
+import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -16,22 +20,319 @@ from sqlalchemy.orm import selectinload
 from ....core.database import get_db
 from ....models.acquisition import (
     Fund, PurchaseOrder, PurchaseOrderItem,
-    SelectionListItem, SelectionPriority, Vendor
+    SelectionListItem, SelectionPriority, SelectionSource, Vendor
 )
+from ....models.catalog import CatalogItem
+from ....models.circulation import Hold, HoldStatus
+from ....models.inventory import ItemCondition, ItemCopy
+from ....models.multi_branch import ConsortiumMember, ConsortiumTransaction, LibrarySystem
+from ....models.release_tracker import TrackerBook, UserFollow
 from ....models.user import User, UserRole
 from ....schemas.acquisition import (
-    ConvertToPoRequest, PurchaseOrderResponse,
-    SelectionItemCreate, SelectionItemListResponse, SelectionItemResponse
+    AddInsightToSelectionRequest,
+    CollectionInsightItem,
+    CollectionIntelligenceReport,
+    ConvertToPoRequest,
+    PurchaseOrderResponse,
+    SelectionItemCreate,
+    SelectionItemListResponse,
+    SelectionItemResponse,
 )
 from ..auth import get_current_user
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-selection"])
 
 
+class _InsightActionResponse(BaseModel):
+    message: str
+    selection_item_id: int
+
+
 def require_staff(user: User):
     """Require user to be staff or higher"""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
+
+
+def _norm_key(title: str | None, author: str | None = None) -> str:
+    title_clean = (title or "unknown").strip().lower()
+    author_clean = (author or "").strip().lower()
+    return f"{title_clean}|{author_clean}"
+
+
+@router.get("/collection-intelligence/report", response_model=CollectionIntelligenceReport)
+async def collection_intelligence_report(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Build collection development intelligence report for staff."""
+    require_staff(current_user)
+
+    catalog_rows = await db.execute(select(CatalogItem))
+    catalog_items = catalog_rows.scalars().all()
+    catalog_by_isbn = {item.isbn for item in catalog_items if item.isbn}
+    catalog_title_keys = {_norm_key(item.title, item.author) for item in catalog_items}
+
+    # 1) Patrons searched for X but we don't have it (proxy: manual selection entries)
+    manual_result = await db.execute(
+        select(SelectionListItem)
+        .where(SelectionListItem.source == SelectionSource.MANUAL)
+        .order_by(SelectionListItem.created_at.desc())
+        .limit(25)
+    )
+    patrons_searched_missing: list[CollectionInsightItem] = []
+    for row in manual_result.scalars().all():
+        if row.isbn and row.isbn in catalog_by_isbn:
+            continue
+        if _norm_key(row.title, row.author) in catalog_title_keys:
+            continue
+        patrons_searched_missing.append(
+            CollectionInsightItem(
+                key=f"manual-{row.id}",
+                title=row.title,
+                author=row.author,
+                isbn=row.isbn,
+                reason="Requested manually but not currently in catalog.",
+                score=75,
+                source="patron_request_proxy",
+                metadata={"selection_item_id": row.id, "priority": row.priority.value},
+            )
+        )
+
+    # 2) Popular titles we don't own (tracked releases + follower demand)
+    follows_count = await db.execute(
+        select(UserFollow.author_id, func.count(UserFollow.id)).group_by(UserFollow.author_id)
+    )
+    follower_map = {row[0]: int(row[1]) for row in follows_count.all()}
+
+    release_rows = await db.execute(
+        select(TrackerBook).order_by(TrackerBook.release_date.desc().nullslast()).limit(150)
+    )
+    popular_titles_not_owned: list[CollectionInsightItem] = []
+    missing_award_winners: list[CollectionInsightItem] = []
+    topic_buckets: dict[str, int] = defaultdict(int)
+
+    for book in release_rows.scalars().all():
+        if (book.isbn_13 and book.isbn_13 in catalog_by_isbn) or _norm_key(book.title, None) in catalog_title_keys:
+            continue
+
+        demand = follower_map.get(book.author_id, 0)
+        if demand >= 1:
+            popular_titles_not_owned.append(
+                CollectionInsightItem(
+                    key=f"release-{book.id}",
+                    title=book.title,
+                    author=book.author_name,
+                    isbn=book.isbn_13,
+                    reason="Upcoming/recent title has patron follow demand but is not owned.",
+                    score=min(100, 50 + demand * 10),
+                    source="release_tracker",
+                    metadata={"follower_demand": demand},
+                )
+            )
+
+        categories = [c for c in (book.raw_categories or []) if isinstance(c, str)]
+        for cat in categories:
+            topic_buckets[cat] += 1
+            if "award" in cat.lower() or "prize" in cat.lower() or "medal" in cat.lower():
+                missing_award_winners.append(
+                    CollectionInsightItem(
+                        key=f"award-{book.id}-{cat[:20]}",
+                        title=book.title,
+                        author=book.author_name,
+                        isbn=book.isbn_13,
+                        reason=f"Award-related category detected ({cat}) and title is not owned.",
+                        score=82,
+                        source="release_tracker_categories",
+                        metadata={"award_category": cat},
+                    )
+                )
+
+    popular_titles_not_owned = sorted(popular_titles_not_owned, key=lambda x: x.score, reverse=True)[:20]
+    missing_award_winners = missing_award_winners[:20]
+
+    # 3) Series with missing volumes
+    volume_pattern = re.compile(r"^(.*?)\s+(?:book|vol(?:ume)?|#)\s*(\d+)\b", re.IGNORECASE)
+    series_data: dict[str, set[int]] = defaultdict(set)
+    series_titles: dict[str, str] = {}
+    for item in catalog_items:
+        m = volume_pattern.match(item.title or "")
+        if not m:
+            continue
+        base = m.group(1).strip()
+        volume = int(m.group(2))
+        series_data[base].add(volume)
+        series_titles[base] = base
+
+    series_missing_volumes: list[CollectionInsightItem] = []
+    for base, vols in series_data.items():
+        if len(vols) < 2:
+            continue
+        max_vol = max(vols)
+        missing = [str(v) for v in range(1, max_vol + 1) if v not in vols]
+        if missing:
+            series_missing_volumes.append(
+                CollectionInsightItem(
+                    key=f"series-{base.lower()}",
+                    title=series_titles[base],
+                    reason=f"Missing volumes: {', '.join(missing[:6])}",
+                    score=min(100, 40 + len(missing) * 8),
+                    source="catalog_series_gap_scan",
+                    metadata={"owned_volumes": len(vols), "missing_count": len(missing)},
+                )
+            )
+
+    # 4) High-hold-ratio items
+    holds_q = await db.execute(
+        select(Hold.item_id, func.count(Hold.id))
+        .where(Hold.status.in_([HoldStatus.pending, HoldStatus.ready]))
+        .group_by(Hold.item_id)
+    )
+    hold_counts = {int(row[0]): int(row[1]) for row in holds_q.all() if row[0] is not None}
+
+    copies_q = await db.execute(
+        select(ItemCopy.catalog_item_id, func.count(ItemCopy.id))
+        .where(ItemCopy.condition.notin_([ItemCondition.WITHDRAWN, ItemCondition.DAMAGED]))
+        .group_by(ItemCopy.catalog_item_id)
+    )
+    copy_counts = {int(row[0]): int(row[1]) for row in copies_q.all() if row[0] is not None}
+
+    high_hold_ratio_items: list[CollectionInsightItem] = []
+    for item in catalog_items:
+        holds = hold_counts.get(item.id, 0)
+        copies = copy_counts.get(item.id, 0)
+        if holds < 3 or copies == 0:
+            continue
+        ratio = holds / copies
+        if ratio < 1.5:
+            continue
+        high_hold_ratio_items.append(
+            CollectionInsightItem(
+                key=f"hold-ratio-{item.id}",
+                title=item.title,
+                author=item.author,
+                isbn=item.isbn,
+                reason=f"High holds-to-copy ratio ({ratio:.2f}); consider buying additional copies.",
+                score=min(100, ratio * 25),
+                source="circulation_holds",
+                metadata={"holds": holds, "copies": copies, "ratio": round(ratio, 2)},
+            )
+        )
+
+    # 5) Outdated subjects (avg age > 10 years)
+    current_year = datetime.now(timezone.utc).year
+    subject_years: dict[str, list[int]] = defaultdict(list)
+    for item in catalog_items:
+        if not item.publication_year or not item.subjects:
+            continue
+        age = max(0, current_year - item.publication_year)
+        for subject in [s.strip() for s in item.subjects.split(",") if s.strip()]:
+            subject_years[subject].append(age)
+
+    outdated_subjects: list[CollectionInsightItem] = []
+    for subject, ages in subject_years.items():
+        if len(ages) < 3:
+            continue
+        avg_age = sum(ages) / len(ages)
+        if avg_age <= 10:
+            continue
+        outdated_subjects.append(
+            CollectionInsightItem(
+                key=f"subject-{subject.lower()}",
+                title=subject,
+                reason=f"Average age is {avg_age:.1f} years; refresh this subject area.",
+                score=min(100, avg_age * 4),
+                source="subject_age_analysis",
+                metadata={"average_age": round(avg_age, 1), "title_count": len(ages)},
+            )
+        )
+
+    # 6) Peer library comparison (they have it, we don't) via consortium ILL notes
+    peer_library_gaps: list[CollectionInsightItem] = []
+    peer_q = await db.execute(
+        select(ConsortiumTransaction.notes, LibrarySystem.name, func.count(ConsortiumTransaction.id))
+        .join(ConsortiumMember, ConsortiumMember.id == ConsortiumTransaction.lending_member_id)
+        .join(LibrarySystem, LibrarySystem.id == ConsortiumMember.library_system_id)
+        .where(ConsortiumTransaction.notes.isnot(None))
+        .group_by(ConsortiumTransaction.notes, LibrarySystem.name)
+        .order_by(func.count(ConsortiumTransaction.id).desc())
+        .limit(20)
+    )
+    for note, library_name, tx_count in peer_q.all():
+        if not note:
+            continue
+        if _norm_key(note, None) in catalog_title_keys:
+            continue
+        peer_library_gaps.append(
+            CollectionInsightItem(
+                key=f"peer-{library_name}-{note[:20]}",
+                title=note[:500],
+                reason=f"Requested via consortium from {library_name} {tx_count} time(s), but not found locally.",
+                score=min(100, 40 + int(tx_count) * 10),
+                source="consortium_transactions",
+                metadata={"peer_library": library_name, "request_count": int(tx_count)},
+            )
+        )
+
+    # 7) & 8) Trending topics without coverage
+    trending_topics_without_coverage: list[CollectionInsightItem] = []
+    subject_text = " ".join([(item.subjects or "").lower() for item in catalog_items if item.subjects])
+    for topic, mentions in sorted(topic_buckets.items(), key=lambda x: x[1], reverse=True)[:30]:
+        if mentions < 2:
+            continue
+        if topic.lower() in subject_text:
+            continue
+        trending_topics_without_coverage.append(
+            CollectionInsightItem(
+                key=f"topic-{topic[:20]}",
+                title=topic,
+                reason="Trending in upcoming titles but weak in local subject coverage.",
+                score=min(100, 40 + mentions * 10),
+                source="release_tracker_topic_gap",
+                metadata={"mentions": mentions},
+            )
+        )
+
+    return CollectionIntelligenceReport(
+        patrons_searched_missing=patrons_searched_missing[:20],
+        popular_titles_not_owned=popular_titles_not_owned,
+        series_missing_volumes=series_missing_volumes[:20],
+        high_hold_ratio_items=sorted(high_hold_ratio_items, key=lambda x: x.score, reverse=True)[:20],
+        outdated_subjects=sorted(outdated_subjects, key=lambda x: x.score, reverse=True)[:20],
+        peer_library_gaps=peer_library_gaps,
+        missing_award_winners=missing_award_winners,
+        trending_topics_without_coverage=trending_topics_without_coverage[:20],
+    )
+
+
+@router.post("/collection-intelligence/add-to-selection", response_model=_InsightActionResponse, status_code=status.HTTP_201_CREATED)
+async def add_insight_to_selection(
+    request: AddInsightToSelectionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """One-click add of any intelligence result to purchase consideration."""
+    require_staff(current_user)
+
+    item = SelectionListItem(
+        title=request.title,
+        author=request.author,
+        isbn=request.isbn,
+        estimated_price=request.estimated_price,
+        notes=request.notes,
+        priority=request.priority,
+        source=request.source,
+        source_id=request.source_id,
+        requested_by_id=current_user.id,
+    )
+    db.add(item)
+    await db.commit()
+    await db.refresh(item)
+
+    return _InsightActionResponse(
+        message="Added to purchase consideration",
+        selection_item_id=item.id,
+    )
 
 
 @router.get("/selection-list", response_model=SelectionItemListResponse)

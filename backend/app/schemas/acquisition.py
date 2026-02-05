@@ -258,6 +258,31 @@ class RejectionRequest(BaseModel):
     notes: str = Field(..., min_length=1)
 
 
+# ============ Collection Development Intelligence Schemas ============
+
+
+class CollectionInsightItem(BaseModel):
+    key: str
+    title: str
+    author: str | None = None
+    isbn: str | None = None
+    reason: str
+    score: float = 0
+    source: str
+    metadata: dict[str, str | int | float] = Field(default_factory=dict)
+
+
+class CollectionIntelligenceReport(BaseModel):
+    patrons_searched_missing: list[CollectionInsightItem]
+    popular_titles_not_owned: list[CollectionInsightItem]
+    series_missing_volumes: list[CollectionInsightItem]
+    high_hold_ratio_items: list[CollectionInsightItem]
+    outdated_subjects: list[CollectionInsightItem]
+    peer_library_gaps: list[CollectionInsightItem]
+    missing_award_winners: list[CollectionInsightItem]
+    trending_topics_without_coverage: list[CollectionInsightItem]
+
+
 class ReceiveItemsRequest(BaseModel):
     items: list[dict]  # [{item_id: int, received_quantity: int}]
 
@@ -456,3 +481,14 @@ class ReorderPORequest(BaseModel):
     vendor_id: int | None = None  # Override original vendor
     fund_id: int | None = None  # Override original fund
     notes: str | None = None
+
+
+class AddInsightToSelectionRequest(BaseModel):
+    title: str = Field(..., max_length=500)
+    author: str | None = Field(None, max_length=255)
+    isbn: str | None = Field(None, max_length=20)
+    estimated_price: Decimal | None = None
+    notes: str | None = None
+    priority: SelectionPriority = SelectionPriority.MEDIUM
+    source: SelectionSource = SelectionSource.MANUAL
+    source_id: str | None = None

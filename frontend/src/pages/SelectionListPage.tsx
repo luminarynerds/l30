@@ -12,6 +12,7 @@ import {
   X,
   BookOpen,
   CheckCircle,
+  Sparkles,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -25,6 +26,10 @@ import {
   type SelectionListItem,
   type SelectionListCreateData,
   type ExternalSearchResult,
+  getCollectionIntelligenceReport,
+  addInsightToPurchaseConsideration,
+  type CollectionIntelligenceReport,
+  type CollectionInsightItem,
 } from '@/services/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
@@ -90,6 +95,11 @@ export default function SelectionListPage(): React.ReactElement {
     enabled: showConvertModal,
   })
 
+  const { data: intelligenceData, isLoading: intelligenceLoading } = useQuery<CollectionIntelligenceReport>({
+    queryKey: ['acquisition', 'collection-intelligence'],
+    queryFn: getCollectionIntelligenceReport,
+  })
+
   // Mutations
   const addMutation = useMutation({
     mutationFn: addToSelectionList,
@@ -124,6 +134,15 @@ export default function SelectionListPage(): React.ReactElement {
       setSelectedFund(null)
     },
     onError: () => toast.error('Failed to create purchase order'),
+  })
+
+  const addInsightMutation = useMutation({
+    mutationFn: addInsightToPurchaseConsideration,
+    onSuccess: () => {
+      toast.success('Added to purchase consideration')
+      queryClient.invalidateQueries({ queryKey: ['acquisition', 'selection-list'] })
+    },
+    onError: () => toast.error('Failed to add to selection list'),
   })
 
   const resetForm = () => {
@@ -231,6 +250,17 @@ export default function SelectionListPage(): React.ReactElement {
 
   const pendingCount = selectionData?.items.filter(i => i.status === 'pending').length ?? 0
 
+  const addInsight = (item: CollectionInsightItem) => {
+    addInsightMutation.mutate({
+      title: item.title,
+      author: item.author || undefined,
+      isbn: item.isbn || undefined,
+      notes: `${item.reason} (Source: ${item.source})`,
+      source: 'manual',
+      source_id: item.key,
+    })
+  }
+
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -261,6 +291,52 @@ export default function SelectionListPage(): React.ReactElement {
               Add Item
             </button>
           </div>
+        </div>
+
+
+        <div className="mb-8 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-5">
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-lsc-orange" />
+            Intelligent Collection Development
+          </h2>
+          <p className="text-earth-600 dark:text-earth-400 mt-1">Stop guessing what to buy: demand, hold pressure, gaps, peer signals, and one-click purchase consideration.</p>
+
+          {intelligenceLoading ? (
+            <div className="py-6 text-earth-600 dark:text-earth-400 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading intelligence report…</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+              {[
+                ['Patrons searched but missing', intelligenceData?.patrons_searched_missing || []],
+                ["Popular titles we don't own", intelligenceData?.popular_titles_not_owned || []],
+                ['Series with missing volumes', intelligenceData?.series_missing_volumes || []],
+                ['High hold-ratio items', intelligenceData?.high_hold_ratio_items || []],
+                ['Outdated subjects (>10y avg age)', intelligenceData?.outdated_subjects || []],
+                ['Peer library gaps', intelligenceData?.peer_library_gaps || []],
+                ['Award winners missing', intelligenceData?.missing_award_winners || []],
+                ['Trending topics without coverage', intelligenceData?.trending_topics_without_coverage || []],
+              ].map(([label, items]) => (
+                <div key={label as string} className="rounded-lg border border-earth-200 dark:border-earth-700 p-3">
+                  <div className="font-medium text-earth-900 dark:text-earth-100 mb-2">{label as string} <span className="text-sm text-earth-500">({(items as CollectionInsightItem[]).length})</span></div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto">
+                    {(items as CollectionInsightItem[]).slice(0, 5).map((item) => (
+                      <div key={item.key} className="rounded-md bg-earth-50 dark:bg-earth-900/40 p-2">
+                        <div className="text-sm font-medium text-earth-900 dark:text-earth-100">{item.title}</div>
+                        <div className="text-xs text-earth-600 dark:text-earth-400">{item.reason}</div>
+                        <button
+                          onClick={() => addInsight(item)}
+                          disabled={addInsightMutation.isPending}
+                          className="mt-2 text-xs px-2 py-1 rounded bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                        >
+                          One-click add to purchase consideration
+                        </button>
+                      </div>
+                    ))}
+                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-earth-500">No signals right now.</div>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Filters */}
