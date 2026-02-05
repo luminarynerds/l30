@@ -347,6 +347,101 @@ class BranchClosureResponse(BranchClosureBase):
     branch_id: int
     created_by_id: int | None = None
     created_at: datetime
+    updated_by_id: int | None = None
+    updated_at: datetime | None = None
+
+    # Closure management status
+    patrons_with_holds_notified: bool = False
+    staff_notified: bool = False
+    partner_organizations_notified: bool = False
+    website_updated: bool = False
+    phone_message_updated: bool = False
+    social_media_updated: bool = False
+    google_maps_updated: bool = False
+    apple_maps_updated: bool = False
+    events_canceled: bool = False
+    programs_rescheduled: bool = False
+    closure_documentation: str | None = None
+    reopening_announcement: str | None = None
+
+
+class CloseTodayRequest(BaseModel):
+    """Request to close a branch immediately for today."""
+    reason: str = Field(..., min_length=1, max_length=255, description="Brief reason for closure")
+    closure_documentation: str | None = Field(None, description="Detailed documentation")
+    send_notifications: bool = True
+    cancel_events: bool = True
+    update_external_services: bool = True
+
+
+class ClosureStatusResponse(BaseModel):
+    """Comprehensive status of a closure."""
+    model_config = ConfigDict(from_attributes=True)
+
+    closure: BranchClosureResponse
+    notifications: dict[str, bool]
+    external_services: dict[str, bool]
+    event_management: dict[str, bool]
+
+
+class ClosureCompletionStatus(BaseModel):
+    """Summary of closure completion status."""
+    patrons_notified: bool
+    staff_notified: bool
+    partners_notified: bool
+    website_updated: bool
+    phone_updated: bool
+    social_media_updated: bool
+    maps_updated: bool
+    events_handled: bool
+    all_complete: bool
+
+
+class UpdateExternalServicesRequest(BaseModel):
+    """Request to update external services."""
+    website: bool = False
+    phone_message: bool = False
+    social_media: bool = False
+    google_maps: bool = False
+    apple_maps: bool = False
+
+
+class NotifyPartnersRequest(BaseModel):
+    """Request to notify partner organizations."""
+    partner_list: list[str] | None = None
+
+
+class ScheduleReopeningRequest(BaseModel):
+    """Request to schedule reopening announcement."""
+    reopening_announcement: str = Field(..., min_length=1, description="Reopening message")
+
+
+class PatronWithHolds(BaseModel):
+    """Patron with holds ready during closure."""
+    patron_id: int
+    patron_name: str
+    patron_email: str | None = None
+    item_title: str
+    hold_placed_at: str | None = None
+
+
+class AffectedEvent(BaseModel):
+    """Event affected by closure."""
+    event_id: int
+    title: str
+    start_time: str | None = None
+    end_time: str | None = None
+    location: str | None = None
+    category: str | None = None
+    audience: str | None = None
+
+
+class StaffMember(BaseModel):
+    """Staff member to be notified."""
+    staff_id: int
+    name: str
+    email: str | None = None
+    role: str | None = None
 
 
 # =============================================================================
