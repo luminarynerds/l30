@@ -1,0 +1,540 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  Shield,
+  ChevronLeft,
+  Plus,
+  X,
+  Loader2,
+  Clock,
+  BarChart3,
+  AlertTriangle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Filter,
+  Zap,
+  DollarSign,
+} from "lucide-react"
+import toast from "react-hot-toast"
+import { emergencyOperationsAPI } from "../services/emergency-operations-api"
+
+interface ServicePriority {
+  id: number
+  service_name: string
+  service_description?: string | null
+  service_category: string
+  priority: string
+  rto_minutes: number
+  rpo_minutes: number
+  max_acceptable_downtime: number
+  has_paper_process: boolean
+  has_phone_process: boolean
+  manual_workaround?: string | null
+  estimated_manual_capacity?: string | null
+  required_staff_roles?: string[] | null
+  required_equipment?: string[] | null
+  critical_forms?: string[] | null
+}
+
+export default function EmergencyOperationsServicePriorityPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [services, setServices] = useState<ServicePriority[]>([])
+  const [filterPriority, setFilterPriority] = useState<string | null>(null)
+  const [filterCategory, setFilterCategory] = useState<string | null>(null)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [expandedService, setExpandedService] = useState<number | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
+
+  const [form, setForm] = useState({
+    service_name: "",
+    service_description: "",
+    service_category: "",
+    priority: "",
+    rto_minutes: 60,
+    rpo_minutes: 30,
+    max_acceptable_downtime: 60,
+    manual_workaround: "",
+    required_staff_roles: [] as string[],
+    critical_forms: [] as string[],
+  })
+
+  const categories = [
+    "Circulation",
+    "Catalog",
+    "Patron Services",
+    "Events",
+    "Learning",
+    "Communications",
+    "Administration",
+  ]
+
+  const priorities = [
+    { id: "critical", label: "Critical", color: "bg-red-100 text-red-800 border-red-300" },
+    { id: "high", label: "High", color: "bg-orange-100 text-orange-800 border-orange-300" },
+    { id: "medium", label: "Medium", color: "bg-yellow-100 text-yellow-800 border-yellow-300" },
+    { id: "low", label: "Low", color: "bg-green-100 text-green-800 border-green-300" },
+  ]
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/auth/login")
+      return
+    }
+
+    if (!["admin", "director"].includes(user?.role?.toLowerCase())) {
+      navigate("/")
+      return
+    }
+
+    setIsLoading(false)
+  }, [isAuthenticated, user?.role, navigate])
+
+  const handleCreateService = async () => {
+    if (!form.service_name || !form.service_category || !form.priority) {
+      toast.error("Please fill in all required fields")
+      return
+    }
+
+    try {
+      setIsSaving(true)
+      await emergencyOperationsAPI.serviceContinuity.createServicePriority({
+        service_name: form.service_name,
+        service_description: form.service_description,
+        service_category: form.service_category,
+        priority: form.priority,
+        rto_minutes: form.rto_minutes,
+        rpo_minutes: form.rpo_minutes,
+        max_acceptable_downtime: form.max_acceptable_downtime,
+        manual_workaround: form.manual_workaround || undefined,
+        required_staff_roles: form.required_staff_roles.length > 0 ? form.required_staff_roles : undefined,
+        critical_forms: form.critical_forms.length > 0 ? form.critical_forms : undefined,
+      })
+
+      toast.success("Service priority created successfully")
+      setShowCreateModal(false)
+      resetForm()
+    } catch (error) {
+      console.error("Error creating service:", error)
+      toast.error("Failed to create service priority")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const resetForm = () => {
+    setForm({
+      service_name: "",
+      service_description: "",
+      service_category: "",
+      priority: "",
+      rto_minutes: 60,
+      rpo_minutes: 30,
+      max_acceptable_downtime: 60,
+      manual_workaround: "",
+      required_staff_roles: [],
+      critical_forms: [],
+    })
+  }
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
+  const filteredServices = services.filter((service) => {
+    if (filterPriority && service.priority !== filterPriority) return false
+    if (filterCategory && service.service_category !== filterCategory) return false
+    return true
+  })
+
+  const priorityCounts = {
+    critical: services.filter((s) => s.priority === "critical").length,
+    high: services.filter((s) => s.priority === "high").length,
+    medium: services.filter((s) => s.priority === "medium").length,
+    low: services.filter((s) => s.priority === "low").length,
+  }
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      <StaffSidebar />
+
+      <div className="flex-1 p-8">
+        {/* Header */}
+        <div className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-blue-600">
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+            <div>
+              <h1 className="text-4xl font-bold text-gray-900">Service Continuity Priorities</h1>
+              <p className="text-gray-600 mt-1">Recovery Time Objectives (RTO) and Recovery Point Objectives (RPO)</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold flex items-center gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Add Service
+          </button>
+        </div>
+
+        {/* Priority Summary */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="bg-red-50 border-2 border-red-300 rounded-lg p-6">
+            <div className="text-3xl font-bold text-red-600">{priorityCounts.critical}</div>
+            <div className="text-sm font-semibold text-red-900">Critical Services</div>
+            <p className="text-xs text-red-700 mt-1">RTO: 0-1 hour</p>
+          </div>
+
+          <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-6">
+            <div className="text-3xl font-bold text-orange-600">{priorityCounts.high}</div>
+            <div className="text-sm font-semibold text-orange-900">High Priority</div>
+            <p className="text-xs text-orange-700 mt-1">RTO: 1-4 hours</p>
+          </div>
+
+          <div className="bg-yellow-50 border-2 border-yellow-300 rounded-lg p-6">
+            <div className="text-3xl font-bold text-yellow-600">{priorityCounts.medium}</div>
+            <div className="text-sm font-semibold text-yellow-900">Medium Priority</div>
+            <p className="text-xs text-yellow-700 mt-1">RTO: 4-24 hours</p>
+          </div>
+
+          <div className="bg-green-50 border-2 border-green-300 rounded-lg p-6">
+            <div className="text-3xl font-bold text-green-600">{priorityCounts.low}</div>
+            <div className="text-sm font-semibold text-green-900">Low Priority</div>
+            <p className="text-xs text-green-700 mt-1">RTO: 24+ hours</p>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-4 mb-6 flex gap-4 flex-wrap items-end">
+          <div>
+            <label className="block font-semibold mb-2 text-sm">Filter by Priority</label>
+            <select
+              value={filterPriority || ""}
+              onChange={(e) => setFilterPriority(e.target.value || null)}
+              className="p-2 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+            >
+              <option value="">All Priorities</option>
+              {priorities.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-semibold mb-2 text-sm">Filter by Category</label>
+            <select
+              value={filterCategory || ""}
+              onChange={(e) => setFilterCategory(e.target.value || null)}
+              className="p-2 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+            >
+              <option value="">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            onClick={() => {
+              setFilterPriority(null)
+              setFilterCategory(null)
+            }}
+            className="px-3 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg transition-colors text-sm font-semibold"
+          >
+            Clear Filters
+          </button>
+        </div>
+
+        {/* Services List */}
+        {filteredServices.length > 0 ? (
+          <div className="space-y-4">
+            {filteredServices.map((service) => {
+              const priorityConfig = priorities.find((p) => p.id === service.priority)
+              return (
+                <div
+                  key={service.id}
+                  className={`bg-white rounded-lg border-2 p-6 hover:shadow-lg transition-shadow cursor-pointer ${priorityConfig?.color}`}
+                  onClick={() => setExpandedService(expandedService === service.id ? null : service.id)}
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-gray-900">{service.service_name}</h3>
+                      {service.service_description && (
+                        <p className="text-sm text-gray-600 mt-1">{service.service_description}</p>
+                      )}
+                    </div>
+
+                    {expandedService === service.id ? (
+                      <EyeOff className="w-5 h-5 text-gray-600 ml-3 flex-shrink-0" />
+                    ) : (
+                      <Eye className="w-5 h-5 text-gray-600 ml-3 flex-shrink-0" />
+                    )}
+                  </div>
+
+                  {/* Key Metrics */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+                    <div className="p-3 bg-white rounded border-2 border-gray-200">
+                      <div className="text-xs font-semibold text-gray-600">RTO</div>
+                      <div className="text-lg font-bold text-gray-900 flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        {service.rto_minutes}min
+                      </div>
+                    </div>
+
+                    <div className="p-3 bg-white rounded border-2 border-gray-200">
+                      <div className="text-xs font-semibold text-gray-600">RPO</div>
+                      <div className="text-lg font-bold text-gray-900 flex items-center gap-1">
+                        <BarChart3 className="w-4 h-4" />
+                        {service.rpo_minutes}min
+                      </div>
+                    </div>
+
+                    <div className="p-3 bg-white rounded border-2 border-gray-200">
+                      <div className="text-xs font-semibold text-gray-600">Category</div>
+                      <div className="text-lg font-bold text-gray-900">{service.service_category}</div>
+                    </div>
+
+                    <div className="p-3 bg-white rounded border-2 border-gray-200">
+                      <div className="text-xs font-semibold text-gray-600">Fallback</div>
+                      <div className="text-sm font-bold text-gray-900">
+                        {service.has_paper_process || service.has_phone_process ? (
+                          <CheckCircle2 className="w-5 h-5 text-green-600" />
+                        ) : (
+                          <AlertTriangle className="w-5 h-5 text-red-600" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Expanded Details */}
+                  {expandedService === service.id && (
+                    <div className="mt-4 pt-4 border-t-2 border-gray-300 space-y-3">
+                      {service.manual_workaround && (
+                        <div>
+                          <h4 className="font-semibold text-gray-900 mb-2">Manual Workaround:</h4>
+                          <p className="text-sm text-gray-700 bg-white p-3 rounded border border-gray-200">
+                            {service.manual_workaround}
+                          </p>
+                        </div>
+                      )}
+
+                      {(service.has_paper_process || service.has_phone_process) && (
+                        <div>
+                          <h4 className="font-semibold text-gray-900 mb-2">Fallback Procedures:</h4>
+                          <div className="flex gap-2">
+                            {service.has_paper_process && (
+                              <span className="px-3 py-1 bg-white rounded border-2 border-gray-300 text-sm font-semibold">
+                                📋 Paper Forms
+                              </span>
+                            )}
+                            {service.has_phone_process && (
+                              <span className="px-3 py-1 bg-white rounded border-2 border-gray-300 text-sm font-semibold">
+                                ☎️ Phone Process
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {service.required_staff_roles && service.required_staff_roles.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold text-gray-900 mb-2">Required Staff:</h4>
+                          <div className="flex flex-wrap gap-1">
+                            {service.required_staff_roles.map((role) => (
+                              <span
+                                key={role}
+                                className="px-2 py-1 bg-white rounded border border-gray-300 text-xs font-semibold"
+                              >
+                                {role}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {service.critical_forms && service.critical_forms.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold text-gray-900 mb-2">Critical Forms:</h4>
+                          <div className="flex flex-wrap gap-1">
+                            {service.critical_forms.map((form) => (
+                              <span
+                                key={form}
+                                className="px-2 py-1 bg-white rounded border border-gray-300 text-xs font-semibold"
+                              >
+                                {form}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="bg-green-50 border-2 border-green-200 rounded-lg p-8 text-center">
+            <Shield className="w-12 h-12 text-green-600 mx-auto mb-3" />
+            <p className="text-gray-700 font-semibold">No services configured yet</p>
+            <p className="text-gray-600 text-sm mt-1">Add services to establish your continuity priorities</p>
+          </div>
+        )}
+      </div>
+
+      {/* Create Service Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-2xl w-full mx-4 my-8 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold flex items-center gap-2">
+                <Shield className="w-6 h-6 text-green-600" />
+                Add Service Priority
+              </h2>
+              <button onClick={() => setShowCreateModal(false)}>
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="space-y-4 max-h-[70vh] overflow-y-auto">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-semibold mb-2">Service Name *</label>
+                  <input
+                    type="text"
+                    value={form.service_name}
+                    onChange={(e) => setForm({ ...form, service_name: e.target.value })}
+                    placeholder="e.g., Circulation System"
+                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold mb-2">Category *</label>
+                  <select
+                    value={form.service_category}
+                    onChange={(e) => setForm({ ...form, service_category: e.target.value })}
+                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  >
+                    <option value="">Select...</option>
+                    {categories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Description</label>
+                <textarea
+                  value={form.service_description}
+                  onChange={(e) => setForm({ ...form, service_description: e.target.value })}
+                  placeholder="Describe the service..."
+                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  rows={2}
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Priority Level *</label>
+                <select
+                  value={form.priority}
+                  onChange={(e) => setForm({ ...form, priority: e.target.value })}
+                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                >
+                  <option value="">Select...</option>
+                  {priorities.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <label className="block font-semibold mb-2">RTO (minutes)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.rto_minutes}
+                    onChange={(e) => setForm({ ...form, rto_minutes: parseInt(e.target.value) || 0 })}
+                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold mb-2">RPO (minutes)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.rpo_minutes}
+                    onChange={(e) => setForm({ ...form, rpo_minutes: parseInt(e.target.value) || 0 })}
+                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold mb-2">Max Downtime</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.max_acceptable_downtime}
+                    onChange={(e) => setForm({ ...form, max_acceptable_downtime: parseInt(e.target.value) || 0 })}
+                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Manual Workaround</label>
+                <textarea
+                  value={form.manual_workaround}
+                  onChange={(e) => setForm({ ...form, manual_workaround: e.target.value })}
+                  placeholder="Describe manual backup procedures..."
+                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  rows={2}
+                />
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={() => setShowCreateModal(false)}
+                  disabled={isSaving}
+                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateService}
+                  disabled={isSaving}
+                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                  Add Service
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
