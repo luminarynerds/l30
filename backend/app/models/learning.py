@@ -267,6 +267,36 @@ class UserPreferences(Base):
     )  # anxiety-free mode - hide XP, badges, leaderboards
     preferred_content_variant = Column(String(20), default="default")
 
+    # Personalization features
+    # Dashboard layout customization
+    dashboard_layout = Column(JSONB, default={})  # custom dashboard widget configuration
+    sidebar_collapsed = Column(Boolean, default=False)
+    compact_mode = Column(Boolean, default=False)
+
+    # Favorite actions and shortcuts
+    favorite_actions = Column(JSONB, default=[])  # list of pinned favorite action IDs
+    action_shortcuts = Column(JSONB, default={})  # custom keyboard shortcut mappings
+
+    # Notification preferences
+    notification_preferences = Column(JSONB, default={})  # notification type preferences
+    email_digests_enabled = Column(Boolean, default=True)
+    digest_frequency = Column(String(20), default="daily")  # daily, weekly, monthly
+    quiet_hours_start = Column(String(5))  # HH:MM format
+    quiet_hours_end = Column(String(5))  # HH:MM format
+
+    # Workflow and productivity settings
+    workflow_templates = Column(JSONB, default=[])  # saved workflow templates
+    default_list_view = Column(String(20), default="grid")  # grid, list, card
+    auto_expand_details = Column(Boolean, default=False)
+    keyboard_shortcuts_enabled = Column(Boolean, default=True)
+    search_filters_saved = Column(JSONB, default={})  # saved filter configurations
+
+    # Productivity settings
+    focus_timer_duration = Column(Integer, default=25)  # minutes
+    break_duration = Column(Integer, default=5)  # minutes
+    enable_focus_timer = Column(Boolean, default=False)
+    enable_break_reminders = Column(Boolean, default=False)
+
     updated_at = Column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
