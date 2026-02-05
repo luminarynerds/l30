@@ -23,7 +23,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, shift_swap, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines, staff_medical_emergency_alerts,
-                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, support, tech_booking, staff_tech_booking, threat_response, training,
+                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, storytime, strategic, streaming, support, tech_booking, staff_tech_booking, threat_response, training,
                      unified_search, users, walk_in_rooms, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
@@ -248,6 +248,7 @@ app.include_router(material_cost.router, prefix="/api/v1")
 app.include_router(ai_tools.router, prefix="/api/v1")
 app.include_router(knowledge_base.router, prefix="/api/v1")
 app.include_router(announcements.router, prefix="/api/v1")
+app.include_router(storytime.router, prefix="/api/v1")
 app.include_router(api_status.router, prefix="/api/v1")
 app.include_router(community.router, prefix="/api/v1")
 app.include_router(organization_features.router, prefix="/api/v1")
