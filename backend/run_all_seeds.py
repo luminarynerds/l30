@@ -26,6 +26,7 @@ SEED_SCRIPTS = [
 
     # Phase 3: Circulation and holds (depends on users + catalog)
     ("seed_active_checkouts.py", "Checkouts, holds, and circulation data"),
+    ("seed_diverse_patrons.py", "Diverse patron scenarios (suspended, blocked, with holds, etc)"),
 
     # Phase 4: Additional resources
     ("seed_databases_new.py", "Database subscriptions"),
