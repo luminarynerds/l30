@@ -11,7 +11,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
                      ai_tools, announcements, annual_reports, api_status, audit_logs, audit_reversal, auth, bibframe_catalog, board, book_challenges,
                      book_clubs, board_committees, board_motions, board_public_comments, board_reports, branches, cannabis_strains, card_applications, catalog,
-                     cipa_compliance, circulation, compliance, consortiums, content_flags, edi, emergency_routing, end_of_day, financial_reports,
+                     cipa_compliance, circulation, compliance, consortiums, content_flags, edi, emergency_operations, emergency_routing, end_of_day, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
                      homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
                      indie_admin_advanced, indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
@@ -214,6 +214,7 @@ app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
 app.include_router(circulation.router, prefix="/api/v1")
 app.include_router(emergency_routing.router)
+app.include_router(emergency_operations.router, prefix="/api/v1")
 app.include_router(learning.router, prefix="/api/v1")
 app.include_router(staff.router, prefix="/api/v1")
 app.include_router(reading_minutes.router, prefix="/api/v1")

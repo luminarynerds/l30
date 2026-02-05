@@ -1,0 +1,494 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  Package,
+  ChevronLeft,
+  Plus,
+  X,
+  Loader2,
+  AlertTriangle,
+  CheckCircle2,
+  AlertCircle,
+  DollarSign,
+  TrendingUp,
+  BarChart3,
+  Eye,
+  EyeOff,
+  Filter,
+  Calendar,
+  Zap,
+} from "lucide-react"
+import toast from "react-hot-toast"
+import { emergencyOperationsAPI } from "../services/emergency-operations-api"
+
+interface RecoveryProject {
+  id: number
+  project_name: string
+  project_description?: string | null
+  disaster_type: string
+  disaster_date: string
+  affected_areas: string[]
+  estimated_items_affected?: number | null
+  total_items_assessed: number
+  items_salvaged: number
+  items_lost: number
+  is_active: boolean
+  created_at: string
+}
+
+export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [projects, setProjects] = useState<RecoveryProject[]>([])
+  const [statistics, setStatistics] = useState<any>(null)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [expandedProject, setExpandedProject] = useState<number | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
+
+  const disasterTypes = [
+    { id: "fire", label: "Fire" },
+    { id: "water_damage", label: "Water Damage" },
+    { id: "mold", label: "Mold" },
+    { id: "theft", label: "Theft" },
+    { id: "vandalism", label: "Vandalism" },
+    { id: "pest_damage", label: "Pest Damage" },
+    { id: "flood", label: "Flood" },
+    { id: "other", label: "Other" },
+  ]
+
+  const [form, setForm] = useState({
+    project_name: "",
+    project_description: "",
+    disaster_type: "",
+    disaster_date: "",
+    affected_areas: [] as string[],
+    estimated_items_affected: undefined as number | undefined,
+  })
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/auth/login")
+      return
+    }
+
+    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase())) {
+      navigate("/")
+      return
+    }
+
+    loadProjects()
+  }, [isAuthenticated, user?.role, navigate])
+
+  const loadProjects = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      // In real implementation, would fetch from API
+      setProjects([])
+    } catch (error) {
+      console.error("Error loading projects:", error)
+      toast.error("Failed to load recovery projects")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  const handleCreateProject = async () => {
+    if (!form.project_name.trim() || !form.disaster_type || !form.disaster_date) {
+      toast.error("Please fill in all required fields")
+      return
+    }
+
+    try {
+      setIsSaving(true)
+      await emergencyOperationsAPI.collectionRecovery.createProject({
+        project_name: form.project_name,
+        disaster_type: form.disaster_type,
+        disaster_date: form.disaster_date,
+        affected_areas: form.affected_areas,
+        estimated_items_affected: form.estimated_items_affected,
+      })
+
+      toast.success("Recovery project created successfully")
+      setShowCreateModal(false)
+      resetForm()
+      loadProjects()
+    } catch (error) {
+      console.error("Error creating project:", error)
+      toast.error("Failed to create recovery project")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const resetForm = () => {
+    setForm({
+      project_name: "",
+      project_description: "",
+      disaster_type: "",
+      disaster_date: "",
+      affected_areas: [],
+      estimated_items_affected: undefined,
+    })
+  }
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
+  const totalItems = projects.reduce((sum, p) => sum + p.total_items_assessed, 0)
+  const totalSalvaged = projects.reduce((sum, p) => sum + p.items_salvaged, 0)
+  const totalLost = projects.reduce((sum, p) => sum + p.items_lost, 0)
+  const salvageRate = totalItems > 0 ? ((totalSalvaged / totalItems) * 100).toFixed(1) : 0
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      <StaffSidebar />
+
+      <div className="flex-1 p-8">
+        {/* Header */}
+        <div className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-blue-600">
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+            <div>
+              <h1 className="text-4xl font-bold text-gray-900">Collection Recovery Projects</h1>
+              <p className="text-gray-600 mt-1">Track damaged items and recovery operations</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors font-semibold flex items-center gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Create Project
+          </button>
+        </div>
+
+        {/* Overall Statistics */}
+        {projects.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-gray-900">Total Items</h3>
+                <BarChart3 className="w-5 h-5 text-blue-600" />
+              </div>
+              <div className="text-3xl font-bold text-blue-600">{totalItems}</div>
+            </div>
+
+            <div className="bg-white rounded-lg border-2 border-green-200 p-6">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-green-900">Salvaged</h3>
+                <CheckCircle2 className="w-5 h-5 text-green-600" />
+              </div>
+              <div className="text-3xl font-bold text-green-600">{totalSalvaged}</div>
+            </div>
+
+            <div className="bg-white rounded-lg border-2 border-red-200 p-6">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-red-900">Lost/Unsalvageable</h3>
+                <AlertCircle className="w-5 h-5 text-red-600" />
+              </div>
+              <div className="text-3xl font-bold text-red-600">{totalLost}</div>
+            </div>
+
+            <div className="bg-white rounded-lg border-2 border-purple-200 p-6">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-purple-900">Salvage Rate</h3>
+                <TrendingUp className="w-5 h-5 text-purple-600" />
+              </div>
+              <div className="text-3xl font-bold text-purple-600">{salvageRate}%</div>
+            </div>
+          </div>
+        )}
+
+        {/* Recovery Projects */}
+        {projects.length > 0 ? (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold">Active Projects</h2>
+            {projects.map((project) => (
+              <div
+                key={project.id}
+                className="bg-white rounded-lg border-2 border-pink-300 p-6 hover:shadow-lg transition-shadow"
+              >
+                <div
+                  className="cursor-pointer"
+                  onClick={() => setExpandedProject(expandedProject === project.id ? null : project.id)}
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900">{project.project_name}</h3>
+                      {project.project_description && (
+                        <p className="text-sm text-gray-600 mt-1">{project.project_description}</p>
+                      )}
+                    </div>
+                    {expandedProject === project.id ? (
+                      <EyeOff className="w-5 h-5 text-gray-600" />
+                    ) : (
+                      <Eye className="w-5 h-5 text-gray-600" />
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                    <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                      <div className="text-xs text-gray-600 font-semibold">Disaster Type</div>
+                      <div className="text-lg font-bold text-gray-900 capitalize">{project.disaster_type}</div>
+                    </div>
+
+                    <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                      <div className="text-xs text-gray-600 font-semibold">Date</div>
+                      <div className="text-lg font-bold text-gray-900">
+                        {new Date(project.disaster_date).toLocaleDateString()}
+                      </div>
+                    </div>
+
+                    <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                      <div className="text-xs text-gray-600 font-semibold">Items Assessed</div>
+                      <div className="text-lg font-bold text-gray-900">{project.total_items_assessed}</div>
+                    </div>
+
+                    <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                      <div className="text-xs text-gray-600 font-semibold">Status</div>
+                      <div
+                        className={`text-lg font-bold ${
+                          project.is_active ? "text-blue-600" : "text-gray-600"
+                        }`}
+                      >
+                        {project.is_active ? "Active" : "Completed"}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Progress Bar */}
+                  <div className="mb-4">
+                    <div className="flex justify-between mb-2">
+                      <span className="font-semibold text-sm">Assessment Progress</span>
+                      <span className="text-sm text-gray-600">
+                        {project.estimated_items_affected
+                          ? (
+                              ((project.total_items_assessed /
+                                project.estimated_items_affected) *
+                              100).toFixed(1)
+                            ).toString()
+                          : "0"}
+                        %
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                      <div
+                        className="bg-pink-600 h-full transition-all"
+                        style={{
+                          width: `${
+                            project.estimated_items_affected
+                              ? (
+                                  (project.total_items_assessed /
+                                    project.estimated_items_affected) *
+                                  100
+                                ).toFixed(1)
+                              : 0
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Item Status Summary */}
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="p-3 bg-green-50 border border-green-200 rounded text-center">
+                      <div className="text-2xl font-bold text-green-600">{project.items_salvaged}</div>
+                      <div className="text-xs text-green-800 font-semibold">Salvaged</div>
+                    </div>
+                    <div className="p-3 bg-red-50 border border-red-200 rounded text-center">
+                      <div className="text-2xl font-bold text-red-600">{project.items_lost}</div>
+                      <div className="text-xs text-red-800 font-semibold">Lost</div>
+                    </div>
+                    <div className="p-3 bg-yellow-50 border border-yellow-200 rounded text-center">
+                      <div className="text-2xl font-bold text-yellow-600">
+                        {project.total_items_assessed - project.items_salvaged - project.items_lost}
+                      </div>
+                      <div className="text-xs text-yellow-800 font-semibold">Assessing</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Expanded Details */}
+                {expandedProject === project.id && (
+                  <div className="mt-4 pt-4 border-t-2 border-gray-200 space-y-4">
+                    {project.affected_areas.length > 0 && (
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-2">Affected Areas:</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {project.affected_areas.map((area) => (
+                            <span
+                              key={area}
+                              className="px-3 py-1 bg-pink-100 text-pink-800 rounded-full text-sm font-semibold"
+                            >
+                              {area}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <button
+                      onClick={() => navigate(`/emergency-operations/recovery/${project.id}/items`)}
+                      className="w-full px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors font-semibold flex items-center justify-center gap-2"
+                    >
+                      <Package className="w-4 h-4" />
+                      View Damaged Items
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="bg-pink-50 border-2 border-pink-200 rounded-lg p-8 text-center">
+            <Package className="w-12 h-12 text-pink-600 mx-auto mb-3" />
+            <p className="text-gray-700 font-semibold">No recovery projects created yet</p>
+            <p className="text-gray-600 text-sm">Create a project to begin tracking collection recovery efforts</p>
+          </div>
+        )}
+      </div>
+
+      {/* Create Project Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold flex items-center gap-2">
+                <Package className="w-6 h-6 text-pink-600" />
+                Create Recovery Project
+              </h2>
+              <button onClick={() => setShowCreateModal(false)}>
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block font-semibold mb-2">Project Name *</label>
+                <input
+                  type="text"
+                  value={form.project_name}
+                  onChange={(e) => setForm({ ...form, project_name: e.target.value })}
+                  placeholder="e.g., Water Damage - East Wing"
+                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-pink-500 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Description</label>
+                <textarea
+                  value={form.project_description}
+                  onChange={(e) => setForm({ ...form, project_description: e.target.value })}
+                  placeholder="Describe the recovery project..."
+                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-pink-500 outline-none"
+                  rows={2}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-semibold mb-2">Disaster Type *</label>
+                  <select
+                    value={form.disaster_type}
+                    onChange={(e) => setForm({ ...form, disaster_type: e.target.value })}
+                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-pink-500 outline-none"
+                  >
+                    <option value="">Select...</option>
+                    {disasterTypes.map((type) => (
+                      <option key={type.id} value={type.id}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold mb-2">Disaster Date *</label>
+                  <input
+                    type="date"
+                    value={form.disaster_date}
+                    onChange={(e) => setForm({ ...form, disaster_date: e.target.value })}
+                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-pink-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Estimated Items Affected</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={form.estimated_items_affected || ""}
+                  onChange={(e) =>
+                    setForm({ ...form, estimated_items_affected: e.target.value ? parseInt(e.target.value) : undefined })
+                  }
+                  placeholder="Estimated count of damaged items"
+                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-pink-500 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Affected Areas</label>
+                <div className="space-y-2 max-h-40 overflow-y-auto">
+                  {["Main Floor", "Children's Area", "Teen Area", "Adult Area", "Reference", "Makerspace"].map(
+                    (area) => (
+                      <label key={area} className="flex items-center gap-2 p-2 hover:bg-gray-50">
+                        <input
+                          type="checkbox"
+                          checked={form.affected_areas.includes(area)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setForm({
+                                ...form,
+                                affected_areas: [...form.affected_areas, area],
+                              })
+                            } else {
+                              setForm({
+                                ...form,
+                                affected_areas: form.affected_areas.filter((a) => a !== area),
+                              })
+                            }
+                          }}
+                        />
+                        <span>{area}</span>
+                      </label>
+                    )
+                  )}
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={() => setShowCreateModal(false)}
+                  disabled={isSaving}
+                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateProject}
+                  disabled={isSaving}
+                  className="flex-1 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                  Create Project
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

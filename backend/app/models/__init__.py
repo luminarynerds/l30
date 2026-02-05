@@ -21,6 +21,27 @@ from .emergency_alert import (
     MedicalEmergencyAlert, EmergencyAlertType, EmergencyAlertSeverity, EmergencyAlertStatus,
     StaffMedicalTraining, PatronMedicalInfo, AEDLocation, FirstAidKitLocation
 )
+from .emergency_operations import (
+    # Offline Mode & Data Sync
+    OfflineMode, OfflineModeStatus,
+    PaperBackupForm, PaperBackupSubmission,
+    DataSyncQueue,
+    # Emergency Contact Cascade
+    EmergencyContactCascade, EmergencyContact,
+    CascadeExecutionLog, CascadeContactNotification,
+    # Building Closure Communication
+    BuildingClosure, BuildingClosureReason,
+    # Service Continuity Priorities
+    ServiceContinuityPriority, ServicePriority,
+    # Collection Recovery
+    CollectionRecoveryProject, DamagedItem, DamageAssessmentStatus,
+    # Insurance Documentation
+    InsuranceDocumentation,
+    # Post-Disaster Assessment
+    PostDisasterAssessment, DisasterAssessmentPhase,
+    # Community Resource Hub
+    CommunityResourceHub
+)
 from .cohort import (Cohort, CohortMember, CohortMemberRole,
                     CohortMemberStatus, CohortTraining)
 from .community import CookieOfTheWeek, ErnieSighting, StaffBio

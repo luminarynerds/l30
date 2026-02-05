@@ -1,0 +1,537 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  WifiOff,
+  Wifi,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  ChevronLeft,
+  Save,
+  X,
+  Loader2,
+  RefreshCw,
+  FileText,
+  AlertCircle,
+} from "lucide-react"
+import toast from "react-hot-toast"
+import { emergencyOperationsAPI } from "../services/emergency-operations-api"
+
+export default function EmergencyOperationsOfflineModePage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [offlineStatus, setOfflineStatus] = useState<any>(null)
+  const [showActivateModal, setShowActivateModal] = useState(false)
+  const [showDeactivateModal, setShowDeactivateModal] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+
+  const [activateForm, setActivateForm] = useState({
+    reason: "",
+    affected_services: [] as string[],
+    affected_branches: [] as number[],
+    recovery_priority: "normal",
+    estimated_restoration: "",
+  })
+
+  const [syncData, setSyncData] = useState({
+    total_items: 0,
+    pending: 0,
+    synced: 0,
+    failed: 0,
+    pending_percentage: 0,
+  })
+
+  const services = [
+    { id: "circulation", label: "Circulation System", icon: "📚" },
+    { id: "catalog", label: "Catalog Search", icon: "🔍" },
+    { id: "patron_accounts", label: "Patron Accounts", icon: "👤" },
+    { id: "holds", label: "Hold System", icon: "🚀" },
+    { id: "renewals", label: "Renewals", icon: "🔄" },
+    { id: "events", label: "Events", icon: "📅" },
+  ]
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/auth/login")
+      return
+    }
+
+    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase())) {
+      navigate("/")
+      return
+    }
+
+    loadOfflineModeData()
+  }, [isAuthenticated, user?.role, navigate])
+
+  const loadOfflineModeData = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      const [status, syncStats] = await Promise.all([
+        emergencyOperationsAPI.offlineMode.getOfflineModeStatus(),
+        emergencyOperationsAPI.dataSync.getSyncStatistics(),
+      ])
+
+      setOfflineStatus(status)
+      setSyncData(syncStats)
+    } catch (error) {
+      console.error("Error loading offline mode data:", error)
+      toast.error("Failed to load offline mode data")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  const handleActivateOfflineMode = async () => {
+    if (!activateForm.reason.trim()) {
+      toast.error("Please provide a reason for offline mode activation")
+      return
+    }
+
+    if (activateForm.affected_services.length === 0) {
+      toast.error("Please select at least one affected service")
+      return
+    }
+
+    try {
+      setIsSaving(true)
+      await emergencyOperationsAPI.offlineMode.activateOfflineMode({
+        reason: activateForm.reason,
+        affected_services: activateForm.affected_services,
+        affected_branches: activateForm.affected_branches.length > 0 ? activateForm.affected_branches : null,
+        recovery_priority: activateForm.recovery_priority,
+        estimated_restoration: activateForm.estimated_restoration || undefined,
+      })
+
+      toast.success("Offline mode activated successfully")
+      setShowActivateModal(false)
+      setActivateForm({
+        reason: "",
+        affected_services: [],
+        affected_branches: [],
+        recovery_priority: "normal",
+        estimated_restoration: "",
+      })
+      loadOfflineModeData()
+    } catch (error) {
+      console.error("Error activating offline mode:", error)
+      toast.error("Failed to activate offline mode")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleDeactivateOfflineMode = async () => {
+    if (!offlineStatus?.mode_details?.id) return
+
+    try {
+      setIsSaving(true)
+      await emergencyOperationsAPI.offlineMode.deactivateOfflineMode(offlineStatus.mode_details.id)
+      toast.success("Offline mode deactivated. System is restoring...")
+      setShowDeactivateModal(false)
+      loadOfflineModeData()
+    } catch (error) {
+      console.error("Error deactivating offline mode:", error)
+      toast.error("Failed to deactivate offline mode")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      <StaffSidebar />
+
+      <div className="flex-1 p-8">
+        {/* Header */}
+        <div className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-blue-600">
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+            <div>
+              <h1 className="text-4xl font-bold text-gray-900">Offline Mode Management</h1>
+              <p className="text-gray-600 mt-1">Enable operations during system outages</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Current Status */}
+        <div
+          className={`mb-8 p-6 rounded-lg border-2 ${
+            offlineStatus?.is_offline
+              ? "bg-red-50 border-red-300"
+              : "bg-green-50 border-green-300"
+          }`}
+        >
+          <div className="flex items-start gap-4">
+            {offlineStatus?.is_offline ? (
+              <WifiOff className="w-8 h-8 text-red-600 mt-1 flex-shrink-0" />
+            ) : (
+              <Wifi className="w-8 h-8 text-green-600 mt-1 flex-shrink-0" />
+            )}
+            <div className="flex-1">
+              <h2
+                className={`text-2xl font-bold ${
+                  offlineStatus?.is_offline ? "text-red-900" : "text-green-900"
+                }`}
+              >
+                {offlineStatus?.is_offline ? "OFFLINE" : "ONLINE"}
+              </h2>
+              {offlineStatus?.is_offline ? (
+                <div className="mt-3 space-y-2 text-red-800">
+                  <p>
+                    <strong>Reason:</strong> {offlineStatus.reason}
+                  </p>
+                  {offlineStatus.estimated_restoration && (
+                    <p>
+                      <strong>Estimated Restoration:</strong>{" "}
+                      {new Date(offlineStatus.estimated_restoration).toLocaleString()}
+                    </p>
+                  )}
+                  <p>
+                    <strong>Recovery Priority:</strong> {offlineStatus.recovery_priority}
+                  </p>
+                  <p>
+                    <strong>Pending Sync Items:</strong> {offlineStatus.pending_sync_items}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-green-800 mt-2">All systems operational. No offline mode active.</p>
+              )}
+            </div>
+            <div className="flex gap-2 flex-shrink-0">
+              {!offlineStatus?.is_offline ? (
+                <button
+                  onClick={() => setShowActivateModal(true)}
+                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold flex items-center gap-2"
+                >
+                  <AlertTriangle className="w-4 h-4" />
+                  Activate Offline Mode
+                </button>
+              ) : (
+                <button
+                  onClick={() => setShowDeactivateModal(true)}
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold flex items-center gap-2"
+                >
+                  <Wifi className="w-4 h-4" />
+                  Deactivate Offline Mode
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {offlineStatus?.is_offline && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            {/* Sync Statistics */}
+            <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+              <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                <RefreshCw className="w-5 h-5 text-blue-600" />
+                Data Synchronization Progress
+              </h3>
+
+              <div className="space-y-4">
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <span className="font-semibold">{syncData.pending_percentage.toFixed(1)}% Complete</span>
+                    <span className="text-sm text-gray-600">
+                      {syncData.synced} of {syncData.total_items}
+                    </span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                    <div
+                      className="bg-blue-600 h-full transition-all duration-300"
+                      style={{ width: `${100 - syncData.pending_percentage}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mt-4">
+                  <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                    <div className="text-2xl font-bold text-blue-600">{syncData.synced}</div>
+                    <div className="text-sm text-blue-800">Synced</div>
+                  </div>
+                  <div className="bg-yellow-50 p-3 rounded border border-yellow-200">
+                    <div className="text-2xl font-bold text-yellow-600">{syncData.pending}</div>
+                    <div className="text-sm text-yellow-800">Pending</div>
+                  </div>
+                  <div className="bg-red-50 p-3 rounded border border-red-200">
+                    <div className="text-2xl font-bold text-red-600">{syncData.failed}</div>
+                    <div className="text-sm text-red-800">Failed</div>
+                  </div>
+                  <div className="bg-gray-50 p-3 rounded border border-gray-200">
+                    <div className="text-2xl font-bold text-gray-600">{syncData.total_items}</div>
+                    <div className="text-sm text-gray-800">Total Items</div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => navigate("/emergency-operations/data-sync")}
+                  className="w-full mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+                >
+                  View Detailed Sync
+                </button>
+              </div>
+            </div>
+
+            {/* Affected Services */}
+            <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+              <h3 className="text-xl font-bold mb-4">Affected Services</h3>
+
+              <div className="space-y-2">
+                {offlineStatus?.affected_services?.map((service: string) => (
+                  <div key={service} className="flex items-center gap-3 p-3 bg-gray-50 rounded border border-gray-200">
+                    <AlertCircle className="w-5 h-5 text-orange-600" />
+                    <span className="font-semibold text-gray-800">{service}</span>
+                  </div>
+                ))}
+              </div>
+
+              {offlineStatus?.affected_branches && offlineStatus.affected_branches.length > 0 && (
+                <div className="mt-6">
+                  <h4 className="font-semibold mb-3">Affected Branches</h4>
+                  <div className="space-y-2">
+                    {offlineStatus.affected_branches.map((branch: number) => (
+                      <div
+                        key={branch}
+                        className="flex items-center gap-3 p-2 bg-blue-50 rounded border border-blue-200"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                        <span className="text-gray-800">Branch {branch}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Paper Backup Information */}
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-6 mb-8">
+          <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+            <FileText className="w-5 h-5 text-orange-600" />
+            Paper Backup Procedures
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-3">
+              <h4 className="font-semibold text-gray-900">Available During Offline Mode:</h4>
+              <ul className="space-y-2 text-sm text-gray-700">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  <span>Paper-based checkout and return procedures</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  <span>Manual hold and renewal processing</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  <span>Patron information lookup via backup system</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  <span>Transaction logging for later sync</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 rounded p-4">
+              <h4 className="font-semibold text-blue-900 mb-3">Quick Links</h4>
+              <div className="space-y-2">
+                <button
+                  onClick={() => navigate("/emergency-operations/paper-backup")}
+                  className="w-full text-left px-3 py-2 bg-white hover:bg-blue-100 rounded border border-blue-300 transition-colors text-blue-900 font-semibold"
+                >
+                  View Paper Forms
+                </button>
+                <button
+                  onClick={() => navigate("/emergency-operations/recovery")}
+                  className="w-full text-left px-3 py-2 bg-white hover:bg-blue-100 rounded border border-blue-300 transition-colors text-blue-900 font-semibold"
+                >
+                  View Pending Submissions
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Offline Instructions */}
+        <div className="bg-yellow-50 border-2 border-yellow-300 rounded-lg p-6">
+          <h3 className="font-bold text-yellow-900 mb-3 flex items-center gap-2">
+            <AlertTriangle className="w-5 h-5" />
+            Staff Instructions During Offline Mode
+          </h3>
+          <ol className="space-y-2 text-sm text-yellow-900 list-decimal list-inside">
+            <li>Print paper backup forms for all transactions</li>
+            <li>Record all patron activity on paper forms</li>
+            <li>Verify patron information manually from backup records</li>
+            <li>Store completed forms in secure location</li>
+            <li>Prepare for automatic sync when system comes back online</li>
+            <li>Contact management with questions or issues</li>
+          </ol>
+        </div>
+      </div>
+
+      {/* Activate Offline Mode Modal */}
+      {showActivateModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-lg w-full mx-4 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold flex items-center gap-2">
+                <WifiOff className="w-6 h-6 text-red-600" />
+                Activate Offline Mode
+              </h2>
+              <button onClick={() => setShowActivateModal(false)}>
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block font-semibold mb-2">Reason for Offline Mode *</label>
+                <textarea
+                  value={activateForm.reason}
+                  onChange={(e) => setActivateForm({ ...activateForm, reason: e.target.value })}
+                  placeholder="e.g., Power outage, Internet connectivity issue, System maintenance"
+                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+                  rows={3}
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Affected Services *</label>
+                <div className="space-y-2 max-h-40 overflow-y-auto">
+                  {services.map((service) => (
+                    <label key={service.id} className="flex items-center gap-2 p-2 hover:bg-gray-50">
+                      <input
+                        type="checkbox"
+                        checked={activateForm.affected_services.includes(service.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setActivateForm({
+                              ...activateForm,
+                              affected_services: [...activateForm.affected_services, service.id],
+                            })
+                          } else {
+                            setActivateForm({
+                              ...activateForm,
+                              affected_services: activateForm.affected_services.filter((s) => s !== service.id),
+                            })
+                          }
+                        }}
+                      />
+                      <span>{service.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Recovery Priority</label>
+                <select
+                  value={activateForm.recovery_priority}
+                  onChange={(e) => setActivateForm({ ...activateForm, recovery_priority: e.target.value })}
+                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+                >
+                  <option value="critical">Critical</option>
+                  <option value="high">High</option>
+                  <option value="normal">Normal</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Estimated Restoration Time</label>
+                <input
+                  type="datetime-local"
+                  value={activateForm.estimated_restoration}
+                  onChange={(e) => setActivateForm({ ...activateForm, estimated_restoration: e.target.value })}
+                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+                />
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={() => setShowActivateModal(false)}
+                  disabled={isSaving}
+                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleActivateOfflineMode}
+                  disabled={isSaving}
+                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <WifiOff className="w-4 h-4" />}
+                  Activate Offline Mode
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Deactivate Offline Mode Modal */}
+      {showDeactivateModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-md w-full mx-4 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold flex items-center gap-2">
+                <Wifi className="w-6 h-6 text-green-600" />
+                Deactivate Offline Mode
+              </h2>
+              <button onClick={() => setShowDeactivateModal(false)}>
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <p className="text-gray-700 mb-4">
+              Are you sure? Deactivating offline mode will:
+            </p>
+
+            <ul className="space-y-2 text-sm text-gray-700 mb-6 list-disc list-inside">
+              <li>End paper backup procedures</li>
+              <li>Begin automatic data synchronization</li>
+              <li>Process {syncData.pending} pending items</li>
+              <li>Resume normal system operations</li>
+            </ul>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowDeactivateModal(false)}
+                disabled={isSaving}
+                className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeactivateOfflineMode}
+                disabled={isSaving}
+                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wifi className="w-4 h-4" />}
+                Deactivate
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

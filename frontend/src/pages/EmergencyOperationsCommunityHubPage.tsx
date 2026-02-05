@@ -1,0 +1,605 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  Users,
+  ChevronLeft,
+  Plus,
+  X,
+  Loader2,
+  AlertTriangle,
+  Power,
+  MapPin,
+  Zap,
+  Wifi,
+  Droplet,
+  ShoppingCart,
+  Shield,
+  Armchair,
+  CheckCircle2,
+  AlertCircle,
+  TrendingUp,
+  Edit2,
+} from "lucide-react"
+import toast from "react-hot-toast"
+import { emergencyOperationsAPI } from "../services/emergency-operations-api"
+
+interface HubData {
+  id: number
+  hub_name: string
+  branch_id: number
+  location_description: string
+  hub_purposes: string[]
+  emergency_types: string[]
+  max_capacity: number
+  is_active: boolean
+  activated_at?: string | null
+  deactivated_at?: string | null
+  activation_reason?: string | null
+  activation_message?: string | null
+  current_capacity_used: number
+  visitors_served_count: number
+  supplies_stocked: boolean
+  equipment_tested: boolean
+  staff_trained: boolean
+  created_at: string
+}
+
+export default function EmergencyOperationsCommunityHubPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [hubs, setHubs] = useState<HubData[]>([])
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [showActivateModal, setShowActivateModal] = useState(false)
+  const [selectedHub, setSelectedHub] = useState<HubData | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
+
+  const hubPurposes = [
+    { id: "emergency_shelter", label: "Emergency Shelter" },
+    { id: "charging_station", label: "Charging Station" },
+    { id: "food_water", label: "Food & Water Distribution" },
+    { id: "medical_services", label: "Medical Services" },
+    { id: "communication_hub", label: "Communication Hub" },
+    { id: "information_center", label: "Information Center" },
+    { id: "wifi_access", label: "WiFi Access" },
+    { id: "restroom_facilities", label: "Restroom Facilities" },
+  ]
+
+  const emergencyTypes = [
+    { id: "natural_disaster", label: "Natural Disaster" },
+    { id: "power_outage", label: "Power Outage" },
+    { id: "pandemic", label: "Pandemic/Health Crisis" },
+    { id: "infrastructure_failure", label: "Infrastructure Failure" },
+    { id: "security_incident", label: "Security Incident" },
+    { id: "weather_emergency", label: "Weather Emergency" },
+    { id: "utility_failure", label: "Utility Failure" },
+    { id: "community_crisis", label: "Community Crisis" },
+  ]
+
+  const [form, setForm] = useState({
+    hub_name: "",
+    location_description: "",
+    hub_purposes: [] as string[],
+    emergency_types: [] as string[],
+    max_capacity: 50,
+    volunteer_coordinator_id: undefined as number | undefined,
+  })
+
+  const [activateForm, setActivateForm] = useState({
+    activation_reason: "",
+    activation_message: "",
+  })
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/auth/login")
+      return
+    }
+
+    if (!["admin", "director"].includes(user?.role?.toLowerCase())) {
+      navigate("/")
+      return
+    }
+
+    loadHubs()
+  }, [isAuthenticated, user?.role, navigate])
+
+  const loadHubs = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      const data = await emergencyOperationsAPI.communityResourceHub.getActiveHubs()
+      setHubs(data)
+    } catch (error) {
+      console.error("Error loading hubs:", error)
+      toast.error("Failed to load community hubs")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  const handleCreateHub = async () => {
+    if (!form.hub_name.trim() || !form.location_description.trim()) {
+      toast.error("Please fill in all required fields")
+      return
+    }
+
+    if (form.hub_purposes.length === 0) {
+      toast.error("Please select at least one hub purpose")
+      return
+    }
+
+    if (form.emergency_types.length === 0) {
+      toast.error("Please select at least one emergency type")
+      return
+    }
+
+    try {
+      setIsSaving(true)
+      await emergencyOperationsAPI.communityResourceHub.createHub({
+        hub_name: form.hub_name,
+        branch_id: 1, // Placeholder - would need branch selector
+        location_description: form.location_description,
+        hub_purposes: form.hub_purposes,
+        emergency_types: form.emergency_types,
+        max_capacity: form.max_capacity,
+        volunteer_coordinator_id: form.volunteer_coordinator_id,
+      })
+
+      toast.success("Community hub created successfully")
+      setShowCreateModal(false)
+      resetForm()
+      loadHubs()
+    } catch (error) {
+      console.error("Error creating hub:", error)
+      toast.error("Failed to create community hub")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleActivateHub = async () => {
+    if (!selectedHub || !activateForm.activation_reason.trim()) {
+      toast.error("Please provide activation reason")
+      return
+    }
+
+    try {
+      setIsSaving(true)
+      await emergencyOperationsAPI.communityResourceHub.activateHub(selectedHub.id, {
+        activation_reason: activateForm.activation_reason,
+        activation_message: activateForm.activation_message,
+      })
+
+      toast.success("Community hub activated successfully")
+      setShowActivateModal(false)
+      setActivateForm({ activation_reason: "", activation_message: "" })
+      loadHubs()
+    } catch (error) {
+      console.error("Error activating hub:", error)
+      toast.error("Failed to activate community hub")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleDeactivateHub = async (hubId: number) => {
+    try {
+      setIsSaving(true)
+      await emergencyOperationsAPI.communityResourceHub.deactivateHub(hubId)
+      toast.success("Community hub deactivated")
+      loadHubs()
+    } catch (error) {
+      console.error("Error deactivating hub:", error)
+      toast.error("Failed to deactivate hub")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const resetForm = () => {
+    setForm({
+      hub_name: "",
+      location_description: "",
+      hub_purposes: [],
+      emergency_types: [],
+      max_capacity: 50,
+      volunteer_coordinator_id: undefined,
+    })
+  }
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      <StaffSidebar />
+
+      <div className="flex-1 p-8">
+        {/* Header */}
+        <div className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-blue-600">
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+            <div>
+              <h1 className="text-4xl font-bold text-gray-900">Community Resource Hubs</h1>
+              <p className="text-gray-600 mt-1">Emergency community support centers</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold flex items-center gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Create Hub
+          </button>
+        </div>
+
+        {/* Active Hubs */}
+        {hubs.filter((h) => h.is_active).length > 0 ? (
+          <div className="space-y-6 mb-8">
+            <h2 className="text-2xl font-bold">Active Hubs</h2>
+            {hubs
+              .filter((h) => h.is_active)
+              .map((hub) => (
+                <div
+                  key={hub.id}
+                  className="bg-white rounded-lg border-2 border-green-300 p-6 hover:shadow-lg transition-shadow"
+                >
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Hub Info */}
+                    <div>
+                      <div className="flex items-start gap-3 mb-4">
+                        <div className="p-3 bg-green-100 rounded-lg">
+                          <Users className="w-6 h-6 text-green-600" />
+                        </div>
+                        <div>
+                          <h3 className="text-xl font-bold text-gray-900">{hub.hub_name}</h3>
+                          <p className="text-sm text-gray-600 mt-1 flex items-center gap-1">
+                            <MapPin className="w-4 h-4" />
+                            {hub.location_description}
+                          </p>
+                        </div>
+                      </div>
+
+                      {hub.activation_reason && (
+                        <div className="mt-3 p-3 bg-green-50 rounded border border-green-200">
+                          <p className="text-sm font-semibold text-green-900">Activation Reason:</p>
+                          <p className="text-sm text-green-800">{hub.activation_reason}</p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Capacity & Services */}
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-4">Capacity & Services</h4>
+
+                      <div className="space-y-3">
+                        <div>
+                          <div className="flex justify-between mb-2">
+                            <span className="font-semibold text-sm">Occupancy</span>
+                            <span className="text-sm font-bold">
+                              {hub.current_capacity_used} / {hub.max_capacity}
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                            <div
+                              className="bg-green-600 h-full transition-all"
+                              style={{ width: `${(hub.current_capacity_used / hub.max_capacity) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-2">
+                          <TrendingUp className="w-4 h-4 text-blue-600" />
+                          <span className="text-sm text-gray-700">
+                            <strong>{hub.visitors_served_count}</strong> visitors served
+                          </span>
+                        </div>
+
+                        <div className="pt-2">
+                          <p className="text-sm font-semibold text-gray-900 mb-2">Services Offered:</p>
+                          <div className="flex flex-wrap gap-1">
+                            {hub.hub_purposes.map((purpose) => (
+                              <span
+                                key={purpose}
+                                className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-semibold"
+                              >
+                                {purpose}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Status Checklist */}
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-4">Readiness Checklist</h4>
+
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 p-2 bg-gray-50 rounded">
+                          {hub.supplies_stocked ? (
+                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                          ) : (
+                            <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                          )}
+                          <span className="text-sm text-gray-700">
+                            {hub.supplies_stocked ? "✓" : "✗"} Supplies Stocked
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 p-2 bg-gray-50 rounded">
+                          {hub.equipment_tested ? (
+                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                          ) : (
+                            <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                          )}
+                          <span className="text-sm text-gray-700">
+                            {hub.equipment_tested ? "✓" : "✗"} Equipment Tested
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 p-2 bg-gray-50 rounded">
+                          {hub.staff_trained ? (
+                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                          ) : (
+                            <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
+                          )}
+                          <span className="text-sm text-gray-700">
+                            {hub.staff_trained ? "✓" : "✗"} Staff Trained
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => handleDeactivateHub(hub.id)}
+                        disabled={isSaving}
+                        className="w-full mt-4 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
+                      >
+                        <Power className="w-4 h-4" />
+                        Deactivate Hub
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </div>
+        ) : (
+          <div className="bg-green-50 border-2 border-green-200 rounded-lg p-8 text-center mb-8">
+            <Users className="w-12 h-12 text-green-600 mx-auto mb-3" />
+            <p className="text-gray-700 font-semibold">No active community hubs</p>
+          </div>
+        )}
+
+        {/* Available Hubs for Activation */}
+        {hubs.filter((h) => !h.is_active).length > 0 && (
+          <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+            <h2 className="text-xl font-bold mb-4">Available Hubs (Inactive)</h2>
+            <div className="space-y-3">
+              {hubs
+                .filter((h) => !h.is_active)
+                .map((hub) => (
+                  <div key={hub.id} className="p-4 bg-gray-50 rounded border border-gray-300">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="font-semibold text-gray-900">{hub.hub_name}</h4>
+                        <p className="text-sm text-gray-600 mt-1">{hub.location_description}</p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setSelectedHub(hub)
+                          setShowActivateModal(true)
+                        }}
+                        className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold flex items-center gap-2"
+                      >
+                        <Power className="w-4 h-4" />
+                        Activate
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Create Hub Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold flex items-center gap-2">
+                <Users className="w-6 h-6 text-green-600" />
+                Create Community Hub
+              </h2>
+              <button onClick={() => setShowCreateModal(false)}>
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block font-semibold mb-2">Hub Name *</label>
+                <input
+                  type="text"
+                  value={form.hub_name}
+                  onChange={(e) => setForm({ ...form, hub_name: e.target.value })}
+                  placeholder="e.g., Main Library Emergency Hub"
+                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Location Description *</label>
+                <textarea
+                  value={form.location_description}
+                  onChange={(e) => setForm({ ...form, location_description: e.target.value })}
+                  placeholder="Describe the physical location..."
+                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  rows={2}
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Maximum Capacity</label>
+                <input
+                  type="number"
+                  min="10"
+                  value={form.max_capacity}
+                  onChange={(e) => setForm({ ...form, max_capacity: parseInt(e.target.value) })}
+                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Hub Purposes *</label>
+                <div className="space-y-2 max-h-40 overflow-y-auto">
+                  {hubPurposes.map((purpose) => (
+                    <label key={purpose.id} className="flex items-center gap-2 p-2 hover:bg-gray-50">
+                      <input
+                        type="checkbox"
+                        checked={form.hub_purposes.includes(purpose.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setForm({
+                              ...form,
+                              hub_purposes: [...form.hub_purposes, purpose.id],
+                            })
+                          } else {
+                            setForm({
+                              ...form,
+                              hub_purposes: form.hub_purposes.filter((p) => p !== purpose.id),
+                            })
+                          }
+                        }}
+                      />
+                      <span>{purpose.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Emergency Types *</label>
+                <div className="space-y-2 max-h-40 overflow-y-auto">
+                  {emergencyTypes.map((type) => (
+                    <label key={type.id} className="flex items-center gap-2 p-2 hover:bg-gray-50">
+                      <input
+                        type="checkbox"
+                        checked={form.emergency_types.includes(type.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setForm({
+                              ...form,
+                              emergency_types: [...form.emergency_types, type.id],
+                            })
+                          } else {
+                            setForm({
+                              ...form,
+                              emergency_types: form.emergency_types.filter((t) => t !== type.id),
+                            })
+                          }
+                        }}
+                      />
+                      <span>{type.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={() => setShowCreateModal(false)}
+                  disabled={isSaving}
+                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateHub}
+                  disabled={isSaving}
+                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                  Create Hub
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Activate Hub Modal */}
+      {showActivateModal && selectedHub && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-lg w-full mx-4 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold flex items-center gap-2">
+                <Power className="w-6 h-6 text-green-600" />
+                Activate Hub
+              </h2>
+              <button onClick={() => setShowActivateModal(false)}>
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <p className="text-gray-700 mb-4">
+              Activating <strong>{selectedHub.hub_name}</strong> as an emergency community resource hub.
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block font-semibold mb-2">Activation Reason *</label>
+                <textarea
+                  value={activateForm.activation_reason}
+                  onChange={(e) => setActivateForm({ ...activateForm, activation_reason: e.target.value })}
+                  placeholder="Why is this hub being activated?"
+                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  rows={3}
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Public Message</label>
+                <textarea
+                  value={activateForm.activation_message}
+                  onChange={(e) => setActivateForm({ ...activateForm, activation_message: e.target.value })}
+                  placeholder="Message to display to community members..."
+                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  rows={2}
+                />
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowActivateModal(false)}
+                  disabled={isSaving}
+                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleActivateHub}
+                  disabled={isSaving}
+                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Power className="w-4 h-4" />}
+                  Activate Now
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
