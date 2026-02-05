@@ -293,3 +293,6 @@ from .series_management import (
     SeriesPopularity, SeriesType, NotificationTrigger, WaitlistStatus,
     RecommendationReason
 )
+from .manga_cataloging import (
+    MangaCatalogingTemplate, MangaVolumeRecord
+)
