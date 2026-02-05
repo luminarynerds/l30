@@ -17,6 +17,7 @@ __all__ = [
     "lost_damaged",
     "main",
     "makerspace",
+    "medical_emergency_alerts",
     "outreach",
     "patrons_account",
     "picks",

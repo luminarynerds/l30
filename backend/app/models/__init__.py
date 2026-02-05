@@ -15,6 +15,10 @@ from .cataloging import CatalogingPriority, CatalogingQueue
 from .cataloging import CatalogingStatus as QueueStatus
 from .circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from .collection_alert import CollectionAlert, AlertType, AlertSeverity, AlertStatus
+from .emergency_alert import (
+    MedicalEmergencyAlert, EmergencyAlertType, EmergencyAlertSeverity, EmergencyAlertStatus,
+    StaffMedicalTraining, PatronMedicalInfo, AEDLocation, FirstAidKitLocation
+)
 from .cohort import (Cohort, CohortMember, CohortMemberRole,
                     CohortMemberStatus, CohortTraining)
 from .community import CookieOfTheWeek, ErnieSighting, StaffBio
