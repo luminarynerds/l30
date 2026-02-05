@@ -154,13 +154,14 @@ class Publisher(Base):
     # Relationships
     imprints = relationship(
         "Publisher",
-        remote_side=[parent_publisher_id],
+        foreign_keys=[parent_publisher_id],
         back_populates="parent_publisher",
         cascade="all, delete-orphan"
     )
     parent_publisher = relationship(
         "Publisher",
-        remote_side=[parent_publisher_id],
+        foreign_keys=[parent_publisher_id],
+        remote_side=[id],
         back_populates="imprints"
     )
     magazines = relationship(
