@@ -45,6 +45,7 @@ COPY --chown=appuser:appuser backend/pyproject.toml .
 COPY --chown=appuser:appuser backend/app/ ./app/
 COPY --chown=appuser:appuser backend/alembic.ini .
 COPY --chown=appuser:appuser backend/alembic/ ./alembic/
+COPY --chown=appuser:appuser backend/scripts/ ./scripts/
 
 # Set Python path to use local packages
 ENV PATH=/home/appuser/.local/bin:$PATH \
