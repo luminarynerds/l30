@@ -72,6 +72,9 @@ export * from './certificates-api'
 // Notifications domain
 export * from './notifications-api'
 
+// Panic Alert domain (staff safety system)
+export * from './panic-alert-api'
+
 // Cataloging domain (Z39.50 copy cataloging)
 export * from './cataloging-api'
 

@@ -5,6 +5,7 @@ import { OrganizationFeaturesProvider } from './contexts/OrganizationFeaturesCon
 import { OnboardingProvider } from './contexts/OnboardingContext'
 import { UnifiedAccessibilityProvider } from './features/accessibility'
 import { I18nProvider } from './i18n/I18nContext'
+import { PanicAlertProvider } from './contexts/PanicAlertContext'
 import AppRoutes from './components/AppRoutes'
 
 const queryClient = new QueryClient({
@@ -23,15 +24,17 @@ export default function App(): React.ReactElement {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <AuthProvider>
-          <OnboardingProvider>
-            <OrganizationFeaturesProvider>
-              <UnifiedAccessibilityProvider enableLegacyMigration={true}>
-                <PreferencesProvider>
-                  <AppRoutes />
-                </PreferencesProvider>
-              </UnifiedAccessibilityProvider>
-            </OrganizationFeaturesProvider>
-          </OnboardingProvider>
+          <PanicAlertProvider>
+            <OnboardingProvider>
+              <OrganizationFeaturesProvider>
+                <UnifiedAccessibilityProvider enableLegacyMigration={true}>
+                  <PreferencesProvider>
+                    <AppRoutes />
+                  </PreferencesProvider>
+                </UnifiedAccessibilityProvider>
+              </OrganizationFeaturesProvider>
+            </OnboardingProvider>
+          </PanicAlertProvider>
         </AuthProvider>
       </I18nProvider>
     </QueryClientProvider>
