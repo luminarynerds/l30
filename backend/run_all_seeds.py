@@ -28,24 +28,28 @@ SEED_SCRIPTS = [
     ("seed_active_checkouts.py", "Checkouts, holds, and circulation data"),
     ("seed_diverse_patrons.py", "Diverse patron scenarios (suspended, blocked, with holds, etc)"),
 
-    # Phase 4: Additional resources
+    # Phase 4: Acquisitions and Inventory (depends on users + catalog)
+    ("seed_acquisitions.py", "Purchase orders, vendors, funds, and EDI transactions"),
+    ("seed_inventory_operations.py", "Physical item copies, inventory audits, and condition tracking"),
+
+    # Phase 5: Additional resources
     ("seed_databases_new.py", "Database subscriptions"),
     ("seed_reading_lists.py", "Reading lists"),
     ("seed_reading_programs.py", "Reading programs"),
 
-    # Phase 5: Specialized content
+    # Phase 6: Specialized content
     ("seed_cannabis_strains.py", "Cannabis education data"),
     ("seed_indie_reading_lists.py", "Indie author reading lists"),
     ("seed_legal_resources.py", "Legal resource collections"),
     ("seed_learning_paths.py", "Learning paths and educational content"),
 
-    # Phase 6: Additional features
+    # Phase 7: Additional features
     ("seed_book_challenges.py", "Book challenge workflows"),
     ("seed_featured_books.py", "Featured books"),
     ("seed_author_follows.py", "Author follow relationships"),
     ("seed_patron_courses.py", "Patron courses and lessons"),
 
-    # Phase 7: Specialized Services
+    # Phase 8: Specialized Services
     ("seed_homebound.py", "Homebound patron delivery services"),
     ("seed_makerspace.py", "Makerspace equipment and certifications"),
     ("seed_rooms.py", "Library room reservations and bookings"),
