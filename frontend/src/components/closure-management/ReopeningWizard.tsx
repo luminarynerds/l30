@@ -1,0 +1,380 @@
+import React, { useState } from 'react'
+import {
+  CheckCircle,
+  ChevronRight,
+  ChevronLeft,
+  Calendar,
+  Clock,
+  MessageSquare,
+  Send,
+  AlertCircle,
+} from 'lucide-react'
+
+interface ReopeningWizardProps {
+  closureEndDate: string
+  onScheduleReopening?: (announcement: string, scheduledFor: string) => Promise<void>
+  isLoading?: boolean
+}
+
+type WizardStep = 'message' | 'timing' | 'preview' | 'confirm'
+
+export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
+  closureEndDate,
+  onScheduleReopening,
+  isLoading,
+}) => {
+  const [step, setStep] = useState<WizardStep>('message')
+  const [announcement, setAnnouncement] = useState(
+    'We are pleased to announce that we have reopened our doors! Thank you for your patience during our closure. We look forward to welcoming you back.'
+  )
+  const [scheduledTime, setScheduledTime] = useState('09:00')
+  const [isCompleted, setIsCompleted] = useState(false)
+
+  const endDateObj = new Date(closureEndDate)
+  const reopeningDateTime = new Date(closureEndDate)
+  reopeningDateTime.setHours(parseInt(scheduledTime.split(':')[0]))
+  reopeningDateTime.setMinutes(parseInt(scheduledTime.split(':')[1]))
+
+  const steps: { id: WizardStep; label: string; icon: React.ReactNode }[] = [
+    { id: 'message', label: 'Message', icon: <MessageSquare className="w-5 h-5" /> },
+    { id: 'timing', label: 'Timing', icon: <Clock className="w-5 h-5" /> },
+    { id: 'preview', label: 'Preview', icon: <Calendar className="w-5 h-5" /> },
+    { id: 'confirm', label: 'Confirm', icon: <CheckCircle className="w-5 h-5" /> },
+  ]
+
+  const templates = [
+    {
+      label: 'Standard',
+      text: 'We are pleased to announce that we have reopened our doors! Thank you for your patience during our closure. We look forward to welcoming you back.',
+    },
+    {
+      label: 'Extended',
+      text: 'We are happy to announce that we are now reopened and ready to serve you! We want to thank you for your patience and understanding during our unexpected closure. Our full range of services is available. Visit us today!',
+    },
+    {
+      label: 'Brief',
+      text: 'We are now open! Thank you for your patience.',
+    },
+    {
+      label: 'Emergency Recovery',
+      text: 'Thanks to our community\'s support, we are proud to announce our reopening! We are grateful for your patience as we worked through this challenge. Welcome back!',
+    },
+  ]
+
+  const handleNext = () => {
+    const stepOrder: WizardStep[] = ['message', 'timing', 'preview', 'confirm']
+    const currentIndex = stepOrder.indexOf(step)
+    if (currentIndex < stepOrder.length - 1) {
+      setStep(stepOrder[currentIndex + 1])
+    }
+  }
+
+  const handlePrev = () => {
+    const stepOrder: WizardStep[] = ['message', 'timing', 'preview', 'confirm']
+    const currentIndex = stepOrder.indexOf(step)
+    if (currentIndex > 0) {
+      setStep(stepOrder[currentIndex - 1])
+    }
+  }
+
+  const handleSchedule = async () => {
+    try {
+      await onScheduleReopening?.(
+        announcement,
+        reopeningDateTime.toISOString()
+      )
+      setIsCompleted(true)
+    } catch (err) {
+      console.error('Failed to schedule reopening:', err)
+    }
+  }
+
+  if (isCompleted) {
+    return (
+      <div className="text-center py-12">
+        <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-4" />
+        <h3 className="text-2xl font-bold text-gray-900 mb-2">Reopening Scheduled!</h3>
+        <p className="text-gray-600 mb-6">
+          Your reopening announcement is scheduled for{' '}
+          <span className="font-medium">
+            {reopeningDateTime.toLocaleDateString()} at{' '}
+            {reopeningDateTime.toLocaleTimeString()}
+          </span>
+        </p>
+        <p className="text-sm text-gray-600 mb-6 max-w-md mx-auto">
+          Patrons will be notified via email, SMS, and social media when your
+          library reopens.
+        </p>
+        <button
+          onClick={() => {
+            setStep('message')
+            setIsCompleted(false)
+          }}
+          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium transition"
+        >
+          Schedule Another
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Progress Indicator */}
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          {steps.map((s, index) => (
+            <React.Fragment key={s.id}>
+              <button
+                onClick={() => setStep(s.id)}
+                className={`flex flex-col items-center gap-2 transition ${
+                  step === s.id
+                    ? 'text-blue-600'
+                    : s.id === 'confirm'
+                    ? 'text-gray-400'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                <div
+                  className={`w-10 h-10 rounded-full flex items-center justify-center transition ${
+                    step === s.id
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-200 text-gray-700'
+                  }`}
+                >
+                  {s.icon}
+                </div>
+                <span className="text-xs font-medium">{s.label}</span>
+              </button>
+
+              {index < steps.length - 1 && (
+                <div
+                  className={`flex-1 h-0.5 mx-2 ${
+                    step === s.id ? 'bg-gray-300' : 'bg-gray-200'
+                  }`}
+                />
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="min-h-96">
+        {step === 'message' && (
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">
+                Craft Your Reopening Message
+              </h3>
+              <p className="text-gray-600 mb-4">
+                Let your patrons know you're back and ready to serve them!
+              </p>
+            </div>
+
+            {/* Templates */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                Start with a template:
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {templates.map((template) => (
+                  <button
+                    key={template.label}
+                    onClick={() => setAnnouncement(template.text)}
+                    className="text-left px-3 py-2 border border-gray-200 rounded hover:bg-blue-50 hover:border-blue-300 transition text-sm"
+                  >
+                    <p className="font-medium text-gray-900">
+                      {template.label}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Message Editor */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Your announcement:
+              </label>
+              <textarea
+                value={announcement}
+                onChange={(e) => setAnnouncement(e.target.value)}
+                rows={6}
+                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Write your reopening announcement here..."
+              />
+              <p className="text-xs text-gray-500 mt-2">
+                {announcement.length} characters
+              </p>
+            </div>
+          </div>
+        )}
+
+        {step === 'timing' && (
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">
+                When to Announce Reopening?
+              </h3>
+              <p className="text-gray-600 mb-4">
+                Choose when your reopening announcement should be sent out.
+              </p>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <p className="text-sm text-blue-900">
+                <strong>Closure ends:</strong> {endDateObj.toLocaleDateString()}
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Send announcement at:
+              </label>
+              <div className="flex gap-3 items-center">
+                <input
+                  type="date"
+                  value={closureEndDate}
+                  disabled
+                  className="px-3 py-2 border border-gray-300 rounded bg-gray-50 text-gray-700"
+                />
+                <span className="text-gray-600">at</span>
+                <input
+                  type="time"
+                  value={scheduledTime}
+                  onChange={(e) => setScheduledTime(e.target.value)}
+                  className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+              <div className="flex gap-2">
+                <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                <div className="text-sm text-amber-800">
+                  <p className="font-medium">Scheduled for:</p>
+                  <p className="mt-1">
+                    {reopeningDateTime.toLocaleDateString()} at{' '}
+                    {reopeningDateTime.toLocaleTimeString()}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {step === 'preview' && (
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">
+                Preview
+              </h3>
+              <p className="text-gray-600 mb-4">
+                Here's how your announcement will appear to patrons:
+              </p>
+            </div>
+
+            {/* Email Preview */}
+            <div>
+              <p className="text-sm font-medium text-gray-700 mb-2">Email:</p>
+              <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-2 max-h-64 overflow-y-auto">
+                <p className="font-bold text-gray-900 text-sm">
+                  Subject: We're Reopened!
+                </p>
+                <div className="border-t border-gray-200 pt-3 text-sm text-gray-700">
+                  <p className="mb-3">Dear Valued Patron,</p>
+                  <p className="whitespace-pre-wrap mb-3">{announcement}</p>
+                  <p>Visit us during our regular business hours.</p>
+                  <p className="mt-3">Best regards,<br />Your Library Team</p>
+                </div>
+              </div>
+            </div>
+
+            {/* SMS Preview */}
+            <div>
+              <p className="text-sm font-medium text-gray-700 mb-2">SMS:</p>
+              <div className="bg-gray-900 text-white rounded-lg p-4 max-w-xs text-sm">
+                <p>We're reopened! {announcement.substring(0, 80)}...</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {step === 'confirm' && (
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">
+                Confirm Reopening Schedule
+              </h3>
+              <p className="text-gray-600 mb-4">
+                Review your reopening announcement details:
+              </p>
+            </div>
+
+            <div className="bg-gray-50 border border-gray-200 rounded-lg space-y-4 p-4">
+              <div>
+                <p className="text-sm font-medium text-gray-700">Message:</p>
+                <p className="text-sm text-gray-900 mt-1">{announcement}</p>
+              </div>
+
+              <div className="border-t border-gray-200 pt-4">
+                <p className="text-sm font-medium text-gray-700">
+                  Scheduled for:
+                </p>
+                <p className="text-sm text-gray-900 mt-1">
+                  {reopeningDateTime.toLocaleDateString()} at{' '}
+                  {reopeningDateTime.toLocaleTimeString()}
+                </p>
+              </div>
+
+              <div className="border-t border-gray-200 pt-4">
+                <p className="text-sm font-medium text-gray-700">
+                  Notifications:
+                </p>
+                <ul className="text-sm text-gray-900 mt-2 space-y-1">
+                  <li>✓ Email to all patrons</li>
+                  <li>✓ SMS to opted-in patrons</li>
+                  <li>✓ Social media post</li>
+                  <li>✓ Website announcement</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Navigation Buttons */}
+      <div className="flex gap-3 pt-4 border-t border-gray-200">
+        <button
+          onClick={handlePrev}
+          disabled={step === 'message'}
+          className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded font-medium transition disabled:opacity-50"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          Back
+        </button>
+
+        <button
+          onClick={handleNext}
+          disabled={step === 'confirm'}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded font-medium transition disabled:opacity-50"
+        >
+          Next
+          <ChevronRight className="w-4 h-4" />
+        </button>
+
+        {step === 'confirm' && (
+          <button
+            onClick={handleSchedule}
+            disabled={isLoading}
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium transition disabled:opacity-50"
+          >
+            <Send className="w-4 h-4" />
+            {isLoading ? 'Scheduling...' : 'Schedule Reopening'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

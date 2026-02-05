@@ -1,0 +1,173 @@
+import React, { useState } from 'react'
+import { AlertCircle, AlertTriangle } from 'lucide-react'
+import { createBranchClosure } from '../../services/branch-api'
+
+interface CloseTodayButtonProps {
+  branchId: number
+  onSuccess?: (closure: any) => void
+  onError?: (error: string) => void
+}
+
+export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
+  branchId,
+  onSuccess,
+  onError,
+}) => {
+  const [isOpen, setIsOpen] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [reason, setReason] = useState('')
+  const [documentation, setDocumentation] = useState('')
+  const [sendNotifications, setSendNotifications] = useState(true)
+  const [cancelEvents, setCancelEvents] = useState(true)
+  const [updateServices, setUpdateServices] = useState(true)
+
+  const handleSubmit = async () => {
+    if (!reason.trim()) {
+      onError?.('Please provide a reason for closure')
+      return
+    }
+
+    setIsLoading(true)
+    try {
+      const closure = await createBranchClosure(branchId, {
+        start_date: new Date().toISOString().split('T')[0],
+        end_date: new Date().toISOString().split('T')[0],
+        reason,
+        description: documentation || undefined,
+        is_system_wide: false,
+        is_annual: false,
+      })
+
+      onSuccess?.(closure)
+      setIsOpen(false)
+      setReason('')
+      setDocumentation('')
+    } catch (err) {
+      onError?.(
+        err instanceof Error ? err.message : 'Failed to close branch'
+      )
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <>
+      <button
+        onClick={() => setIsOpen(true)}
+        className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition"
+      >
+        <AlertCircle className="w-5 h-5" />
+        Close Today
+      </button>
+
+      {isOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-md w-full">
+            {/* Header */}
+            <div className="bg-red-600 text-white p-6">
+              <div className="flex items-center gap-2 mb-2">
+                <AlertTriangle className="w-6 h-6" />
+                <h2 className="text-xl font-bold">Close Branch Today</h2>
+              </div>
+              <p className="text-red-100 text-sm">
+                This action will immediately close the branch for today and notify
+                patrons and staff.
+              </p>
+            </div>
+
+            {/* Content */}
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Reason for Closure *
+                </label>
+                <input
+                  type="text"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="e.g., Emergency, Equipment failure, Weather"
+                  className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
+                  disabled={isLoading}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Additional Documentation
+                </label>
+                <textarea
+                  value={documentation}
+                  onChange={(e) => setDocumentation(e.target.value)}
+                  placeholder="Detailed explanation of the closure..."
+                  rows={3}
+                  className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
+                  disabled={isLoading}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={sendNotifications}
+                    onChange={(e) => setSendNotifications(e.target.checked)}
+                    disabled={isLoading}
+                    className="w-4 h-4 rounded border-gray-300"
+                  />
+                  <span className="text-sm text-gray-700">
+                    Send notifications to patrons and staff
+                  </span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cancelEvents}
+                    onChange={(e) => setCancelEvents(e.target.checked)}
+                    disabled={isLoading}
+                    className="w-4 h-4 rounded border-gray-300"
+                  />
+                  <span className="text-sm text-gray-700">
+                    Cancel today's events
+                  </span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={updateServices}
+                    onChange={(e) => setUpdateServices(e.target.checked)}
+                    disabled={isLoading}
+                    className="w-4 h-4 rounded border-gray-300"
+                  />
+                  <span className="text-sm text-gray-700">
+                    Update external services (website, maps, etc.)
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="bg-gray-50 border-t border-gray-200 p-6 flex justify-end gap-4">
+              <button
+                onClick={() => setIsOpen(false)}
+                disabled={isLoading}
+                className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded font-medium transition disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmit}
+                disabled={isLoading || !reason.trim()}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition disabled:opacity-50"
+              >
+                {isLoading ? 'Closing...' : 'Close Today'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
