@@ -39,6 +39,7 @@ from .staff import catalog as staff_catalog
 from .staff import circulation as staff_circulation
 from .staff import collection_alerts as staff_collection_alerts
 from .staff import dashboard as staff_dashboard
+from .staff import error_recovery as staff_error_recovery
 from .staff import fines as staff_fines
 from .staff import lost_damaged as staff_lost_damaged
 from .staff import makerspace as staff_makerspace
@@ -112,6 +113,7 @@ from . import (
     lifecycle,
     link_health,
     linked_data,
+    manga_cataloging,
     makerspace,
     marketing,
     material_cost,
@@ -125,11 +127,13 @@ from . import (
     overdrive_webhooks,
     patron_claims_returned,
     patron_communication,
+    patron_engagement,
     patron_segmentation,
     permissions,
     privacy,
     print_notices,
     public_records,
+    publishers,
     reading,
     reading_lists_public,
     reading_minutes,
@@ -193,6 +197,7 @@ __all__ = [
     "staff_circulation",
     "staff_collection_alerts",
     "staff_dashboard",
+    "staff_error_recovery",
     "staff_fines",
     "staff_lost_damaged",
     "staff_makerspace",
@@ -264,6 +269,7 @@ __all__ = [
     "lifecycle",
     "link_health",
     "linked_data",
+    "manga_cataloging",
     "makerspace",
     "marketing",
     "material_cost",
@@ -277,11 +283,13 @@ __all__ = [
     "overdrive_webhooks",
     "patron_claims_returned",
     "patron_communication",
+    "patron_engagement",
     "patron_segmentation",
     "permissions",
     "privacy",
     "print_notices",
     "public_records",
+    "publishers",
     "reading",
     "reading_lists_public",
     "reading_minutes",

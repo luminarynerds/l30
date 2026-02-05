@@ -2,6 +2,9 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../services/api"
+import { getEnhancedDashboardStats } from "../services/staff/reports-api"
+import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
+import type { EnhancedDashboardStats } from "../services/staff/patron-api"
 import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -278,10 +281,13 @@ export default function StaffDashboardPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const [stats, setStats] = useState<StaffDashboardStats | null>(null)
+  const [enhancedStats, setEnhancedStats] = useState<EnhancedDashboardStats | null>(null)
   const [activity, setActivity] = useState<ActivityItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingEnhanced, setIsLoadingEnhanced] = useState(false)
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set())
+  const [showEnhancedStats, setShowEnhancedStats] = useState(false)
   const refreshTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const fetchData = useCallback(async () => {
@@ -293,6 +299,22 @@ export default function StaffDashboardPage(): React.ReactElement {
       setActivity(activityData)
       setLastUpdated(new Date())
     } catch { toast.error("Failed to load dashboard data") } finally { setIsLoading(false) }
+  }, [token])
+
+  const fetchEnhancedStats = useCallback(async () => {
+    if (!token) return
+    setIsLoadingEnhanced(true)
+    try {
+      const enhancedData = await getEnhancedDashboardStats(token)
+      if (enhancedData) {
+        setEnhancedStats(enhancedData)
+        setShowEnhancedStats(true)
+      }
+    } catch (error) {
+      console.error("Failed to load enhanced stats:", error)
+    } finally {
+      setIsLoadingEnhanced(false)
+    }
   }, [token])
 
   // Initial fetch and auto-refresh setup
@@ -308,6 +330,16 @@ export default function StaffDashboardPage(): React.ReactElement {
       }
     }
   }, [isAuthenticated, token, fetchData])
+
+  // Real-time updates for enhanced stats (more frequent polling)
+  useEffect(() => {
+    if (showEnhancedStats && token && isAuthenticated) {
+      fetchEnhancedStats()
+      // Poll enhanced stats every 30 seconds for real-time updates
+      const enhancedRefreshTimer = setInterval(fetchEnhancedStats, 30 * 1000)
+      return () => clearInterval(enhancedRefreshTimer)
+    }
+  }, [showEnhancedStats, token, isAuthenticated, fetchEnhancedStats])
 
   const dismissAlert = useCallback((alertId: string) => {
     setDismissedAlerts(prev => new Set([...prev, alertId]))
@@ -417,22 +449,32 @@ export default function StaffDashboardPage(): React.ReactElement {
         <section className="flex-1 min-w-0 space-y-6">
           <div className="flex items-center justify-between">
             <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Dashboard</h1><p className="text-lsc-dark/70 dark:text-lsc-cream/80">Welcome back, {user.first_name}!</p></div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
               {lastUpdated && (
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Updated {formatLastUpdated(lastUpdated)}
                 </span>
               )}
+              {!showEnhancedStats && (
+                <button onClick={fetchEnhancedStats} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors"><BarChart3 aria-hidden="true" className={`w-4 h-4 ${isLoadingEnhanced ? 'motion-safe:animate-spin' : ''}`} />Real-time Stats</button>
+              )}
+              {showEnhancedStats && (
+                <button onClick={() => setShowEnhancedStats(false)} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors">Back to Standard</button>
+              )}
               <button onClick={fetchData} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors"><RefreshCw aria-hidden="true" className={`w-4 h-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`} />Refresh</button>
             </div>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogOut aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.checkouts_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checkouts Today</p></div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogIn aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.returns_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Returns Today</p></div>
-            <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bell aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.ready_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Holds Ready</p></Link>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><AlertTriangle aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_items || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overdue Items</p></div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/80 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending Holds</p></div>
-          </div>
+          {showEnhancedStats ? (
+            <EnhancedStatsPanel stats={enhancedStats} isLoading={isLoadingEnhanced} />
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogOut aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.checkouts_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checkouts Today</p></div>
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogIn aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.returns_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Returns Today</p></div>
+              <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bell aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.ready_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Holds Ready</p></Link>
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><AlertTriangle aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_items || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overdue Items</p></div>
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/80 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending Holds</p></div>
+            </div>
+          )}
 
           {/* Actionable Alerts Section */}
           {getActionableAlerts().length > 0 && (

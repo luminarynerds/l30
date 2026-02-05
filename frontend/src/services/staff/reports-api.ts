@@ -1,6 +1,7 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import type { Checkout, Hold } from '../circulation-api'
 import type { CatalogItem } from '../catalog-api'
+import type { EnhancedDashboardStats } from './patron-api'
 // ==================== Staff Functions ====================
 
 export async function getStaffDashboardStats(token: string): Promise<StaffDashboardStats> {
@@ -8,6 +9,15 @@ export async function getStaffDashboardStats(token: string): Promise<StaffDashbo
     return await fetchApi<StaffDashboardStats>('/staff/dashboard/stats', { token })
   } catch {
     return { checkouts_today: 12, returns_today: 8, overdue_items: 23, active_holds: 45, new_patrons_this_week: 7, total_patrons: 1234 }
+  }
+}
+
+export async function getEnhancedDashboardStats(token: string): Promise<EnhancedDashboardStats | null> {
+  try {
+    return await fetchApi<EnhancedDashboardStats>('/staff/dashboard/stats/enhanced', { token })
+  } catch (error) {
+    console.error('Failed to fetch enhanced dashboard stats:', error)
+    return null
   }
 }
 
@@ -21,8 +31,6 @@ export async function getStaffActivityFeed(token: string, limit = 10): Promise<A
   }
 }
 
-export async function getPatronStatistics(token: string): Promise<PatronStatistics> {
-// ==================== Reports API Functions ====================
 
 export async function getFinancialSummary(
   token: string,

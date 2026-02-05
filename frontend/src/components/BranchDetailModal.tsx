@@ -1,6 +1,6 @@
 import { useId, useState, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
-import { X, MapPin, Phone, Mail, Globe, Clock, Navigation2, Accessible, Users, Wrench, Truck, Zap } from 'lucide-react'
+import { X, MapPin, Phone, Mail, Globe, Clock, Navigation2, Accessibility, Users, Wrench, Truck, Zap } from 'lucide-react'
 import { Branch, getBranchHours, getBranchTypeLabel, formatBranchAddress, isBranchOpen } from '@/services/branch-api'
 
 interface BranchDetailModalProps {
@@ -217,7 +217,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {branch.is_ada_accessible && (
                     <div className="flex items-center gap-2 text-gray-700">
-                      <Accessible className="w-4 h-4 text-blue-600" />
+                      <Accessibility className="w-4 h-4 text-blue-600" />
                       <span className="text-sm">ADA Accessible</span>
                     </div>
                   )}
