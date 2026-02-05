@@ -33,6 +33,7 @@ dependencies = [
     "apscheduler>=3.10.0",
     "aiofiles>=23.0.0",
     "paramiko>=3.4.0",
+    "python-pptx>=0.6.21",
 ]
 
 [project.optional-dependencies]

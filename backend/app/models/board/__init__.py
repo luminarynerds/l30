@@ -14,6 +14,8 @@ from .motion import (BoardMotion, BoardResolution, MotionStatus, MotionType,
 from .public_comment import (CommentStatus, CommentType, PublicComment,
                              PublicCommentPeriod)
 from .vote import BoardVote, BoardVoteCast, VoteChoice, VoteStatus, VoteType
+from .report import (BoardReport, BoardReportTemplate, ReportStatus, ReportFormat,
+                     ReportFrequency, ReportSchedule)
 
 __all__ = [
     # Members
@@ -66,4 +68,11 @@ __all__ = [
     "PublicCommentPeriod",
     "CommentStatus",
     "CommentType",
+    # Board Reports
+    "BoardReport",
+    "BoardReportTemplate",
+    "ReportStatus",
+    "ReportFormat",
+    "ReportFrequency",
+    "ReportSchedule",
 ]
