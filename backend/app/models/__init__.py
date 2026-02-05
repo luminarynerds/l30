@@ -3,6 +3,8 @@ from .acquisition import (Fund, FundStatus, PurchaseOrder, PurchaseOrderItem,
                          SelectionPriority, SelectionSource, Vendor)
 from .publisher_data import Publisher
 from .ai_tools import AITool
+from .annual_report import (AnnualReport, AnnualReportValidationRule,
+                           AnnualReportHistory, ReportStatus)
 from .announcements import Announcement, AnnouncementPriority
 from .board import (ActionItemPriority, ActionItemStatus, AgendaItem,
                    AttendanceStatus, BoardDocument, BoardMeeting, BoardMember,

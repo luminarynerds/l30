@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
-                     ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, bibframe_catalog, board, book_challenges,
+                     ai_tools, announcements, annual_reports, api_status, audit_logs, audit_reversal, auth, bibframe_catalog, board, book_challenges,
                      book_clubs, board_committees, board_motions, board_public_comments, board_reports, branches, cannabis_strains, card_applications, catalog,
                      cipa_compliance, circulation, consortiums, content_flags, edi, emergency_routing, end_of_day, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
@@ -230,6 +230,7 @@ app.include_router(equipment.router, prefix="/api/v1")
 app.include_router(found_items.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
 app.include_router(financial_reports.router, prefix="/api/v1")
+app.include_router(annual_reports.router, prefix="/api/v1")
 app.include_router(training.router, prefix="/api/v1")
 app.include_router(ai_settings.router, prefix="/api/v1")
 app.include_router(strategic.router, prefix="/api/v1")
