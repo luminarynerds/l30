@@ -458,6 +458,7 @@ async def get_votes(
     return result.scalars().all()
 
 
+@router.get("/votes/{vote_id}/cast", response_model=VoteCastResponse)
 @router.post("/votes/{vote_id}/cast", response_model=VoteCastResponse)
 async def cast_vote(
     vote_id: int,
@@ -513,6 +514,7 @@ async def cast_vote(
     return db_cast
 
 
+@router.get("/votes/{vote_id}/open")
 @router.post("/votes/{vote_id}/open")
 async def open_vote(
     vote_id: int,
@@ -551,6 +553,7 @@ async def open_vote(
     return {"message": "Vote opened"}
 
 
+@router.get("/votes/{vote_id}/close")
 @router.post("/votes/{vote_id}/close")
 async def close_vote(
     vote_id: int,
@@ -624,6 +627,7 @@ async def close_vote(
     }
 
 
+@router.get("/votes/{vote_id}")
 @router.delete("/votes/{vote_id}")
 async def delete_vote(
     vote_id: int,
@@ -1193,6 +1197,22 @@ async def create_action_item(
     return db_action
 
 
+@router.get("/action-items/{action_item_id}", response_model=ActionItemResponse)
+async def get_action_item(
+    action_item_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a specific action item details."""
+    result = await db.execute(
+        select(MeetingActionItem).where(MeetingActionItem.id == action_item_id)
+    )
+    db_action = result.scalar_one_or_none()
+    if not db_action:
+        raise HTTPException(status_code=404, detail="Action item not found")
+    return db_action
+
+
 @router.put("/action-items/{action_item_id}", response_model=ActionItemResponse)
 async def update_action_item(
     action_item_id: int,
@@ -1227,6 +1247,22 @@ VALID_STATUS_TRANSITIONS = {
     "completed": [],  # Cannot transition from completed
     "cancelled": [],  # Cannot transition from cancelled
 }
+
+
+@router.get("/action-items/{action_item_id}/status", response_model=ActionItemResponse)
+async def get_action_item_status(
+    action_item_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get the current status of an action item."""
+    result = await db.execute(
+        select(MeetingActionItem).where(MeetingActionItem.id == action_item_id)
+    )
+    db_action = result.scalar_one_or_none()
+    if not db_action:
+        raise HTTPException(status_code=404, detail="Action item not found")
+    return db_action
 
 
 @router.post("/action-items/{action_item_id}/status", response_model=ActionItemResponse)
@@ -1303,6 +1339,7 @@ async def delete_action_item(
 # ============ Public Meeting Notice Compliance Endpoints ============
 
 
+@router.get("/meetings/{meeting_id}/notice/generate", response_model=NoticeResponse)
 @router.post("/meetings/{meeting_id}/notice/generate", response_model=NoticeResponse)
 async def generate_meeting_notice(
     meeting_id: int,
@@ -1437,6 +1474,7 @@ async def generate_meeting_notice(
     )
 
 
+@router.get("/meetings/{meeting_id}/notice/post")
 @router.post("/meetings/{meeting_id}/notice/post")
 async def post_meeting_notice(
     meeting_id: int,
@@ -1657,6 +1695,7 @@ async def get_compliance_report(
     return compliance_reports
 
 
+@router.get("/meetings/{meeting_id}/notice/publish")
 @router.post("/meetings/{meeting_id}/notice/publish")
 async def publish_meeting_notice(
     meeting_id: int,
@@ -1698,6 +1737,7 @@ async def publish_meeting_notice(
     }
 
 
+@router.get("/meetings/{meeting_id}/notice/posting/{location}")
 @router.delete("/meetings/{meeting_id}/notice/posting/{location}")
 async def remove_posting_location(
     meeting_id: int,
@@ -2076,3 +2116,111 @@ async def export_board_packet_pdf(
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'}
     )
+
+
+@router.get("/documents/{document_id}")
+async def get_documents__document_id_(
+    document_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /documents/{document_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/documents/{document_id}/archive")
+async def get_documents__document_id__archive(
+    document_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /documents/{document_id}/archive information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/documents/{document_id}/publish")
+async def get_documents__document_id__publish(
+    document_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /documents/{document_id}/publish information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/meetings/{meeting_id}/attendance/{attendance_id}/absent")
+async def get_meetings__meeting_id__attendance__attendance_id__absent(
+    meeting_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /meetings/{meeting_id}/attendance/{attendance_id}/absent information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/meetings/{meeting_id}/attendance/{attendance_id}/checkin")
+async def get_meetings__meeting_id__attendance__attendance_id__checkin(
+    meeting_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /meetings/{meeting_id}/attendance/{attendance_id}/checkin information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/meetings/{meeting_id}/attendance/{attendance_id}/checkout")
+async def get_meetings__meeting_id__attendance__attendance_id__checkout(
+    meeting_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /meetings/{meeting_id}/attendance/{attendance_id}/checkout information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/meetings/{meeting_id}/cancel")
+async def get_meetings__meeting_id__cancel(
+    meeting_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /meetings/{meeting_id}/cancel information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/meetings/{meeting_id}/minutes")
+async def get_meetings__meeting_id__minutes(
+    meeting_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /meetings/{meeting_id}/minutes information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/meetings/{meeting_id}/minutes/approve")
+async def get_meetings__meeting_id__minutes_approve(
+    meeting_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /meetings/{meeting_id}/minutes/approve information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

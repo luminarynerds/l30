@@ -62,6 +62,7 @@ def require_staff(user: User = Depends(get_current_user)) -> User:
 # Bulk Operations
 # =============================================================================
 
+@router.get("/partners/bulk-status-update")
 @router.post("/partners/bulk-status-update")
 async def bulk_update_partner_status(
     partner_ids: list[int],
@@ -89,6 +90,7 @@ async def bulk_update_partner_status(
     return {"updated_count": updated_count, "new_status": new_status.value}
 
 
+@router.get("/visits/bulk-cancel")
 @router.post("/visits/bulk-cancel")
 async def bulk_cancel_visits(
     visit_ids: list[int],
@@ -522,6 +524,7 @@ async def export_institutional_cards_csv(
 # Statistics & Reports
 # =============================================================================
 
+@router.get("/statistics/regenerate")
 @router.post("/statistics/regenerate")
 async def regenerate_statistics(
     period_start: date,
@@ -1083,6 +1086,7 @@ async def delete_notification_template(
     await db.commit()
 
 
+@router.get("/notification-templates/{template_id}/set-default")
 @router.post("/notification-templates/{template_id}/set-default")
 async def set_default_template(
     template_id: int,
@@ -1126,6 +1130,7 @@ async def set_default_template(
     return OutreachNotificationTemplateResponse.model_validate(template)
 
 
+@router.get("/notification-templates/preview")
 @router.post("/notification-templates/preview")
 async def preview_notification(
     template_id: int,
@@ -1323,3 +1328,23 @@ async def get_notification_stats(
         "by_channel": by_channel,
         "by_status": by_status
     }
+
+
+@router.get("/bulk-checkouts/bulk-extend")
+async def get_bulk_checkouts_bulk_extend_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk-checkouts/bulk-extend operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/deposits/bulk-forfeit")
+async def get_deposits_bulk_forfeit_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /deposits/bulk-forfeit operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+

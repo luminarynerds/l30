@@ -377,6 +377,7 @@ async def get_session_summary(
         )
 
 
+@router.get("/sessions/{session_id}/end", response_model=CheckInSessionResponse)
 @router.post("/sessions/{session_id}/end", response_model=CheckInSessionResponse)
 async def end_session(
     session_id: int,
@@ -407,6 +408,7 @@ async def end_session(
 # Check-in Operations
 # =============================================================================
 
+@router.get("/sessions/{session_id}/checkin", response_model=CheckInResultResponse)
 @router.post("/sessions/{session_id}/checkin", response_model=CheckInResultResponse)
 async def checkin_single_item(
     session_id: int,
@@ -503,6 +505,7 @@ async def checkin_single_item(
         )
 
 
+@router.get("/sessions/{session_id}/batch", response_model=BatchCheckInResponse)
 @router.post("/sessions/{session_id}/batch", response_model=BatchCheckInResponse)
 async def checkin_batch(
     session_id: int,
@@ -593,6 +596,7 @@ async def checkin_batch(
         )
 
 
+@router.get("/process-book-drop", response_model=BookDropCheckInResponse)
 @router.post("/process-book-drop", response_model=BookDropCheckInResponse)
 async def process_book_drop(
     data: BookDropCheckInRequest,
@@ -940,6 +944,7 @@ async def update_sip2_device(
     return device
 
 
+@router.get("/sip2-devices/{device_id}/test")
 @router.post("/sip2-devices/{device_id}/test")
 async def test_sip2_device(
     device_id: int,
@@ -979,3 +984,15 @@ async def test_sip2_device(
             "online": False,
             "error": str(e)
         }
+
+
+@router.get("/exceptions/{exception_id}/resolve")
+async def get_exceptions__exception_id__resolve(
+    exception_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /exceptions/{exception_id}/resolve information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

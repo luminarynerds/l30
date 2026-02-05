@@ -1,0 +1,399 @@
+import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import { AlertTriangle, Loader2, PrinterIcon, Trash2, CheckCircle2, Clock } from "lucide-react"
+import toast from "react-hot-toast"
+import { fetchApi } from "@/lib/api-client"
+
+interface PullListItem {
+  hold_id: number
+  item_id: number
+  item_title: string
+  item_author: string | null
+  call_number: string | null
+  shelf_location: string | null
+  barcode: string | null
+  patron_name: string
+  patron_initials: string
+  patron_library_card: string | null
+  hold_expires_at: string | null
+  hold_created_at: string
+  days_until_expiry: number | null
+}
+
+interface LocationGroup {
+  location: string
+  items: PullListItem[]
+  item_count: number
+}
+
+interface PullListResponse {
+  locations: LocationGroup[]
+  total_items: number
+  generated_at: string
+}
+
+interface CapacityStatus {
+  branch_id: number
+  branch_name: string
+  ready_holds_count: number
+  capacity_limit: number
+  capacity_percentage: number
+  is_at_capacity: boolean
+  is_over_warning: boolean
+  warning_threshold_percentage: number
+  available_slots: number
+}
+
+const getUrgencyColor = (daysUntilExpiry: number | null): string => {
+  if (daysUntilExpiry === null) return "text-gray-500"
+  if (daysUntilExpiry <= 0) return "text-red-600"
+  if (daysUntilExpiry === 1) return "text-orange-600"
+  if (daysUntilExpiry <= 3) return "text-yellow-600"
+  return "text-green-600"
+}
+
+const getUrgencyLabel = (daysUntilExpiry: number | null): string => {
+  if (daysUntilExpiry === null) return "Unknown"
+  if (daysUntilExpiry < 0) return "Expired"
+  if (daysUntilExpiry === 0) return "Today"
+  if (daysUntilExpiry === 1) return "Tomorrow"
+  return `${daysUntilExpiry} days`
+}
+
+export default function StaffHoldShelfPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  const [pullList, setPullList] = useState<PullListResponse | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
+  const [capacityStatus, setCapacityStatus] = useState<CapacityStatus | null>(null)
+  const [processingHoldId, setProcessingHoldId] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+      toast.error("Staff access required")
+      navigate("/account")
+    }
+  }, [authLoading, isAuthenticated, user, navigate])
+
+  useEffect(() => {
+    if (isAuthenticated && token && user && user.role !== "PATRON") {
+      loadPullList()
+    }
+  }, [isAuthenticated, token, user])
+
+  const loadPullList = async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const url = selectedLocation
+        ? `/api/v1/circulation/holds/pull-list?location=${encodeURIComponent(selectedLocation)}`
+        : "/api/v1/circulation/holds/pull-list"
+
+      const response = await fetchApi(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      setPullList(response)
+
+      // Load capacity status if we have a selected location or default branch
+      if (selectedLocation && user?.id) {
+        // Use a default branch ID for now (would need to be passed from context in production)
+        const branchId = 1 // This would come from user context
+        const capacityResponse = await fetchApi(
+          `/api/v1/circulation/holds/shelf-capacity/${branchId}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        )
+        setCapacityStatus(capacityResponse)
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load pull list")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleMarkNotPickedUp = async (holdId: number) => {
+    if (!token) return
+    setProcessingHoldId(holdId)
+    try {
+      const response = await fetchApi(
+        `/api/v1/circulation/holds/${holdId}/mark-not-picked-up`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      toast.success("Hold marked as not picked up")
+      if (response.next_hold_promoted) {
+        toast.success(`Queue advanced to: ${response.next_hold.patron_name}`)
+      }
+      await loadPullList()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to mark hold")
+    } finally {
+      setProcessingHoldId(null)
+    }
+  }
+
+  const handlePrintLabels = (items: PullListItem[]) => {
+    // Generate printable labels with patron initials
+    const labelContent = items
+      .map(item => `${item.patron_initials} | ${item.item_title}`)
+      .join("\n")
+
+    const printWindow = window.open("", "", "width=800,height=600")
+    if (printWindow) {
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Hold Shelf Labels</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 20px; }
+              .label {
+                display: inline-block;
+                border: 1px solid #ccc;
+                padding: 10px;
+                margin: 5px;
+                width: 200px;
+                text-align: center;
+              }
+              .initials {
+                font-size: 24px;
+                font-weight: bold;
+                color: #2563eb;
+              }
+              .title {
+                font-size: 12px;
+                margin-top: 5px;
+                word-wrap: break-word;
+              }
+            </style>
+          </head>
+          <body>
+            <h2>Hold Shelf Labels</h2>
+            ${items
+              .map(
+                item => `
+              <div class="label">
+                <div class="initials">${item.patron_initials}</div>
+                <div class="title">${item.item_title}</div>
+              </div>
+            `
+              )
+              .join("")}
+          </body>
+        </html>
+      `)
+      printWindow.document.close()
+      printWindow.print()
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex h-screen bg-gray-50">
+      <StaffSidebar />
+
+      <div className="flex-1 overflow-auto">
+        <div className="p-8">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900">Hold Shelf Management</h1>
+            <p className="mt-2 text-gray-600">Manage ready holds and pickup deadlines efficiently</p>
+          </div>
+
+          {/* Capacity Warning */}
+          {capacityStatus && capacityStatus.is_over_warning && (
+            <div className="mb-6 rounded-lg bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5" />
+              <div>
+                <h3 className="font-semibold text-amber-900">Hold Shelf Capacity Warning</h3>
+                <p className="text-sm text-amber-800 mt-1">
+                  {capacityStatus.branch_name} is at {capacityStatus.capacity_percentage}% capacity
+                  ({capacityStatus.ready_holds_count} of {capacityStatus.capacity_limit} items)
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Pull List Stats */}
+          {pullList && (
+            <div className="mb-6 grid grid-cols-4 gap-4">
+              <div className="rounded-lg bg-white p-4 border border-gray-200">
+                <div className="text-sm text-gray-600">Total Items</div>
+                <div className="text-2xl font-bold mt-1">{pullList.total_items}</div>
+              </div>
+              <div className="rounded-lg bg-white p-4 border border-gray-200">
+                <div className="text-sm text-gray-600">Locations</div>
+                <div className="text-2xl font-bold mt-1">{pullList.locations.length}</div>
+              </div>
+              <div className="rounded-lg bg-white p-4 border border-gray-200">
+                <div className="text-sm text-gray-600">Expiring Today</div>
+                <div className="text-2xl font-bold mt-1">
+                  {pullList.locations.reduce(
+                    (sum, loc) =>
+                      sum +
+                      loc.items.filter(item => item.days_until_expiry === 0).length,
+                    0
+                  )}
+                </div>
+              </div>
+              <div className="rounded-lg bg-white p-4 border border-gray-200">
+                <div className="text-sm text-gray-600">Critical (≤1 day)</div>
+                <div className="text-2xl font-bold mt-1 text-red-600">
+                  {pullList.locations.reduce(
+                    (sum, loc) =>
+                      sum +
+                      loc.items.filter(
+                        item => item.days_until_expiry !== null && item.days_until_expiry <= 1
+                      ).length,
+                    0
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Location Filter */}
+          {pullList && pullList.locations.length > 1 && (
+            <div className="mb-6 flex gap-2 flex-wrap">
+              <button
+                onClick={() => {
+                  setSelectedLocation(null)
+                  setPullList(null)
+                }}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  selectedLocation === null
+                    ? "bg-blue-600 text-white"
+                    : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+                }`}
+              >
+                All Locations
+              </button>
+              {pullList.locations.map(loc => (
+                <button
+                  key={loc.location}
+                  onClick={() => {
+                    setSelectedLocation(loc.location)
+                    setPullList(null)
+                  }}
+                  className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                    selectedLocation === loc.location
+                      ? "bg-blue-600 text-white"
+                      : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+                  }`}
+                >
+                  {loc.location} ({loc.item_count})
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Pull List Display */}
+          {isLoading ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+            </div>
+          ) : pullList ? (
+            <div className="space-y-6">
+              {pullList.locations.map(locationGroup => (
+                <div key={locationGroup.location} className="rounded-lg border border-gray-200 overflow-hidden bg-white">
+                  {/* Location Header */}
+                  <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                    <div>
+                      <h3 className="font-semibold text-gray-900">{locationGroup.location}</h3>
+                      <p className="text-sm text-gray-600 mt-1">{locationGroup.item_count} items ready for pickup</p>
+                    </div>
+                    <button
+                      onClick={() => handlePrintLabels(locationGroup.items)}
+                      className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
+                    >
+                      <PrinterIcon className="h-4 w-4" />
+                      Print Labels
+                    </button>
+                  </div>
+
+                  {/* Items Table */}
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-gray-200 bg-gray-50">
+                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Patron</th>
+                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Item Title</th>
+                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Call #</th>
+                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Expires</th>
+                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {locationGroup.items.map(item => (
+                          <tr key={item.hold_id} className="border-b border-gray-200 hover:bg-gray-50">
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-2">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100">
+                                  <span className="text-sm font-bold text-blue-700">{item.patron_initials}</span>
+                                </div>
+                                <div className="text-sm">
+                                  <div className="font-medium text-gray-900">{item.patron_name}</div>
+                                  <div className="text-gray-600">{item.patron_library_card}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              <div className="text-sm font-medium text-gray-900">{item.item_title}</div>
+                              {item.item_author && (
+                                <div className="text-sm text-gray-600">{item.item_author}</div>
+                              )}
+                            </td>
+                            <td className="px-6 py-4 text-sm text-gray-600">{item.call_number || "—"}</td>
+                            <td className="px-6 py-4">
+                              <div className={`flex items-center gap-2 text-sm font-medium ${getUrgencyColor(item.days_until_expiry)}`}>
+                                <Clock className="h-4 w-4" />
+                                {getUrgencyLabel(item.days_until_expiry)}
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              <button
+                                onClick={() => handleMarkNotPickedUp(item.hold_id)}
+                                disabled={processingHoldId === item.hold_id}
+                                className="flex items-center gap-2 px-3 py-2 text-sm bg-red-50 text-red-700 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
+                              >
+                                {processingHoldId === item.hold_id ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <Trash2 className="h-4 w-4" />
+                                )}
+                                Not Picked Up
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-lg border border-gray-200 p-12 text-center">
+              <CheckCircle2 className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+              <p className="text-gray-600 font-medium">No ready holds at this time</p>
+              <p className="text-sm text-gray-500 mt-1">All patrons have picked up their items</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

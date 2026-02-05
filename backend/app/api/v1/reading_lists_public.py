@@ -94,8 +94,8 @@ async def browse_public_reading_lists(
         query = (
             select(
                 ReadingList,
-                User.username,
-                User.avatar,
+                func.concat(User.first_name, ' ', User.last_name).label('creator_name'),
+                User.photo_url,
                 func.count(ListItem.id).label("item_count"),
             )
             .select_from(ReadingList)
@@ -112,7 +112,7 @@ async def browse_public_reading_lists(
                 or_(
                     func.lower(ReadingList.name).like(search_term),
                     func.lower(ReadingList.description).like(search_term),
-                    func.lower(User.username).like(search_term),
+                    func.lower(func.concat(User.first_name, ' ', User.last_name)).like(search_term),
                 )
             )
 
@@ -143,7 +143,7 @@ async def browse_public_reading_lists(
                 or_(
                     func.lower(ReadingList.name).like(f"%{search.lower()}%"),
                     func.lower(ReadingList.description).like(f"%{search.lower()}%"),
-                    func.lower(User.username).like(f"%{search.lower()}%"),
+                    func.lower(func.concat(User.first_name, ' ', User.last_name)).like(f"%{search.lower()}%"),
                 )
             )
 
@@ -250,13 +250,13 @@ async def search_creators(
     try:
         # Find users with public reading lists matching the query
         result = await db.execute(
-            select(User.id, User.username, User.avatar)
+            select(User.id, func.concat(User.first_name, ' ', User.last_name).label('creator_name'), User.photo_url)
             .distinct()
             .join(ReadingList, User.id == ReadingList.user_id)
             .where(
                 and_(
                     ReadingList.is_public == True,
-                    func.lower(User.username).like(f"%{query.lower()}%"),
+                    func.lower(func.concat(User.first_name, ' ', User.last_name)).like(f"%{query.lower()}%"),
                 )
             )
             .limit(limit)
@@ -348,8 +348,8 @@ async def get_public_list_preview(
                 "description": reading_list.description,
                 "creator": {
                     "id": reading_list.user.id,
-                    "name": reading_list.user.username,
-                    "avatar": reading_list.user.avatar,
+                    "name": f"{reading_list.user.first_name} {reading_list.user.last_name}",
+                    "avatar": reading_list.user.photo_url,
                 },
                 "item_count": len(items),
                 "share_count": reading_list.share_count,
@@ -389,8 +389,8 @@ async def get_trending_lists(
         result = await db.execute(
             select(
                 ReadingList,
-                User.username,
-                User.avatar,
+                func.concat(User.first_name, ' ', User.last_name).label('creator_name'),
+                User.photo_url,
                 func.count(ListItem.id).label("item_count"),
             )
             .select_from(ReadingList)

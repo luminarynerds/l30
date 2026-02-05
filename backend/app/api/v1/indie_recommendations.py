@@ -9,11 +9,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, desc
 from typing import List, Optional
 from ...core.database import get_db
-from ...core.security import get_current_user
+from .auth import get_current_user
 from ...models.user import User
 from ...models.indie_author import IndieAuthor, IndieEbook
 from ...models.indie_features import IndieBorrowHistory, IndieAuthorFollow
 from ...schemas.indie_author import IndieEbookPublic
+from .auth import get_current_user
 
 router = APIRouter(prefix="/api/v1/indie", tags=["indie-recommendations"])
 

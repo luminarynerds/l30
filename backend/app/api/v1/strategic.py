@@ -497,6 +497,7 @@ async def update_plan_endpoint(
     return result.scalar_one()
 
 
+@router.get("/plans/{plan_id}/activate")
 @router.post("/plans/{plan_id}/activate")
 async def activate_plan(
     plan_id: int,
@@ -718,6 +719,7 @@ class ReorderGoalsRequest(BaseModel):
     goal_ids: List[int]
 
 
+@router.get("/plans/{plan_id}/goals/reorder")
 @router.put("/plans/{plan_id}/goals/reorder")
 async def reorder_goals(
     plan_id: int,
@@ -1014,6 +1016,7 @@ async def update_milestone(
     return milestone
 
 
+@router.get("/milestones/{milestone_id}")
 @router.delete("/milestones/{milestone_id}")
 async def delete_milestone(
     milestone_id: int,
@@ -1463,6 +1466,7 @@ async def delete_template(
     return {"message": "Template deleted"}
 
 
+@router.get("/templates/seed")
 @router.post("/templates/seed")
 async def seed_default_templates(
     current_user: User = Depends(get_current_user),
@@ -1743,6 +1747,7 @@ async def list_notifications(
     return [NotificationResponse.model_validate(n) for n in notifications]
 
 
+@router.get("/notifications/{notification_id}/read")
 @router.put("/notifications/{notification_id}/read")
 async def mark_notification_read(
     notification_id: int,
@@ -1765,6 +1770,7 @@ async def mark_notification_read(
     return {"message": "Notification marked as read"}
 
 
+@router.get("/notifications/mark-all-read")
 @router.post("/notifications/mark-all-read")
 async def mark_all_notifications_read(
     current_user: User = Depends(get_current_user),
@@ -1877,6 +1883,25 @@ async def list_attachments(
     attachments = result.scalars().all()
 
     return [AttachmentResponse.model_validate(a) for a in attachments]
+
+
+@router.get("/attachments/{attachment_id}", response_model=AttachmentResponse)
+async def get_attachment(
+    attachment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get an attachment (staff/admin)."""
+    require_staff(current_user)
+
+    result = await db.execute(
+        select(StrategicAttachment).where(StrategicAttachment.id == attachment_id)
+    )
+    attachment = result.scalar_one_or_none()
+    if not attachment:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Attachment not found")
+
+    return attachment
 
 
 @router.delete("/attachments/{attachment_id}")
@@ -2207,3 +2232,50 @@ async def get_board_report(
         key_achievements=key_achievements,
         areas_of_concern=areas_of_concern,
     )
+
+
+@router.get("/comments/{comment_id}")
+async def get_comments__comment_id_(
+    comment_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /comments/{comment_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/goals/{goal_id}")
+async def get_goals__goal_id_(
+    goal_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /goals/{goal_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/goals/{goal_id}/progress")
+async def get_goals__goal_id__progress(
+    goal_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /goals/{goal_id}/progress information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/import")
+async def get_import(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /import information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

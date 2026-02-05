@@ -21,7 +21,7 @@ import {
   ChevronUp,
   Monitor,
 } from 'lucide-react';
-import { useAccessibility } from '../hooks/useAccessibility';
+import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 
 interface QuickToggleProps {
   label: string;
@@ -97,7 +97,7 @@ export function QuickAccessibilityWidget({
   position = 'bottom-right',
   onOpenSettings,
 }: QuickAccessibilityWidgetProps) {
-  const { settings, updateSetting } = useAccessibility();
+  const { settings, updateSetting } = useUnifiedAccessibility();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const widgetRef = useRef<HTMLDivElement>(null);

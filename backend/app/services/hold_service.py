@@ -6,13 +6,15 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+# From circulation_config - uses time_config
+from ..core.circulation_config import HOLD_EXPIRY_DAYS
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Hold, HoldStatus, Checkout, CheckoutStatus
 
 logger = logging.getLogger(__name__)
 
-# Configuration constants
-HOLD_EXPIRY_DAYS = 7
+# Configuration constants (From circulation_config -> time_config.circulation)
+# HOLD_EXPIRY_DAYS imported from circulation_config
 
 
 def utc_now() -> datetime:

@@ -19,6 +19,9 @@ from enum import Enum
 from datetime import timedelta
 from typing import Optional
 
+# From financial_config - centralized fine tier and charge configuration
+from .financial_config import FinancialConfig
+
 
 class FineCalculationMethod(str, Enum):
     """Method for calculating fines."""
@@ -156,13 +159,16 @@ class FinePolicy:
         return errors
 
 
-# Default library fine policy
+# Default library fine policy (From financial_config)
+# Uses tiered fine structure from FinancialConfig
 DEFAULT_FINE_POLICY = FinePolicy(
     calculation_method=FineCalculationMethod.flat_daily,
-    base_daily_rate=Decimal("0.25"),
+    # From financial_config.FINE_BASE_DAILY_RATE
+    base_daily_rate=Decimal(str(FinancialConfig.FINE_BASE_DAILY_RATE)),
     grace_hours=0,
     max_fine_per_item=Decimal("10.00"),
-    max_fine_per_user=Decimal("25.00"),
+    # From financial_config.FINE_MAX_PER_USER
+    max_fine_per_user=Decimal(str(FinancialConfig.FINE_MAX_PER_USER)),
     notify_after_days_overdue=1,
     notify_again_after_days=3,
     waive_under_cents=5,
@@ -177,13 +183,19 @@ CHILDREN_FINE_POLICY = FinePolicy(
     notify_after_days_overdue=2,
 )
 
-# Tiered policy (escalating fines)
+# Tiered policy (escalating fines) (From financial_config)
+# Uses the fine tier structure defined in FinancialConfig.get_fine_tiers()
+_fine_tiers_from_config = FinancialConfig.get_fine_tiers()
 TIERED_FINE_POLICY = FinePolicy(
     calculation_method=FineCalculationMethod.tiered,
+    # From financial_config - convert FineTier objects to FineTierConfig objects
     tiers=[
-        FineTierConfig(days_threshold=0, daily_rate=Decimal("0.25"), description="Days 1-7: $0.25/day"),
-        FineTierConfig(days_threshold=7, daily_rate=Decimal("0.50"), description="Days 8-14: $0.50/day"),
-        FineTierConfig(days_threshold=14, daily_rate=Decimal("1.00"), description="Days 15+: $1.00/day"),
+        FineTierConfig(
+            days_threshold=tier.min_days - 1,  # Adjust for 0-based threshold
+            daily_rate=Decimal(str(tier.daily_rate)),
+            description=str(tier)
+        )
+        for tier in _fine_tiers_from_config
     ],
     max_fine_per_item=Decimal("15.00"),
 )

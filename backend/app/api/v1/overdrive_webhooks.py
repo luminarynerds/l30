@@ -132,6 +132,7 @@ async def get_user_by_overdrive_patron_id(
     return None
 
 
+@router.get("/notify")
 @router.post("/notify")
 async def handle_webhook(
     request: Request,

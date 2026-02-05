@@ -159,6 +159,7 @@ async def get_learning_path_detail(
 # ===== USER ENROLLMENT ENDPOINTS =====
 
 
+@router.get("/{path_id}/enroll", response_model=PathEnrollmentResponse)
 @router.post("/{path_id}/enroll", response_model=PathEnrollmentResponse)
 async def enroll_in_path(
     path_id: int,
@@ -321,6 +322,7 @@ async def get_my_enrollments(
     return detailed_enrollments
 
 
+@router.get("/{path_id}/progress", response_model=PathEnrollmentResponse)
 @router.post("/{path_id}/progress", response_model=PathEnrollmentResponse)
 async def update_course_progress(
     path_id: int,
@@ -464,3 +466,15 @@ async def remove_course_from_path(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Path course not found"
         )
+
+
+@router.get("/courses/{path_course_id}")
+async def get_courses__path_course_id_(
+    path_course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /courses/{path_course_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

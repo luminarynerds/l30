@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import { Bookmark, CheckCircle } from 'lucide-react'
+import { useBookmarks, BookmarkType } from '@/hooks/useBookmarks'
+
+interface SaveButtonProps {
+  id: number
+  type: BookmarkType
+  title: string
+  description?: string
+  className?: string
+  showLabel?: boolean
+}
+
+export default function SaveButton({
+  id,
+  type,
+  title,
+  description,
+  className = '',
+  showLabel = true,
+}: SaveButtonProps) {
+  const { isBookmarked, toggleBookmark } = useBookmarks()
+  const [showConfirm, setShowConfirm] = useState(false)
+
+  const bookmarked = isBookmarked(id, type)
+
+  const handleClick = () => {
+    toggleBookmark(id, type, title, description)
+    if (!bookmarked) {
+      setShowConfirm(true)
+      setTimeout(() => setShowConfirm(false), 2000)
+    }
+  }
+
+  return (
+    <div className={`flex items-center gap-2 ${className}`}>
+      <button
+        onClick={handleClick}
+        className={`flex items-center gap-1 px-3 py-1.5 rounded-lg transition-all ${
+          bookmarked
+            ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+            : 'bg-lsc-cream dark:bg-lsc-brown/20 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10'
+        }`}
+        title={bookmarked ? 'Remove bookmark' : 'Save for later'}
+        aria-label={bookmarked ? 'Remove bookmark' : 'Save for later'}
+      >
+        <Bookmark
+          className={`w-4 h-4 ${bookmarked ? 'fill-current' : ''}`}
+          aria-hidden="true"
+        />
+        {showLabel && <span className="text-xs font-medium">Save</span>}
+      </button>
+
+      {showConfirm && (
+        <div className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 font-medium animate-pulse">
+          <CheckCircle className="w-3 h-3" aria-hidden="true" />
+          Saved
+        </div>
+      )}
+    </div>
+  )
+}

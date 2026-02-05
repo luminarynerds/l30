@@ -1,0 +1,528 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  MessageSquare,
+  Settings,
+  RefreshCw,
+  Loader2,
+  Save,
+  CheckCircle,
+  AlertTriangle,
+  TestTube2,
+  BarChart3,
+  Phone,
+  Clock,
+  Send,
+  Bell,
+} from "lucide-react"
+import toast from "react-hot-toast"
+
+interface SMSConfig {
+  provider: string
+  provider_enabled: boolean
+  from_number?: string
+  account_sid?: string
+  auth_token_set: boolean
+  rate_limit_per_hour: number
+  rate_limit_per_day: number
+  opt_in_required: boolean
+  allow_marketing: boolean
+  quiet_hours_start?: string
+  quiet_hours_end?: string
+  templates_enabled: boolean
+}
+
+interface SMSStats {
+  messages_sent_today: number
+  messages_sent_this_month: number
+  delivery_rate_percent: number
+  opt_in_count: number
+  opt_out_count: number
+}
+
+interface SMSTemplate {
+  id: number
+  name: string
+  template_type: string
+  content: string
+  is_active: boolean
+}
+
+export default function AdminSMSSettingsPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
+  const [config, setConfig] = useState<SMSConfig | null>(null)
+  const [stats, setStats] = useState<SMSStats | null>(null)
+  const [templates, setTemplates] = useState<SMSTemplate[]>([])
+  const [testNumber, setTestNumber] = useState("")
+  const [viewMode, setViewMode] = useState<"config" | "templates" | "stats">("config")
+
+  useEffect(() => {
+    if (!authLoading && (!isAuthenticated || (user && !["ADMIN", "SUPER_ADMIN"].includes(user.role)))) {
+      toast.error("Admin access required")
+      navigate("/account")
+    }
+  }, [authLoading, isAuthenticated, user, navigate])
+
+  const fetchConfig = useCallback(async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const response = await fetch("/api/v1/sms/config", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!response.ok) throw new Error("Failed to fetch config")
+      const data = await response.json()
+      setConfig(data)
+    } catch (error) {
+      toast.error("Failed to load SMS configuration")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token])
+
+  const fetchStats = useCallback(async () => {
+    if (!token) return
+    try {
+      const response = await fetch("/api/v1/sms/stats", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!response.ok) throw new Error("Failed to fetch stats")
+      const data = await response.json()
+      setStats(data)
+    } catch (error) {
+      console.error("Failed to load SMS stats:", error)
+    }
+  }, [token])
+
+  const fetchTemplates = useCallback(async () => {
+    if (!token) return
+    try {
+      const response = await fetch("/api/v1/sms/templates", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!response.ok) throw new Error("Failed to fetch templates")
+      const data = await response.json()
+      setTemplates(data.templates || [])
+    } catch (error) {
+      console.error("Failed to load SMS templates:", error)
+    }
+  }, [token])
+
+  useEffect(() => {
+    if (token && isAuthenticated) {
+      fetchConfig()
+      fetchStats()
+      fetchTemplates()
+    }
+  }, [token, isAuthenticated, fetchConfig, fetchStats, fetchTemplates])
+
+  const handleSaveConfig = async () => {
+    if (!token || !config) return
+    setIsSaving(true)
+    try {
+      const response = await fetch("/api/v1/sms/config", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          provider_enabled: config.provider_enabled,
+          rate_limit_per_hour: config.rate_limit_per_hour,
+          rate_limit_per_day: config.rate_limit_per_day,
+          opt_in_required: config.opt_in_required,
+          allow_marketing: config.allow_marketing,
+          quiet_hours_start: config.quiet_hours_start,
+          quiet_hours_end: config.quiet_hours_end,
+        }),
+      })
+      if (!response.ok) throw new Error("Failed to save config")
+      toast.success("Configuration saved")
+    } catch (error) {
+      toast.error("Failed to save configuration")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleTestSMS = async () => {
+    if (!token || !testNumber) {
+      toast.error("Please enter a phone number")
+      return
+    }
+    try {
+      const response = await fetch("/api/v1/sms/test", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ phone_number: testNumber }),
+      })
+      if (!response.ok) throw new Error("Failed to send test SMS")
+      toast.success("Test SMS sent")
+    } catch (error) {
+      toast.error("Failed to send test SMS")
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (!isAuthenticated || !user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+    return <></>
+  }
+
+  return (
+    <div className="min-h-screen">
+      <div className="flex flex-col lg:flex-row gap-6">
+        <StaffSidebar activeTab="sms" />
+
+        <section className="flex-1 min-w-0 space-y-6">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                SMS Configuration
+              </h1>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                Configure SMS notifications and messaging settings
+              </p>
+            </div>
+            <button
+              onClick={() => {
+                fetchConfig()
+                fetchStats()
+                fetchTemplates()
+              }}
+              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Refresh
+            </button>
+          </div>
+
+          {/* View Toggle */}
+          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+            {(["config", "templates", "stats"] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setViewMode(mode)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
+                  viewMode === mode
+                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                }`}
+              >
+                {mode === "config" && <Settings className="w-4 h-4" />}
+                {mode === "templates" && <MessageSquare className="w-4 h-4" />}
+                {mode === "stats" && <BarChart3 className="w-4 h-4" />}
+                {mode}
+              </button>
+            ))}
+          </div>
+
+          {viewMode === "config" && (
+            <>
+              {isLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                </div>
+              ) : config ? (
+                <div className="space-y-6">
+                  {/* Provider Status */}
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                      Provider Status
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="flex items-center justify-between p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                        <div>
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            Provider: {config.provider || "Not configured"}
+                          </p>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            From: {config.from_number || "Not set"}
+                          </p>
+                        </div>
+                        <div className={`flex items-center gap-2 ${config.provider_enabled ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+                          {config.provider_enabled ? <CheckCircle className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
+                          <span className="text-sm font-medium">
+                            {config.provider_enabled ? "Enabled" : "Disabled"}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Phone className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">Test SMS</span>
+                        </div>
+                        <div className="flex gap-2">
+                          <input
+                            type="tel"
+                            value={testNumber}
+                            onChange={(e) => setTestNumber(e.target.value)}
+                            placeholder="+1234567890"
+                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                          />
+                          <button
+                            onClick={handleTestSMS}
+                            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                          >
+                            <TestTube2 className="w-4 h-4" />
+                            Test
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Settings */}
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                      Settings
+                    </h3>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            SMS Enabled
+                          </p>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            Enable or disable SMS notifications
+                          </p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={config.provider_enabled}
+                            onChange={(e) => setConfig({ ...config, provider_enabled: e.target.checked })}
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-lsc-orange"></div>
+                        </label>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            Opt-In Required
+                          </p>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            Require patrons to opt-in before receiving SMS
+                          </p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={config.opt_in_required}
+                            onChange={(e) => setConfig({ ...config, opt_in_required: e.target.checked })}
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-lsc-orange"></div>
+                        </label>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            Marketing Messages
+                          </p>
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            Allow marketing and promotional messages
+                          </p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={config.allow_marketing}
+                            onChange={(e) => setConfig({ ...config, allow_marketing: e.target.checked })}
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-lsc-orange"></div>
+                        </label>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                            Rate Limit (per hour)
+                          </label>
+                          <input
+                            type="number"
+                            value={config.rate_limit_per_hour}
+                            onChange={(e) => setConfig({ ...config, rate_limit_per_hour: parseInt(e.target.value) || 0 })}
+                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                            Rate Limit (per day)
+                          </label>
+                          <input
+                            type="number"
+                            value={config.rate_limit_per_day}
+                            onChange={(e) => setConfig({ ...config, rate_limit_per_day: parseInt(e.target.value) || 0 })}
+                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                            Quiet Hours Start
+                          </label>
+                          <input
+                            type="time"
+                            value={config.quiet_hours_start || ""}
+                            onChange={(e) => setConfig({ ...config, quiet_hours_start: e.target.value })}
+                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                            Quiet Hours End
+                          </label>
+                          <input
+                            type="time"
+                            value={config.quiet_hours_end || ""}
+                            onChange={(e) => setConfig({ ...config, quiet_hours_end: e.target.value })}
+                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700 flex justify-end">
+                      <button
+                        onClick={handleSaveConfig}
+                        disabled={isSaving}
+                        className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                      >
+                        {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
+                        Save Configuration
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+            </>
+          )}
+
+          {viewMode === "templates" && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  SMS Templates
+                </h3>
+              </div>
+              {templates.length === 0 ? (
+                <div className="p-8 text-center">
+                  <MessageSquare className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No templates configured</p>
+                </div>
+              ) : (
+                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                  {templates.map((template) => (
+                    <div key={template.id} className="p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            {template.name}
+                          </span>
+                          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+                            {template.template_type}
+                          </span>
+                        </div>
+                        <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
+                          template.is_active
+                            ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                            : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                        }`}>
+                          {template.is_active ? "Active" : "Inactive"}
+                        </span>
+                      </div>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream/50 dark:bg-earth-700 p-2 rounded">
+                        {template.content}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {viewMode === "stats" && (
+            <>
+              {stats ? (
+                <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                      <Send className="w-4 h-4" />
+                      <span className="text-xs uppercase">Sent Today</span>
+                    </div>
+                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      {stats.messages_sent_today}
+                    </p>
+                  </div>
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                      <BarChart3 className="w-4 h-4" />
+                      <span className="text-xs uppercase">This Month</span>
+                    </div>
+                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      {stats.messages_sent_this_month}
+                    </p>
+                  </div>
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                      <CheckCircle className="w-4 h-4" />
+                      <span className="text-xs uppercase">Delivery Rate</span>
+                    </div>
+                    <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                      {stats.delivery_rate_percent.toFixed(1)}%
+                    </p>
+                  </div>
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                      <Bell className="w-4 h-4" />
+                      <span className="text-xs uppercase">Opted In</span>
+                    </div>
+                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      {stats.opt_in_count}
+                    </p>
+                  </div>
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                      <AlertTriangle className="w-4 h-4" />
+                      <span className="text-xs uppercase">Opted Out</span>
+                    </div>
+                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      {stats.opt_out_count}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}

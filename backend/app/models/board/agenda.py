@@ -37,5 +37,16 @@ class AgendaItem(Base):
 
     # Relationships
     meeting = relationship("BoardMeeting", back_populates="agenda_items")
-    parent_item = relationship("AgendaItem", remote_side=[id], backref="sub_items")
+    # Self-referential relationship with lazy loading to prevent circular reference GC issues
+    parent_item = relationship(
+        "AgendaItem",
+        remote_side=[id],
+        back_populates="sub_items",
+        lazy="select"
+    )
+    sub_items = relationship(
+        "AgendaItem",
+        back_populates="parent_item",
+        lazy="select"
+    )
     created_by = relationship("User")

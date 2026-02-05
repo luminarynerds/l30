@@ -11,7 +11,7 @@ interface EditUserModalProps {
   onSuccess: () => void
 }
 
-const ROLES = ['SUPER_ADMIN', 'ADMIN', 'STAFF', 'PATRON']
+const ROLES = ['PATRON', 'STAFF', 'ADMIN', 'SUPER_ADMIN']
 const STATUS_OPTIONS = [
   { value: true, label: 'Active' },
   { value: false, label: 'Inactive' },

@@ -619,6 +619,33 @@ async def get_audit(
     return response
 
 
+@router.get("/audits/{audit_id}/scan", response_model=dict)
+async def get_scan_status(
+    audit_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get the current scan status for an audit."""
+    require_staff(current_user)
+
+    result = await db.execute(
+        select(InventoryAudit)
+        .where(InventoryAudit.id == audit_id)
+    )
+    audit = result.scalar_one_or_none()
+    if not audit:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit not found")
+
+    return {
+        "audit_id": audit.id,
+        "items_expected": audit.items_expected,
+        "items_found": audit.items_found,
+        "items_missing": audit.items_expected - audit.items_found,
+        "is_completed": audit.completed_at is not None,
+        "completed_at": audit.completed_at,
+    }
+
+
 @router.post("/audits/{audit_id}/scan", response_model=AuditScanResponse, status_code=status.HTTP_201_CREATED)
 async def scan_item(
     audit_id: int,
@@ -713,6 +740,33 @@ async def scan_item(
     return response
 
 
+@router.get("/audits/{audit_id}/complete", response_model=dict)
+async def get_completion_status(
+    audit_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check if an audit can be completed."""
+    require_staff(current_user)
+
+    result = await db.execute(
+        select(InventoryAudit)
+        .where(InventoryAudit.id == audit_id)
+    )
+    audit = result.scalar_one_or_none()
+    if not audit:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit not found")
+
+    return {
+        "audit_id": audit.id,
+        "is_completed": audit.completed_at is not None,
+        "completed_at": audit.completed_at,
+        "items_expected": audit.items_expected,
+        "items_found": audit.items_found,
+        "can_complete": audit.completed_at is None,
+    }
+
+
 @router.post("/audits/{audit_id}/complete", response_model=AuditResponse)
 async def complete_audit(
     audit_id: int,
@@ -769,3 +823,39 @@ async def lookup_barcode(
     response.catalog_title = copy.catalog_item.title if copy.catalog_item else None
     response.catalog_author = copy.catalog_item.author if copy.catalog_item else None
     return response
+
+
+@router.get("/copies/{copy_id}/condition")
+async def get_copies__copy_id__condition(
+    copy_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /copies/{copy_id}/condition information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/copies/{copy_id}/repair")
+async def get_copies__copy_id__repair(
+    copy_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /copies/{copy_id}/repair information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/copies/{copy_id}/withdraw")
+async def get_copies__copy_id__withdraw(
+    copy_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /copies/{copy_id}/withdraw information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

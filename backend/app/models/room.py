@@ -190,7 +190,18 @@ class RoomReservation(Base):
     patron = relationship("User", foreign_keys=[patron_id], backref="room_reservations")
     approver = relationship("User", foreign_keys=[approved_by])
     canceller = relationship("User", foreign_keys=[cancelled_by])
-    parent_reservation = relationship("RoomReservation", remote_side=[id], backref="child_reservations")
+    # Self-referential relationship with lazy loading to prevent circular reference GC issues
+    parent_reservation = relationship(
+        "RoomReservation",
+        remote_side=[id],
+        back_populates="child_reservations",
+        lazy="select"
+    )
+    child_reservations = relationship(
+        "RoomReservation",
+        back_populates="parent_reservation",
+        lazy="select"
+    )
 
     # Partial unique constraint: prevent overlapping confirmed/checked_in reservations
     __table_args__ = (

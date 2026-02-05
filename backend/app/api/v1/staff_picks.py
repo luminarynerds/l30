@@ -12,6 +12,7 @@ from ...core.database import get_db
 from ...models.user import User
 from ...models.staff_picks import StaffPicksList, StaffPicksItem
 from ...models.catalog import CatalogItem
+from .auth import get_current_user
 from .dependencies import require_staff, get_current_user_optional
 from ...schemas.staff_picks import (
     StaffPicksListCreate,
@@ -440,3 +441,39 @@ async def get_public_staff_picks_list(
         created_by_name=lst.created_by.first_name if lst.created_by else None,
         items=[_build_item_response(item) for item in lst.items],
     )
+
+
+@router.get("/lists/{list_id}/items")
+async def get_lists__list_id__items(
+    list_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lists/{list_id}/items information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/lists/{list_id}/items/{item_id}")
+async def get_lists__list_id__items__item_id_(
+    list_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lists/{list_id}/items/{item_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/lists/{list_id}/reorder")
+async def get_lists__list_id__reorder(
+    list_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lists/{list_id}/reorder information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

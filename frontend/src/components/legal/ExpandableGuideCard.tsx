@@ -1,0 +1,258 @@
+import { useState } from 'react'
+import { Heart, MessageCircle, ChevronDown, BookOpen } from 'lucide-react'
+import { LegalGuideSummary } from '@/services/legal-api'
+import CollapsibleSection from './CollapsibleSection'
+import SaveButton from './SaveButton'
+import GlossaryTermLink from './GlossaryTermLink'
+import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
+
+interface ExpandableGuideCardProps {
+  guide: LegalGuideSummary & {
+    content?: string
+    steps?: Record<string, unknown>[]
+    reading_level?: string
+    video_url?: string | null
+    timeline_description?: string | null
+    cost_breakdown?: Record<string, unknown>[]
+  }
+  onFeedback?: (guideId: number, wasHelpful: boolean) => void
+}
+
+export default function ExpandableGuideCard({
+  guide,
+  onFeedback,
+}: ExpandableGuideCardProps): React.ReactElement {
+  const [isExpanded, setIsExpanded] = useState(false)
+  const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean | null>(null)
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
+  const { searchTerms } = useGlossaryTerms()
+
+  const handleFeedback = (wasHelpful: boolean) => {
+    onFeedback?.(guide.id, wasHelpful)
+    setFeedbackSubmitted(wasHelpful)
+  }
+
+  const toggleSection = (sectionId: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionId]: !prev[sectionId],
+    }))
+  }
+
+  const helpfulRatio =
+    guide.helpful_count + guide.not_helpful_count > 0
+      ? Math.round((guide.helpful_count / (guide.helpful_count + guide.not_helpful_count)) * 100)
+      : null
+
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors">
+      {/* Header - Always visible */}
+      <div className="flex items-start gap-4">
+        <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg flex-shrink-0">
+          <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="text-left group flex-1 w-full"
+          >
+            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2 group-hover:text-lsc-orange transition-colors">
+              {guide.title}
+            </h3>
+          </button>
+
+          {guide.summary && (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+              {guide.summary}
+            </p>
+          )}
+
+          {/* Quick tags */}
+          <div className="flex flex-wrap gap-2">
+            {guide.topic_name && (
+              <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                {guide.topic_name}
+              </span>
+            )}
+            {guide.reading_level && (
+              <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
+                {guide.reading_level.replace('_', ' ')}
+              </span>
+            )}
+            {guide.is_featured && (
+              <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs">
+                Featured
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Expand button */}
+        <button
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded transition-colors flex-shrink-0"
+          aria-label={isExpanded ? 'Collapse' : 'Expand'}
+        >
+          <ChevronDown
+            className={`w-5 h-5 text-lsc-dark dark:text-earth-50 transition-transform ${
+              isExpanded ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* Expanded sections */}
+      {isExpanded && (
+        <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 space-y-3">
+          {/* Video section */}
+          {guide.video_url && (
+            <CollapsibleSection
+              title="Watch Guide"
+              badge="Video"
+              isOpen={expandedSections['video'] || false}
+              onToggle={() => toggleSection('video')}
+              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+            >
+              <a
+                href={guide.video_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium inline-flex items-center gap-1"
+              >
+                Open video in new window
+                <span>→</span>
+              </a>
+            </CollapsibleSection>
+          )}
+
+          {/* Timeline section */}
+          {guide.timeline_description && (
+            <CollapsibleSection
+              title="Timeline"
+              badge="Estimated"
+              isOpen={expandedSections['timeline'] || false}
+              onToggle={() => toggleSection('timeline')}
+              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+            >
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                {guide.timeline_description}
+              </p>
+            </CollapsibleSection>
+          )}
+
+          {/* Cost breakdown section */}
+          {guide.cost_breakdown && guide.cost_breakdown.length > 0 && (
+            <CollapsibleSection
+              title="Costs"
+              badge="Breakdown"
+              isOpen={expandedSections['costs'] || false}
+              onToggle={() => toggleSection('costs')}
+              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+            >
+              <div className="space-y-2 text-sm">
+                {guide.cost_breakdown.map((item: any, idx) => (
+                  <div key={idx} className="flex justify-between items-start">
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{item.name || item}</span>
+                    {typeof item === 'object' && item.amount && (
+                      <span className="font-medium text-lsc-dark dark:text-earth-50">${item.amount}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </CollapsibleSection>
+          )}
+
+          {/* Content section */}
+          {guide.content && (
+            <CollapsibleSection
+              title="Full Content"
+              badge="Details"
+              isOpen={expandedSections['content'] || false}
+              onToggle={() => toggleSection('content')}
+              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+            >
+              <div
+                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 prose dark:prose-invert prose-sm max-w-none"
+                dangerouslySetInnerHTML={{
+                  __html: guide.content.substring(0, 500) + '...',
+                }}
+              />
+            </CollapsibleSection>
+          )}
+
+          {/* Legal terms glossary */}
+          {(() => {
+            const relevantTerms = searchTerms('settlement plaintiff defendant damages liability')
+            return relevantTerms.length > 0 ? (
+              <CollapsibleSection
+                title="Key Legal Terms"
+                badge={relevantTerms.length.toString()}
+                isOpen={expandedSections['glossary'] || false}
+                onToggle={() => toggleSection('glossary')}
+                className="bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800"
+              >
+                <div className="space-y-3 text-sm">
+                  {relevantTerms.slice(0, 3).map((term) => (
+                    <div key={term.term} className="text-purple-900 dark:text-purple-200">
+                      <GlossaryTermLink
+                        term={term.term}
+                        definition={term.definition}
+                        className="font-semibold"
+                      />
+                      <p className="mt-1 text-xs text-purple-800 dark:text-purple-300">
+                        {term.definition}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CollapsibleSection>
+            ) : null
+          })()}
+        </div>
+      )}
+
+      {/* Footer */}
+      <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
+        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+          {helpfulRatio !== null && (
+            <span>
+              <Heart className="w-3 h-3 inline mr-1" />
+              {helpfulRatio}% found helpful
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <SaveButton
+            id={guide.id}
+            type="guide"
+            title={guide.title}
+            description={guide.summary}
+            showLabel={true}
+          />
+
+          {feedbackSubmitted === null && (
+            <>
+              <button
+                onClick={() => handleFeedback(true)}
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                title="This was helpful"
+              >
+                <Heart className="w-3 h-3" />
+                Helpful
+              </button>
+              <button
+                onClick={() => handleFeedback(false)}
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                title="This was not helpful"
+              >
+                <MessageCircle className="w-3 h-3" />
+                Not helpful
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

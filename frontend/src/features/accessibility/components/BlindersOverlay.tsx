@@ -1,0 +1,257 @@
+/**
+ * Blinders Overlay Component
+ *
+ * Narrows the content focus area and dims/blurs peripheral content.
+ * Helps users with ADHD or sensory processing issues focus on central content
+ * by reducing visual distractions.
+ *
+ * Features:
+ * - Configurable content width
+ * - Optional blur or dim effect on periphery
+ * - Respects reduceMotion setting
+ * - Scrolls with content
+ * - Toggle with keyboard shortcut (Ctrl/Cmd + B)
+ *
+ * @module BlindersOverlay
+ */
+
+import { useState, useEffect, useCallback } from 'react';
+import { useAccessibility } from '../hooks/useAccessibility';
+import { clsx } from '../../../utils/helpers';
+
+/**
+ * Props for BlindersOverlay component
+ */
+export interface BlindersOverlayProps {
+  /** Whether blinders are enabled */
+  enabled: boolean;
+
+  /** Width of focused content area in characters (ch units) */
+  contentWidth?: number;
+
+  /** Maximum width in pixels (overrides contentWidth if smaller) */
+  maxWidth?: number;
+
+  /** Opacity of dimmed areas (0-100) */
+  dimOpacity?: number;
+
+  /** Whether to blur peripheral content */
+  enableBlur?: boolean;
+
+  /** Blur intensity in pixels */
+  blurAmount?: number;
+
+  /** Background color of blinders */
+  backgroundColor?: string;
+}
+
+/**
+ * Blinders Overlay Component
+ *
+ * Creates a focused reading/work area by dimming or blurring peripheral content.
+ * Particularly helpful for users with ADHD who are easily distracted by
+ * visual elements outside their current focus area.
+ *
+ * @example
+ * ```tsx
+ * <BlindersOverlay
+ *   enabled={settings.blinders}
+ *   contentWidth={60}
+ *   dimOpacity={70}
+ * />
+ * ```
+ */
+export function BlindersOverlay({
+  enabled,
+  contentWidth = 60, // 60ch is a comfortable reading width
+  maxWidth = 800,
+  dimOpacity = 70,
+  enableBlur = false,
+  blurAmount = 4,
+  backgroundColor,
+}: BlindersOverlayProps) {
+  const { settings } = useAccessibility();
+  const [isActive, setIsActive] = useState(enabled);
+
+  /**
+   * Sync with enabled prop
+   */
+  useEffect(() => {
+    setIsActive(enabled);
+  }, [enabled]);
+
+  /**
+   * Toggle blinders with keyboard shortcut (Ctrl/Cmd + B)
+   */
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl/Cmd + B to toggle blinders
+      if ((e.ctrlKey || e.metaKey) && e.key === 'b' && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        setIsActive(prev => !prev);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  /**
+   * Apply blinders effect to body
+   */
+  useEffect(() => {
+    if (!isActive) {
+      // Remove blinders styling
+      document.body.style.removeProperty('--blinders-content-width');
+      document.body.style.removeProperty('--blinders-max-width');
+      document.body.classList.remove('blinders-active');
+      return;
+    }
+
+    // Apply blinders styling
+    document.body.style.setProperty('--blinders-content-width', `${contentWidth}ch`);
+    document.body.style.setProperty('--blinders-max-width', `${maxWidth}px`);
+    document.body.classList.add('blinders-active');
+
+    return () => {
+      document.body.style.removeProperty('--blinders-content-width');
+      document.body.style.removeProperty('--blinders-max-width');
+      document.body.classList.remove('blinders-active');
+    };
+  }, [isActive, contentWidth, maxWidth]);
+
+  if (!isActive) {
+    return null;
+  }
+
+  // Calculate colors based on theme
+  const bgColor = backgroundColor || (
+    settings.theme === 'dark' ? 'rgba(0, 0, 0, 0.8)' : 'rgba(255, 255, 255, 0.8)'
+  );
+
+  const blindersOpacity = dimOpacity / 100;
+
+  return (
+    <>
+      {/* Left blinder */}
+      <div
+        className={clsx(
+          'fixed top-0 bottom-0 left-0 pointer-events-none z-30',
+          !settings.reduceMotion && 'transition-opacity duration-300'
+        )}
+        style={{
+          width: 'calc((100vw - min(var(--blinders-content-width, 60ch), var(--blinders-max-width, 800px))) / 2)',
+          backgroundColor: bgColor,
+          opacity: blindersOpacity,
+          backdropFilter: enableBlur && !settings.reduceMotion ? `blur(${blurAmount}px)` : undefined,
+          WebkitBackdropFilter: enableBlur && !settings.reduceMotion ? `blur(${blurAmount}px)` : undefined,
+        }}
+        role="presentation"
+        aria-hidden="true"
+      />
+
+      {/* Right blinder */}
+      <div
+        className={clsx(
+          'fixed top-0 bottom-0 right-0 pointer-events-none z-30',
+          !settings.reduceMotion && 'transition-opacity duration-300'
+        )}
+        style={{
+          width: 'calc((100vw - min(var(--blinders-content-width, 60ch), var(--blinders-max-width, 800px))) / 2)',
+          backgroundColor: bgColor,
+          opacity: blindersOpacity,
+          backdropFilter: enableBlur && !settings.reduceMotion ? `blur(${blurAmount}px)` : undefined,
+          WebkitBackdropFilter: enableBlur && !settings.reduceMotion ? `blur(${blurAmount}px)` : undefined,
+        }}
+        role="presentation"
+        aria-hidden="true"
+      />
+
+      {/* Inject CSS for content width constraint */}
+      <style dangerouslySetInnerHTML={{
+        __html: `
+          body.blinders-active main,
+          body.blinders-active article,
+          body.blinders-active .blinders-content {
+            max-width: min(var(--blinders-content-width, 60ch), var(--blinders-max-width, 800px)) !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+          }
+
+          /* Ensure main content stays centered */
+          body.blinders-active {
+            position: relative;
+          }
+        `
+      }} />
+
+      {/* Screen reader announcement */}
+      <div className="sr-only" role="status" aria-live="polite">
+        {isActive ? 'Blinders mode enabled - content area narrowed for focus' : 'Blinders mode disabled'}
+      </div>
+
+      {/* Toggle indicator (subtle, bottom-left) */}
+      {isActive && (
+        <div
+          className={clsx(
+            'fixed bottom-4 left-4 z-40',
+            'bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 dark:border-lsc-orange/40',
+            'px-3 py-1.5 rounded-full',
+            'text-xs font-medium text-lsc-orange dark:text-lsc-orange-light',
+            'pointer-events-none',
+            !settings.reduceMotion && 'animate-fade-in'
+          )}
+          role="status"
+          aria-live="off"
+        >
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 bg-lsc-orange dark:bg-lsc-orange-light rounded-full" />
+            <span>Focus mode</span>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Hook for managing blinders state
+ *
+ * @example
+ * ```tsx
+ * const { isEnabled, toggle, enable, disable } = useBlinders();
+ * ```
+ */
+export function useBlinders() {
+  const { settings, updateSetting } = useAccessibility();
+  const [isEnabled, setIsEnabled] = useState(settings.blinders);
+
+  useEffect(() => {
+    setIsEnabled(settings.blinders);
+  }, [settings.blinders]);
+
+  const toggle = useCallback(() => {
+    const newValue = !isEnabled;
+    setIsEnabled(newValue);
+    updateSetting('blinders', newValue);
+  }, [isEnabled, updateSetting]);
+
+  const enable = useCallback(() => {
+    setIsEnabled(true);
+    updateSetting('blinders', true);
+  }, [updateSetting]);
+
+  const disable = useCallback(() => {
+    setIsEnabled(false);
+    updateSetting('blinders', false);
+  }, [updateSetting]);
+
+  return {
+    isEnabled,
+    toggle,
+    enable,
+    disable,
+  };
+}
+
+export default BlindersOverlay;

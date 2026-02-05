@@ -33,6 +33,7 @@ class CheckoutReturn(BaseModel):
 
 class HoldCreate(BaseModel):
     item_id: int
+    pickup_location_id: int | None = None
 
 
 class HoldResponse(BaseModel):
@@ -41,6 +42,7 @@ class HoldResponse(BaseModel):
     item_id: int
     status: HoldStatus
     position: int
+    pickup_location_id: int | None = None
     created_at: datetime
     notified_at: datetime | None = None
     expires_at: datetime | None = None
@@ -92,9 +94,11 @@ class PullListItem(BaseModel):
     shelf_location: str | None = None
     barcode: str | None = None
     patron_name: str
+    patron_initials: str  # Initials only (e.g., "JD" for John Doe)
     patron_library_card: str | None = None
     hold_expires_at: datetime | None = None
     hold_created_at: datetime
+    days_until_expiry: int | None = None  # Days remaining to pickup
 
     class Config:
         from_attributes = True

@@ -57,7 +57,7 @@ settings = get_settings()
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql+asyncpg://lsc:lsc_dev_pwd@database:5432/lsc_library"
+    "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library"
 )
 
 engine = create_async_engine(DATABASE_URL)

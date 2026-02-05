@@ -7,21 +7,28 @@ These constants are used by both patron and staff circulation operations.
 from decimal import Decimal
 from datetime import datetime, timezone
 
+# From time_config - circulation time values
+from .time_config import TimeConfig
+# From financial_config - fine rate values
+from .financial_config import FinancialConfig
 
-# Loan period configuration
-LOAN_PERIOD_DAYS = 21
+
+# Loan period configuration (From time_config.circulation)
+_time_config = TimeConfig()
+LOAN_PERIOD_DAYS = _time_config.circulation.loan_period_days
 """Default loan period in days for checkouts."""
 
-# Hold configuration
-HOLD_EXPIRY_DAYS = 7
+# Hold configuration (From time_config.circulation)
+HOLD_EXPIRY_DAYS = _time_config.circulation.hold_expiry_days
 """Default number of days a hold remains ready before expiring."""
 
-# Fine configuration
-OVERDUE_FINE_PER_DAY = Decimal("0.25")
+# Fine configuration (From financial_config)
+OVERDUE_FINE_PER_DAY = Decimal(str(FinancialConfig.FINE_BASE_DAILY_RATE))
 """Daily fine amount for overdue items."""
 
-OVERDUE_GRACE_HOURS = 48
-"""Grace period in hours before overdue fines start accruing. 48-hour grace period for patron-friendly policy."""
+# Grace period (From time_config.circulation)
+OVERDUE_GRACE_HOURS = _time_config.circulation.overdue_grace_hours
+"""Grace period in hours before overdue fines start accruing. From time_config configuration."""
 
 
 def utc_now() -> datetime:

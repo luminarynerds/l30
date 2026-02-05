@@ -9,20 +9,25 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
-                     ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, board, book_challenges,
-                     board_committees, board_motions, board_public_comments, cannabis_strains, catalog,
-                     cipa_compliance, circulation, content_flags,
-                     cohorts, community, database_subscriptions, equipment, events, favorites, gutenberg,
-                     indie_authors, indie_catalog, indie_discovery, indie_ebooks,
-                     indie_lending, indie_marc, indie_reading_lists, indie_review, inventory, knowledge_base,
+                     ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, bibframe_catalog, board, book_challenges,
+                     book_clubs, board_committees, board_motions, board_public_comments, branches, cannabis_strains, card_applications, catalog,
+                     cipa_compliance, circulation, consortiums, content_flags, edi, financial_reports,
+                     cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
+                     homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
+                     indie_admin_advanced, indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
+                     indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties, indie_stripe_connect, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
-                     learning_quizzes, library_agents, lifecycle, link_health, linked_data, marketing, material_cost, meta_tags, monitoring,
+                     learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, manga_cataloging, marketing, material_cost, meta_tags, monitoring,
                      notifications, organization_features, outreach, patron_communication,
+                     patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
+                     reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, sip2, sparql, social_sharing, staff,
+                     staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_fines,
+                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, support, training,
                      patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
-                     staff_catalog, staff_circulation, staff_dashboard, staff_fines,
-                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, state_compliance, strategic, streaming, training,
+                     staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines,
+                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, training,
                      unified_search, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
@@ -30,6 +35,7 @@ from .core.logging import get_logger, setup_logging
 from .core.monitoring import setup_sentry
 from .core.rate_limit import limiter
 from .middleware.logging_middleware import RequestLoggingMiddleware
+from .middleware.memory_profiler import MemoryProfilerMiddleware
 from .middleware.security_headers import SecurityHeadersMiddleware
 from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
@@ -172,6 +178,14 @@ if settings.enable_endpoint_tracking:
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)
 
+# Memory profiling middleware (if enabled in settings)
+if settings.enable_memory_profiling:
+    app.add_middleware(
+        MemoryProfilerMiddleware,
+        sample_rate=settings.memory_profile_sample_rate,
+    )
+    logger.info("Memory profiling middleware enabled")
+
 # CORS - restricted to specific methods and headers for security
 app.add_middleware(
     CORSMiddleware,
@@ -194,6 +208,8 @@ app.add_middleware(
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(admin_analytics.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(bibframe_catalog.router, prefix="/api/v1")
+app.include_router(card_applications.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
 app.include_router(circulation.router, prefix="/api/v1")
@@ -201,6 +217,7 @@ app.include_router(learning.router, prefix="/api/v1")
 app.include_router(staff.router, prefix="/api/v1")
 app.include_router(reading_minutes.router, prefix="/api/v1")
 app.include_router(cohorts.router, prefix="/api/v1")
+app.include_router(book_clubs.router, prefix="/api/v1")
 app.include_router(board.router, prefix="/api/v1")
 app.include_router(board_committees.router, prefix="/api/v1")
 app.include_router(board_motions.router, prefix="/api/v1")
@@ -209,6 +226,7 @@ app.include_router(acquisition.router, prefix="/api/v1")
 app.include_router(inventory.router, prefix="/api/v1")
 app.include_router(equipment.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
+app.include_router(financial_reports.router, prefix="/api/v1")
 app.include_router(training.router, prefix="/api/v1")
 app.include_router(ai_settings.router, prefix="/api/v1")
 app.include_router(strategic.router, prefix="/api/v1")
@@ -216,8 +234,10 @@ app.include_router(library_agents.router, prefix="/api/v1")
 app.include_router(reading.router, prefix="/api/v1")
 app.include_router(reading_lists_public.router, prefix="/api/v1")
 app.include_router(reading_programs.router, prefix="/api/v1")
+app.include_router(school_reading_partnerships.router, prefix="/api/v1")
 app.include_router(releases.router, prefix="/api/v1")
 app.include_router(favorites.router, prefix="/api/v1")
+app.include_router(series_management.router, prefix="/api/v1")
 app.include_router(lifecycle.router, prefix="/api/v1")
 app.include_router(material_cost.router, prefix="/api/v1")
 app.include_router(ai_tools.router, prefix="/api/v1")
@@ -235,27 +255,38 @@ app.include_router(indie_lending.router, prefix="/api/v1")
 app.include_router(indie_marc.router, prefix="/api/v1")
 app.include_router(indie_discovery.router, prefix="/api/v1")
 app.include_router(indie_reading_lists.router, prefix="/api/v1")
+app.include_router(indie_royalties.router, prefix="/api/v1")
+app.include_router(indie_stripe_connect.router, prefix="/api/v1")
+app.include_router(indie_author_dashboard.router, prefix="/api/v1")
+app.include_router(indie_admin_advanced.router, prefix="/api/v1")
 
 # Acquisition modules
 app.include_router(acquisition_vendors.router, prefix="/api/v1")
 app.include_router(acquisition_selection.router, prefix="/api/v1")
 app.include_router(acquisition_po.router, prefix="/api/v1")
 app.include_router(acquisition_external.router, prefix="/api/v1")
+app.include_router(edi.router, prefix="/api/v1")
 
 # Database subscriptions and proxy management
 app.include_router(database_subscriptions.router, prefix="/api/v1")
+
+# Genealogy resources
+app.include_router(genealogy.router, prefix="/api/v1")
 
 # Staff modules
 app.include_router(staff_circulation.router, prefix="/api/v1")
 app.include_router(staff_fines.router, prefix="/api/v1")
 app.include_router(staff_catalog.router, prefix="/api/v1")
+app.include_router(staff_collection_alerts.router, prefix="/api/v1")
+app.include_router(staff_error_recovery.router, prefix="/api/v1")
 app.include_router(staff_reports.router, prefix="/api/v1")
 app.include_router(staff_dashboard.router, prefix="/api/v1")
 app.include_router(staff_patrons_account.router, prefix="/api/v1")
 app.include_router(staff_picks.router, prefix="/api/v1")
+app.include_router(staff_rooms.router, prefix="/api/v1")
 app.include_router(patron_segmentation.router, prefix="/api/v1")
 app.include_router(patron_communication.router, prefix="/api/v1")
-app.include_router(social_sharing.router)
+app.include_router(social_sharing.router, prefix="/api")
 
 # Learning modules
 app.include_router(learning_lessons.router, prefix="/api/v1")
@@ -296,6 +327,10 @@ app.include_router(public_records.router, prefix="/api/v1")
 app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
+app.include_router(manga_cataloging.router, prefix="/api/v1")
+
+# Publisher and Manga data management
+app.include_router(publishers.router, prefix="/api/v1")
 
 # BIBFRAME and Linked Data
 app.include_router(linked_data.router, prefix="/api/v1")
@@ -317,6 +352,12 @@ app.include_router(gutenberg.router, prefix="/api/v1")
 app.include_router(outreach.router, prefix="/api/v1")
 app.include_router(staff_outreach.router, prefix="/api/v1")
 
+# Homebound services (volunteer management, deliveries, applications, reports)
+app.include_router(homebound_volunteers.router, prefix="/api/v1")
+app.include_router(homebound_deliveries.router, prefix="/api/v1")
+app.include_router(homebound_applications.router, prefix="/api/v1")
+app.include_router(homebound_reports.router, prefix="/api/v1")
+
 # Link health monitoring
 app.include_router(link_health.router, prefix="/api/v1")
 
@@ -332,6 +373,8 @@ app.include_router(monitoring.router, prefix="/api/v1")
 # Review responses (author/staff replies to reviews)
 app.include_router(review_responses.router, prefix="/api/v1")
 
+# NOTE: Removed orphaned room_reports.py (0% frontend integration)
+
 # Seed library / Cannabis strains (21+ age-verified collection)
 app.include_router(cannabis_strains.router, prefix="/api/v1")
 
@@ -339,10 +382,20 @@ app.include_router(cannabis_strains.router, prefix="/api/v1")
 app.include_router(book_challenges.router, prefix="/api/v1")
 app.include_router(book_challenges.resources_router, prefix="/api/v1")
 
+# Legal Resources
+app.include_router(legal.router, prefix="/api/v1")
+
+# Support Tickets and Escalations
+app.include_router(support.router, prefix="/api/v1")
+
+# Multi-branch and consortium management
+app.include_router(branches.router, prefix="/api/v1")
+app.include_router(consortiums.router, prefix="/api/v1")
+
 
 @app.on_event("startup")
 async def startup_event():
-    """Log application startup and initialize background scheduler."""
+    """Log application startup, warm caches, and initialize background scheduler."""
     logger.info(
         "LSC Library API starting up",
         extra={
@@ -351,6 +404,28 @@ async def startup_event():
             "debug": settings.debug,
         },
     )
+
+    # Warm caches to reduce cold-start latency for first requests
+    # This pre-populates Redis, database pool, and frequently accessed data
+    if settings.cache_warming_enabled:
+        try:
+            from .services.cache_warming_service import warm_caches
+            warming_status = await warm_caches(
+                include_recommendations=settings.cache_warming_include_recommendations,
+                include_catalog=settings.cache_warming_include_catalog,
+            )
+            logger.info(
+                "Cache warming completed",
+                extra={
+                    "total_duration_ms": warming_status.total_duration_ms,
+                    "is_warm": warming_status.is_warm,
+                    "caches_warmed": len([r for r in warming_status.results if r.success]),
+                },
+            )
+        except Exception as e:
+            # Cache warming failure should not prevent startup
+            logger.warning(f"Cache warming failed (non-fatal): {e}")
+
     # Initialize background job scheduler
     init_scheduler()
 
@@ -387,6 +462,10 @@ async def shutdown_event():
     # Dispose database connection pool
     from .core.database import dispose_engine
     await dispose_engine()
+    # Close LOC BIBFRAME HTTP client
+    from .services.loc_bibframe_service import loc_bibframe_service
+    await loc_bibframe_service.close()
+    logger.info("LOC BIBFRAME client closed")
     logger.info("LSC Library API shutting down")
 
 

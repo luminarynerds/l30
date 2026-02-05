@@ -2,15 +2,23 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr, field_validator
 
 
 class EventReviewCreate(BaseModel):
     """Schema for creating a new event review."""
 
-    patron_email: str = Field(..., description="Email used when registering for the event")
+    patron_email: EmailStr = Field(..., description="Email used when registering for the event")
     rating: int = Field(..., ge=1, le=5, description="Rating from 1 to 5 stars")
-    comment: str | None = Field(None, max_length=2000, description="Optional review comment")
+    comment: str | None = Field(None, min_length=10, max_length=2000, description="Review comment (10-2000 chars if provided)")
+
+    @field_validator("comment", mode="before")
+    @classmethod
+    def validate_comment(cls, v: str | None) -> str | None:
+        """Ensure comment is not just whitespace if provided."""
+        if v and not v.strip():
+            raise ValueError("Comment cannot be empty or whitespace only")
+        return v
 
 
 class EventReviewResponse(BaseModel):
@@ -115,6 +123,25 @@ class ContentFlagListResponse(BaseModel):
         from_attributes = True
 
 
+class ContentFlagReviewContent(BaseModel):
+    """Review content details associated with a content flag."""
+
+    review_id: int
+    review_type: str
+    comment: str | None
+    rating: int | None
+    patron_email: str | None
+    moderation_status: str | None
+    is_removed: int | None
+    event_id: int | None = None
+    event_title: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
 class ContentFlagResponse(BaseModel):
     """Complete response for a single flag with all details."""
 
@@ -132,6 +159,7 @@ class ContentFlagResponse(BaseModel):
     staff_feedback: str | None
     created_at: datetime
     updated_at: datetime
+    review_content: ContentFlagReviewContent | None = None
 
     class Config:
         from_attributes = True
@@ -172,3 +200,10 @@ class ContentFlagStatisticsResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class EventReviewEditRequest(BaseModel):
+    """Request for staff editing event review content."""
+
+    comment: str = Field(..., max_length=2000, description="Updated review comment")
+    reason: str | None = Field(None, max_length=1000, description="Reason for edit")

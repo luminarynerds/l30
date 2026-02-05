@@ -123,6 +123,7 @@ class SMSTemplateUpdate(BaseModel):
 # Phone Verification Endpoints
 # ============================================================================
 
+@router.get("/verify/initiate")
 @router.post("/verify/initiate")
 async def initiate_phone_verification(
     request: PhoneVerificationRequest,
@@ -155,6 +156,7 @@ async def initiate_phone_verification(
         raise HTTPException(status_code=500, detail="Failed to send verification code")
 
 
+@router.get("/verify/confirm")
 @router.post("/verify/confirm")
 async def confirm_phone_verification(
     request: VerifyCodeRequest,
@@ -190,6 +192,7 @@ async def confirm_phone_verification(
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.get("/verify/resend")
 @router.post("/verify/resend")
 async def resend_verification_code(
     request: PhoneVerificationRequest,
@@ -290,6 +293,7 @@ async def update_sms_preferences(
     }
 
 
+@router.get("/phone")
 @router.delete("/phone")
 async def remove_verified_phone(
     current_user: User = Depends(get_current_user),
@@ -410,6 +414,7 @@ def verify_twilio_signature(request: Request, body: bytes) -> bool:
     return hmac.compare_digest(expected_signature, signature)
 
 
+@router.get("/webhook/status")
 @router.post("/webhook/status")
 async def twilio_status_callback(
     request: Request,
@@ -459,6 +464,7 @@ async def twilio_status_callback(
     return Response(content="", media_type="text/xml")
 
 
+@router.get("/webhook/incoming")
 @router.post("/webhook/incoming")
 async def twilio_incoming_message(
     request: Request,
@@ -518,6 +524,7 @@ async def twilio_incoming_message(
 # Staff Endpoints
 # ============================================================================
 
+@router.get("/staff/send")
 @router.post("/staff/send")
 async def staff_send_sms(
     request: SendAdHocSMSRequest,
@@ -577,6 +584,7 @@ async def staff_send_sms(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.get("/staff/bulk")
 @router.post("/staff/bulk")
 async def staff_bulk_sms(
     request: BulkSMSRequest,
@@ -860,6 +868,43 @@ async def get_sms_templates(
     }
 
 
+@router.get("/admin/templates/{notification_type}")
+async def get_sms_template(
+    notification_type: str,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get an SMS template (admin only)."""
+    # Check admin role
+    if staff_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN):
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    try:
+        type_enum = SMSNotificationType(notification_type)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid notification type")
+
+    result = await db.execute(
+        select(SMSTemplate).where(SMSTemplate.notification_type == type_enum)
+    )
+    t = result.scalar_one_or_none()
+
+    if not t:
+        raise HTTPException(status_code=404, detail="SMS template not found")
+
+    return {
+        "notification_type": t.notification_type.value,
+        "template_body": t.template_body,
+        "max_chars": t.max_chars,
+        "allow_multipart": t.allow_multipart,
+        "max_segments": t.max_segments,
+        "description": t.description,
+        "is_active": t.is_active,
+        "created_at": t.created_at,
+        "updated_at": t.updated_at,
+    }
+
+
 @router.put("/admin/templates/{notification_type}")
 async def update_sms_template(
     notification_type: str,
@@ -973,3 +1018,14 @@ async def set_global_dnd(
         "ok": True,
         "message": "Global DND configuration updated",
     }
+
+
+@router.get("/dnd")
+async def get_dnd(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /dnd information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

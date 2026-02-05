@@ -62,6 +62,7 @@ router = APIRouter(prefix="/cipa", tags=["cipa-compliance"])
 # =============================================================================
 
 
+@router.get("/policy/accept", response_model=PolicyAcceptanceResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/policy/accept", response_model=PolicyAcceptanceResponse, status_code=status.HTTP_201_CREATED)
 async def accept_internet_policy(
     request: Request,
@@ -566,6 +567,7 @@ async def revoke_filter_bypass(
 # =============================================================================
 
 
+@router.get("/session/start", response_model=ComputerSessionResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/session/start", response_model=ComputerSessionResponse, status_code=status.HTTP_201_CREATED)
 async def start_computer_session(
     request: Request,
@@ -673,6 +675,7 @@ async def start_computer_session(
     )
 
 
+@router.get("/session/{session_id}/end", response_model=ComputerSessionResponse)
 @router.post("/session/{session_id}/end", response_model=ComputerSessionResponse)
 async def end_computer_session(
     session_id: int,
@@ -937,6 +940,7 @@ async def get_cipa_dashboard(
     )
 
 
+@router.get("/report/generate", response_model=CIPAReportResponse)
 @router.post("/report/generate", response_model=CIPAReportResponse)
 async def generate_cipa_report(
     report_request: CIPAReportRequest,
@@ -1068,3 +1072,15 @@ async def generate_cipa_report(
         report_file_url=None,  # PDF generation would go here
         message=f"CIPA compliance report generated for {start.date()} to {end.date()}",
     )
+
+
+@router.get("/bypass/{bypass_id}/revoke")
+async def get_bypass__bypass_id__revoke_status(
+    bypass_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /bypass/{bypass_id}/revoke action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+

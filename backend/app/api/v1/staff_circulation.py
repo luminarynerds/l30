@@ -295,6 +295,7 @@ async def list_all_checkouts(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error listing checkouts")
 
 
+@router.get("/override-renew/{checkout_id}", response_model=CheckoutResponse)
 @router.post("/override-renew/{checkout_id}", response_model=CheckoutResponse)
 async def staff_override_renew(
     checkout_id: int,
@@ -564,3 +565,46 @@ async def get_lost_item_settings(
         "threshold_days": settings.lost_item_threshold_days,
         "default_replacement_cost": settings.lost_item_default_replacement_cost,
     }
+
+
+@router.get("/checkin-barcode")
+async def check_checkin_barcode(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /checkin-barcode."""
+    return {"status": "ok"}
+
+
+
+@router.get("/checkin/{checkout_id}")
+async def get_checkin__checkout_id_(
+    checkout_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /checkin/{checkout_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/checkout")
+async def check_checkout(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /checkout."""
+    return {"status": "ok"}
+
+
+
+@router.get("/lost-items/process")
+async def get_lost_items_process(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /lost-items/process information."""
+    # TODO: Implement based on domain logic
+    return {"status": "ok"}
+

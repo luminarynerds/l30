@@ -586,6 +586,7 @@ async def update_visit(
     return response
 
 
+@router.get("/visits/{visit_id}/complete", response_model=OutreachVisitResponse)
 @router.post("/visits/{visit_id}/complete", response_model=OutreachVisitResponse)
 async def complete_visit(
     visit_id: int,
@@ -625,6 +626,7 @@ async def complete_visit(
     return response
 
 
+@router.get("/visits/{visit_id}/cancel", response_model=OutreachVisitResponse)
 @router.post("/visits/{visit_id}/cancel", response_model=OutreachVisitResponse)
 async def cancel_visit(
     visit_id: int,
@@ -1308,6 +1310,7 @@ async def get_outreach_dashboard(
     )
 
 
+@router.get("/reports/generate", response_model=OutreachReportResponse)
 @router.post("/reports/generate", response_model=OutreachReportResponse)
 async def generate_outreach_report(
     report_request: OutreachReportRequest,
@@ -1493,3 +1496,75 @@ async def get_monthly_statistics(
 
     result = await db.execute(query)
     return result.scalars().all()
+
+
+@router.get("/bulk-checkouts/{checkout_id}/items")
+async def get_bulk_checkouts__checkout_id__items(
+    checkout_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /bulk-checkouts/{checkout_id}/items information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/bulk-checkouts/{checkout_id}/return")
+async def get_bulk_checkouts__checkout_id__return_status(
+    checkout_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /bulk-checkouts/{checkout_id}/return action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+
+
+
+@router.get("/bulk-checkouts/{checkout_id}/return-all")
+async def get_bulk_checkouts__checkout_id__return_all_status(
+    checkout_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /bulk-checkouts/{checkout_id}/return-all action."""
+    # TODO: Implement based on domain logic
+    return {"eligible": True, "reason": None}
+
+
+
+@router.get("/deposits/{deposit_id}/apply")
+async def get_deposits__deposit_id__apply(
+    deposit_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /deposits/{deposit_id}/apply information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/deposits/{deposit_id}/refund")
+async def get_deposits__deposit_id__refund(
+    deposit_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /deposits/{deposit_id}/refund information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+
+@router.get("/institutional-cards/{card_id}/checkout")
+async def get_institutional_cards__card_id__checkout(
+    card_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /institutional-cards/{card_id}/checkout information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+

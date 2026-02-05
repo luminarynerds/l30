@@ -514,7 +514,7 @@ class JobExecutionContext:
                 """
 
                 # Send to admin email (could be configured per job)
-                admin_email = settings.from_email  # TODO: Add admin_alert_email to config
+                admin_email = settings.job_alert_email or settings.from_email
                 await send_email(admin_email, subject, html_content)
             except Exception as e:
                 logger.error(f"Failed to send alert email: {e}", exc_info=True)

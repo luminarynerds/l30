@@ -7,7 +7,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useAccessibility } from '../hooks/useAccessibility';
+import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { X, Move, ChevronUp, ChevronDown } from 'lucide-react';
 
 interface ReadingMaskProps {
@@ -27,8 +27,8 @@ export function ReadingMask({
   windowHeight: windowHeightProp = 80,
   maskOpacity = 0.75,
 }: ReadingMaskProps) {
-  const { settings } = useAccessibility();
-  const enabled = enabledProp ?? settings.readingGuide;
+  const { settings } = useUnifiedAccessibility();
+  const enabled = enabledProp ?? settings.focus?.readingGuide;
 
   const [position, setPosition] = useState(50); // Percentage from top
   const [windowHeight, setWindowHeight] = useState(windowHeightProp);
