@@ -1,0 +1,146 @@
+import React, { useState, useEffect } from 'react';
+import { AlertCircle, CheckCircle, Clock, XCircle } from 'lucide-react';
+
+interface UndoNotificationProps {
+  id: string;
+  actionType: string;
+  actionDescription: string;
+  timeWindowMinutes: number;
+  onUndo: () => void;
+  onDismiss: () => void;
+  isLoading?: boolean;
+  success?: boolean;
+  error?: string;
+}
+
+/**
+ * Notification component for undo actions
+ *
+ * Shows:
+ * - Action description
+ * - Time remaining to undo
+ * - Undo button (auto-hides when time expires)
+ * - Status feedback
+ */
+export function UndoNotification({
+  id,
+  actionType,
+  actionDescription,
+  timeWindowMinutes,
+  onUndo,
+  onDismiss,
+  isLoading = false,
+  success = false,
+  error = null,
+}: UndoNotificationProps) {
+  const [timeRemaining, setTimeRemaining] = useState(timeWindowMinutes);
+  const [isExpired, setIsExpired] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTimeRemaining((prev) => {
+        if (prev <= 1) {
+          setIsExpired(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // Auto-dismiss after 10 seconds on success
+  useEffect(() => {
+    if (success) {
+      const timer = setTimeout(onDismiss, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [success, onDismiss]);
+
+  if (success) {
+    return (
+      <div className="fixed bottom-4 right-4 bg-green-50 border border-green-200 rounded-lg p-4 shadow-lg flex items-center gap-3">
+        <CheckCircle className="text-green-600" size={20} />
+        <div>
+          <p className="text-sm font-medium text-green-900">{actionDescription}</p>
+          <p className="text-xs text-green-700">Successfully undone</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="fixed bottom-4 right-4 bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg flex items-center gap-3">
+        <XCircle className="text-red-600" size={20} />
+        <div className="flex-1">
+          <p className="text-sm font-medium text-red-900">{actionDescription}</p>
+          <p className="text-xs text-red-700">{error}</p>
+        </div>
+        <button
+          onClick={onDismiss}
+          className="text-red-600 hover:text-red-900 ml-2"
+        >
+          ✕
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed bottom-4 right-4 bg-blue-50 border border-blue-200 rounded-lg p-4 shadow-lg max-w-sm">
+      <div className="flex items-start gap-3">
+        <AlertCircle className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
+
+        <div className="flex-1">
+          <p className="text-sm font-medium text-blue-900">{actionDescription}</p>
+          <p className="text-xs text-blue-700 mt-1">
+            Undo window expires in{' '}
+            <span className="font-semibold">
+              {timeRemaining} {timeRemaining === 1 ? 'second' : 'seconds'}
+            </span>
+          </p>
+
+          {isExpired && (
+            <p className="text-xs text-blue-700 font-semibold mt-2">
+              ⏰ Undo window has expired
+            </p>
+          )}
+
+          <div className="mt-3 w-full bg-blue-200 rounded-full h-1.5">
+            <div
+              className="bg-blue-600 h-1.5 rounded-full transition-all duration-1000"
+              style={{
+                width: `${(timeRemaining / timeWindowMinutes) * 100}%`,
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="flex gap-2 flex-shrink-0 ml-2">
+          {!isExpired && (
+            <button
+              onClick={onUndo}
+              disabled={isLoading || isExpired}
+              className={`px-3 py-1 text-sm font-medium rounded ${
+                isLoading || isExpired
+                  ? 'bg-blue-100 text-blue-400 cursor-not-allowed'
+                  : 'bg-blue-600 text-white hover:bg-blue-700'
+              }`}
+            >
+              {isLoading ? 'Undoing...' : 'Undo'}
+            </button>
+          )}
+
+          <button
+            onClick={onDismiss}
+            className="text-blue-600 hover:text-blue-900"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
