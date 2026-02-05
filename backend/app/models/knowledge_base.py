@@ -347,6 +347,177 @@ class ContentFlag(Base):
         return f"<ContentFlag(article_id={self.article_id}, status='{self.status}')>"
 
 
+class FAQChatbotConversation(Base):
+    """
+    Track FAQ chatbot conversations with patrons.
+    Helps staff understand what patrons asked and if they were satisfied.
+    """
+
+    __tablename__ = "faq_chatbot_conversations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    session_id = Column(String(100), nullable=False, index=True)  # For anonymous users
+
+    # The question asked
+    original_question = Column(Text, nullable=False)
+    question_category = Column(String(100), nullable=True, index=True)
+
+    # Matched FAQ and response
+    matched_faq_id = Column(Integer, ForeignKey("knowledge_entries.id"), nullable=True)
+    matched_pattern_id = Column(Integer, ForeignKey("faq_patterns.id"), nullable=True)
+    chatbot_response = Column(Text, nullable=True)
+    confidence_score = Column(Integer, nullable=True)  # 0-100
+
+    # Outcome tracking
+    was_helpful = Column(Boolean, nullable=True)  # Did patron find answer helpful?
+    escalated_to_support = Column(Boolean, default=False)
+    support_ticket_id = Column(Integer, ForeignKey("support_tickets.id"), nullable=True)
+
+    # Metadata
+    device_type = Column(String(50), nullable=True)  # mobile, desktop, etc.
+    location = Column(String(100), nullable=True)  # "catalog", "homepage", etc.
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
+
+    def __repr__(self) -> str:
+        return f"<FAQChatbotConversation(question='{self.original_question[:50]}...', helpful={self.was_helpful})>"
+
+
+class FAQPattern(Base):
+    """
+    Question patterns for matching common FAQ queries.
+    Enables semantic understanding of patron questions.
+    """
+
+    __tablename__ = "faq_patterns"
+
+    id = Column(Integer, primary_key=True, index=True)
+    knowledge_entry_id = Column(Integer, ForeignKey("knowledge_entries.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    # Pattern variations (e.g., "What are your hours?", "When are you open?", "What time do you close?")
+    pattern_text = Column(String(500), nullable=False)  # Normalized question pattern
+    pattern_keywords = Column(String(500), nullable=True)  # Comma-separated keywords
+
+    # Matching parameters
+    match_type = Column(String(50), nullable=False)  # "exact", "keyword", "semantic"
+    priority = Column(Integer, default=1)  # Higher = matches first (1-10)
+
+    # Tracking
+    match_count = Column(Integer, default=0)  # How many times this pattern was matched
+
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
+
+    def __repr__(self) -> str:
+        return f"<FAQPattern(pattern='{self.pattern_text}', match_type='{self.match_type}')>"
+
+
+class FAQAnalytics(Base):
+    """
+    Track top questions and chatbot performance.
+    Used for identifying signage improvements and FAQ updates.
+    """
+
+    __tablename__ = "faq_analytics"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Question tracking
+    question_text = Column(String(500), nullable=False, index=True)
+    normalized_question = Column(String(500), nullable=True)  # Standardized form
+
+    # Statistics
+    ask_count = Column(Integer, default=0)  # Total times asked
+    chatbot_answered_count = Column(Integer, default=0)  # Times chatbot handled it
+    escalated_count = Column(Integer, default=0)  # Times escalated to staff
+    satisfaction_rate = Column(Integer, default=0)  # 0-100: % of "helpful" responses
+
+    # Category and season
+    category = Column(String(100), nullable=True, index=True)
+    seasonal = Column(Boolean, default=False)  # Is this seasonal? (tax forms, summer reading)
+    season = Column(String(50), nullable=True)  # "spring", "summer", "fall", "winter", "tax_season"
+
+    # Trending
+    is_trending = Column(Boolean, default=False, index=True)
+    trend_score = Column(Integer, default=0)  # Higher = trending more
+
+    # Insights
+    suggested_signage = Column(Boolean, default=False)  # Should this be on signage?
+    signage_priority = Column(Integer, nullable=True)  # 1-5, 1=highest
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
+
+    def __repr__(self) -> str:
+        return f"<FAQAnalytics(question='{self.question_text[:50]}...', ask_count={self.ask_count})>"
+
+
+class SeasonalFAQ(Base):
+    """
+    Manage seasonal FAQ updates and content.
+    Activates/deactivates FAQs based on season and dates.
+    """
+
+    __tablename__ = "seasonal_faqs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    knowledge_entry_id = Column(Integer, ForeignKey("knowledge_entries.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    # Season configuration
+    season = Column(String(50), nullable=False)  # "spring", "summer", "fall", "winter", "tax_season", "holiday", "custom"
+    start_date = Column(String(10), nullable=False)  # MM-DD format (e.g., "04-01")
+    end_date = Column(String(10), nullable=False)  # MM-DD format (e.g., "05-31")
+
+    # Status
+    is_active = Column(Boolean, default=True)
+    priority = Column(Integer, default=1)  # Display priority when multiple seasonal FAQs exist
+
+    # Display customization
+    seasonal_note = Column(String(200), nullable=True)  # e.g., "Available during tax season"
+    custom_content = Column(Text, nullable=True)  # Override content for this season
+
+    # Metadata
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
+
+    def __repr__(self) -> str:
+        return f"<SeasonalFAQ(entry_id={self.knowledge_entry_id}, season='{self.season}')>"
+
+
+class PatronChatbotContext(Base):
+    """
+    Staff view: shows that a patron already tried the chatbot.
+    Helps staff understand context when patron needs escalation.
+    """
+
+    __tablename__ = "patron_chatbot_context"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True, unique=True)
+
+    # Last chatbot interaction
+    last_question = Column(Text, nullable=True)
+    last_interaction_at = Column(DateTime(timezone=True), nullable=True)
+    total_interactions = Column(Integer, default=0)
+
+    # Issues resolved by chatbot
+    questions_resolved_count = Column(Integer, default=0)  # Patron said "helpful"
+    questions_escalated_count = Column(Integer, default=0)  # Patron couldn't find answer
+
+    # Current issue (if escalated)
+    current_unresolved_question = Column(Text, nullable=True)
+    escalation_count_today = Column(Integer, default=0)
+
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
+
+    def __repr__(self) -> str:
+        return f"<PatronChatbotContext(user_id={self.user_id}, total_interactions={self.total_interactions})>"
+
+
 # Create indexes
 Index(
     "idx_knowledge_category_featured",
@@ -357,3 +528,8 @@ Index("idx_knowledge_readalike", KnowledgeEntry.if_you_liked, KnowledgeEntry.the
 Index("idx_article_search", StaffKnowledgeArticle.title, StaffKnowledgeArticle.category)
 Index("idx_bookmark_user_article", ArticleBookmark.user_id, ArticleBookmark.article_id)
 Index("idx_flag_article_status", ContentFlag.article_id, ContentFlag.status)
+Index("idx_chatbot_conversation_user", FAQChatbotConversation.user_id, FAQChatbotConversation.created_at)
+Index("idx_chatbot_conversation_session", FAQChatbotConversation.session_id, FAQChatbotConversation.created_at)
+Index("idx_faq_pattern_entry", FAQPattern.knowledge_entry_id, FAQPattern.priority)
+Index("idx_faq_analytics_trending", FAQAnalytics.is_trending, FAQAnalytics.trend_score)
+Index("idx_seasonal_faq_entry", SeasonalFAQ.knowledge_entry_id, SeasonalFAQ.season)
