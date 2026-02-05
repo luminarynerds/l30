@@ -37,11 +37,6 @@ class TieredRate:
         return self.min_days <= days <= self.max_days
 
 
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
-
-
 def ensure_utc(dt: datetime) -> datetime:
     """Ensure datetime is UTC-aware. Assumes naive datetimes are UTC."""
     if dt.tzinfo is None:
@@ -307,7 +302,7 @@ async def calculate_overdue_days(
         Number of days overdue (0 if not overdue)
     """
     if now is None:
-        now = utc_now()
+        now = datetime.now(timezone.utc)
 
     due_date = ensure_utc(checkout.due_date)
 
@@ -385,7 +380,7 @@ async def apply_fine_policy(
     if days_overdue <= 0 and not force_update:
         return None, False
 
-    now = utc_now()
+    now = datetime.now(timezone.utc)
 
     # Check if user is fine-exempt or uses reading minutes
     settings_result = await db.execute(
@@ -529,7 +524,7 @@ async def create_or_update_fine_policy(
         existing_policy.is_active = is_active
         if description:
             existing_policy.description = description
-        existing_policy.updated_at = utc_now()
+        existing_policy.updated_at = datetime.now(timezone.utc)
 
         logger.info(f"Updated fine policy: {name}")
         return existing_policy
