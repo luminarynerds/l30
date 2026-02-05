@@ -18,7 +18,7 @@ import logging
 from datetime import date
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -79,6 +79,7 @@ class AnnualReportResponse:
 )
 @limiter.limit("10/hour")
 async def generate_annual_report(
+    request: Request,
     fiscal_year: int = Query(..., ge=2000, le=2099, description="Fiscal year (e.g., 2025)"),
     state_code: str = Query(..., min_length=2, max_length=2, description="State code (e.g., CA, TX)"),
     library_name: str = Query(..., min_length=1, description="Library name"),
@@ -151,6 +152,7 @@ async def generate_annual_report(
 )
 @limiter.limit("30/minute")
 async def get_annual_report(
+    request: Request,
     report_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -260,6 +262,7 @@ async def get_annual_report(
 )
 @limiter.limit("30/minute")
 async def list_annual_reports(
+    request: Request,
     fiscal_year: Optional[int] = Query(None, description="Filter by fiscal year"),
     state_code: Optional[str] = Query(None, description="Filter by state code"),
     db: AsyncSession = Depends(get_db),
@@ -317,6 +320,7 @@ async def list_annual_reports(
 )
 @limiter.limit("30/minute")
 async def validate_annual_report(
+    request: Request,
     report_id: int,
     state_code: Optional[str] = Query(None, description="Override state code for validation"),
     db: AsyncSession = Depends(get_db),
@@ -360,6 +364,7 @@ async def validate_annual_report(
 )
 @limiter.limit("20/hour")
 async def export_annual_report_excel(
+    request: Request,
     report_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -405,6 +410,7 @@ async def export_annual_report_excel(
 )
 @limiter.limit("20/hour")
 async def export_annual_report_pdf(
+    request: Request,
     report_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -450,6 +456,7 @@ async def export_annual_report_pdf(
 )
 @limiter.limit("20/hour")
 async def export_annual_report_xml(
+    request: Request,
     report_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -499,6 +506,7 @@ async def export_annual_report_xml(
 )
 @limiter.limit("30/minute")
 async def get_yoy_comparison(
+    request: Request,
     report_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
