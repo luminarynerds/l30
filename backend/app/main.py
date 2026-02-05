@@ -15,7 +15,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
                      homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
                      indie_admin_advanced, indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
-                     indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties, indie_stripe_connect, inventory, knowledge_base,
+                     indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties, indie_stripe_connect, inventory, intelligent_scheduling, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
                      learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, manga_cataloging, marketing, material_cost, meta_tags, monitoring,
@@ -361,6 +361,7 @@ app.include_router(homebound_volunteers.router, prefix="/api/v1")
 app.include_router(homebound_deliveries.router, prefix="/api/v1")
 app.include_router(homebound_applications.router, prefix="/api/v1")
 app.include_router(homebound_reports.router, prefix="/api/v1")
+app.include_router(intelligent_scheduling.router, prefix="/api/v1")
 
 # Link health monitoring
 app.include_router(link_health.router, prefix="/api/v1")
