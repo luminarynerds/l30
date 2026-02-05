@@ -393,3 +393,6 @@ from .signage_advanced import (
     WeatherCondition, OccupancyLevel, SignageWeatherTrigger, SignageWeatherData,
     SignageOccupancySensor, SignageOccupancyTrigger, SignageContentOptimization
 )
+from .task_batching import (
+    TaskBatchType, BatchSuggestReason, TaskBatchSuggestion, BatchProcessingSession
+)
