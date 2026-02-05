@@ -4,11 +4,24 @@ set -e
 # Get environment for conditional seeding
 ENVIRONMENT="${ENVIRONMENT:-production}"
 
+# Retry logic for database initialization
 echo "🗄️  Initializing database schema..."
-if ! python scripts/init_db.py; then
-    echo "❌ Database initialization failed"
-    exit 1
-fi
+MAX_RETRIES=10
+RETRY_COUNT=0
+
+while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+    if python scripts/init_db.py; then
+        break
+    fi
+    RETRY_COUNT=$((RETRY_COUNT + 1))
+    if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+        echo "⏳ Database not ready, retrying in 3 seconds (attempt $RETRY_COUNT/$MAX_RETRIES)..."
+        sleep 3
+    else
+        echo "❌ Database initialization failed after $MAX_RETRIES attempts"
+        exit 1
+    fi
+done
 
 # Seed data in development/staging (not production by default)
 if [ "$ENVIRONMENT" != "production" ] || [ "$FORCE_SEED" = "true" ]; then
