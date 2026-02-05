@@ -217,6 +217,7 @@ const AdminLinkHealthPage = lazy(() => import('../pages/AdminLinkHealthPage'))
 const AdminOverDriveWebhooksPage = lazy(() => import('../pages/AdminOverDriveWebhooksPage'))
 const AdminSeedLibraryPage = lazy(() => import('../pages/AdminSeedLibraryPage'))
 const BookDropManagementPage = lazy(() => import('../pages/BookDropManagementPage'))
+const FastBookDropProcessPage = lazy(() => import('../pages/FastBookDropProcessPage'))
 const ConsortiumManagementPage = lazy(() => import('../pages/ConsortiumManagementPage'))
 const TreasurerDashboardPage = lazy(() => import('../pages/TreasurerDashboardPage'))
 const BoardTreasurerDashboardPage = lazy(() => import('../pages/BoardTreasurerDashboardPage'))
@@ -407,6 +408,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/content-flags" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffContentFlagsPage /></RequireAuth>} />
               <Route path="staff/review-responses" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffReviewResponsesPage /></RequireAuth>} />
               <Route path="staff/book-drop" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><BookDropManagementPage /></RequireAuth>} />
+              <Route path="staff/book-drop/fast-process" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><FastBookDropProcessPage /></RequireAuth>} />
               <Route path="staff/reports/lost-damaged" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><LostDamagedReportsPage /></RequireAuth>} />
               <Route path="staff/reports/makerspace" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><MakerspaceReportsPage /></RequireAuth>} />
               <Route path="staff/reports/rooms" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><RoomReservationReportsPage /></RequireAuth>} />
