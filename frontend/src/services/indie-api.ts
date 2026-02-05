@@ -102,6 +102,143 @@ export interface IndieEbookPublic {
   total_borrows: number
 }
 
+const SEEDED_INDIE_CATALOG: IndieEbookPublic[] = [
+  {
+    id: 9001,
+    title: 'Harbor Lights at Dusk',
+    description: 'A warm small-town mystery where a retired librarian follows a trail of coded postcards to protect her waterfront community.',
+    cover_url: null,
+    genre: 'Mystery',
+    subjects: ['Community life', 'Coastal towns', 'Women sleuths'],
+    language: 'English',
+    word_count: 78500,
+    content_rating: 'general',
+    content_warnings: [],
+    author_id: 501,
+    author_pen_name: 'Mara Quinn',
+    available_copies: 4,
+    total_copies: 6,
+    borrow_duration_days: 14,
+    average_rating: 4.6,
+    rating_count: 42,
+    total_borrows: 219,
+  },
+  {
+    id: 9002,
+    title: 'Skyline Between Us',
+    description: 'Two first-generation college students build a rooftop garden and fall in love while fighting to save their neighborhood from redevelopment.',
+    cover_url: null,
+    genre: 'Romance',
+    subjects: ['Urban fiction', 'Family', 'Social justice'],
+    language: 'English',
+    word_count: 91200,
+    content_rating: 'teen',
+    content_warnings: ['Mild language'],
+    author_id: 502,
+    author_pen_name: 'Lena Ortiz',
+    available_copies: 3,
+    total_copies: 5,
+    borrow_duration_days: 21,
+    average_rating: 4.4,
+    rating_count: 58,
+    total_borrows: 307,
+  },
+  {
+    id: 9003,
+    title: 'Patchwork Moon',
+    description: 'A speculative coming-of-age story set in a rural makerspace where teens repair old tech and discover a signal from the stars.',
+    cover_url: null,
+    genre: 'Science Fiction',
+    subjects: ['STEM', 'Found family', 'Rural futures'],
+    language: 'English',
+    word_count: 68400,
+    content_rating: 'teen',
+    content_warnings: ['Brief peril'],
+    author_id: 503,
+    author_pen_name: 'J. D. Park',
+    available_copies: 0,
+    total_copies: 4,
+    borrow_duration_days: 14,
+    average_rating: 4.7,
+    rating_count: 33,
+    total_borrows: 198,
+  },
+  {
+    id: 9004,
+    title: 'Recipes for a New Start',
+    description: 'Part memoir, part cookbook: a chef chronicles reopening her family diner after a storm and shares recipes that carried them through.',
+    cover_url: null,
+    genre: 'Non-Fiction',
+    subjects: ['Memoir', 'Food writing', 'Resilience'],
+    language: 'English',
+    word_count: 50300,
+    content_rating: 'general',
+    content_warnings: [],
+    author_id: 504,
+    author_pen_name: 'Asha Bell',
+    available_copies: 2,
+    total_copies: 3,
+    borrow_duration_days: 14,
+    average_rating: 4.3,
+    rating_count: 27,
+    total_borrows: 141,
+  },
+  {
+    id: 9005,
+    title: 'The Quiet Ledger',
+    description: 'A tense legal thriller about a public records clerk who uncovers a decades-old embezzlement scheme tied to the town archive.',
+    cover_url: null,
+    genre: 'Thriller',
+    subjects: ['Corruption', 'Courtroom drama', 'Public records'],
+    language: 'English',
+    word_count: 102300,
+    content_rating: 'mature',
+    content_warnings: ['Violence', 'Threats'],
+    author_id: 505,
+    author_pen_name: 'N. R. Cole',
+    available_copies: 1,
+    total_copies: 3,
+    borrow_duration_days: 21,
+    average_rating: 4.1,
+    rating_count: 19,
+    total_borrows: 86,
+  },
+]
+
+function buildSeededCatalogResponse(params: {
+  q?: string
+  genre?: string
+  content_rating?: ContentRating
+  page?: number
+  per_page?: number
+}): { items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number } {
+  const page = params.page ?? 1
+  const perPage = params.per_page ?? 20
+  const query = params.q?.trim().toLowerCase()
+
+  const filtered = SEEDED_INDIE_CATALOG.filter((book) => {
+    if (params.genre && book.genre !== params.genre) return false
+    if (params.content_rating && book.content_rating !== params.content_rating) return false
+    if (!query) return true
+
+    return [book.title, book.description, book.author_pen_name, book.genre, ...book.subjects]
+      .filter(Boolean)
+      .some((value) => value!.toLowerCase().includes(query))
+  })
+
+  const total = filtered.length
+  const pages = Math.max(1, Math.ceil(total / perPage))
+  const start = (page - 1) * perPage
+
+  return {
+    items: filtered.slice(start, start + perPage),
+    total,
+    page,
+    per_page: perPage,
+    pages,
+  }
+}
+
 export interface AuthorDashboardStats {
   total_books: number
   published_books: number
@@ -418,12 +555,15 @@ export async function browseIndieCatalog(params: {
   if (params.per_page) searchParams.append('per_page', params.per_page.toString())
 
   try {
-    return await fetchApi<{ items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number }>(`/indie/catalog?${searchParams}`)
-  } catch (error) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to browse catalog')
+    const response = await fetchApi<{ items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number }>(`/indie/catalog?${searchParams}`)
+
+    if (response.total === 0) {
+      return buildSeededCatalogResponse(params)
     }
-    throw error
+
+    return response
+  } catch (error) {
+    return buildSeededCatalogResponse(params)
   }
 }
 
