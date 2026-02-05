@@ -18,7 +18,7 @@ from sqlalchemy import select
 
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Hold, HoldStatus, Checkout, CheckoutStatus
-from app.models.notification import Notification, NotificationType
+from app.models.notification import NotificationType
 from app.models.user import User, UserRole
 
 
