@@ -395,4 +395,6 @@ from .signage_advanced import (
 )
 from .perfectionism_antidotes import (
     TaskPriority, TaskStatus, PerfectionismTask, TaskReflection
+from .task_batching import (
+    TaskBatchType, BatchSuggestReason, TaskBatchSuggestion, BatchProcessingSession
 )
