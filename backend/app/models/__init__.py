@@ -393,6 +393,7 @@ from .signage_advanced import (
     WeatherCondition, OccupancyLevel, SignageWeatherTrigger, SignageWeatherData,
     SignageOccupancySensor, SignageOccupancyTrigger, SignageContentOptimization
 )
+<<<<<<< HEAD
 from .focus_time import (
     FocusTimeStatus, FocusWorkType, ApprovalStatus, OverrideReason,
     FocusTimeBlock, FocusTimeApproval, FocusTimeOverride, FocusTimeTracking, FocusTimeSettings
@@ -402,5 +403,10 @@ from .patron_boundaries import (
     UnreasonableDemandLog, BoundaryEscalation
 from .system_status import (
     SystemStatus, IssueComponent, SystemStatusLog, SystemHealthMetricsfrom .task_batching import (
+=======
+from .end_of_shift import (
+    ShiftChecklistItemType, ChecklistItemStatus, ShiftChecklistSession, DailyWin
+from .task_batching import (
+>>>>>>> pr-544-rebase
     TaskBatchType, BatchSuggestReason, TaskBatchSuggestion, BatchProcessingSession
 )
