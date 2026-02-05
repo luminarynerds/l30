@@ -575,7 +575,8 @@ class TestAccountLockoutFlow:
 
     def test_password_validation_common_passwords(self):
         """Common passwords should be rejected."""
-        common_passwords = ["password123", "qwerty123", "letmein123"]
+        # These are actual passwords in the COMMON_PASSWORDS set and meet min requirements
+        common_passwords = ["password123", "trustno1", "password1"]
         for pwd in common_passwords:
             with pytest.raises(PasswordValidationError) as exc:
                 validate_password(pwd)
