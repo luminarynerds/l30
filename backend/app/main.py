@@ -23,7 +23,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, shift_swap, signage, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines, staff_medical_emergency_alerts,
-                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, storytime, strategic, streaming, support, tech_booking, staff_tech_booking, threat_response, training,
+                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, storytime, strategic, streaming, support, task_batching, tech_booking, staff_tech_booking, threat_response, training,
                      unified_search, users, walk_in_rooms, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
@@ -419,6 +419,9 @@ app.include_router(end_of_shift.router, prefix="/api/v1")
 # Multi-branch and consortium management
 app.include_router(branches.router, prefix="/api/v1")
 app.include_router(consortiums.router, prefix="/api/v1")
+
+# Task batching for staff efficiency
+app.include_router(task_batching.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
