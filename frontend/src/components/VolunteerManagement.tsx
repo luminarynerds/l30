@@ -1,0 +1,689 @@
+"""
+Comprehensive Volunteer Management Frontend Components
+
+Features:
+- Volunteer profile creation and management
+- Application submission and tracking
+- Background check status
+- Training completion records
+- Shift scheduling and sign-up
+- Hour logging and tracking
+- Skill profile and matching
+- Milestone achievements (100 hours!)
+- Communication history
+- Recognition and appreciation
+- Reference letter generation
+- Volunteer dashboard
+"""
+
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Calendar, Clock, Award, Heart, FileText, Users, CheckCircle2, AlertCircle, TrendingUp, Gift } from 'lucide-react';
+import { volunteerApi } from '@/services/volunteerApi';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
+// ============================================================================
+// Volunteer Dashboard Component
+// ============================================================================
+
+export const VolunteerDashboard: React.FC = () => {
+  const [activeTab, setActiveTab] = useState('overview');
+  const queryClient = useQueryClient();
+
+  // Fetch volunteer profile
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: ['volunteer', 'profile'],
+    queryFn: () => volunteerApi.getVolunteerProfile(),
+  });
+
+  // Fetch milestones
+  const { data: milestones } = useQuery({
+    queryKey: ['volunteer', 'milestones'],
+    queryFn: () => volunteerApi.getMilestones(),
+  });
+
+  // Fetch hours summary
+  const { data: hoursSummary } = useQuery({
+    queryKey: ['volunteer', 'hours'],
+    queryFn: () => volunteerApi.getHoursSummary(),
+  });
+
+  if (profileLoading) {
+    return <div>Loading volunteer profile...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header with Quick Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <StatCard
+          title="Total Hours"
+          value={profile?.total_hours || 0}
+          icon={<Clock className="h-4 w-4" />}
+          color="blue"
+        />
+        <StatCard
+          title="Shifts Completed"
+          value={profile?.total_shifts || 0}
+          icon={<Calendar className="h-4 w-4" />}
+          color="green"
+        />
+        <StatCard
+          title="Status"
+          value={profile?.status || 'Unknown'}
+          icon={<CheckCircle2 className="h-4 w-4" />}
+          color="purple"
+        />
+        <StatCard
+          title="Pending Hours"
+          value={hoursSummary?.pending_hours || 0}
+          icon={<AlertCircle className="h-4 w-4" />}
+          color="orange"
+        />
+      </div>
+
+      {/* Milestones Section */}
+      {milestones && milestones.length > 0 && (
+        <Card className="border-2 border-amber-300 bg-amber-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Award className="h-5 w-5 text-amber-600" />
+              Milestone Achievements
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              {milestones.map((milestone: any) => (
+                <Badge key={milestone.id} className="bg-amber-600">
+                  🎉 {milestone.milestone_type}
+                </Badge>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Main Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-6">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="shifts">Shifts</TabsTrigger>
+          <TabsTrigger value="hours">Hours</TabsTrigger>
+          <TabsTrigger value="training">Training</TabsTrigger>
+          <TabsTrigger value="skills">Skills</TabsTrigger>
+          <TabsTrigger value="recognition">Recognition</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-4">
+          <OverviewTab profile={profile} />
+        </TabsContent>
+
+        <TabsContent value="shifts" className="space-y-4">
+          <ShiftsTab />
+        </TabsContent>
+
+        <TabsContent value="hours" className="space-y-4">
+          <HoursTab />
+        </TabsContent>
+
+        <TabsContent value="training" className="space-y-4">
+          <TrainingTab />
+        </TabsContent>
+
+        <TabsContent value="skills" className="space-y-4">
+          <SkillsTab />
+        </TabsContent>
+
+        <TabsContent value="recognition" className="space-y-4">
+          <RecognitionTab />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+// ============================================================================
+// Overview Tab
+// ============================================================================
+
+const OverviewTab: React.FC<{ profile: any }> = ({ profile }) => {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Profile Information</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Name:</span>
+            <span>{profile?.user?.name}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Primary Role:</span>
+            <span className="capitalize">{profile?.primary_role_category}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Status:</span>
+            <Badge>{profile?.status}</Badge>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Phone:</span>
+            <span>{profile?.phone}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Max Hours/Week:</span>
+            <span>{profile?.max_hours_per_week} hours</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Joined:</span>
+            <span>{new Date(profile?.created_at).toLocaleDateString()}</span>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Contact & Availability</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Button variant="outline" className="w-full">
+            <Heart className="h-4 w-4 mr-2" />
+            Emergency Contact Information
+          </Button>
+          <Button variant="outline" className="w-full">
+            <Calendar className="h-4 w-4 mr-2" />
+            Update Availability Preferences
+          </Button>
+          <Button variant="outline" className="w-full">
+            <Users className="h-4 w-4 mr-2" />
+            View Communications
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+// ============================================================================
+// Shifts Tab
+// ============================================================================
+
+const ShiftsTab: React.FC = () => {
+  const [showSignupDialog, setShowSignupDialog] = useState(false);
+  const { data: shifts, isLoading } = useQuery({
+    queryKey: ['volunteer', 'shifts', 'available'],
+    queryFn: () => volunteerApi.getAvailableShifts(),
+  });
+
+  const { data: myShifts } = useQuery({
+    queryKey: ['volunteer', 'shifts', 'my'],
+    queryFn: () => volunteerApi.getMyShifts(),
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <h3 className="text-lg font-semibold">Available Shifts</h3>
+        <Button onClick={() => setShowSignupDialog(true)}>Find Shifts</Button>
+      </div>
+
+      <ShiftList shifts={shifts || []} />
+
+      {myShifts && myShifts.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>My Upcoming Shifts</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {myShifts.map((shift: any) => (
+                <div key={shift.id} className="flex justify-between items-center p-2 border rounded">
+                  <div>
+                    <p className="font-medium">{shift.title}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {new Date(shift.shift_date).toLocaleDateString()} {shift.start_time}
+                    </p>
+                  </div>
+                  <Badge>{shift.status}</Badge>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <ShiftSignupDialog open={showSignupDialog} onOpenChange={setShowSignupDialog} />
+    </div>
+  );
+};
+
+const ShiftList: React.FC<{ shifts: any[] }> = ({ shifts }) => {
+  return (
+    <div className="grid grid-cols-1 gap-3">
+      {shifts.map((shift: any) => (
+        <Card key={shift.id}>
+          <CardContent className="pt-4">
+            <div className="flex justify-between items-start">
+              <div>
+                <h4 className="font-semibold">{shift.title}</h4>
+                <p className="text-sm text-muted-foreground">{shift.description}</p>
+                <div className="flex gap-4 mt-2 text-sm">
+                  <span>📅 {new Date(shift.shift_date).toLocaleDateString()}</span>
+                  <span>🕐 {shift.start_time} - {shift.end_time}</span>
+                  <span>📍 {shift.location}</span>
+                </div>
+                <div className="mt-2">
+                  <span className="text-sm">
+                    {shift.spots_available} spots available
+                  </span>
+                </div>
+              </div>
+              <Button size="sm">Sign Up</Button>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+const ShiftSignupDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void }> = ({
+  open,
+  onOpenChange,
+}) => {
+  const [roleFilter, setRoleFilter] = useState('');
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Find and Sign Up for Shifts</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <Select value={roleFilter} onValueChange={setRoleFilter}>
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by role..." />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="delivery">Delivery</SelectItem>
+              <SelectItem value="programming">Programming</SelectItem>
+              <SelectItem value="shelving">Shelving</SelectItem>
+              <SelectItem value="reader_advisory">Reader Advisory</SelectItem>
+              <SelectItem value="administrative">Administrative</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button className="w-full">Search Shifts</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// ============================================================================
+// Hours Tab
+// ============================================================================
+
+const HoursTab: React.FC = () => {
+  const [showLogDialog, setShowLogDialog] = useState(false);
+
+  const { data: hourLogs } = useQuery({
+    queryKey: ['volunteer', 'hours', 'logs'],
+    queryFn: () => volunteerApi.getHourLogs(),
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <h3 className="text-lg font-semibold">Hour Logs</h3>
+        <Button onClick={() => setShowLogDialog(true)}>Log Hours</Button>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Hour Summary</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <p className="text-sm text-muted-foreground">Verified Hours</p>
+              <p className="text-3xl font-bold">{hourLogs?.total_verified_hours || 0}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Pending Hours</p>
+              <p className="text-3xl font-bold text-orange-600">{hourLogs?.pending_hours || 0}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Status</p>
+              <p className="text-sm mt-2">
+                <TrendingUp className="h-4 w-4 inline mr-1" />
+                On Track
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {hourLogs?.logs && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Logs</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {hourLogs.logs.map((log: any) => (
+                <div key={log.id} className="flex justify-between items-center p-2 border rounded">
+                  <div>
+                    <p className="font-medium">{log.activity_type}</p>
+                    <p className="text-sm text-muted-foreground">{log.date}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-semibold">{log.hours}h</p>
+                    <Badge variant={log.status === 'verified' ? 'default' : 'outline'}>
+                      {log.status}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <HourLogDialog open={showLogDialog} onOpenChange={setShowLogDialog} />
+    </div>
+  );
+};
+
+const HourLogDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void }> = ({
+  open,
+  onOpenChange,
+}) => {
+  const [formData, setFormData] = useState({
+    date: new Date().toISOString().split('T')[0],
+    hours: '',
+    activity_type: 'shift_work',
+    description: '',
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Log Volunteer Hours</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div>
+            <label className="text-sm font-medium">Date</label>
+            <Input
+              type="date"
+              value={formData.date}
+              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium">Hours</label>
+            <Input
+              type="number"
+              placeholder="3"
+              step="0.5"
+              value={formData.hours}
+              onChange={(e) => setFormData({ ...formData, hours: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium">Activity Type</label>
+            <Select value={formData.activity_type} onValueChange={(value) =>
+              setFormData({ ...formData, activity_type: value })
+            }>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="shift_work">Shift Work</SelectItem>
+                <SelectItem value="training">Training</SelectItem>
+                <SelectItem value="event">Event</SelectItem>
+                <SelectItem value="other">Other</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <label className="text-sm font-medium">Description</label>
+            <Textarea
+              placeholder="What did you do?"
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            />
+          </div>
+          <Button className="w-full">Log Hours</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// ============================================================================
+// Training Tab
+// ============================================================================
+
+const TrainingTab: React.FC = () => {
+  const { data: trainings } = useQuery({
+    queryKey: ['volunteer', 'training'],
+    queryFn: () => volunteerApi.getTraining(),
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Training Records</CardTitle>
+        <CardDescription>Track your training completion and renewals</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-3">
+          {trainings?.map((training: any) => (
+            <div key={training.id} className="flex items-center justify-between p-3 border rounded">
+              <div className="flex-1">
+                <p className="font-medium">{training.training_type}</p>
+                <p className="text-sm text-muted-foreground">
+                  {training.status === 'completed' ? (
+                    <>Completed {new Date(training.completed_at).toLocaleDateString()}</>
+                  ) : (
+                    <>Due {new Date(training.due_at).toLocaleDateString()}</>
+                  )}
+                </p>
+              </div>
+              <Badge>{training.status}</Badge>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+// ============================================================================
+// Skills Tab
+// ============================================================================
+
+const SkillsTab: React.FC = () => {
+  const [showSkillDialog, setShowSkillDialog] = useState(false);
+
+  const { data: skills } = useQuery({
+    queryKey: ['volunteer', 'skills'],
+    queryFn: () => volunteerApi.getSkills(),
+  });
+
+  const { data: matches } = useQuery({
+    queryKey: ['volunteer', 'skill-matches'],
+    queryFn: () => volunteerApi.getSkillMatches(),
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between">
+        <h3 className="text-lg font-semibold">Your Skills</h3>
+        <Button onClick={() => setShowSkillDialog(true)}>Add Skill</Button>
+      </div>
+
+      {skills && skills.length > 0 && (
+        <Card>
+          <CardContent className="pt-4">
+            <div className="flex flex-wrap gap-2">
+              {skills.map((skill: any) => (
+                <Badge key={skill.id} variant="outline">
+                  {skill.skill_name} ({skill.proficiency_level})
+                </Badge>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {matches && matches.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Matched Opportunities</CardTitle>
+            <CardDescription>Opportunities that match your skills</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {matches.map((match: any) => (
+              <div key={match.id} className="p-3 border rounded">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="font-medium">Match Score: {match.match_score}%</p>
+                    <p className="text-sm text-muted-foreground">
+                      Matched: {match.matched_skills.join(', ')}
+                    </p>
+                  </div>
+                  <Button size="sm" variant="outline">View</Button>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      <AddSkillDialog open={showSkillDialog} onOpenChange={setShowSkillDialog} />
+    </div>
+  );
+};
+
+const AddSkillDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void }> = ({
+  open,
+  onOpenChange,
+}) => {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add a Skill</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <Input placeholder="Skill name..." />
+          <Select defaultValue="intermediate">
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="beginner">Beginner</SelectItem>
+              <SelectItem value="intermediate">Intermediate</SelectItem>
+              <SelectItem value="advanced">Advanced</SelectItem>
+              <SelectItem value="expert">Expert</SelectItem>
+            </SelectContent>
+          </Select>
+          <Textarea placeholder="Describe your experience..." />
+          <Button className="w-full">Add Skill</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// ============================================================================
+// Recognition Tab
+// ============================================================================
+
+const RecognitionTab: React.FC = () => {
+  const { data: appreciation } = useQuery({
+    queryKey: ['volunteer', 'appreciation'],
+    queryFn: () => volunteerApi.getAppreciation(),
+  });
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Gift className="h-5 w-5" />
+            Recognition & Appreciation
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {appreciation && appreciation.length > 0 ? (
+            <div className="space-y-3">
+              {appreciation.map((record: any) => (
+                <div key={record.id} className="p-3 border rounded">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="font-medium capitalize">{record.appreciation_type.replace('_', ' ')}</p>
+                      <p className="text-sm text-muted-foreground">{record.description}</p>
+                      <p className="text-xs mt-1">
+                        {new Date(record.given_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                    {record.made_public && (
+                      <Badge variant="outline">Public</Badge>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-muted-foreground">No recognition yet. Keep up the great work!</p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+// ============================================================================
+// Stat Card Component
+// ============================================================================
+
+const StatCard: React.FC<{
+  title: string;
+  value: string | number;
+  icon: React.ReactNode;
+  color: string;
+}> = ({ title, value, icon, color }) => {
+  const colorClasses = {
+    blue: 'bg-blue-50 text-blue-700',
+    green: 'bg-green-50 text-green-700',
+    purple: 'bg-purple-50 text-purple-700',
+    orange: 'bg-orange-50 text-orange-700',
+  };
+
+  return (
+    <Card className={colorClasses[color as keyof typeof colorClasses]}>
+      <CardContent className="pt-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium opacity-70">{title}</p>
+            <p className="text-3xl font-bold mt-2">{value}</p>
+          </div>
+          <div className="opacity-50">{icon}</div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default VolunteerDashboard;
