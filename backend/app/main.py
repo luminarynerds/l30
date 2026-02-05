@@ -10,7 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
                      ai_tools, announcements, api_status, audit_logs, audit_reversal, auth, bibframe_catalog, board, book_challenges,
-                     board_committees, board_motions, board_public_comments, branches, cannabis_strains, card_applications, catalog,
+                     book_clubs, board_committees, board_motions, board_public_comments, branches, cannabis_strains, card_applications, catalog,
                      cipa_compliance, circulation, consortiums, content_flags, edi, financial_reports,
                      cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
                      homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
@@ -18,12 +18,16 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties, indie_stripe_connect, inventory, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
-                     learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, marketing, material_cost, meta_tags, monitoring,
+                     learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, manga_cataloging, marketing, material_cost, meta_tags, monitoring,
                      notifications, organization_features, outreach, patron_communication,
-                     patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
+                     patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_fines,
                      staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, support, training,
+                     patron_segmentation, permissions, privacy, public_records, reading, reading_lists_public, reading_minutes,
+                     reading_programs, releases, reports, review_responses, rfid, roles, rubrics, sip2, sparql, social_sharing, staff,
+                     staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines,
+                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, training,
                      unified_search, users, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
@@ -213,6 +217,7 @@ app.include_router(learning.router, prefix="/api/v1")
 app.include_router(staff.router, prefix="/api/v1")
 app.include_router(reading_minutes.router, prefix="/api/v1")
 app.include_router(cohorts.router, prefix="/api/v1")
+app.include_router(book_clubs.router, prefix="/api/v1")
 app.include_router(board.router, prefix="/api/v1")
 app.include_router(board_committees.router, prefix="/api/v1")
 app.include_router(board_motions.router, prefix="/api/v1")
@@ -273,6 +278,7 @@ app.include_router(staff_circulation.router, prefix="/api/v1")
 app.include_router(staff_fines.router, prefix="/api/v1")
 app.include_router(staff_catalog.router, prefix="/api/v1")
 app.include_router(staff_collection_alerts.router, prefix="/api/v1")
+app.include_router(staff_error_recovery.router, prefix="/api/v1")
 app.include_router(staff_reports.router, prefix="/api/v1")
 app.include_router(staff_dashboard.router, prefix="/api/v1")
 app.include_router(staff_patrons_account.router, prefix="/api/v1")
@@ -321,6 +327,10 @@ app.include_router(public_records.router, prefix="/api/v1")
 app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
+app.include_router(manga_cataloging.router, prefix="/api/v1")
+
+# Publisher and Manga data management
+app.include_router(publishers.router, prefix="/api/v1")
 
 # BIBFRAME and Linked Data
 app.include_router(linked_data.router, prefix="/api/v1")

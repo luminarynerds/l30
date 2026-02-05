@@ -1005,3 +1005,289 @@ async def get_cache_clear(
     # TODO: Implement based on domain logic
     return {"status": "ok"}
 
+
+# ============================================================================
+# Enhanced Dashboard Stats - Real-time Situational Awareness
+# ============================================================================
+
+
+class HourlyStats(BaseModel):
+    """Hourly checkout/return statistics"""
+    hour: int  # 0-23
+    checkouts: int
+    returns: int
+    total_activity: int
+
+
+class ItemTrend(BaseModel):
+    """Trending item information"""
+    item_id: int
+    title: str
+    author: Optional[str] = None
+    checkouts_today: int
+    holds_current: int
+    trend_score: float  # 0-100
+
+
+class ComparisonStats(BaseModel):
+    """Comparison statistics"""
+    checkouts_today: int
+    checkouts_last_week_same_day: int
+    checkouts_last_year_same_day: int
+    returns_today: int
+    returns_last_week_same_day: int
+    returns_last_year_same_day: int
+    percent_change_from_last_week: float  # -100 to 100
+    percent_change_from_last_year: float  # -100 to 100
+
+
+class EnhancedDashboardStats(BaseModel):
+    """Enhanced dashboard with real-time situational awareness"""
+    # Today's activity
+    checkouts_today: int
+    returns_today: int
+    total_transactions_today: int
+
+    # Hold queue status
+    pending_holds: int
+    ready_holds: int
+    items_on_hold_shelf: int  # Items waiting to be picked up
+    total_items_on_hold: int
+
+    # Active building occupancy
+    active_checkouts: int  # Items currently out
+    overdue_count: int
+
+    # Busiest hour analysis
+    busiest_hour: int  # Hour of day (0-23)
+    busiest_hour_activity: int  # Number of transactions
+    hourly_breakdown: list[HourlyStats]  # All hours for today
+
+    # Historical comparison
+    comparison: ComparisonStats
+
+    # Trending items (real-time)
+    trending_items: list[ItemTrend]
+
+    # System health
+    total_patrons: int
+    active_patrons_30d: int
+
+
+@router.get("/dashboard/stats/enhanced", response_model=EnhancedDashboardStats)
+async def get_enhanced_dashboard_stats(
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get enhanced dashboard stats with real-time situational awareness"""
+    from sqlalchemy import case, literal_column, extract
+    from ...models.patron_activity import PatronActivity
+
+    now = datetime.now(timezone.utc)
+    today_start = datetime.combine(date.today(), datetime.min.time(), tzinfo=timezone.utc)
+    today_end = datetime.combine(date.today(), datetime.max.time(), tzinfo=timezone.utc)
+
+    # Last week same day
+    last_week = now - timedelta(days=7)
+    last_week_start = datetime.combine(last_week.date(), datetime.min.time(), tzinfo=timezone.utc)
+    last_week_end = datetime.combine(last_week.date(), datetime.max.time(), tzinfo=timezone.utc)
+
+    # Last year same day
+    last_year = now - timedelta(days=365)
+    last_year_start = datetime.combine(last_year.date(), datetime.min.time(), tzinfo=timezone.utc)
+    last_year_end = datetime.combine(last_year.date(), datetime.max.time(), tzinfo=timezone.utc)
+
+    thirty_days_ago = now - timedelta(days=30)
+
+    # Query 1: Today's transactions (checkouts, returns) with hour breakdown
+    today_transactions = await db.execute(
+        select(
+            extract('hour', Checkout.checked_out_at).label('hour'),
+            func.count(case((Checkout.status == CheckoutStatus.active, 1))).label('checkouts'),
+            func.count(case((Checkout.returned_at.isnot(None), 1))).label('returns'),
+        )
+        .where(
+            (Checkout.checked_out_at >= today_start) | (Checkout.returned_at >= today_start)
+        )
+        .group_by(extract('hour', Checkout.checked_out_at))
+        .order_by('hour')
+    )
+    hourly_stats_raw = today_transactions.all()
+
+    # Build hourly breakdown
+    hourly_breakdown = []
+    busiest_hour = 0
+    busiest_hour_activity = 0
+
+    for hour in range(24):
+        hour_data = next((h for h in hourly_stats_raw if h[0] == hour), None)
+        checkouts = hour_data[1] if hour_data else 0
+        returns = hour_data[2] if hour_data else 0
+        total_activity = checkouts + returns
+
+        hourly_breakdown.append(HourlyStats(
+            hour=hour,
+            checkouts=checkouts,
+            returns=returns,
+            total_activity=total_activity
+        ))
+
+        if total_activity > busiest_hour_activity:
+            busiest_hour_activity = total_activity
+            busiest_hour = hour
+
+    # Query 2: Today's totals
+    today_totals = await db.execute(
+        select(
+            func.count(case((Checkout.checked_out_at >= today_start, 1))).label('checkouts_today'),
+            func.count(case((Checkout.returned_at >= today_start, 1))).label('returns_today'),
+            func.count(case((Checkout.status == CheckoutStatus.active, 1))).label('active_checkouts'),
+            func.count(case((
+                and_(Checkout.status == CheckoutStatus.active, Checkout.due_date < now),
+                1
+            ))).label('overdue_count'),
+        )
+    )
+    today_total_row = today_totals.first()
+    checkouts_today = today_total_row[0] or 0
+    returns_today = today_total_row[1] or 0
+    active_checkouts = today_total_row[2] or 0
+    overdue_count = today_total_row[3] or 0
+
+    # Query 3: Hold statistics
+    hold_stats = await db.execute(
+        select(
+            func.count(case((Hold.status == HoldStatus.pending, 1))).label('pending_holds'),
+            func.count(case((Hold.status == HoldStatus.ready, 1))).label('ready_holds'),
+        )
+    )
+    hold_row = hold_stats.first()
+    pending_holds = hold_row[0] or 0
+    ready_holds = hold_row[1] or 0
+
+    # Query 4: Items on hold shelf (CatalogItem.status = 'on_hold')
+    items_on_hold_shelf_count = await db.scalar(
+        select(func.count(CatalogItem.id)).where(CatalogItem.status == 'on_hold')
+    )
+
+    # Total items with holds (pending or ready)
+    total_items_on_hold = await db.scalar(
+        select(func.count(func.distinct(Hold.item_id))).where(
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+        )
+    )
+
+    # Query 5: Comparison with last week same day
+    last_week_transactions = await db.execute(
+        select(
+            func.count(case((Checkout.checked_out_at >= last_week_start, 1))).label('checkouts'),
+            func.count(case((Checkout.returned_at >= last_week_start, 1))).label('returns'),
+        )
+    )
+    last_week_row = last_week_transactions.first()
+    checkouts_last_week_same_day = last_week_row[0] or 0
+    returns_last_week_same_day = last_week_row[1] or 0
+
+    # Query 6: Comparison with last year same day
+    last_year_transactions = await db.execute(
+        select(
+            func.count(case((Checkout.checked_out_at >= last_year_start, 1))).label('checkouts'),
+            func.count(case((Checkout.returned_at >= last_year_start, 1))).label('returns'),
+        )
+    )
+    last_year_row = last_year_transactions.first()
+    checkouts_last_year_same_day = last_year_row[0] or 0
+    returns_last_year_same_day = last_year_row[1] or 0
+
+    # Calculate percent changes
+    percent_change_from_last_week = 0.0
+    if checkouts_last_week_same_day > 0:
+        percent_change_from_last_week = ((checkouts_today - checkouts_last_week_same_day) / checkouts_last_week_same_day) * 100
+
+    percent_change_from_last_year = 0.0
+    if checkouts_last_year_same_day > 0:
+        percent_change_from_last_year = ((checkouts_today - checkouts_last_year_same_day) / checkouts_last_year_same_day) * 100
+
+    # Query 7: Popular items (trending)
+    trending_items_query = await db.execute(
+        select(CatalogItem.id, CatalogItem.title, CatalogItem.author)
+        .join(Checkout, CatalogItem.id == Checkout.item_id)
+        .where(Checkout.checked_out_at >= today_start)
+        .group_by(CatalogItem.id, CatalogItem.title, CatalogItem.author)
+        .order_by(func.count(Checkout.id).desc())
+        .limit(10)
+    )
+    trending_items_raw = trending_items_query.all()
+
+    trending_items = []
+    for item_id, title, author in trending_items_raw:
+        # Get checkout count for this item today
+        item_checkouts = await db.scalar(
+            select(func.count(Checkout.id)).where(
+                Checkout.item_id == item_id,
+                Checkout.checked_out_at >= today_start
+            )
+        )
+
+        # Get current holds
+        item_holds = await db.scalar(
+            select(func.count(Hold.id)).where(
+                Hold.item_id == item_id,
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+            )
+        )
+
+        # Calculate trend score (0-100)
+        trend_score = min(100.0, (item_checkouts or 0) * 10.0)
+
+        trending_items.append(ItemTrend(
+            item_id=item_id,
+            title=title,
+            author=author,
+            checkouts_today=item_checkouts or 0,
+            holds_current=item_holds or 0,
+            trend_score=trend_score
+        ))
+
+    # Query 8: Patron stats
+    total_patrons = await db.scalar(
+        select(func.count(User.id)).where(User.role == UserRole.PATRON)
+    )
+
+    active_patrons_30d = await db.scalar(
+        select(func.count(func.distinct(Checkout.user_id))).where(
+            Checkout.checked_out_at >= thirty_days_ago
+        )
+    )
+
+    # Build comparison stats
+    comparison = ComparisonStats(
+        checkouts_today=checkouts_today,
+        checkouts_last_week_same_day=checkouts_last_week_same_day,
+        checkouts_last_year_same_day=checkouts_last_year_same_day,
+        returns_today=returns_today,
+        returns_last_week_same_day=returns_last_week_same_day,
+        returns_last_year_same_day=returns_last_year_same_day,
+        percent_change_from_last_week=round(percent_change_from_last_week, 2),
+        percent_change_from_last_year=round(percent_change_from_last_year, 2),
+    )
+
+    return EnhancedDashboardStats(
+        checkouts_today=checkouts_today,
+        returns_today=returns_today,
+        total_transactions_today=checkouts_today + returns_today,
+        pending_holds=pending_holds,
+        ready_holds=ready_holds,
+        items_on_hold_shelf=items_on_hold_shelf_count or 0,
+        total_items_on_hold=total_items_on_hold or 0,
+        active_checkouts=active_checkouts,
+        overdue_count=overdue_count,
+        busiest_hour=busiest_hour,
+        busiest_hour_activity=busiest_hour_activity,
+        hourly_breakdown=hourly_breakdown,
+        comparison=comparison,
+        trending_items=trending_items,
+        total_patrons=total_patrons or 0,
+        active_patrons_30d=active_patrons_30d or 0,
+    )
+
