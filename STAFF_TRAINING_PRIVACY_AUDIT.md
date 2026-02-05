@@ -1,3 +1,12 @@
+<!--
+Title: Staff Training: Privacy Audit
+Purpose: Privacy audit training and procedures for staff
+Owner: Training Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: training
+-->
+
 # Staff Training Guide: Privacy Audit & Compliance
 
 **Version**: 1.0

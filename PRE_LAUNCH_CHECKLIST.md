@@ -1,3 +1,12 @@
+<!--
+Title: Pre-Launch Checklist
+Purpose: Pre-launch verification and validation checklist
+Owner: Operations Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: deployment
+-->
+
 # LSC Pre-Launch Analysis Checklist
 
 A comprehensive checklist of Claude Code prompts to run before go-live. Organized by priority phase.

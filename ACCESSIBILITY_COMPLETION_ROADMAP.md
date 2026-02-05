@@ -1,3 +1,12 @@
+<!--
+Title: Accessibility Completion Roadmap
+Purpose: Roadmap to full accessibility compliance (WCAG 2.1 AA)
+Owner: QA Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: accessibility
+-->
+
 # Accessibility Compliance - Completion Roadmap
 ## Little Schitt's Creek Library System
 

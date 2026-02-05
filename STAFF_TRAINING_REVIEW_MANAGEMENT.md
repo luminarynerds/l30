@@ -1,3 +1,12 @@
+<!--
+Title: Staff Training: Review Management
+Purpose: Review management training guide for staff
+Owner: Training Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: training
+-->
+
 # Staff Training Guide: Review Management
 
 **Version**: 1.0

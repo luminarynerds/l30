@@ -1,3 +1,12 @@
+<!--
+Title: Monitoring & Alerting System - Quick Start Guide
+Purpose: Quick start guide for monitoring dashboard and alert management
+Owner: Operations Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: operations
+-->
+
 # Monitoring & Alerting System - Quick Start Guide
 
 ## System Overview

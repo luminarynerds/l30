@@ -826,36 +826,207 @@ async def lookup_barcode(
 
 
 @router.get("/copies/{copy_id}/condition")
-async def get_copies__copy_id__condition(
+async def get_copies_condition_info(
     copy_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /copies/{copy_id}/condition information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get information about logging condition changes for an item copy.
+
+    Returns current condition, valid transitions, and endpoint metadata.
+    """
+    require_staff(current_user)
+
+    # Get the copy
+    result = await db.execute(
+        select(ItemCopy)
+        .where(ItemCopy.id == copy_id)
+        .options(selectinload(ItemCopy.catalog_item))
+    )
+    copy = result.scalar_one_or_none()
+
+    if not copy:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
+
+    # Get condition history count
+    history_count_result = await db.execute(
+        select(func.count(ConditionChange.id)).where(ConditionChange.item_copy_id == copy_id)
+    )
+    history_count = history_count_result.scalar() or 0
+
+    # Determine valid transitions from current condition
+    valid_transitions = list(VALID_CONDITION_TRANSITIONS.get(copy.condition, set()))
+
+    return {
+        "endpoint": f"POST /inventory/copies/{copy_id}/condition",
+        "description": "Log a condition change for this item copy",
+        "method": "POST",
+        "item_copy": {
+            "id": copy.id,
+            "barcode": copy.barcode,
+            "current_condition": copy.condition.value,
+            "location": copy.location,
+            "catalog_title": copy.catalog_item.title if copy.catalog_item else None,
+        },
+        "valid_transitions": [c.value for c in valid_transitions],
+        "condition_history_count": history_count,
+        "required_fields": ["new_condition"],
+        "optional_fields": ["damage_type", "damage_description", "repair_notes", "repair_cost"],
+        "notes": [
+            "Repairs (condition improvements) must use POST /copies/{copy_id}/repair",
+            "Withdrawn items cannot be changed to other conditions",
+            "Condition changes create an audit trail",
+        ],
+        "all_conditions": [c.value for c in ItemCondition],
+    }
 
 
 
 @router.get("/copies/{copy_id}/repair")
-async def get_copies__copy_id__repair(
+async def get_copies_repair_info(
     copy_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /copies/{copy_id}/repair information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get information about repairing an item copy.
+
+    Returns current condition, valid repair transitions, and repair endpoint metadata.
+    """
+    require_staff(current_user)
+
+    # Get the copy
+    result = await db.execute(
+        select(ItemCopy)
+        .where(ItemCopy.id == copy_id)
+        .options(selectinload(ItemCopy.catalog_item))
+    )
+    copy = result.scalar_one_or_none()
+
+    if not copy:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
+
+    # Determine valid repair transitions from current condition
+    repair_options = list(REPAIR_TRANSITIONS.get(copy.condition, set()))
+    can_repair = len(repair_options) > 0
+
+    # Get recent condition changes
+    recent_changes_result = await db.execute(
+        select(ConditionChange)
+        .where(ConditionChange.item_copy_id == copy_id)
+        .order_by(ConditionChange.created_at.desc())
+        .limit(5)
+    )
+    recent_changes = recent_changes_result.scalars().all()
+
+    return {
+        "endpoint": f"POST /inventory/copies/{copy_id}/repair",
+        "description": "Repair an item copy, improving its condition",
+        "method": "POST",
+        "item_copy": {
+            "id": copy.id,
+            "barcode": copy.barcode,
+            "current_condition": copy.condition.value,
+            "location": copy.location,
+            "catalog_title": copy.catalog_item.title if copy.catalog_item else None,
+        },
+        "can_repair": can_repair,
+        "valid_repair_transitions": [c.value for c in repair_options],
+        "required_fields": ["new_condition", "repair_notes"],
+        "optional_fields": ["repair_cost"],
+        "recent_condition_changes": [
+            {
+                "from": change.previous_condition.value,
+                "to": change.new_condition.value,
+                "date": change.created_at.isoformat(),
+                "is_repair": change.repair_notes is not None,
+            }
+            for change in recent_changes
+        ],
+        "notes": [
+            "Repairs can only improve condition (e.g., DAMAGED -> GOOD)",
+            "This is the only way to improve item condition",
+            "Regular condition changes use POST /copies/{copy_id}/condition",
+        ],
+    }
 
 
 
 @router.get("/copies/{copy_id}/withdraw")
-async def get_copies__copy_id__withdraw(
+async def get_copies_withdraw_info(
     copy_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /copies/{copy_id}/withdraw information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get information about withdrawing an item copy from circulation.
+
+    Returns item details and withdrawal endpoint metadata.
+    """
+    require_staff(current_user)
+
+    # Get the copy
+    result = await db.execute(
+        select(ItemCopy)
+        .where(ItemCopy.id == copy_id)
+        .options(selectinload(ItemCopy.catalog_item))
+    )
+    copy = result.scalar_one_or_none()
+
+    if not copy:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
+
+    # Check if already withdrawn
+    is_withdrawn = copy.condition == ItemCondition.WITHDRAWN
+    can_withdraw = not is_withdrawn
+
+    # Get catalog item info
+    catalog_info = None
+    if copy.catalog_item:
+        # Count other copies
+        other_copies_result = await db.execute(
+            select(func.count(ItemCopy.id)).where(
+                ItemCopy.catalog_item_id == copy.catalog_item_id,
+                ItemCopy.id != copy_id,
+                ItemCopy.condition != ItemCondition.WITHDRAWN,
+            )
+        )
+        other_copies = other_copies_result.scalar() or 0
+
+        catalog_info = {
+            "title": copy.catalog_item.title,
+            "author": copy.catalog_item.author,
+            "other_active_copies": other_copies,
+        }
+
+    return {
+        "endpoint": f"POST /inventory/copies/{copy_id}/withdraw",
+        "description": "Withdraw an item copy from circulation permanently",
+        "method": "POST",
+        "item_copy": {
+            "id": copy.id,
+            "barcode": copy.barcode,
+            "current_condition": copy.condition.value,
+            "location": copy.location,
+            "acquisition_cost": str(copy.acquisition_cost) if copy.acquisition_cost else None,
+        },
+        "catalog_item": catalog_info,
+        "is_withdrawn": is_withdrawn,
+        "can_withdraw": can_withdraw,
+        "required_fields": ["reason"],
+        "notes": [
+            "Withdrawal is permanent - items cannot be un-withdrawn",
+            "Use this for lost, severely damaged, or outdated items",
+            "The item will be removed from circulation and marked for disposal",
+        ],
+        "common_reasons": [
+            "Lost or missing",
+            "Damaged beyond repair",
+            "Outdated or superseded",
+            "Poor condition",
+            "Low circulation",
+            "Part of weeding project",
+        ],
+    }
 

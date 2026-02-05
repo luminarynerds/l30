@@ -16,7 +16,7 @@ from ...core.cache import (
 )
 from ...core.database import get_db
 from ...core.rate_limit import limiter
-from ...models.catalog import CatalogItem, ItemStatus, ItemType
+from ...models.catalog import CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
 from ...models.user import User, UserRole
 from ...schemas.catalog import (
     BulkUpdateRequest,
@@ -316,12 +316,15 @@ async def list_catalog_root(
     year_min: int | None = Query(None, description="Minimum publication year"),
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
+    cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status"),
+    sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(lambda: None),
 ):
     """List all catalog items with optional filtering. Root endpoint - delegates to /items."""
     query = select(CatalogItem)
@@ -442,12 +445,15 @@ async def list_catalog_items(
     year_min: int | None = Query(None, description="Minimum publication year"),
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
+    cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status (cataloged, uncataloged, in_progress)"),
+    sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level (public, sensitive, confidential)"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(lambda: None),
 ):
     """List all catalog items with optional filtering. Alias for the search endpoint."""
     # Build cache key from search parameters
@@ -463,11 +469,14 @@ async def list_catalog_items(
         year_min=year_min,
         year_max=year_max,
         location=location,
+        cataloging_status=cataloging_status.value if cataloging_status else None,
+        sensitivity_level=sensitivity_level.value if sensitivity_level else None,
         is_new=is_new,
         sort_by=sort_by,
         sort_direction=sort_direction,
         page=page,
         per_page=per_page,
+        user_role=current_user.role.value if current_user else None,
     )
 
     # Check cache first
@@ -544,6 +553,38 @@ async def list_catalog_items(
         location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
         count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+
+    # Cataloging status filter - applies role-based visibility rules
+    if cataloging_status:
+        query = query.where(CatalogItem.cataloging_status == cataloging_status)
+        count_query = count_query.where(CatalogItem.cataloging_status == cataloging_status)
+    else:
+        # By default, hide UNCATALOGED items from public/patron users, allow for staff/admin
+        if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
+            query = query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+            count_query = count_query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+
+    # Sensitivity level filter - applies role-based access control
+    if sensitivity_level:
+        query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
+        count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
+    else:
+        # Apply role-based sensitivity filtering
+        if not current_user:
+            # Public user: only see PUBLIC items
+            query = query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+            count_query = count_query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+        elif current_user.role == UserRole.PATRON:
+            # Patron: see PUBLIC and SENSITIVE items (but not CONFIDENTIAL)
+            query = query.where(
+                (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
+                (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
+            )
+            count_query = count_query.where(
+                (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
+                (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
+            )
+        # STAFF and ADMIN can see all sensitivity levels (no filter applied)
 
     # New arrivals filter (last 30 days)
     if is_new:
@@ -949,6 +990,38 @@ async def search_catalog(
         query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
         count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
 
+    # Cataloging status filter - applies role-based visibility rules
+    if cataloging_status:
+        query = query.where(CatalogItem.cataloging_status == cataloging_status)
+        count_query = count_query.where(CatalogItem.cataloging_status == cataloging_status)
+    else:
+        # By default, hide UNCATALOGED items from public/patron users, allow for staff/admin
+        if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
+            query = query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+            count_query = count_query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+
+    # Sensitivity level filter - applies role-based access control
+    if sensitivity_level:
+        query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
+        count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
+    else:
+        # Apply role-based sensitivity filtering
+        if not current_user:
+            # Public user: only see PUBLIC items
+            query = query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+            count_query = count_query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+        elif current_user.role == UserRole.PATRON:
+            # Patron: see PUBLIC and SENSITIVE items (but not CONFIDENTIAL)
+            query = query.where(
+                (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
+                (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
+            )
+            count_query = count_query.where(
+                (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
+                (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
+            )
+        # STAFF and ADMIN can see all sensitivity levels (no filter applied)
+
     # New arrivals filter (last 30 days)
     if is_new:
         from datetime import datetime, timedelta, timezone
@@ -1000,10 +1073,13 @@ async def search_catalog(
 @router.get("/barcode/{barcode}", response_model=CatalogItemResponse)
 @limiter.limit("120/minute")
 async def get_catalog_item_by_barcode(
-    request: Request, barcode: str, db: AsyncSession = Depends(get_db)
+    request: Request,
+    barcode: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(lambda: None),
 ):
     """Look up a catalog item by its barcode. Used for self-checkout."""
-    cache_key = make_cache_key("catalog:item:barcode", barcode=barcode)
+    cache_key = make_cache_key("catalog:item:barcode", barcode=barcode, user_role=current_user.role.value if current_user else "public")
     cached_result = await get_cached(cache_key)
     if cached_result:
         return cached_result
@@ -1014,6 +1090,23 @@ async def get_catalog_item_by_barcode(
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found with that barcode")
+
+    # Check visibility based on user role and item properties
+    if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
+        not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]
+    ):
+        raise HTTPException(status_code=404, detail="Item not found with that barcode")
+
+    # Check sensitivity level
+    if not current_user:
+        # Public user: only see PUBLIC items
+        if item.sensitivity_level != SensitivityLevel.PUBLIC:
+            raise HTTPException(status_code=404, detail="Item not found with that barcode")
+    elif current_user.role == UserRole.PATRON:
+        # Patron: cannot see CONFIDENTIAL items
+        if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
+            raise HTTPException(status_code=404, detail="Item not found with that barcode")
+
     response_data = CatalogItemResponse.model_validate(item)
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data
@@ -1021,9 +1114,14 @@ async def get_catalog_item_by_barcode(
 
 @router.get("/items/{item_id}", response_model=CatalogItemResponse)
 @limiter.limit("120/minute")
-async def get_catalog_item_by_id(request: Request, item_id: int, db: AsyncSession = Depends(get_db)):
+async def get_catalog_item_by_id(
+    request: Request,
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(lambda: None),
+):
     """Get a specific catalog item by ID."""
-    cache_key = f"catalog:item:id:{item_id}"
+    cache_key = f"catalog:item:id:{item_id}:user:{current_user.role.value if current_user else 'public'}"
     cached_result = await get_cached(cache_key)
     if cached_result:
         return cached_result
@@ -1032,6 +1130,24 @@ async def get_catalog_item_by_id(request: Request, item_id: int, db: AsyncSessio
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
+
+    # Check visibility based on user role and item properties
+    if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
+        not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]
+    ):
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    # Check sensitivity level
+    if not current_user:
+        # Public user: only see PUBLIC items
+        if item.sensitivity_level != SensitivityLevel.PUBLIC:
+            raise HTTPException(status_code=404, detail="Item not found")
+    elif current_user.role == UserRole.PATRON:
+        # Patron: cannot see CONFIDENTIAL items
+        if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
+            raise HTTPException(status_code=404, detail="Item not found")
+    # STAFF and ADMIN can see all
+
     response_data = CatalogItemResponse.model_validate(item)
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data
@@ -1039,9 +1155,14 @@ async def get_catalog_item_by_id(request: Request, item_id: int, db: AsyncSessio
 
 @router.get("/{item_id}", response_model=CatalogItemResponse)
 @limiter.limit("120/minute")
-async def get_catalog_item(request: Request, item_id: int, db: AsyncSession = Depends(get_db)):
+async def get_catalog_item(
+    request: Request,
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(lambda: None),
+):
     """Get a specific catalog item by ID (backward compatibility endpoint)."""
-    cache_key = f"catalog:item:id:{item_id}"
+    cache_key = f"catalog:item:id:{item_id}:user:{current_user.role.value if current_user else 'public'}"
     cached_result = await get_cached(cache_key)
     if cached_result:
         return cached_result
@@ -1050,6 +1171,24 @@ async def get_catalog_item(request: Request, item_id: int, db: AsyncSession = De
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
+
+    # Check visibility based on user role and item properties
+    if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
+        not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]
+    ):
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    # Check sensitivity level
+    if not current_user:
+        # Public user: only see PUBLIC items
+        if item.sensitivity_level != SensitivityLevel.PUBLIC:
+            raise HTTPException(status_code=404, detail="Item not found")
+    elif current_user.role == UserRole.PATRON:
+        # Patron: cannot see CONFIDENTIAL items
+        if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
+            raise HTTPException(status_code=404, detail="Item not found")
+    # STAFF and ADMIN can see all
+
     response_data = CatalogItemResponse.model_validate(item)
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data

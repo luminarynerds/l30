@@ -1393,184 +1393,630 @@ def _convert_dispute(dispute) -> ClaimsReturnedDisputeResponse:
 
 
 @router.get("/bulk/mark-lost")
-async def get_bulk_mark_lost_status(
+async def get_bulk_mark_lost_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get status of /bulk/mark-lost operation."""
-    return {"status": "pending", "processed": 0, "total": 0}
+    """
+    Get information about bulk mark lost operation.
+
+    Returns endpoint metadata and guidance for marking multiple items as lost.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/bulk/mark-lost",
+        "description": "Bulk mark multiple checkouts as lost",
+        "method": "POST",
+        "required_fields": ["checkout_ids"],
+        "optional_fields": ["lost_type", "notes", "send_notifications"],
+        "lost_types": ["lost_by_patron", "lost_in_transit", "missing_from_shelf"],
+        "default_lost_type": "lost_by_patron",
+        "max_items_per_request": 100,
+        "notes": [
+            "Useful for processing multiple lost items at once",
+            "Each checkout will be charged replacement cost + processing fee",
+            "Notifications can be sent to patrons if send_notifications=true",
+            "Operation returns detailed results for each item",
+        ],
+    }
 
 
 
 @router.get("/bulk/mending-assign")
-async def get_bulk_mending_assign_status(
+async def get_bulk_mending_assign_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get status of /bulk/mending-assign operation."""
-    return {"status": "pending", "processed": 0, "total": 0}
+    """
+    Get information about bulk mending assignment operation.
+
+    Returns endpoint metadata and available staff for assignment.
+    """
+    from ...models.user import UserRole
+
+    # Get available staff for assignment
+    staff_result = await db.execute(
+        select(User).where(
+            User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]),
+            User.is_active == True,
+        ).order_by(User.last_name, User.first_name)
+    )
+    available_staff = staff_result.scalars().all()
+
+    return {
+        "endpoint": "POST /staff/lost-damaged/bulk/mending-assign",
+        "description": "Bulk assign mending queue items to a staff member",
+        "method": "POST",
+        "required_fields": ["mending_entry_ids", "assigned_to_id"],
+        "optional_fields": ["priority"],
+        "max_items_per_request": 100,
+        "available_staff": [
+            {
+                "id": s.id,
+                "name": f"{s.first_name} {s.last_name}",
+                "role": s.role.value,
+            }
+            for s in available_staff
+        ],
+        "notes": [
+            "Useful for distributing repair work among staff",
+            "Only incomplete mending entries can be reassigned",
+            "Optional priority override (1-5, 1=highest)",
+        ],
+    }
 
 
 
 @router.get("/bulk/mending-priority")
-async def get_bulk_mending_priority_status(
+async def get_bulk_mending_priority_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get status of /bulk/mending-priority operation."""
-    return {"status": "pending", "processed": 0, "total": 0}
+    """
+    Get information about bulk mending priority update operation.
+
+    Returns endpoint metadata for updating priorities.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/bulk/mending-priority",
+        "description": "Bulk update priority for mending queue items",
+        "method": "POST",
+        "required_query_params": ["entry_ids", "priority"],
+        "priority_scale": {
+            "1": "Highest - Urgent repairs",
+            "2": "High - Important items",
+            "3": "Normal - Standard repairs",
+            "4": "Low - Can wait",
+            "5": "Lowest - Defer if needed",
+        },
+        "notes": [
+            "Only incomplete mending entries can have priority updated",
+            "Priority affects queue position",
+            "Returns count of successfully updated entries",
+        ],
+    }
 
 
 
 @router.get("/bulk/write-off")
-async def get_bulk_write_off_status(
+async def get_bulk_write_off_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get status of /bulk/write-off operation."""
-    return {"status": "pending", "processed": 0, "total": 0}
+    """
+    Get information about bulk write-off operation.
+
+    Returns endpoint metadata for writing off multiple lost items.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/bulk/write-off",
+        "description": "Bulk write off multiple lost items that will not be recovered",
+        "method": "POST",
+        "required_fields": ["lost_record_ids"],
+        "optional_fields": ["notes"],
+        "max_items_per_request": 100,
+        "notes": [
+            "Use for periodic cleanup of long-lost items",
+            "Write-off marks items as permanently lost",
+            "Does not affect patron charges (charges remain)",
+            "Updates item status and inventory records",
+            "Useful after grace periods have expired",
+        ],
+    }
 
 
 
 @router.get("/claims-returned/file")
-async def get_claims_returned_file(
+async def get_claims_returned_file_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /claims-returned/file information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about filing claims returned disputes.
+
+    Returns endpoint metadata and guidance.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/claims-returned/file",
+        "description": "File a claims returned dispute on behalf of a patron",
+        "method": "POST",
+        "required_fields": ["checkout_id", "patron_statement"],
+        "optional_fields": [
+            "claimed_return_date",
+            "claimed_return_location",
+            "send_notification",
+        ],
+        "workflow": [
+            "1. Patron claims they returned an item",
+            "2. Staff files dispute with patron's statement",
+            "3. Dispute enters review queue",
+            "4. Staff investigates and searches for item",
+            "5. Dispute is resolved (approved/denied)",
+        ],
+        "notes": [
+            "Used when patron disputes that item is still checked out",
+            "Creates formal dispute record for investigation",
+            "Patron can provide details about when/where they returned item",
+        ],
+    }
 
 
 
 @router.get("/claims-returned/resolve")
-async def get_claims_returned_resolve(
+async def get_claims_returned_resolve_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /claims-returned/resolve information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about resolving claims returned disputes.
+
+    Returns endpoint metadata and resolution options.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/claims-returned/resolve",
+        "description": "Resolve a claims returned dispute",
+        "method": "POST",
+        "required_fields": ["dispute_id", "approved", "resolution_reason"],
+        "optional_fields": ["item_found", "credit_amount", "send_notification"],
+        "resolution_options": {
+            "approved": "Patron's claim is valid - remove charges",
+            "denied": "Item not returned - charges stand",
+            "item_found": "Item was located during search",
+        },
+        "notes": [
+            "Approved claims result in charge removal/credit",
+            "Denied claims maintain patron responsibility",
+            "If item_found=true, item is checked in automatically",
+            "Resolution reason is required for documentation",
+            "Patron receives notification of decision if send_notification=true",
+        ],
+    }
 
 
 
 @router.get("/claims-returned/start-review")
-async def get_claims_returned_start_review(
+async def get_claims_returned_start_review_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /claims-returned/start-review information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about starting review of claims returned disputes.
+
+    Returns endpoint metadata.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/claims-returned/start-review",
+        "description": "Start reviewing a claims returned dispute",
+        "method": "POST",
+        "required_fields": ["dispute_id"],
+        "optional_fields": ["initial_notes"],
+        "notes": [
+            "Marks dispute as under review",
+            "Assigns reviewer to current staff member",
+            "Sets reviewed_at timestamp",
+            "Initial notes can document first impressions",
+            "Next step is typically to start search",
+        ],
+    }
 
 
 
 @router.get("/claims-returned/start-search")
-async def get_claims_returned_start_search(
+async def get_claims_returned_start_search_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /claims-returned/start-search information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about starting search for claimed returned items.
+
+    Returns endpoint metadata and search guidance.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/claims-returned/start-search",
+        "description": "Start searching for a claimed returned item",
+        "method": "POST",
+        "required_fields": ["dispute_id"],
+        "optional_fields": ["search_locations", "search_notes"],
+        "search_locations_examples": [
+            "Returns cart",
+            "Book drop",
+            "Shelving area",
+            "Holds shelf",
+            "Staff processing area",
+            "Claimed return location (if specified by patron)",
+        ],
+        "notes": [
+            "Updates dispute status to 'searching'",
+            "Documents where search will be conducted",
+            "Search notes can track progress",
+            "Complete search before resolving dispute",
+        ],
+    }
 
 
 
 @router.get("/damaged-items/assess")
-async def get_damaged_items_assess(
+async def get_damaged_items_assess_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /damaged-items/assess information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about completing damage assessment.
+
+    Returns endpoint metadata and assessment guidelines.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/damaged-items/assess",
+        "description": "Complete the assessment of a damaged item",
+        "method": "POST",
+        "required_fields": ["damage_record_id", "is_repairable"],
+        "optional_fields": [
+            "charge_patron",
+            "charge_amount",
+            "assessment_notes",
+            "patron_responsibility_reason",
+            "send_notification",
+        ],
+        "assessment_workflow": [
+            "1. Item damage is reported",
+            "2. Initial severity assessment is made",
+            "3. Detailed assessment determines if repairable",
+            "4. If patron responsible, charge may be applied",
+            "5. Item moves to repair or withdrawal",
+        ],
+        "charge_guidelines": {
+            "minor_damage": "Usually no patron charge",
+            "moderate_damage": "Partial replacement cost (25-50%)",
+            "severe_damage": "Full replacement cost",
+            "patron_caused": "Consider patron responsibility",
+        },
+        "notes": [
+            "Assessment determines repair vs. withdrawal path",
+            "Patron charges are based on responsibility and severity",
+            "Notification informs patron of assessment outcome",
+        ],
+    }
 
 
 
 @router.get("/damaged-items/mending")
-async def get_damaged_items_mending(
+async def get_damaged_items_mending_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /damaged-items/mending information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about sending items to mending queue.
+
+    Returns endpoint metadata and queue information.
+    """
+    # Get current queue stats
+    from ...models.lost_damaged import MendingQueue
+    queue_count_result = await db.execute(
+        select(func.count(MendingQueue.id)).where(
+            MendingQueue.is_completed == False
+        )
+    )
+    queue_count = queue_count_result.scalar() or 0
+
+    return {
+        "endpoint": "POST /staff/lost-damaged/damaged-items/mending",
+        "description": "Add a damaged item to the mending queue",
+        "method": "POST",
+        "required_fields": ["damage_record_id"],
+        "optional_fields": [
+            "priority",
+            "repair_type",
+            "repair_instructions",
+            "materials_needed",
+            "estimated_time_hours",
+            "estimated_cost",
+            "assigned_to_id",
+        ],
+        "current_queue_size": queue_count,
+        "priority_scale": "1 (highest) to 5 (lowest)",
+        "repair_types": [
+            "binding_repair",
+            "page_repair",
+            "cover_repair",
+            "spine_repair",
+            "cleaning",
+            "other",
+        ],
+        "notes": [
+            "Item enters mending queue for repair",
+            "Priority determines position in queue",
+            "Can be assigned to specific staff member",
+            "Repair instructions guide the mending work",
+        ],
+    }
 
 
 
 @router.get("/damaged-items/repair-complete")
-async def get_damaged_items_repair_complete(
+async def get_damaged_items_repair_complete_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /damaged-items/repair-complete information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about completing repairs.
+
+    Returns endpoint metadata and completion guidance.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/damaged-items/repair-complete",
+        "description": "Complete a repair and return item to circulation",
+        "method": "POST",
+        "required_fields": ["mending_entry_id", "new_condition"],
+        "optional_fields": ["actual_cost", "completion_notes"],
+        "valid_conditions": ["good", "fair", "poor"],
+        "notes": [
+            "Marks mending queue entry as completed",
+            "Updates item condition in inventory",
+            "Records actual repair cost if different from estimate",
+            "Item becomes available for circulation again",
+            "Completion notes document repair outcome",
+        ],
+    }
 
 
 
 @router.get("/damaged-items/report")
-async def get_damaged_items_report(
+async def get_damaged_items_report_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /damaged-items/report information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about reporting damaged items.
+
+    Returns endpoint metadata and damage reporting guidance.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/damaged-items/report",
+        "description": "Report damage to an item",
+        "method": "POST",
+        "required_fields": ["item_copy_id", "damage_types", "severity", "damage_description"],
+        "optional_fields": [
+            "checkout_id",
+            "patron_id",
+            "is_patron_responsible",
+            "photo_urls",
+            "send_notification",
+        ],
+        "damage_types": [
+            "torn_pages",
+            "water_damage",
+            "cover_damage",
+            "binding_damage",
+            "writing_marks",
+            "missing_pages",
+            "stains",
+            "mold",
+            "other",
+        ],
+        "severity_levels": {
+            "minor": "Small issue, easily repairable",
+            "moderate": "Noticeable damage, may require professional repair",
+            "severe": "Major damage, repair questionable",
+            "total_loss": "Cannot be repaired, must be replaced",
+        },
+        "notes": [
+            "Creates damage record and performs initial assessment",
+            "Severity determines repair vs. withdrawal path",
+            "Photos can be attached for documentation",
+            "If patron responsible, they may be charged",
+            "Notification informs patron of damage claim",
+        ],
+    }
 
 
 
 @router.get("/damaged-items/withdraw")
-async def get_damaged_items_withdraw(
+async def get_damaged_items_withdraw_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /damaged-items/withdraw information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about withdrawing damaged items.
+
+    Returns endpoint metadata and withdrawal guidance.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/damaged-items/withdraw",
+        "description": "Withdraw a damaged item that cannot be repaired",
+        "method": "POST",
+        "required_fields": ["damage_record_id", "withdrawal_reason"],
+        "optional_fields": ["charge_patron", "charge_amount", "send_notification"],
+        "withdrawal_reasons": [
+            "Beyond economical repair",
+            "Damage too severe",
+            "Not worth repair cost",
+            "Outdated/superseded",
+            "Health/safety concern (mold, etc.)",
+        ],
+        "notes": [
+            "Use when item cannot or should not be repaired",
+            "Item is permanently removed from circulation",
+            "Patron may be charged if responsible for damage",
+            "Withdrawal is tracked in inventory system",
+            "Notification informs patron if charges apply",
+        ],
+    }
 
 
 
 @router.get("/lost-items/auto-convert")
-async def get_lost_items_auto_convert(
+async def get_lost_items_auto_convert_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /lost-items/auto-convert information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about auto-converting overdue items to lost.
+
+    Returns endpoint metadata and conversion settings.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/lost-items/auto-convert",
+        "description": "Automatically convert overdue items to lost",
+        "method": "POST",
+        "required_fields": ["threshold_days"],
+        "optional_fields": ["dry_run"],
+        "threshold_guidelines": {
+            "30_days": "Standard threshold for most libraries",
+            "45_days": "Extended grace period",
+            "60_days": "Long-term overdue",
+        },
+        "dry_run": "Set to true to preview conversions without making changes",
+        "notes": [
+            "Identifies checkouts overdue beyond threshold",
+            "Automatically marks them as lost",
+            "Calculates and applies replacement charges",
+            "Sends notifications to patrons",
+            "Use dry_run=true to preview before committing",
+            "Returns detailed results for each conversion",
+        ],
+    }
 
 
 
 @router.get("/lost-items/found")
-async def get_lost_items_found(
+async def get_lost_items_found_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /lost-items/found information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about processing found items.
+
+    Returns endpoint metadata and found item handling.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/lost-items/found",
+        "description": "Process a found item that was previously marked lost",
+        "method": "POST",
+        "required_fields": ["lost_record_id", "found_condition"],
+        "optional_fields": ["resolution_notes", "send_notification"],
+        "found_condition_options": ["new", "good", "fair", "poor", "damaged"],
+        "workflow": [
+            "1. Item previously marked as lost",
+            "2. Item is found/returned",
+            "3. Assess current condition",
+            "4. Credit patron for charges (if paid)",
+            "5. Return item to circulation or withdraw if damaged",
+        ],
+        "notes": [
+            "Calculates appropriate credit for patron",
+            "Credit based on condition and time elapsed",
+            "Item restored to circulation if in good condition",
+            "Damaged items may require repair or withdrawal",
+            "Notification informs patron of credit",
+        ],
+    }
 
 
 
 @router.get("/lost-items/mark")
-async def get_lost_items_mark(
+async def get_lost_items_mark_info(
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /lost-items/mark information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about marking items as lost.
+
+    Returns endpoint metadata and loss type guidance.
+    """
+    return {
+        "endpoint": "POST /staff/lost-damaged/lost-items/mark",
+        "description": "Mark an item as lost",
+        "method": "POST",
+        "required_fields": ["checkout_id", "lost_type"],
+        "optional_fields": [
+            "report_notes",
+            "custom_replacement_cost",
+            "send_notification",
+        ],
+        "lost_types": {
+            "lost_by_patron": "Patron reports item lost",
+            "lost_in_transit": "Item lost during transfer/transit",
+            "missing_from_shelf": "Item missing during inventory",
+            "never_returned": "Long overdue, presumed lost",
+        },
+        "replacement_cost_calculation": [
+            "1. Item price (from catalog or market value)",
+            "2. Processing fee (library policy)",
+            "3. Total = item price + processing fee",
+        ],
+        "notes": [
+            "Creates lost item record",
+            "Calculates replacement cost automatically",
+            "Creates fine/charge for patron",
+            "Sends notification to patron if requested",
+            "Custom replacement cost overrides automatic calculation",
+        ],
+    }
 
 
 
 @router.get("/lost-items/{record_id}/write-off")
-async def get_lost_items__record_id__write_off(
+async def get_lost_items_write_off_info(
     record_id: int,
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Get /lost-items/{record_id}/write-off information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get information about writing off a specific lost item.
+
+    Returns lost item record details and write-off information.
+    """
+    from ...models.lost_damaged import LostItemRecord
+
+    # Get the lost item record
+    result = await db.execute(
+        select(LostItemRecord).where(LostItemRecord.id == record_id)
+    )
+    lost_record = result.scalar_one_or_none()
+
+    if not lost_record:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lost item record not found")
+
+    can_write_off = lost_record.status.value in ["reported", "charged"]
+
+    return {
+        "endpoint": f"POST /staff/lost-damaged/lost-items/{record_id}/write-off",
+        "description": "Write off a lost item that will not be recovered",
+        "method": "POST",
+        "lost_item": {
+            "id": lost_record.id,
+            "status": lost_record.status.value,
+            "lost_type": lost_record.lost_type.value,
+            "replacement_cost": str(lost_record.replacement_cost),
+            "reported_at": lost_record.reported_at.isoformat() if lost_record.reported_at else None,
+        },
+        "can_write_off": can_write_off,
+        "optional_fields": ["notes"],
+        "notes": [
+            "Write-off marks item as permanently lost",
+            "Does not affect patron charges",
+            "Updates item status for inventory tracking",
+            "Use for items that will not be recovered",
+            "Helpful after grace periods expire",
+        ],
+    }
 
