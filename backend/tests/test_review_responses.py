@@ -12,13 +12,13 @@ from datetime import datetime, timezone
 
 from app.models.user import User, UserRole
 from app.models.review_response import (
-    CannabisStrainReviewResponse,
-    EbookReviewResponse,
+    StrainReviewResponse,
+    IndieEbookReviewResponse,
     EventReviewResponse,
-    IndieEbookReview,
 )
 from app.models.cannabis_strain import StrainReview
 from app.models.event_review import EventReview
+from app.models.indie_author import IndieEbookBorrow
 from app.core.database import get_db
 
 
@@ -69,9 +69,9 @@ async def cannabis_review(db: AsyncSession, reviewer_user: User) -> StrainReview
 
 
 @pytest.fixture
-async def ebook_review(db: AsyncSession, reviewer_user: User) -> IndieEbookReview:
+async def ebook_review(db: AsyncSession, reviewer_user: User) -> IndieEbookBorrow:
     """Create an indie ebook review."""
-    review = IndieEbookReview(
+    review = IndieEbookBorrow(
         ebook_id=1,
         user_id=reviewer_user.id,
         rating=5,
@@ -301,7 +301,7 @@ async def test_delete_cannabis_response(
 async def test_create_ebook_response_success(
     client: AsyncClient,
     author_user: User,
-    ebook_review: IndieEbookReview,
+    ebook_review: IndieEbookBorrow,
 ):
     """Test successfully creating an ebook review response."""
     response = await client.post(
@@ -327,7 +327,7 @@ async def test_create_ebook_response_success(
 async def test_get_ebook_responses(
     client: AsyncClient,
     author_user: User,
-    ebook_review: IndieEbookReview,
+    ebook_review: IndieEbookBorrow,
 ):
     """Test getting all responses for an ebook review."""
     response = await client.post(
@@ -359,7 +359,7 @@ async def test_get_ebook_responses(
 async def test_update_ebook_response(
     client: AsyncClient,
     author_user: User,
-    ebook_review: IndieEbookReview,
+    ebook_review: IndieEbookBorrow,
 ):
     """Test updating an ebook review response."""
     response = await client.post(
@@ -391,7 +391,7 @@ async def test_update_ebook_response(
 async def test_delete_ebook_response(
     client: AsyncClient,
     author_user: User,
-    ebook_review: IndieEbookReview,
+    ebook_review: IndieEbookBorrow,
 ):
     """Test deleting an ebook review response."""
     response = await client.post(
