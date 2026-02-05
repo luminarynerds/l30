@@ -5,7 +5,12 @@ set -e
 ENVIRONMENT="${ENVIRONMENT:-production}"
 
 echo "🗄️  Initializing database schema..."
-python scripts/init_db.py
+if python scripts/init_db.py; then
+    echo "✅ Database initialized successfully"
+else
+    echo "❌ Database initialization failed. Check configuration and database connectivity."
+    exit 1
+fi
 
 # Seed data in development/staging (not production by default)
 if [ "$ENVIRONMENT" != "production" ] || [ "$FORCE_SEED" = "true" ]; then
