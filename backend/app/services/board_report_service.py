@@ -1,0 +1,483 @@
+"""Board Report Generation Service for LSC Library.
+
+Provides automated generation of comprehensive board reports including:
+- Circulation statistics and trends
+- Financial metrics and comparisons
+- Patron engagement and demographics
+- Collection and inventory status
+- Key performance indicators with period comparisons
+- Narrative context prompts for board discussion
+- Multi-format export (PowerPoint, PDF)
+"""
+
+import asyncio
+import json
+import logging
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from typing import Any, Dict, List, Optional, Tuple
+
+from sqlalchemy import and_, func, select, extract
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..models.board.report import BoardReport, BoardReportTemplate, ReportSchedule
+from ..models.circulation import Checkout, Hold
+from ..models.fine import Fine, FineStatus
+from ..models.user import User
+from ..models.catalog import CatalogItem
+from ..models.inventory import ItemCopy
+from .financial_reports_service import FinancialReportsService
+
+logger = logging.getLogger(__name__)
+
+
+class BoardReportService:
+    """Service for generating comprehensive board reports."""
+
+    def __init__(self, db: AsyncSession):
+        self.db = db
+        self.financial_service = FinancialReportsService(db)
+
+    async def generate_board_report(
+        self,
+        start_date: datetime,
+        end_date: datetime,
+        template_id: Optional[int] = None,
+        comparison_enabled: bool = True,
+    ) -> Dict[str, Any]:
+        """
+        Generate comprehensive board report for specified period.
+
+        Aggregates:
+        - Circulation statistics
+        - Financial metrics
+        - Patron engagement
+        - Collection status
+        - Trends and comparisons
+
+        Args:
+            start_date: Report period start
+            end_date: Report period end
+            template_id: Optional template configuration ID
+            comparison_enabled: Include comparison to previous period
+
+        Returns:
+            Dictionary with complete report data
+        """
+        logger.info(f"Generating board report: {start_date.date()} to {end_date.date()}")
+
+        try:
+            # Parallel data collection for performance
+            report_data = await asyncio.gather(
+                self._get_circulation_metrics(start_date, end_date),
+                self._get_financial_metrics(start_date, end_date),
+                self._get_patron_metrics(start_date, end_date),
+                self._get_collection_metrics(start_date, end_date),
+                self._get_holds_metrics(start_date, end_date),
+            )
+
+            circulation_data, financial_data, patron_data, collection_data, holds_data = report_data
+
+            report = {
+                "period": {
+                    "start_date": start_date.isoformat(),
+                    "end_date": end_date.isoformat(),
+                },
+                "circulation": circulation_data,
+                "financial": financial_data,
+                "patrons": patron_data,
+                "collection": collection_data,
+                "holds": holds_data,
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+            }
+
+            # Add comparison data if enabled
+            if comparison_enabled:
+                comparison_period_days = (end_date - start_date).days
+                comparison_start = start_date - timedelta(days=comparison_period_days)
+                comparison_end = start_date
+
+                comparison_data = await asyncio.gather(
+                    self._get_circulation_metrics(comparison_start, comparison_end),
+                    self._get_financial_metrics(comparison_start, comparison_end),
+                    self._get_patron_metrics(comparison_start, comparison_end),
+                )
+
+                circulation_comp, financial_comp, patron_comp = comparison_data
+
+                report["comparison"] = {
+                    "period": {
+                        "start_date": comparison_start.isoformat(),
+                        "end_date": comparison_end.isoformat(),
+                    },
+                    "circulation": circulation_comp,
+                    "financial": financial_comp,
+                    "patrons": patron_comp,
+                }
+
+                # Calculate trends
+                report["trends"] = self._calculate_trends(report)
+
+            return report
+
+        except Exception as e:
+            logger.error(f"Error generating board report: {e}", exc_info=True)
+            raise
+
+    async def _get_circulation_metrics(
+        self, start_date: datetime, end_date: datetime
+    ) -> Dict[str, Any]:
+        """Get circulation statistics for period."""
+        query = select(
+            func.count(Checkout.id).label("total_checkouts"),
+            func.sum(
+                func.case(
+                    (Checkout.return_date.isnot(None), 1),
+                    else_=0
+                )
+            ).label("completed_checkouts"),
+            func.avg(
+                func.extract("epoch", Checkout.return_date - Checkout.checkout_date)
+                / 86400
+            ).label("avg_checkout_days"),
+        ).where(
+            and_(
+                Checkout.checkout_date >= start_date,
+                Checkout.checkout_date <= end_date,
+            )
+        )
+
+        result = await self.db.execute(query)
+        row = result.first()
+
+        total = row[0] or 0
+        completed = row[1] or 0
+        avg_days = float(row[2]) if row[2] else 0
+
+        return {
+            "total_checkouts": total,
+            "completed_checkouts": completed,
+            "active_checkouts": total - completed,
+            "avg_checkout_duration_days": round(avg_days, 1),
+        }
+
+    async def _get_financial_metrics(
+        self, start_date: datetime, end_date: datetime
+    ) -> Dict[str, Any]:
+        """Get financial metrics for period."""
+        # Revenue summary
+        revenue_summary = await self.financial_service.get_revenue_summary(
+            start_date, end_date, use_cache=False
+        )
+
+        # Fine trends
+        fine_trends = await self.financial_service.get_fine_trends(
+            days=(end_date - start_date).days, use_cache=False
+        )
+
+        # Outstanding balances
+        outstanding_query = select(
+            func.count(Fine.id).label("count"),
+            func.sum(Fine.amount - Fine.amount_paid).label("total_balance"),
+        ).where(
+            and_(
+                Fine.status.in_([FineStatus.unpaid, FineStatus.partial]),
+                Fine.created_at <= end_date,
+            )
+        )
+
+        result = await self.db.execute(outstanding_query)
+        row = result.first()
+
+        outstanding_count = row[0] or 0
+        outstanding_balance = float(row[1] or Decimal("0"))
+
+        return {
+            "total_revenue": revenue_summary.get("total_revenue", 0),
+            "revenue_by_type": revenue_summary.get("by_type", {}),
+            "monthly_breakdown": revenue_summary.get("monthly_breakdown", []),
+            "daily_collection_count": len(fine_trends.get("daily_collection", [])),
+            "outstanding_fines_count": outstanding_count,
+            "outstanding_balance": outstanding_balance,
+            "payment_methods": await self.financial_service.get_payment_methods(
+                start_date, end_date, use_cache=False
+            ),
+        }
+
+    async def _get_patron_metrics(
+        self, start_date: datetime, end_date: datetime
+    ) -> Dict[str, Any]:
+        """Get patron engagement metrics."""
+        # New patrons
+        new_patrons_query = select(func.count(User.id)).where(
+            and_(
+                User.created_at >= start_date,
+                User.created_at <= end_date,
+                User.user_type == "patron",
+            )
+        )
+
+        result = await self.db.execute(new_patrons_query)
+        new_patrons = result.scalar() or 0
+
+        # Active patrons (those who checked out items)
+        active_patrons_query = select(func.count(func.distinct(Checkout.user_id))).where(
+            and_(
+                Checkout.checkout_date >= start_date,
+                Checkout.checkout_date <= end_date,
+            )
+        )
+
+        result = await self.db.execute(active_patrons_query)
+        active_patrons = result.scalar() or 0
+
+        # Patrons with fines
+        fines_query = select(func.count(func.distinct(Fine.user_id))).where(
+            and_(
+                Fine.created_at >= start_date,
+                Fine.created_at <= end_date,
+            )
+        )
+
+        result = await self.db.execute(fines_query)
+        patrons_with_fines = result.scalar() or 0
+
+        return {
+            "new_patrons": new_patrons,
+            "active_patrons": active_patrons,
+            "patrons_with_fines": patrons_with_fines,
+        }
+
+    async def _get_collection_metrics(
+        self, start_date: datetime, end_date: datetime
+    ) -> Dict[str, Any]:
+        """Get collection status metrics."""
+        # Total collection
+        total_items_query = select(func.count(ItemCopy.id))
+        result = await self.db.execute(total_items_query)
+        total_items = result.scalar() or 0
+
+        # Checked out items
+        checked_out_query = select(func.count(ItemCopy.id)).where(
+            ItemCopy.checkout_status == "checked_out"
+        )
+        result = await self.db.execute(checked_out_query)
+        checked_out_items = result.scalar() or 0
+
+        # Available items
+        available_query = select(func.count(ItemCopy.id)).where(
+            ItemCopy.checkout_status == "available"
+        )
+        result = await self.db.execute(available_query)
+        available_items = result.scalar() or 0
+
+        # Total titles
+        titles_query = select(func.count(func.distinct(CatalogItem.id)))
+        result = await self.db.execute(titles_query)
+        total_titles = result.scalar() or 0
+
+        return {
+            "total_items": total_items,
+            "total_titles": total_titles,
+            "checked_out_items": checked_out_items,
+            "available_items": available_items,
+            "availability_rate": (
+                (available_items / total_items * 100) if total_items > 0 else 0
+            ),
+        }
+
+    async def _get_holds_metrics(
+        self, start_date: datetime, end_date: datetime
+    ) -> Dict[str, Any]:
+        """Get hold statistics."""
+        # New holds
+        new_holds_query = select(func.count(Hold.id)).where(
+            and_(
+                Hold.created_at >= start_date,
+                Hold.created_at <= end_date,
+            )
+        )
+
+        result = await self.db.execute(new_holds_query)
+        new_holds = result.scalar() or 0
+
+        # Active holds
+        active_holds_query = select(func.count(Hold.id)).where(
+            and_(
+                Hold.status == "active",
+                Hold.created_at <= end_date,
+            )
+        )
+
+        result = await self.db.execute(active_holds_query)
+        active_holds = result.scalar() or 0
+
+        return {
+            "new_holds": new_holds,
+            "active_holds": active_holds,
+        }
+
+    def _calculate_trends(self, report: Dict[str, Any]) -> Dict[str, Any]:
+        """Calculate trends by comparing current to previous period."""
+        trends = {}
+
+        if "comparison" not in report:
+            return trends
+
+        # Circulation trends
+        current_checkouts = report["circulation"].get("total_checkouts", 0)
+        previous_checkouts = report["comparison"]["circulation"].get("total_checkouts", 0)
+
+        if previous_checkouts > 0:
+            trends["checkout_change_percent"] = (
+                (current_checkouts - previous_checkouts) / previous_checkouts * 100
+            )
+
+        # Financial trends
+        current_revenue = report["financial"].get("total_revenue", 0)
+        previous_revenue = report["comparison"]["financial"].get("total_revenue", 0)
+
+        if previous_revenue > 0:
+            trends["revenue_change_percent"] = (
+                (current_revenue - previous_revenue) / previous_revenue * 100
+            )
+
+        # Patron trends
+        current_active = report["patrons"].get("active_patrons", 0)
+        previous_active = report["comparison"]["patrons"].get("active_patrons", 0)
+
+        if previous_active > 0:
+            trends["patron_engagement_change_percent"] = (
+                (current_active - previous_active) / previous_active * 100
+            )
+
+        return trends
+
+    async def save_report_to_db(
+        self,
+        report_data: Dict[str, Any],
+        template_id: Optional[int] = None,
+        recipient_emails: Optional[List[str]] = None,
+        created_by_id: Optional[int] = None,
+    ) -> BoardReport:
+        """Save generated report to database for archival."""
+        report = BoardReport(
+            title=f"Board Report {report_data['period']['start_date']} to {report_data['period']['end_date']}",
+            description="Auto-generated monthly board report",
+            report_period_start=datetime.fromisoformat(report_data["period"]["start_date"]),
+            report_period_end=datetime.fromisoformat(report_data["period"]["end_date"]),
+            template_id=template_id,
+            status="generated",
+            frequency="monthly",
+            stats_snapshot=report_data,
+            recipient_emails=recipient_emails or [],
+            created_by=created_by_id,
+        )
+
+        self.db.add(report)
+        await self.db.flush()
+
+        logger.info(f"Saved board report to database: {report.id}")
+        return report
+
+    async def get_narrative_prompts(
+        self, report_data: Dict[str, Any]
+    ) -> Dict[str, List[str]]:
+        """Generate context prompts for board discussion."""
+        prompts = {
+            "circulation": [],
+            "financial": [],
+            "patrons": [],
+            "general": [],
+        }
+
+        # Circulation prompts
+        checkouts = report_data["circulation"].get("total_checkouts", 0)
+        if "comparison" in report_data:
+            previous_checkouts = report_data["comparison"]["circulation"].get(
+                "total_checkouts", 0
+            )
+            change_percent = (
+                (checkouts - previous_checkouts) / previous_checkouts * 100
+                if previous_checkouts > 0
+                else 0
+            )
+
+            if change_percent > 10:
+                prompts["circulation"].append(
+                    f"Circulation increased by {change_percent:.1f}% - what factors contributed to this growth?"
+                )
+            elif change_percent < -10:
+                prompts["circulation"].append(
+                    f"Circulation decreased by {abs(change_percent):.1f}% - what challenges should we address?"
+                )
+
+        availability_rate = report_data["collection"].get("availability_rate", 0)
+        if availability_rate < 70:
+            prompts["circulation"].append(
+                f"Collection availability is at {availability_rate:.1f}% - should we consider additional funding for acquisitions?"
+            )
+
+        # Financial prompts
+        revenue = report_data["financial"].get("total_revenue", 0)
+        outstanding = report_data["financial"].get("outstanding_balance", 0)
+
+        if outstanding > revenue * 2:
+            prompts["financial"].append(
+                f"Outstanding fines total ${outstanding:,.2f} - should we review fine adjustment policies?"
+            )
+
+        prompts["financial"].append(
+            f"This period's revenue: ${revenue:,.2f} - does this align with budget expectations?"
+        )
+
+        # Patron prompts
+        new_patrons = report_data["patrons"].get("new_patrons", 0)
+        active_patrons = report_data["patrons"].get("active_patrons", 0)
+
+        prompts["patrons"].append(
+            f"Added {new_patrons} new patrons this period - how can we increase patron engagement initiatives?"
+        )
+
+        if active_patrons > 0 and new_patrons > 0:
+            new_patron_percentage = (new_patrons / active_patrons * 100) if active_patrons else 0
+            prompts["patrons"].append(
+                f"New patrons represent {new_patron_percentage:.1f}% of active users - are we effectively reaching new communities?"
+            )
+
+        # General prompts
+        prompts["general"].append(
+            "What strategic initiatives should we prioritize for next quarter?"
+        )
+        prompts["general"].append(
+            "Are there any operational challenges that need board attention?"
+        )
+
+        return prompts
+
+    async def get_template_by_id(self, template_id: int) -> Optional[BoardReportTemplate]:
+        """Retrieve report template."""
+        query = select(BoardReportTemplate).where(BoardReportTemplate.id == template_id)
+        result = await self.db.execute(query)
+        return result.scalars().first()
+
+    async def list_templates(self, active_only: bool = True) -> List[BoardReportTemplate]:
+        """List available report templates."""
+        query = select(BoardReportTemplate)
+        if active_only:
+            query = query.where(BoardReportTemplate.is_active == True)
+        query = query.order_by(BoardReportTemplate.is_default.desc())
+
+        result = await self.db.execute(query)
+        return result.scalars().all()
+
+    async def get_schedule_next_run(self, schedule_id: int) -> Optional[datetime]:
+        """Calculate next run time for schedule."""
+        query = select(ReportSchedule).where(ReportSchedule.id == schedule_id)
+        result = await self.db.execute(query)
+        schedule = result.scalars().first()
+
+        if not schedule or not schedule.is_active:
+            return None
+
+        return schedule.next_run_at

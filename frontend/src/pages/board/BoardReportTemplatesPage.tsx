@@ -1,0 +1,364 @@
+import { useEffect, useState } from "react";
+import { Plus, Edit2, Trash2, Star, Loader2 } from "lucide-react";
+import api from "../../services/api";
+import toast from "react-hot-toast";
+
+interface ReportTemplate {
+  id: number;
+  name: string;
+  description?: string;
+  is_default: boolean;
+  is_active: boolean;
+  include_sections: Record<string, boolean>;
+  colors?: Record<string, string>;
+  created_at: string;
+  updated_at?: string;
+}
+
+export default function BoardReportTemplatesPage() {
+  const [templates, setTemplates] = useState<ReportTemplate[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<number | null>(null);
+
+  useEffect(() => {
+    fetchTemplates();
+  }, []);
+
+  const fetchTemplates = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get("/api/v1/board/reports/templates?active_only=false");
+      setTemplates(response);
+    } catch (error) {
+      console.error("Failed to fetch templates:", error);
+      toast.error("Failed to load templates");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteTemplate = async (id: number) => {
+    if (!window.confirm("Are you sure you want to delete this template?")) return;
+
+    try {
+      setDeleting(id);
+      await api.delete(`/api/v1/board/reports/templates/${id}`);
+      toast.success("Template deleted");
+      fetchTemplates();
+    } catch (error) {
+      console.error("Failed to delete template:", error);
+      toast.error("Failed to delete template");
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto py-8 px-4">
+        <div className="motion-safe:animate-pulse space-y-4">
+          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+          <div className="space-y-3">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-20 bg-gray-200 rounded"></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-8 px-4">
+      {/* Header */}
+      <div className="mb-8 flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Report Templates</h1>
+          <p className="text-gray-600 dark:text-gray-200 mt-2">
+            Customize templates for board report generation, including branding, sections, and layout.
+          </p>
+        </div>
+        <button
+          onClick={() => {
+            setEditingId(null);
+            setShowForm(true);
+          }}
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90 transition-colors"
+        >
+          <Plus className="w-4 h-4" />
+          New Template
+        </button>
+      </div>
+
+      {/* Templates Grid */}
+      {templates.length === 0 ? (
+        <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 rounded-lg">
+          <p className="text-gray-600 dark:text-gray-400 mb-4">No templates created yet</p>
+          <button
+            onClick={() => setShowForm(true)}
+            className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
+          >
+            Create First Template
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {templates.map((template) => (
+            <div
+              key={template.id}
+              className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-lg transition-shadow"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                    {template.name}
+                  </h3>
+                  {template.description && (
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                      {template.description}
+                    </p>
+                  )}
+                </div>
+                {template.is_default && (
+                  <Star className="w-5 h-5 text-yellow-500 fill-current ml-2" />
+                )}
+              </div>
+
+              {/* Sections */}
+              <div className="mb-4">
+                <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
+                  Included Sections:
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {Object.entries(template.include_sections).map(
+                    ([section, included]) =>
+                      included && (
+                        <span
+                          key={section}
+                          className="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded text-xs"
+                        >
+                          {section.charAt(0).toUpperCase() + section.slice(1)}
+                        </span>
+                      )
+                  )}
+                </div>
+              </div>
+
+              {/* Status */}
+              <div className="mb-4 flex gap-2">
+                <span
+                  className={`px-2 py-1 rounded text-xs font-medium ${
+                    template.is_active
+                      ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                      : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                  }`}
+                >
+                  {template.is_active ? "Active" : "Inactive"}
+                </span>
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    setEditingId(template.id);
+                    setShowForm(true);
+                  }}
+                  className="flex items-center gap-1 px-3 py-2 text-sm bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                >
+                  <Edit2 className="w-3 h-3" />
+                  Edit
+                </button>
+                <button
+                  onClick={() => deleteTemplate(template.id)}
+                  disabled={deleting === template.id}
+                  className="flex items-center gap-1 px-3 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 transition-colors"
+                >
+                  {deleting === template.id ? (
+                    <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
+                  ) : (
+                    <Trash2 className="w-3 h-3" />
+                  )}
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Form Modal */}
+      {showForm && (
+        <TemplateFormModal
+          templateId={editingId}
+          onClose={() => {
+            setShowForm(false);
+            setEditingId(null);
+          }}
+          onSuccess={() => {
+            setShowForm(false);
+            setEditingId(null);
+            fetchTemplates();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+interface TemplateFormModalProps {
+  templateId: number | null;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModalProps) {
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    is_active: true,
+    include_sections: {
+      circulation: true,
+      financial: true,
+      patrons: true,
+      collection: true,
+    },
+  });
+
+  useEffect(() => {
+    if (templateId) {
+      fetchTemplate();
+    }
+  }, [templateId]);
+
+  const fetchTemplate = async () => {
+    try {
+      const response = await api.get(`/api/v1/board/reports/templates/${templateId}`);
+      setFormData(response);
+    } catch (error) {
+      console.error("Failed to fetch template:", error);
+      toast.error("Failed to load template");
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setLoading(true);
+
+      if (templateId) {
+        await api.put(`/api/v1/board/reports/templates/${templateId}`, formData);
+        toast.success("Template updated");
+      } else {
+        await api.post("/api/v1/board/reports/templates", formData);
+        toast.success("Template created");
+      }
+
+      onSuccess();
+    } catch (error) {
+      console.error("Failed to save template:", error);
+      toast.error("Failed to save template");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-md w-full">
+        <div className="p-6">
+          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            {templateId ? "Edit Template" : "New Template"}
+          </h2>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Template Name *
+              </label>
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Description
+              </label>
+              <textarea
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                rows={3}
+              />
+            </div>
+
+            <div>
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Report Sections
+              </p>
+              <div className="space-y-2">
+                {Object.entries(formData.include_sections).map(([section, included]) => (
+                  <label key={section} className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={included}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          include_sections: {
+                            ...formData.include_sections,
+                            [section]: e.target.checked,
+                          },
+                        })
+                      }
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm text-gray-700 dark:text-gray-300">
+                      {section.charAt(0).toUpperCase() + section.slice(1)}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.is_active}
+                onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
+                className="w-4 h-4"
+              />
+              <span className="text-sm text-gray-700 dark:text-gray-300">Active</span>
+            </label>
+
+            <div className="flex gap-2 justify-end pt-4">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+              >
+                {loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+                {templateId ? "Update" : "Create"} Template
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
