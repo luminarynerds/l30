@@ -18,6 +18,7 @@ from .acquisition import vendors as acquisition_vendors
 from .board import committees as board_committees
 from .board import motions as board_motions
 from .board import public_comments as board_public_comments
+from .board import reports as board_reports
 
 # Indie modules
 from .indie import authors as indie_authors
@@ -179,6 +180,7 @@ __all__ = [
     "board_committees",
     "board_motions",
     "board_public_comments",
+    "board_reports",
     # Indie sub-modules
     "indie_authors",
     "indie_catalog",
