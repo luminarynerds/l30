@@ -24,8 +24,13 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
                      learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, manga_cataloging, marketing, material_cost, meta_tags, monitoring,
+<<<<<<< HEAD
                      notifications, organization_features, outreach, partner_collaboration, patron_boundaries, patron_communication,
                      patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
+=======
+                     notifications, organization_features, outreach, partner_collaboration, patron_communication,
+                     patron_segmentation, perfectionism_antidotes, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
+>>>>>>> pr-545-rebase
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, shift_swap, signage, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines, staff_medical_emergency_alerts,
 staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, storytime, strategic, streaming, support, system_status, tech_booking, staff_tech_booking, threat_response, training,
@@ -427,11 +432,16 @@ app.include_router(end_of_shift.router, prefix="/api/v1")
 app.include_router(branches.router, prefix="/api/v1")
 app.include_router(consortiums.router, prefix="/api/v1")
 
+<<<<<<< HEAD
 # Focus time management for deep work scheduling
 app.include_router(focus_time.router, prefix="/api/v1")
 
 # Patron boundary management for staff protection
 app.include_router(patron_boundaries.router, prefix="/api/v1")
+=======
+# Perfectionism antidotes
+app.include_router(perfectionism_antidotes.router, prefix="/api/v1")
+>>>>>>> pr-545-rebase
 
 # Task batching for staff efficiency
 app.include_router(task_batching.router, prefix="/api/v1")
