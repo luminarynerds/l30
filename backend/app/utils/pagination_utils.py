@@ -1,12 +1,16 @@
 """
 Pagination utilities for consistent pagination handling across the API.
 
-This module provides helpers for calculating pagination metadata and
-handling offset/limit calculations.
+This module provides helpers for calculating pagination metadata,
+handling offset/limit calculations, and generating paginated responses.
 """
 
 from math import ceil
-from typing import NamedTuple, Optional
+from typing import Any, Generic, NamedTuple, Optional, TypeVar
+
+from pydantic import BaseModel, Field
+
+T = TypeVar("T")
 
 
 class PaginationMetadata(NamedTuple):
@@ -131,3 +135,44 @@ class PaginationHelper:
             raise ValueError(f"Per page cannot exceed {max_per_page}")
 
         return page, per_page
+
+
+class SimplePaginatedResponse(BaseModel, Generic[T]):
+    """
+    Generic paginated response with flat structure.
+
+    This is a simplified version of PaginatedResponse that uses
+    a flat structure for easier API consumption.
+
+    Example:
+        {
+            "items": [{"id": 1, "name": "Item 1"}, ...],
+            "total": 100,
+            "page": 1,
+            "per_page": 20,
+            "pages": 5
+        }
+    """
+
+    items: list[T] = Field(..., description="List of items for this page")
+    total: int = Field(..., ge=0, description="Total number of items")
+    page: int = Field(..., ge=1, description="Current page number (1-indexed)")
+    per_page: int = Field(..., ge=1, description="Items per page")
+    pages: int = Field(..., ge=0, description="Total number of pages")
+
+    @staticmethod
+    def create(
+        items: list[T],
+        total: int,
+        page: int,
+        per_page: int,
+    ) -> "SimplePaginatedResponse[T]":
+        """Create a paginated response from data and pagination info."""
+        pages = PaginationHelper.calculate_total_pages(total, per_page)
+        return SimplePaginatedResponse(
+            items=items,
+            total=total,
+            page=page,
+            per_page=per_page,
+            pages=pages,
+        )
