@@ -93,6 +93,9 @@ export * from './library-agents-api'
 // Streaming Services domain (Hoopla, Kanopy)
 export * from './streaming-api'
 
+// Tech Support domain (classes, help options, resources)
+export * from './tech-support-api'
+
 // Branch/Location domain (branch finder, bookmobiles)
 export * from './branch-api'
 
