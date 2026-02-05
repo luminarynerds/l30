@@ -167,6 +167,11 @@ from .lost_damaged import (
     ClaimsReturnedDispute, ClaimDisputeStatus,
     MendingQueue, LostDamagedSettings
 )
+from .found_items import (
+    FoundItem, FoundItemStatus, FoundItemPhoto, FoundItemStorageLocation,
+    FoundItemMatch, MatchConfidenceLevel, FoundItemClaimVerification,
+    ClaimVerificationStatus, DisposalMethod
+)
 from .makerspace import (
     MakerspaceResource, MakerspaceReservation, MakerspaceJob,
     MakerspaceCertificationType, MakerspaceCertification,
