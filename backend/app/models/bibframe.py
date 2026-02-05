@@ -403,7 +403,7 @@ class BibframeInstance(Base):
     __table_args__ = (
         UniqueConstraint("uri", name="uq_bibframe_instances_uri"),
         Index("ix_bibframe_instances_isbn", "isbn_10", "isbn_13"),
-        Index("ix_bibframe_instances_publisher_year", "publisher", "publication_year"),
+        Index("ix_bibframe_instances_publisher_year", "publisher_id", "publication_year"),
     )
 
     def __repr__(self):
