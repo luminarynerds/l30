@@ -19,7 +19,7 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
 >>>>>>> pr-544-rebase
                      homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
-                     indie_admin_advanced, indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
+                     indie_admin_advanced, indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks, joy_capture,
                      indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties, indie_stripe_connect, inventory, intelligent_scheduling, knowledge_base,
                      lcsh, law_enforcement, learning, learning_certificates,
                      learning_gamification, learning_lessons, learning_paths,
@@ -433,6 +433,7 @@ app.include_router(branches.router, prefix="/api/v1")
 app.include_router(consortiums.router, prefix="/api/v1")
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 # Focus time management for deep work scheduling
 app.include_router(focus_time.router, prefix="/api/v1")
 
@@ -442,6 +443,10 @@ app.include_router(patron_boundaries.router, prefix="/api/v1")
 # Perfectionism antidotes
 app.include_router(perfectionism_antidotes.router, prefix="/api/v1")
 >>>>>>> pr-545-rebase
+=======
+# Joy capture system
+app.include_router(joy_capture.router, prefix="/api/v1")
+>>>>>>> pr-546-rebase
 
 # Task batching for staff efficiency
 app.include_router(task_batching.router, prefix="/api/v1")
