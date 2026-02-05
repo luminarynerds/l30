@@ -45,6 +45,8 @@ All documentation is in the `/docs/` directory.
 - [Backend Architecture](/docs/architecture/backend.md) — API structure
 - [Frontend Architecture](/docs/architecture/frontend.md) — React patterns
 - [Testing Guide](/docs/development/testing.md) — Writing tests
+- **NEW:** [Learning Journeys Walkthrough](/docs/guides/LEARNING_JOURNEYS_WALKTHROUGH.md) — Understand the system through patron personas
+- [Seed Data Quick Start](/SEED_DATA_QUICK_START.md) — How to seed demo data
 
 **I'm running this in production:**
 - [Deployment Guide](/docs/operations/deployment.md) — Deploy to production
@@ -102,11 +104,26 @@ cp .env.example .env
 docker-compose up -d
 ```
 
-**Step 3: Verify**
+**Step 3: Seed demo data (optional but recommended)**
+
+```bash
+cd backend
+python scripts/seed_learning_journeys.py  # Create 3 educational patron profiles
+python scripts/seed_all_item_types.py     # Create catalog items (18 types)
+```
+
+**Step 4: Verify**
 
 - Backend API: http://localhost:8000
 - API Documentation: http://localhost:8000/docs
 - Frontend: http://localhost:80
+
+**Step 5: Explore (after seeding)**
+
+```bash
+# Interactive exploration of demo data
+python debug_seeded_data.py --learn
+```
 
 ---
 
