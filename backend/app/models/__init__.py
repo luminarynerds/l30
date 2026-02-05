@@ -395,4 +395,6 @@ from .signage_advanced import (
 )
 from .system_status import (
     SystemStatus, IssueComponent, SystemStatusLog, SystemHealthMetrics
+from .task_batching import (
+    TaskBatchType, BatchSuggestReason, TaskBatchSuggestion, BatchProcessingSession
 )
