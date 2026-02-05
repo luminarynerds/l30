@@ -1,0 +1,224 @@
+import React, { useState, useEffect } from 'react'
+import {
+  AlertCircle,
+  Calendar,
+  CheckCircle,
+  Clock,
+  Eye,
+} from 'lucide-react'
+import { ClosureManagementPanel } from './ClosureManagementPanel'
+
+interface BranchClosure {
+  id: number
+  branch_id: number
+  start_date: string
+  end_date: string
+  start_time?: string
+  end_time?: string
+  reason: string
+  description?: string
+  closure_documentation?: string
+  reopening_announcement?: string
+  patrons_with_holds_notified: boolean
+  staff_notified: boolean
+  partner_organizations_notified: boolean
+  website_updated: boolean
+  phone_message_updated: boolean
+  social_media_updated: boolean
+  google_maps_updated: boolean
+  apple_maps_updated: boolean
+  events_canceled: boolean
+  programs_rescheduled: boolean
+  created_at: string
+  created_by_id?: number
+}
+
+interface ClosuresListProps {
+  closures: BranchClosure[]
+  isLoading?: boolean
+  onRefresh?: () => void
+}
+
+export const ClosuresList: React.FC<ClosuresListProps> = ({
+  closures,
+  isLoading,
+  onRefresh,
+}) => {
+  const [selectedClosure, setSelectedClosure] = useState<BranchClosure | null>(null)
+
+  if (isLoading) {
+    return (
+      <div className="p-6 text-center text-gray-500">
+        <Clock className="w-8 h-8 mx-auto mb-2 animate-spin" />
+        Loading closures...
+      </div>
+    )
+  }
+
+  if (closures.length === 0) {
+    return (
+      <div className="p-6 text-center text-gray-500">
+        <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-600" />
+        <p>No active or upcoming closures</p>
+      </div>
+    )
+  }
+
+  const today = new Date().toISOString().split('T')[0]
+  const activeClosure = closures.find(
+    (c) => c.start_date <= today && c.end_date >= today
+  )
+  const upcomingClosures = closures.filter((c) => c.start_date > today)
+
+  const getCompletionPercentage = (closure: BranchClosure): number => {
+    const tasks = [
+      closure.patrons_with_holds_notified,
+      closure.staff_notified,
+      closure.website_updated,
+      closure.events_canceled,
+    ]
+    return Math.round((tasks.filter(Boolean).length / tasks.length) * 100)
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Active Closure */}
+      {activeClosure && (
+        <div className="bg-red-50 border-2 border-red-200 rounded-lg p-6">
+          <div className="flex items-start justify-between mb-4">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
+              <div>
+                <h3 className="text-lg font-bold text-red-900">
+                  Active Closure Today
+                </h3>
+                <p className="text-red-700 font-medium mt-1">
+                  {activeClosure.reason}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setSelectedClosure(activeClosure)}
+              className="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium flex items-center gap-2 transition"
+            >
+              <Eye className="w-4 h-4" />
+              Manage
+            </button>
+          </div>
+
+          {/* Completion Progress */}
+          <div className="mb-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium text-red-800">
+                Completion
+              </span>
+              <span className="text-sm font-bold text-red-900">
+                {getCompletionPercentage(activeClosure)}%
+              </span>
+            </div>
+            <div className="h-2 bg-red-200 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-red-600 rounded-full transition-all"
+                style={{
+                  width: `${getCompletionPercentage(activeClosure)}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Status Grid */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex items-center gap-2 text-sm">
+              {activeClosure.patrons_with_holds_notified ? (
+                <CheckCircle className="w-4 h-4 text-green-600" />
+              ) : (
+                <Clock className="w-4 h-4 text-yellow-600" />
+              )}
+              <span className="text-red-800">Patrons Notified</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              {activeClosure.staff_notified ? (
+                <CheckCircle className="w-4 h-4 text-green-600" />
+              ) : (
+                <Clock className="w-4 h-4 text-yellow-600" />
+              )}
+              <span className="text-red-800">Staff Notified</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              {activeClosure.website_updated ? (
+                <CheckCircle className="w-4 h-4 text-green-600" />
+              ) : (
+                <Clock className="w-4 h-4 text-yellow-600" />
+              )}
+              <span className="text-red-800">Website Updated</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              {activeClosure.events_canceled ? (
+                <CheckCircle className="w-4 h-4 text-green-600" />
+              ) : (
+                <Clock className="w-4 h-4 text-yellow-600" />
+              )}
+              <span className="text-red-800">Events Canceled</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Upcoming Closures */}
+      {upcomingClosures.length > 0 && (
+        <div>
+          <h3 className="text-lg font-bold text-gray-900 mb-4">
+            Upcoming Closures
+          </h3>
+          <div className="space-y-3">
+            {upcomingClosures.map((closure) => (
+              <div
+                key={closure.id}
+                className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Calendar className="w-5 h-5 text-gray-400" />
+                      <h4 className="font-medium text-gray-900">
+                        {closure.reason}
+                      </h4>
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      {new Date(closure.start_date).toLocaleDateString()} -{' '}
+                      {new Date(closure.end_date).toLocaleDateString()}
+                    </p>
+                    {closure.description && (
+                      <p className="text-sm text-gray-600 mt-1">
+                        {closure.description}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => setSelectedClosure(closure)}
+                    className="px-3 py-2 text-blue-600 hover:bg-blue-50 rounded font-medium flex items-center gap-2 transition"
+                  >
+                    <Eye className="w-4 h-4" />
+                    Details
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Management Panel */}
+      {selectedClosure && (
+        <ClosureManagementPanel
+          closure={selectedClosure}
+          onClose={() => setSelectedClosure(null)}
+          onUpdate={(closure) => {
+            // Update closure data
+            onRefresh?.()
+          }}
+        />
+      )}
+    </div>
+  )
+}

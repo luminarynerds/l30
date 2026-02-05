@@ -479,16 +479,44 @@ class BranchClosure(Base):
     # Recurring annual (e.g., Christmas)
     is_annual = Column(Boolean, default=False)
 
+    # =========================================================================
+    # CLOSURE MANAGEMENT STATUS TRACKING
+    # =========================================================================
+
+    # Notification status
+    patrons_with_holds_notified = Column(Boolean, default=False)
+    staff_notified = Column(Boolean, default=False)
+    partner_organizations_notified = Column(Boolean, default=False)
+
+    # External service update status
+    website_updated = Column(Boolean, default=False)
+    phone_message_updated = Column(Boolean, default=False)
+    social_media_updated = Column(Boolean, default=False)
+    google_maps_updated = Column(Boolean, default=False)
+    apple_maps_updated = Column(Boolean, default=False)
+
+    # Event and program management
+    events_canceled = Column(Boolean, default=False)
+    programs_rescheduled = Column(Boolean, default=False)
+
+    # Details and documentation
+    closure_documentation = Column(Text)  # Detailed reason/impact documentation
+    reopening_announcement = Column(Text)  # Message for reopening announcement
+
     # Metadata (SET NULL: preserve audit trail)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     branch = relationship("Branch", back_populates="closures")
-    created_by = relationship("User")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
 
     __table_args__ = (
         Index("ix_branch_closure_dates", "branch_id", "start_date", "end_date"),
+        Index("ix_branch_closure_status", "branch_id", "staff_notified", "website_updated"),
     )
 
 
