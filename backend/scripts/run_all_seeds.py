@@ -21,6 +21,7 @@ Phase 3: COLLECTIONS & RESOURCES
   - seed_board_members.py: Create board member data
   - seed_reading_lists.py: Create reading lists
   - seed_reading_programs.py: Create reading programs
+  - seed_reading_program_data.py: Create reading program registrations and logs
   - seed_databases_new.py: Create database subscriptions
 
 Phase 4: CIRCULATION & OPERATIONS
@@ -72,6 +73,7 @@ SEEDS = [
     ("seed_board_members", "Phase 3: Collections - Board Members", 3),
     ("seed_reading_lists", "Phase 3: Collections - Reading Lists", 3),
     ("seed_reading_programs", "Phase 3: Collections - Reading Programs", 3),
+    ("seed_reading_program_data", "Phase 3: Collections - Reading Program Data", 3),
     ("seed_databases_new", "Phase 3: Collections - Databases", 3),
 
     # Phase 4: Circulation & Operations

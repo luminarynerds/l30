@@ -10,9 +10,10 @@ import asyncio
 import os
 import sys
 from pathlib import Path
-from sqlalchemy import text
+from sqlalchemy import text, JSON, create_engine
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.dialects.postgresql import JSONB, ARRAY
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
@@ -26,7 +27,14 @@ async def run_alembic_migrations(database_url: str = DATABASE_URL):
     Run Alembic migrations on the test database.
 
     Falls back to raw table creation if Alembic is not configured.
+    For SQLite, skips migrations entirely as they can have compatibility issues.
     """
+    # Skip Alembic for SQLite - use raw table creation instead
+    if database_url.startswith("sqlite"):
+        print("SQLite detected - skipping Alembic migrations")
+        print("   Using raw table creation instead...")
+        return False
+
     try:
         from alembic.config import Config
         from alembic.command import upgrade
@@ -42,7 +50,7 @@ async def run_alembic_migrations(database_url: str = DATABASE_URL):
         return True
 
     except (ImportError, FileNotFoundError, Exception) as e:
-        print(f"⚠️  Alembic migrations skipped: {e}")
+        print(f"Alembic migrations skipped: {e}")
         print("   Falling back to raw table creation...")
         return False
 
@@ -52,23 +60,47 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
     Create tables directly from SQLAlchemy models.
 
     Used as fallback when Alembic is not available.
+    For SQLite, creates tables using synchronous engine to bypass async type compilation issues.
     """
-    # Import all models to register them with Base
     import app.models  # noqa: F401
     from app.core.database import Base
 
-    engine = create_async_engine(database_url)
+    # For SQLite, we need to replace JSONB/ARRAY with JSON before creating tables
+    if database_url.startswith("sqlite"):
+        # Convert async URL to sync URL for type replacement
+        sync_url = database_url.replace("sqlite+aiosqlite://", "sqlite:///")
 
-    try:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
-        print("✅ Tables created from SQLAlchemy models")
-        return True
-    except Exception as e:
-        print(f"❌ Error creating tables: {e}")
-        return False
-    finally:
-        await engine.dispose()
+        # Replace JSONB and ARRAY types with JSON
+        for table in Base.metadata.tables.values():
+            for column in table.columns:
+                if isinstance(column.type, JSONB):
+                    column.type = JSON()
+                elif isinstance(column.type, ARRAY):
+                    column.type = JSON()
+
+        # Create tables using synchronous engine
+        try:
+            engine = create_engine(sync_url)
+            Base.metadata.create_all(engine)
+            engine.dispose()
+            print("✅ Tables created from SQLAlchemy models")
+            return True
+        except Exception as e:
+            print(f"❌ Error creating tables: {e}")
+            return False
+    else:
+        # For PostgreSQL, use async engine
+        engine = create_async_engine(database_url)
+        try:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+            print("✅ Tables created from SQLAlchemy models")
+            return True
+        except Exception as e:
+            print(f"❌ Error creating tables: {e}")
+            return False
+        finally:
+            await engine.dispose()
 
 
 async def initialize_test_database(
@@ -79,13 +111,13 @@ async def initialize_test_database(
     Initialize test database schema.
 
     Args:
-        database_url: PostgreSQL connection URL
+        database_url: Database connection URL
         use_alembic: Try to use Alembic migrations first
 
     Returns:
         True if successful, False otherwise
     """
-    print(f"Initializing test database: {database_url.split('@')[-1]}")
+    print(f"Initializing test database: {database_url.split('@')[-1] if '@' in database_url else database_url.split('/')[-1]}")
 
     # Try Alembic migrations first if enabled
     if use_alembic:
@@ -106,18 +138,32 @@ async def drop_all_tables(database_url: str = DATABASE_URL):
     import app.models  # noqa: F401
     from app.core.database import Base
 
-    engine = create_async_engine(database_url)
-
-    try:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.drop_all)
-        print("✅ All tables dropped")
-        return True
-    except Exception as e:
-        print(f"❌ Error dropping tables: {e}")
-        return False
-    finally:
-        await engine.dispose()
+    if database_url.startswith("sqlite"):
+        # For SQLite, use sync engine
+        sync_url = database_url.replace("sqlite+aiosqlite://", "sqlite:///")
+        engine = create_engine(sync_url)
+        try:
+            Base.metadata.drop_all(engine)
+            print("✅ All tables dropped")
+            return True
+        except Exception as e:
+            print(f"❌ Error dropping tables: {e}")
+            return False
+        finally:
+            engine.dispose()
+    else:
+        # For PostgreSQL, use async engine
+        engine = create_async_engine(database_url)
+        try:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.drop_all)
+            print("✅ All tables dropped")
+            return True
+        except Exception as e:
+            print(f"❌ Error dropping tables: {e}")
+            return False
+        finally:
+            await engine.dispose()
 
 
 async def reset_test_database(database_url: str = DATABASE_URL):
@@ -132,18 +178,26 @@ async def reset_test_database(database_url: str = DATABASE_URL):
 
 async def check_database_connectivity(database_url: str = DATABASE_URL) -> bool:
     """Check if database is accessible."""
-    engine = create_async_engine(database_url)
-
     try:
-        async with engine.connect() as conn:
-            await conn.execute(text("SELECT 1"))
-        print("✅ Database is accessible")
-        return True
+        if database_url.startswith("sqlite"):
+            # For SQLite, just check if we can create a connection
+            engine = create_engine(database_url.replace("sqlite+aiosqlite://", "sqlite:///"))
+            with engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            engine.dispose()
+            print("✅ Database is accessible")
+            return True
+        else:
+            # For PostgreSQL, use async
+            engine = create_async_engine(database_url)
+            async with engine.connect() as conn:
+                await conn.execute(text("SELECT 1"))
+            await engine.dispose()
+            print("✅ Database is accessible")
+            return True
     except Exception as e:
         print(f"❌ Cannot connect to database: {e}")
         return False
-    finally:
-        await engine.dispose()
 
 
 if __name__ == "__main__":
