@@ -2,7 +2,7 @@
  * Social sharing utilities for generating share URLs and tracking shares
  */
 
-import { fetchApi } from '@/lib/api-client'
+import { fetchApi, getErrorMessage } from '@/lib/api-client'
 
 export type SharePlatform = 'facebook' | 'twitter' | 'linkedin' | 'reddit' | 'email' | 'copy_link' | 'whatsapp' | 'telegram'
 export type ShareableResourceType = 'book' | 'event' | 'reading_list' | 'author_profile' | 'staff_pick'
@@ -217,7 +217,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     document.body.removeChild(textArea)
     return success
   } catch (error) {
-    console.error('Failed to copy to clipboard:', error)
+    console.error('Failed to copy to clipboard:', getErrorMessage(error, 'Clipboard error'))
     return false
   }
 }
@@ -246,7 +246,7 @@ export async function trackShare(
 
     return await response.json()
   } catch (error) {
-    console.error('Error tracking share:', error)
+    console.error('Error tracking share:', getErrorMessage(error, 'Failed to track share'))
     // Don't throw - just log the error. Sharing should work even if tracking fails
     return { success: false, message: 'Failed to track share' }
   }
@@ -271,7 +271,7 @@ export async function getShareStats(
 
     return await response.json()
   } catch (error) {
-    console.error('Error fetching share stats:', error)
+    console.error('Error fetching share stats:', getErrorMessage(error, 'Failed to fetch share stats'))
     return null
   }
 }
@@ -285,7 +285,7 @@ export async function shareResource(
 ): Promise<boolean> {
   // Track the share in the background (don't wait for it)
   trackShare(resource.type, resource.id, platform).catch(error => {
-    console.error('Failed to track share event:', error)
+    console.error('Failed to track share event:', getErrorMessage(error, 'Failed to track share'))
   })
 
   // Get the share URL
