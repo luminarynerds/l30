@@ -50,6 +50,13 @@ class AuditAction(str, Enum):
     REVERT_UNLOCK_USER = "REVERT_UNLOCK_USER"  # Reverted an UNLOCK_USER action (re-locked user)
     REVERT_PRIVACY_CHANGE = "REVERT_PRIVACY_CHANGE"  # Reverted a privacy setting change
     REVERT_PATRON_MERGE = "REVERT_PATRON_MERGE"  # Reverted a patron merge (complex operation)
+    # Circulation reversal actions
+    CIRCULATION_UNDO_CHECKOUT = "CIRCULATION_UNDO_CHECKOUT"  # Undid an accidental checkout within 5 minutes
+    CIRCULATION_REVERSE_RETURN = "CIRCULATION_REVERSE_RETURN"  # Reversed a mistaken return
+    CIRCULATION_REVERT_ITEM_STATUS = "CIRCULATION_REVERT_ITEM_STATUS"  # Reverted item status change
+    FINE_WAIVE = "FINE_WAIVE"  # Fine was waived by staff
+    REVERT_FINE_WAIVE = "REVERT_FINE_WAIVE"  # Reverted a fine waiver
+    PATRON_RESTORE = "PATRON_RESTORE"  # Restored a soft-deleted patron
 
 
 class AuditLog(Base):
