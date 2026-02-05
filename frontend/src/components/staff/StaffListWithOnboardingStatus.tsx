@@ -1,0 +1,201 @@
+import React from 'react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { CheckCircle2, AlertCircle, Clock, Eye } from 'lucide-react';
+
+interface StaffMember {
+  id: number;
+  name: string;
+  position: string;
+  department: string;
+  email: string;
+}
+
+interface OnboardingData {
+  id: number;
+  user_id: number;
+  status: string;
+  progress_percentage: number;
+  position: string;
+  department: string;
+  start_date: string;
+  expected_completion_date: string;
+  all_policies_acknowledged: boolean;
+  all_systems_provisioned: boolean;
+  buddy_mentor_id?: number;
+  probation_status: string;
+}
+
+interface StaffListWithOnboardingStatusProps {
+  staffMembers: StaffMember[];
+  onboardingData: Map<number, OnboardingData>;
+  onViewOnboarding?: (onboardingId: number) => void;
+  isLoading?: boolean;
+}
+
+export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStatusProps> = ({
+  staffMembers,
+  onboardingData,
+  onViewOnboarding,
+  isLoading = false,
+}) => {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      case 'in_progress':
+        return 'bg-blue-100 text-blue-800';
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'on_hold':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getProbationColor = (status: string) => {
+    switch (status) {
+      case 'passed':
+        return 'text-green-600';
+      case 'failed':
+        return 'text-red-600';
+      case 'active':
+        return 'text-blue-600';
+      case 'extended':
+        return 'text-orange-600';
+      default:
+        return 'text-gray-600';
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center py-12">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="border rounded-lg overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-gray-50">
+            <TableHead>Staff Member</TableHead>
+            <TableHead>Position</TableHead>
+            <TableHead>Onboarding Status</TableHead>
+            <TableHead>Progress</TableHead>
+            <TableHead className="text-center">Policies</TableHead>
+            <TableHead className="text-center">Systems</TableHead>
+            <TableHead>Probation</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {staffMembers.map((staff) => {
+            const onboarding = onboardingData.get(staff.id);
+
+            return (
+              <TableRow key={staff.id} className={!onboarding ? 'opacity-60' : ''}>
+                <TableCell>
+                  <div>
+                    <p className="font-medium">{staff.name}</p>
+                    <p className="text-sm text-gray-600">{staff.email}</p>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div>
+                    <p className="text-sm font-medium">{staff.position}</p>
+                    <p className="text-xs text-gray-600">{staff.department}</p>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  {onboarding ? (
+                    <Badge className={getStatusColor(onboarding.status)}>
+                      {onboarding.status}
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline">Not Started</Badge>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {onboarding ? (
+                    <div className="flex items-center gap-2">
+                      <Progress value={onboarding.progress_percentage} className="h-2 w-24" />
+                      <span className="text-xs font-medium text-gray-700 whitespace-nowrap">
+                        {onboarding.progress_percentage}%
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-gray-500">-</span>
+                  )}
+                </TableCell>
+                <TableCell className="text-center">
+                  {onboarding ? (
+                    onboarding.all_policies_acknowledged ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-600 mx-auto" title="All policies acknowledged" />
+                    ) : (
+                      <AlertCircle className="w-5 h-5 text-orange-600 mx-auto" title="Pending policies" />
+                    )
+                  ) : (
+                    <span className="text-xs text-gray-400">-</span>
+                  )}
+                </TableCell>
+                <TableCell className="text-center">
+                  {onboarding ? (
+                    onboarding.all_systems_provisioned ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-600 mx-auto" title="All systems provisioned" />
+                    ) : (
+                      <AlertCircle className="w-5 h-5 text-orange-600 mx-auto" title="Pending system access" />
+                    )
+                  ) : (
+                    <span className="text-xs text-gray-400">-</span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {onboarding && onboarding.probation_status && (
+                    <Badge
+                      variant="outline"
+                      className={`${getProbationColor(onboarding.probation_status)} border-current`}
+                    >
+                      {onboarding.probation_status}
+                    </Badge>
+                  )}
+                </TableCell>
+                <TableCell className="text-right">
+                  {onboarding && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onViewOnboarding?.(onboarding.id)}
+                      className="gap-2"
+                    >
+                      <Eye className="w-4 h-4" />
+                      View
+                    </Button>
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+
+      {staffMembers.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-gray-500">No staff members found</p>
+        </div>
+      )}
+    </div>
+  );
+};
