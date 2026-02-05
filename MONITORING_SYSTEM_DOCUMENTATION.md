@@ -1,3 +1,12 @@
+<!--
+Title: Monitoring System Documentation
+Purpose: Complete monitoring system technical reference
+Owner: Operations Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: operations
+-->
+
 # Monitoring and Alerting System - Implementation Complete
 
 ## Overview

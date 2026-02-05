@@ -1,3 +1,12 @@
+<!--
+Title: Site Health Check
+Purpose: Site health check procedures and guidelines
+Owner: Operations Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: operations
+-->
+
 # Site Health Check Report - littleschitt.com
 
 **Date:** February 4, 2026

@@ -1,3 +1,12 @@
+<!--
+Title: LSC Library System - E2E Testing Documentation Index
+Purpose: E2E testing documentation index and test results summary (97.2% pass rate)
+Owner: QA Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: testing
+-->
+
 # LSC Library System - E2E Testing Documentation Index
 
 **Test Completion Date:** 2026-02-02

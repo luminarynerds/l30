@@ -41,16 +41,24 @@ This review proposes five upgrades that would materially improve delivery confid
 
 ---
 
-## 4) Standardize Node.js versions across docs and all workflows
+## 4) Standardize Node.js versions across docs and all workflows ✅ COMPLETED
 
-**What to upgrade**
-- Align Node version policy across developer documentation and all GitHub Actions workflows.
+**What was upgraded**
+- Aligned Node version policy across all developer documentation and GitHub Actions workflows.
 
-**Why this matters**
-- Project docs call for Node.js 20+, while at least one CI workflow still installs Node 18. Version drift can cause hard-to-reproduce local-vs-CI behavior.
+**What was done**
+- ✅ Updated `.github/workflows/accessibility.yml` from Node 18 to Node 20
+- ✅ Updated `docs/ACCESSIBILITY_CI_CD.md` to reference Node 20+
+- ✅ Added "Supported Versions" section to `README.md`
+- ✅ Added comprehensive "Supported Versions" section to `docs/development/setup.md`
+- ✅ Added "Supported Versions" section to `docs/guides/getting-started.md`
+- ✅ Added prerequisites section to `docs/development/CONTRIBUTING.md`
+- ✅ All CI workflows now consistently use Node 20
 
-**Suggested first step**
-- Pin all workflows to Node 20 (or newer agreed standard), then add a short “supported versions” section in docs/development setup docs.
+**Status**
+- All workflows verified to use Node 20
+- All documentation now consistently specifies Node.js 20+ as required
+- Node.js 18 and earlier explicitly marked as not supported
 
 ---
 

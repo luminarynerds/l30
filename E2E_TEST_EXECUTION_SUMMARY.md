@@ -1,3 +1,12 @@
+<!--
+Title: E2E Test Execution Summary
+Purpose: E2E test execution details with evidence and findings
+Owner: QA Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: testing
+-->
+
 # E2E Testing Execution Summary
 
 **Date:** 2026-02-02

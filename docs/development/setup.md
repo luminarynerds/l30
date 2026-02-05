@@ -31,6 +31,28 @@ The LSC Library System can be developed on:
 | Node.js | 20 | 20 LTS | Frontend development |
 | Git | 2.30 | Latest | Version control |
 
+### Supported Versions
+
+**Node.js:**
+- **Required:** Node.js 20 or newer
+- **Recommended:** Node.js 20 LTS (Long Term Support)
+- **CI/CD Standard:** All GitHub Actions workflows use Node 20
+- **Not Supported:** Node.js 18 and earlier versions
+- **Installation:** Use [nvm](https://github.com/nvm-sh/nvm) for easy version management
+  ```bash
+  nvm install 20
+  nvm use 20
+  ```
+
+**Python:**
+- **Required:** Python 3.11 or newer
+- **Production:** Python 3.11 is used in production environments
+- **Installation:** Use [pyenv](https://github.com/pyenv/pyenv) for version management
+  ```bash
+  pyenv install 3.11
+  pyenv local 3.11
+  ```
+
 ### Recommended Tools
 
 - **pyenv**: Python version management

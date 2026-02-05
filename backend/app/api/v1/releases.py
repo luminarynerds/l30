@@ -777,9 +777,49 @@ async def get_librarian_create_po(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /librarian/create-po information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about creating purchase orders from releases.
+
+    Returns metadata about the create-po endpoint including:
+    - Required fields
+    - Available vendors
+    - Available funds
+    - Draft PO status
+    """
+    require_staff(current_user)
+
+    # Get available vendors
+    from ...models.acquisition import Vendor
+    vendors_result = await db.execute(
+        select(Vendor).where(Vendor.is_active == True).order_by(Vendor.name)
+    )
+    vendors = vendors_result.scalars().all()
+
+    # Get available funds
+    from ...models.acquisition import Fund
+    funds_result = await db.execute(
+        select(Fund).where(Fund.is_active == True).order_by(Fund.name)
+    )
+    funds = funds_result.scalars().all()
+
+    # Get draft POs for this user
+    draft_pos_result = await db.execute(
+        select(PurchaseOrder).where(
+            PurchaseOrder.created_by_id == current_user.id,
+            PurchaseOrder.status == PurchaseOrderStatus.DRAFT,
+        )
+    )
+    draft_pos = draft_pos_result.scalars().all()
+
+    return {
+        "endpoint": "POST /releases/librarian/create-po",
+        "description": "Create purchase order from tracked releases",
+        "required_fields": ["tracker_book_ids", "vendor_id", "fund_id"],
+        "optional_fields": ["use_existing_draft"],
+        "available_vendors": [{"id": v.id, "name": v.name} for v in vendors],
+        "available_funds": [{"id": f.id, "name": f.name, "balance": str(f.balance)} for f in funds],
+        "draft_pos": [{"id": po.id, "po_number": po.po_number, "total_amount": str(po.total_amount)} for po in draft_pos],
+    }
 
 
 
@@ -788,19 +828,85 @@ async def get_librarian_refresh_all(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /librarian/refresh-all information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """
+    Get information about the refresh-all authors operation.
+
+    Returns metadata about tracked authors and last refresh times.
+    """
+    require_admin(current_user)
+
+    # Count tracked authors
+    author_count_result = await db.execute(
+        select(func.count(TrackerAuthor.id)).where(TrackerAuthor.is_active == True)
+    )
+    active_author_count = author_count_result.scalar() or 0
+
+    # Get recently updated authors
+    recent_updates_result = await db.execute(
+        select(TrackerAuthor)
+        .where(TrackerAuthor.last_fetched_at.isnot(None))
+        .order_by(TrackerAuthor.last_fetched_at.desc())
+        .limit(5)
+    )
+    recent_updates = recent_updates_result.scalars().all()
+
+    return {
+        "endpoint": "POST /releases/librarian/refresh-all",
+        "description": "Refresh all tracked authors from external APIs",
+        "method": "POST",
+        "required_permission": "admin",
+        "runs_in_background": True,
+        "active_author_count": active_author_count,
+        "optional_fields": ["force"],
+        "force_description": "If true, refresh all authors regardless of last fetch time",
+        "recent_updates": [
+            {
+                "author_name": a.name,
+                "last_fetched": a.last_fetched_at.isoformat() if a.last_fetched_at else None,
+                "book_count": a.book_count,
+            }
+            for a in recent_updates
+        ],
+    }
 
 
 
 @router.get("/librarian/refresh-author/{author_id}")
-async def get_librarian_refresh_author__author_id_(
-    author_id: int,
+async def get_librarian_refresh_author_info(
+    author_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /librarian/refresh-author/{author_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """
+    Get information about refreshing a specific author.
+
+    Returns author details and last refresh status.
+    """
+    require_staff(current_user)
+
+    # Get author details
+    result = await db.execute(
+        select(TrackerAuthor).where(TrackerAuthor.id == author_id)
+    )
+    author = result.scalar_one_or_none()
+
+    if not author:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
+
+    return {
+        "endpoint": f"POST /releases/librarian/refresh-author/{author_id}",
+        "description": "Manually refresh author's books from external sources",
+        "method": "POST",
+        "author": {
+            "id": str(author.id),
+            "name": author.name,
+            "google_id": author.google_id,
+            "book_count": author.book_count,
+            "follower_count": author.follower_count,
+            "last_fetched_at": author.last_fetched_at.isoformat() if author.last_fetched_at else None,
+            "is_active": author.is_active,
+        },
+        "optional_fields": [],
+        "notes": "This will fetch latest books from external APIs (Google Books, etc.)",
+    }
 

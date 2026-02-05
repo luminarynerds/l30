@@ -62,7 +62,7 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-addopts = "--strict-markers --cov=app --cov-report=term-missing --cov-report=html --cov-fail-under=70"
+addopts = "--strict-markers --cov=app --cov-report=term-missing --cov-report=html --cov-fail-under=85"
 markers = [
     "unit: Unit tests",
     "integration: Integration tests",
@@ -86,3 +86,57 @@ exclude_lines = [
     "if __name__ == .__main__.:",
     "if TYPE_CHECKING:",
 ]
+
+# ============================================================================
+# TWO-TIER COVERAGE MODEL
+# ============================================================================
+#
+# GLOBAL THRESHOLD: 85%
+# Enforced via --cov-fail-under=85 in [tool.pytest.ini_options]
+#
+# CRITICAL DOMAIN THRESHOLDS: 90-95%
+# These modules require higher coverage due to security and financial impact.
+# Enforcement: Run `pytest --cov-report=term-missing` and manually verify
+# critical module coverage meets thresholds below.
+#
+# To check individual module coverage:
+#   pytest --cov=app --cov-report=term-missing | grep -E "auth|security|privacy|fine|stripe|payment"
+#
+# CRITICAL DOMAINS:
+#
+# 1. Authentication & Authorization (95% minimum):
+#    - app/api/v1/auth.py
+#    - app/core/security.py
+#    - app/core/authorization.py
+#
+# 2. Privacy & Data Protection (95% minimum):
+#    - app/api/v1/privacy.py
+#    - app/services/privacy_audit.py
+#
+# 3. Financial & Payment Workflows (90% minimum):
+#    - Fine Management:
+#      - app/services/fine_service.py
+#      - app/services/fine_reversal_service.py
+#      - app/services/fine_jobs.py
+#      - app/services/fine_policy_service.py
+#
+#    - Payment Processing:
+#      - app/services/stripe_connect_service.py
+#      - app/services/financial_reports_service.py
+#      - app/services/payout_notification_service.py
+#      - app/services/payout_scheduler_service.py
+#
+#    - Tax & Compliance:
+#      - app/services/tax_compliance_service.py
+#      - app/services/tax_reporting_service.py
+#
+#    - Consortium Billing:
+#      - app/services/consortium_billing_service.py
+#      - app/services/consortium_billing_scheduler.py
+#      - app/services/consortium_invoice_export_service.py
+#
+# 4. Patron Account Security (90% minimum):
+#    - app/services/suspension_service.py
+#    - app/services/patron_recovery_service.py
+#
+# ============================================================================

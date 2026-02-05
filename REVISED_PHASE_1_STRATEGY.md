@@ -1,3 +1,12 @@
+<!--
+Title: Revised Phase 1 Strategy
+Purpose: Updated Phase 1 strategic approach and planning
+Owner: Product Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: roadmap
+-->
+
 # REVISED Phase 1 Strategy: Public Discovery Layer
 
 **Status:** CRITICAL FINDING - 105 pages exist, not just for staff

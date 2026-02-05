@@ -1,3 +1,12 @@
+<!--
+Title: Implementation Checklist
+Purpose: Implementation verification checklist
+Owner: Engineering Team
+Last-Reviewed: 2026-02-05
+Status: current
+Category: implementation
+-->
+
 # MARC Field Protection Implementation Checklist
 
 ## Pre-Deployment
