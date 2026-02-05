@@ -1,6 +1,6 @@
 /**
  * Social Sharing API Service
- * Handles all requests to the /v1/sharing endpoints for tracking and analytics
+ * Handles all requests to the /sharing endpoints for tracking and analytics
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
@@ -134,7 +134,7 @@ export async function trackShareEvent(params: TrackShareParams): Promise<TrackSh
 
   try {
     return await fetchApi<TrackShareResponse>(
-      `/v1/sharing/track?${searchParams}`,
+      `/sharing/track?${searchParams}`,
       {
         method: 'POST',
         ...(token ? { token } : {}),
@@ -164,7 +164,7 @@ export async function getShareStatistics(
 
   try {
     return await fetchApi<ShareStatistics>(
-      `/v1/sharing/stats/${resourceType}/${resourceId}`,
+      `/sharing/stats/${resourceType}/${resourceId}`,
       { ...(token ? { token } : {}) }
     )
   } catch (error) {
@@ -199,7 +199,7 @@ export async function getTopSharedResources(
 
   try {
     return await fetchApi<TopSharedResponse>(
-      `/v1/sharing/analytics/top-shared${query}`,
+      `/sharing/analytics/top-shared${query}`,
       { ...(token ? { token } : {}) }
     )
   } catch (error) {
@@ -231,7 +231,7 @@ export async function getPlatformBreakdown(
 
   try {
     return await fetchApi<PlatformBreakdownResponse>(
-      `/v1/sharing/analytics/platform-breakdown${query}`,
+      `/sharing/analytics/platform-breakdown${query}`,
       { ...(token ? { token } : {}) }
     )
   } catch (error) {
@@ -266,7 +266,7 @@ export async function getUserShareHistory(
 
   try {
     return await fetchApi<ShareHistoryResponse>(
-      `/v1/sharing/user/share-history${query}`,
+      `/sharing/user/share-history${query}`,
       { ...(token ? { token } : {}) }
     )
   } catch (error) {
