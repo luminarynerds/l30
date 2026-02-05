@@ -23,8 +23,8 @@ from .api.v1 import (acquisition, acquisition_external, acquisition_po,
                      patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
                      reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, shift_swap, sip2, sparql, social_sharing, staff,
                      staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines, staff_medical_emergency_alerts,
-                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, support, threat_response, training,
-                     unified_search, users, z3950_cataloging)
+                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, strategic, streaming, support, tech_booking, staff_tech_booking, threat_response, training,
+                     unified_search, users, walk_in_rooms, z3950_cataloging)
 from .core.config import get_settings
 from .core.exceptions import APIError
 from .core.logging import get_logger, setup_logging
@@ -290,6 +290,8 @@ app.include_router(staff_patrons_account.router, prefix="/api/v1")
 app.include_router(staff_picks.router, prefix="/api/v1")
 app.include_router(staff_rooms.router, prefix="/api/v1")
 app.include_router(walk_in_rooms.router, prefix="/api/v1")
+app.include_router(tech_booking.router, prefix="/api/v1")
+app.include_router(staff_tech_booking.router, prefix="/api/v1")
 app.include_router(shift_swap.router, prefix="/api/v1")
 app.include_router(patron_segmentation.router, prefix="/api/v1")
 app.include_router(patron_communication.router, prefix="/api/v1")

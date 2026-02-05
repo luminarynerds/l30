@@ -346,3 +346,9 @@ from .shift_swap import (
     ShiftSwapAudit,
     ShiftType
 )
+from .tech_booking import (
+    TechTopic, SkillLevel, BookingStatus, FollowUpStatus,
+    TechAssistanceStaff, TechAssistanceBooking, TechSessionNote,
+    TechFollowUpBooking, TechResourceHandout, TechSkillImpact,
+    TechVolunteerTutor
+)
