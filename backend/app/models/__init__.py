@@ -393,3 +393,8 @@ from .signage_advanced import (
     WeatherCondition, OccupancyLevel, SignageWeatherTrigger, SignageWeatherData,
     SignageOccupancySensor, SignageOccupancyTrigger, SignageContentOptimization
 )
+from .patron_boundaries import (
+    BoundaryType, BoundaryStatus, AppealStatus, EscalationLevel,
+    PatronBoundary, OutOfScopeRequest, BoundaryTemplate, BoundaryPolicy,
+    UnreasonableDemandLog, BoundaryEscalation
+)
