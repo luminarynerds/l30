@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Path, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.authorization import require_role
 from .auth import get_current_user
 from ...models.user import User, UserRole
 from ...models.version_history import EntityType
@@ -170,7 +171,7 @@ async def undo_renewal(
 async def undo_fine_payment(
     fine_id: int = Path(..., gt=0),
     reason: str = Query("Payment reversal requested", max_length=200),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.SUPER_ADMIN)),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -182,7 +183,6 @@ async def undo_fine_payment(
         fine_id: ID of fine
         reason: Reason for reversal
     """
-    # require_role(current_user, [UserRole.ADMIN, UserRole.SUPER_ADMIN])  # TODO: fix this
 
     service = EnhancedReversalService(db)
     result = await service.undo_fine_payment(fine_id, current_user, reason)
@@ -204,7 +204,7 @@ async def undo_fine_payment(
 async def undo_patron_suspension(
     user_id: int = Path(..., gt=0),
     reason: str = Query("Suspension reversed", max_length=200),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.SUPER_ADMIN)),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -214,7 +214,6 @@ async def undo_patron_suspension(
         user_id: ID of patron
         reason: Reason for reversal
     """
-    # require_role(current_user, [UserRole.ADMIN, UserRole.SUPER_ADMIN])  # TODO: fix this
 
     service = EnhancedReversalService(db)
     result = await service.undo_patron_suspension(user_id, current_user, reason)
@@ -234,7 +233,7 @@ async def recover_deleted_entity(
     entity_type: str = Path(...),
     entity_id: int = Path(..., gt=0),
     reason: str = Query("Recovery requested", max_length=200),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.SUPER_ADMIN)),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -247,7 +246,6 @@ async def recover_deleted_entity(
         entity_id: ID of entity to recover
         reason: Reason for recovery
     """
-    # require_role(current_user, [UserRole.ADMIN, UserRole.SUPER_ADMIN])  # TODO: fix this
 
     try:
         entity_type_enum = EntityType[entity_type]
@@ -319,7 +317,7 @@ async def get_deleted_entities(
     entity_type: Optional[str] = Query(None),
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.SUPER_ADMIN)),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -330,7 +328,6 @@ async def get_deleted_entities(
         limit: Maximum records to return
         offset: Pagination offset
     """
-    # require_role(current_user, [UserRole.ADMIN, UserRole.SUPER_ADMIN])  # TODO: fix this
 
     entity_type_enum = None
     if entity_type:

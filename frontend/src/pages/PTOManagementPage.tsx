@@ -3,6 +3,9 @@ import { Heart, Lightbulb, BarChart3 } from 'lucide-react';
 import { PTOBalanceCard } from '../components/pto/PTOBalanceCard';
 import { PTORequestForm } from '../components/pto/PTORequestForm';
 import { PTOCalendarView } from '../components/pto/PTOCalendarView';
+import { useAuth } from '../contexts/AuthContext';
+import { getPTOBalance, getPTORequests, createPTORequest } from '../services/pto-api';
+import toast from 'react-hot-toast';
 
 interface PTOBalance {
   id: number;
@@ -31,38 +34,52 @@ export const PTOManagementPage: React.FC = () => {
   const [requests, setRequests] = useState<PTORequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const { token } = useAuth();
 
   useEffect(() => {
     // Load PTO data
-    loadPTOData();
-  }, []);
+    if (token) {
+      loadPTOData();
+    }
+  }, [token]);
 
   const loadPTOData = async () => {
+    if (!token) {
+      toast.error('Please sign in to view PTO information');
+      setIsLoading(false);
+      return;
+    }
+
     try {
       setIsLoading(true);
-      // TODO: Replace with actual API calls
-      // const balancesResponse = await fetch('/api/pto/balance');
-      // const requestsResponse = await fetch('/api/pto/requests');
-      // setBalances(await balancesResponse.json());
-      // setRequests(await requestsResponse.json());
-    } catch (error) {
+      const [balancesData, requestsData] = await Promise.all([
+        getPTOBalance(token),
+        getPTORequests(token),
+      ]);
+      setBalances(balancesData);
+      setRequests(requestsData);
+    } catch (error: any) {
       console.error('Failed to load PTO data:', error);
+      toast.error(error?.message || 'Failed to load PTO data');
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleRequestSubmit = async (data: any) => {
+    if (!token) {
+      toast.error('Please sign in to submit a PTO request');
+      throw new Error('Not authenticated');
+    }
+
     try {
-      // TODO: Replace with actual API call
-      // await fetch('/api/pto/requests', {
-      //   method: 'POST',
-      //   body: JSON.stringify(data),
-      // });
+      await createPTORequest(token, data);
+      toast.success('PTO request submitted successfully');
       setShowForm(false);
-      loadPTOData();
-    } catch (error) {
+      await loadPTOData();
+    } catch (error: any) {
       console.error('Failed to submit request:', error);
+      toast.error(error?.message || 'Failed to submit PTO request');
       throw error;
     }
   };
