@@ -102,6 +102,25 @@ async def require_admin(
     return current_user
 
 
+async def require_director(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Dependency that requires DIRECTOR, ADMIN, or SUPER_ADMIN role.
+
+    Use for:
+    - Library director operations
+    - Strategic planning
+    - High-level administrative functions
+    """
+    if current_user.role not in [UserRole.DIRECTOR, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Director access required",
+        )
+    return current_user
+
+
 async def require_super_admin(
     current_user: User = Depends(get_current_user),
 ) -> User:

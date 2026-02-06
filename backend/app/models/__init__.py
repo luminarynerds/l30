@@ -27,7 +27,7 @@ from .emergency_operations import (
     PaperBackupForm, PaperBackupSubmission,
     DataSyncQueue,
     # Emergency Contact Cascade
-    EmergencyContactCascade, EmergencyContact,
+    EmergencyContactCascade, OperationContactCascade,
     CascadeExecutionLog, CascadeContactNotification,
     # Building Closure Communication
     BuildingClosure, BuildingClosureReason,

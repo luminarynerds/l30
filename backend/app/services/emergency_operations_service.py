@@ -11,14 +11,16 @@ from sqlalchemy import and_, or_, desc, func
 
 from ..models import (
     OfflineMode, OfflineModeStatus, PaperBackupForm, PaperBackupSubmission,
-    DataSyncQueue, EmergencyContactCascade, EmergencyContact,
+    DataSyncQueue, EmergencyContactCascade, OperationContactCascade,
     CascadeExecutionLog, CascadeContactNotification, BuildingClosure,
     BuildingClosureReason, ServiceContinuityPriority, CollectionRecoveryProject,
     DamagedItem, DamageAssessmentStatus, InsuranceDocumentation,
     PostDisasterAssessment, DisasterAssessmentPhase, CommunityResourceHub,
     User, UserRole
 )
-from ..core.config import settings
+from ..core.config import get_settings
+
+settings = get_settings()
 
 
 class OfflineModeService:
@@ -375,7 +377,7 @@ class EmergencyContactService:
         contact_method: str = "email",
         wait_time_seconds: int = 0,
         retry_attempts: int = 2
-    ) -> EmergencyContact:
+    ) -> OperationContactCascade:
         """Add a contact to cascade"""
         cascade = db.query(EmergencyContactCascade).filter(
             EmergencyContactCascade.id == cascade_id
@@ -384,7 +386,7 @@ class EmergencyContactService:
         if not cascade:
             raise ValueError(f"Cascade {cascade_id} not found")
 
-        contact = EmergencyContact(
+        contact = OperationContactCascade(
             cascade_id=cascade_id,
             level=level,
             contact_role=contact_role,

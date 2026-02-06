@@ -222,9 +222,9 @@ class EmergencyContactCascade(Base):
     created_by = relationship("User")
 
 
-class EmergencyContact(Base):
+class OperationContactCascade(Base):
     """Individual emergency contacts in cascade"""
-    __tablename__ = "emergency_contacts"
+    __tablename__ = "operation_contact_cascades"
 
     id = Column(Integer, primary_key=True, index=True)
 
@@ -308,7 +308,7 @@ class CascadeContactNotification(Base):
         Integer, ForeignKey("cascade_execution_logs.id", ondelete="CASCADE"),
         nullable=False, index=True
     )
-    contact_id = Column(Integer, ForeignKey("emergency_contacts.id", ondelete="CASCADE"), nullable=False)
+    contact_id = Column(Integer, ForeignKey("operation_contact_cascades.id", ondelete="CASCADE"), nullable=False)
 
     # Notification attempt
     attempt_number = Column(Integer, default=1)
@@ -326,7 +326,7 @@ class CascadeContactNotification(Base):
 
     # Relationships
     execution_log = relationship("CascadeExecutionLog")
-    contact = relationship("EmergencyContact")
+    contact = relationship("OperationContactCascade")
 
 
 # ============ BUILDING CLOSURE COMMUNICATION ============
