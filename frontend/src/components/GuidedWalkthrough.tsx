@@ -30,7 +30,7 @@ export default function GuidedWalkthrough({
 }: GuidedWalkthroughProps): React.ReactElement {
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set())
-  const [showEscalation, setShowEscalation] = useState(false)
+  const [_showEscalation, _setShowEscalation] = useState(false)
   const [needsHelp, setNeedsHelp] = useState(false)
 
   const currentStep = steps[currentStepIndex]

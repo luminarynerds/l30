@@ -28,7 +28,7 @@ interface StreamingAvailabilityProps {
 
 export default function StreamingAvailability({
   catalogItemId,
-  catalogItemTitle,
+  catalogItemTitle: _catalogItemTitle,
   compact = false,
 }: StreamingAvailabilityProps) {
   const { token, isAuthenticated } = useAuth()

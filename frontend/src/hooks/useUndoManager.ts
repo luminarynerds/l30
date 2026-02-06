@@ -1,12 +1,12 @@
-"""
-Undo Manager Hook
-
-Provides comprehensive undo functionality with:
-- Time window tracking
-- Confirmation dialogs for destructive actions
-- Visual feedback
-- Undo history
-"""
+/**
+ * Undo Manager Hook
+ *
+ * Provides comprehensive undo functionality with:
+ * - Time window tracking
+ * - Confirmation dialogs for destructive actions
+ * - Visual feedback
+ * - Undo history
+ */
 
 import { useState, useCallback, useEffect } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';

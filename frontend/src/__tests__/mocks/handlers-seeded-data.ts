@@ -33,7 +33,7 @@ export const seedDataHandlers = [
           ...mockCatalogItem,
           id: i + 4,
           title: `Seeded Book ${i + 1}`,
-          isbn: `978-0-${i:08d}-0`,
+          isbn: `978-0-${String(i).padStart(8, '0')}-0`,
         })),
       ],
       total: 23,
