@@ -424,12 +424,14 @@ export default function StaffHomeboundPage(): React.ReactElement {
                       placeholder="Search patrons..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
+                      aria-label="Search patron applications"
                       className="w-full pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <select
                     value={appStatusFilter}
                     onChange={(e) => setAppStatusFilter(e.target.value as HomeboundApplicationStatus | "")}
+                    aria-label="Filter by application status"
                     className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">All Statuses</option>
@@ -528,12 +530,14 @@ export default function StaffHomeboundPage(): React.ReactElement {
                       placeholder="Search patrons..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
+                      aria-label="Search enrolled patrons"
                       className="w-full pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <select
                     value={enrollmentStatusFilter}
                     onChange={(e) => setEnrollmentStatusFilter(e.target.value as HomeboundEnrollmentStatus | "")}
+                    aria-label="Filter by enrollment status"
                     className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">All Statuses</option>
@@ -645,12 +649,14 @@ export default function StaffHomeboundPage(): React.ReactElement {
                       placeholder="Search patrons..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
+                      aria-label="Search deliveries"
                       className="w-full pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <select
                     value={deliveryStatusFilter}
                     onChange={(e) => setDeliveryStatusFilter(e.target.value as DeliveryStatus | "")}
+                    aria-label="Filter by delivery status"
                     className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">All Statuses</option>
@@ -769,6 +775,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                 <select
                   value={routeStatusFilter}
                   onChange={(e) => setRouteStatusFilter(e.target.value as RouteStatus | "")}
+                  aria-label="Filter by route status"
                   className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="">All Statuses</option>

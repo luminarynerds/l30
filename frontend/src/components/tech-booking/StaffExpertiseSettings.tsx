@@ -243,7 +243,7 @@ export function StaffExpertiseSettings() {
                   value={newLanguage}
                   onChange={(e) => setNewLanguage(e.target.value)}
                   placeholder="e.g., Spanish"
-                  onKeyPress={(e) => {
+                  onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       addLanguage()
                     }

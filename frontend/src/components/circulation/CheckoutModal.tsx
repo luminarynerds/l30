@@ -363,7 +363,7 @@ export default function CheckoutModal({
                         {patron.email}
                       </div>
                       {patron.library_card && (
-                        <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
                           Card: {patron.library_card}
                         </div>
                       )}
@@ -666,7 +666,7 @@ export default function CheckoutModal({
                             {fine.description}
                           </p>
                         )}
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
                           {new Date(fine.created_at).toLocaleDateString()}
                         </p>
                       </div>

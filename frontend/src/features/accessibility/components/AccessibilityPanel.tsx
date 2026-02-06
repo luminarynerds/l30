@@ -337,15 +337,19 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
           reduceMotion={props.reduceMotion}
           readingGuide={props.readingGuide}
           focusMode={props.focusMode}
+          dyslexiaFont={props.dyslexiaFont}
           onHighContrastChange={props.onHighContrastChange}
           onReduceMotionChange={props.onReduceMotionChange}
           onReadingGuideChange={props.onReadingGuideChange}
           onFocusModeChange={props.onFocusModeChange}
+          onDyslexiaFontChange={props.onDyslexiaFontChange}
           labels={{
             highContrast: props.labels.highContrast,
             reduceMotion: props.labels.reduceMotion,
             readingGuide: props.labels.readingGuide,
-            focusMode: props.labels.focusMode
+            focusMode: props.labels.focusMode,
+            dyslexiaFont: props.labels.dyslexiaFont,
+            dyslexiaFontDesc: props.labels.dyslexiaFontDesc
           }}
         />
 

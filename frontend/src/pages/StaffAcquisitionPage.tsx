@@ -409,7 +409,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
                 <div className="flex flex-wrap justify-between items-center gap-4">
                   <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Upcoming Releases</h2>
                   <div className="flex gap-2">
-                    <select value={releaseFilter} onChange={(e) => setReleaseFilter(e.target.value)} className="px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm">
+                    <select value={releaseFilter} onChange={(e) => setReleaseFilter(e.target.value)} aria-label="Filter by release status" className="px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm">
                       <option value="">All Status</option>
                       <option value="new">New (Not in Library)</option>
                       <option value="owned">Already Owned</option>

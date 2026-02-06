@@ -82,7 +82,7 @@ export function VersionHistory({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="animate-spin">⚙️</div>
+        <div className="motion-safe:animate-spin">⚙️</div>
         <span className="ml-2 text-gray-600">Loading history...</span>
       </div>
     );

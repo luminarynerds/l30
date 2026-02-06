@@ -810,6 +810,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
+                  aria-label="Filter by claim status"
                   className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="">All Statuses</option>

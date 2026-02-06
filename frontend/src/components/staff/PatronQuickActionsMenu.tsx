@@ -48,6 +48,7 @@ export default function PatronQuickActionsMenu({
 }: PatronQuickActionsMenuProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const menuContentRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
   // Close menu when clicking outside
@@ -66,11 +67,38 @@ export default function PatronQuickActionsMenu({
 
   // Handle keyboard navigation
   const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
+    if (!isOpen) return
+
+    const items = menuContentRef.current?.querySelectorAll('[role="menuitem"]:not([disabled])') as NodeListOf<HTMLElement> | undefined
+    if (items?.length) {
+      const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement)
+
+      switch (event.key) {
+        case 'ArrowDown':
+          event.preventDefault()
+          items[(currentIndex + 1) % items.length].focus()
+          return
+        case 'ArrowUp':
+          event.preventDefault()
+          items[(currentIndex - 1 + items.length) % items.length].focus()
+          return
+        case 'Home':
+          event.preventDefault()
+          items[0].focus()
+          return
+        case 'End':
+          event.preventDefault()
+          items[items.length - 1].focus()
+          return
+      }
+    }
+
     if (event.key === 'Escape') {
+      event.preventDefault()
       setIsOpen(false)
       buttonRef.current?.focus()
     }
-  }, [])
+  }, [isOpen])
 
   // Copy library card to clipboard
   const handleCopyLibraryCard = async () => {
@@ -115,7 +143,7 @@ export default function PatronQuickActionsMenu({
   }
 
   return (
-    <div className={`relative ${className}`} ref={menuRef}>
+    <div className={`relative ${className}`} ref={menuRef} onKeyDown={handleKeyDown}>
       <button
         ref={buttonRef}
         onClick={(e) => {
@@ -132,16 +160,17 @@ export default function PatronQuickActionsMenu({
 
       {isOpen && (
         <div
+          ref={menuContentRef}
           role="menu"
           aria-label="Patron actions"
-          onKeyDown={handleKeyDown}
           className="absolute right-0 top-full mt-1 w-52 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-1 z-50"
         >
           {/* View Profile */}
           <button
             role="menuitem"
+            tabIndex={-1}
             onClick={handleViewProfile}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10"
           >
             <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
             <span>View Profile</span>
@@ -151,9 +180,10 @@ export default function PatronQuickActionsMenu({
           {/* Quick Checkout */}
           <button
             role="menuitem"
+            tabIndex={-1}
             onClick={handleQuickCheckout}
             disabled={!patron.is_active}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:bg-lsc-orange/10"
           >
             <ShoppingCart className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <span>Quick Checkout</span>
@@ -165,8 +195,9 @@ export default function PatronQuickActionsMenu({
           {/* Block/Unblock */}
           <button
             role="menuitem"
+            tabIndex={-1}
             onClick={handleBlockToggle}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10"
           >
             {patron.is_active ? (
               <>
@@ -187,8 +218,9 @@ export default function PatronQuickActionsMenu({
           {/* Send Notification */}
           <button
             role="menuitem"
+            tabIndex={-1}
             onClick={handleSendNotification}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10"
           >
             <Bell className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
             <span>Send Notification</span>
@@ -197,9 +229,10 @@ export default function PatronQuickActionsMenu({
           {/* Copy Library Card */}
           <button
             role="menuitem"
+            tabIndex={-1}
             onClick={handleCopyLibraryCard}
             disabled={!patron.library_card}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:bg-lsc-orange/10"
           >
             <Copy className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
             <span>Copy Library Card</span>
@@ -211,8 +244,9 @@ export default function PatronQuickActionsMenu({
           {/* Pin/Unpin */}
           <button
             role="menuitem"
+            tabIndex={-1}
             onClick={handleTogglePin}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10"
           >
             {isPinned ? (
               <>

@@ -333,7 +333,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50">
-        <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+        <Loader2 className="w-8 h-8 text-blue-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -442,7 +442,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                       type="text"
                       value={currentBarcode}
                       onChange={handleBarcodeInput}
-                      onKeyPress={(e) => {
+                      onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault()
                           handleBarcodeScan(currentBarcode)
@@ -479,7 +479,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
 
                   {isProcessing && (
                     <div className="flex items-center justify-center gap-2 text-gray-600">
-                      <Loader2 className="w-6 h-6 animate-spin" />
+                      <Loader2 className="w-6 h-6 motion-safe:animate-spin" />
                       Processing...
                     </div>
                   )}

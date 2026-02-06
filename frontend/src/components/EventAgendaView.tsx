@@ -56,6 +56,39 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
   onRegister,
 }: AgendaEventCardProps) {
   const [showCalendarMenu, setShowCalendarMenu] = useState(false)
+  const calendarMenuRef = React.useRef<HTMLDivElement>(null)
+  const calendarButtonRef = React.useRef<HTMLButtonElement>(null)
+
+  const handleCalendarMenuKeyDown = (e: React.KeyboardEvent) => {
+    const items = calendarMenuRef.current?.querySelectorAll('[role="menuitem"]') as NodeListOf<HTMLElement> | undefined
+    if (!items?.length) return
+
+    const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement)
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault()
+        items[(currentIndex + 1) % items.length].focus()
+        break
+      case 'ArrowUp':
+        e.preventDefault()
+        items[(currentIndex - 1 + items.length) % items.length].focus()
+        break
+      case 'Home':
+        e.preventDefault()
+        items[0].focus()
+        break
+      case 'End':
+        e.preventDefault()
+        items[items.length - 1].focus()
+        break
+      case 'Escape':
+        e.preventDefault()
+        setShowCalendarMenu(false)
+        calendarButtonRef.current?.focus()
+        break
+    }
+  }
 
   const startTime = new Date(event.start_time).toLocaleTimeString('en-US', {
     hour: 'numeric',
@@ -198,6 +231,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
           {/* Add to calendar dropdown */}
           <div className="relative">
             <button
+              ref={calendarButtonRef}
               onClick={() => setShowCalendarMenu(!showCalendarMenu)}
               className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-sm font-medium bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               aria-expanded={showCalendarMenu}
@@ -221,30 +255,35 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
                   aria-hidden="true"
                 />
                 <div
+                  ref={calendarMenuRef}
                   className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[180px]"
                   role="menu"
                   aria-label="Calendar options"
+                  onKeyDown={handleCalendarMenuKeyDown}
                 >
                   <button
                     onClick={() => handleAddToCalendar('google')}
-                    className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+                    className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                     role="menuitem"
+                    tabIndex={-1}
                   >
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
                     Google Calendar
                   </button>
                   <button
                     onClick={() => handleAddToCalendar('outlook')}
-                    className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+                    className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                     role="menuitem"
+                    tabIndex={-1}
                   >
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
                     Outlook Calendar
                   </button>
                   <button
                     onClick={() => handleAddToCalendar('ical')}
-                    className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+                    className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                     role="menuitem"
+                    tabIndex={-1}
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
                     Download .ics

@@ -82,7 +82,7 @@ function StatsCard({ icon, label, value, subtext, color }: {
         {value}
       </div>
       {subtext && (
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">{subtext}</p>
+        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{subtext}</p>
       )}
     </div>
   )
@@ -158,7 +158,7 @@ function PendingResponseCard({
               {response.item_title}
             </h3>
           </div>
-          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 whitespace-nowrap">
+          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 whitespace-nowrap">
             {formatDate(response.created_at)}
           </span>
         </div>
@@ -253,7 +253,7 @@ function ReviewNeedingResponseCard({
               {review.item_title}
             </h3>
           </div>
-          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
             {formatDate(review.review_created_at)}
           </span>
         </div>
@@ -343,7 +343,7 @@ function ComposeResponseModal({
                   by {review.reviewer_name || 'Anonymous'}
                 </span>
                 <StarRating rating={review.review_rating} />
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
                   {formatDate(review.review_created_at)}
                 </span>
               </div>
@@ -369,12 +369,12 @@ function ComposeResponseModal({
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             />
             <div className="flex justify-between mt-1">
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
                 Be professional and helpful in your response
               </span>
               <span className={clsx(
                 'text-xs',
-                content.length < 10 ? 'text-red-500' : 'text-lsc-dark/50 dark:text-lsc-cream/50'
+                content.length < 10 ? 'text-red-500' : 'text-lsc-dark/60 dark:text-lsc-cream/60'
               )}>
                 {content.length}/2000
               </span>
@@ -410,7 +410,7 @@ function ComposeResponseModal({
               className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
             >
               {isSubmitting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               ) : (
                 <Send className="w-4 h-4" />
               )}
@@ -483,7 +483,7 @@ function RejectionModal({
               disabled={!reason.trim() || isSubmitting}
               className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
             >
-              {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isSubmitting && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Reject
             </button>
           </div>
@@ -582,7 +582,7 @@ function ResponseDetailModal({
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   by {response.author_name || response.author_email || 'Unknown'}
                 </span>
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
                   {formatDate(response.created_at)}
                 </span>
               </div>
@@ -626,7 +626,7 @@ function ResponseDetailModal({
                 className="flex items-center gap-1.5 px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
               >
                 {isProcessing ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                 ) : (
                   <CheckCircle className="w-4 h-4" />
                 )}
@@ -985,7 +985,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           {/* Pending List */}
           {pendingLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : pendingData && pendingData.items.length > 0 ? (
             <div className="space-y-4">
@@ -1050,7 +1050,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
-                <Filter className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                <Filter className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" />
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filter by type:</span>
               </div>
               <select
@@ -1072,7 +1072,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           {/* Reviews List */}
           {needingResponseLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>
           ) : needingResponseData && needingResponseData.items.length > 0 ? (
             <div className="space-y-4">

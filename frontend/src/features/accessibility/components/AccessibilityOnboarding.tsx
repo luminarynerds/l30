@@ -6,6 +6,7 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
+import FocusTrap from 'focus-trap-react';
 import {
   ChevronRight,
   ChevronLeft,
@@ -290,6 +291,31 @@ export function AccessibilityOnboarding({
     onSkip?.();
   }, [onSkip]);
 
+  // Handle Escape key
+  useEffect(() => {
+    if (variant !== 'modal') return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        handleSkip();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [variant, handleSkip]);
+
+  // Lock body scroll when modal variant is open
+  useEffect(() => {
+    if (variant === 'modal') {
+      document.body.style.overflow = 'hidden';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [variant]);
+
   const Icon = currentStep.icon;
 
   const content = (
@@ -314,7 +340,7 @@ export function AccessibilityOnboarding({
               <Icon className="w-6 h-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+              <h2 id="onboarding-title" className="text-xl font-semibold text-gray-900 dark:text-gray-100">
                 {currentStep.title}
               </h2>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
@@ -460,6 +486,7 @@ export function AccessibilityOnboarding({
 
   if (variant === 'modal') {
     return (
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
       <div
         className="fixed inset-0 z-[10002] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
         role="dialog"
@@ -468,6 +495,7 @@ export function AccessibilityOnboarding({
       >
         <div className="w-full max-w-2xl shadow-2xl">{content}</div>
       </div>
+      </FocusTrap>
     );
   }
 

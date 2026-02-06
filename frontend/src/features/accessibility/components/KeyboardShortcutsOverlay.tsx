@@ -6,6 +6,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import FocusTrap from 'focus-trap-react';
 import { X, Keyboard } from 'lucide-react';
 
 interface KeyboardShortcut {
@@ -97,6 +98,18 @@ export function KeyboardShortcutsOverlay({
     onClose?.();
   }, [onClose]);
 
+  // Lock body scroll when overlay is open
+  useEffect(() => {
+    if (showOverlay) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [showOverlay]);
+
   // Group shortcuts by category
   const allShortcuts = [...KEYBOARD_SHORTCUTS, ...additionalShortcuts];
   const groupedShortcuts = allShortcuts.reduce(
@@ -113,6 +126,7 @@ export function KeyboardShortcutsOverlay({
   if (!showOverlay) return null;
 
   return (
+    <FocusTrap active={showOverlay} focusTrapOptions={{ escapeDeactivates: true }}>
     <div
       className="fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
       onClick={handleClose}
@@ -191,6 +205,7 @@ export function KeyboardShortcutsOverlay({
         </div>
       </div>
     </div>
+    </FocusTrap>
   );
 }
 

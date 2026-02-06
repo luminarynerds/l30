@@ -410,13 +410,13 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     </a>
                   )}
                   {selectedVendor.phone && (
-                    <a href={`tel:${selectedVendor.phone}`} className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-lsc-orange">
+                    <a href={`tel:${selectedVendor.phone}`} className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-lsc-orange hover:underline">
                       <Phone className="w-4 h-4" />
                       {selectedVendor.phone}
                     </a>
                   )}
                   {selectedVendor.website && (
-                    <a href={selectedVendor.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-lsc-orange">
+                    <a href={selectedVendor.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-lsc-orange hover:underline">
                       <Globe className="w-4 h-4" />
                       {selectedVendor.website}
                     </a>

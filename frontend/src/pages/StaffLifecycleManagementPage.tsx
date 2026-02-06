@@ -307,6 +307,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                   <select
                     value={stageFilter}
                     onChange={(e) => setStageFilter(e.target.value as LifecycleStage | "all")}
+                    aria-label="Filter by lifecycle stage"
                     className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
                     <option value="all">All Stages</option>

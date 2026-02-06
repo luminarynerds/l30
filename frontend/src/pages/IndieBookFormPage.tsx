@@ -146,7 +146,7 @@ function AutoSaveIndicator({
   }
 
   return (
-    <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+    <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
       <Cloud className="w-3.5 h-3.5" />
       <span>Auto-save enabled</span>
     </div>

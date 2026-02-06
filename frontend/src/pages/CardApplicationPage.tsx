@@ -602,7 +602,7 @@ export default function CardApplicationPage(): React.ReactElement {
       <section className="text-center py-4">
         <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
           Already have an account?{' '}
-          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium">
+          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
             Sign in here
           </Link>
         </p>

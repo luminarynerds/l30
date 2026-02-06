@@ -3,7 +3,7 @@
  * Allows users to change the interface language
  */
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { Globe, Check, ChevronDown } from 'lucide-react'
 import { useTranslation } from '../i18n/I18nContext'
 import { languages, Language } from '../i18n/translations'
@@ -22,6 +22,49 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
   const [isOpen, setIsOpen] = useState(false)
   const [showMoreLanguages, setShowMoreLanguages] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  // Handle keyboard navigation for dropdown menu
+  const handleMenuKeyDown = useCallback((event: React.KeyboardEvent) => {
+    if (!isOpen) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        setIsOpen(true)
+      }
+      return
+    }
+
+    const items = menuRef.current?.querySelectorAll('[role="menuitem"]') as NodeListOf<HTMLElement> | undefined
+    if (!items?.length) return
+
+    const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement)
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault()
+        items[(currentIndex + 1) % items.length].focus()
+        break
+      case 'ArrowUp':
+        event.preventDefault()
+        items[(currentIndex - 1 + items.length) % items.length].focus()
+        break
+      case 'Home':
+        event.preventDefault()
+        items[0].focus()
+        break
+      case 'End':
+        event.preventDefault()
+        items[items.length - 1].focus()
+        break
+      case 'Escape':
+        event.preventDefault()
+        setIsOpen(false)
+        setShowMoreLanguages(false)
+        buttonRef.current?.focus()
+        break
+    }
+  }, [isOpen])
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -35,18 +78,6 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
       document.addEventListener('mousedown', handleClickOutside)
       return () => document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [isOpen])
-
-  // Close on escape key
-  useEffect(() => {
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && isOpen) {
-        setIsOpen(false)
-      }
-    }
-
-    document.addEventListener('keydown', handleEscape)
-    return () => document.removeEventListener('keydown', handleEscape)
   }, [isOpen])
 
   const handleLanguageChange = (lang: Language) => {
@@ -64,12 +95,13 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
         key={lang}
         onClick={() => handleLanguageChange(lang)}
         className={clsx(
-          'w-full px-3 py-2 text-left flex items-center gap-3 transition-colors',
+          'w-full px-3 py-2 text-left flex items-center gap-3 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10',
           isActive
             ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light'
             : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-dark/50'
         )}
         role="menuitem"
+        tabIndex={-1}
         aria-current={isActive ? 'true' : undefined}
       >
         <span className="text-2xl" aria-hidden="true">
@@ -172,19 +204,21 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
   }
 
   return (
-    <div ref={dropdownRef} className="relative">
+    <div ref={dropdownRef} className="relative" onKeyDown={handleMenuKeyDown}>
       <button
+        ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
         className="p-2 rounded-2xl bg-lsc-brown/80 hover:bg-lsc-brown text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream"
         aria-label={t('header.languageSelector')}
         aria-expanded={isOpen}
-        aria-haspopup="true"
+        aria-haspopup="menu"
       >
         <Globe className="w-5 h-5" aria-hidden="true" />
       </button>
 
       {isOpen && (
         <div
+          ref={menuRef}
           className="absolute right-0 mt-2 w-64 bg-white dark:bg-lsc-dark rounded-2xl shadow-2xl border border-lsc-border dark:border-lsc-dark/30 py-2 z-50"
           role="menu"
           aria-label={t('header.languageSelector')}
@@ -201,8 +235,9 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
 
               <button
                 onClick={() => setShowMoreLanguages(!showMoreLanguages)}
-                className="w-full px-3 py-2 text-left flex items-center gap-3 transition-colors text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-dark/50"
+                className="w-full px-3 py-2 text-left flex items-center gap-3 transition-colors text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-dark/50 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                 role="menuitem"
+                tabIndex={-1}
               >
                 <span className="text-lg">+</span>
                 <span className="flex-1 font-medium">{showMoreLanguages ? 'Hide more' : 'More languages'}</span>

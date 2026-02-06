@@ -95,7 +95,7 @@ export default function DatabasesPage(): React.ReactElement {
   if (error) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center" role="alert">
           <h2 className="text-lg font-semibold text-red-800 dark:text-red-200">
             Unable to load databases
           </h2>
@@ -132,6 +132,7 @@ export default function DatabasesPage(): React.ReactElement {
               placeholder="Search databases..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search databases"
               className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
@@ -142,6 +143,7 @@ export default function DatabasesPage(): React.ReactElement {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
+              aria-label="Filter by category"
               className="pl-10 pr-8 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none cursor-pointer min-w-[200px]"
             >
               <option value="">All Categories</option>
@@ -168,6 +170,15 @@ export default function DatabasesPage(): React.ReactElement {
             </span>
           </label>
         </div>
+      </div>
+
+      {/* Screen reader announcement for search/filter results */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {isLoading
+          ? 'Loading databases...'
+          : data
+            ? `${data.databases.length} ${data.databases.length === 1 ? 'database' : 'databases'} found`
+            : ''}
       </div>
 
       {/* Loading State */}

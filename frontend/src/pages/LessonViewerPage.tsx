@@ -638,7 +638,7 @@ export default function LessonViewerPage() {
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Previous lesson</span>
                 <div className="flex gap-1">
                   <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">←</kbd>
-                  <span className="text-lsc-dark/40 dark:text-lsc-cream/40">or</span>
+                  <span className="text-lsc-dark/60 dark:text-lsc-cream/60">or</span>
                   <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">J</kbd>
                 </div>
               </div>
@@ -646,7 +646,7 @@ export default function LessonViewerPage() {
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Next lesson</span>
                 <div className="flex gap-1">
                   <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">→</kbd>
-                  <span className="text-lsc-dark/40 dark:text-lsc-cream/40">or</span>
+                  <span className="text-lsc-dark/60 dark:text-lsc-cream/60">or</span>
                   <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">K</kbd>
                 </div>
               </div>

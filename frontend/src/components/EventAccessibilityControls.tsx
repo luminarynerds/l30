@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import FocusTrap from 'focus-trap-react'
 import { Accessibility, Eye, Type, Zap, X, Check } from 'lucide-react'
 
 export interface EventAccessibilitySettings {
@@ -80,6 +81,21 @@ export default function EventAccessibilityControls({
   const resetSettings = useCallback(() => {
     setSettings(DEFAULT_SETTINGS)
   }, [])
+
+  // Handle Escape key to close panel
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setIsOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen])
 
   const hasActiveSettings = settings.highContrast || settings.largerText || settings.reducedMotion
 
@@ -236,6 +252,7 @@ export default function EventAccessibilityControls({
 
         {/* Dropdown panel */}
         {isOpen && (
+          <FocusTrap active={isOpen} focusTrapOptions={{ escapeDeactivates: true }}>
           <>
             {/* Backdrop */}
             <div
@@ -248,6 +265,7 @@ export default function EventAccessibilityControls({
             <div
               className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-2xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-hidden"
               role="dialog"
+              aria-modal="true"
               aria-label="Accessibility options"
             >
               {/* Header */}
@@ -421,6 +439,7 @@ export default function EventAccessibilityControls({
               </div>
             </div>
           </>
+          </FocusTrap>
         )}
       </div>
     </>

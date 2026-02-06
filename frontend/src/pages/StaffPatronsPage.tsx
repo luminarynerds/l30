@@ -1942,6 +1942,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by name, email, or library card number..."
+                  aria-label="Search patrons"
                   className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -1954,6 +1955,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                       setStatusFilter(e.target.value as StatusFilter)
                       setCurrentPage(1)
                     }}
+                    aria-label="Filter by patron status"
                     className="pl-9 pr-8 py-2.5 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer"
                   >
                     <option value="all">All Patrons</option>

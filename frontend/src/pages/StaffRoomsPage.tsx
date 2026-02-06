@@ -1038,6 +1038,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   <select
                     value={roomTypeFilter}
                     onChange={e => setRoomTypeFilter(e.target.value)}
+                    aria-label="Filter by room type"
                     className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
                   >
                     <option value="">All Room Types</option>
@@ -1224,6 +1225,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                 <select
                   value={reservationStatus}
                   onChange={e => setReservationStatus(e.target.value)}
+                  aria-label="Filter by reservation status"
                   className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
                 >
                   <option value="">All Statuses</option>

@@ -365,7 +365,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             </p>
             {collectionsLoading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : (
               <div className="grid md:grid-cols-2 gap-6">
@@ -440,7 +440,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             {/* Categories/Topics */}
             {topicsLoading ? (
               <div className="flex items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 animate-spin text-lsc-orange" />
+                <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : topics.length > 0 && (
               <div className="flex flex-wrap gap-2 sm:gap-3 mb-8">
@@ -475,7 +475,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             {/* Guides */}
             {guidesLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : filteredGuides.length > 0 ? (
               <div className="grid gap-6">
@@ -506,7 +506,7 @@ export default function LegalResourcesPage(): React.ReactElement {
           <div className="space-y-6">
             {clinicsLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : clinics.length > 0 ? (
               clinics.map((clinic) => (
@@ -612,7 +612,7 @@ export default function LegalResourcesPage(): React.ReactElement {
 
             {formsLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : forms.length > 0 ? (
               <div className="space-y-4">

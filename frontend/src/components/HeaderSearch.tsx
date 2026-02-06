@@ -397,7 +397,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={searchScope === 'staff' ? 'Search barcode, ISBN, patron ID, phone, email, name...' : t('catalog.searchPlaceholder')}
                       className={clsx(
-                        'w-full pl-10 py-3 bg-white/10 text-white placeholder:text-lsc-cream/50 text-base rounded-full focus:outline-none focus:ring-2 focus:ring-lsc-orange',
+                        'w-full pl-10 py-3 bg-white/10 text-white placeholder:text-lsc-cream/60 text-base rounded-full focus:outline-none focus:ring-2 focus:ring-lsc-orange',
                         query ? 'pr-10' : 'pr-12'
                       )}
                       aria-label={t('catalog.searchButton')}
@@ -471,7 +471,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                         <Clock aria-hidden="true" className="w-4 h-4" />
                         Recent searches
                       </h3>
-                      <button onClick={handleClearAllRecent} className="text-xs text-lsc-cream/50 hover:text-lsc-cream transition-colors flex items-center gap-1">
+                      <button onClick={handleClearAllRecent} className="text-xs text-lsc-cream/60 hover:text-lsc-cream transition-colors flex items-center gap-1">
                         <Trash2 aria-hidden="true" className="w-3 h-3" />
                         Clear all
                       </button>
@@ -547,7 +547,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                   <div className="text-center text-lsc-cream/60 mt-8">
                     <Search aria-hidden="true" className="w-12 h-12 mx-auto mb-3 opacity-30" />
                     <p className="text-sm">{searchScope === 'staff' ? 'Find anything in under 5 seconds.' : t('catalog.searchPlaceholder')}</p>
-                    {speechSupported && <p className="text-xs mt-2 text-lsc-cream/40">Tip: Tap the microphone to search by voice</p>}
+                    {speechSupported && <p className="text-xs mt-2 text-lsc-cream/60">Tip: Tap the microphone to search by voice</p>}
                   </div>
                 )}
               </div>

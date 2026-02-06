@@ -1052,8 +1052,17 @@ export default function CatalogPage(): React.ReactElement {
         </div>
       )}
 
+      {/* Screen reader announcement for search results and filter changes */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {isLoading
+          ? 'Loading results...'
+          : data && (submittedQuery || hasActiveFilters)
+            ? `${data.total} ${data.total === 1 ? 'result' : 'results'} found`
+            : ''}
+      </div>
+
       {/* Results */}
-      <div ref={resultsRef} aria-live="polite" aria-atomic="true">
+      <div ref={resultsRef}>
         {/* Loading state with skeleton */}
         {isLoading && (
           <div className="space-y-4">
@@ -1084,7 +1093,7 @@ export default function CatalogPage(): React.ReactElement {
           <div className="space-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
             {/* Gentle results message */}
             <div className="flex items-center justify-between">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80" aria-live="polite">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                 {getGentleResultsMessage(data.total, hasActiveFilters)}
               </p>
               {data.total > 20 && !effectiveQuietMode && (

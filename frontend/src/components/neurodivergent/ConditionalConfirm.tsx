@@ -17,7 +17,8 @@
  * ```
  */
 
-import { ReactElement, cloneElement, useState } from 'react'
+import { ReactElement, cloneElement, useState, useEffect } from 'react'
+import FocusTrap from 'focus-trap-react'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 import { AlertTriangle, Info, CheckCircle, X } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
@@ -46,6 +47,33 @@ export function ConditionalConfirm({
   const [isExecuting, setIsExecuting] = useState(false)
 
   const needsConfirmation = shouldConfirm(action)
+
+  // Handle Escape key
+  useEffect(() => {
+    if (!showConfirm) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isExecuting) {
+        e.preventDefault()
+        setShowConfirm(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showConfirm, isExecuting])
+
+  // Lock body scroll when confirm dialog is open
+  useEffect(() => {
+    if (showConfirm) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [showConfirm])
 
   const handleClick = async () => {
     if (needsConfirmation) {
@@ -103,6 +131,7 @@ export function ConditionalConfirm({
       {trigger}
 
       {showConfirm && (
+        <FocusTrap active={showConfirm} focusTrapOptions={{ escapeDeactivates: true }}>
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
           onClick={() => !isExecuting && setShowConfirm(false)}
@@ -174,6 +203,7 @@ export function ConditionalConfirm({
             </button>
           </div>
         </div>
+        </FocusTrap>
       )}
     </>
   )

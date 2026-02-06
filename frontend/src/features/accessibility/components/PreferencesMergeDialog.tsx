@@ -3,7 +3,8 @@
  * Shows when logging in with existing anonymous preferences
  */
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import FocusTrap from 'focus-trap-react';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { saveMergedSettings } from '../hooks/useAccessibilitySync';
 
@@ -22,6 +23,27 @@ export function PreferencesMergeDialog({
   onComplete,
 }: PreferencesMergeDialogProps) {
   const [isSaving, setIsSaving] = useState(false);
+
+  // Handle Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSaving) {
+        e.preventDefault();
+        onComplete();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSaving, onComplete]);
+
+  // Lock body scroll
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, []);
 
   const handleKeepLocal = async () => {
     setIsSaving(true);
@@ -48,9 +70,11 @@ export function PreferencesMergeDialog({
   };
 
   return (
+    <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
       role="dialog"
+      aria-modal="true"
       aria-labelledby="merge-dialog-title"
       aria-describedby="merge-dialog-description"
     >
@@ -130,5 +154,6 @@ export function PreferencesMergeDialog({
         </p>
       </div>
     </div>
+    </FocusTrap>
   );
 }

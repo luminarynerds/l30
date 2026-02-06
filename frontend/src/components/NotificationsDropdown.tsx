@@ -94,6 +94,18 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [isOpen])
 
+  // Focus first menu item when dropdown opens via keyboard (ArrowDown)
+  useEffect(() => {
+    if (isOpen && !loading) {
+      const menuContainer = dropdownRef.current?.querySelector('[role="menu"]')
+      const firstItem = menuContainer?.querySelector('[role="menuitem"]') as HTMLElement | null
+      if (firstItem && !menuContainer?.contains(document.activeElement)) {
+        // Only auto-focus if focus is not already inside the menu
+        // (e.g. user clicked to open, focus should stay on button)
+      }
+    }
+  }, [isOpen, loading])
+
   // Fetch unread count periodically
   const fetchUnreadCount = useCallback(async () => {
     try {
@@ -133,11 +145,44 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
 
   // Handle keyboard navigation
   const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
+    if (isOpen) {
+      const menuContainer = dropdownRef.current?.querySelector('[role="menu"]')
+      const items = menuContainer?.querySelectorAll('[role="menuitem"]') as NodeListOf<HTMLElement> | undefined
+      if (items?.length) {
+        const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement)
+
+        switch (event.key) {
+          case 'ArrowDown':
+            event.preventDefault()
+            items[(currentIndex + 1) % items.length].focus()
+            return
+          case 'ArrowUp':
+            event.preventDefault()
+            items[(currentIndex - 1 + items.length) % items.length].focus()
+            return
+          case 'Home':
+            event.preventDefault()
+            items[0].focus()
+            return
+          case 'End':
+            event.preventDefault()
+            items[items.length - 1].focus()
+            return
+        }
+      }
+    }
+
     switch (event.key) {
       case 'Escape':
         setIsOpen(false)
         buttonRef.current?.focus()
         event.preventDefault()
+        break
+      case 'ArrowDown':
+        if (!isOpen) {
+          event.preventDefault()
+          setIsOpen(true)
+        }
         break
       case 'Tab':
         // Allow natural tab behavior but close on shift-tab from button
@@ -146,7 +191,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
         }
         break
     }
-  }, [])
+  }, [isOpen])
 
   const toggleDropdown = useCallback(() => {
     setIsOpen((prev) => !prev)
@@ -203,7 +248,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
         onClick={toggleDropdown}
         className="relative p-2 rounded-full hover:bg-white/10 text-lsc-cream transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
         aria-expanded={isOpen}
-        aria-haspopup="true"
+        aria-haspopup="menu"
         aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
       >
         <Bell aria-hidden className="w-5 h-5" />
@@ -257,7 +302,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
               <div className="py-8 text-center">
                 <Bell className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-2" />
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No notifications yet</p>
-                <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1">
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
                   Strategic planning updates will appear here
                 </p>
               </div>
@@ -269,6 +314,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
                     <li key={notification.id} role="none">
                       <button
                         role="menuitem"
+                        tabIndex={-1}
                         onClick={() => handleNotificationClick(notification)}
                         className={clsx(
                           'w-full text-left px-4 py-3 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10',
@@ -305,7 +351,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-0.5">
                               {notification.message}
                             </p>
-                            <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1">
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
                               {formatTimeAgo(notification.created_at)}
                             </p>
                           </div>

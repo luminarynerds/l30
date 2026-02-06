@@ -153,7 +153,7 @@ function DashboardTab(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-amber-600 animate-spin" />
+        <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -415,7 +415,7 @@ function CostEntriesTab({
       {/* Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <RefreshCw className="h-8 w-8 text-amber-600 animate-spin" />
+          <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
         </div>
       ) : (
         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -898,7 +898,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-amber-600 animate-spin" />
+        <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -1194,7 +1194,7 @@ function ReportsTab(): React.ReactElement {
 
           {comparisonLoading ? (
             <div className="flex justify-center py-12">
-              <RefreshCw className="h-8 w-8 text-amber-600 animate-spin" />
+              <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
             </div>
           ) : comparisonReport ? (
             <table className="w-full">
@@ -1265,7 +1265,7 @@ function ReportsTab(): React.ReactElement {
 
           {trendsLoading ? (
             <div className="flex justify-center py-12">
-              <RefreshCw className="h-8 w-8 text-amber-600 animate-spin" />
+              <RefreshCw className="h-8 w-8 text-amber-600 motion-safe:animate-spin" />
             </div>
           ) : trendsData && trendsData.length > 0 ? (
             <div className="space-y-4">

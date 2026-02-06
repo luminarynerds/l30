@@ -62,7 +62,7 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
             onClick={() => onListingClick(listing)}
             role="button"
             tabIndex={0}
-            onKeyPress={(e) => {
+            onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 onListingClick(listing)
               }
