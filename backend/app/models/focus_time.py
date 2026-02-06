@@ -70,7 +70,7 @@ class FocusTimeBlock(Base):
     __tablename__ = "focus_time_blocks"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Schedule details
@@ -102,7 +102,7 @@ class FocusTimeBlock(Base):
     completed_at = Column(DateTime, nullable=True)
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
     user = relationship("User", foreign_keys=[user_id])
     backup_contact = relationship("User", foreign_keys=[backup_contact_id])
     recurrence_parent = relationship("FocusTimeBlock", remote_side=[id], foreign_keys=[recurrence_parent_id])
@@ -229,7 +229,7 @@ class FocusTimeSettings(Base):
     __tablename__ = "focus_time_settings"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
     branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=True, index=True)
 
     # Policy settings
@@ -254,4 +254,4 @@ class FocusTimeSettings(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet

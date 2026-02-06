@@ -66,7 +66,7 @@ class PatronBoundary(Base):
     __tablename__ = "patron_boundaries"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
     patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Boundary details
@@ -106,7 +106,7 @@ class PatronBoundary(Base):
     is_deleted = Column(Boolean, default=False, index=True)
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
     patron = relationship("User", foreign_keys=[patron_id])
     created_by = relationship("User", foreign_keys=[created_by_id])
     approved_by = relationship("User", foreign_keys=[approved_by_id])
@@ -128,7 +128,7 @@ class OutOfScopeRequest(Base):
     __tablename__ = "out_of_scope_requests"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
     patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     boundary_id = Column(Integer, ForeignKey("patron_boundaries.id", ondelete="CASCADE"), nullable=True)
 
@@ -152,7 +152,7 @@ class OutOfScopeRequest(Base):
     related_request_count = Column(Integer, default=0)
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
     patron = relationship("User", foreign_keys=[patron_id])
     staff_member = relationship("User", foreign_keys=[staff_member_id])
     boundary = relationship("PatronBoundary", back_populates="out_of_scope_requests")
@@ -167,7 +167,7 @@ class BoundaryTemplate(Base):
     __tablename__ = "boundary_templates"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
 
     # Template details
     name = Column(String(255), nullable=False)
@@ -185,7 +185,7 @@ class BoundaryTemplate(Base):
     usage_count = Column(Integer, default=0)
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
     created_by = relationship("User")
 
 
@@ -198,7 +198,7 @@ class BoundaryPolicy(Base):
     __tablename__ = "boundary_policies"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
 
     # Policy details
     policy_name = Column(String(255), nullable=False)
@@ -220,7 +220,7 @@ class BoundaryPolicy(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
 
 
 class UnreasonableDemandLog(Base):
@@ -232,7 +232,7 @@ class UnreasonableDemandLog(Base):
     __tablename__ = "unreasonable_demand_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
     patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Incident details
@@ -251,7 +251,7 @@ class UnreasonableDemandLog(Base):
     required_manager_intervention = Column(Boolean, default=False)
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
     patron = relationship("User", foreign_keys=[patron_id])
     staff_member = relationship("User", foreign_keys=[staff_member_id])
 
@@ -266,7 +266,7 @@ class BoundaryEscalation(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     boundary_id = Column(Integer, ForeignKey("patron_boundaries.id", ondelete="CASCADE"), nullable=False, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
 
     # Escalation details
     from_level = Column(SQLEnum(EscalationLevel), nullable=False)
@@ -289,6 +289,6 @@ class BoundaryEscalation(Base):
 
     # Relationships
     boundary = relationship("PatronBoundary", back_populates="escalations")
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
     escalated_by = relationship("User", foreign_keys=[escalated_by_id])
     escalated_to = relationship("User", foreign_keys=[escalated_to_id])
