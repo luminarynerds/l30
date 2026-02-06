@@ -45,6 +45,11 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
 
   // Dyslexia Font
   root.classList.toggle('dyslexia-font', settings.dyslexiaFont);
+  if (settings.dyslexiaFont) {
+    root.setAttribute('data-dyslexia-font', 'true');
+  } else {
+    root.removeAttribute('data-dyslexia-font');
+  }
 
   // Font Size
   root.classList.remove(...ALL_FONT_SIZE_CLASSES);
@@ -245,6 +250,9 @@ export function removeThemeClasses(): void {
     ...ALL_HEADER_LETTER_SPACING_CLASSES,
     ...ALL_COLOR_BLIND_MODE_CLASSES
   );
+
+  // Remove data attributes
+  root.removeAttribute('data-dyslexia-font');
 
   // Remove custom properties
   root.style.removeProperty('--font-scale');

@@ -129,7 +129,7 @@ export default function RealOrFakeLab() {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-pink-600 mb-6">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-pink-600 hover:underline mb-6">
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 

@@ -125,7 +125,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
   if (authLoading || (isLoading && !statistics)) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
       </div>
     )
   }
@@ -247,7 +247,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                 disabled={isSyncing}
                 className="w-full mt-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {isSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                {isSyncing ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Play className="w-4 h-4" />}
                 Process Pending Items
               </button>
             )}
@@ -333,7 +333,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                         )}
                         {item.status === "failed" && <XCircle className="w-5 h-5 text-red-600" />}
                         {item.status === "processing" && (
-                          <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
+                          <Loader2 className="w-5 h-5 text-blue-600 motion-safe:animate-spin" />
                         )}
 
                         <div className="flex-1">
@@ -409,7 +409,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                           className="w-full mt-3 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                         >
                           {isSyncing ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                           ) : (
                             <CheckCircle2 className="w-4 h-4" />
                           )}

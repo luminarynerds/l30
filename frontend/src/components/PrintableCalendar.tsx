@@ -1,4 +1,5 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useEffect } from 'react'
+import FocusTrap from 'focus-trap-react'
 import { Printer, X, Calendar } from 'lucide-react'
 import type { Event } from '@/services/api'
 
@@ -81,6 +82,33 @@ export default function PrintableCalendar({
   const handlePrint = () => {
     window.print()
   }
+
+  // Handle Escape key
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
+  // Lock body scroll when open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -276,6 +304,7 @@ export default function PrintableCalendar({
       `}</style>
 
       {/* Modal overlay */}
+      <FocusTrap active={isOpen} focusTrapOptions={{ escapeDeactivates: true }}>
       <div
         className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print"
         onClick={onClose}
@@ -416,6 +445,7 @@ export default function PrintableCalendar({
           </div>
         </div>
       </div>
+      </FocusTrap>
     </>
   )
 }

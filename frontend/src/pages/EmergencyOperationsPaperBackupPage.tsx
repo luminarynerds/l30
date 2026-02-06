@@ -142,7 +142,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
       </div>
     )
   }
@@ -257,7 +257,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
               disabled={isSyncing}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold disabled:opacity-50 flex items-center gap-2 ml-auto"
             >
-              {isSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+              {isSyncing ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
               Sync {selectedSubmissions.size} Items
             </button>
           )}
@@ -402,7 +402,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                           className="w-full mt-3 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                         >
                           {isSyncing ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                           ) : (
                             <CheckCircle2 className="w-4 h-4" />
                           )}

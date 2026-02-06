@@ -9,6 +9,7 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import FocusTrap from 'focus-trap-react'
 import {
   CheckSquare,
   Square,
@@ -118,6 +119,41 @@ export default function BulkOperationsPanel<T = unknown>({
     status: 'idle',
   })
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  // Handle keyboard navigation for dropdown menu
+  const handleDropdownKeyDown = useCallback((event: React.KeyboardEvent) => {
+    if (!isDropdownOpen) return
+
+    const items = dropdownRef.current?.querySelectorAll('[role="menuitem"]') as NodeListOf<HTMLElement> | undefined
+    if (!items?.length) return
+
+    const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement)
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault()
+        items[(currentIndex + 1) % items.length].focus()
+        break
+      case 'ArrowUp':
+        event.preventDefault()
+        items[(currentIndex - 1 + items.length) % items.length].focus()
+        break
+      case 'Home':
+        event.preventDefault()
+        items[0].focus()
+        break
+      case 'End':
+        event.preventDefault()
+        items[items.length - 1].focus()
+        break
+      case 'Escape':
+        event.preventDefault()
+        setIsDropdownOpen(false)
+        triggerRef.current?.focus()
+        break
+    }
+  }, [isDropdownOpen])
 
   // Use external progress if provided
   const currentProgress = progress || internalProgress
@@ -313,8 +349,9 @@ export default function BulkOperationsPanel<T = unknown>({
 
         {/* Actions Dropdown */}
         {selectedCount > 0 && actions.length > 0 && (
-          <div ref={dropdownRef} className="relative">
+          <div ref={dropdownRef} className="relative" onKeyDown={handleDropdownKeyDown}>
             <button
+              ref={triggerRef}
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               disabled={isExecuting}
               className={`flex items-center gap-2 px-4 py-2 ${
@@ -349,6 +386,7 @@ export default function BulkOperationsPanel<T = unknown>({
                     <button
                       key={action.id}
                       role="menuitem"
+                      tabIndex={-1}
                       onClick={() => enabled && handleActionClick(action)}
                       disabled={!enabled}
                       className={`w-full flex items-start gap-3 px-4 py-2.5 text-left transition-colors ${
@@ -498,6 +536,7 @@ export default function BulkOperationsPanel<T = unknown>({
 
       {/* Confirmation Dialog */}
       {confirmAction && (
+        <FocusTrap active={!!confirmAction} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
@@ -569,6 +608,7 @@ export default function BulkOperationsPanel<T = unknown>({
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
     </div>
   )

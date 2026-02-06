@@ -162,7 +162,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
       </div>
     )
   }
@@ -320,7 +320,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                           disabled={isSaving}
                           className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 mb-3"
                         >
-                          {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+                          {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Mail className="w-4 h-4" />}
                           Notify All Patrons
                         </button>
                       )}
@@ -499,7 +499,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                   disabled={isSaving}
                   className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Building2 className="w-4 h-4" />}
+                  {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Building2 className="w-4 h-4" />}
                   Create Closure
                 </button>
               </div>

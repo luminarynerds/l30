@@ -318,6 +318,10 @@ export default function StaffCirculationPage(): React.ReactElement {
                       <button type="submit" disabled={isCheckingOut || !selectedPatron.is_active || !isValidBarcodeFormat(itemBarcode)} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-2xl font-medium text-sm md:text-base transition-colors">{isCheckingOut ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check Out"}</button>
                     </form>
                     {!selectedPatron.is_active && <p className="text-sm text-red-600 dark:text-red-400 mt-2">This patron is blocked and cannot check out items.</p>}
+                    {/* Screen reader announcement for checkout status */}
+                    <div aria-live="polite" aria-atomic="true" className="sr-only">
+                      {isCheckingOut ? 'Checking out item...' : checkoutSuccess ? 'Item checked out successfully' : ''}
+                    </div>
                   </div>
                 </div>
               )}
@@ -343,6 +347,10 @@ export default function StaffCirculationPage(): React.ReactElement {
                   </div>
                   <button type="submit" disabled={isCheckingIn || !isValidBarcodeFormat(checkinBarcode)} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-2xl font-medium text-sm md:text-base transition-colors">{isCheckingIn ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check In"}</button>
                 </form>
+                {/* Screen reader announcement for checkin status */}
+                <div aria-live="polite" aria-atomic="true" className="sr-only">
+                  {isCheckingIn ? 'Checking in item...' : checkinSuccess ? 'Item checked in successfully' : ''}
+                </div>
               </div>
 
               {selectedPatron && (
@@ -361,6 +369,12 @@ export default function StaffCirculationPage(): React.ReactElement {
                         <kbd className="hidden md:inline-block px-1 py-0.5 text-xs font-mono bg-lsc-orange/30 rounded">R</kbd>
                       </button>
                     )}
+                  </div>
+                  {/* Screen reader announcement for checkouts loading state */}
+                  <div role="status" aria-live="polite" className="sr-only">
+                    {loadingCheckouts
+                      ? 'Loading checkouts...'
+                      : `${patronCheckouts.length} ${patronCheckouts.length === 1 ? 'item' : 'items'} checked out`}
                   </div>
                   {loadingCheckouts ? (
                     <div className="flex items-center justify-center py-6 md:py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>

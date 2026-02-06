@@ -409,7 +409,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                 `}
               >
                 {actionLoading === action.action_type && (
-                  <span className="inline-block animate-spin">⏳</span>
+                  <span className="inline-block motion-safe:animate-spin">⏳</span>
                 )}
                 {!actionLoading && iconMap[action.icon || 'check'] && (
                   <span className="flex-shrink-0">

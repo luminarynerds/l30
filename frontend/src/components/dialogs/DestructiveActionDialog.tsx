@@ -3,6 +3,9 @@
  * Displays confirmation dialog for destructive actions
  */
 
+import { useEffect } from 'react'
+import FocusTrap from 'focus-trap-react'
+
 export interface DestructiveActionDialogProps {
   isOpen: boolean
   title: string
@@ -24,6 +27,33 @@ export function DestructiveActionDialog({
   onConfirm,
   onCancel,
 }: DestructiveActionDialogProps): React.ReactElement | null {
+  // Handle Escape key
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onCancel()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onCancel])
+
+  // Lock body scroll when open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
+
   if (!isOpen) return null
 
   const getTypeStyles = () => {
@@ -55,6 +85,7 @@ export function DestructiveActionDialog({
   const styles = getTypeStyles()
 
   return (
+    <FocusTrap active={isOpen} focusTrapOptions={{ escapeDeactivates: true }}>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-200"
       role="dialog"
@@ -112,7 +143,7 @@ export function DestructiveActionDialog({
           >
             {isLoading ? (
               <span className="flex items-center justify-center gap-2">
-                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-4 h-4 motion-safe:animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 2v20m10-10H2" />
                 </svg>
                 Processing...
@@ -124,5 +155,6 @@ export function DestructiveActionDialog({
         </div>
       </div>
     </div>
+    </FocusTrap>
   )
 }

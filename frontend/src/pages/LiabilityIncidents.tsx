@@ -159,7 +159,7 @@ export default function LiabilityIncidents(): React.ReactElement {
   if (isLoading && !incidents.length) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 animate-spin text-lsc-orange" />
+        <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange" />
       </div>
     );
   }
@@ -219,12 +219,14 @@ export default function LiabilityIncidents(): React.ReactElement {
                 placeholder="Search incidents..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search incidents"
                 className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as any)}
+              aria-label="Filter by incident type"
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="all">All Types</option>
@@ -237,6 +239,7 @@ export default function LiabilityIncidents(): React.ReactElement {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
+              aria-label="Filter by status"
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="all">All Status</option>
@@ -253,6 +256,7 @@ export default function LiabilityIncidents(): React.ReactElement {
                 setSortField(field as SortField);
                 setSortDirection(direction as SortDirection);
               }}
+              aria-label="Sort incidents"
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="incident_date:desc">Date (Recent)</option>
@@ -490,7 +494,7 @@ export default function LiabilityIncidents(): React.ReactElement {
                     type="text"
                     value={partyInput}
                     onChange={(e) => setPartyInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addParty())}
+                    onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addParty())}
                     className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                     placeholder="Enter party name..."
                   />
@@ -536,7 +540,7 @@ export default function LiabilityIncidents(): React.ReactElement {
                   disabled={createIncident.isPending || updateIncident.isPending}
                   className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
                 >
-                  {(createIncident.isPending || updateIncident.isPending) && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {(createIncident.isPending || updateIncident.isPending) && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   {editingId ? 'Update' : 'Report'}
                 </button>
               </div>

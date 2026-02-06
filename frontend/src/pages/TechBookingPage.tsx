@@ -164,7 +164,7 @@ export function TechBookingPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
                       {topicsLoading ? (
                         <div className="flex items-center justify-center col-span-2">
-                          <Loader className="w-5 h-5 animate-spin" />
+                          <Loader className="w-5 h-5 motion-safe:animate-spin" />
                         </div>
                       ) : (
                         topics.map((topic) => (
@@ -339,7 +339,7 @@ export function TechBookingPage() {
                         className="w-full bg-blue-600 hover:bg-blue-700 text-white text-base py-6"
                       >
                         {createBookingMutation.isPending ? (
-                          <Loader className="w-5 h-5 animate-spin mr-2" />
+                          <Loader className="w-5 h-5 motion-safe:animate-spin mr-2" />
                         ) : (
                           <CheckCircle className="w-5 h-5 mr-2" />
                         )}
@@ -376,7 +376,7 @@ function MyTechBookings() {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-8">
-          <Loader className="w-6 h-6 animate-spin" />
+          <Loader className="w-6 h-6 motion-safe:animate-spin" />
         </CardContent>
       </Card>
     )

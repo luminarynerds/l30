@@ -95,7 +95,7 @@ export default function AuditReadiness(): React.ReactElement {
   if (isLoading && !auditChecklist) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 animate-spin text-lsc-orange" />
+        <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange" />
       </div>
     );
   }
@@ -388,7 +388,7 @@ export default function AuditReadiness(): React.ReactElement {
                   disabled={createAudit.isPending}
                   className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
                 >
-                  {createAudit.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {createAudit.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   Create
                 </button>
               </div>

@@ -207,7 +207,7 @@ export default function AnnualReportsPage(): React.ReactElement {
         {/* Reports List */}
         {isLoading ? (
           <div className="bg-white rounded-lg shadow p-8 text-center">
-            <Loader2 className="w-8 h-8 text-blue-600 animate-spin mx-auto mb-4" />
+            <Loader2 className="w-8 h-8 text-blue-600 motion-safe:animate-spin mx-auto mb-4" />
             <p className="text-gray-600">Loading reports...</p>
           </div>
         ) : reports.length > 0 ? (

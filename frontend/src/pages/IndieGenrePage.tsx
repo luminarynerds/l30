@@ -161,9 +161,9 @@ export default function IndieGenrePage(): React.ReactElement {
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
         <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Link to="/indie" className="hover:text-lsc-orange">Indie Books</Link>
+          <Link to="/indie" className="hover:text-lsc-orange hover:underline">Indie Books</Link>
           <span className="mx-2">/</span>
-          <Link to="/indie/discover" className="hover:text-lsc-orange">Discover</Link>
+          <Link to="/indie/discover" className="hover:text-lsc-orange hover:underline">Discover</Link>
           <span className="mx-2">/</span>
           <span className="text-lsc-dark dark:text-lsc-cream">{data.genre}</span>
         </nav>

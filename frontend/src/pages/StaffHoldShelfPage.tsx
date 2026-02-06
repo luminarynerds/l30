@@ -197,7 +197,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
+        <Loader2 className="h-8 w-8 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -303,7 +303,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           {/* Pull List Display */}
           {isLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-gray-400" />
             </div>
           ) : pullList ? (
             <div className="space-y-6">
@@ -370,7 +370,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                 className="flex items-center gap-2 px-3 py-2 text-sm bg-red-50 text-red-700 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
                               >
                                 {processingHoldId === item.hold_id ? (
-                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                  <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
                                 ) : (
                                   <Trash2 className="h-4 w-4" />
                                 )}

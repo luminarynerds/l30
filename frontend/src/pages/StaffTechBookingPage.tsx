@@ -123,7 +123,7 @@ export function StaffTechBookingPage() {
 
                 {bookingsLoading ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader className="w-6 h-6 animate-spin" />
+                    <Loader className="w-6 h-6 motion-safe:animate-spin" />
                   </div>
                 ) : assignedBookings.length === 0 ? (
                   <div className="text-center py-8">
@@ -306,7 +306,7 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
               disabled={updateMutation.isPending}
               className="w-full"
             >
-              {updateMutation.isPending ? <Loader className="w-4 h-4 animate-spin mr-2" /> : null}
+              {updateMutation.isPending ? <Loader className="w-4 h-4 motion-safe:animate-spin mr-2" /> : null}
               Save Changes
             </Button>
           </div>
@@ -442,7 +442,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
                 onClick={handleSaveNotes}
                 className="flex-1"
               >
-                {addNotesMutation.isPending ? <Loader className="w-4 h-4 animate-spin mr-2" /> : null}
+                {addNotesMutation.isPending ? <Loader className="w-4 h-4 motion-safe:animate-spin mr-2" /> : null}
                 Save Notes
               </Button>
               <Button
@@ -471,7 +471,7 @@ function AllBookingsView() {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-8">
-          <Loader className="w-6 h-6 animate-spin" />
+          <Loader className="w-6 h-6 motion-safe:animate-spin" />
         </CardContent>
       </Card>
     )

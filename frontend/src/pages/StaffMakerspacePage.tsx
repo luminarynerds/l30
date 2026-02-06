@@ -504,6 +504,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                     <select
                       value={certStatusFilter}
                       onChange={(e) => setCertStatusFilter(e.target.value as CertificationStatus | "")}
+                      aria-label="Filter by certification status"
                       className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream"
                     >
                       <option value="">All</option>

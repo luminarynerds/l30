@@ -149,14 +149,14 @@ export default function ResetPasswordPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isSubmitting || !token}
-            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/50 font-medium rounded-lg transition-colors"
+            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 font-medium rounded-lg transition-colors"
           >
             {isSubmitting ? t('auth.resetting') : t('auth.resetPasswordButton')}
           </button>
         </form>
 
         <p className="mt-6 text-center text-lsc-dark/70 dark:text-lsc-border">
-          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange-light">
+          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange-light underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
             {t('auth.backToLogin')}
           </Link>
         </p>

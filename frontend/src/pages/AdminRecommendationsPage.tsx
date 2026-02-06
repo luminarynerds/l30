@@ -374,7 +374,7 @@ function SettingsTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 text-lsc-orange animate-spin" />
+        <Loader2 className="h-8 w-8 text-lsc-orange motion-safe:animate-spin" />
       </div>
     )
   }
@@ -693,7 +693,7 @@ function SettingsTab({
                   className="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
                 >
                   {isClearingCache ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
                   ) : (
                     <Trash2 className="h-4 w-4" />
                   )}
@@ -712,7 +712,7 @@ function SettingsTab({
                   className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
                 >
                   {isRebuildingIndex ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
                   ) : (
                     <RefreshCw className="h-4 w-4" />
                   )}
@@ -737,7 +737,7 @@ function SettingsTab({
           disabled={isSaving || !hasUnsavedChanges}
           className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
         >
-          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          {isSaving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
           Save Settings
         </button>
       </div>
@@ -795,7 +795,7 @@ function AlgorithmsTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 text-lsc-orange animate-spin" />
+        <Loader2 className="h-8 w-8 text-lsc-orange motion-safe:animate-spin" />
       </div>
     )
   }
@@ -886,7 +886,7 @@ function AlgorithmsTab({
                   className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isSaving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
                   ) : (
                     <Save className="h-4 w-4" />
                   )}
@@ -913,7 +913,7 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 text-lsc-orange animate-spin" />
+        <Loader2 className="h-8 w-8 text-lsc-orange motion-safe:animate-spin" />
       </div>
     )
   }

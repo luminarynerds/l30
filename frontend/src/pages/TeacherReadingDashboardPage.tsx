@@ -143,7 +143,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-6xl mx-auto px-4 text-center">
           <div className="inline-block">
-            <div className="w-12 h-12 border-4 border-lsc-dark/20 border-t-lsc-dark dark:border-lsc-cream/20 dark:border-t-lsc-cream rounded-full animate-spin"></div>
+            <div className="w-12 h-12 border-4 border-lsc-dark/20 border-t-lsc-dark dark:border-lsc-cream/20 dark:border-t-lsc-cream rounded-full motion-safe:animate-spin"></div>
           </div>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-4">Loading dashboard...</p>
         </div>

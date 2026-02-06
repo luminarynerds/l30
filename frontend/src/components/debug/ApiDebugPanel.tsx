@@ -145,7 +145,7 @@ export const ApiDebugPanel: React.FC = () => {
 
             {/* Last Update */}
             {lastUpdate && (
-              <div className="text-xs text-lsc-cream/50">Last checked: {lastUpdate}</div>
+              <div className="text-xs text-lsc-cream/60">Last checked: {lastUpdate}</div>
             )}
           </div>
 

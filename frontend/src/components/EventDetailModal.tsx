@@ -1,4 +1,4 @@
-import { useId, useState, useEffect } from 'react'
+import { useId, useState, useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import FocusTrap from 'focus-trap-react'
 import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown } from 'lucide-react'
@@ -430,7 +430,41 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
   const [imageError, setImageError] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)
   const [showCalendarMenu, setShowCalendarMenu] = useState(false)
+  const calendarMenuRef = useRef<HTMLDivElement>(null)
+  const calendarButtonRef = useRef<HTMLButtonElement>(null)
   const { timeLeft, isUrgent } = useCountdown(event.start_time)
+
+  // Handle keyboard navigation for calendar dropdown menu
+  const handleCalendarMenuKeyDown = (e: React.KeyboardEvent) => {
+    const items = calendarMenuRef.current?.querySelectorAll('[role="menuitem"]') as NodeListOf<HTMLElement> | undefined
+    if (!items?.length) return
+
+    const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement)
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault()
+        items[(currentIndex + 1) % items.length].focus()
+        break
+      case 'ArrowUp':
+        e.preventDefault()
+        items[(currentIndex - 1 + items.length) % items.length].focus()
+        break
+      case 'Home':
+        e.preventDefault()
+        items[0].focus()
+        break
+      case 'End':
+        e.preventDefault()
+        items[items.length - 1].focus()
+        break
+      case 'Escape':
+        e.preventDefault()
+        setShowCalendarMenu(false)
+        calendarButtonRef.current?.focus()
+        break
+    }
+  }
 
   // Handle related event click
   const handleRelatedEventClick = (relatedEvent: Event) => {
@@ -748,6 +782,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               {!isPastEvent && (
                 <div className="relative">
                   <button
+                    ref={calendarButtonRef}
                     onClick={() => setShowCalendarMenu(!showCalendarMenu)}
                     className="flex items-center gap-2 px-6 py-3 rounded-2xl font-medium bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream transition-colors"
                     aria-expanded={showCalendarMenu}
@@ -767,30 +802,35 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                         aria-hidden="true"
                       />
                       <div
+                        ref={calendarMenuRef}
                         className="absolute left-0 bottom-full mb-2 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[200px]"
                         role="menu"
                         aria-label="Calendar options"
+                        onKeyDown={handleCalendarMenuKeyDown}
                       >
                         <button
                           onClick={() => handleAddToCalendar('google')}
-                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                           role="menuitem"
+                          tabIndex={-1}
                         >
                           <ExternalLink className="w-4 h-4" aria-hidden="true" />
                           Google Calendar
                         </button>
                         <button
                           onClick={() => handleAddToCalendar('outlook')}
-                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                           role="menuitem"
+                          tabIndex={-1}
                         >
                           <ExternalLink className="w-4 h-4" aria-hidden="true" />
                           Outlook Calendar
                         </button>
                         <button
                           onClick={() => handleAddToCalendar('ical')}
-                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                           role="menuitem"
+                          tabIndex={-1}
                         >
                           <Download className="w-4 h-4" aria-hidden="true" />
                           Download .ics File

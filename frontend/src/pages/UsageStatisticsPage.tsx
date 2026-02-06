@@ -392,6 +392,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <select
                 value={selectedMetric}
                 onChange={(e) => setSelectedMetric(e.target.value)}
+                aria-label="Select trend metric"
                 className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="checkouts">Checkouts</option>

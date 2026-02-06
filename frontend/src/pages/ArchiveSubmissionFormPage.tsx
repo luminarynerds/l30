@@ -426,7 +426,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
             )}
             aria-busy={isSubmitting}
           >
-            {isSubmitting && <Loader className="w-4 h-4 animate-spin" aria-hidden="true" />}
+            {isSubmitting && <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />}
             {isSubmitting ? 'Submitting...' : 'Submit Your Material'}
           </button>
         </div>

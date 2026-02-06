@@ -215,7 +215,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
               disabled={createMutation.isPending}
               className="gap-2"
             >
-              {createMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+              {createMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Create Onboarding
             </Button>
           </div>

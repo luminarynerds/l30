@@ -795,7 +795,7 @@ export default function NotificationsPage(): React.ReactElement {
                     >
                       <ChevronLeft className="w-4 h-4" />
                       Previous
-                      <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">(↑/k)</span>
+                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(↑/k)</span>
                     </button>
                     <button
                       onClick={() => handleFocusNavigation('next')}
@@ -803,7 +803,7 @@ export default function NotificationsPage(): React.ReactElement {
                       className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Next
-                      <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">(↓/j)</span>
+                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(↓/j)</span>
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -899,7 +899,7 @@ export default function NotificationsPage(): React.ReactElement {
                                     >
                                       {label}
                                     </span>
-                                    <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+                                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
                                       {formatDateTime(notification.created_at)}
                                     </span>
                                   </div>
@@ -1032,7 +1032,7 @@ export default function NotificationsPage(): React.ReactElement {
         </details>
 
         {/* Accessibility note */}
-        <p className="mt-4 text-xs text-center text-lsc-dark/40 dark:text-lsc-cream/40">
+        <p className="mt-4 text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">
           Use Focus mode for a calmer, one-at-a-time view. Your preferences are saved automatically.
         </p>
       </div>

@@ -794,7 +794,7 @@ export default function StrategicAdminPage() {
                 type="text"
                 value={newValue}
                 onChange={(e) => setNewValue(e.target.value)}
-                onKeyPress={(e) => e.key === "Enter" && addValue()}
+                onKeyDown={(e) => e.key === "Enter" && addValue()}
                 placeholder="Add a value..."
                 className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
               />
