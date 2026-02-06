@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Cpu,
@@ -33,6 +33,8 @@ import {
   submitJob,
   uploadJobFile,
   getQueueStatus,
+  getResourceOperatingHours,
+  getDynamicAvailability,
 } from '@/services/makerspace-api'
 import RegistrationModal from '@/components/RegistrationModal'
 import toast from 'react-hot-toast'
@@ -91,19 +93,7 @@ const quickAccessSections: QuickAccessSection[] = [
 ]
 
 /**
- * Default time slots for makerspace equipment reservations.
- *
- * TODO: Replace with dynamic time slots based on library operating hours.
- * The backend Room model has an operating_hours JSONB field that stores
- * hours by day of week (e.g., {monday: {open: "09:00", close: "21:00"}, ...}).
- *
- * To implement dynamic slots:
- * 1. Add operating_hours to MakerspaceResource type in makerspace-api.ts
- * 2. Fetch operating hours from API
- * 3. Generate slots based on selected date's day of week
- * 4. Filter out past time slots for today
- *
- * Example: generateTimeSlots(operatingHours, selectedDate, slotDurationMinutes)
+ * Default time slots for makerspace equipment reservations (fallback).
  */
 const DEFAULT_TIME_SLOTS = [
   '9:00 AM - 11:00 AM',
@@ -114,7 +104,7 @@ const DEFAULT_TIME_SLOTS = [
 ]
 
 /**
- * Generate time slots from operating hours (for future use)
+ * Generate time slots from operating hours
  * @param openTime - Opening time in HH:MM format (24-hour)
  * @param closeTime - Closing time in HH:MM format (24-hour)
  * @param slotDurationMinutes - Duration of each slot in minutes (default: 120)
@@ -150,9 +140,6 @@ function generateTimeSlotsFromHours(
   return slots
 }
 
-// Use default slots for now until operating hours are available from API
-const timeSlots = DEFAULT_TIME_SLOTS
-
 export default function MakerspacePage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<TabId>('equipment')
   const [selectedEquipment, setSelectedEquipment] = useState<number | ''>('')
@@ -163,6 +150,7 @@ export default function MakerspacePage(): React.ReactElement {
   const [jobNotes, setJobNotes] = useState('')
   const [jobProjectName, setJobProjectName] = useState('')
   const [selectedJobResource, setSelectedJobResource] = useState<number | ''>('')
+  const [timeSlots, setTimeSlots] = useState<string[]>(DEFAULT_TIME_SLOTS)
 
   const queryClient = useQueryClient()
   const { token, isAuthenticated } = useAuth()
@@ -226,6 +214,33 @@ export default function MakerspacePage(): React.ReactElement {
     queryKey: ['makerspace', 'queue'],
     queryFn: () => getQueueStatus(),
   })
+
+  // Fetch operating hours and generate dynamic time slots when resource and date are selected
+  const { data: operatingHoursData } = useQuery({
+    queryKey: ['makerspace', 'operating-hours', selectedEquipment],
+    queryFn: () => getResourceOperatingHours(selectedEquipment as number),
+    enabled: !!selectedEquipment && selectedEquipment !== '',
+  })
+
+  // Effect to generate time slots when resource or date changes
+  useEffect(() => {
+    if (operatingHoursData && selectedDate) {
+      try {
+        // Generate slots based on operating hours
+        const slots = generateTimeSlotsFromHours(
+          operatingHoursData.available_from,
+          operatingHoursData.available_until,
+          operatingHoursData.min_reservation_hours * 60
+        )
+        setTimeSlots(slots)
+      } catch (error) {
+        console.error('Failed to generate time slots:', error)
+        setTimeSlots(DEFAULT_TIME_SLOTS)
+      }
+    } else {
+      setTimeSlots(DEFAULT_TIME_SLOTS)
+    }
+  }, [operatingHoursData, selectedDate])
 
   // Mutation for creating reservations
   const createReservationMutation = useMutation({

@@ -183,6 +183,9 @@ export * from './strategic-api'
 // SMS Notification domain (phone verification, SMS preferences, staff messaging)
 export * from './sms-api'
 
+// PTO Management domain (time off requests, balances, approvals)
+export * from './pto-api'
+
 // ==================== Default Export Helper ====================
 
 import { getAccessToken } from '../utils/tokenStore'
