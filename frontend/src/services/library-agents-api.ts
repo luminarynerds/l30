@@ -371,20 +371,15 @@ export async function getAgentStats(token: string): Promise<AgentStats> {
   try {
     return await fetchApi<AgentStats>('/library-agents/admin/stats', { token })
   } catch (error) {
-    // Return default stats if endpoint doesn't exist yet
-    if (isApiError(error) && error.status === 404) {
-      const agents = await getAgents(token)
-      return {
-        total_agents: agents.length,
-        active_agents: agents.filter(a => a.is_active).length,
-        total_conversations: 0,
-        total_feedback: 0,
-        avg_helpfulness_rate: 0,
-        knowledge_base_entries: 0,
-      }
-    }
+    // Log error for debugging and propagate to caller
+    console.error('Failed to fetch agent statistics:', error)
+
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch agent stats')
+      // Use specific error message for 404 (endpoint not yet available)
+      const errorMessage = error.status === 404
+        ? 'Agent statistics endpoint is not yet available'
+        : (error.detail || 'Failed to fetch agent statistics')
+      throw new Error(errorMessage)
     }
     throw error
   }
@@ -432,12 +427,15 @@ export async function getConversations(
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<ConversationListResponse>(`/library-agents/admin/conversations${queryString}`, { token })
   } catch (error) {
-    // Return empty list if endpoint doesn't exist yet
-    if (isApiError(error) && error.status === 404) {
-      return { conversations: [], total: 0, page: 1, per_page: 20 }
-    }
+    // Log error for debugging and propagate to caller
+    console.error('Failed to fetch conversations:', error)
+
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch conversations')
+      // Use specific error message for 404 (endpoint not yet available)
+      const errorMessage = error.status === 404
+        ? 'Conversation history endpoint is not yet available'
+        : (error.detail || 'Failed to fetch conversations')
+      throw new Error(errorMessage)
     }
     throw error
   }
