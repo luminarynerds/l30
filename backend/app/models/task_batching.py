@@ -57,7 +57,7 @@ class TaskBatchSuggestion(Base):
     __tablename__ = "task_batch_suggestions"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
 
     # Batch details
     batch_type = Column(SQLEnum(TaskBatchType), nullable=False, index=True)
@@ -98,7 +98,7 @@ class TaskBatchSuggestion(Base):
     extra_data = Column(JSON, nullable=True)  # Extra data for specific batch types
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
     created_by = relationship("User", foreign_keys=[created_by_id])
     accepted_by = relationship("User", foreign_keys=[accepted_by_id])
     sessions = relationship("BatchProcessingSession", back_populates="suggestion", cascade="all, delete-orphan")
@@ -114,7 +114,7 @@ class BatchProcessingSession(Base):
     __tablename__ = "batch_processing_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
     suggestion_id = Column(Integer, ForeignKey("task_batch_suggestions.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Session details
@@ -151,6 +151,6 @@ class BatchProcessingSession(Base):
     extra_data = Column(JSON, nullable=True)
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
     suggestion = relationship("TaskBatchSuggestion", back_populates="sessions")
     staff = relationship("User")

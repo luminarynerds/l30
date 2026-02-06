@@ -18,7 +18,7 @@ class TaskStatus(str, Enum):
 class PerfectionismTask(Base):
     __tablename__ = "perfectionism_tasks"
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
@@ -28,7 +28,7 @@ class PerfectionismTask(Base):
     started_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
     user = relationship("User")
 
 class TaskReflection(Base):

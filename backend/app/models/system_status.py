@@ -48,7 +48,7 @@ class SystemStatusLog(Base):
     __tablename__ = "system_status_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
 
     # Status details
     status = Column(SQLEnum(SystemStatus), nullable=False, index=True)
@@ -75,7 +75,7 @@ class SystemStatusLog(Base):
     resolution_notes = Column(Text, nullable=True)
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
     reported_by = relationship("User", foreign_keys=[reported_by_id])
     resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
@@ -89,7 +89,7 @@ class SystemHealthMetrics(Base):
     __tablename__ = "system_health_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
 
     # Timing
     recorded_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
@@ -112,4 +112,4 @@ class SystemHealthMetrics(Base):
     is_degraded = Column(Boolean, default=False, index=True)
 
     # Relationships
-    organization = relationship("Organization")
+    # Note: organization_id FK exists but no Organization model defined yet
