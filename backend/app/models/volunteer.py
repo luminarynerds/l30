@@ -698,9 +698,9 @@ class SkillMatch(Base):
 # Hour Logging and Verification
 # ============================================================================
 
-class VolunteerHourLog(Base):
-    """Volunteer hour logging."""
-    __tablename__ = "volunteer_hour_logs"
+class GeneralVolunteerHourLog(Base):
+    """Volunteer hour logging for general volunteer program."""
+    __tablename__ = "general_volunteer_hour_logs"
 
     id = Column(Integer, primary_key=True, index=True)
     volunteer_id = Column(
