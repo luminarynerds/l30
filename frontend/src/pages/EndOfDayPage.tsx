@@ -430,7 +430,7 @@ export default function EndOfDayPage(): React.ReactElement {
                   disabled={isLoading}
                   className="bg-indigo-600 text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-indigo-700 disabled:opacity-50 transition flex items-center justify-center gap-2 min-h-[48px]"
                 >
-                  {isLoading ? <Loader className="animate-spin" size={20} /> : <PlayCircle size={20} />}
+                  {isLoading ? <Loader className="motion-safe:animate-spin" size={20} /> : <PlayCircle size={20} />}
                   <span className="hidden sm:inline">Start Session</span>
                   <span className="sm:hidden">Start</span>
                 </button>
@@ -440,7 +440,7 @@ export default function EndOfDayPage(): React.ReactElement {
                   disabled={isLoading}
                   className="bg-green-600 text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-green-700 disabled:opacity-50 transition flex items-center justify-center gap-2 min-h-[48px]"
                 >
-                  {isLoading ? <Loader className="animate-spin" size={20} /> : <Zap size={20} />}
+                  {isLoading ? <Loader className="motion-safe:animate-spin" size={20} /> : <Zap size={20} />}
                   <span className="hidden sm:inline">Quick Close</span>
                   <span className="sm:hidden">Close</span>
                 </button>
@@ -536,14 +536,14 @@ export default function EndOfDayPage(): React.ReactElement {
                         disabled={isExecuting}
                         className="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50 transition flex items-center justify-center gap-2"
                       >
-                        {isExecuting ? <Loader className="animate-spin" size={20} /> : <PlayCircle size={20} />}
+                        {isExecuting ? <Loader className="motion-safe:animate-spin" size={20} /> : <PlayCircle size={20} />}
                         Execute Task
                       </button>
                     )}
 
                     {task.status === "in_progress" && (
                       <div className="flex items-center gap-2 text-blue-600">
-                        <Loader className="animate-spin" size={20} />
+                        <Loader className="motion-safe:animate-spin" size={20} />
                         <span>Executing...</span>
                       </div>
                     )}

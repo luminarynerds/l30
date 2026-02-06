@@ -128,7 +128,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
               placeholder="Search by title or author..."
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full pl-10 pr-10 py-3 rounded-2xl border-2 border-sage/20 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:border-sage focus:outline-none transition-colors"
+              className="w-full pl-10 pr-10 py-3 rounded-2xl border-2 border-sage/20 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/60 dark:placeholder:text-lsc-cream/60 focus:border-sage focus:outline-none transition-colors"
               aria-label="Search checkout history"
             />
             {searchQuery && (

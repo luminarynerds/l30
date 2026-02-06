@@ -147,7 +147,7 @@ export default function SavedEventsSection({
                   </div>
                 ))}
                 {pastEvents.length > 3 && (
-                  <p className="text-xs text-center text-lsc-dark/40 dark:text-lsc-cream/40">
+                  <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">
                     And {pastEvents.length - 3} more...
                   </p>
                 )}

@@ -525,7 +525,7 @@ export default function RegisterPage(): React.ReactElement {
                     </p>
                   </div>
                 ) : (
-                  <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
+                  <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                     {t('auth.emailHint')}
                   </p>
                 )}
@@ -556,7 +556,7 @@ export default function RegisterPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/70 dark:text-lsc-cream/70"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
                     aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -593,7 +593,7 @@ export default function RegisterPage(): React.ReactElement {
                     {fieldErrors.password}
                   </p>
                 ) : !formData.password && (
-                  <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
+                  <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                     {t('auth.passwordHint')}
                   </p>
                 )}
@@ -624,7 +624,7 @@ export default function RegisterPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-dark/40 dark:hover:text-lsc-dark/70 dark:text-lsc-cream/70"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
                     aria-label={showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   >
                     {showConfirmPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -725,7 +725,7 @@ export default function RegisterPage(): React.ReactElement {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/50 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
               >
                 {isLoading ? (
                   <>
@@ -751,7 +751,7 @@ export default function RegisterPage(): React.ReactElement {
         )}
 
         {/* Footer */}
-        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-dark/40 dark:text-lsc-cream/40">
+        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
           {t('auth.byCreatingAccount')}{' '}
           <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">{t('auth.privacyPolicy')}</a>
         </p>

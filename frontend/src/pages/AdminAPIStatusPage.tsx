@@ -429,7 +429,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
                             {service.description || service.endpoint || "No description"}
                           </p>
                           {service.response_time_ms && (
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
                               Response: {service.response_time_ms}ms
                             </p>
                           )}
@@ -439,6 +439,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
                         <select
                           value={service.status}
                           onChange={(e) => handleUpdateServiceStatus(service.id, e.target.value)}
+                          aria-label={`Status for ${service.name}`}
                           className={`px-2 py-1 text-sm font-medium rounded-lg ${getStatusColor(service.status)}`}
                         >
                           <option value="operational">Operational</option>
@@ -512,7 +513,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             {incident.description}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
                             Started: {new Date(incident.started_at).toLocaleString()}
                             {incident.resolved_at && ` | Resolved: ${new Date(incident.resolved_at).toLocaleString()}`}
                           </p>

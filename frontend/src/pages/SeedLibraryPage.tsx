@@ -206,7 +206,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
           >
             {isSubmitting ? (
               <>
-                <Loader className="w-5 h-5 animate-spin" aria-hidden="true" />
+                <Loader className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
                 Verifying...
               </>
             ) : (
@@ -505,7 +505,7 @@ function SeedLibraryContent(): React.ReactElement {
                   className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 dark:focus:ring-offset-earth-800 disabled:opacity-50 flex items-center gap-2"
                 >
                   {isSearching ? (
-                    <Loader className="w-5 h-5 animate-spin" aria-hidden="true" />
+                    <Loader className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
                   ) : (
                     <Search className="w-5 h-5" aria-hidden="true" />
                   )}
@@ -546,7 +546,7 @@ function SeedLibraryContent(): React.ReactElement {
             )}
             {isSearching ? (
               <div className="flex items-center justify-center py-12">
-                <Loader className="w-8 h-8 animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
+                <Loader className="w-8 h-8 motion-safe:animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
               </div>
             ) : searchResults.length > 0 ? (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -580,7 +580,7 @@ function SeedLibraryContent(): React.ReactElement {
             )}
             {isLoadingPopular ? (
               <div className="flex items-center justify-center py-12">
-                <Loader className="w-8 h-8 animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
+                <Loader className="w-8 h-8 motion-safe:animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
               </div>
             ) : popularStrains.length > 0 ? (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -815,7 +815,7 @@ export default function SeedLibraryPage(): React.ReactElement {
   if (isCheckingStatus) {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center">
-        <Loader className="w-8 h-8 animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
+        <Loader className="w-8 h-8 motion-safe:animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
       </div>
     )
   }

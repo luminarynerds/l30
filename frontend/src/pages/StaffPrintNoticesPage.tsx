@@ -493,6 +493,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                   <select
                     value={noticeStatusFilter}
                     onChange={(e) => setNoticeStatusFilter(e.target.value as PrintNoticeStatus | "")}
+                    aria-label="Filter by notice status"
                     className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">All Statuses</option>
@@ -503,6 +504,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                   <select
                     value={noticeTypeFilter}
                     onChange={(e) => setNoticeTypeFilter(e.target.value as PrintNoticeType | "")}
+                    aria-label="Filter by notice type"
                     className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">All Types</option>
@@ -607,6 +609,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                 <select
                   value={batchStatusFilter}
                   onChange={(e) => setBatchStatusFilter(e.target.value as PrintNoticeBatchStatus | "")}
+                  aria-label="Filter by batch status"
                   className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="">All Statuses</option>

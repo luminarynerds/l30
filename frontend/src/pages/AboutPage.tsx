@@ -513,11 +513,11 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="flex items-center justify-center gap-6 text-sm text-earth-600 dark:text-earth-400">
-            <a href="mailto:howdy@littleschitt.com" className="flex items-center gap-2 hover:text-lsc-orange transition-colors">
+            <a href="mailto:howdy@littleschitt.com" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Mail className="w-4 h-4" />
               howdy@littleschitt.com
             </a>
-            <a href="tel:5551234567" className="flex items-center gap-2 hover:text-lsc-orange transition-colors">
+            <a href="tel:5551234567" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Phone className="w-4 h-4" />
               (555) 123-4567
             </a>

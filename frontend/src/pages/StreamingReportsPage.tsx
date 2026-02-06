@@ -115,7 +115,7 @@ export default function StreamingReportsPage() {
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
               >
                 {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                 ) : (
                   <RefreshCw className="w-4 h-4" />
                 )}
@@ -139,7 +139,7 @@ export default function StreamingReportsPage() {
       <div className="max-w-7xl mx-auto px-4 py-6">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
           </div>
         ) : report ? (
           <div className="space-y-6">

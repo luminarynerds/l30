@@ -5,7 +5,8 @@
  * controls for managing voice recognition.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import FocusTrap from 'focus-trap-react';
 import { Mic, MicOff, HelpCircle, X } from 'lucide-react';
 import { useVoiceControl } from '../hooks/useVoiceControl';
 import { useAccessibility } from '../hooks/useAccessibility';
@@ -26,6 +27,33 @@ export function VoiceControlIndicator() {
   });
 
   const [showHelp, setShowHelp] = useState(false);
+
+  // Handle Escape key for help modal
+  useEffect(() => {
+    if (!showHelp) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowHelp(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showHelp]);
+
+  // Lock body scroll when help modal is open
+  useEffect(() => {
+    if (showHelp) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [showHelp]);
 
   if (!settings.voiceControlEnabled || !isSupported) {
     return null;
@@ -98,6 +126,7 @@ export function VoiceControlIndicator() {
 
       {/* Help modal */}
       {showHelp && (
+        <FocusTrap active={showHelp} focusTrapOptions={{ escapeDeactivates: true }}>
         <div
           className="fixed inset-0 z-[10000] bg-black/50 flex items-center justify-center p-4"
           onClick={() => setShowHelp(false)}
@@ -157,6 +186,7 @@ export function VoiceControlIndicator() {
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
     </>
   );

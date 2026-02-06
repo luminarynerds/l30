@@ -126,7 +126,7 @@ export default function TechSupportPage(): React.ReactElement {
         {/* Loading State */}
         {loading && (
           <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-orange"></div>
+            <div className="inline-block motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-orange"></div>
             <p className="mt-4 text-lsc-dark dark:text-lsc-cream">Loading tech support information...</p>
           </div>
         )}

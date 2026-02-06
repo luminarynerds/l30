@@ -203,6 +203,7 @@ export default function StaffBookChallengesPage() {
               setStatusFilter(e.target.value as ChallengeStatus | '')
               setPage(1)
             }}
+            aria-label="Filter by challenge status"
             className="px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Statuses</option>
@@ -217,7 +218,7 @@ export default function StaffBookChallengesPage() {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center p-12">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : challengesData && challengesData.items.length > 0 ? (
           <>
@@ -490,7 +491,7 @@ function CreateChallengeModal({
               disabled={isLoading}
               className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
             >
-              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Create Challenge
             </button>
           </div>
@@ -727,7 +728,7 @@ function ChallengeDetailModal({
                 disabled={!newNote || isAddingNote}
                 className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
               >
-                {isAddingNote ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Add'}
+                {isAddingNote ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : 'Add'}
               </button>
             </div>
           </div>
@@ -746,7 +747,7 @@ function ChallengeDetailModal({
               disabled={isUpdating}
               className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
             >
-              {isUpdating && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isUpdating && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Save Changes
             </button>
           )}

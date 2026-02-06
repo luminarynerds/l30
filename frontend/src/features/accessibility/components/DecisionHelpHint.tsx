@@ -226,7 +226,7 @@ export function DecisionHelpHint({
     <div className={clsx('inline-flex items-center group relative', className)}>
       <button
         type="button"
-        className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-full"
+        className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-full"
         aria-label="Show hint"
         onMouseEnter={() => setIsExpanded(true)}
         onMouseLeave={() => setIsExpanded(false)}

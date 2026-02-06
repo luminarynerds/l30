@@ -138,7 +138,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
       </div>
     )
   }
@@ -481,7 +481,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                   disabled={isSaving}
                   className="flex-1 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                  {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
                   Create Project
                 </button>
               </div>

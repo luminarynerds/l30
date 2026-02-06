@@ -5,32 +5,38 @@ interface AdditionalTogglesProps {
   reduceMotion: boolean;
   readingGuide: boolean;
   focusMode: boolean;
+  dyslexiaFont: boolean;
   onHighContrastChange: (enabled: boolean) => void;
   onReduceMotionChange: (enabled: boolean) => void;
   onReadingGuideChange: (enabled: boolean) => void;
   onFocusModeChange: (enabled: boolean) => void;
+  onDyslexiaFontChange: (enabled: boolean) => void;
   labels: {
     highContrast: string;
     reduceMotion: string;
     readingGuide: string;
     focusMode: string;
+    dyslexiaFont: string;
+    dyslexiaFontDesc: string;
   };
 }
 
 /**
  * Additional accessibility toggles section
  * Groups miscellaneous accessibility features
- * Includes high contrast, reduce motion, reading guide, and focus mode
+ * Includes high contrast, reduce motion, reading guide, focus mode, and dyslexia font
  */
 export default function AdditionalToggles({
   highContrast,
   reduceMotion,
   readingGuide,
   focusMode,
+  dyslexiaFont,
   onHighContrastChange,
   onReduceMotionChange,
   onReadingGuideChange,
   onFocusModeChange,
+  onDyslexiaFontChange,
   labels
 }: AdditionalTogglesProps) {
   const toggles = [
@@ -38,45 +44,63 @@ export default function AdditionalToggles({
       id: "high-contrast-toggle",
       label: labels.highContrast,
       checked: highContrast,
-      onChange: onHighContrastChange
+      onChange: onHighContrastChange,
+      description: undefined as string | undefined
     },
     {
       id: "reduce-motion-toggle",
       label: labels.reduceMotion,
       checked: reduceMotion,
-      onChange: onReduceMotionChange
+      onChange: onReduceMotionChange,
+      description: undefined as string | undefined
     },
     {
       id: "reading-guide-toggle",
       label: labels.readingGuide,
       checked: readingGuide,
-      onChange: onReadingGuideChange
+      onChange: onReadingGuideChange,
+      description: undefined as string | undefined
     },
     {
       id: "focus-mode-toggle",
       label: labels.focusMode,
       checked: focusMode,
-      onChange: onFocusModeChange
+      onChange: onFocusModeChange,
+      description: undefined as string | undefined
+    },
+    {
+      id: "dyslexia-font-toggle",
+      label: labels.dyslexiaFont,
+      checked: dyslexiaFont,
+      onChange: onDyslexiaFontChange,
+      description: labels.dyslexiaFontDesc
     }
   ];
 
   return (
     <div className="space-y-3">
-      {toggles.map(({ id, label, checked, onChange }) => (
-        <div key={id} className="flex items-center justify-between">
-          <label
-            htmlFor={id}
-            className="text-sm font-medium text-gray-700 dark:text-gray-600"
-          >
-            {label}
-          </label>
-          <ToggleSwitch
-            id={id}
-            checked={checked}
-            onChange={onChange}
-            ariaLabel={label}
-            size="sm"
-          />
+      {toggles.map(({ id, label, checked, onChange, description }) => (
+        <div key={id}>
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor={id}
+              className="text-sm font-medium text-gray-700 dark:text-gray-600"
+            >
+              {label}
+            </label>
+            <ToggleSwitch
+              id={id}
+              checked={checked}
+              onChange={onChange}
+              ariaLabel={label}
+              size="sm"
+            />
+          </div>
+          {description && (
+            <p className="text-xs text-gray-500 dark:text-gray-600 mt-1">
+              {description}
+            </p>
+          )}
         </div>
       ))}
     </div>

@@ -528,7 +528,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {loading && (
           <div className="flex items-center justify-center py-16" role="status" aria-live="polite">
             <div className="flex flex-col items-center gap-3">
-              <Loader className="w-8 h-8 text-lsc-orange animate-spin" />
+              <Loader className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
               <p className="text-lsc-dark/70 font-medium">{getRandomLoadingMessage()}</p>
             </div>
           </div>
@@ -612,7 +612,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
                       {/* Publication Year */}
                       {item.publication_year && (
-                        <p className="text-xs text-lsc-dark/50">Published {item.publication_year}</p>
+                        <p className="text-xs text-lsc-dark/60">Published {item.publication_year}</p>
                       )}
 
                       {/* Divider */}

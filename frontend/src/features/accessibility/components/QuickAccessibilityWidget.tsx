@@ -6,6 +6,7 @@
  */
 
 import { useState, useCallback, useEffect, useRef } from 'react';
+import FocusTrap from 'focus-trap-react';
 import {
   Accessibility,
   X,

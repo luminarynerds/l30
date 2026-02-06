@@ -9,6 +9,7 @@
  * - Progress indicator
  */
 import { useState, useCallback, useEffect } from 'react';
+import FocusTrap from 'focus-trap-react';
 import { useNavigate } from 'react-router-dom';
 import {
   X,
@@ -191,6 +192,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
   if (!isOpen) return null;
 
   return (
+    <FocusTrap active={isOpen} focusTrapOptions={{ escapeDeactivates: true }}>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
@@ -304,7 +306,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
               className={clsx(
                 'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors',
                 isFirstStep
-                  ? 'text-lsc-dark/30 dark:text-lsc-cream/30 cursor-not-allowed'
+                  ? 'text-lsc-dark/60 dark:text-lsc-cream/60 cursor-not-allowed'
                   : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown'
               )}
               aria-disabled={isFirstStep}
@@ -338,5 +340,6 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
         </div>
       </div>
     </div>
+    </FocusTrap>
   );
 }

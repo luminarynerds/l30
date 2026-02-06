@@ -348,7 +348,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           </p>
           {isLoadingSubmissions ? (
             <div className="flex items-center justify-center py-8">
-              <Loader className="w-6 h-6 animate-spin text-lsc-orange" aria-hidden="true" />
+              <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
               <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading items...</span>
             </div>
           ) : (

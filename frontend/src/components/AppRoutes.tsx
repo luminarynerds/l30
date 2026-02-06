@@ -9,8 +9,10 @@ import RouteAnnouncer from './RouteAnnouncer'
 import RequireAuth from './RequireAuth'
 import RequireFeature from './RequireFeature'
 
+// Eagerly loaded — HomePage is above-the-fold / first paint
+import HomePage from '../pages/HomePage'
+
 // Lazy-loaded page components for code splitting
-const HomePage = lazy(() => import('../pages/HomePage'))
 const CatalogPage = lazy(() => import('../pages/CatalogPage'))
 const CatalogItemPage = lazy(() => import('../pages/CatalogItemPage'))
 const EventsPage = lazy(() => import('../pages/EventsPage'))
@@ -240,14 +242,14 @@ const PublicCommentsPage = lazy(() => import('../pages/board/PublicCommentsPage'
 // Shift Swap Board
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
 
-// Loading fallback component for Suspense
-function PageLoadingFallback() {
+// Loading fallback component for Suspense boundaries around code-split routes
+function RouteLoadingFallback() {
   const { t } = useTranslation()
   return (
-    <div className="min-h-screen flex items-center justify-center bg-cream-50">
+    <div className="flex items-center justify-center min-h-[50vh]" role="status" aria-label="Loading page">
       <div className="text-center">
-        <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-12 w-12 border-b-2 border-lsc-orange mx-auto mb-4"></div>
-        <p className="text-earth-600">{t('common.loading')}</p>
+        <div className="motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange mx-auto mb-4" aria-hidden="true" />
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('common.loading')}</p>
       </div>
     </div>
   )
@@ -259,7 +261,7 @@ export default function AppRoutes(): React.ReactElement {
       <BrowserRouter>
         <ScrollToTop />
         <RouteAnnouncer />
-        <Suspense fallback={<PageLoadingFallback />}>
+        <Suspense fallback={<RouteLoadingFallback />}>
           <Routes>
             {/* Auth routes (no layout) */}
             <Route path="/login" element={<LoginPage />} />

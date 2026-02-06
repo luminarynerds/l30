@@ -124,7 +124,7 @@ export default function StaffCertifications(): React.ReactElement {
   if (isLoading && !certifications.length) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 animate-spin text-lsc-orange" />
+        <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange" />
       </div>
     );
   }
@@ -189,12 +189,14 @@ export default function StaffCertifications(): React.ReactElement {
                 placeholder="Search staff or certifications..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search certifications"
                 className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as any)}
+              aria-label="Filter by certification type"
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="all">All Types</option>
@@ -207,6 +209,7 @@ export default function StaffCertifications(): React.ReactElement {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
+              aria-label="Filter by status"
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="all">All Status</option>
@@ -221,6 +224,7 @@ export default function StaffCertifications(): React.ReactElement {
                 setSortField(field as SortField);
                 setSortDirection(direction as SortDirection);
               }}
+              aria-label="Sort certifications"
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="expiration_date:asc">Expiration (Soonest)</option>
@@ -518,7 +522,7 @@ export default function StaffCertifications(): React.ReactElement {
                   disabled={createCertification.isPending}
                   className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
                 >
-                  {createCertification.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {createCertification.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   Add Certification
                 </button>
               </div>

@@ -213,7 +213,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
       </div>
     )
   }
@@ -529,7 +529,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   disabled={isSaving}
                   className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                  {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Plus className="w-4 h-4" />}
                   Create Hub
                 </button>
               </div>
@@ -592,7 +592,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   disabled={isSaving}
                   className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Power className="w-4 h-4" />}
+                  {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Power className="w-4 h-4" />}
                   Activate Now
                 </button>
               </div>

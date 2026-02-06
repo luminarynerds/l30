@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import FocusTrap from 'focus-trap-react'
 import { Clock, AlertTriangle, X } from 'lucide-react'
 
 interface SessionTimeoutWarningProps {
@@ -54,6 +55,7 @@ export default function SessionTimeoutWarning({
     : `${seconds} seconds`
 
   return (
+    <FocusTrap active={show} focusTrapOptions={{ escapeDeactivates: true }}>
     <div
       className="fixed bottom-20 right-4 max-w-md z-50 motion-safe:animate-in motion-safe:slide-in-from-right"
       role="alertdialog"
@@ -125,5 +127,6 @@ export default function SessionTimeoutWarning({
         </div>
       </div>
     </div>
+    </FocusTrap>
   )
 }

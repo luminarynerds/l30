@@ -585,7 +585,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
             >
               {triggerMutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin inline mr-2" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin inline mr-2" />
                   Triggering...
                 </>
               ) : (
@@ -718,7 +718,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
 
       {showPackage && isLoading && (
         <div className="mt-3 flex items-center justify-center gap-2 text-sm">
-          <Loader2 className="w-4 h-4 animate-spin" />
+          <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
           Loading response package...
         </div>
       )}
@@ -799,7 +799,7 @@ export default function StaffMedicalEmergencyPage() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin" />
       </div>
     );
   }
@@ -855,7 +855,7 @@ export default function StaffMedicalEmergencyPage() {
 
               {emergenciesLoading ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin" />
                 </div>
               ) : activeEmergencies && activeEmergencies.total_active > 0 ? (
                 <div className="grid gap-4">
@@ -884,7 +884,7 @@ export default function StaffMedicalEmergencyPage() {
 
                 {staffLoading ? (
                   <div className="flex items-center justify-center py-4">
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                   </div>
                 ) : trainedStaff && trainedStaff.length > 0 ? (
                   <div className="space-y-2">
@@ -920,7 +920,7 @@ export default function StaffMedicalEmergencyPage() {
 
                 {aedsLoading ? (
                   <div className="flex items-center justify-center py-4">
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                   </div>
                 ) : aeds && aeds.length > 0 ? (
                   <div className="space-y-2">
@@ -960,7 +960,7 @@ export default function StaffMedicalEmergencyPage() {
 
                 {kitsLoading ? (
                   <div className="flex items-center justify-center py-4">
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                   </div>
                 ) : firstAidKits && firstAidKits.length > 0 ? (
                   <div className="space-y-2">

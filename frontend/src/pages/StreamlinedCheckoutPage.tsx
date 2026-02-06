@@ -368,7 +368,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
     setCurrentBarcode(e.target.value);
   };
 
-  const handleBarcodeKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleBarcodeKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       if (mode === 'patron') {
@@ -423,7 +423,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                 type="text"
                 value={currentBarcode}
                 onChange={handleBarcodeChange}
-                onKeyPress={handleBarcodeKeyPress}
+                onKeyDown={handleBarcodeKeyDown}
                 placeholder="Scan patron card..."
                 disabled={isProcessing}
                 className="w-full px-6 py-4 text-xl border-2 border-indigo-300 rounded-lg focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:bg-gray-100"
@@ -515,7 +515,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                   type="text"
                   value={currentBarcode}
                   onChange={handleBarcodeChange}
-                  onKeyPress={handleBarcodeKeyPress}
+                  onKeyDown={handleBarcodeKeyDown}
                   placeholder="Scan item barcode..."
                   disabled={isProcessing}
                   className="w-full px-6 py-6 text-2xl font-bold text-center border-2 border-green-300 rounded-lg focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"

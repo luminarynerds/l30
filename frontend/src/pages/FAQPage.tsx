@@ -116,6 +116,13 @@ export default function FAQPage(): React.ReactElement {
         ))}
       </section>
 
+      {/* Screen reader announcement for filter results */}
+      <div role="status" aria-live="polite" className="sr-only">
+        {activeCategory
+          ? `Showing ${displayCategories.reduce((acc, cat) => acc + cat.items.length, 0)} questions in ${faqCategories.find(c => c.id === activeCategory)?.title || 'selected'} category`
+          : ''}
+      </div>
+
       {/* FAQ Categories */}
       <section className="space-y-8">
         {displayCategories.length === 0 ? (
