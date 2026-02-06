@@ -185,7 +185,7 @@ class TechAssistanceBooking(Base):
     canceller = relationship("User", foreign_keys=[cancelled_by])
     session_notes = relationship("TechSessionNote", back_populates="booking", cascade="all, delete-orphan")
     resources = relationship("TechResourceHandout", back_populates="booking")
-    follow_ups = relationship("TechFollowUpBooking", back_populates="original_booking")
+    follow_ups = relationship("TechFollowUpBooking", foreign_keys="[TechFollowUpBooking.original_booking_id]", back_populates="original_booking")
     impact_tracking = relationship("TechSkillImpact", back_populates="booking", uselist=False, cascade="all, delete-orphan")
 
     __table_args__ = (
@@ -333,6 +333,9 @@ class TechResourceHandout(Base):
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    booking = relationship("TechAssistanceBooking", back_populates="resources")
 
 
 class TechSkillImpact(Base):
