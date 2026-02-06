@@ -7,7 +7,7 @@ import {
   Save,
   RefreshCw,
   Mail,
-  Toggle2,
+  ToggleRight,
   AlertCircle,
   Send,
   Eye,
@@ -308,7 +308,7 @@ export default function AdminEmailNotificationConfigPage() {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Toggle2 className="w-6 h-6 text-yellow-600" />
+              <ToggleRight className="w-6 h-6 text-yellow-600" />
               <div>
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                   Enable Email Notifications Globally
