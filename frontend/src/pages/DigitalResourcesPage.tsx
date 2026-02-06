@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   Smartphone, Monitor, Newspaper, GraduationCap, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
-  Sparkles, Clock, Zap, Bot, ExternalLink, Shield
+  Sparkles, Clock, Zap, Bot, ExternalLink, Shield, TriangleAlert
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
@@ -42,22 +42,22 @@ interface Resource {
 const startHereResources: Resource[] = [
   {
     name: 'Libby by OverDrive',
-    description: 'eBooks, audiobooks, and magazines from the state consortium.',
+    description: 'Ending April 1 — Finish any checkouts before then. See Hoopla for an alternative.',
     icon: Smartphone,
-    badge: 'Has waitlists',
-    badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
-    details: 'Access to 45,000+ eBooks and 22,000+ audiobooks. Download the Libby app or read in your browser. Popular titles may have waitlists.',
+    badge: 'Ending April 1',
+    badgeColor: 'text-red-600 dark:text-red-400',
+    details: 'We are ending our contract with OverDrive due to concerns about patron privacy, restrictive licensing terms, and rising costs. Libby will stop working on April 1, 2025. Please finish any checkouts before that date. Hoopla offers eBooks and audiobooks with no waitlists.',
     timeEstimate: '5 minutes',
     difficulty: 'easy',
     accountRequirements: 'Library card number only',
     deviceSupport: 'Desktop + Mobile + App',
-    features: ['45,000+ eBooks', '22,000+ audiobooks', 'Magazines', 'Waitlists for popular titles', 'Instant access to many titles'],
+    features: ['Service ending April 1, 2025', 'Finish checkouts before cutoff', 'Hoopla is a great alternative', 'No new holds recommended'],
     offlineAccess: true,
     privacyPolicyUrl: 'https://www.overdrive.com/policies/privacy-policy',
     exitStrategy: {
       service: 'Libby',
-      steps: ['Simply stop using the app or browser', 'No account cancellation needed', 'Items automatically return after lending period'],
-      timeline: 'Your account remains on file indefinitely, borrowing period is typically 14-21 days',
+      steps: ['Finish any current checkouts before April 1', 'Downloaded items will stop working after April 1', 'No account cancellation needed on your end'],
+      timeline: 'Service ends April 1, 2025. All access will be removed at that time.',
     },
   },
   {
@@ -442,10 +442,31 @@ export default function DigitalResourcesPage(): React.ReactElement {
         </p>
       </div>
 
+      {/* OverDrive Closure Notice */}
+      <div className="bg-red-50 dark:bg-red-900/20 border-2 border-red-300 dark:border-red-800 rounded-xl p-5">
+        <div className="flex gap-4">
+          <TriangleAlert aria-hidden="true" className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <div className="space-y-2">
+            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              OverDrive (Libby) Is Going Away April 1
+            </h2>
+            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
+              We've made the difficult decision to end our contract with OverDrive. After careful review, we found that OverDrive's privacy practices don't meet the standards we believe our patrons deserve, the licensing terms increasingly favor the publisher over the library, and the rising costs make it harder to justify when better alternatives exist.
+            </p>
+            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
+              <strong>Libby will stop working on April 1, 2025.</strong> Any items you have checked out will need to be finished before then. Holds will not be fulfilled after that date.
+            </p>
+            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
+              <strong>What to use instead:</strong> Hoopla has eBooks, audiobooks, and more with no waitlists. Our physical collection is always here too. We're also exploring new digital lending options that better respect your privacy—stay tuned.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Simple decision helper - reduces cognitive load */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 text-center">
         <p className="text-base text-lsc-dark dark:text-lsc-cream">
-          <strong>Not sure where to start?</strong> Libby for reading. Hoopla for watching. That's the whole strategy.
+          <strong>Not sure where to start?</strong> Hoopla for reading and watching. That's the whole strategy.
         </p>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           (The other stuff is great too, but nobody's keeping score.)
