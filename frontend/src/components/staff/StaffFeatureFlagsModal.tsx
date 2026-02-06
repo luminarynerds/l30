@@ -74,6 +74,11 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
       label: 'Self-Checkout',
       description: 'Patron self-checkout functionality',
     },
+    {
+      key: 'seed_library_enabled' as const,
+      label: 'Seed Library',
+      description: 'Cannabis strain information and seed library (21+ age verified)',
+    },
   ];
 
   const handleToggleFeature = async (featureKey: keyof OrganizationFeatures) => {
