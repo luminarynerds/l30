@@ -512,9 +512,8 @@ async def assign_tag_to_patron(
     )
 
 
-@router.get("/patrons/{patron_id}/tags/{tag_id}", status_code=status.HTTP_204_NO_CONTENT)
-@limiter.limit("60/minute")
 @router.delete("/patrons/{patron_id}/tags/{tag_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.get("/patrons/{patron_id}/tags/{tag_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("60/minute")
 async def remove_tag_from_patron(
     request: Request,
@@ -539,9 +538,8 @@ async def remove_tag_from_patron(
     await db.commit()
 
 
-@router.get("/tags/bulk-assign", response_model=BulkTagAssignmentResponse)
-@limiter.limit("10/minute")
 @router.post("/tags/bulk-assign", response_model=BulkTagAssignmentResponse)
+@router.get("/tags/bulk-assign", response_model=BulkTagAssignmentResponse)
 @limiter.limit("10/minute")
 async def bulk_assign_tag(
     request: Request,
@@ -807,9 +805,8 @@ async def delete_group(
 # =============================================================================
 
 
-@router.get("/patron-groups/{group_id}/members", response_model=GroupMemberResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("60/minute")
 @router.post("/patron-groups/{group_id}/members", response_model=GroupMemberResponse, status_code=status.HTTP_201_CREATED)
+@router.get("/patron-groups/{group_id}/members", response_model=GroupMemberResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("60/minute")
 async def add_group_member(
     request: Request,
@@ -878,9 +875,8 @@ async def add_group_member(
     )
 
 
-@router.get("/patron-groups/{group_id}/members/bulk", response_model=BulkMemberAddResponse)
-@limiter.limit("10/minute")
 @router.post("/patron-groups/{group_id}/members/bulk", response_model=BulkMemberAddResponse)
+@router.get("/patron-groups/{group_id}/members/bulk", response_model=BulkMemberAddResponse)
 @limiter.limit("10/minute")
 async def bulk_add_group_members(
     request: Request,
@@ -948,9 +944,8 @@ async def bulk_add_group_members(
     )
 
 
-@router.get("/patron-groups/{group_id}/members/{patron_id}", status_code=status.HTTP_204_NO_CONTENT)
-@limiter.limit("60/minute")
 @router.delete("/patron-groups/{group_id}/members/{patron_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.get("/patron-groups/{group_id}/members/{patron_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("60/minute")
 async def remove_group_member(
     request: Request,
@@ -1049,9 +1044,8 @@ async def get_group_stats(
     )
 
 
-@router.get("/patron-groups/{group_id}/message", response_model=GroupMessageResponse)
-@limiter.limit("5/minute")
 @router.post("/patron-groups/{group_id}/message", response_model=GroupMessageResponse)
+@router.get("/patron-groups/{group_id}/message", response_model=GroupMessageResponse)
 @limiter.limit("5/minute")
 async def send_group_message(
     request: Request,
