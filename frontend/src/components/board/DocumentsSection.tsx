@@ -187,9 +187,9 @@ export default function DocumentsSection({
 
   const filteredDocuments = documents.filter((doc) => {
     const matchesSearch =
-      doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.filename.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.description?.toLowerCase().includes(searchQuery.toLowerCase())
+      (doc.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (doc.filename || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (doc.description || '').toLowerCase().includes(searchQuery.toLowerCase())
     const matchesType = filterType === 'All' || doc.document_type === filterType
     const matchesStatus =
       statusFilter === 'all' ? true : doc.status === statusFilter

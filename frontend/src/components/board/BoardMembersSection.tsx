@@ -125,9 +125,9 @@ export default function BoardMembersSection({
   const filteredMembers = members.filter((member) => {
     const query = searchQuery.toLowerCase()
     return (
-      member.first_name.toLowerCase().includes(query) ||
-      member.last_name.toLowerCase().includes(query) ||
-      member.email.toLowerCase().includes(query)
+      (member.first_name || '').toLowerCase().includes(query) ||
+      (member.last_name || '').toLowerCase().includes(query) ||
+      (member.email || '').toLowerCase().includes(query)
     )
   })
 
