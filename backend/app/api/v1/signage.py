@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from ...core.database import get_db
 from ...models import User
-from ...core.auth import get_current_user, require_role
+from .dependencies import get_current_user, require_staff, require_admin, require_director
 from ...services.signage_service import (
     SignageService,
     SignageContentService,
@@ -236,7 +236,7 @@ router = APIRouter(prefix="/signage", tags=["signage"])
 async def create_signage_display(
     request: SignageDisplayCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new signage display."""
     service = SignageService(db)
@@ -298,7 +298,7 @@ async def update_display(
     display_id: int,
     request: SignageDisplayUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Update a signage display."""
     service = SignageService(db)
@@ -314,7 +314,7 @@ async def update_display(
 async def delete_display(
     display_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["admin"])),
+    current_user: User = Depends(require_admin),
 ):
     """Delete a signage display."""
     service = SignageService(db)
@@ -346,7 +346,7 @@ async def record_heartbeat(
 async def create_content(
     request: SignageContentCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Create new signage content."""
     service = SignageContentService(db)
@@ -409,7 +409,7 @@ async def update_content(
     content_id: int,
     request: SignageContentUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Update content (draft only)."""
     service = SignageContentService(db)
@@ -428,7 +428,7 @@ async def update_content(
 async def submit_for_approval(
     content_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Submit content for approval workflow."""
     service = SignageContentService(db)
@@ -446,7 +446,7 @@ async def submit_for_approval(
 async def approve_content(
     content_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["admin", "director"])),
+    current_user: User = Depends(require_director),
 ):
     """Approve content for display."""
     service = SignageContentService(db)
@@ -462,7 +462,7 @@ async def reject_content(
     content_id: int,
     reason: str = Query(...),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["admin", "director"])),
+    current_user: User = Depends(require_director),
 ):
     """Reject content with reason."""
     service = SignageContentService(db)
@@ -477,7 +477,7 @@ async def reject_content(
 async def delete_content(
     content_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["admin"])),
+    current_user: User = Depends(require_admin),
 ):
     """Delete content (unscheduled only)."""
     service = SignageContentService(db)
@@ -498,7 +498,7 @@ async def delete_content(
 async def create_template(
     request: SignageTemplateCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new signage template."""
     service = SignageTemplateService(db)
@@ -553,7 +553,7 @@ async def list_templates(
 async def delete_template(
     template_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["admin"])),
+    current_user: User = Depends(require_admin),
 ):
     """Delete a template."""
     service = SignageTemplateService(db)
@@ -571,7 +571,7 @@ async def delete_template(
 async def schedule_content(
     request: SignageScheduleCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Schedule content on a display."""
     service = SignageScheduleService(db)
@@ -628,7 +628,7 @@ async def update_schedule(
     schedule_id: int,
     request: dict,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Update a schedule."""
     service = SignageScheduleService(db)
@@ -643,7 +643,7 @@ async def update_schedule(
 async def delete_schedule(
     schedule_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["admin"])),
+    current_user: User = Depends(require_admin),
 ):
     """Delete a schedule."""
     service = SignageScheduleService(db)
@@ -661,7 +661,7 @@ async def delete_schedule(
 async def create_emergency_message(
     request: SignageEmergencyMessageCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Create an emergency message (overrides all content)."""
     service = SignageEmergencyService(db)
@@ -697,7 +697,7 @@ async def get_active_emergency_messages(
 async def deactivate_emergency_message(
     message_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Deactivate an emergency message."""
     service = SignageEmergencyService(db)
@@ -762,7 +762,7 @@ async def get_content_analytics(
 async def create_wayfinding_node(
     request: SignageWayfinderNodeCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Create a wayfinding node for directory displays."""
     service = SignageWayfinderService(db)
@@ -814,7 +814,7 @@ async def get_wayfinding_node(
 @router.get("/status")
 async def signage_system_status(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(["staff", "admin"])),
+    current_user: User = Depends(require_staff),
 ):
     """Get overall signage system status."""
     service = SignageService(db)
