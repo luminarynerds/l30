@@ -182,6 +182,18 @@ class ParentGuardianConsentService:
         return consent
 
     @staticmethod
+    async def get_consent(
+        db: AsyncSession,
+        volunteer_id: int
+    ) -> Optional[ParentGuardianConsent]:
+        """Get parent/guardian consent for a volunteer."""
+        result = await db.execute(
+            select(ParentGuardianConsent)
+            .where(ParentGuardianConsent.volunteer_id == volunteer_id)
+        )
+        return result.scalar_one_or_none()
+
+    @staticmethod
     async def approve_consent(
         db: AsyncSession,
         volunteer_id: int,
@@ -476,6 +488,19 @@ class SchoolVerificationLetterService:
         await db.refresh(letter)
         return letter
 
+    @staticmethod
+    async def get_volunteer_letters(
+        db: AsyncSession,
+        volunteer_id: int
+    ) -> List[SchoolVerificationLetter]:
+        """Get all verification letters for a volunteer."""
+        result = await db.execute(
+            select(SchoolVerificationLetter)
+            .where(SchoolVerificationLetter.volunteer_id == volunteer_id)
+            .order_by(SchoolVerificationLetter.request_date.desc())
+        )
+        return result.scalars().all()
+
 
 class MentorshipService:
     """Service for managing mentorship pairings."""
@@ -535,6 +560,45 @@ class MentorshipService:
         pairing.mentor_feedback = mentor_feedback
         pairing.mentee_feedback = mentee_feedback
 
+        await db.commit()
+        await db.refresh(pairing)
+        return pairing
+
+    @staticmethod
+    async def get_volunteer_pairings(
+        db: AsyncSession,
+        volunteer_id: int
+    ) -> List[MentorshipPairing]:
+        """Get all mentorship pairings for a volunteer (as mentor or mentee)."""
+        result = await db.execute(
+            select(MentorshipPairing).where(
+                or_(
+                    MentorshipPairing.mentor_id == volunteer_id,
+                    MentorshipPairing.mentee_id == volunteer_id
+                )
+            ).order_by(MentorshipPairing.paired_date.desc())
+        )
+        return result.scalars().all()
+
+    @staticmethod
+    async def update_pairing(
+        db: AsyncSession,
+        pairing_id: int,
+        data: dict
+    ) -> MentorshipPairing:
+        """Update a mentorship pairing."""
+        result = await db.execute(
+            select(MentorshipPairing).where(MentorshipPairing.id == pairing_id)
+        )
+        pairing = result.scalar_one_or_none()
+        if not pairing:
+            raise ValueError("Pairing not found")
+
+        for key, value in data.items():
+            if value is not None:
+                setattr(pairing, key, value)
+
+        pairing.updated_at = datetime.now(timezone.utc)
         await db.commit()
         await db.refresh(pairing)
         return pairing
@@ -626,9 +690,34 @@ class TeenAchievementService:
 
         return awarded
 
+    @staticmethod
+    async def get_volunteer_achievements(
+        db: AsyncSession,
+        volunteer_id: int
+    ) -> List[TeenAchievement]:
+        """Get all achievements for a volunteer."""
+        result = await db.execute(
+            select(TeenAchievement)
+            .where(TeenAchievement.volunteer_id == volunteer_id)
+            .order_by(TeenAchievement.earned_date.desc())
+        )
+        return result.scalars().all()
+
 
 class TeenAdvisoryBoardService:
     """Service for teen advisory board."""
+
+    @staticmethod
+    async def list_board_members(
+        db: AsyncSession
+    ) -> List[TeenAdvisoryBoardMember]:
+        """List all active teen advisory board members."""
+        result = await db.execute(
+            select(TeenAdvisoryBoardMember)
+            .where(TeenAdvisoryBoardMember.is_active == True)
+            .order_by(TeenAdvisoryBoardMember.joined_date.desc())
+        )
+        return result.scalars().all()
 
     @staticmethod
     async def add_board_member(
@@ -698,3 +787,16 @@ class SummerReadingHelperService:
         await db.commit()
         await db.refresh(assignment)
         return assignment
+
+    @staticmethod
+    async def get_volunteer_assignments(
+        db: AsyncSession,
+        volunteer_id: int
+    ) -> List[SummerReadingHelperAssignment]:
+        """Get all summer reading assignments for a volunteer."""
+        result = await db.execute(
+            select(SummerReadingHelperAssignment)
+            .where(SummerReadingHelperAssignment.volunteer_id == volunteer_id)
+            .order_by(SummerReadingHelperAssignment.summer_year.desc())
+        )
+        return result.scalars().all()

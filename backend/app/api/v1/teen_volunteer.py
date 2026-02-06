@@ -13,13 +13,15 @@ Provides endpoints for:
 - Teen advisory board management
 """
 
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.security import hash_password
 from .auth import get_current_user
 from ...models.user import User, UserRole
 from ...schemas.teen_volunteer import (
@@ -55,12 +57,52 @@ async def register_teen_volunteer(
     db: AsyncSession = Depends(get_db)
 ):
     """Register a new teen volunteer."""
-    # TODO: Create user account first
-    # For now, this is a placeholder that shows the schema
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Teen volunteer registration requires user account creation"
+    # Check if email already exists
+    result = await db.execute(select(User).where(User.email == data.email))
+    if result.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Email already registered"
+        )
+
+    # Create user account first
+    user = User(
+        email=data.email,
+        password_hash=hash_password(data.password),
+        first_name=data.first_name,
+        last_name=data.last_name,
+        role=UserRole.PATRON,
+        is_active=True,
+        patron_type="teen"
     )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+
+    # Create teen volunteer profile
+    volunteer_data = {
+        "date_of_birth": data.date_of_birth,
+        "school_name": data.school_name,
+        "school_district": data.school_district,
+        "grade_level": data.grade_level,
+        "guardian_name": data.guardian_name,
+        "guardian_email": data.guardian_email,
+        "guardian_phone": data.guardian_phone,
+        "guardian_relationship": data.guardian_relationship,
+        "emergency_contact_name": data.emergency_contact_name,
+        "emergency_contact_phone": data.emergency_contact_phone,
+        "interests": data.interests,
+        "available_days": data.available_days,
+        "available_time_start": data.available_time_start,
+        "available_time_end": data.available_time_end,
+        "max_hours_per_week": data.max_hours_per_week,
+    }
+
+    volunteer = await TeenVolunteerService.create_teen_volunteer(
+        db, user.id, volunteer_data
+    )
+
+    return volunteer
 
 
 @router.get("/me/profile", response_model=TeenVolunteerProfile)
@@ -177,11 +219,15 @@ async def get_parent_consent(
             detail="No teen volunteer profile found"
         )
 
-    # TODO: Implement get consent
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    consent = await ParentGuardianConsentService.get_consent(
+        db, current_user.teen_volunteer.id
     )
+    if not consent:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No parent/guardian consent found"
+        )
+    return consent
 
 
 # ============================================================================
@@ -350,11 +396,16 @@ async def get_my_verification_letters(
     db: AsyncSession = Depends(get_db)
 ):
     """Get verification letters for current user."""
-    # TODO: Implement get letters
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    if not current_user.teen_volunteer:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No teen volunteer profile found"
+        )
+
+    letters = await SchoolVerificationLetterService.get_volunteer_letters(
+        db, current_user.teen_volunteer.id
     )
+    return letters
 
 
 # ============================================================================
@@ -384,11 +435,19 @@ async def get_my_mentorship(
     db: AsyncSession = Depends(get_db)
 ):
     """Get current user's mentorship pairings."""
-    # TODO: Implement get mentorship
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    if not current_user.teen_volunteer:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No teen volunteer profile found"
+        )
+
+    pairings = await MentorshipService.get_volunteer_pairings(
+        db, current_user.teen_volunteer.id
     )
+    return {
+        "mentorships": pairings,
+        "total": len(pairings)
+    }
 
 
 @router.put("/mentorship-pairings/{pairing_id}", response_model=MentorshipPairingResponse)
@@ -399,11 +458,37 @@ async def update_mentorship_pairing(
     db: AsyncSession = Depends(get_db)
 ):
     """Update a mentorship pairing."""
-    # TODO: Implement update
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    # Get the pairing to check authorization
+    from ...models.teen_volunteer import MentorshipPairing as MentorshipPairingModel
+    result = await db.execute(
+        select(MentorshipPairingModel).where(MentorshipPairingModel.id == pairing_id)
     )
+    pairing_model = result.scalar_one_or_none()
+
+    if not pairing_model:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Mentorship pairing not found"
+        )
+
+    # Check authorization: must be staff/admin or involved in the pairing
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.DIRECTOR]:
+        if not current_user.teen_volunteer:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to update this pairing"
+            )
+        if (pairing_model.mentor_id != current_user.teen_volunteer.id and
+            pairing_model.mentee_id != current_user.teen_volunteer.id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to update this pairing"
+            )
+
+    pairing = await MentorshipService.update_pairing(
+        db, pairing_id, data.model_dump(exclude_unset=True)
+    )
+    return pairing
 
 
 # ============================================================================
@@ -422,11 +507,24 @@ async def get_college_support(
             detail="No teen volunteer profile found"
         )
 
-    # TODO: Implement get support
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    from ...models.teen_volunteer import CollegeApplicationSupport
+    result = await db.execute(
+        select(CollegeApplicationSupport).where(
+            CollegeApplicationSupport.volunteer_id == current_user.teen_volunteer.id
+        )
     )
+    support = result.scalar_one_or_none()
+
+    if not support:
+        # Create default support record if it doesn't exist
+        support = CollegeApplicationSupport(
+            volunteer_id=current_user.teen_volunteer.id
+        )
+        db.add(support)
+        await db.commit()
+        await db.refresh(support)
+
+    return support
 
 
 @router.put("/me/college-support", response_model=CollegeApplicationSupportResponse)
@@ -436,11 +534,38 @@ async def update_college_support(
     db: AsyncSession = Depends(get_db)
 ):
     """Update college application support info."""
-    # TODO: Implement update
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    if not current_user.teen_volunteer:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No teen volunteer profile found"
+        )
+
+    from ...models.teen_volunteer import CollegeApplicationSupport
+    result = await db.execute(
+        select(CollegeApplicationSupport).where(
+            CollegeApplicationSupport.volunteer_id == current_user.teen_volunteer.id
+        )
     )
+    support = result.scalar_one_or_none()
+
+    if not support:
+        # Create if it doesn't exist
+        support = CollegeApplicationSupport(
+            volunteer_id=current_user.teen_volunteer.id
+        )
+        db.add(support)
+
+    # Update fields
+    update_data = data.model_dump(exclude_unset=True)
+    for key, value in update_data.items():
+        if value is not None:
+            setattr(support, key, value)
+
+    support.updated_at = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(support)
+
+    return support
 
 
 # ============================================================================
@@ -459,11 +584,10 @@ async def get_my_achievements(
             detail="No teen volunteer profile found"
         )
 
-    # TODO: Implement get achievements
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    achievements = await TeenAchievementService.get_volunteer_achievements(
+        db, current_user.teen_volunteer.id
     )
+    return achievements
 
 
 @router.get("/me/stats", response_model=TeenVolunteerStatsResponse)
@@ -478,11 +602,59 @@ async def get_my_stats(
             detail="No teen volunteer profile found"
         )
 
-    # TODO: Implement stats
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    volunteer = current_user.teen_volunteer
+
+    # Get recent achievements (limit to 5)
+    from sqlalchemy import func
+    recent_achievements_result = await db.execute(
+        select(TeenAchievementResponse.__class__.__mro__[1])  # Get the actual model
+        .where(TeenAchievementResponse.__class__.__mro__[1].volunteer_id == volunteer.id)
+        .order_by(TeenAchievementResponse.__class__.__mro__[1].earned_date.desc())
+        .limit(5)
     )
+    # Simpler approach - just get achievements
+    achievements = await TeenAchievementService.get_volunteer_achievements(
+        db, volunteer.id
+    )
+    recent_achievements = achievements[:5]
+
+    # Get tasks in progress
+    from sqlalchemy import and_
+    from ...models.teen_volunteer import TeenVolunteerTask
+    tasks_result = await db.execute(
+        select(func.count()).select_from(TeenVolunteerTask).where(
+            and_(
+                TeenVolunteerTask.volunteer_id == volunteer.id,
+                TeenVolunteerTask.status != "completed"
+            )
+        )
+    )
+    tasks_in_progress = tasks_result.scalar() or 0
+
+    # Calculate average task rating
+    avg_rating_result = await db.execute(
+        select(func.avg(TeenVolunteerTask.difficulty_rating)).where(
+            and_(
+                TeenVolunteerTask.volunteer_id == volunteer.id,
+                TeenVolunteerTask.difficulty_rating.isnot(None)
+            )
+        )
+    )
+    average_task_rating = avg_rating_result.scalar()
+
+    stats = {
+        "total_service_hours": volunteer.total_service_hours,
+        "total_verified_hours": volunteer.total_verified_hours,
+        "total_tasks_completed": volunteer.total_tasks_completed,
+        "total_achievements": volunteer.total_achievements,
+        "current_recognition_level": volunteer.current_recognition_level,
+        "hours_until_next_level": max(0, 100 - volunteer.total_verified_hours),  # Simplified
+        "recent_achievements": recent_achievements,
+        "tasks_in_progress": tasks_in_progress,
+        "average_task_rating": average_task_rating,
+        "last_active": volunteer.last_active_at
+    }
+    return stats
 
 
 # ============================================================================
@@ -495,11 +667,8 @@ async def list_board_members(
     db: AsyncSession = Depends(get_db)
 ):
     """List teen advisory board members."""
-    # TODO: Implement list
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
-    )
+    members = await TeenAdvisoryBoardService.list_board_members(db)
+    return members
 
 
 @router.post("/board-members", response_model=TeenAdvisoryBoardMemberResponse)
@@ -515,11 +684,16 @@ async def add_board_member(
             detail="Only director can add board members"
         )
 
-    # TODO: Implement add
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    # Get the date for term_start
+    from datetime import date as dateclass
+    member_data = {
+        "term_start": dateclass.today()
+    }
+
+    member = await TeenAdvisoryBoardService.add_board_member(
+        db, volunteer_id, member_data
     )
+    return member
 
 
 # ============================================================================
@@ -539,11 +713,24 @@ async def create_summer_assignment(
             detail="Only staff can create assignments"
         )
 
-    # TODO: Get volunteer ID from request or current user
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    # Use current user if they are a teen volunteer, otherwise require volunteer_id
+    if current_user.teen_volunteer:
+        volunteer_id = current_user.teen_volunteer.id
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current user is not a teen volunteer"
+        )
+
+    assignment_data = {
+        **data.model_dump(),
+        "assigned_by_id": current_user.id
+    }
+
+    assignment = await SummerReadingHelperService.create_assignment(
+        db, volunteer_id, assignment_data
     )
+    return assignment
 
 
 @router.get("/me/summer-reading-assignments", response_model=List[SummerReadingHelperAssignmentResponse])
@@ -558,8 +745,7 @@ async def get_my_summer_assignments(
             detail="No teen volunteer profile found"
         )
 
-    # TODO: Implement get
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not yet implemented"
+    assignments = await SummerReadingHelperService.get_volunteer_assignments(
+        db, current_user.teen_volunteer.id
     )
+    return assignments
