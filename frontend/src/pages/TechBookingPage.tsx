@@ -34,7 +34,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useAuth } from '../contexts/AuthContext''
+import { useAuth } from '../contexts/AuthContext'
 
 export function TechBookingPage() {
   const { user } = useAuth()

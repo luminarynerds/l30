@@ -22,7 +22,7 @@ from ...schemas.tech_booking import (
     TechVolunteerTutorResponse, TechVolunteerTutorUpdate,
 )
 from ...services import tech_booking_service
-from .auth import get_current_user, require_role
+from .dependencies import get_current_user, require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ async def register_staff_expertise(
     request: Request,
     staff_data: TechAssistanceStaffCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """Register or update staff expertise for tech assistance."""
     # Check if staff expertise already exists
@@ -81,7 +81,7 @@ async def register_staff_expertise(
 async def get_my_expertise(
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """Get current staff member's tech expertise."""
     result = await db.execute(
@@ -105,7 +105,7 @@ async def update_staff_expertise(
     staff_id: int,
     update_data: TechAssistanceStaffUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """Update staff expertise."""
     result = await db.execute(
@@ -160,7 +160,7 @@ async def list_all_bookings(
     start_date: datetime | None = Query(None, description="Filter from date"),
     end_date: datetime | None = Query(None, description="Filter to date"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """List all tech assistance bookings (staff only)."""
     query = select(TechAssistanceBooking)
@@ -193,7 +193,7 @@ async def list_my_assigned_bookings(
     status_filter: str | None = Query(None, description="Filter by status"),
     date: datetime | None = Query(None, description="Filter by date"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """List tech bookings assigned to current staff member."""
     # Get staff expertise record
@@ -236,7 +236,7 @@ async def assign_staff_to_booking(
     booking_id: int,
     assignment_data: dict,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """Assign a staff member to a booking or update booking status."""
     result = await db.execute(
@@ -296,7 +296,7 @@ async def add_resource_handout(
     booking_id: int,
     resource_data: TechResourceHandoutCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """Add a resource handout to a booking."""
     result = await db.execute(
@@ -333,7 +333,7 @@ async def send_resources_to_patron(
     request: Request,
     booking_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """Send all resource handouts to patron."""
     result = await db.execute(
@@ -381,7 +381,7 @@ async def register_volunteer_tutor(
     request: Request,
     tutor_data: TechVolunteerTutorCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """Register a new volunteer tutor."""
     tutor = TechVolunteerTutor(
@@ -408,7 +408,7 @@ async def list_volunteer_tutors(
     request: Request,
     status_filter: str | None = Query(None, description="Filter by approval status"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """List volunteer tutors (staff only)."""
     query = select(TechVolunteerTutor)
@@ -429,7 +429,7 @@ async def update_volunteer_tutor(
     tutor_id: int,
     update_data: TechVolunteerTutorUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """Update volunteer tutor information or approval status."""
     result = await db.execute(
@@ -471,7 +471,7 @@ async def approve_volunteer_tutor(
     request: Request,
     tutor_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """Approve a volunteer tutor."""
     result = await db.execute(
@@ -506,7 +506,7 @@ async def get_staff_workload(
     start_date: datetime | None = Query(None, description="Start date"),
     end_date: datetime | None = Query(None, description="End date"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.staff)),
+    current_user: User = Depends(require_staff),
 ):
     """Get staff workload statistics."""
     if not staff_id:
