@@ -3,6 +3,7 @@ import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext
 import api from '../services/api';
 import toast from 'react-hot-toast';
 import { Settings, Save, RefreshCw } from 'lucide-react';
+import { AdminLayout } from '../components/admin/AdminLayout';
 
 export default function AdminOrganizationFeaturesPage() {
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
@@ -69,13 +70,14 @@ export default function AdminOrganizationFeaturesPage() {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
-      <div className="flex items-center gap-3 mb-6">
-        <Settings className="w-8 h-8 text-yellow-600" />
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-          Organization Features
-        </h1>
-      </div>
+    <AdminLayout title="Organization Features">
+      <div className="max-w-4xl mx-auto p-6 space-y-6">
+        <div className="flex items-center gap-3 mb-6">
+          <Settings className="w-8 h-8 text-yellow-600" />
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+            Organization Features
+          </h1>
+        </div>
 
       <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
         <p className="text-sm text-yellow-800 dark:text-yellow-200">
@@ -199,6 +201,7 @@ export default function AdminOrganizationFeaturesPage() {
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
       </div>
-    </div>
+      </div>
+    </AdminLayout>
   );
 }
