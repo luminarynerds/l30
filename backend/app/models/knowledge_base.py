@@ -129,7 +129,7 @@ class StaffKnowledgeArticle(Base):
         cascade="all, delete-orphan"
     )
     flags = relationship(
-        "ContentFlag",
+        "KnowledgeContentFlag",
         back_populates="article",
         cascade="all, delete-orphan"
     )
@@ -316,12 +316,12 @@ class ArticleBookmark(Base):
         return f"<ArticleBookmark(user_id={self.user_id}, article_id={self.article_id})>"
 
 
-class ContentFlag(Base):
+class KnowledgeContentFlag(Base):
     """
     Flag outdated or problematic content for review.
     """
 
-    __tablename__ = "content_flags"
+    __tablename__ = "knowledge_content_flags"
 
     id = Column(Integer, primary_key=True, index=True)
     article_id = Column(
@@ -344,7 +344,7 @@ class ContentFlag(Base):
     article = relationship("StaffKnowledgeArticle", back_populates="flags")
 
     def __repr__(self) -> str:
-        return f"<ContentFlag(article_id={self.article_id}, status='{self.status}')>"
+        return f"<KnowledgeContentFlag(article_id={self.article_id}, status='{self.status}')>"
 
 
 class FAQChatbotConversation(Base):
@@ -527,7 +527,7 @@ Index(
 Index("idx_knowledge_readalike", KnowledgeEntry.if_you_liked, KnowledgeEntry.then_try)
 Index("idx_article_search", StaffKnowledgeArticle.title, StaffKnowledgeArticle.category)
 Index("idx_bookmark_user_article", ArticleBookmark.user_id, ArticleBookmark.article_id)
-Index("idx_flag_article_status", ContentFlag.article_id, ContentFlag.status)
+Index("idx_flag_article_status", KnowledgeContentFlag.article_id, KnowledgeContentFlag.status)
 Index("idx_chatbot_conversation_user", FAQChatbotConversation.user_id, FAQChatbotConversation.created_at)
 Index("idx_chatbot_conversation_session", FAQChatbotConversation.session_id, FAQChatbotConversation.created_at)
 Index("idx_faq_pattern_entry", FAQPattern.knowledge_entry_id, FAQPattern.priority)

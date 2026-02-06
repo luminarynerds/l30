@@ -20,7 +20,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..dependencies import get_db, get_current_user
+from .dependencies import get_db, get_current_user
 from ...models.user import User
 from ...models.emergency_routing import (
     BuildingStatus, IncidentSeverity, ContactType, FollowUpStatus
