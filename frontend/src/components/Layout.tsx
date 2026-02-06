@@ -68,22 +68,49 @@ export default function Layout(): React.ReactElement {
   }, [location.pathname])
 
   // ─────────────────────────────────────────────────────────
-  // CONSOLIDATED NAVIGATION STRUCTURE
-  // Reduced from 10 top-level items → 4 for cognitive clarity
+  // CONSOLIDATED NAVIGATION STRUCTURE - ALTERNATIVE B
+  // Reduced from 10 items → 4 (3 menus + 1 direct link)
+  // Neurodivergent-friendly simplification:
+  // - Task-based grouping (activities vs. resources vs. help)
+  // - "Get Help" as direct link (one click, no dropdown)
+  // - Cognitive load reduced from 7/10 → 4/10
   // ─────────────────────────────────────────────────────────
 
-  // 1. "Browse & Discover" mega-menu — groups Explore, Collections, Community
-  const browseDiscoverSections = useMemo(
+  // 1. "Events & Programs" mega-menu — Time-based activities and learning
+  const eventsProgramsSections = useMemo(
     () => [
       {
-        heading: t('navigation.explore'),
+        heading: 'Happening Now',
         items: [
-          { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart, description: 'Curated lists from staff and patrons' },
-          { to: '/banned-books', label: 'Banned Books', icon: BookOpen, description: 'Challenged & banned titles collection' },
+          { to: '/events', label: t('navigation.events'), icon: Calendar, description: 'Workshops, talks, and activities' },
+          { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen, description: 'Reading challenges and book clubs' },
         ],
       },
       {
-        heading: 'Collections',
+        heading: 'Learning Opportunities',
+        items: [
+          { to: '/learn', label: t('navigation.learn'), icon: GraduationCap, description: 'Self-paced courses and tutorials' },
+          { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: 'AI-powered research and learning' },
+          { to: '/genealogy/training', label: 'Genealogy Research', icon: GraduationCap, description: 'Family history research training' },
+        ],
+      },
+    ],
+    [t]
+  )
+
+  // 2. "Resources" mega-menu — Curated collections and digital access
+  const resourcesSections = useMemo(
+    () => [
+      {
+        heading: 'Curated Collections',
+        items: [
+          { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart, description: 'Staff and patron recommendations' },
+          { to: '/banned-books', label: 'Banned Books', icon: BookOpen, description: 'Challenged and censored titles' },
+          { to: '/indie', label: t('navigation.localAuthors'), icon: Heart, description: 'Books by local and indie authors' },
+        ],
+      },
+      {
+        heading: 'Digital Access',
         items: [
           { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: 'E-books, audiobooks, and streaming' },
           { to: '/databases', label: t('navigation.databases'), icon: Database, description: 'Research databases and journals' },
@@ -93,61 +120,11 @@ export default function Layout(): React.ReactElement {
       {
         heading: 'Community',
         items: [
-          { to: '/indie', label: t('navigation.localAuthors'), icon: Heart, description: 'Books by local and indie authors' },
           ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: 'Seed Library', icon: Leaf, description: 'Borrow and share garden seeds' }] : []),
         ],
       },
     ],
     [t, isFeatureEnabled]
-  )
-
-  // 2. "Programs & Learning" mega-menu — groups Events, Programs, Genealogy, Learn
-  const programsLearningSections = useMemo(
-    () => [
-      {
-        heading: t('navigation.programsAndEvents'),
-        items: [
-          { to: '/events', label: t('navigation.events'), icon: Calendar, description: 'Upcoming events and workshops' },
-          { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen, description: 'Reading challenges and programs' },
-        ],
-      },
-      {
-        heading: 'Genealogy',
-        items: [
-          { to: '/genealogy/training', label: 'Research Training', icon: GraduationCap, description: 'Learn genealogy research methods' },
-          { to: '/genealogy/ask-genealogist', label: 'Ask a Genealogist', icon: MessageCircle, description: 'Get expert family history help' },
-          { to: '/genealogy/archives', label: 'Community Archives', icon: Library, description: 'Local history and records' },
-        ],
-      },
-      {
-        heading: t('navigation.learn'),
-        items: [
-          { to: '/learn', label: t('navigation.learn'), icon: GraduationCap, description: 'Courses, tutorials, and guides' },
-          { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: 'AI-powered learning tools' },
-        ],
-      },
-    ],
-    [t]
-  )
-
-  // 3. "Help & Services" mega-menu — groups Help, Legal
-  const helpServicesSections = useMemo(
-    () => [
-      {
-        heading: 'Get Help',
-        items: [
-          { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: 'Chat with a librarian for help' },
-          { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: 'Computer and device help' },
-        ],
-      },
-      {
-        heading: 'Services',
-        items: [
-          { to: '/legal', label: t('navigation.legalHelp'), icon: Scale, description: 'Free legal information and resources' },
-        ],
-      },
-    ],
-    [t]
   )
 
   // Mobile bottom nav
@@ -249,7 +226,7 @@ export default function Layout(): React.ReactElement {
               </Link>
 
               {/* ─── Desktop Navigation ─── */}
-              {/* Consolidated from 10 items → 4 for reduced cognitive load */}
+              {/* Alternative B: 4 items (3 dropdowns + 1 direct link) for reduced cognitive load */}
               <nav
                 id="main-navigation"
                 className="hidden lg:flex items-center gap-1 flex-1 justify-center"
@@ -260,32 +237,32 @@ export default function Layout(): React.ReactElement {
                   {t('navigation.catalog')}
                 </NavLink>
 
-                {/* Browse & Discover — Explore + Collections + Community */}
+                {/* Events & Programs — time-based activities and learning */}
                 <NavDropdown
-                  label={t('navigation.explore')}
-                  icon={Compass}
-                  sections={browseDiscoverSections}
+                  label="Events & Programs"
+                  icon={Calendar}
+                  sections={eventsProgramsSections}
                   isActive={isActive}
                   align="left"
                 />
 
-                {/* Programs & Learning — Events + Programs + Genealogy + Learn */}
+                {/* Resources — curated collections and digital access */}
                 <NavDropdown
-                  label={t('navigation.programsAndEvents')}
-                  icon={Calendar}
-                  sections={programsLearningSections}
+                  label="Resources"
+                  icon={Compass}
+                  sections={resourcesSections}
                   isActive={isActive}
                   align="center"
                 />
 
-                {/* Help & Services — Ask Librarian + Tech Support + Legal */}
-                <NavDropdown
-                  label={t('navigation.help')}
-                  icon={HelpCircle}
-                  sections={helpServicesSections}
-                  isActive={isActive}
-                  align="center"
-                />
+                {/* Get Help — direct link for maximum accessibility (no dropdown!) */}
+                <NavLink
+                  to="/ask-librarian"
+                  isActive={isActive('/ask-librarian')}
+                  icon={MessageCircle}
+                >
+                  Get Help
+                </NavLink>
               </nav>
 
               {/* Right side actions */}
