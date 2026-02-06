@@ -388,6 +388,7 @@ async def login(
 
 
 @router.post("/logout", response_model=MessageResponse)
+@limiter.limit("10/minute")
 async def logout(
     request: Request,
     response: Response,
@@ -467,6 +468,7 @@ async def logout(
 @limiter.limit("30/minute")
 async def refresh_token(
     request: Request,
+    response: Response,
     db: AsyncSession = Depends(get_db),
     refresh_token_cookie: Optional[str] = Cookie(
         default=None, alias=REFRESH_TOKEN_COOKIE_NAME
@@ -512,8 +514,28 @@ async def refresh_token(
             detail="User not found or inactive",
         )
 
+    # SECURITY: Rotate refresh token (one-time use)
+    # Revoke old refresh token to prevent replay attacks
+    token.revoked_at = datetime.now(timezone.utc)
+
+    # Create new refresh token
+    new_refresh_token_str = create_refresh_token()
+    new_refresh_token = RefreshToken(
+        user_id=user.id,
+        token=new_refresh_token_str,
+        device_info=request.headers.get("User-Agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
+        expires_at=get_refresh_token_expiry(),
+    )
+    db.add(new_refresh_token)
+
     # Create new access token with user's email
     access_token = create_access_token(subject=user.id, email=user.email)
+
+    await db.commit()
+
+    # Set rotated refresh token in cookie
+    set_refresh_token_cookie(response, new_refresh_token_str)
 
     return RefreshTokenResponse(access_token=access_token)
 
@@ -697,9 +719,11 @@ async def reset_password(
 
 
 @router.get("/verify-email", response_model=MessageResponse)
+@limiter.limit("5/minute")
 @router.post("/verify-email", response_model=MessageResponse)
+@limiter.limit("5/minute")
 async def verify_email(
-    verify_request: VerifyEmailRequest, db: AsyncSession = Depends(get_db)
+    request: Request, verify_request: VerifyEmailRequest, db: AsyncSession = Depends(get_db)
 ):
     """Verify email address using token."""
     result = await db.execute(
@@ -753,6 +777,7 @@ async def resend_verification(
 
 
 @router.get("/sessions", response_model=SessionList)
+@limiter.limit("20/minute")
 async def list_sessions(
     request: Request,
     current_user: User = Depends(get_current_user),
@@ -941,6 +966,7 @@ async def get_me(current_user: User = Depends(get_current_user)):
 
 
 @router.put("/me", response_model=UserResponse)
+@limiter.limit("10/minute")
 async def update_me(
     user_update: UserUpdate,
     current_user: User = Depends(get_current_user),
