@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
@@ -55,6 +56,7 @@ export default function Layout(): React.ReactElement {
   const { t } = useTranslation()
   const { isDark, toggleTheme } = useThemeToggle()
   const { preferences } = usePreferences()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const { isSticky, isVisible } = useStickyHeader(80)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
@@ -92,11 +94,11 @@ export default function Layout(): React.ReactElement {
         heading: 'Community',
         items: [
           { to: '/indie', label: t('navigation.localAuthors'), icon: Heart, description: 'Books by local and indie authors' },
-          { to: '/seed-library', label: 'Seed Library', icon: Leaf, description: 'Borrow and share garden seeds' },
+          ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: 'Seed Library', icon: Leaf, description: 'Borrow and share garden seeds' }] : []),
         ],
       },
     ],
-    [t]
+    [t, isFeatureEnabled]
   )
 
   // 2. "Programs & Learning" mega-menu — groups Events, Programs, Genealogy, Learn

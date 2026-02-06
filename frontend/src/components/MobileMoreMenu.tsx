@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { ArrowRightLeft, Briefcase, MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, LogIn, LogOut, Monitor, MessageCircle, Heart, Database, Library, BookOpen, Calendar, Compass, HelpCircle, Globe, User, ChevronRight, CreditCard, Scale, Laptop, ShoppingCart, Leaf, Trees } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
 import { useTranslation } from '../i18n/I18nContext'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -59,6 +60,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const [showLanguages, setShowLanguages] = useState(false)
   const location = useLocation()
   const { isAuthenticated, logout, user } = useAuth()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const { isDark, toggleTheme } = useThemeToggle()
   const { t } = useTranslation()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -392,19 +394,21 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     <Heart aria-hidden="true" className="w-5 h-5" />
                     <span className="text-base">{t('navigation.localAuthors')}</span>
                   </Link>
-                  <Link
-                    to="/seed-library"
-                    className={clsx(
-                      'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
-                      isActive('/seed-library')
-                        ? 'bg-lsc-orange/10 text-lsc-orange'
-                        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
-                    )}
-                    aria-current={isActive('/seed-library') ? 'page' : undefined}
-                  >
-                    <Leaf aria-hidden="true" className="w-5 h-5" />
-                    <span className="text-base">Seed Library</span>
-                  </Link>
+                  {isFeatureEnabled('seed_library_enabled') && (
+                    <Link
+                      to="/seed-library"
+                      className={clsx(
+                        'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        isActive('/seed-library')
+                          ? 'bg-lsc-orange/10 text-lsc-orange'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                      )}
+                      aria-current={isActive('/seed-library') ? 'page' : undefined}
+                    >
+                      <Leaf aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">Seed Library</span>
+                    </Link>
+                  )}
                 </div>
 
                 {/* Programs Section */}

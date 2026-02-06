@@ -85,6 +85,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           label: 'Self-Checkout',
           description: 'Patron self-checkout functionality at library kiosks',
         },
+        {
+          key: 'seed_library_enabled' as const,
+          label: 'Seed Library',
+          description: 'Cannabis strain information and seed library collection (21+ age verified)',
+        },
       ],
     },
   ];
