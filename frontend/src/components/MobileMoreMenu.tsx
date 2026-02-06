@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowRightLeft, Briefcase, MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, LogIn, LogOut, Monitor, MessageCircle, Heart, Database, Library, BookOpen, Calendar, Compass, HelpCircle, Globe, User, ChevronRight, CreditCard, Scale, Laptop, ShoppingCart, Leaf } from 'lucide-react'
+import { ArrowRightLeft, Briefcase, MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, LogIn, LogOut, Monitor, MessageCircle, Heart, Database, Library, BookOpen, Calendar, Compass, HelpCircle, Globe, User, ChevronRight, CreditCard, Scale, Laptop, ShoppingCart, Leaf, Trees } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
@@ -109,8 +109,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   // Explore section - curated collections
   const exploreItems = useMemo(
     () => [
-      { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart },
-      { to: '/banned-books', label: 'Banned Books', icon: BookOpen },
+      { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart, description: 'Curated lists from staff and patrons' },
+      { to: '/banned-books', label: 'Banned Books', icon: BookOpen, description: 'Challenged & banned titles collection' },
     ],
     [t]
   )
@@ -118,9 +118,9 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   // Collections section - resource types
   const collectionsItems = useMemo(
     () => [
-      { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
-      { to: '/databases', label: t('navigation.databases'), icon: Database },
-      { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
+      { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: 'E-books, audiobooks, and streaming' },
+      { to: '/databases', label: t('navigation.databases'), icon: Database, description: 'Research databases and journals' },
+      { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: 'Free public domain e-books' },
     ],
     [t]
   )
@@ -128,7 +128,17 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   // Programs section
   const programItems = useMemo(
     () => [
-      { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen },
+      { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen, description: 'Reading challenges and programs' },
+    ],
+    [t]
+  )
+
+  // Genealogy section
+  const genealogyItems = useMemo(
+    () => [
+      { to: '/genealogy/training', label: 'Research Training', icon: GraduationCap, description: 'Learn genealogy research methods' },
+      { to: '/genealogy/ask-genealogist', label: 'Ask a Genealogist', icon: MessageCircle, description: 'Get expert family history help' },
+      { to: '/genealogy/archives', label: 'Community Archives', icon: Library, description: 'Local history and records' },
     ],
     [t]
   )
@@ -136,8 +146,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   // Help section - support and assistance
   const helpItems = useMemo(
     () => [
-      { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
-      { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
+      { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: 'Chat with a librarian for help' },
+      { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: 'Computer and device help' },
     ],
     [t]
   )
@@ -145,8 +155,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   // Learn section - educational resources
   const learnItems = useMemo(
     () => [
-      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
-      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
+      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap, description: 'Courses, tutorials, and guides' },
+      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: 'AI-powered learning tools' },
     ],
     [t]
   )
@@ -298,7 +308,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               )}
 
               {/* Menu items - organized in sections */}
-              <nav className="px-2 py-2 max-h-[60vh] overflow-y-auto" role="navigation" aria-label={t('navigation.mobileNavigation')}>
+              <nav className="px-2 py-2 max-h-[60vh] overflow-y-auto" aria-label={t('navigation.mobileNavigation')}>
                 {/* Explore Section */}
                 <div className="mb-2">
                   <div className="flex items-center gap-2 px-4 py-2">
@@ -307,20 +317,25 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       {t('navigation.explore')}
                     </span>
                   </div>
-                  {exploreItems.map(({ to, label, icon: Icon }) => (
+                  {exploreItems.map(({ to, label, icon: Icon, description }) => (
                     <Link
                       key={to}
                       to={to}
                       className={clsx(
-                        'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
                         isActive(to)
                           ? 'bg-lsc-orange/10 text-lsc-orange'
                           : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
                       )}
                       aria-current={isActive(to) ? 'page' : undefined}
                     >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
+                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-base block">{label}</span>
+                        {description && (
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
+                        )}
+                      </div>
                     </Link>
                   ))}
                 </div>
@@ -333,20 +348,25 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       Collections
                     </span>
                   </div>
-                  {collectionsItems.map(({ to, label, icon: Icon }) => (
+                  {collectionsItems.map(({ to, label, icon: Icon, description }) => (
                     <Link
                       key={to}
                       to={to}
                       className={clsx(
-                        'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
                         isActive(to)
                           ? 'bg-lsc-orange/10 text-lsc-orange'
                           : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
                       )}
                       aria-current={isActive(to) ? 'page' : undefined}
                     >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
+                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-base block">{label}</span>
+                        {description && (
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
+                        )}
+                      </div>
                     </Link>
                   ))}
                 </div>
@@ -395,20 +415,56 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       {t('navigation.programs')}
                     </span>
                   </div>
-                  {programItems.map(({ to, label, icon: Icon }) => (
+                  {programItems.map(({ to, label, icon: Icon, description }) => (
                     <Link
                       key={to}
                       to={to}
                       className={clsx(
-                        'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
                         isActive(to)
                           ? 'bg-lsc-orange/10 text-lsc-orange'
                           : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
                       )}
                       aria-current={isActive(to) ? 'page' : undefined}
                     >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
+                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-base block">{label}</span>
+                        {description && (
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
+                        )}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+
+                {/* Genealogy Section */}
+                <div className="mb-2">
+                  <div className="flex items-center gap-2 px-4 py-2">
+                    <Trees aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      Genealogy
+                    </span>
+                  </div>
+                  {genealogyItems.map(({ to, label, icon: Icon, description }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={clsx(
+                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        isActive(to)
+                          ? 'bg-lsc-orange/10 text-lsc-orange'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                      )}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-base block">{label}</span>
+                        {description && (
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
+                        )}
+                      </div>
                     </Link>
                   ))}
                 </div>
@@ -421,20 +477,25 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       {t('navigation.learn')}
                     </span>
                   </div>
-                  {learnItems.map(({ to, label, icon: Icon }) => (
+                  {learnItems.map(({ to, label, icon: Icon, description }) => (
                     <Link
                       key={to}
                       to={to}
                       className={clsx(
-                        'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
                         isActive(to)
                           ? 'bg-lsc-orange/10 text-lsc-orange'
                           : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
                       )}
                       aria-current={isActive(to) ? 'page' : undefined}
                     >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
+                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-base block">{label}</span>
+                        {description && (
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
+                        )}
+                      </div>
                     </Link>
                   ))}
                 </div>
@@ -447,20 +508,25 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       {t('navigation.help')}
                     </span>
                   </div>
-                  {helpItems.map(({ to, label, icon: Icon }) => (
+                  {helpItems.map(({ to, label, icon: Icon, description }) => (
                     <Link
                       key={to}
                       to={to}
                       className={clsx(
-                        'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
                         isActive(to)
                           ? 'bg-lsc-orange/10 text-lsc-orange'
                           : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
                       )}
                       aria-current={isActive(to) ? 'page' : undefined}
                     >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
+                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-base block">{label}</span>
+                        {description && (
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
+                        )}
+                      </div>
                     </Link>
                   ))}
                 </div>
