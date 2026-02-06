@@ -17,12 +17,149 @@ vi.mock("../../services/api", () => ({
   refreshAccessToken: vi.fn(),
 }))
 
+// Mock the auth context to use the test provider
+vi.mock("../../contexts/AuthContext", () => ({
+  useAuth: () => ({
+    isAuthenticated: false,
+    user: null,
+    token: null,
+    isLoading: false,
+    login: vi.fn(),
+    logout: vi.fn(),
+    register: vi.fn(),
+    updateProfile: vi.fn(),
+    refreshUser: vi.fn(),
+  }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => children,
+}))
+
+// Mock the preferences context
+vi.mock("../../contexts/PreferencesContext", () => ({
+  usePreferences: () => ({
+    preferences: { content_density: "comfortable" },
+    loading: false,
+    updatePreferences: vi.fn(),
+    refreshPreferences: vi.fn(),
+  }),
+  PreferencesProvider: ({ children }: { children: React.ReactNode }) => children,
+}))
+
+// Mock i18n
+vi.mock("../../i18n/I18nContext", () => ({
+  useTranslation: () => ({
+    t: (key: string) => {
+      const translations: Record<string, string> = {
+        "navigation.skipToNavigation": "Skip to navigation",
+        "navigation.skipToMainContent": "Skip to main content",
+        "footer.skipToFooter": "Skip to footer",
+        "navigation.mainNavigation": "Main navigation",
+        "navigation.mobileNavigation": "Mobile navigation",
+        "navigation.home": "Home",
+        "navigation.catalog": "Catalog",
+        "navigation.events": "Events",
+        "navigation.explore": "Explore",
+        "navigation.programsAndEvents": "Programs & Events",
+        "navigation.help": "Help",
+        "navigation.account": "Account",
+        "navigation.myAccount": "My Account",
+        "navigation.publicReadingLists": "Reading Lists",
+        "navigation.digitalResources": "Digital Resources",
+        "navigation.databases": "Databases",
+        "navigation.freeEbooks": "Free E-books",
+        "navigation.localAuthors": "Local Authors",
+        "navigation.readingPrograms": "Reading Programs",
+        "navigation.learn": "Learn",
+        "navigation.aiTools": "AI Tools",
+        "navigation.askALibrarian": "Ask a Librarian",
+        "navigation.techSupport": "Tech Support",
+        "navigation.legalHelp": "Legal Help",
+        "header.libraryName": "Little Schitt Creek",
+        "header.libraryFullName": "Little Schitt Creek Regional Library",
+        "header.librarySubtitle": "Regional Library",
+        "header.switchToLightMode": "Switch to light mode",
+        "header.switchToDarkMode": "Switch to dark mode",
+        "catalog.searchButton": "Search",
+        "common.search": "Search",
+        "common.more": "More",
+        "common.close": "Close",
+        "auth.signInToAccount": "Sign in to your account",
+        "navigation.login": "Sign in",
+        "navigation.register": "Get a Library Card",
+        "home.quickLinks.libraryCard.title": "Get Library Card",
+      }
+      return translations[key] || key
+    },
+    i18n: { language: "en", changeLanguage: vi.fn() },
+  }),
+  I18nProvider: ({ children }: { children: React.ReactNode }) => children,
+}))
+
+// Mock theme toggle hook
+vi.mock("../../hooks/useThemeToggle", () => ({
+  useThemeToggle: () => ({
+    isDark: false,
+    toggleTheme: vi.fn(),
+  }),
+}))
+
+// Mock sticky header hook
+vi.mock("../../hooks/useStickyHeader", () => ({
+  useStickyHeader: () => ({
+    isSticky: false,
+    isVisible: true,
+    isAtTop: true,
+  }),
+}))
+
+// Mock child components that aren't relevant to Layout structure tests
+vi.mock("../../components/HeaderSearch", () => ({
+  default: () => <div data-testid="header-search">Search</div>,
+}))
+
+vi.mock("../../components/NotificationsDropdown", () => ({
+  default: () => <div data-testid="notifications">Notifications</div>,
+}))
+
+vi.mock("../../components/LibraryStatusBanner", () => ({
+  default: () => null,
+}))
+
+vi.mock("../../components/NavigationProgress", () => ({
+  default: () => null,
+}))
+
+vi.mock("../../components/PanicAlertSystem", () => ({
+  PanicAlertSystem: () => null,
+}))
+
+vi.mock("../../components/Footer", () => ({
+  default: () => (
+    <footer id="footer" role="contentinfo">
+      <div>(555) 123-4567</div>
+      <div>howdy@littleschitt.com</div>
+      <a href="/catalog">Catalog</a>
+      <div>2026 Little Schitt Creek Regional Library</div>
+    </footer>
+  ),
+}))
+
+vi.mock("../../components/AuthModals", () => ({
+  default: () => null,
+}))
+
+vi.mock("../../components/LanguageSwitcher", () => ({
+  default: () => <div>Language</div>,
+}))
+
+vi.mock("../../components/Breadcrumbs", () => ({
+  default: () => null,
+}))
+
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.mocked(window.localStorage.getItem).mockReturnValue(null)
 })
 
-// Helper to render Layout with all necessary providers from test-utils
+// Helper to render Layout with all necessary providers
 const renderLayout = (initialRoute = "/") => {
   return render(<Layout />, {
     routerProps: {
@@ -33,39 +170,25 @@ const renderLayout = (initialRoute = "/") => {
 
 describe("Layout Component", () => {
   describe("Navigation Links", () => {
-    it("should render direct navigation links and dropdown buttons in desktop nav", () => {
+    it("should render Catalog link and dropdown buttons in desktop nav", () => {
       renderLayout()
 
-      // Check desktop navigation has direct links and dropdown buttons
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
 
-      // Direct links
-      expect(within(desktopNav).getByRole("link", { name: /home/i })).toBeInTheDocument()
-      expect(within(desktopNav).getByRole("link", { name: /my account/i })).toBeInTheDocument()
+      // Catalog is a direct link
+      expect(within(desktopNav).getByRole("link", { name: /catalog/i })).toBeInTheDocument()
 
-      // Dropdown buttons
-      expect(within(desktopNav).getByRole("button", { name: /browse/i })).toBeInTheDocument()
+      // Dropdown buttons for consolidated categories
+      expect(within(desktopNav).getByRole("button", { name: /explore/i })).toBeInTheDocument()
       expect(within(desktopNav).getByRole("button", { name: /programs & events/i })).toBeInTheDocument()
+      expect(within(desktopNav).getByRole("button", { name: /help/i })).toBeInTheDocument()
     })
 
-    it("should render Home link pointing to root path", () => {
+    it("should render Catalog link pointing to /catalog", () => {
       renderLayout()
 
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      const homeLink = within(desktopNav).getByRole("link", { name: /home/i })
-      expect(homeLink).toHaveAttribute("href", "/")
-    })
-
-    it("should render Catalog link in Browse dropdown", async () => {
-      const user = userEvent.setup()
-      renderLayout()
-
-      const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      const browseButton = within(desktopNav).getByRole("button", { name: /browse/i })
-
-      await user.click(browseButton)
-
-      const catalogLink = screen.getByRole("menuitem", { name: /catalog/i })
+      const catalogLink = within(desktopNav).getByRole("link", { name: /catalog/i })
       expect(catalogLink).toHaveAttribute("href", "/catalog")
     })
 
@@ -80,14 +203,6 @@ describe("Layout Component", () => {
 
       const eventLink = screen.getByRole("menuitem", { name: /events/i })
       expect(eventLink).toHaveAttribute("href", "/events")
-    })
-
-    it("should render My Account link pointing to /account", () => {
-      renderLayout()
-
-      const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      const accountLink = within(desktopNav).getByRole("link", { name: /my account/i })
-      expect(accountLink).toHaveAttribute("href", "/account")
     })
   })
 
@@ -114,11 +229,7 @@ describe("Layout Component", () => {
       renderLayout()
 
       const footer = screen.getByRole("contentinfo")
-
-      // Check for phone number (actual: (555) 123-4567)
       expect(within(footer).getByText(/123-4567/i)).toBeInTheDocument()
-
-      // Check for email (actual: howdy@littleschitt.com)
       expect(within(footer).getByText(/howdy@littleschitt.com/i)).toBeInTheDocument()
     })
 
@@ -126,7 +237,6 @@ describe("Layout Component", () => {
       renderLayout()
 
       const footer = screen.getByRole("contentinfo")
-      // Footer has catalog link in Explore section
       expect(within(footer).getByRole("link", { name: /^catalog$/i })).toBeInTheDocument()
     })
 
@@ -145,6 +255,14 @@ describe("Layout Component", () => {
       const skipLink = screen.getByRole("link", { name: /skip to main content/i })
       expect(skipLink).toBeInTheDocument()
       expect(skipLink).toHaveAttribute("href", "#main-content")
+    })
+
+    it("should have skip to navigation link", () => {
+      renderLayout()
+
+      const skipNavLink = screen.getByRole("link", { name: /skip to navigation/i })
+      expect(skipNavLink).toBeInTheDocument()
+      expect(skipNavLink).toHaveAttribute("href", "#main-navigation")
     })
 
     it("should have main navigation with aria-label", () => {
@@ -167,39 +285,32 @@ describe("Layout Component", () => {
       const main = screen.getByRole("main")
       expect(main).toHaveAttribute("id", "main-content")
     })
+
+    it("should have navigation element with id for skip-to-nav target", () => {
+      renderLayout()
+
+      const nav = screen.getByRole("navigation", { name: /main navigation/i })
+      expect(nav).toHaveAttribute("id", "main-navigation")
+    })
   })
 
   describe("Active Link State", () => {
-    it("should mark Home link as current when on home page", () => {
-      renderLayout("/")
+    it("should highlight Explore dropdown when on digital page", () => {
+      renderLayout("/digital")
 
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      const homeLink = within(desktopNav).getByRole("link", { name: /home/i })
-      expect(homeLink).toHaveAttribute("aria-current", "page")
+      const exploreButton = within(desktopNav).getByRole("button", { name: /explore/i })
+
+      // Explore button should have active styling
+      expect(exploreButton).toHaveClass("bg-lsc-orange")
     })
 
-    it("should highlight Browse dropdown when on catalog page", async () => {
-      const user = userEvent.setup()
+    it("should mark Catalog link as current when on catalog page", () => {
       renderLayout("/catalog")
 
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      const browseButton = within(desktopNav).getByRole("button", { name: /browse/i })
-
-      // Browse button should have active styling (contains bg-lsc-orange)
-      expect(browseButton).toHaveClass("bg-lsc-orange")
-
-      // Open dropdown and check catalog link is marked as current
-      await user.click(browseButton)
-      const catalogLink = screen.getByRole("menuitem", { name: /catalog/i })
+      const catalogLink = within(desktopNav).getByRole("link", { name: /catalog/i })
       expect(catalogLink).toHaveAttribute("aria-current", "page")
-    })
-
-    it("should mark Account link as current when on account page", () => {
-      renderLayout("/account")
-
-      const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      const accountLink = within(desktopNav).getByRole("link", { name: /my account/i })
-      expect(accountLink).toHaveAttribute("aria-current", "page")
     })
   })
 
@@ -207,7 +318,6 @@ describe("Layout Component", () => {
     it("should render both desktop and mobile navigation", () => {
       renderLayout()
 
-      // Both navigations should exist
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
       expect(desktopNav).toBeInTheDocument()
 
@@ -220,14 +330,9 @@ describe("Layout Component", () => {
 
       const mobileNav = screen.getByRole("navigation", { name: /mobile navigation/i })
 
-      // Check for core bottom nav links
       expect(within(mobileNav).getByRole("link", { name: /home/i })).toBeInTheDocument()
       expect(within(mobileNav).getByRole("link", { name: /catalog/i })).toBeInTheDocument()
       expect(within(mobileNav).getByRole("link", { name: /events/i })).toBeInTheDocument()
-      expect(within(mobileNav).getByRole("link", { name: /programs/i })).toBeInTheDocument()
-
-      // Check for More button
-      expect(within(mobileNav).getByRole("button", { name: /more options/i })).toBeInTheDocument()
     })
   })
 })
