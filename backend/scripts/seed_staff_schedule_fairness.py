@@ -9,9 +9,18 @@ Creates:
 - Schedule metrics
 """
 
+import asyncio
+import sys
+from pathlib import Path
 from datetime import date, time, datetime, timedelta
-from sqlalchemy.orm import Session
 
+# Add backend to path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.database import AsyncSessionLocal
 from app.models.staff_schedule_fairness import (
     StaffShift, ShiftPreference, FairnessPolicy, PolicyException,
     ShiftConstraintViolation, ScheduleBalanceMetrics,
@@ -19,10 +28,9 @@ from app.models.staff_schedule_fairness import (
 )
 from app.models.user import User
 from app.models.multi_branch import Branch
-from app.core.database import SessionLocal
 
 
-def create_fairness_policies(db: Session, branch: Branch) -> dict:
+async def create_fairness_policies(db: AsyncSession, branch: Branch) -> dict:
     """Create all fairness policies for a branch"""
     policies = {}
 
@@ -195,11 +203,11 @@ def create_fairness_policies(db: Session, branch: Branch) -> dict:
     db.add(seniority_policy)
     policies[FairnessPolicyType.SENIORITY_CONSIDERATION] = seniority_policy
 
-    db.commit()
+    await db.commit()
     return policies
 
 
-def create_sample_shifts(db: Session, branch: Branch, staff_list: list) -> None:
+async def create_sample_shifts(db: AsyncSession, branch: Branch, staff_list: list) -> None:
     """Create sample shift assignments for a 4-week period"""
     start_date = date(2024, 2, 1)
     end_date = date(2024, 2, 28)
@@ -253,10 +261,10 @@ def create_sample_shifts(db: Session, branch: Branch, staff_list: list) -> None:
                     db.add(shift)
         staff_idx += 1
 
-    db.commit()
+    await db.commit()
 
 
-def create_shift_preferences(db: Session, staff_list: list, branch: Branch) -> None:
+async def create_shift_preferences(db: AsyncSession, staff_list: list, branch: Branch) -> None:
     """Create staff shift preferences"""
     preferences_data = [
         (0, "monday", ShiftType.OPENING, PreferenceType.PREFERRED),
@@ -280,76 +288,77 @@ def create_shift_preferences(db: Session, staff_list: list, branch: Branch) -> N
             )
             db.add(pref)
 
-    db.commit()
+    await db.commit()
 
 
-def seed_fairness_data():
+async def seed_fairness_data():
     """Main seed function"""
-    db = SessionLocal()
+    async with AsyncSessionLocal() as db:
+        try:
+            # Find main branch
+            from app.models.multi_branch import LibrarySystem
+            result = await db.execute(select(LibrarySystem))
+            system = result.scalar_one_or_none()
+            if not system:
+                print("No library system found. Run seed_branches.py first.")
+                return
 
-    try:
-        # Find main branch
-        from app.models.multi_branch import LibrarySystem
-        system = db.query(LibrarySystem).first()
-        if not system:
-            print("No library system found. Run seed_branch_schedule.py first.")
-            return
+            result = await db.execute(select(Branch))
+            branch = result.scalar_one_or_none()
+            if not branch:
+                print("No branches found. Run seed_branches.py first.")
+                return
 
-        branch = db.query(Branch).first()
-        if not branch:
-            print("No branches found. Run seed_branch_schedule.py first.")
-            return
+            # Find or create staff members for scheduling
+            from app.models.user import UserRole
+            result = await db.execute(select(User).where(User.role == UserRole.STAFF).limit(5))
+            staff_list = list(result.scalars().all())
 
-        # Find or create staff members for scheduling
-        from app.models.user import UserRole
-        staff_list = db.query(User).filter(User.role == UserRole.STAFF).limit(5).all()
+            if not staff_list:
+                # Create demo staff if needed
+                staff_names = [
+                    ("Marlene", "Chen"),
+                    ("Derek", "Williams"),
+                    ("Patty", "Anderson"),
+                    ("Thel", "Martinez"),
+                    ("Jasmine", "Johnson"),
+                ]
 
-        if not staff_list:
-            # Create demo staff if needed
-            staff_names = [
-                ("Marlene", "Chen"),
-                ("Derek", "Williams"),
-                ("Patty", "Anderson"),
-                ("Thel", "Martinez"),
-                ("Jasmine", "Johnson"),
-            ]
+                for i, (first, last) in enumerate(staff_names):
+                    staff = User(
+                        email=f"{first.lower()}.{last.lower()}@library.local",
+                        password_hash="$2b$12$placeholder",  # Placeholder hash
+                        first_name=first,
+                        last_name=last,
+                        role=UserRole.STAFF
+                    )
+                    db.add(staff)
+                await db.commit()
+                result = await db.execute(select(User).where(User.role == UserRole.STAFF))
+                staff_list = list(result.scalars().all())
 
-            for i, (first, last) in enumerate(staff_names):
-                staff = User(
-                    email=f"{first.lower()}.{last.lower()}@library.local",
-                    password_hash="hash",
-                    first_name=first,
-                    last_name=last,
-                    role=UserRole.STAFF
-                )
-                db.add(staff)
-            db.commit()
-            staff_list = db.query(User).filter(User.role == UserRole.STAFF).all()
+            print(f"Creating fairness policies for {branch.name}...")
+            policies = await create_fairness_policies(db, branch)
+            print(f"✓ Created {len(policies)} fairness policies")
 
-        print(f"Creating fairness policies for {branch.name}...")
-        policies = create_fairness_policies(db, branch)
-        print(f"✓ Created {len(policies)} fairness policies")
+            print("Creating sample shift assignments...")
+            await create_sample_shifts(db, branch, staff_list)
+            print("✓ Created sample shifts")
 
-        print("Creating sample shift assignments...")
-        create_sample_shifts(db, branch, staff_list)
-        print("✓ Created sample shifts")
+            print("Creating staff preferences...")
+            await create_shift_preferences(db, staff_list, branch)
+            print("✓ Created shift preferences")
 
-        print("Creating staff preferences...")
-        create_shift_preferences(db, staff_list, branch)
-        print("✓ Created shift preferences")
+            print("\n✓ Staff schedule fairness seed data created successfully!")
+            print(f"  - {len(policies)} policies")
+            print(f"  - {len(staff_list)} staff members")
+            print(f"  - Sample schedules for February 2024")
 
-        print("\n✓ Staff schedule fairness seed data created successfully!")
-        print(f"  - {len(policies)} policies")
-        print(f"  - {len(staff_list)} staff members")
-        print(f"  - Sample schedules for February 2024")
-
-    except Exception as e:
-        print(f"Error seeding fairness data: {e}")
-        db.rollback()
-        raise
-    finally:
-        db.close()
+        except Exception as e:
+            print(f"Error seeding fairness data: {e}")
+            await db.rollback()
+            raise
 
 
 if __name__ == "__main__":
-    seed_fairness_data()
+    asyncio.run(seed_fairness_data())
