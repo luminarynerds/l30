@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { usePanicAlert } from '../contexts/PanicAlertContext'
 import {
-  Alert,
+  Bell,
   AlertCircle,
   CheckCircle,
   Clock,
@@ -121,7 +121,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <Alert className="w-8 h-8 text-red-600" />
+              <Bell className="w-8 h-8 text-red-600" />
               <h1 className="text-3xl font-bold text-gray-900">
                 Panic Alerts Management
               </h1>
