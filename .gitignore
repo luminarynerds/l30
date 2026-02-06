@@ -91,3 +91,6 @@ backups/
 
 # Frontend build output (Vite)
 frontend/dist/
+
+# Generated reports and validation outputs
+page-validation-report.json
