@@ -1028,68 +1028,6 @@ export interface PatronProfileUpdate {
   date_of_birth?: string
 }
 
-// ==================== Patron Activity Timeline Functions ====================
-
-export async function getPatronActivity(
-  token: string,
-  patronId: number,
-  options?: {
-    activityType?: PatronActivityType
-    page?: number
-    perPage?: number
-  }
-): Promise<PatronActivityListResponse> {
-  try {
-    const params = new URLSearchParams()
-    if (options?.activityType) params.set('activity_type', options.activityType)
-    if (options?.page) params.set('page', options.page.toString())
-    if (options?.perPage) params.set('per_page', options.perPage.toString())
-    const queryString = params.toString() ? `?${params.toString()}` : ''
-    return await fetchApi<PatronActivityListResponse>(`/staff/patrons/${patronId}/activity${queryString}`, { token })
-  } catch (error) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch patron activity')
-    }
-    throw error
-  }
-}
-
-// ==================== Patron Photo Functions ====================
-
-export async function uploadPatronPhoto(
-  token: string,
-  patronId: number,
-  photoData: string,
-  contentType: string = 'image/jpeg'
-): Promise<PatronPhotoResponse> {
-  try {
-    return await fetchApi<PatronPhotoResponse>(`/staff/patrons/${patronId}/photo`, {
-      method: 'POST',
-      token,
-      body: { photo_data: photoData, content_type: contentType },
-    })
-  } catch (error) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to upload photo')
-    }
-    throw error
-  }
-}
-
-export async function deletePatronPhoto(token: string, patronId: number): Promise<void> {
-  try {
-    await fetchApi<void>(`/staff/patrons/${patronId}/photo`, {
-      method: 'DELETE',
-      token,
-      skipJsonParse: true,
-    })
-  } catch (error) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to delete photo')
-    }
-    throw error
-  }
-}
 
 // ==================== Quick Circulation Functions ====================
 // ==================== Enhanced Patron Profile Types ====================
@@ -1121,68 +1059,6 @@ export interface PatronProfileUpdate {
   date_of_birth?: string
 }
 
-// ==================== Patron Activity Timeline Functions ====================
-
-export async function getPatronActivity(
-  token: string,
-  patronId: number,
-  options?: {
-    activityType?: PatronActivityType
-    page?: number
-    perPage?: number
-  }
-): Promise<PatronActivityListResponse> {
-  try {
-    const params = new URLSearchParams()
-    if (options?.activityType) params.set('activity_type', options.activityType)
-    if (options?.page) params.set('page', options.page.toString())
-    if (options?.perPage) params.set('per_page', options.perPage.toString())
-    const queryString = params.toString() ? `?${params.toString()}` : ''
-    return await fetchApi<PatronActivityListResponse>(`/staff/patrons/${patronId}/activity${queryString}`, { token })
-  } catch (error) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch patron activity')
-    }
-    throw error
-  }
-}
-
-// ==================== Patron Photo Functions ====================
-
-export async function uploadPatronPhoto(
-  token: string,
-  patronId: number,
-  photoData: string,
-  contentType: string = 'image/jpeg'
-): Promise<PatronPhotoResponse> {
-  try {
-    return await fetchApi<PatronPhotoResponse>(`/staff/patrons/${patronId}/photo`, {
-      method: 'POST',
-      token,
-      body: { photo_data: photoData, content_type: contentType },
-    })
-  } catch (error) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to upload photo')
-    }
-    throw error
-  }
-}
-
-export async function deletePatronPhoto(token: string, patronId: number): Promise<void> {
-  try {
-    await fetchApi<void>(`/staff/patrons/${patronId}/photo`, {
-      method: 'DELETE',
-      token,
-      skipJsonParse: true,
-    })
-  } catch (error) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to delete photo')
-    }
-    throw error
-  }
-}
 
 // ==================== Quick Circulation Functions ====================
 
