@@ -4,7 +4,7 @@
  * Handles all API calls related to shift swapping
  */
 
-import { apiClient } from './api-client'
+import { apiClient } from '../lib/api-client'
 
 export const shiftSwapApi = {
   // Listings
