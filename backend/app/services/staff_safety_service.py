@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..models.staff_safety import (
-    PanicAlert, PanicAlertStatus,
+    StaffPanicAlert, PanicAlertStatus,
     StaffIncidentReport, IncidentStatus, AnonymityLevel,
     AnonymousIncidentPattern,
     RetaliationPreventionPolicy,
@@ -46,7 +46,7 @@ class StaffSafetyService:
         self,
         staff_id: int,
         location: Optional[str] = None
-    ) -> PanicAlert:
+    ) -> StaffPanicAlert:
         """
         Activate a panic alert for staff member.
 
@@ -55,7 +55,7 @@ class StaffSafetyService:
         - Logged with confidentiality protection
         - Union notification if applicable
         """
-        alert = PanicAlert(
+        alert = StaffPanicAlert(
             staff_id=staff_id,
             location=location,
             status=PanicAlertStatus.ACTIVATED
@@ -80,9 +80,9 @@ class StaffSafetyService:
         self,
         alert_id: int,
         responder_id: int
-    ) -> PanicAlert:
+    ) -> StaffPanicAlert:
         """Responder acknowledges the panic alert."""
-        alert = await self.db.get(PanicAlert, alert_id)
+        alert = await self.db.get(StaffPanicAlert, alert_id)
         alert.responder_id = responder_id
         alert.acknowledged_at = datetime.now(timezone.utc)
         alert.status = PanicAlertStatus.ACKNOWLEDGED
@@ -94,9 +94,9 @@ class StaffSafetyService:
         alert_id: int,
         response_notes: Optional[str] = None,
         is_false_alarm: bool = False
-    ) -> PanicAlert:
+    ) -> StaffPanicAlert:
         """Resolve the panic alert."""
-        alert = await self.db.get(PanicAlert, alert_id)
+        alert = await self.db.get(StaffPanicAlert, alert_id)
         alert.resolved_at = datetime.now(timezone.utc)
         alert.response_notes = response_notes
         alert.status = (
@@ -114,13 +114,13 @@ class StaffSafetyService:
         self,
         staff_id: int,
         limit: int = 50
-    ) -> List[PanicAlert]:
+    ) -> List[StaffPanicAlert]:
         """Get panic alerts for a specific staff member (staff can view own)."""
         result = await self.db.execute(
-            select(PanicAlert)
-            .where(PanicAlert.staff_id == staff_id)
-            .where(PanicAlert.is_deleted == False)
-            .order_by(PanicAlert.activated_at.desc())
+            select(StaffPanicAlert)
+            .where(StaffPanicAlert.staff_id == staff_id)
+            .where(StaffPanicAlert.is_deleted == False)
+            .order_by(StaffPanicAlert.activated_at.desc())
             .limit(limit)
         )
         return result.scalars().all()
@@ -416,9 +416,9 @@ class StaffSafetyService:
 
         # Soft delete expired panic alerts
         panic_result = await self.db.execute(
-            select(PanicAlert)
-            .where(PanicAlert.data_retention_expires_at <= now)
-            .where(PanicAlert.is_deleted == False)
+            select(StaffPanicAlert)
+            .where(StaffPanicAlert.data_retention_expires_at <= now)
+            .where(StaffPanicAlert.is_deleted == False)
         )
         panic_alerts = panic_result.scalars().all()
         panic_count = len(panic_alerts)
@@ -465,7 +465,7 @@ class StaffSafetyService:
 
     # ==================== PRIVATE HELPER METHODS ====================
 
-    async def _notify_responders_panic_alert(self, alert: PanicAlert) -> None:
+    async def _notify_responders_panic_alert(self, alert: StaffPanicAlert) -> None:
         """Notify responders (admins/directors) of panic alert."""
         result = await self.db.execute(
             select(User).where(

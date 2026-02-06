@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-# # from ...core.security import require_*_role
+from .dependencies import require_staff, require_admin, get_current_user
 from ...models.user import User
 from ...models.print import (
     PrintJob, Printer, PrintQuota, PrintRefund, PrinterAlert,

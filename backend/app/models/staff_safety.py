@@ -63,7 +63,7 @@ class AnonymityLevel(str, Enum):
     FULLY_ANONYMOUS = "fully_anonymous"  # Completely anonymous
 
 
-class PanicAlert(Base):
+class StaffPanicAlert(Base):
     """
     Panic button activation record
 
@@ -72,7 +72,7 @@ class PanicAlert(Base):
     - No retaliation: Activation logs protected from retaliation review
     - Full transparency: Staff can review own alerts
     """
-    __tablename__ = "panic_alerts"
+    __tablename__ = "staff_panic_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
 
@@ -112,8 +112,8 @@ class PanicAlert(Base):
     is_deleted = Column(Boolean, default=False, nullable=False)  # Soft delete for retention
 
     # Relationships
-    staff = relationship("User", foreign_keys=[staff_id], primaryjoin="PanicAlert.staff_id == User.id")
-    responder = relationship("User", foreign_keys=[responder_id], primaryjoin="PanicAlert.responder_id == User.id")
+    staff = relationship("User", foreign_keys=[staff_id], primaryjoin="StaffPanicAlert.staff_id == User.id")
+    responder = relationship("User", foreign_keys=[responder_id], primaryjoin="StaffPanicAlert.responder_id == User.id")
 
 
 class StaffIncidentReport(Base):

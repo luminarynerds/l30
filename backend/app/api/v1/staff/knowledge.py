@@ -19,7 +19,7 @@ from ....models.knowledge_base import (
     OnboardingChecklist,
     StaffQA,
     ArticleBookmark,
-    ContentFlag,
+    KnowledgeContentFlag,
 )
 from ..auth import get_current_user, get_current_user_optional
 from ....models.user import UserRole
@@ -754,7 +754,7 @@ async def flag_content(
     db: AsyncSession = Depends(get_db),
 ):
     """Flag content for review"""
-    new_flag = ContentFlag(
+    new_flag = KnowledgeContentFlag(
         article_id=flag.article_id,
         reason=flag.reason,
         description=flag.description,
@@ -774,14 +774,14 @@ async def get_content_flags(
     db: AsyncSession = Depends(get_db),
 ):
     """Get content flags (staff only)"""
-    query = select(ContentFlag)
+    query = select(KnowledgeContentFlag)
 
     if status:
-        query = query.where(ContentFlag.status == status)
+        query = query.where(KnowledgeContentFlag.status == status)
     if article_id:
-        query = query.where(ContentFlag.article_id == article_id)
+        query = query.where(KnowledgeContentFlag.article_id == article_id)
 
-    query = query.order_by(ContentFlag.created_at.desc())
+    query = query.order_by(KnowledgeContentFlag.created_at.desc())
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -795,7 +795,7 @@ async def resolve_content_flag(
 ):
     """Resolve a content flag (staff only)"""
     result = await db.execute(
-        select(ContentFlag).where(ContentFlag.id == flag_id)
+        select(KnowledgeContentFlag).where(KnowledgeContentFlag.id == flag_id)
     )
     flag = result.scalar_one_or_none()
 
