@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DOMPurify from 'dompurify'
 import { Heart, MessageCircle, ChevronDown, BookOpen } from 'lucide-react'
 import { LegalGuideSummary } from '@/services/legal-api'
 import CollapsibleSection from './CollapsibleSection'
@@ -174,7 +175,7 @@ export default function ExpandableGuideCard({
               <div
                 className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 prose dark:prose-invert prose-sm max-w-none"
                 dangerouslySetInnerHTML={{
-                  __html: guide.content.substring(0, 500) + '...',
+                  __html: DOMPurify.sanitize(guide.content.substring(0, 500) + '...'),
                 }}
               />
             </CollapsibleSection>

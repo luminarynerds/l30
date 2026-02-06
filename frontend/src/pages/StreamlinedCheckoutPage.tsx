@@ -254,7 +254,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
     const now = new Date();
     const itemsHTML = checkedOutItems.map(item => `
       <tr>
-        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${item.title}</td>
+        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${(item.title || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] || c))}</td>
         <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: right;">
           ${format(new Date(item.dueDate), 'MMM dd, yyyy')}
         </td>

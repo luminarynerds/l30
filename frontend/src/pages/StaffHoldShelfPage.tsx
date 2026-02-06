@@ -180,8 +180,8 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               .map(
                 item => `
               <div class="label">
-                <div class="initials">${item.patron_initials}</div>
-                <div class="title">${item.item_title}</div>
+                <div class="initials">${(item.patron_initials || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] || c))}</div>
+                <div class="title">${(item.item_title || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] || c))}</div>
               </div>
             `
               )

@@ -213,6 +213,8 @@ self.addEventListener('message', (event) => {
     self.skipWaiting()
   } else if (event.data && event.data.type === 'CLEAR_CACHE') {
     clearAllCaches()
+  } else if (event.data && event.data.type === 'USER_LOGOUT') {
+    clearSensitiveCaches()
   }
 })
 
@@ -220,4 +222,30 @@ async function clearAllCaches() {
   const cacheNames = await caches.keys()
   await Promise.all(cacheNames.map((name) => caches.delete(name)))
   console.log('[Service Worker] All caches cleared')
+}
+
+async function clearSensitiveCaches() {
+  const sensitivePatterns = [
+    /\/api\/v\d+\/auth/,
+    /\/api\/v\d+\/users/,
+    /\/api\/v\d+\/patrons/,
+    /\/api\/v\d+\/checkouts/,
+    /\/api\/v\d+\/holds/,
+    /\/api\/v\d+\/fines/,
+    /\/api\/v\d+\/payments/,
+    /\/api\/v\d+\/notifications/,
+    /\/api\/v\d+\/sessions/,
+  ]
+
+  const cacheNames = await caches.keys()
+  for (const cacheName of cacheNames) {
+    const cache = await caches.open(cacheName)
+    const requests = await cache.keys()
+    for (const request of requests) {
+      if (sensitivePatterns.some((pattern) => pattern.test(request.url))) {
+        await cache.delete(request)
+      }
+    }
+  }
+  console.log('[Service Worker] Sensitive data caches cleared on logout')
 }
