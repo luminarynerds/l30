@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowRightLeft, Briefcase, MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, LogIn, LogOut, Monitor, MessageCircle, Heart, Database, Library, BookOpen, Calendar, Compass, HelpCircle, Globe, User, ChevronRight, CreditCard, Scale, Laptop, ShoppingCart } from 'lucide-react'
+import { ArrowRightLeft, Briefcase, MoreHorizontal, X, Sun, Moon, UserCircle, Sparkles, GraduationCap, LogIn, LogOut, Monitor, MessageCircle, Heart, Database, Library, BookOpen, Calendar, Compass, HelpCircle, Globe, User, ChevronRight, CreditCard, Scale, Laptop, ShoppingCart, Leaf } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
@@ -106,15 +106,21 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   }
   const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))
 
-  // Explore section - discovery resources
+  // Explore section - curated collections
   const exploreItems = useMemo(
     () => [
       { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart },
-      { to: '/indie', label: t('navigation.localAuthors'), icon: Heart },
+      { to: '/banned-books', label: 'Banned Books', icon: BookOpen },
+    ],
+    [t]
+  )
+
+  // Collections section - resource types
+  const collectionsItems = useMemo(
+    () => [
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
       { to: '/databases', label: t('navigation.databases'), icon: Database },
       { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
-      { to: '/banned-books', label: 'Banned Books', icon: BookOpen },
     ],
     [t]
   )
@@ -127,14 +133,20 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     [t]
   )
 
-  // Help section - assistance and learning
+  // Help section - support and assistance
   const helpItems = useMemo(
     () => [
-      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
       { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
-      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
-      { to: '/legal', label: t('navigation.legalHelp'), icon: Scale },
       { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
+    ],
+    [t]
+  )
+
+  // Learn section - educational resources
+  const learnItems = useMemo(
+    () => [
+      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
+      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
     ],
     [t]
   )
@@ -313,6 +325,68 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   ))}
                 </div>
 
+                {/* Collections Section */}
+                <div className="mb-2">
+                  <div className="flex items-center gap-2 px-4 py-2">
+                    <Library aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      Collections
+                    </span>
+                  </div>
+                  {collectionsItems.map(({ to, label, icon: Icon }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={clsx(
+                        'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        isActive(to)
+                          ? 'bg-lsc-orange/10 text-lsc-orange'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                      )}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{label}</span>
+                    </Link>
+                  ))}
+                </div>
+
+                {/* Community Section */}
+                <div className="mb-2">
+                  <div className="flex items-center gap-2 px-4 py-2">
+                    <Heart aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      Community
+                    </span>
+                  </div>
+                  <Link
+                    to="/indie"
+                    className={clsx(
+                      'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                      isActive('/indie')
+                        ? 'bg-lsc-orange/10 text-lsc-orange'
+                        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                    )}
+                    aria-current={isActive('/indie') ? 'page' : undefined}
+                  >
+                    <Heart aria-hidden="true" className="w-5 h-5" />
+                    <span className="text-base">{t('navigation.localAuthors')}</span>
+                  </Link>
+                  <Link
+                    to="/seed-library"
+                    className={clsx(
+                      'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                      isActive('/seed-library')
+                        ? 'bg-lsc-orange/10 text-lsc-orange'
+                        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                    )}
+                    aria-current={isActive('/seed-library') ? 'page' : undefined}
+                  >
+                    <Leaf aria-hidden="true" className="w-5 h-5" />
+                    <span className="text-base">Seed Library</span>
+                  </Link>
+                </div>
+
                 {/* Programs Section */}
                 <div className="mb-2">
                   <div className="flex items-center gap-2 px-4 py-2">
@@ -322,6 +396,32 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     </span>
                   </div>
                   {programItems.map(({ to, label, icon: Icon }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={clsx(
+                        'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        isActive(to)
+                          ? 'bg-lsc-orange/10 text-lsc-orange'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                      )}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{label}</span>
+                    </Link>
+                  ))}
+                </div>
+
+                {/* Learn Section */}
+                <div className="mb-2">
+                  <div className="flex items-center gap-2 px-4 py-2">
+                    <GraduationCap aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      {t('navigation.learn')}
+                    </span>
+                  </div>
+                  {learnItems.map(({ to, label, icon: Icon }) => (
                     <Link
                       key={to}
                       to={to}
@@ -363,6 +463,23 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       <span className="text-base">{label}</span>
                     </Link>
                   ))}
+                </div>
+
+                {/* Legal Help */}
+                <div className="mb-2">
+                  <Link
+                    to="/legal"
+                    className={clsx(
+                      'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                      isActive('/legal')
+                        ? 'bg-lsc-orange/10 text-lsc-orange'
+                        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                    )}
+                    aria-current={isActive('/legal') ? 'page' : undefined}
+                  >
+                    <Scale aria-hidden="true" className="w-5 h-5" />
+                    <span className="text-base">{t('navigation.legalHelp')}</span>
+                  </Link>
                 </div>
 
                 {isStaffUser && (
