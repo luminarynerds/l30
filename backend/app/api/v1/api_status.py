@@ -9,8 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime
 import asyncio
 
-from app.core.database import get_db
-from app.core.logging import get_logger
+from ...core.database import get_db
+from ...core.logging import get_logger
 
 logger = get_logger(__name__)
 

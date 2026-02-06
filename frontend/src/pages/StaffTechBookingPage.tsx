@@ -48,7 +48,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { useAuth } from '@/hooks/useAuth'
+import { useAuth } from '../contexts/AuthContext''
 
 export function StaffTechBookingPage() {
   const { user } = useAuth()
