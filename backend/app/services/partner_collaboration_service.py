@@ -26,7 +26,7 @@ from ..models.partner_collaboration import (
     CoSponsoredProgram, CoSponsoredProgramStatus, ProgramSession,
     PartnerContactDirectory,
     PartnershipMeeting, MeetingType,
-    PartnershipAgreement, PartnershipAgreementStatus, AgreementAmendment,
+    PartnershipAgreement, MOUStatus, AgreementAmendment,
     JointGrantOpportunity, GrantOpportunityStatus,
     PartnerImpactReport, ImpactMetric, ImpactMetricType,
     PartnerRecognition, RecognitionType,
