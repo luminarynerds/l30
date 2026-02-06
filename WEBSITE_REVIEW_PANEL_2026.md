@@ -445,3 +445,92 @@ The bones are excellent. The heart is in the right place. Now it needs an editor
 
 *Panel review conducted February 6, 2026*
 *All reviewers examined actual source code from the LSC codebase*
+
+---
+
+## Security Audit Findings & Fixes Applied (February 6, 2026)
+
+The following security audits were conducted and critical fixes were applied in this review cycle.
+
+### Audit 1: JWT Refresh Token Rotation
+
+**Finding:** Refresh tokens were NOT rotated on use. The same token could be reused for the full 7-day lifetime, enabling replay attacks if stolen.
+
+**Fix Applied** (`backend/app/api/v1/auth.py`):
+- Refresh tokens are now revoked after single use (`token.revoked_at` set on refresh)
+- A new refresh token is generated and issued via httpOnly cookie on each refresh
+- Old tokens become immediately invalid
+
+**Positive findings:** Access tokens stored in memory (not localStorage), httpOnly secure cookies for refresh tokens, 15-minute access token lifetime, strong cryptographic token generation, comprehensive token blacklisting on logout.
+
+### Audit 2: XSS / DOMPurify Coverage
+
+**Finding:** 2 critical unsanitized `dangerouslySetInnerHTML` instances found:
+1. `MarketingCampaignsPage.tsx:747` - campaign HTML content rendered raw
+2. `ExpandableGuideCard.tsx:177` - legal guide content rendered raw
+
+**Fixes Applied:**
+- Added `DOMPurify.sanitize()` to both instances
+- Added HTML entity escaping to `document.write` calls in `StaffHoldShelfPage.tsx` and `StreamlinedCheckoutPage.tsx`
+
+**Positive findings:** 8 of 10 `dangerouslySetInnerHTML` instances were already properly sanitized. No `eval()`, `new Function()`, or `javascript:` protocol usage found. Existing DOMPurify config is restrictive with explicit ALLOWED_TAGS.
+
+### Audit 3: Sensitive Data in Client Bundles
+
+**Finding:** SECURE - No secrets, API keys, or credentials found in frontend code or build configuration.
+
+**Positive findings:** `.env` files properly gitignored, only safe `VITE_` prefixed variables exposed, sourcemaps disabled in production, `console.log` stripped by terser, service workers explicitly exclude caching of sensitive endpoints, no backend imports in frontend code.
+
+**Minor:** 3 hardcoded `localhost:8000` fallback URLs in `TeacherReadingDashboardPage.tsx` (dev-only, low risk).
+
+### Audit 4: Content Security Policy & Security Headers
+
+**Finding:** Comprehensive CSP and security headers configured in `nginx.prod.conf` and backend middleware, but `nginx.conf` (main SSL config) was missing ALL security headers.
+
+**Fix Applied** (`nginx/nginx.conf`):
+- Added all 7 security headers (X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, Referrer-Policy, HSTS with preload, CSP, Permissions-Policy)
+- HSTS now includes `preload` directive (previously missing from nginx, present in backend)
+
+**Positive findings:** CSP is consistent between backend middleware and nginx. No `unsafe-eval` in CSP. CORS properly configured with production validation. HTTPS enforced with TLS 1.2+.
+
+### Audit 5: Rate Limiting & RBAC
+
+**Finding:** Rate limiting covered only 18.4% of API files. Several auth endpoints were unprotected: `/logout`, `/verify-email`, `/sessions`, `PUT /me`.
+
+**Fixes Applied** (`backend/app/api/v1/auth.py`):
+- `/logout` - 10/minute rate limit added
+- `/verify-email` - 5/minute rate limit added
+- `/sessions` - 20/minute rate limit added
+- `PUT /me` - 10/minute rate limit added
+
+**Finding:** RBAC coverage is low - only 1.7% of endpoints use explicit `require_role`/`require_permission`. However, privilege escalation protection for SUPER_ADMIN promotion is properly implemented.
+
+**Finding:** Service worker did not handle `USER_LOGOUT` message, leaving sensitive cached data after logout.
+
+**Fix Applied** (`frontend/public/service-worker.js`):
+- Added `USER_LOGOUT` message handler
+- Implemented `clearSensitiveCaches()` that purges auth, user, patron, checkout, hold, fine, payment, notification, and session cached data on logout
+
+### Remaining Items (Not Fixed - Require Further Discussion)
+
+| Item | Severity | Notes |
+|------|----------|-------|
+| RBAC coverage expansion (1,258 endpoints) | Medium | Requires per-endpoint analysis |
+| Redis fail-open for token validation | Medium | Need fallback strategy decision |
+| Missing INDIE_AUTHOR/BOARD_MEMBER roles in enum | Medium | May use separate auth mechanism |
+| UserUpdate schema may include role field | Medium | Needs schema review |
+| Reduce refresh token lifetime from 7 to 3 days | Low | UX tradeoff |
+| Expand Permissions-Policy (accelerometer, gyroscope) | Low | Enhancement |
+| Migrate to nonce-based CSP (remove unsafe-inline) | Low | Future roadmap |
+| Enable TLS for Redis and SIP2 internal connections | Low | Infrastructure change |
+
+---
+
+## Conclusion
+
+The Little Schitt Creek Library System website is a mature, well-architected application with exceptional accessibility and comprehensive functionality. This review cycle addressed **7 critical/high security fixes**: JWT refresh token rotation, 2 XSS vulnerabilities, 4 missing rate limits, missing security headers in nginx.conf, and service worker logout cache clearing. The highest-impact remaining improvements are implementing SSR for SEO-critical pages, reducing LCP to <2.5s, expanding RBAC coverage, and conducting manual accessibility audits.
+
+---
+
+*Generated: February 6, 2026*
+*Security Fixes Applied: February 6, 2026*

@@ -25,6 +25,7 @@ import {
   Bell,
   ClipboardList,
 } from 'lucide-react'
+import DOMPurify from 'dompurify'
 import { useAuth } from '@/contexts/AuthContext'
 import toast from 'react-hot-toast'
 import {
@@ -744,7 +745,7 @@ function CampaignViewModal({
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Content Preview</p>
               <div
                 className="bg-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg p-4 prose dark:prose-invert max-w-none"
-                dangerouslySetInnerHTML={{ __html: campaign.content }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(campaign.content) }}
               />
             </div>
           </div>
