@@ -20,7 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from .dependencies import require_staff, require_admin
+from .dependencies import require_staff, require_admin, get_current_user
 from ...models.user import User, UserRole
 from ...schemas.partner_collaboration import (
     SharedEventCreate, SharedEventUpdate, SharedEventResponse,
@@ -57,7 +57,7 @@ router = APIRouter(prefix="/partner-collaboration", tags=["partner-collaboration
 @router.post("/events", response_model=SharedEventResponse, status_code=status.HTTP_201_CREATED)
 async def create_shared_event(
     data: SharedEventCreate,
-    current_user: User = Depends(require_authenticated),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new shared event on the partnership calendar."""
@@ -93,7 +93,7 @@ async def get_partner_events(
 async def update_shared_event(
     event_id: int,
     data: SharedEventUpdate,
-    current_user: User = Depends(require_authenticated),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Update a shared event."""
@@ -112,7 +112,7 @@ async def update_shared_event(
 @router.post("/resource-requests", response_model=ResourceSharingRequestResponse, status_code=status.HTTP_201_CREATED)
 async def create_resource_request(
     data: ResourceSharingRequestCreate,
-    current_user: User = Depends(require_authenticated),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new resource sharing request."""
@@ -146,7 +146,7 @@ async def get_partner_resource_requests(
 async def update_resource_request(
     request_id: int,
     data: ResourceSharingRequestUpdate,
-    current_user: User = Depends(require_authenticated),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Update a resource request."""
@@ -181,7 +181,7 @@ async def approve_resource_request(
 @router.post("/programs", response_model=CoSponsoredProgramResponse, status_code=status.HTTP_201_CREATED)
 async def create_program(
     data: CoSponsoredProgramCreate,
-    current_user: User = Depends(require_authenticated),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new co-sponsored program."""
@@ -213,7 +213,7 @@ async def get_partner_programs(
 async def add_program_session(
     program_id: int,
     data: ProgramSessionCreate,
-    current_user: User = Depends(require_authenticated),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Add a session to a program."""
@@ -233,7 +233,7 @@ async def add_program_session(
 async def add_partner_contact(
     partner_id: int,
     data: PartnerContactCreate,
-    current_user: User = Depends(require_authenticated),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Add a new contact to partner directory."""
@@ -265,7 +265,7 @@ async def get_partner_contacts(
 async def update_partner_contact(
     contact_id: int,
     data: PartnerContactCreate,
-    current_user: User = Depends(require_authenticated),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Update a partner contact."""
@@ -285,7 +285,7 @@ async def update_partner_contact(
 async def create_meeting(
     partner_id: int,
     data: PartnershipMeetingCreate,
-    current_user: User = Depends(require_authenticated),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a partnership meeting record."""
@@ -470,7 +470,7 @@ async def get_partner_recognition(
 async def send_thank_you(
     partner_id: int,
     data: ThankYouMessageCreate,
-    current_user: User = Depends(require_authenticated),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Send a thank you message to a partner."""
