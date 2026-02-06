@@ -246,9 +246,13 @@ export async function trackShare(
 
     return await response.json()
   } catch (error) {
-    console.error('Error tracking share:', getErrorMessage(error, 'Failed to track share'))
-    // Don't throw - just log the error. Sharing should work even if tracking fails
-    return { success: false, message: 'Failed to track share' }
+    // Log error for debugging - propagate it so callers can handle tracking failures
+    const errorMsg = getErrorMessage(error, 'Failed to track share')
+    console.error('Error tracking share:', errorMsg)
+
+    // Throw the error so calling code can decide whether to ignore it
+    // (e.g., for analytics tracking that shouldn't block UI)
+    throw new Error(errorMsg)
   }
 }
 
