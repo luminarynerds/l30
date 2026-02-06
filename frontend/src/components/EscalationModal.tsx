@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Mail, Phone, MapPin, Clock } from 'lucide-react'
+import { X, Mail, Phone, MapPin } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { createSupportTicket } from '@/services/support-api'
 import { isApiError } from '@/lib/api-client'
