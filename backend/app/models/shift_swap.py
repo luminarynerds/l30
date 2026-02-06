@@ -150,7 +150,7 @@ class ShiftSwapListing(Base):
     )
     matches = relationship(
         "ShiftSwapMatch",
-        foreign_keys="[ShiftSwapMatch.listing_id]",
+        foreign_keys="[ShiftSwapMatch.giver_listing_id]",
         back_populates="listing"
     )
 
