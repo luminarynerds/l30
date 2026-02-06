@@ -1,0 +1,619 @@
+import { useState, useEffect } from 'react';
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
+import api from '../services/api';
+import toast from 'react-hot-toast';
+import {
+  Wallet,
+  Save,
+  RefreshCw,
+  AlertCircle,
+  DollarSign,
+  TrendingUp,
+  Clock,
+  Shield,
+  User,
+  Calendar,
+  Info,
+} from 'lucide-react';
+import { AdminLayout } from '../components/admin/AdminLayout';
+
+interface FinancialConfig {
+  // Fine Policies
+  daily_fine_rate: number;
+  max_fine_per_user: number;
+  grace_period_days: number;
+  suspension_days: number;
+
+  // Damage Charges
+  damage_charge_none: number;
+  damage_charge_minor: number;
+  damage_charge_moderate: number;
+  damage_charge_major: number;
+  damage_charge_destroyed: number;
+
+  // Lost Items
+  lost_item_replacement_cost: number;
+  lost_item_processing_fee: number;
+  lost_item_threshold_days: number;
+
+  // Claims & Limits
+  max_claims_per_patron_per_year: number;
+}
+
+interface AuditEntry {
+  timestamp: string;
+  updated_by: string;
+  changes: {
+    field: string;
+    before: string | number;
+    after: string | number;
+  }[];
+}
+
+const DEFAULT_FINANCIAL_CONFIG: FinancialConfig = {
+  daily_fine_rate: 0.25,
+  max_fine_per_user: 10.00,
+  grace_period_days: 1,
+  suspension_days: 30,
+  damage_charge_none: 0.00,
+  damage_charge_minor: 5.00,
+  damage_charge_moderate: 15.00,
+  damage_charge_major: 25.00,
+  damage_charge_destroyed: 50.00,
+  lost_item_replacement_cost: 20.00,
+  lost_item_processing_fee: 5.00,
+  lost_item_threshold_days: 14,
+  max_claims_per_patron_per_year: 3,
+};
+
+const formatCurrency = (value: number): string => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+};
+
+const parseCurrency = (value: string): number => {
+  return parseFloat(value.replace(/[^0-9.-]+/g, ''));
+};
+
+interface FieldConfig {
+  key: keyof FinancialConfig;
+  label: string;
+  description: string;
+  type: 'currency' | 'number';
+  min: number;
+  max: number;
+  step: number;
+  section: 'fines' | 'damage' | 'lost' | 'claims';
+}
+
+const FIELD_CONFIGS: FieldConfig[] = [
+  // Fine Policies
+  {
+    key: 'daily_fine_rate',
+    label: 'Daily Fine Rate',
+    description: 'Fine charged per day for overdue items',
+    type: 'currency',
+    min: 0,
+    max: 10,
+    step: 0.01,
+    section: 'fines',
+  },
+  {
+    key: 'max_fine_per_user',
+    label: 'Maximum Fine Per User',
+    description: 'Maximum fine amount that can accumulate per user',
+    type: 'currency',
+    min: 0,
+    max: 1000,
+    step: 0.01,
+    section: 'fines',
+  },
+  {
+    key: 'grace_period_days',
+    label: 'Grace Period',
+    description: 'Days before fines are applied (days)',
+    type: 'number',
+    min: 0,
+    max: 30,
+    step: 1,
+    section: 'fines',
+  },
+  {
+    key: 'suspension_days',
+    label: 'Suspension Duration',
+    description: 'Days patron is suspended for unpaid fines',
+    type: 'number',
+    min: 1,
+    max: 365,
+    step: 1,
+    section: 'fines',
+  },
+  // Damage Charges
+  {
+    key: 'damage_charge_none',
+    label: 'No Damage Charge',
+    description: 'Charge when item has no damage',
+    type: 'currency',
+    min: 0,
+    max: 100,
+    step: 0.01,
+    section: 'damage',
+  },
+  {
+    key: 'damage_charge_minor',
+    label: 'Minor Damage Charge',
+    description: 'Charge for minor wear (loose pages, small marks)',
+    type: 'currency',
+    min: 0,
+    max: 100,
+    step: 0.01,
+    section: 'damage',
+  },
+  {
+    key: 'damage_charge_moderate',
+    label: 'Moderate Damage Charge',
+    description: 'Charge for moderate damage (water damage, significant marks)',
+    type: 'currency',
+    min: 0,
+    max: 100,
+    step: 0.01,
+    section: 'damage',
+  },
+  {
+    key: 'damage_charge_major',
+    label: 'Major Damage Charge',
+    description: 'Charge for major damage (binding broken, pages missing)',
+    type: 'currency',
+    min: 0,
+    max: 500,
+    step: 0.01,
+    section: 'damage',
+  },
+  {
+    key: 'damage_charge_destroyed',
+    label: 'Destroyed Item Charge',
+    description: 'Charge when item is effectively destroyed',
+    type: 'currency',
+    min: 0,
+    max: 500,
+    step: 0.01,
+    section: 'damage',
+  },
+  // Lost Items
+  {
+    key: 'lost_item_replacement_cost',
+    label: 'Replacement Cost',
+    description: 'Cost to replace a lost item',
+    type: 'currency',
+    min: 0,
+    max: 1000,
+    step: 0.01,
+    section: 'lost',
+  },
+  {
+    key: 'lost_item_processing_fee',
+    label: 'Processing Fee',
+    description: 'Administrative fee for processing lost item',
+    type: 'currency',
+    min: 0,
+    max: 100,
+    step: 0.01,
+    section: 'lost',
+  },
+  {
+    key: 'lost_item_threshold_days',
+    label: 'Lost Item Threshold',
+    description: 'Days overdue before item is marked as lost',
+    type: 'number',
+    min: 1,
+    max: 365,
+    step: 1,
+    section: 'lost',
+  },
+  // Claims & Limits
+  {
+    key: 'max_claims_per_patron_per_year',
+    label: 'Max Claims Per Patron Per Year',
+    description: 'Maximum number of damage/loss claims per patron annually',
+    type: 'number',
+    min: 0,
+    max: 100,
+    step: 1,
+    section: 'claims',
+  },
+];
+
+const SECTIONS = [
+  {
+    id: 'fines',
+    label: 'Fine Policies',
+    icon: TrendingUp,
+    description: 'Configure fines for overdue items and suspension policies',
+  },
+  {
+    id: 'damage',
+    label: 'Damage Charges',
+    icon: AlertCircle,
+    description: 'Set charges based on item damage levels',
+  },
+  {
+    id: 'lost',
+    label: 'Lost Items',
+    icon: Shield,
+    description: 'Configure costs for lost and unreturned items',
+  },
+  {
+    id: 'claims',
+    label: 'Claims & Limits',
+    icon: User,
+    description: 'Set patron claim limits and restrictions',
+  },
+];
+
+export default function AdminFinancialConfigPage() {
+  const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
+  const [saving, setSaving] = useState(false);
+  const [reason, setReason] = useState('');
+  const [config, setConfig] = useState<FinancialConfig>(DEFAULT_FINANCIAL_CONFIG);
+  const [beforeConfig, setBeforeConfig] = useState<FinancialConfig>(DEFAULT_FINANCIAL_CONFIG);
+  const [auditHistory, setAuditHistory] = useState<AuditEntry[]>([]);
+  const [showAudit, setShowAudit] = useState(false);
+
+  useEffect(() => {
+    if (features?.configuration) {
+      const financialConfig = (features.configuration as any)?.financial || DEFAULT_FINANCIAL_CONFIG;
+      setConfig(financialConfig);
+      setBeforeConfig(JSON.parse(JSON.stringify(financialConfig)));
+    }
+  }, [features]);
+
+  useEffect(() => {
+    if (features?.configuration) {
+      const auditLog = (features.configuration as any)?.audit_history || [];
+      setAuditHistory(auditLog);
+    }
+  }, [features]);
+
+  const handleFieldChange = (key: keyof FinancialConfig, value: string) => {
+    const fieldConfig = FIELD_CONFIGS.find(f => f.key === key);
+    if (!fieldConfig) return;
+
+    let numValue: number;
+    if (fieldConfig.type === 'currency') {
+      numValue = parseCurrency(value);
+    } else {
+      numValue = parseFloat(value);
+    }
+
+    // Apply constraints
+    if (isNaN(numValue)) numValue = beforeConfig[key];
+    if (numValue < fieldConfig.min) numValue = fieldConfig.min;
+    if (numValue > fieldConfig.max) numValue = fieldConfig.max;
+
+    setConfig(prev => ({
+      ...prev,
+      [key]: numValue,
+    }));
+  };
+
+  const getChangedFields = (): { [key: string]: { before: number; after: number } } => {
+    const changed: { [key: string]: { before: number; after: number } } = {};
+    Object.keys(config).forEach(key => {
+      const typedKey = key as keyof FinancialConfig;
+      if (config[typedKey] !== beforeConfig[typedKey]) {
+        changed[key] = {
+          before: beforeConfig[typedKey],
+          after: config[typedKey],
+        };
+      }
+    });
+    return changed;
+  };
+
+  const hasChanges = Object.keys(getChangedFields()).length > 0;
+
+  const handleSave = async () => {
+    try {
+      if (!hasChanges) {
+        toast.error('No changes to save');
+        return;
+      }
+
+      setSaving(true);
+      const changes = getChangedFields();
+
+      // Create audit entry
+      const auditEntry: AuditEntry = {
+        timestamp: new Date().toISOString(),
+        updated_by: features?.updated_by_id ? `User ${features.updated_by_id}` : 'Unknown',
+        changes: Object.entries(changes).map(([field, { before, after }]) => ({
+          field,
+          before: FIELD_CONFIGS.find(f => f.key === field as any)?.type === 'currency'
+            ? formatCurrency(before)
+            : before.toString(),
+          after: FIELD_CONFIGS.find(f => f.key === field as any)?.type === 'currency'
+            ? formatCurrency(after)
+            : after.toString(),
+        })),
+      };
+
+      const payload = {
+        configuration: {
+          ...(features?.configuration || {}),
+          financial: config,
+          audit_history: [auditEntry, ...(auditHistory.slice(0, 99))], // Keep last 100 entries
+        },
+        reason: reason || 'Admin update via financial configuration UI',
+      };
+
+      await api.patch('/api/v1/organization-features', payload);
+      await refetch();
+
+      // Update before config
+      setBeforeConfig(JSON.parse(JSON.stringify(config)));
+      setReason('');
+
+      toast.success('Financial configuration updated successfully');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { detail?: string } } };
+      toast.error(err.response?.data?.detail || 'Failed to update financial configuration');
+      console.error(error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const renderField = (fieldConfig: FieldConfig) => {
+    const value = config[fieldConfig.key];
+    const beforeValue = beforeConfig[fieldConfig.key];
+    const isChanged = value !== beforeValue;
+
+    return (
+      <div
+        key={fieldConfig.key}
+        className={`border rounded-lg p-4 transition-colors ${
+          isChanged
+            ? 'border-amber-300 bg-amber-50 dark:bg-amber-900/20'
+            : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800'
+        }`}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex-1">
+            <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-1">
+              {fieldConfig.label}
+              {isChanged && (
+                <span className="ml-2 px-2 py-1 text-xs bg-amber-200 dark:bg-amber-700 text-amber-900 dark:text-amber-100 rounded">
+                  Modified
+                </span>
+              )}
+            </label>
+            <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">{fieldConfig.description}</p>
+
+            {/* Before/After Comparison */}
+            {isChanged && (
+              <div className="mb-3 p-2 bg-gray-100 dark:bg-gray-700/50 rounded text-xs space-y-1">
+                <div className="flex justify-between">
+                  <span className="text-gray-600 dark:text-gray-400">Before:</span>
+                  <span className="font-semibold text-red-600 dark:text-red-400">
+                    {fieldConfig.type === 'currency' ? formatCurrency(beforeValue) : beforeValue}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600 dark:text-gray-400">After:</span>
+                  <span className="font-semibold text-green-600 dark:text-green-400">
+                    {fieldConfig.type === 'currency' ? formatCurrency(value) : value}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Input Field */}
+            <div className="flex items-center gap-2">
+              {fieldConfig.type === 'currency' && (
+                <span className="text-gray-600 dark:text-gray-400">$</span>
+              )}
+              <input
+                type="number"
+                min={fieldConfig.min}
+                max={fieldConfig.max}
+                step={fieldConfig.step}
+                value={value}
+                onChange={(e) => handleFieldChange(fieldConfig.key, e.target.value)}
+                className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+              />
+              {fieldConfig.type === 'number' && fieldConfig.section === 'fines' && (
+                <span className="text-xs text-gray-600 dark:text-gray-400">days</span>
+              )}
+              {fieldConfig.type === 'number' && fieldConfig.section === 'lost' && (
+                <span className="text-xs text-gray-600 dark:text-gray-400">days</span>
+              )}
+              {fieldConfig.type === 'number' && fieldConfig.section === 'claims' && (
+                <span className="text-xs text-gray-600 dark:text-gray-400">claims</span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  if (contextLoading || !features) {
+    return (
+      <AdminLayout title="Financial Configuration">
+        <div className="flex items-center justify-center h-64">
+          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  const changes = getChangedFields();
+
+  return (
+    <AdminLayout title="Financial Configuration">
+      <div className="max-w-6xl mx-auto p-6 space-y-6">
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-6">
+          <Wallet className="w-8 h-8 text-yellow-600" />
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+            Financial Configuration
+          </h1>
+        </div>
+
+        {/* Info Banner */}
+        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 flex gap-3">
+          <Info className="w-5 h-5 text-yellow-700 dark:text-yellow-300 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-yellow-800 dark:text-yellow-200">
+            <p className="font-semibold mb-1">Financial Impact</p>
+            <p>
+              These settings control all fines, charges, and financial policies across the library system.
+              Changes affect how patrons are charged for overdue items, damage, and lost materials. All changes
+              are tracked in the audit history for compliance and accountability.
+            </p>
+          </div>
+        </div>
+
+        {/* Configuration Sections */}
+        <div className="space-y-6">
+          {SECTIONS.map((section) => {
+            const Icon = section.icon;
+            const sectionFields = FIELD_CONFIGS.filter(f => f.section === section.id as any);
+
+            return (
+              <div
+                key={section.id}
+                className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700"
+              >
+                {/* Section Header */}
+                <div className="flex items-center gap-3 mb-6">
+                  <Icon className="w-6 h-6 text-yellow-600" />
+                  <div>
+                    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                      {section.label}
+                    </h2>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{section.description}</p>
+                  </div>
+                </div>
+
+                {/* Fields Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {sectionFields.map(field => renderField(field))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Audit History Section */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
+          <button
+            onClick={() => setShowAudit(!showAudit)}
+            className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors"
+          >
+            <Calendar className="w-5 h-5" />
+            Audit Trail ({auditHistory.length})
+            <span className="text-sm text-gray-600 dark:text-gray-400">
+              {showAudit ? '▼' : '▶'}
+            </span>
+          </button>
+
+          {showAudit && auditHistory.length > 0 && (
+            <div className="mt-4 space-y-3 border-t border-gray-200 dark:border-gray-700 pt-4">
+              {auditHistory.slice(0, 20).map((entry, idx) => (
+                <div key={idx} className="p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg text-sm">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-semibold text-gray-900 dark:text-white">
+                      {new Date(entry.timestamp).toLocaleString()}
+                    </span>
+                    <span className="text-xs text-gray-600 dark:text-gray-400">
+                      By: {entry.updated_by}
+                    </span>
+                  </div>
+                  <div className="space-y-1 text-gray-700 dark:text-gray-300">
+                    {entry.changes.map((change, cidx) => (
+                      <div key={cidx} className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-gray-600 dark:text-gray-400">
+                          {change.field}:
+                        </span>
+                        <span className="text-red-600 dark:text-red-400">{change.before}</span>
+                        <span className="text-gray-600 dark:text-gray-400">→</span>
+                        <span className="text-green-600 dark:text-green-400">{change.after}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              {auditHistory.length > 20 && (
+                <p className="text-xs text-gray-600 dark:text-gray-400 pt-2">
+                  Showing latest 20 entries. Total entries: {auditHistory.length}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Reason & Save Section */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4 border border-gray-200 dark:border-gray-700">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Reason for Changes (optional)
+            </label>
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Describe why you're making these changes..."
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+              rows={3}
+            />
+          </div>
+
+          {/* Summary */}
+          {hasChanges && (
+            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded p-4">
+              <h4 className="text-sm font-semibold text-amber-900 dark:text-amber-100 mb-2">
+                Changes Summary
+              </h4>
+              <div className="space-y-1 text-sm text-amber-800 dark:text-amber-200">
+                {Object.entries(changes).map(([key, { before, after }]) => {
+                  const fieldConfig = FIELD_CONFIGS.find(f => f.key === key as any);
+                  if (!fieldConfig) return null;
+                  const formatted = fieldConfig.type === 'currency';
+                  return (
+                    <div key={key} className="flex items-center gap-2 font-mono text-xs">
+                      <span className="font-semibold">{fieldConfig.label}:</span>
+                      <span className="text-red-700 dark:text-red-300">
+                        {formatted ? formatCurrency(before) : before}
+                      </span>
+                      <span>→</span>
+                      <span className="text-green-700 dark:text-green-300">
+                        {formatted ? formatCurrency(after) : after}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Save Button */}
+          <button
+            onClick={handleSave}
+            disabled={saving || !hasChanges}
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 disabled:bg-gray-400 text-white rounded-md transition-colors disabled:opacity-50 font-medium"
+          >
+            {saving ? (
+              <RefreshCw className="w-5 h-5 motion-safe:animate-spin" />
+            ) : (
+              <Save className="w-5 h-5" />
+            )}
+            {saving ? 'Saving...' : hasChanges ? 'Save Financial Configuration' : 'No Changes to Save'}
+          </button>
+        </div>
+      </div>
+    </AdminLayout>
+  );
+}
