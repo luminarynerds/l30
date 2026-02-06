@@ -10,8 +10,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import deps
-from app.models.patron_boundaries import (
+from ...core.database import get_db
+from .dependencies import require_staff, require_admin, get_current_user
+from ...models.patron_boundaries import (
     AppealStatus,
     BoundaryEscalation,
     BoundaryPolicy,
@@ -23,7 +24,7 @@ from app.models.patron_boundaries import (
     PatronBoundary,
     UnreasonableDemandLog,
 )
-from app.models.user import User
+from ...models.user import User
 
 router = APIRouter()
 
@@ -31,8 +32,8 @@ router = APIRouter()
 # Patron-facing endpoints
 @router.get("/boundaries/my-boundaries")
 async def get_my_boundaries(
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.get_current_user),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Get active boundaries for the current patron"""
     result = await db.execute(
@@ -74,8 +75,8 @@ async def create_patron_boundary(
     end_date: Optional[datetime] = None,
     is_permanent: bool = False,
     supporting_evidence: Optional[dict] = None,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new patron boundary (staff only)"""
     boundary = PatronBoundary(
@@ -114,8 +115,8 @@ async def list_patron_boundaries(
     status: Optional[BoundaryStatus] = Query(None),
     boundary_type: Optional[BoundaryType] = Query(None),
     include_deleted: bool = Query(False),
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """List patron boundaries with filtering (staff only)"""
     query = select(PatronBoundary).where(
@@ -166,8 +167,8 @@ async def log_out_of_scope_request(
     how_declined: Optional[str] = None,
     patron_reaction: Optional[str] = None,
     required_escalation: bool = False,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Log an out-of-scope request to track patterns (staff only)"""
     # Check for related requests (pattern detection)
@@ -215,8 +216,8 @@ async def log_out_of_scope_request(
 @router.get("/staff/boundary-templates")
 async def get_boundary_templates(
     boundary_type: Optional[BoundaryType] = Query(None),
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get pre-built boundary templates for consistent communication (staff only)"""
     query = select(BoundaryTemplate).where(
@@ -254,8 +255,8 @@ async def log_unreasonable_demand(
     emotional_impact_level: Optional[int] = Query(None, ge=1, le=5),
     time_wasted_minutes: Optional[int] = None,
     required_manager_intervention: bool = False,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Log an unreasonable demand with evidence and impact tracking (staff only)"""
     log = UnreasonableDemandLog(
@@ -292,8 +293,8 @@ async def escalate_boundary(
     to_level: EscalationLevel,
     reason: str,
     escalated_to_id: Optional[int] = None,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Escalate a boundary to a higher authority level (staff/manager only)"""
     # Get the boundary
@@ -338,8 +339,8 @@ async def escalate_boundary(
 async def get_boundary_analytics(
     start_date: Optional[datetime] = Query(None),
     end_date: Optional[datetime] = Query(None),
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get analytics and pattern analysis for boundaries (director only)"""
     # This would be restricted to director role in production
