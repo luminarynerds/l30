@@ -1,3 +1,4 @@
+import sentry_sdk
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from slowapi import _rate_limit_exceeded_handler
@@ -145,45 +146,8 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
     )
 
 
-# Security headers middleware (runs last, added first)
-app.add_middleware(SecurityHeadersMiddleware)
-
-# Caching headers middleware - adds Cache-Control headers for efficient caching
-app.add_middleware(CachingHeadersMiddleware)
-
-# Endpoint tracking middleware (if enabled in settings)
-if settings.enable_endpoint_tracking:
-    app.add_middleware(EndpointTrackerMiddleware)
-    logger.info("Endpoint tracking middleware enabled")
-
-# Request/response logging middleware (add before CORS for proper execution order)
-app.add_middleware(RequestLoggingMiddleware)
-
-# Memory profiling middleware (if enabled in settings)
-if settings.enable_memory_profiling:
-    app.add_middleware(
-        MemoryProfilerMiddleware,
-        sample_rate=settings.memory_profile_sample_rate,
-    )
-    logger.info("Memory profiling middleware enabled")
-
-# CORS - restricted to specific methods and headers for security
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=[
-        "Authorization",
-        "Content-Type",
-        "Accept",
-        "Origin",
-        "X-Requested-With",
-        "X-Request-ID",
-    ],
-    expose_headers=["Content-Length", "Content-Type"],
-    max_age=600,  # Cache preflight requests for 10 minutes
-)
+# Configure all middleware (CORS, security headers, logging, etc.)
+configure_middleware(app)
 
 # Routers
 app.include_router(admin.router, prefix="/api/v1")
@@ -412,10 +376,6 @@ app.include_router(joy_capture.router, prefix="/api/v1")
 
 # Task batching for staff efficiency
 app.include_router(task_batching.router, prefix="/api/v1")
-
-staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, storytime, strategic, streaming, support, system_status, tech_booking, staff_tech_booking, threat_response, training,
-
-staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, storytime, strategic, streaming, support, task_batching, tech_booking, staff_tech_booking, threat_response, training,
 
 @app.on_event("startup")
 async def startup_event():
