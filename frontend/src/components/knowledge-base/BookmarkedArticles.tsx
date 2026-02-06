@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Eye, ThumbsUp, Trash2 } from 'lucide-react';
 import { apiClient } from '../../services/api';
 import ArticleViewer from './ArticleViewer';
+import toast from 'react-hot-toast';
 
 interface Article {
   id: number;
@@ -17,12 +18,26 @@ interface Article {
 
 export default function BookmarkedArticles() {
   const [selectedArticle, setSelectedArticle] = useState<number | null>(null);
+  const queryClient = useQueryClient();
 
   const { data: articles, isLoading } = useQuery({
     queryKey: ['bookmarks'],
     queryFn: async () => {
       const response = await apiClient.get('/staff-knowledge/bookmarks');
       return response.data as Article[];
+    },
+  });
+
+  const removeBookmarkMutation = useMutation({
+    mutationFn: async (articleId: number) => {
+      await apiClient.delete(`/staff-knowledge/bookmarks/${articleId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['bookmarks'] });
+      toast.success('Bookmark removed successfully');
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to remove bookmark');
     },
   });
 
@@ -89,10 +104,10 @@ export default function BookmarkedArticles() {
             </div>
 
             <button
-              onClick={() => {
-                // TODO: Implement remove bookmark
-              }}
-              className="flex-shrink-0 p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+              onClick={() => removeBookmarkMutation.mutate(article.id)}
+              disabled={removeBookmarkMutation.isPending}
+              className="flex-shrink-0 p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition disabled:opacity-50"
+              title="Remove bookmark"
             >
               <Trash2 className="w-5 h-5" />
             </button>
