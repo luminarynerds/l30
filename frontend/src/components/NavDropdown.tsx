@@ -149,7 +149,7 @@ export default function NavDropdown({ label, icon: Icon, items, isActive, custom
       {isOpen && (
         customContent ? (
           <div
-            className="absolute top-full right-0 mt-1 min-w-[200px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50"
+            className="absolute top-full right-0 mt-1 min-w-[200px] max-w-[320px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]"
             role="menu"
             aria-label={label}
           >
@@ -160,7 +160,7 @@ export default function NavDropdown({ label, icon: Icon, items, isActive, custom
             ref={menuRef}
             role="menu"
             aria-label={label}
-            className="absolute top-full left-0 mt-1 min-w-[200px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-1 z-50"
+            className="absolute top-full left-0 mt-1 min-w-[200px] max-w-[320px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-1 z-50 overflow-y-auto max-h-[calc(100vh-120px)]"
           >
             {items.map((item, index) => {
               const ItemIcon = item.icon
