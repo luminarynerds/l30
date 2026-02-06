@@ -20,7 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-# # from ...core.security import require_*_staff
+from .dependencies import require_staff, require_admin
 from ...models.user import User, UserRole
 from ...schemas.partner_collaboration import (
     SharedEventCreate, SharedEventUpdate, SharedEventResponse,
