@@ -1,43 +1,24 @@
-import sentry_sdk
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI
 from fastapi.responses import JSONResponse, RedirectResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .api.v1 import (acquisition, acquisition_external, acquisition_po,
-                     acquisition_selection, acquisition_vendors, admin, admin_analytics, ai_settings,
-                     ai_tools, announcements, annual_reports, api_status, audit_logs, audit_reversal, auth, bibframe_catalog, board, book_challenges,
-                     book_clubs, board_committees, board_motions, board_public_comments, board_reports, branches, cannabis_strains, card_applications, catalog,
-                     cipa_compliance, circulation, compliance, consortiums, content_flags, edi, emergency_operations, emergency_routing, end_of_day, end_of_shift, faq_chatbot, financial_reports,
-                     focus_time, cohorts, community, database_subscriptions, equipment, events, favorites, genealogy, gutenberg,
-                     homebound_applications, homebound_deliveries, homebound_reports, homebound_volunteers,
-                     indie_admin_advanced, indie_authors, indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks, joy_capture,
-                     indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties, indie_stripe_connect, inventory, intelligent_scheduling, knowledge_base,
-                     lcsh, law_enforcement, learning, learning_certificates,
-                     learning_gamification, learning_lessons, learning_paths,
-                     learning_quizzes, legal, library_agents, lifecycle, link_health, linked_data, manga_cataloging, marketing, material_cost, meta_tags, monitoring,
-                     notifications, organization_features, outreach, partner_collaboration, patron_boundaries, patron_communication,
-                     patron_segmentation, permissions, privacy, public_records, publishers, reading, reading_lists_public, reading_minutes,
-                     reading_programs, releases, reports, review_responses, rfid, roles, rubrics, school_reading_partnerships, series_management, shift_swap, signage, sip2, sparql, social_sharing, staff,
-                     staff_catalog, staff_circulation, staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines, staff_medical_emergency_alerts,
-                     staff_outreach, staff_patrons_account, staff_picks, staff_reports, staff_rooms, state_compliance, storytime, strategic, streaming, support, system_status, task_batching, tech_booking, staff_tech_booking, threat_response, training,
-                     unified_search, users, walk_in_rooms, z3950_cataloging)
+from .api.v1.registry import register_all_routers
 from .core.config import get_settings
+from .core.exception_handlers import (
+    api_error_handler, http_exception_handler, unhandled_exception_handler,
+    validation_exception_handler
+)
 from .core.exceptions import APIError
 from .core.logging import get_logger, setup_logging
+from .core.middleware_config import configure_middleware
 from .core.monitoring import setup_sentry
 from .core.rate_limit import limiter
-from .middleware.logging_middleware import RequestLoggingMiddleware
-from .middleware.memory_profiler import MemoryProfilerMiddleware
-from .middleware.security_headers import SecurityHeadersMiddleware
-from .middleware.caching_headers import CachingHeadersMiddleware
-from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
 from .services.sip2.server import init_sip2_server, shutdown_sip2_server
 from .services.rfid_websocket import rfid_ws_manager
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.exceptions import RequestValidationError
 
 # Initialize logging and monitoring
 setup_logging()
