@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { ArrowRightLeft, BookOpen, Calendar, Home, User, Monitor, Sparkles, GraduationCap, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart, Trees, Settings } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -19,7 +19,7 @@ import NavigationProgress from './NavigationProgress'
 import { PanicAlertSystem } from './PanicAlertSystem'
 import { clsx } from '../utils/helpers'
 
-// Memoized navigation link component for better performance
+// Memoized navigation link component
 const NavLink = memo(function NavLink({
   to,
   isActive,
@@ -35,14 +35,15 @@ const NavLink = memo(function NavLink({
     <Link
       to={to}
       className={clsx(
-        'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
+        'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-colors',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
           ? 'bg-lsc-orange text-white'
-          : 'text-lsc-cream hover:bg-lsc-orange hover:text-white'
+          : 'text-lsc-cream hover:bg-white/15 hover:text-white'
       )}
       aria-current={isActive ? 'page' : undefined}
     >
-      <Icon aria-hidden="true" className="w-4 h-4" />
+      <Icon aria-hidden="true" className="w-5 h-5" />
       {children}
     </Link>
   )
@@ -59,64 +60,95 @@ export default function Layout(): React.ReactElement {
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
   const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))
 
-  // Memoized isActive function
   const isActive = useCallback((path: string, exact = false): boolean => {
     if (exact) return location.pathname === path
     return location.pathname.startsWith(path)
   }, [location.pathname])
 
-  // Desktop navigation structure - using translations
-  const exploreItems = useMemo(
+  // ─────────────────────────────────────────────────────────
+  // CONSOLIDATED NAVIGATION STRUCTURE
+  // Reduced from 10 top-level items → 4 for cognitive clarity
+  // ─────────────────────────────────────────────────────────
+
+  // 1. "Browse & Discover" mega-menu — groups Explore, Collections, Community
+  const browseDiscoverSections = useMemo(
     () => [
-      { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart },
-      { to: '/banned-books', label: 'Banned Books', icon: BookOpen },
+      {
+        heading: t('navigation.explore'),
+        items: [
+          { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart, description: 'Curated lists from staff and patrons' },
+          { to: '/banned-books', label: 'Banned Books', icon: BookOpen, description: 'Challenged & banned titles collection' },
+        ],
+      },
+      {
+        heading: 'Collections',
+        items: [
+          { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: 'E-books, audiobooks, and streaming' },
+          { to: '/databases', label: t('navigation.databases'), icon: Database, description: 'Research databases and journals' },
+          { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: 'Free public domain e-books' },
+        ],
+      },
+      {
+        heading: 'Community',
+        items: [
+          { to: '/indie', label: t('navigation.localAuthors'), icon: Heart, description: 'Books by local and indie authors' },
+          { to: '/seed-library', label: 'Seed Library', icon: Leaf, description: 'Borrow and share garden seeds' },
+        ],
+      },
     ],
     [t]
   )
 
-  const collectionsItems = useMemo(
+  // 2. "Programs & Learning" mega-menu — groups Events, Programs, Genealogy, Learn
+  const programsLearningSections = useMemo(
     () => [
-      { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
-      { to: '/databases', label: t('navigation.databases'), icon: Database },
-      { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
+      {
+        heading: t('navigation.programsAndEvents'),
+        items: [
+          { to: '/events', label: t('navigation.events'), icon: Calendar, description: 'Upcoming events and workshops' },
+          { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen, description: 'Reading challenges and programs' },
+        ],
+      },
+      {
+        heading: 'Genealogy',
+        items: [
+          { to: '/genealogy/training', label: 'Research Training', icon: GraduationCap, description: 'Learn genealogy research methods' },
+          { to: '/genealogy/ask-genealogist', label: 'Ask a Genealogist', icon: MessageCircle, description: 'Get expert family history help' },
+          { to: '/genealogy/archives', label: 'Community Archives', icon: Library, description: 'Local history and records' },
+        ],
+      },
+      {
+        heading: t('navigation.learn'),
+        items: [
+          { to: '/learn', label: t('navigation.learn'), icon: GraduationCap, description: 'Courses, tutorials, and guides' },
+          { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: 'AI-powered learning tools' },
+        ],
+      },
     ],
     [t]
   )
 
-  const helpItems = useMemo(
+  // 3. "Help & Services" mega-menu — groups Help, Legal
+  const helpServicesSections = useMemo(
     () => [
-      { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
-      { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
+      {
+        heading: 'Get Help',
+        items: [
+          { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: 'Chat with a librarian for help' },
+          { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: 'Computer and device help' },
+        ],
+      },
+      {
+        heading: 'Services',
+        items: [
+          { to: '/legal', label: t('navigation.legalHelp'), icon: Scale, description: 'Free legal information and resources' },
+        ],
+      },
     ],
     [t]
   )
 
-  const learnItems = useMemo(
-    () => [
-      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
-      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
-    ],
-    [t]
-  )
-
-  const programsEventsItems = useMemo(
-    () => [
-      { to: '/events', label: t('navigation.events'), icon: Calendar },
-      { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen },
-    ],
-    [t]
-  )
-
-  const genealogyItems = useMemo(
-    () => [
-      { to: '/genealogy/training', label: 'Research Training', icon: GraduationCap },
-      { to: '/genealogy/ask-genealogist', label: 'Ask a Genealogist', icon: MessageCircle },
-      { to: '/genealogy/archives', label: 'Community Archives', icon: Library },
-    ],
-    [t]
-  )
-
-  // Mobile bottom nav - using translations
+  // Mobile bottom nav
   const bottomNavItems = useMemo(
     () => [
       { to: '/', label: t('navigation.home'), icon: Home, exact: true },
@@ -151,8 +183,14 @@ export default function Layout(): React.ReactElement {
       {/* Panic Alert System - discreet safety alert for staff */}
       {isStaffUser && <PanicAlertSystem />}
 
-      {/* Skip links for accessibility */}
+      {/* Skip links for accessibility — includes skip to navigation */}
       <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:top-4 focus-within:left-4 focus-within:z-[60] focus-within:flex focus-within:gap-2">
+        <a
+          href="#main-navigation"
+          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-2xl focus:shadow-lg"
+        >
+          {t('navigation.skipToNavigation') || 'Skip to navigation'}
+        </a>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-2xl focus:shadow-lg"
@@ -170,7 +208,8 @@ export default function Layout(): React.ReactElement {
       {/* Sticky Header Container */}
       <div
         className={clsx(
-          'sticky top-0 z-50 transition-transform duration-300 ease-out',
+          'sticky top-0 z-50',
+          'motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out',
           isSticky && !isVisible && '-translate-y-full'
         )}
       >
@@ -179,7 +218,6 @@ export default function Layout(): React.ReactElement {
             'relative bg-lsc-brown dark:bg-earth-950 text-white',
             isSticky && 'shadow-lg'
           )}
-          role="banner"
         >
           {/* Navigation progress indicator */}
           <NavigationProgress />
@@ -189,7 +227,7 @@ export default function Layout(): React.ReactElement {
               {/* Logo and branding */}
               <Link
                 to="/"
-                className="flex items-center gap-3 flex-shrink-0"
+                className="flex items-center gap-3 flex-shrink-0 rounded-2xl px-2 py-1 -mx-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 aria-label={`${t('header.libraryFullName')} - ${t('navigation.home')}`}
               >
                 <img
@@ -208,94 +246,45 @@ export default function Layout(): React.ReactElement {
                 </div>
               </Link>
 
-              {/* Desktop Navigation */}
-              <div className="hidden lg:flex items-center gap-2 flex-1 justify-center">
-                <nav
-                  className="flex items-center gap-1"
-                  role="navigation"
-                  aria-label={t('navigation.mainNavigation')}
-                >
-                  {/* Catalog - promoted to top-level */}
-                  <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
-                    {t('navigation.catalog')}
-                  </NavLink>
+              {/* ─── Desktop Navigation ─── */}
+              {/* Consolidated from 10 items → 4 for reduced cognitive load */}
+              <nav
+                id="main-navigation"
+                className="hidden lg:flex items-center gap-1 flex-1 justify-center"
+                aria-label={t('navigation.mainNavigation')}
+              >
+                {/* Catalog — primary action, always prominent */}
+                <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
+                  {t('navigation.catalog')}
+                </NavLink>
 
-                  {/* Explore dropdown - curated collections */}
-                  <NavDropdown
-                    label={t('navigation.explore')}
-                    icon={Compass}
-                    items={exploreItems}
-                    isActive={isActive}
-                  />
+                {/* Browse & Discover — Explore + Collections + Community */}
+                <NavDropdown
+                  label={t('navigation.explore')}
+                  icon={Compass}
+                  sections={browseDiscoverSections}
+                  isActive={isActive}
+                  align="left"
+                />
 
-                  {/* Collections dropdown - resource types and access methods */}
-                  <NavDropdown
-                    label="Collections"
-                    icon={Library}
-                    items={collectionsItems}
-                    isActive={isActive}
-                  />
+                {/* Programs & Learning — Events + Programs + Genealogy + Learn */}
+                <NavDropdown
+                  label={t('navigation.programsAndEvents')}
+                  icon={Calendar}
+                  sections={programsLearningSections}
+                  isActive={isActive}
+                  align="center"
+                />
 
-                  {/* Local Authors - community spotlight */}
-                  <NavLink
-                    to="/indie"
-                    isActive={isActive('/indie')}
-                    icon={Heart}
-                  >
-                    {t('navigation.localAuthors')}
-                  </NavLink>
-
-                  {/* Seed Library - community program */}
-                  <NavLink
-                    to="/seed-library"
-                    isActive={isActive('/seed-library')}
-                    icon={Leaf}
-                  >
-                    Seed Library
-                  </NavLink>
-
-                  {/* Programs & Events dropdown */}
-                  <NavDropdown
-                    label={t('navigation.programsAndEvents')}
-                    icon={Calendar}
-                    items={programsEventsItems}
-                    isActive={isActive}
-                  />
-
-                  {/* Genealogy dropdown - family history and local archives */}
-                  <NavDropdown
-                    label="Genealogy"
-                    icon={Trees}
-                    items={genealogyItems}
-                    isActive={isActive}
-                  />
-
-                  {/* Learn dropdown - educational resources and tools */}
-                  <NavDropdown
-                    label={t('navigation.learn')}
-                    icon={GraduationCap}
-                    items={learnItems}
-                    isActive={isActive}
-                  />
-
-                  {/* Help dropdown - support and assistance */}
-                  <NavDropdown
-                    label={t('navigation.help')}
-                    icon={HelpCircle}
-                    items={helpItems}
-                    isActive={isActive}
-                  />
-
-                  {/* Legal Help - specialized service link */}
-                  <NavLink
-                    to="/legal"
-                    isActive={isActive('/legal')}
-                    icon={Scale}
-                  >
-                    {t('navigation.legalHelp')}
-                  </NavLink>
-                </nav>
-              </div>
+                {/* Help & Services — Ask Librarian + Tech Support + Legal */}
+                <NavDropdown
+                  label={t('navigation.help')}
+                  icon={HelpCircle}
+                  sections={helpServicesSections}
+                  isActive={isActive}
+                  align="center"
+                />
+              </nav>
 
               {/* Right side actions */}
               <div className="hidden lg:flex items-center gap-2">
@@ -305,7 +294,7 @@ export default function Layout(): React.ReactElement {
                 {/* Dark mode quick toggle */}
                 <button
                   onClick={toggleTheme}
-                  className="flex items-center justify-center w-9 h-9 rounded-full text-lsc-cream hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="flex items-center justify-center w-10 h-10 rounded-full text-lsc-cream hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   aria-label={isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
                 >
                   {isDark ? (
@@ -319,7 +308,7 @@ export default function Layout(): React.ReactElement {
                 {!isAuthenticated && (
                   <button
                     onClick={handleOpenRegister}
-                    className="hidden xl:flex items-center gap-2 px-3 py-2 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    className="hidden xl:flex items-center gap-2 px-4 py-2.5 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   >
                     <CreditCard aria-hidden="true" className="w-4 h-4" />
                     {t('home.quickLinks.libraryCard.title')}
@@ -329,14 +318,14 @@ export default function Layout(): React.ReactElement {
                 {/* Notifications (authenticated only) */}
                 {isAuthenticated && <NotificationsDropdown />}
 
-                {/* Account dropdown - consolidated with settings */}
+                {/* Account dropdown */}
                 <NavDropdown
                   label={isAuthenticated ? (user?.first_name || t('navigation.account')) : t('navigation.account')}
                   icon={User}
-                  items={[]}
                   isActive={() => isActive('/account') || isActive('/staff')}
+                  align="right"
                   customContent={
-                    <div className="py-2 min-w-[220px]">
+                    <div className="py-2 min-w-[240px]">
                       {isAuthenticated ? (
                         <>
                           {/* User info */}
@@ -353,7 +342,7 @@ export default function Layout(): React.ReactElement {
                           <div className="py-1">
                             <Link
                               to="/account"
-                              className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                             >
                               <span className="flex items-center gap-3">
                                 <User aria-hidden="true" className="w-4 h-4" />
@@ -364,7 +353,7 @@ export default function Layout(): React.ReactElement {
 
                             <Link
                               to="/account/notifications"
-                              className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                             >
                               <span className="flex items-center gap-3">
                                 <Bell aria-hidden="true" className="w-4 h-4" />
@@ -373,10 +362,10 @@ export default function Layout(): React.ReactElement {
                               <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                             </Link>
 
-                            {/* Staff link (authenticated users only) */}
+                            {/* Staff link */}
                             <Link
                               to="/staff"
-                              className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                             >
                               <span className="flex items-center gap-3">
                                 <Briefcase aria-hidden="true" className="w-4 h-4" />
@@ -389,7 +378,7 @@ export default function Layout(): React.ReactElement {
                               <>
                                 <Link
                                   to="/staff/circulation"
-                                  className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                                 >
                                   <span className="flex items-center gap-3">
                                     <ArrowRightLeft aria-hidden="true" className="w-4 h-4" />
@@ -399,7 +388,7 @@ export default function Layout(): React.ReactElement {
                                 </Link>
                                 <Link
                                   to="/staff/acquisition"
-                                  className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                                 >
                                   <span className="flex items-center gap-3">
                                     <ShoppingCart aria-hidden="true" className="w-4 h-4" />
@@ -410,7 +399,7 @@ export default function Layout(): React.ReactElement {
                               </>
                             )}
 
-                            {/* Admin links (ADMIN users only) */}
+                            {/* Admin links */}
                             {user?.role === 'ADMIN' && (
                               <>
                                 <div className="border-t border-lsc-border dark:border-earth-700 py-1">
@@ -421,7 +410,7 @@ export default function Layout(): React.ReactElement {
                                   </div>
                                   <Link
                                     to="/admin/features"
-                                    className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                                   >
                                     <span className="flex items-center gap-3">
                                       <Settings aria-hidden="true" className="w-4 h-4" />
@@ -431,7 +420,7 @@ export default function Layout(): React.ReactElement {
                                   </Link>
                                   <Link
                                     to="/admin/site-settings"
-                                    className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                                   >
                                     <span className="flex items-center gap-3">
                                       <Monitor aria-hidden="true" className="w-4 h-4" />
@@ -441,7 +430,7 @@ export default function Layout(): React.ReactElement {
                                   </Link>
                                   <Link
                                     to="/admin"
-                                    className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                                   >
                                     <span className="flex items-center gap-3">
                                       <Briefcase aria-hidden="true" className="w-4 h-4" />
@@ -463,7 +452,7 @@ export default function Layout(): React.ReactElement {
                             </div>
                             <button
                               onClick={toggleTheme}
-                              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                             >
                               {isDark ? (
                                 <Sun aria-hidden="true" className="w-4 h-4" />
@@ -481,7 +470,7 @@ export default function Layout(): React.ReactElement {
                           <div className="border-t border-lsc-border dark:border-earth-700 py-1">
                             <button
                               onClick={() => logout()}
-                              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                             >
                               <LogOut aria-hidden="true" className="w-4 h-4" />
                               {t('navigation.logout')}
@@ -501,14 +490,14 @@ export default function Layout(): React.ReactElement {
                           <div className="p-3 space-y-2">
                             <button
                               onClick={handleOpenLogin}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors"
+                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors"
                             >
                               <LogIn aria-hidden="true" className="w-4 h-4" />
                               {t('navigation.login')}
                             </button>
                             <button
                               onClick={handleOpenRegister}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-cream/80 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium transition-colors border border-lsc-border dark:border-earth-600"
+                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-cream/80 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium transition-colors border border-lsc-border dark:border-earth-600"
                             >
                               <CreditCard aria-hidden="true" className="w-4 h-4" />
                               {t('navigation.register')}
@@ -524,7 +513,7 @@ export default function Layout(): React.ReactElement {
                             </div>
                             <button
                               onClick={toggleTheme}
-                              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                             >
                               {isDark ? (
                                 <Sun aria-hidden="true" className="w-4 h-4" />
@@ -568,7 +557,6 @@ export default function Layout(): React.ReactElement {
       <main
         id="main-content"
         className="flex-1 max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
-        role="main"
         tabIndex={-1}
       >
         <Breadcrumbs />
@@ -581,7 +569,6 @@ export default function Layout(): React.ReactElement {
       <nav
         className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40 shadow-lg"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-        role="navigation"
         aria-label={t('navigation.mobileNavigation')}
       >
         <div className="flex justify-around items-stretch">

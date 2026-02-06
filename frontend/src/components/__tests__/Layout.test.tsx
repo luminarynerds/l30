@@ -460,10 +460,12 @@ describe('Layout Component', () => {
         </BrowserRouter>
       )
 
-      expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Catalog' })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Events' })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'More' })).toBeInTheDocument()
+      const bottomNav = screen.getByRole('navigation', { name: 'Bottom navigation' })
+      const links = bottomNav.querySelectorAll('a')
+      const linkNames = Array.from(links).map(link => link.getAttribute('aria-label') || link.textContent?.trim())
+      expect(linkNames).toContain('Home')
+      expect(linkNames).toContain('Catalog')
+      expect(linkNames).toContain('Events')
     })
   })
 
