@@ -14,6 +14,7 @@ export interface OrganizationFeatures {
   banned_books_tracking_enabled: boolean;
   patron_portal_enabled: boolean;
   self_checkout_enabled: boolean;
+  seed_library_enabled: boolean;
   enabled_focus_modes: string[];
   enabled_themes: string[];
   enabled_fonts: string[];
@@ -46,6 +47,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   banned_books_tracking_enabled: true,
   patron_portal_enabled: true,
   self_checkout_enabled: true,
+  seed_library_enabled: false,
   enabled_focus_modes: [],
   enabled_themes: [],
   enabled_fonts: [],

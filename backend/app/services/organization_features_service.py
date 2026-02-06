@@ -39,6 +39,7 @@ class OrganizationFeaturesService:
             banned_books_tracking_enabled=True,
             patron_portal_enabled=True,
             self_checkout_enabled=True,
+            seed_library_enabled=False,
             enabled_focus_modes=["pomodoro", "zen", "timed"],
             enabled_themes=["light", "dark", "high-contrast"],
             enabled_fonts=["default", "dyslexia-friendly", "large"],
