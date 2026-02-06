@@ -213,7 +213,7 @@ async def get_my_print_jobs(
 @router.get("/queue")
 async def get_print_queue(
     printer_id: Optional[int] = Query(None),
-    current_user: User = Depends(require_role("staff")),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get the current print queue"""
@@ -363,7 +363,7 @@ async def get_print_quota(
 
 @router.post("/quota/reset")
 async def reset_monthly_quotas(
-    current_user: User = Depends(require_role("admin")),
+    current_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Reset all monthly print quotas (admin only)"""
@@ -439,7 +439,7 @@ async def register_printer(
     location: str = Form(...),
     model: Optional[str] = Form(None),
     ipp_endpoint: Optional[str] = Form(None),
-    current_user: User = Depends(require_role("staff")),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Register a new printer (staff only)"""
@@ -462,7 +462,7 @@ async def register_printer(
 @router.get("/printers/{printer_id}/stats")
 async def get_printer_statistics(
     printer_id: int,
-    current_user: User = Depends(require_role("staff")),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get printer usage statistics (staff only)"""
@@ -481,7 +481,7 @@ async def get_printer_statistics(
 
 @router.get("/alerts", response_model=List[PrinterAlertResponse])
 async def get_printer_alerts(
-    current_user: User = Depends(require_role("staff")),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get all unresolved printer alerts (staff only)"""
@@ -494,7 +494,7 @@ async def get_printer_alerts(
 @router.post("/alerts/{alert_id}/resolve")
 async def resolve_printer_alert(
     alert_id: int,
-    current_user: User = Depends(require_role("staff")),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Mark a printer alert as resolved (staff only)"""
