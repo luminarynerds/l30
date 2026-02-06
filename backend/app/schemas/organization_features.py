@@ -21,6 +21,7 @@ class OrganizationFeaturesBase(BaseModel):
     banned_books_tracking_enabled: bool = True
     patron_portal_enabled: bool = True
     self_checkout_enabled: bool = True
+    seed_library_enabled: bool = False
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -63,6 +64,7 @@ class OrganizationFeaturesUpdate(BaseModel):
     banned_books_tracking_enabled: Optional[bool] = None
     patron_portal_enabled: Optional[bool] = None
     self_checkout_enabled: Optional[bool] = None
+    seed_library_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None

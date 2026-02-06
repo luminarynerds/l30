@@ -466,7 +466,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="certificates/verify" element={<CertificateVerificationPage />} />
               <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
               {/* Seed Library (Cannabis - 21+ age verified) */}
-              <Route path="seed-library" element={<SeedLibraryPage />} />
+              <Route path="seed-library" element={<RequireFeature feature="seed_library_enabled"><SeedLibraryPage /></RequireFeature>} />
               {/* Banned Books / Intellectual Freedom */}
               <Route path="banned-books" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
               <Route path="intellectual-freedom" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
@@ -490,7 +490,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/monitoring" element={<RequireAuth requiredRoles={['ADMIN']}><AdminMonitoringPage /></RequireAuth>} />
               <Route path="admin/cache" element={<RequireAuth requiredRoles={['ADMIN']}><AdminCacheMetricsPage /></RequireAuth>} />
               <Route path="admin/link-health" element={<RequireAuth requiredRoles={['ADMIN']}><AdminLinkHealthPage /></RequireAuth>} />
-              <Route path="admin/seed-library" element={<RequireAuth requiredRoles={['ADMIN']}><AdminSeedLibraryPage /></RequireAuth>} />
+              <Route path="admin/seed-library" element={<RequireFeature feature="seed_library_enabled"><RequireAuth requiredRoles={['ADMIN']}><AdminSeedLibraryPage /></RequireAuth></RequireFeature>} />
               <Route path="admin/consortium" element={<RequireAuth requiredRoles={['ADMIN']}><ConsortiumManagementPage /></RequireAuth>} />
               <Route path="admin/treasurer" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth>} />
               <Route path="admin/board-treasurer" element={<RequireAuth requiredRoles={['ADMIN']}><BoardTreasurerDashboardPage /></RequireAuth>} />
