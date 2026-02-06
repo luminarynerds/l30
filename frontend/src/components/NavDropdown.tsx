@@ -3,41 +3,68 @@ import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 
-type IconComponent = React.ReactNode
+type IconComponent = React.ElementType
 
 interface NavItem {
   to: string
   label: string
   icon: IconComponent
+  description?: string
   exact?: boolean
+}
+
+interface NavSection {
+  heading: string
+  items: NavItem[]
 }
 
 interface NavDropdownProps {
   label: string
   icon: IconComponent
-  items: NavItem[]
+  /** Flat list of items (simple dropdown) */
+  items?: NavItem[]
+  /** Grouped sections (mega-menu panel) */
+  sections?: NavSection[]
   isActive: (path: string, exact?: boolean) => boolean
+  /** Custom render content (e.g. account menu) */
   customContent?: React.ReactNode
+  /** Align dropdown panel: 'left' | 'right' | 'center' */
+  align?: 'left' | 'right' | 'center'
 }
 
 
-export default function NavDropdown({ label, icon: Icon, items, isActive, customContent }: NavDropdownProps): React.ReactElement {
+export default function NavDropdown({
+  label,
+  icon: Icon,
+  items = [],
+  sections,
+  isActive,
+  customContent,
+  align = 'left',
+}: NavDropdownProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false)
   const [focusedIndex, setFocusedIndex] = useState(-1)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const menuRef = useRef<HTMLUListElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
+
+  // Flatten sections into a single items list for keyboard navigation
+  const allItems = useMemo(() => {
+    if (sections) {
+      return sections.flatMap(section => section.items)
+    }
+    return items
+  }, [sections, items])
 
   // Check if any child is active
   const hasActiveChild = useMemo(
-    () => items.some(item => isActive(item.to, item.exact)),
-    [isActive, items]
+    () => allItems.some(item => isActive(item.to, item.exact)),
+    [isActive, allItems]
   )
 
   // Close on route change
   useEffect(() => {
-    // Use a microtask to avoid synchronous setState in effect
     Promise.resolve().then(() => {
       setIsOpen(false)
     })
@@ -60,6 +87,25 @@ export default function NavDropdown({ label, icon: Icon, items, isActive, custom
 
   // Handle keyboard navigation
   const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
+    // For customContent, only handle Escape and Tab
+    if (customContent) {
+      switch (event.key) {
+        case 'Escape':
+          setIsOpen(false)
+          buttonRef.current?.focus()
+          event.preventDefault()
+          break
+        case 'Tab':
+          if (!isOpen) return
+          // Let tab work naturally within the custom content
+          break
+      }
+      return
+    }
+
+    const itemCount = allItems.length
+    if (itemCount === 0) return
+
     switch (event.key) {
       case 'Escape':
         setIsOpen(false)
@@ -73,13 +119,13 @@ export default function NavDropdown({ label, icon: Icon, items, isActive, custom
           setIsOpen(true)
           setFocusedIndex(0)
         } else {
-          setFocusedIndex(prev => (prev + 1) % items.length)
+          setFocusedIndex(prev => (prev + 1) % itemCount)
         }
         break
       case 'ArrowUp':
         event.preventDefault()
         if (isOpen) {
-          setFocusedIndex(prev => (prev - 1 + items.length) % items.length)
+          setFocusedIndex(prev => (prev - 1 + itemCount) % itemCount)
         }
         break
       case 'Home':
@@ -91,16 +137,15 @@ export default function NavDropdown({ label, icon: Icon, items, isActive, custom
       case 'End':
         if (isOpen) {
           event.preventDefault()
-          setFocusedIndex(items.length - 1)
+          setFocusedIndex(itemCount - 1)
         }
         break
       case 'Tab':
-        // Allow natural tab behavior, but close menu
         setIsOpen(false)
         setFocusedIndex(-1)
         break
     }
-  }, [isOpen, items.length])
+  }, [isOpen, allItems.length, customContent])
 
   // Focus management for menu items
   useEffect(() => {
@@ -118,29 +163,100 @@ export default function NavDropdown({ label, icon: Icon, items, isActive, custom
     }
   }
 
+  const handleItemClick = () => {
+    setIsOpen(false)
+    setFocusedIndex(-1)
+  }
+
+  const alignmentClasses = {
+    left: 'left-0',
+    right: 'right-0',
+    center: 'left-1/2 -translate-x-1/2',
+  }
+
+  const hasSections = sections && sections.length > 0
+  const isMegaMenu = hasSections
+
+  const renderItem = (item: NavItem, index: number) => {
+    const ItemIcon = item.icon
+    return (
+      <li key={item.to} role="none">
+        <Link
+          to={item.to}
+          role="menuitem"
+          tabIndex={focusedIndex === index ? 0 : -1}
+          className={clsx(
+            'flex items-start gap-3 px-4 py-3 text-sm transition-colors rounded-lg mx-1',
+            'focus-visible:outline-none focus-visible:bg-lsc-orange/10',
+            isActive(item.to, item.exact)
+              ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
+              : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
+          )}
+          aria-current={isActive(item.to, item.exact) ? 'page' : undefined}
+          onClick={handleItemClick}
+        >
+          <ItemIcon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <span className="block font-medium leading-tight">{item.label}</span>
+            {item.description && (
+              <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 leading-snug">
+                {item.description}
+              </span>
+            )}
+          </div>
+        </Link>
+      </li>
+    )
+  }
+
+  // Calculate the global index for items within sections
+  const renderSections = () => {
+    let globalIndex = 0
+    return sections!.map((section) => {
+      const sectionItems = section.items.map((item) => {
+        const currentIndex = globalIndex
+        globalIndex++
+        return renderItem(item, currentIndex)
+      })
+
+      return (
+        <div key={section.heading} className="py-2">
+          <div className="px-4 pb-1">
+            <span className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">
+              {section.heading}
+            </span>
+          </div>
+          <ul role="group" aria-label={section.heading}>
+            {sectionItems}
+          </ul>
+        </div>
+      )
+    })
+  }
+
   return (
     <div ref={dropdownRef} className="relative" onKeyDown={handleKeyDown}>
       <button
         ref={buttonRef}
         onClick={toggleDropdown}
         className={clsx(
-          'flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
+          'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-colors',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
           hasActiveChild
             ? 'bg-lsc-orange text-white'
-            : 'text-lsc-cream hover:bg-lsc-orange hover:text-white'
+            : 'text-lsc-cream hover:bg-white/15 hover:text-white'
         )}
         aria-expanded={isOpen}
         aria-haspopup="menu"
+        aria-label={`${label}, ${allItems.length} items`}
       >
-        <Icon aria-hidden className="w-4 h-4" />
+        <Icon aria-hidden="true" className="w-5 h-5" />
         {label}
         <ChevronDown
-          aria-hidden
+          aria-hidden="true"
           className={clsx(
-            'w-3 h-3',
-            // Only animate the rotation when motion is safe
+            'w-3.5 h-3.5',
             'motion-safe:transition-transform motion-safe:duration-200',
-            // Instant rotation when motion is reduced
             isOpen && 'rotate-180'
           )}
         />
@@ -149,51 +265,38 @@ export default function NavDropdown({ label, icon: Icon, items, isActive, custom
       {isOpen && (
         customContent ? (
           <div
-            className="absolute top-full right-0 mt-1 min-w-[200px] max-w-[320px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]"
+            ref={menuRef}
+            className={clsx(
+              'absolute top-full mt-2 bg-white dark:bg-earth-900 rounded-xl shadow-xl border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
+              'min-w-[240px] max-w-[360px]',
+              alignmentClasses[align]
+            )}
             role="menu"
             aria-label={label}
           >
             {customContent}
           </div>
         ) : (
-          <ul
+          <div
             ref={menuRef}
             role="menu"
             aria-label={label}
-            className="absolute top-full left-0 mt-1 min-w-[200px] max-w-[320px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-1 z-50 overflow-y-auto max-h-[calc(100vh-120px)]"
+            className={clsx(
+              'absolute top-full mt-2 bg-white dark:bg-earth-900 rounded-xl shadow-xl border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
+              isMegaMenu
+                ? 'min-w-[320px] max-w-[420px] py-1'
+                : 'min-w-[220px] max-w-[320px] py-1',
+              alignmentClasses[align]
+            )}
           >
-            {items.map((item, index) => {
-              const ItemIcon = item.icon
-              return (
-                <li key={item.to} role="none">
-                  <Link
-                    to={item.to}
-                    role="menuitem"
-                    tabIndex={focusedIndex === index ? 0 : -1}
-                    className={clsx(
-                      'flex items-center gap-3 px-4 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10',
-                      isActive(item.to, item.exact)
-                        ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
-                        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
-                    )}
-                    aria-current={isActive(item.to, item.exact) ? 'page' : undefined}
-                    onClick={() => {
-                      setIsOpen(false)
-                      setFocusedIndex(-1)
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        // Let the click handler deal with it
-                      }
-                    }}
-                  >
-                    <ItemIcon aria-hidden className="w-4 h-4" />
-                    {item.label}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+            {hasSections ? (
+              renderSections()
+            ) : (
+              <ul>
+                {allItems.map((item, index) => renderItem(item, index))}
+              </ul>
+            )}
+          </div>
         )
       )}
     </div>
