@@ -16,6 +16,11 @@ import {
   ExternalLink,
   Send,
   X,
+  HelpCircle,
+  MessageCircle,
+  Laptop,
+  Scale,
+  Library,
 } from 'lucide-react'
 import { useTranslation } from '../i18n/I18nContext'
 import { subscribeToNewsletter } from '../services/marketing-api'
@@ -280,8 +285,8 @@ export default function Footer() {
             </div>
           )}
 
-          {/* Main grid - 4 static columns (no collapsing) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          {/* Main grid - 5 columns: Contact, Hours, Explore, Services & Help, Quick Actions */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
             {/* Contact */}
             <section aria-labelledby="footer-contact-heading">
               <h3 id="footer-contact-heading" className={`${textSizeClass} font-semibold uppercase tracking-wider mb-4`}>
@@ -431,6 +436,63 @@ export default function Footer() {
                       className={`inline-block hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       {t('navigation.faq')}
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+            </section>
+
+            {/* Services & Help - Specialized services moved from navigation */}
+            <section aria-labelledby="footer-services-heading">
+              <h3 id="footer-services-heading" className={`flex items-center gap-2 ${textSizeClass} font-semibold uppercase tracking-wider mb-4`}>
+                <HelpCircle aria-hidden className="w-4 h-4" />
+                Services
+              </h3>
+              <nav role="navigation" aria-label="Services and help">
+                <ul className={`space-y-2.5 ${textSizeClass}`}>
+                  <li>
+                    <Link
+                      to="/ask-librarian"
+                      className={`inline-flex items-center gap-2 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
+                    >
+                      <MessageCircle aria-hidden className="w-4 h-4 flex-shrink-0" />
+                      Ask a Librarian
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/tech"
+                      className={`inline-flex items-center gap-2 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
+                    >
+                      <Laptop aria-hidden className="w-4 h-4 flex-shrink-0" />
+                      Tech Support
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/genealogy/ask-genealogist"
+                      className={`inline-flex items-center gap-2 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
+                    >
+                      <MessageCircle aria-hidden className="w-4 h-4 flex-shrink-0" />
+                      Ask a Genealogist
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/genealogy/archives"
+                      className={`inline-flex items-center gap-2 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
+                    >
+                      <Library aria-hidden className="w-4 h-4 flex-shrink-0" />
+                      Community Archives
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/legal"
+                      className={`inline-flex items-center gap-2 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
+                    >
+                      <Scale aria-hidden className="w-4 h-4 flex-shrink-0" />
+                      Legal Help
                     </Link>
                   </li>
                 </ul>
