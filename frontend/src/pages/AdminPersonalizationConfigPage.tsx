@@ -1,0 +1,569 @@
+import { useState, useEffect } from 'react';
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
+import api from '../services/api';
+import toast from 'react-hot-toast';
+import {
+  Settings,
+  Save,
+  RefreshCw,
+  Plus,
+  Trash2,
+  ChevronUp,
+  ChevronDown,
+  Eye,
+  Palette,
+  Type,
+  Clock,
+} from 'lucide-react';
+import { AdminLayout } from '../components/admin/AdminLayout';
+
+interface OptionConfig {
+  id: string;
+  value: string;
+  description: string;
+  preview?: React.ReactNode;
+}
+
+interface ConfigSection {
+  key: 'enabled_themes' | 'enabled_fonts' | 'enabled_focus_modes';
+  label: string;
+  description: string;
+  icon: React.ElementType;
+  options: OptionConfig[];
+  availableOptions: OptionConfig[];
+}
+
+// Define all available options for each category
+const AVAILABLE_THEMES: OptionConfig[] = [
+  {
+    id: 'light',
+    value: 'light',
+    description: 'Bright background with dark text, ideal for daytime use',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-white border border-gray-200 rounded">
+        <span className="text-gray-900 text-sm">Light Theme</span>
+      </div>
+    ),
+  },
+  {
+    id: 'dark',
+    value: 'dark',
+    description: 'Dark background with light text, easy on eyes in low light',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-gray-800 border border-gray-700 rounded">
+        <span className="text-white text-sm">Dark Theme</span>
+      </div>
+    ),
+  },
+  {
+    id: 'high-contrast',
+    value: 'high-contrast',
+    description: 'Maximum contrast for better visibility and accessibility',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-black border-2 border-yellow-400 rounded">
+        <span className="text-yellow-400 text-sm font-bold">High Contrast</span>
+      </div>
+    ),
+  },
+  {
+    id: 'sepia',
+    value: 'sepia',
+    description: 'Warm, vintage appearance with reduced blue light',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-yellow-100 border border-yellow-200 rounded">
+        <span className="text-amber-900 text-sm">Sepia Theme</span>
+      </div>
+    ),
+  },
+];
+
+const AVAILABLE_FONTS: OptionConfig[] = [
+  {
+    id: 'default',
+    value: 'default',
+    description: 'Standard sans-serif font for general readability',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-gray-50 border border-gray-200 rounded font-sans">
+        <span className="text-gray-900">Aa Default</span>
+      </div>
+    ),
+  },
+  {
+    id: 'dyslexia-friendly',
+    value: 'dyslexia-friendly',
+    description: 'OpenDyslexic font designed for dyslexic users',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-blue-50 border border-blue-200 rounded">
+        <span className="text-blue-900">Aa Dyslexia-Friendly</span>
+      </div>
+    ),
+  },
+  {
+    id: 'large',
+    value: 'large',
+    description: 'Larger default font size for better visibility',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-green-50 border border-green-200 rounded">
+        <span className="text-green-900 text-lg">Aa Large</span>
+      </div>
+    ),
+  },
+  {
+    id: 'monospace',
+    value: 'monospace',
+    description: 'Fixed-width monospace font for code and technical content',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-purple-50 border border-purple-200 rounded font-mono">
+        <span className="text-purple-900">Aa Mono</span>
+      </div>
+    ),
+  },
+];
+
+const AVAILABLE_FOCUS_MODES: OptionConfig[] = [
+  {
+    id: 'pomodoro',
+    value: 'pomodoro',
+    description: '25-minute focused work sessions with 5-minute breaks',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-red-50 border border-red-200 rounded">
+        <span className="text-red-900 text-sm">25/5 Pomodoro</span>
+      </div>
+    ),
+  },
+  {
+    id: 'zen',
+    value: 'zen',
+    description: 'Distraction-free mode with minimal UI elements',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-orange-50 border border-orange-200 rounded">
+        <span className="text-orange-900 text-sm">Zen Mode</span>
+      </div>
+    ),
+  },
+  {
+    id: 'timed',
+    value: 'timed',
+    description: 'Customizable timer for flexible work intervals',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-cyan-50 border border-cyan-200 rounded">
+        <span className="text-cyan-900 text-sm">Custom Timer</span>
+      </div>
+    ),
+  },
+  {
+    id: 'forest',
+    value: 'forest',
+    description: 'Grow a virtual forest while maintaining focus',
+    preview: (
+      <div className="flex items-center justify-center h-16 bg-green-50 border border-green-200 rounded">
+        <span className="text-green-900 text-sm">Forest</span>
+      </div>
+    ),
+  },
+];
+
+export default function AdminPersonalizationConfigPage() {
+  const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
+  const [saving, setSaving] = useState(false);
+  const [reason, setReason] = useState('');
+  const [newOptionValues, setNewOptionValues] = useState({
+    enabled_themes: '',
+    enabled_fonts: '',
+    enabled_focus_modes: '',
+  });
+  const [configs, setConfigs] = useState<ConfigSection[]>([]);
+
+  useEffect(() => {
+    if (features) {
+      setConfigs([
+        {
+          key: 'enabled_themes',
+          label: 'Themes',
+          description: 'Visual appearance options for users',
+          icon: Palette,
+          options: (features.enabled_themes || []).map(
+            (value) =>
+              AVAILABLE_THEMES.find((t) => t.value === value) || {
+                id: value,
+                value,
+                description: 'Custom theme',
+              }
+          ),
+          availableOptions: AVAILABLE_THEMES,
+        },
+        {
+          key: 'enabled_fonts',
+          label: 'Fonts',
+          description: 'Font options for improved readability',
+          icon: Type,
+          options: (features.enabled_fonts || []).map(
+            (value) =>
+              AVAILABLE_FONTS.find((f) => f.value === value) || {
+                id: value,
+                value,
+                description: 'Custom font',
+              }
+          ),
+          availableOptions: AVAILABLE_FONTS,
+        },
+        {
+          key: 'enabled_focus_modes',
+          label: 'Focus Modes',
+          description: 'Productivity and distraction management features',
+          icon: Clock,
+          options: (features.enabled_focus_modes || []).map(
+            (value) =>
+              AVAILABLE_FOCUS_MODES.find((f) => f.value === value) || {
+                id: value,
+                value,
+                description: 'Custom focus mode',
+              }
+          ),
+          availableOptions: AVAILABLE_FOCUS_MODES,
+        },
+      ]);
+    }
+  }, [features]);
+
+  const getAvailableOptionsForSection = (config: ConfigSection) => {
+    return config.availableOptions.filter(
+      (option) => !config.options.some((selected) => selected.value === option.value)
+    );
+  };
+
+  const handleAddOption = (sectionKey: ConfigSection['key'], value: string) => {
+    if (!value) {
+      toast.error('Please select an option');
+      return;
+    }
+
+    setConfigs((prevConfigs) =>
+      prevConfigs.map((config) => {
+        if (config.key === sectionKey) {
+          const selectedOption =
+            config.availableOptions.find((o) => o.value === value) ||
+            {
+              id: value,
+              value,
+              description: 'Custom option',
+            };
+
+          return {
+            ...config,
+            options: [...config.options, selectedOption],
+          };
+        }
+        return config;
+      })
+    );
+
+    setNewOptionValues((prev) => ({
+      ...prev,
+      [sectionKey]: '',
+    }));
+  };
+
+  const handleRemoveOption = (sectionKey: ConfigSection['key'], value: string) => {
+    setConfigs((prevConfigs) =>
+      prevConfigs.map((config) => {
+        if (config.key === sectionKey) {
+          return {
+            ...config,
+            options: config.options.filter((o) => o.value !== value),
+          };
+        }
+        return config;
+      })
+    );
+  };
+
+  const handleMoveOption = (
+    sectionKey: ConfigSection['key'],
+    value: string,
+    direction: 'up' | 'down'
+  ) => {
+    setConfigs((prevConfigs) =>
+      prevConfigs.map((config) => {
+        if (config.key === sectionKey) {
+          const index = config.options.findIndex((o) => o.value === value);
+          if (
+            (direction === 'up' && index === 0) ||
+            (direction === 'down' && index === config.options.length - 1)
+          ) {
+            return config;
+          }
+
+          const newOptions = [...config.options];
+          const newIndex = direction === 'up' ? index - 1 : index + 1;
+          [newOptions[index], newOptions[newIndex]] = [newOptions[newIndex], newOptions[index]];
+
+          return {
+            ...config,
+            options: newOptions,
+          };
+        }
+        return config;
+      })
+    );
+  };
+
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+
+      const payload = {
+        enabled_themes: configs
+          .find((c) => c.key === 'enabled_themes')
+          ?.options.map((o) => o.value) || [],
+        enabled_fonts: configs
+          .find((c) => c.key === 'enabled_fonts')
+          ?.options.map((o) => o.value) || [],
+        enabled_focus_modes: configs
+          .find((c) => c.key === 'enabled_focus_modes')
+          ?.options.map((o) => o.value) || [],
+        reason: reason || 'Admin update via personalization settings UI',
+      };
+
+      await api.patch('/api/v1/organization-features', payload);
+      await refetch();
+      toast.success('Personalization settings updated successfully');
+      setReason('');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { detail?: string } } };
+      toast.error(err.response?.data?.detail || 'Failed to update personalization settings');
+      console.error(error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (contextLoading || !features) {
+    return (
+      <AdminLayout title="Personalization Configuration">
+        <div className="flex items-center justify-center h-64">
+          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  return (
+    <AdminLayout title="Personalization Configuration">
+      <div className="max-w-6xl mx-auto p-6 space-y-6">
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-6">
+          <Settings className="w-8 h-8 text-yellow-600" />
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+            Personalization Configuration
+          </h1>
+        </div>
+
+        {/* Info Banner */}
+        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+          <p className="text-sm text-yellow-800 dark:text-yellow-200">
+            Manage the personalization options available to all users. These settings control
+            which themes, fonts, and focus modes appear in user preferences library-wide.
+          </p>
+        </div>
+
+        {/* Configuration Sections */}
+        <div className="space-y-6">
+          {configs.map((config) => (
+            <div
+              key={config.key}
+              className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6"
+            >
+              {/* Section Header */}
+              <div className="flex items-center gap-2 mb-6">
+                <config.icon className="w-6 h-6 text-lsc-orange" />
+                <div>
+                  <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    {config.label}
+                  </h2>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{config.description}</p>
+                </div>
+              </div>
+
+              {/* Add New Option */}
+              <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Add New Option
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    value={newOptionValues[config.key]}
+                    onChange={(e) =>
+                      setNewOptionValues((prev) => ({
+                        ...prev,
+                        [config.key]: e.target.value,
+                      }))
+                    }
+                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  >
+                    <option value="">Select an option...</option>
+                    {getAvailableOptionsForSection(config).map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.value} - {option.description}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    onClick={() => handleAddOption(config.key, newOptionValues[config.key])}
+                    className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-md transition-colors flex items-center gap-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add
+                  </button>
+                </div>
+                {getAvailableOptionsForSection(config).length === 0 && (
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                    All available options are already enabled.
+                  </p>
+                )}
+              </div>
+
+              {/* Current Options */}
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                  Enabled Options ({config.options.length})
+                </h3>
+
+                {config.options.length === 0 ? (
+                  <div className="text-center py-6 text-gray-500 dark:text-gray-400">
+                    No options enabled yet. Add one to get started.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {config.options.map((option, index) => (
+                      <div
+                        key={option.value}
+                        className="border border-gray-200 dark:border-gray-700 rounded-lg p-4"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          {/* Option Details */}
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="font-semibold text-gray-900 dark:text-white">
+                                {option.value}
+                              </span>
+                              <span className="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded">
+                                Position {index + 1}
+                              </span>
+                            </div>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              {option.description}
+                            </p>
+
+                            {/* Preview */}
+                            {option.preview && (
+                              <div className="mt-3">
+                                <label className="flex items-center gap-2 text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                  <Eye className="w-3 h-3" />
+                                  Preview
+                                </label>
+                                {option.preview}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Actions */}
+                          <div className="flex flex-col gap-2">
+                            <button
+                              onClick={() => handleMoveOption(config.key, option.value, 'up')}
+                              disabled={index === 0}
+                              className="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              title="Move up"
+                            >
+                              <ChevronUp className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleMoveOption(config.key, option.value, 'down')}
+                              disabled={index === config.options.length - 1}
+                              className="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              title="Move down"
+                            >
+                              <ChevronDown className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => {
+                                handleRemoveOption(config.key, option.value);
+                                toast.success(`${option.value} removed`);
+                              }}
+                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
+                              title="Remove option"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Reason & Save Section */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-600 mb-1">
+              Reason for Changes (optional)
+            </label>
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Describe why you're making these changes..."
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              rows={3}
+            />
+          </div>
+
+          {/* Summary */}
+          <div className="grid grid-cols-3 gap-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded">
+            <div>
+              <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                Themes Enabled
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {configs.find((c) => c.key === 'enabled_themes')?.options.length || 0}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                Fonts Enabled
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {configs.find((c) => c.key === 'enabled_fonts')?.options.length || 0}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                Focus Modes Enabled
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {configs.find((c) => c.key === 'enabled_focus_modes')?.options.length || 0}
+              </p>
+            </div>
+          </div>
+
+          {/* Save Button */}
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-md transition-colors disabled:opacity-50 font-medium"
+          >
+            {saving ? (
+              <RefreshCw className="w-5 h-5 motion-safe:animate-spin" />
+            ) : (
+              <Save className="w-5 h-5" />
+            )}
+            {saving ? 'Saving...' : 'Save Personalization Settings'}
+          </button>
+        </div>
+      </div>
+    </AdminLayout>
+  );
+}

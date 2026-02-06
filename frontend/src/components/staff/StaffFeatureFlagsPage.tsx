@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext';
 import api from '@/services/api';
 import { AlertCircle, CheckCircle, Loader, ToggleLeft, ToggleRight, RefreshCw } from 'lucide-react';
+import { AdminLayout } from '../admin/AdminLayout';
 
 export const StaffFeatureFlagsPage: React.FC = () => {
   const { features, refetch, loading: featuresLoading } = useOrganizationFeatures();
@@ -152,8 +153,9 @@ export const StaffFeatureFlagsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <AdminLayout title="Feature Flags">
+      <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4 sm:p-6 lg:p-8">
+        <div className="max-w-6xl mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -164,16 +166,14 @@ export const StaffFeatureFlagsPage: React.FC = () => {
               Manage organization-wide feature settings
             </p>
           </div>
-          <Button
+          <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            variant="outline"
-            size="sm"
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white/50 dark:bg-earth-800/30 hover:bg-white/70 dark:hover:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
             Refresh
-          </Button>
+          </button>
         </div>
 
         {/* Alert Messages */}
@@ -322,8 +322,9 @@ export const StaffFeatureFlagsPage: React.FC = () => {
             </p>
           </div>
         </div>
+        </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 };
 
