@@ -3,9 +3,10 @@ from datetime import datetime
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.api import deps
-from app.models.perfectionism_antidotes import PerfectionismTask, TaskPriority, TaskReflection, TaskStatus
-from app.models.user import User
+from ...core.database import get_db
+from .dependencies import require_staff, require_admin, get_current_user
+from ...models.perfectionism_antidotes import PerfectionismTask, TaskPriority, TaskReflection, TaskStatus
+from ...models.user import User
 
 router = APIRouter()
 
@@ -15,8 +16,8 @@ async def create_task(
     description: str = None,
     time_limit_minutes: int = None,
     priority: TaskPriority = TaskPriority.MEDIUM,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     task = PerfectionismTask(
         organization_id=current_user.organization_id,
@@ -34,8 +35,8 @@ async def create_task(
 @router.post("/staff/perfectionism-tasks/{task_id}/complete")
 async def complete_task(
     task_id: int,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     result = await db.execute(select(PerfectionismTask).where(PerfectionismTask.id == task_id))
     task = result.scalar_one_or_none()
@@ -49,8 +50,8 @@ async def complete_task(
 async def add_reflection(
     task_id: int,
     reflection_text: str,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     reflection = TaskReflection(
         task_id=task_id,
@@ -63,8 +64,8 @@ async def add_reflection(
 
 @router.get("/staff/perfectionism-tasks")
 async def list_tasks(
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     result = await db.execute(
         select(PerfectionismTask).where(PerfectionismTask.user_id == current_user.id).order_by(PerfectionismTask.created_at.desc()).limit(20)
