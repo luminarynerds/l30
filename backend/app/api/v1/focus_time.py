@@ -10,8 +10,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import deps
-from app.models.focus_time import (
+from ...core.database import get_db
+from .dependencies import require_staff, require_admin
+from ...models.focus_time import (
     ApprovalStatus,
     FocusTimeApproval,
     FocusTimeBlock,
@@ -22,7 +23,7 @@ from app.models.focus_time import (
     FocusWorkType,
     OverrideReason,
 )
-from app.models.user import User
+from ...models.user import User
 
 router = APIRouter()
 
@@ -36,8 +37,8 @@ async def create_focus_block(
     backup_contact_id: Optional[int] = None,
     is_recurring: bool = False,
     recurrence_rule: Optional[str] = None,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """
     Create a new focus time block
@@ -106,8 +107,8 @@ async def list_focus_blocks(
     start_date: Optional[datetime] = Query(None, description="Filter by start date"),
     end_date: Optional[datetime] = Query(None, description="Filter by end date"),
     status: Optional[FocusTimeStatus] = Query(None, description="Filter by status"),
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get focus time blocks for the current user"""
     query = select(FocusTimeBlock).where(
@@ -148,8 +149,8 @@ async def list_focus_blocks(
 @router.get("/staff/focus-time/blocks/{block_id}")
 async def get_focus_block(
     block_id: int,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get detailed information about a focus time block"""
     result = await db.execute(
@@ -229,8 +230,8 @@ async def get_focus_block(
 async def cancel_focus_block(
     block_id: int,
     reason: Optional[str] = None,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Cancel a focus time block"""
     result = await db.execute(
@@ -259,8 +260,8 @@ async def cancel_focus_block(
 
 @router.get("/staff/focus-time/approvals/pending")
 async def get_pending_approvals(
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """
     Get pending focus time approvals (for managers)
@@ -296,8 +297,8 @@ async def approve_focus_time(
     approval_id: int,
     decision_comment: Optional[str] = None,
     conditions: Optional[dict] = None,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Approve a focus time request (managers only)"""
     result = await db.execute(
@@ -334,8 +335,8 @@ async def approve_focus_time(
 async def reject_focus_time(
     approval_id: int,
     decision_comment: str,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Reject a focus time request (managers only)"""
     result = await db.execute(
@@ -374,8 +375,8 @@ async def create_override(
     description: str,
     urgency_level: int = Query(..., ge=1, le=5),
     requires_escalation: bool = False,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Create an emergency override for active focus time"""
     # Check if block exists
@@ -428,8 +429,8 @@ async def create_override(
 async def resolve_override(
     override_id: int,
     resolution_notes: str,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Mark an override as resolved"""
     result = await db.execute(
@@ -456,8 +457,8 @@ async def resolve_override(
 async def get_analytics(
     start_date: Optional[datetime] = Query(None),
     end_date: Optional[datetime] = Query(None),
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """
     Get focus time analytics and metrics
@@ -503,8 +504,8 @@ async def get_analytics(
 
 @router.get("/staff/focus-time/settings")
 async def get_settings(
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get focus time settings for the organization"""
     result = await db.execute(
@@ -535,7 +536,7 @@ async def get_settings(
 @router.get("/focus-time/status/{user_id}")
 async def get_user_focus_status(
     user_id: int,
-    db: AsyncSession = Depends(deps.get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """
     Get current focus time status for a user (public endpoint for visual indicators)

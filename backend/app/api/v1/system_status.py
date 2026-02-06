@@ -10,16 +10,17 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import deps
-from app.models.system_status import IssueComponent, SystemHealthMetrics, SystemStatus, SystemStatusLog
-from app.models.user import User
+from ...core.database import get_db
+from .dependencies import require_staff, require_admin, get_current_user
+from ...models.system_status import IssueComponent, SystemHealthMetrics, SystemStatus, SystemStatusLog
+from ...models.user import User
 
 router = APIRouter()
 
 
 @router.get("/system-status")
 async def get_current_status(
-    db: AsyncSession = Depends(deps.get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """Get current system status and active issues (public endpoint)"""
     # Get active issues
@@ -76,8 +77,8 @@ async def report_issue(
     estimated_fix_time: Optional[datetime] = None,
     is_scheduled: bool = False,
     is_public: bool = True,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Report a new system issue (staff only)"""
     issue = SystemStatusLog(
@@ -112,8 +113,8 @@ async def report_issue(
 async def resolve_issue(
     issue_id: int,
     resolution_notes: str,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Mark an issue as resolved (staff only)"""
     result = await db.execute(
@@ -139,8 +140,8 @@ async def resolve_issue(
 @router.get("/system-status/health-metrics")
 async def get_health_metrics(
     limit: int = Query(10, ge=1, le=100),
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get recent health metrics (staff only)"""
     result = await db.execute(
@@ -169,7 +170,7 @@ async def get_health_metrics(
 
 @router.get("/system-status/status-page")
 async def get_status_page(
-    db: AsyncSession = Depends(deps.get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """Simple public status page with emoji indicators"""
     result = await db.execute(

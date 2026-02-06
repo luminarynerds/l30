@@ -9,9 +9,10 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import deps
-from app.models.task_batching import TaskBatchType
-from app.models.user import User
+from ...core.database import get_db
+from .dependencies import require_staff, require_admin, get_current_user
+from ...models.task_batching import TaskBatchType
+from ...models.user import User
 from app.services.task_batching_service import TaskBatchingService
 
 router = APIRouter()
@@ -20,8 +21,8 @@ router = APIRouter()
 @router.get("/staff/batch-suggestions")
 async def get_batch_suggestions(
     batch_type: Optional[TaskBatchType] = Query(None, description="Filter by batch type"),
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """
     Get active batch suggestions for the current organization
@@ -61,8 +62,8 @@ async def get_batch_suggestions(
 
 @router.post("/staff/batch-suggestions/refresh")
 async def refresh_batch_suggestions(
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """
     Analyze current workload and generate fresh batch suggestions
@@ -96,8 +97,8 @@ async def refresh_batch_suggestions(
 @router.post("/staff/batch-suggestions/{suggestion_id}/accept")
 async def accept_batch_suggestion(
     suggestion_id: int,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """
     Accept a batch suggestion
@@ -130,8 +131,8 @@ async def accept_batch_suggestion(
 async def dismiss_batch_suggestion(
     suggestion_id: int,
     reason: Optional[str] = None,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """
     Dismiss a batch suggestion
@@ -162,8 +163,8 @@ async def dismiss_batch_suggestion(
 @router.post("/staff/batch-sessions")
 async def create_batch_session(
     suggestion_id: int,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """
     Create a new batch processing session
@@ -202,8 +203,8 @@ async def complete_batch_session(
     would_batch_again: Optional[bool] = Query(None, description="Would you batch this task type again?"),
     staff_notes: Optional[str] = Query(None, description="Additional notes or feedback"),
     interruptions_count: int = Query(0, description="Number of interruptions during batch"),
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """
     Complete a batch processing session
@@ -248,8 +249,8 @@ async def complete_batch_session(
 @router.get("/staff/batch-sessions/{session_id}")
 async def get_batch_session(
     session_id: int,
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get details of a specific batch processing session"""
     session = await TaskBatchingService.get_session(db=db, session_id=session_id)
@@ -282,8 +283,8 @@ async def get_batch_session(
 @router.get("/staff/my-batch-sessions")
 async def get_my_batch_sessions(
     limit: int = Query(10, ge=1, le=50, description="Number of recent sessions to retrieve"),
-    db: AsyncSession = Depends(deps.get_db),
-    current_user: User = Depends(deps.require_staff),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get recent batch processing sessions for the current staff member"""
     sessions = await TaskBatchingService.get_staff_sessions(

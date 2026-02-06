@@ -26,7 +26,7 @@ from ..models.volunteer import (
     ShiftSignup, ShiftSignupStatus, SkillMatch, SkillOpportunity,
     TrainingRecord, TrainingStatus, TrainingType, Volunteer,
     VolunteerApplication, VolunteerApplicationStatus, VolunteerCommunication,
-    VolunteerHourLog, HourLogStatus, VolunteerMilestone, VolunteerShift,
+    GeneralVolunteerHourLog, HourLogStatus, VolunteerMilestone, VolunteerShift,
     VolunteerSkill, VolunteerStatus, MilestoneType
 )
 from ..models.user import User
@@ -575,9 +575,9 @@ class HourLogService:
         activity_type: str,
         description: Optional[str] = None,
         shift_signup_id: Optional[int] = None
-    ) -> VolunteerHourLog:
+    ) -> GeneralVolunteerHourLog:
         """Log volunteer hours."""
-        hour_log = VolunteerHourLog(
+        hour_log = GeneralVolunteerHourLog(
             volunteer_id=volunteer_id,
             log_date=log_date,
             hours=hours,
@@ -595,10 +595,10 @@ class HourLogService:
     async def submit_hour_log(
         db: AsyncSession,
         log_id: int
-    ) -> VolunteerHourLog:
+    ) -> GeneralVolunteerHourLog:
         """Submit hour log for verification."""
         result = await db.execute(
-            select(VolunteerHourLog).where(VolunteerHourLog.id == log_id)
+            select(GeneralVolunteerHourLog).where(GeneralVolunteerHourLog.id == log_id)
         )
         log = result.scalar_one_or_none()
         if not log:
@@ -616,10 +616,10 @@ class HourLogService:
         log_id: int,
         verifier_id: int,
         verification_notes: Optional[str] = None
-    ) -> VolunteerHourLog:
+    ) -> GeneralVolunteerHourLog:
         """Verify submitted hours."""
         result = await db.execute(
-            select(VolunteerHourLog).where(VolunteerHourLog.id == log_id)
+            select(GeneralVolunteerHourLog).where(GeneralVolunteerHourLog.id == log_id)
         )
         log = result.scalar_one_or_none()
         if not log:
