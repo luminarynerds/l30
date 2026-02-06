@@ -413,7 +413,7 @@ describe('Reading Lists Data Flow', () => {
     })
 
     it('should detect if response contains data', async () => {
-      const mockEmptyResponse: any[] = []
+      const mockEmptyResponse: unknown[] = []
       const mockWithDataResponse = mockReadingLists
 
       expect(mockEmptyResponse).toHaveLength(0)

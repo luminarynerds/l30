@@ -54,7 +54,7 @@ describe('BulkItemOperations', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    ;(global.fetch as any).mockResolvedValue({
+    ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: true,
       json: async () => ({
         success: true,
@@ -330,9 +330,9 @@ describe('BulkItemOperations', () => {
   describe('Error Handling', () => {
     it('displays error message on API failure', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockRejectedValueOnce(new Error('API Error'))
+      ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('API Error'))
 
-      const mockToast = require('react-hot-toast').default
+      const { default: mockToast } = await import('react-hot-toast')
       render(
         <BulkItemOperations
           items={mockItems}
@@ -360,7 +360,7 @@ describe('BulkItemOperations', () => {
 
     it('handles partial failures', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockResolvedValueOnce({
+      ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           success: true,
@@ -463,7 +463,7 @@ describe('BulkItemOperations', () => {
   describe('Integration', () => {
     it('completes full bulk operation workflow', async () => {
       const user = userEvent.setup()
-      const mockToast = require('react-hot-toast').default
+      const { default: mockToast } = await import('react-hot-toast')
 
       render(
         <BulkItemOperations
