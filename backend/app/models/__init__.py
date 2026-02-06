@@ -389,7 +389,7 @@ from .signage import (
     SignageDisplayType, SignageDisplayStatus, SignageContentType, SignageApprovalStatus, SignageScheduleType,
     SignageDisplay, SignageContent, SignageTemplate,
     SignageSchedule, SignageEmergencyMessage, SignageEventPromotion,
-    SignageBranchContent, SignageWayfinderNode
+    SignageBranchContent, SignageWayfinderNode, SignageAnalytics
 )
 from .signage_advanced import (
     WeatherCondition, OccupancyLevel, SignageWeatherTrigger, SignageWeatherData,

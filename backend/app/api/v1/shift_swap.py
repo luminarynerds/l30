@@ -15,10 +15,10 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
-from app.core.authorization import require_staff
-from app.services.shift_swap_service import ShiftSwapService
-from app.schemas.shift_swap import (
+from ...core.database import get_db
+from .dependencies import require_staff
+from ...services.shift_swap_service import ShiftSwapService
+from ...schemas.shift_swap import (
     ShiftSwapListingCreate, ShiftSwapListingUpdate, ShiftSwapListingResponse,
     ShiftSwapListingDetailResponse,
     ShiftSwapListingType, ShiftSwapListingStatus,
@@ -32,7 +32,7 @@ from app.schemas.shift_swap import (
     UserShiftSwapSummary, ShiftSwapDashboardResponse,
     ShiftType,
 )
-from app.models import User
+from ...models import User
 
 router = APIRouter(prefix="/shift-swap", tags=["shift-swap"])
 
