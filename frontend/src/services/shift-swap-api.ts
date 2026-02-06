@@ -4,103 +4,86 @@
  * Handles all API calls related to shift swapping
  */
 
-import { apiClient } from '../lib/api-client'
+import { fetchApi, post, put } from '../lib/api-client'
 
 export const shiftSwapApi = {
   // Listings
   async getListings(params?: any) {
-    const response = await apiClient.get('/shift-swap/listings', { params })
-    return response.data
+    const query = params ? '?' + new URLSearchParams(params).toString() : ''
+    return await fetchApi(`/shift-swap/listings${query}`)
   },
 
   async getListing(listingId: number) {
-    const response = await apiClient.get(`/shift-swap/listings/${listingId}`)
-    return response.data
+    return await fetchApi(`/shift-swap/listings/${listingId}`)
   },
 
   async createListing(data: any) {
-    const response = await apiClient.post('/shift-swap/listings', data)
-    return response.data
+    return await post('/shift-swap/listings', data)
   },
 
   async updateListing(listingId: number, data: any) {
-    const response = await apiClient.put(`/shift-swap/listings/${listingId}`, data)
-    return response.data
+    return await put(`/shift-swap/listings/${listingId}`, data)
   },
 
   async withdrawListing(listingId: number) {
-    const response = await apiClient.post(`/shift-swap/listings/${listingId}/withdraw`)
-    return response.data
+    return await post(`/shift-swap/listings/${listingId}/withdraw`)
   },
 
   // Claims
   async claimShift(listingId: number, data: any) {
-    const response = await apiClient.post('/shift-swap/claims', {
+    return await post('/shift-swap/claims', {
       listing_id: listingId,
       ...data,
     })
-    return response.data
   },
 
   async getListingClaims(listingId: number) {
-    const response = await apiClient.get(`/shift-swap/listings/${listingId}/claims`)
-    return response.data
+    return await fetchApi(`/shift-swap/listings/${listingId}/claims`)
   },
 
   async approveClaim(claimId: number, data?: any) {
-    const response = await apiClient.post(
-      `/shift-swap/claims/${claimId}/approve`,
-      data || {}
-    )
-    return response.data
+    return await post(`/shift-swap/claims/${claimId}/approve`, data || {})
   },
 
   async rejectClaim(claimId: number, reason: string) {
-    const response = await apiClient.post(`/shift-swap/claims/${claimId}/reject`, {
+    return await post(`/shift-swap/claims/${claimId}/reject`, {
       rejection_reason: reason,
     })
-    return response.data
   },
 
   // Preferences
   async getPreferences() {
-    const response = await apiClient.get('/shift-swap/preferences')
-    return response.data
+    return await fetchApi('/shift-swap/preferences')
   },
 
   async createPreferences(data: any) {
-    const response = await apiClient.post('/shift-swap/preferences', data)
-    return response.data
+    return await post('/shift-swap/preferences', data)
   },
 
   async updatePreferences(data: any) {
-    const response = await apiClient.put('/shift-swap/preferences', data)
-    return response.data
+    return await put('/shift-swap/preferences', data)
   },
 
   // Reliability Score
   async getReliability(userId?: number) {
     const endpoint = userId ? `/shift-swap/reliability/${userId}` : '/shift-swap/reliability'
-    const response = await apiClient.get(endpoint)
-    return response.data
+    return await fetchApi(endpoint)
   },
 
   // Notifications
   async getNotifications(params?: any) {
-    const response = await apiClient.get('/shift-swap/notifications', { params })
-    return response.data
+    const query = params ? '?' + new URLSearchParams(params).toString() : ''
+    return await fetchApi(`/shift-swap/notifications${query}`)
   },
 
   async markNotificationRead(notificationId: number) {
-    const response = await apiClient.put(`/shift-swap/notifications/${notificationId}`, {
+    return await put(`/shift-swap/notifications/${notificationId}`, {
       is_read: true,
     })
-    return response.data
   },
 
   // Dashboard
   async getDashboard() {
-    const response = await apiClient.get('/shift-swap/dashboard')
-    return response.data
+    return await fetchApi('/shift-swap/dashboard')
   },
 }
