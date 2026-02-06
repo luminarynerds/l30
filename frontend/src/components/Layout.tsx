@@ -69,23 +69,32 @@ export default function Layout(): React.ReactElement {
   const exploreItems = useMemo(
     () => [
       { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart },
-      { to: '/indie', label: t('navigation.localAuthors'), icon: Heart },
+      { to: '/banned-books', label: 'Banned Books', icon: BookOpen },
+    ],
+    [t]
+  )
+
+  const collectionsItems = useMemo(
+    () => [
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
       { to: '/databases', label: t('navigation.databases'), icon: Database },
       { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library },
-      { to: '/seed-library', label: 'Seed Library', icon: Leaf },
-      { to: '/banned-books', label: 'Banned Books', icon: BookOpen },
     ],
     [t]
   )
 
   const helpItems = useMemo(
     () => [
-      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
       { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
-      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
-      { to: '/legal', label: t('navigation.legalHelp'), icon: Scale },
       { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
+    ],
+    [t]
+  )
+
+  const learnItems = useMemo(
+    () => [
+      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
+      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
     ],
     [t]
   )
@@ -211,13 +220,39 @@ export default function Layout(): React.ReactElement {
                     {t('navigation.catalog')}
                   </NavLink>
 
-                  {/* Explore dropdown - discovery resources */}
+                  {/* Explore dropdown - curated collections */}
                   <NavDropdown
                     label={t('navigation.explore')}
                     icon={Compass}
                     items={exploreItems}
                     isActive={isActive}
                   />
+
+                  {/* Collections dropdown - resource types and access methods */}
+                  <NavDropdown
+                    label="Collections"
+                    icon={Library}
+                    items={collectionsItems}
+                    isActive={isActive}
+                  />
+
+                  {/* Local Authors - community spotlight */}
+                  <NavLink
+                    to="/indie"
+                    isActive={isActive('/indie')}
+                    icon={Heart}
+                  >
+                    {t('navigation.localAuthors')}
+                  </NavLink>
+
+                  {/* Seed Library - community program */}
+                  <NavLink
+                    to="/seed-library"
+                    isActive={isActive('/seed-library')}
+                    icon={Leaf}
+                  >
+                    Seed Library
+                  </NavLink>
 
                   {/* Programs & Events dropdown */}
                   <NavDropdown
@@ -235,13 +270,30 @@ export default function Layout(): React.ReactElement {
                     isActive={isActive}
                   />
 
-                  {/* Help dropdown - assistance and learning */}
+                  {/* Learn dropdown - educational resources and tools */}
+                  <NavDropdown
+                    label={t('navigation.learn')}
+                    icon={GraduationCap}
+                    items={learnItems}
+                    isActive={isActive}
+                  />
+
+                  {/* Help dropdown - support and assistance */}
                   <NavDropdown
                     label={t('navigation.help')}
                     icon={HelpCircle}
                     items={helpItems}
                     isActive={isActive}
                   />
+
+                  {/* Legal Help - specialized service link */}
+                  <NavLink
+                    to="/legal"
+                    isActive={isActive('/legal')}
+                    icon={Scale}
+                  >
+                    {t('navigation.legalHelp')}
+                  </NavLink>
                 </nav>
               </div>
 
