@@ -108,17 +108,23 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   }
   const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))
 
-  // Explore section - curated collections
-  const exploreItems = useMemo(
+  // ─────────────────────────────────────────────────────────
+  // ALTERNATIVE B: Mobile Navigation Reorganized
+  // Mirrors desktop structure for consistency
+  // ─────────────────────────────────────────────────────────
+
+  // Curated collections section
+  const curatedCollectionsItems = useMemo(
     () => [
-      { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart, description: 'Curated lists from staff and patrons' },
-      { to: '/banned-books', label: 'Banned Books', icon: BookOpen, description: 'Challenged & banned titles collection' },
+      { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart, description: 'Staff and patron recommendations' },
+      { to: '/banned-books', label: 'Banned Books', icon: BookOpen, description: 'Challenged and censored titles' },
+      { to: '/indie', label: t('navigation.localAuthors'), icon: Heart, description: 'Books by local and indie authors' },
     ],
     [t]
   )
 
-  // Collections section - resource types
-  const collectionsItems = useMemo(
+  // Digital access section - resource types
+  const digitalAccessItems = useMemo(
     () => [
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: 'E-books, audiobooks, and streaming' },
       { to: '/databases', label: t('navigation.databases'), icon: Database, description: 'Research databases and journals' },
@@ -127,38 +133,48 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     [t]
   )
 
-  // Programs section
-  const programItems = useMemo(
+  // Community section
+  const communityItems = useMemo(
     () => [
-      { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen, description: 'Reading challenges and programs' },
+      ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: 'Seed Library', icon: Leaf, description: 'Borrow and share garden seeds' }] : []),
+    ],
+    [isFeatureEnabled]
+  )
+
+  // Events & Programs - Happening Now section
+  const happeningNowItems = useMemo(
+    () => [
+      { to: '/events', label: t('navigation.events'), icon: Calendar, description: 'Workshops, talks, and activities' },
+      { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen, description: 'Reading challenges and book clubs' },
     ],
     [t]
   )
 
-  // Genealogy section
-  const genealogyItems = useMemo(
+  // Learning opportunities section
+  const learningOpportunitiesItems = useMemo(
     () => [
-      { to: '/genealogy/training', label: 'Research Training', icon: GraduationCap, description: 'Learn genealogy research methods' },
+      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap, description: 'Self-paced courses and tutorials' },
+      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: 'AI-powered research and learning' },
+      { to: '/genealogy/training', label: 'Genealogy Research', icon: GraduationCap, description: 'Family history research training' },
+    ],
+    [t]
+  )
+
+  // Specialized services (moved to mobile secondary section)
+  const specializedServicesItems = useMemo(
+    () => [
       { to: '/genealogy/ask-genealogist', label: 'Ask a Genealogist', icon: MessageCircle, description: 'Get expert family history help' },
-      { to: '/genealogy/archives', label: 'Community Archives', icon: Library, description: 'Local history and records' },
-    ],
-    [t]
-  )
-
-  // Help section - support and assistance
-  const helpItems = useMemo(
-    () => [
       { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: 'Chat with a librarian for help' },
       { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: 'Computer and device help' },
+      { to: '/legal', label: t('navigation.legalHelp'), icon: Scale, description: 'Free legal information and resources' },
     ],
     [t]
   )
 
-  // Learn section - educational resources
-  const learnItems = useMemo(
+  // Community archives (moved to secondary section)
+  const archiveItems = useMemo(
     () => [
-      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap, description: 'Courses, tutorials, and guides' },
-      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: 'AI-powered learning tools' },
+      { to: '/genealogy/archives', label: 'Community Archives', icon: Library, description: 'Local history and records' },
     ],
     [t]
   )
@@ -309,117 +325,17 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 </div>
               )}
 
-              {/* Menu items - organized in sections */}
+              {/* Menu items - organized in sections - ALTERNATIVE B structure */}
               <nav className="px-2 py-2 max-h-[60vh] overflow-y-auto" aria-label={t('navigation.mobileNavigation')}>
-                {/* Explore Section */}
-                <div className="mb-2">
-                  <div className="flex items-center gap-2 px-4 py-2">
-                    <Compass aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                      {t('navigation.explore')}
-                    </span>
-                  </div>
-                  {exploreItems.map(({ to, label, icon: Icon, description }) => (
-                    <Link
-                      key={to}
-                      to={to}
-                      className={clsx(
-                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
-                        isActive(to)
-                          ? 'bg-lsc-orange/10 text-lsc-orange'
-                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
-                      )}
-                      aria-current={isActive(to) ? 'page' : undefined}
-                    >
-                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                      <div className="min-w-0">
-                        <span className="text-base block">{label}</span>
-                        {description && (
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
-                        )}
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-
-                {/* Collections Section */}
-                <div className="mb-2">
-                  <div className="flex items-center gap-2 px-4 py-2">
-                    <Library aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                      Collections
-                    </span>
-                  </div>
-                  {collectionsItems.map(({ to, label, icon: Icon, description }) => (
-                    <Link
-                      key={to}
-                      to={to}
-                      className={clsx(
-                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
-                        isActive(to)
-                          ? 'bg-lsc-orange/10 text-lsc-orange'
-                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
-                      )}
-                      aria-current={isActive(to) ? 'page' : undefined}
-                    >
-                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                      <div className="min-w-0">
-                        <span className="text-base block">{label}</span>
-                        {description && (
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
-                        )}
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-
-                {/* Community Section */}
-                <div className="mb-2">
-                  <div className="flex items-center gap-2 px-4 py-2">
-                    <Heart aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                      Community
-                    </span>
-                  </div>
-                  <Link
-                    to="/indie"
-                    className={clsx(
-                      'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
-                      isActive('/indie')
-                        ? 'bg-lsc-orange/10 text-lsc-orange'
-                        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
-                    )}
-                    aria-current={isActive('/indie') ? 'page' : undefined}
-                  >
-                    <Heart aria-hidden="true" className="w-5 h-5" />
-                    <span className="text-base">{t('navigation.localAuthors')}</span>
-                  </Link>
-                  {isFeatureEnabled('seed_library_enabled') && (
-                    <Link
-                      to="/seed-library"
-                      className={clsx(
-                        'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
-                        isActive('/seed-library')
-                          ? 'bg-lsc-orange/10 text-lsc-orange'
-                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
-                      )}
-                      aria-current={isActive('/seed-library') ? 'page' : undefined}
-                    >
-                      <Leaf aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">Seed Library</span>
-                    </Link>
-                  )}
-                </div>
-
-                {/* Programs Section */}
+                {/* Events & Programs - Happening Now Section */}
                 <div className="mb-2">
                   <div className="flex items-center gap-2 px-4 py-2">
                     <Calendar aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                      {t('navigation.programs')}
+                      Happening Now
                     </span>
                   </div>
-                  {programItems.map(({ to, label, icon: Icon, description }) => (
+                  {happeningNowItems.map(({ to, label, icon: Icon, description }) => (
                     <Link
                       key={to}
                       to={to}
@@ -442,46 +358,15 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   ))}
                 </div>
 
-                {/* Genealogy Section */}
-                <div className="mb-2">
-                  <div className="flex items-center gap-2 px-4 py-2">
-                    <Trees aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                      Genealogy
-                    </span>
-                  </div>
-                  {genealogyItems.map(({ to, label, icon: Icon, description }) => (
-                    <Link
-                      key={to}
-                      to={to}
-                      className={clsx(
-                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
-                        isActive(to)
-                          ? 'bg-lsc-orange/10 text-lsc-orange'
-                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
-                      )}
-                      aria-current={isActive(to) ? 'page' : undefined}
-                    >
-                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                      <div className="min-w-0">
-                        <span className="text-base block">{label}</span>
-                        {description && (
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
-                        )}
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-
-                {/* Learn Section */}
+                {/* Learning Opportunities Section */}
                 <div className="mb-2">
                   <div className="flex items-center gap-2 px-4 py-2">
                     <GraduationCap aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                      {t('navigation.learn')}
+                      Learning Opportunities
                     </span>
                   </div>
-                  {learnItems.map(({ to, label, icon: Icon, description }) => (
+                  {learningOpportunitiesItems.map(({ to, label, icon: Icon, description }) => (
                     <Link
                       key={to}
                       to={to}
@@ -504,15 +389,110 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   ))}
                 </div>
 
-                {/* Help Section */}
+                {/* Resources - Curated Collections Section */}
                 <div className="mb-2">
+                  <div className="flex items-center gap-2 px-4 py-2">
+                    <Heart aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      Curated Collections
+                    </span>
+                  </div>
+                  {curatedCollectionsItems.map(({ to, label, icon: Icon, description }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={clsx(
+                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        isActive(to)
+                          ? 'bg-lsc-orange/10 text-lsc-orange'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                      )}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-base block">{label}</span>
+                        {description && (
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
+                        )}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+
+                {/* Resources - Digital Access Section */}
+                <div className="mb-2">
+                  <div className="flex items-center gap-2 px-4 py-2">
+                    <Library aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      Digital Access
+                    </span>
+                  </div>
+                  {digitalAccessItems.map(({ to, label, icon: Icon, description }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={clsx(
+                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        isActive(to)
+                          ? 'bg-lsc-orange/10 text-lsc-orange'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                      )}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-base block">{label}</span>
+                        {description && (
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
+                        )}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+
+                {/* Resources - Community Section */}
+                {communityItems.length > 0 && (
+                  <div className="mb-2">
+                    <div className="flex items-center gap-2 px-4 py-2">
+                      <Leaf aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                      <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                        Community
+                      </span>
+                    </div>
+                    {communityItems.map(({ to, label, icon: Icon, description }) => (
+                      <Link
+                        key={to}
+                        to={to}
+                        className={clsx(
+                          'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                          isActive(to)
+                            ? 'bg-lsc-orange/10 text-lsc-orange'
+                            : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                        )}
+                        aria-current={isActive(to) ? 'page' : undefined}
+                      >
+                        <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                        <div className="min-w-0">
+                          <span className="text-base block">{label}</span>
+                          {description && (
+                            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
+                          )}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                {/* Specialized Services Section (demoted from top-level) */}
+                <div className="mb-2 border-t border-lsc-border dark:border-lsc-dark/30 pt-2">
                   <div className="flex items-center gap-2 px-4 py-2">
                     <HelpCircle aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                     <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                      {t('navigation.help')}
+                      Specialized Services
                     </span>
                   </div>
-                  {helpItems.map(({ to, label, icon: Icon, description }) => (
+                  {specializedServicesItems.map(({ to, label, icon: Icon, description }) => (
                     <Link
                       key={to}
                       to={to}
@@ -535,21 +515,29 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   ))}
                 </div>
 
-                {/* Legal Help */}
+                {/* Community Archives Section */}
                 <div className="mb-2">
-                  <Link
-                    to="/legal"
-                    className={clsx(
-                      'flex items-center gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
-                      isActive('/legal')
-                        ? 'bg-lsc-orange/10 text-lsc-orange'
-                        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
-                    )}
-                    aria-current={isActive('/legal') ? 'page' : undefined}
-                  >
-                    <Scale aria-hidden="true" className="w-5 h-5" />
-                    <span className="text-base">{t('navigation.legalHelp')}</span>
-                  </Link>
+                  {archiveItems.map(({ to, label, icon: Icon, description }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={clsx(
+                        'flex items-start gap-3 px-4 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+                        isActive(to)
+                          ? 'bg-lsc-orange/10 text-lsc-orange'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+                      )}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-base block">{label}</span>
+                        {description && (
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mt-0.5">{description}</span>
+                        )}
+                      </div>
+                    </Link>
+                  ))}
                 </div>
 
                 {isStaffUser && (
