@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Volume2, RotateCcw, LogOut, Printer } from 'lucide-react';
 import { format } from 'date-fns';
-import { useAuth } from '../contexts/AuthContext'';
+import { useAuth } from '../contexts/AuthContext';
 import { checkoutAPI } from '../api/circulation-api';
 import { staffCirculationAPI } from '../api/staff/circulation-api';
 import { notificationAPI } from '../api/notification-api';
