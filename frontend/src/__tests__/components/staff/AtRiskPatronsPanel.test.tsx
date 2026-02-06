@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AtRiskPatronsPanel } from '../../../components/staff/AtRiskPatronsPanel'
 
@@ -60,7 +60,7 @@ describe('AtRiskPatronsPanel', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    ;(global.fetch as any).mockResolvedValue({
+    ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: true,
       json: async () => mockAtRiskPatrons,
     })
@@ -79,7 +79,7 @@ describe('AtRiskPatronsPanel', () => {
     })
 
     it('displays loading spinner initially', async () => {
-      ;(global.fetch as any).mockImplementationOnce(() =>
+      ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(() =>
         new Promise(() => {}) // Never resolve
       )
 
@@ -340,7 +340,7 @@ describe('AtRiskPatronsPanel', () => {
 
       it('displays success message after sending notices', async () => {
         const user = userEvent.setup()
-        ;(global.fetch as any).mockResolvedValueOnce({
+        ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
           ok: true,
           json: async () => ({
             success: true,
@@ -359,7 +359,7 @@ describe('AtRiskPatronsPanel', () => {
         const sendButton = screen.getByRole('button', { name: /send notices/i })
         await user.click(sendButton)
 
-        const mockToast = require('react-hot-toast').default
+        const { default: mockToast } = await import('react-hot-toast')
         await waitFor(() => {
           expect(mockToast.success).toHaveBeenCalled()
         })
@@ -367,7 +367,7 @@ describe('AtRiskPatronsPanel', () => {
 
       it('handles API error when sending notices', async () => {
         const user = userEvent.setup()
-        ;(global.fetch as any).mockRejectedValueOnce(new Error('API Error'))
+        ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('API Error'))
 
         render(<AtRiskPatronsPanel />)
 
@@ -379,7 +379,7 @@ describe('AtRiskPatronsPanel', () => {
         const sendButton = screen.getByRole('button', { name: /send notices/i })
         await user.click(sendButton)
 
-        const mockToast = require('react-hot-toast').default
+        const { default: mockToast } = await import('react-hot-toast')
         await waitFor(() => {
           expect(mockToast.error).toHaveBeenCalled()
         })
@@ -431,7 +431,7 @@ describe('AtRiskPatronsPanel', () => {
 
       it('displays success with total waived amount', async () => {
         const user = userEvent.setup()
-        ;(global.fetch as any).mockResolvedValueOnce({
+        ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
           ok: true,
           json: async () => ({
             success: true,
@@ -454,7 +454,7 @@ describe('AtRiskPatronsPanel', () => {
         const confirmButton = await screen.findByRole('button', { name: /confirm|yes/i })
         await user.click(confirmButton)
 
-        const mockToast = require('react-hot-toast').default
+        const { default: mockToast } = await import('react-hot-toast')
         await waitFor(() => {
           expect(mockToast.success).toHaveBeenCalledWith(
             expect.stringContaining('45.50')
@@ -498,7 +498,7 @@ describe('AtRiskPatronsPanel', () => {
     })
 
     it('handles API error on initial fetch', async () => {
-      ;(global.fetch as any).mockRejectedValueOnce(new Error('Network Error'))
+      ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('Network Error'))
 
       render(<AtRiskPatronsPanel />)
 
@@ -508,7 +508,7 @@ describe('AtRiskPatronsPanel', () => {
     })
 
     it('handles 404 response', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: false,
         status: 404,
         json: async () => ({ error: 'Not found' }),
@@ -523,7 +523,7 @@ describe('AtRiskPatronsPanel', () => {
 
     it('handles partial failures in bulk operations', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockResolvedValueOnce({
+      ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => mockAtRiskPatrons,
       }).mockResolvedValueOnce({
@@ -544,7 +544,7 @@ describe('AtRiskPatronsPanel', () => {
       const sendButton = screen.getByRole('button', { name: /send notices/i })
       await user.click(sendButton)
 
-      const mockToast = require('react-hot-toast').default
+      const { default: mockToast } = await import('react-hot-toast')
       await waitFor(() => {
         expect(mockToast.success).toHaveBeenCalledWith(
           expect.stringContaining('2')

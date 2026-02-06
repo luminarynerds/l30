@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BulkPatronOperations } from '../../../components/staff/BulkPatronOperations'
 
@@ -48,7 +48,7 @@ describe('BulkPatronOperations', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    ;(global.fetch as any).mockResolvedValue({
+    ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: true,
       json: async () => ({
         success: true,
@@ -353,9 +353,9 @@ describe('BulkPatronOperations', () => {
   describe('Error Handling', () => {
     it('displays error message on API failure', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockRejectedValueOnce(new Error('API Error'))
+      ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('API Error'))
 
-      const mockToast = require('react-hot-toast').default
+      const { default: mockToast } = await import('react-hot-toast')
       render(
         <BulkPatronOperations
           patrons={mockPatrons}
@@ -383,7 +383,7 @@ describe('BulkPatronOperations', () => {
 
     it('handles partial failures', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockResolvedValueOnce({
+      ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           success: true,
@@ -393,7 +393,7 @@ describe('BulkPatronOperations', () => {
         }),
       })
 
-      const mockToast = require('react-hot-toast').default
+      const { default: mockToast } = await import('react-hot-toast')
       render(
         <BulkPatronOperations
           patrons={mockPatrons}
@@ -487,7 +487,7 @@ describe('BulkPatronOperations', () => {
   describe('Integration', () => {
     it('completes full bulk operation workflow', async () => {
       const user = userEvent.setup()
-      const mockToast = require('react-hot-toast').default
+      const { default: mockToast } = await import('react-hot-toast')
 
       render(
         <BulkPatronOperations

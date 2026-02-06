@@ -38,7 +38,7 @@ describe('ReviewResponseModal', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    ;(global.fetch as any).mockResolvedValue({
+    ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: true,
       json: async () => ({ success: true, response_id: 1 }),
     })
@@ -223,7 +223,7 @@ describe('ReviewResponseModal', () => {
     })
 
     it('displays required field error when submitting empty response', async () => {
-      const user = userEvent.setup()
+      userEvent.setup()
       render(
         <ReviewResponseModal
           review={mockReview}
@@ -268,7 +268,7 @@ describe('ReviewResponseModal', () => {
 
     it('shows loading state during submission', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockImplementationOnce(
+      ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(
         () => new Promise(() => {}) // Never resolve
       )
 
@@ -292,9 +292,9 @@ describe('ReviewResponseModal', () => {
 
     it('handles API error on submission', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockRejectedValueOnce(new Error('API Error'))
+      ;(global.fetch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('API Error'))
 
-      const mockToast = require('react-hot-toast').default
+      const { default: mockToast } = await import('react-hot-toast')
       render(
         <ReviewResponseModal
           review={mockReview}
@@ -317,7 +317,7 @@ describe('ReviewResponseModal', () => {
 
     it('displays success message after submission', async () => {
       const user = userEvent.setup()
-      const mockToast = require('react-hot-toast').default
+      const { default: mockToast } = await import('react-hot-toast')
 
       render(
         <ReviewResponseModal
@@ -520,7 +520,7 @@ describe('ReviewResponseModal', () => {
       )
 
       // Tab through all focusable elements
-      const textarea = screen.getByPlaceholderText(/write your response/i)
+      screen.getByPlaceholderText(/write your response/i)
       await user.tab()
 
       // Should stay within modal
@@ -558,7 +558,7 @@ describe('ReviewResponseModal', () => {
   describe('Integration', () => {
     it('completes full review response workflow', async () => {
       const user = userEvent.setup()
-      const mockToast = require('react-hot-toast').default
+      const { default: mockToast } = await import('react-hot-toast')
 
       render(
         <ReviewResponseModal
