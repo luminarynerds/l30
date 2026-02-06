@@ -43,6 +43,8 @@ body {
 
 .dark {
   color-scheme: dark;
+  background-color: #2a2420;       /* Dark mode background - earth-900 */
+  color: #ffffff;                  /* Light text for dark mode */
   --accent-orange: #e9a466;        /* Lighter orange for dark mode: 4.52:1 on dark bg */
   --text-muted: #b5afa8;           /* Lighter muted text for dark mode: 4.5:1 on dark bg */
   --focus-ring-color: #e9a466;     /* Match dark mode orange */
@@ -54,6 +56,10 @@ body {
   box-shadow: 0 0 0 2px #F9F6F0, 0 0 0 5px #9e5a2d;
   border-radius: 4px;
   z-index: 50;
+}
+
+.dark *:focus-visible {
+  box-shadow: 0 0 0 2px #2a2420, 0 0 0 5px #e9a466;
 }
 
 /* Remove default focus outline since we use focus-visible */
@@ -75,6 +81,18 @@ textarea:focus-visible,
   box-shadow: 0 0 0 2px #F9F6F0, 0 0 0 5px #9e5a2d;
   border-radius: 4px;
   z-index: 50;
+}
+
+.dark a:focus-visible,
+.dark button:focus-visible,
+.dark input:focus-visible,
+.dark select:focus-visible,
+.dark textarea:focus-visible,
+.dark [role="button"]:focus-visible,
+.dark [role="link"]:focus-visible,
+.dark [role="tab"]:focus-visible,
+.dark [tabindex]:focus-visible {
+  box-shadow: 0 0 0 2px #2a2420, 0 0 0 5px #e9a466;
 }
 
 /* High contrast focus for dark backgrounds */
