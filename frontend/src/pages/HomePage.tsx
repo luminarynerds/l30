@@ -233,7 +233,7 @@ export default function HomePage(): React.ReactElement {
                   {new Date(upcomingEvent.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
                   {upcomingEvent.location && `• ${upcomingEvent.location}`}
                 </p>
-                <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1">
+                <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
                   {t('home.featured.seeAllEvents')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </Link>
               </div>
@@ -268,7 +268,7 @@ export default function HomePage(): React.ReactElement {
               </p>
             )}
           </div>
-          <Link to="/catalog?is_new=true" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1">
+          <Link to="/catalog?is_new=true" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
             {t('home.featured.browseFullCatalog')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
           </Link>
         </div>

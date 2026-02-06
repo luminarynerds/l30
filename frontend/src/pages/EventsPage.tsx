@@ -142,8 +142,43 @@ interface ViewToggleProps {
 function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement {
   const { t } = useTranslation()
   const [showCalendarOptions, setShowCalendarOptions] = useState(false)
+  const calendarMenuRef = useRef<HTMLDivElement>(null)
+  const calendarTriggerRef = useRef<HTMLButtonElement>(null)
 
   const isCalendarView = viewMode === 'calendar-month' || viewMode === 'calendar-week'
+
+  const handleCalendarMenuKeyDown = (e: React.KeyboardEvent) => {
+    if (!showCalendarOptions) return
+
+    const items = calendarMenuRef.current?.querySelectorAll('[role="menuitemradio"]') as NodeListOf<HTMLElement> | undefined
+    if (!items?.length) return
+
+    const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement)
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault()
+        items[(currentIndex + 1) % items.length].focus()
+        break
+      case 'ArrowUp':
+        e.preventDefault()
+        items[(currentIndex - 1 + items.length) % items.length].focus()
+        break
+      case 'Home':
+        e.preventDefault()
+        items[0].focus()
+        break
+      case 'End':
+        e.preventDefault()
+        items[items.length - 1].focus()
+        break
+      case 'Escape':
+        e.preventDefault()
+        setShowCalendarOptions(false)
+        calendarTriggerRef.current?.focus()
+        break
+    }
+  }
 
   const buttonBaseClass =
     'flex items-center gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation'
@@ -165,8 +200,9 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
       </button>
 
       {/* Calendar View with dropdown */}
-      <div className="relative">
+      <div className="relative" onKeyDown={handleCalendarMenuKeyDown}>
         <button
+          ref={calendarTriggerRef}
           onClick={() => {
             if (isCalendarView) {
               setShowCalendarOptions(!showCalendarOptions)
@@ -195,6 +231,7 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
               aria-hidden="true"
             />
             <div
+              ref={calendarMenuRef}
               className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[140px]"
               role="menu"
               aria-label={t('events.calendarViewOptions')}
@@ -205,12 +242,13 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
                   setShowCalendarOptions(false)
                 }}
                 className={clsx(
-                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2',
+                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10',
                   viewMode === 'calendar-month'
                     ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light font-medium'
                     : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown'
                 )}
                 role="menuitemradio"
+                tabIndex={-1}
                 aria-checked={viewMode === 'calendar-month'}
               >
                 <CalendarDays className="w-4 h-4" aria-hidden="true" />
@@ -222,12 +260,13 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
                   setShowCalendarOptions(false)
                 }}
                 className={clsx(
-                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2',
+                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10',
                   viewMode === 'calendar-week'
                     ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light font-medium'
                     : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown'
                 )}
                 role="menuitemradio"
+                tabIndex={-1}
                 aria-checked={viewMode === 'calendar-week'}
               >
                 <Calendar className="w-4 h-4" aria-hidden="true" />
@@ -1324,6 +1363,15 @@ export default function EventsPage(): React.ReactElement {
         </div>
       )}
 
+      {/* Screen reader announcement for event results and filter changes */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {isLoading
+          ? 'Loading events...'
+          : data
+            ? `${data.data.length} ${data.data.length === 1 ? 'event' : 'events'} found`
+            : ''}
+      </div>
+
       {isLoading && (
         <div className="space-y-4">
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{getRandomLoadingMessage()}</p>
@@ -1332,7 +1380,7 @@ export default function EventsPage(): React.ReactElement {
       )}
 
       {error && (
-        <div className="text-center text-red-500 dark:text-red-400 py-12">
+        <div className="text-center text-red-500 dark:text-red-400 py-12" role="alert">
           <p className="mb-2">{t('events.loadError')}</p>
           <p className="text-sm">{t('events.loadErrorHelp')}</p>
         </div>

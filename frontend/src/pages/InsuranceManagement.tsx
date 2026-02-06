@@ -191,7 +191,7 @@ export default function InsuranceManagement(): React.ReactElement {
   if (policiesLoading && !policies.length) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 animate-spin text-lsc-orange" />
+        <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange" />
       </div>
     );
   }
@@ -656,7 +656,7 @@ export default function InsuranceManagement(): React.ReactElement {
                   className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
                 >
                   {createPolicy.isPending || updatePolicy.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : null}
                   {editingId ? 'Update' : 'Create'}
                 </button>

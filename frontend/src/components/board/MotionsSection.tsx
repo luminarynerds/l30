@@ -372,7 +372,7 @@ export default function MotionsSection({
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2 flex-wrap">
-                        <span className="text-sm font-mono text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/60">
                           {motion.motion_number}
                         </span>
                         <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
@@ -480,7 +480,7 @@ export default function MotionsSection({
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2 flex-wrap">
-                      <span className="text-sm font-mono text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/60">
                         {resolution.resolution_number}
                       </span>
                       <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">

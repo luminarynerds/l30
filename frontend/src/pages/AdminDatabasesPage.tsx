@@ -199,7 +199,7 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-blue-600 animate-spin" />
+        <RefreshCw className="h-8 w-8 text-blue-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -394,7 +394,7 @@ function SubscriptionsTab({
       {/* Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <RefreshCw className="h-8 w-8 text-blue-600 animate-spin" />
+          <RefreshCw className="h-8 w-8 text-blue-600 motion-safe:animate-spin" />
         </div>
       ) : (
         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -527,7 +527,7 @@ function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.Rea
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-blue-600 animate-spin" />
+        <RefreshCw className="h-8 w-8 text-blue-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -603,7 +603,7 @@ function ProxyConfigTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-blue-600 animate-spin" />
+        <RefreshCw className="h-8 w-8 text-blue-600 motion-safe:animate-spin" />
       </div>
     )
   }

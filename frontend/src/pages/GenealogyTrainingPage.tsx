@@ -155,7 +155,7 @@ function CourseCard({
               )}
               aria-busy={isEnrolling}
             >
-              {isEnrolling && <Loader className="w-4 h-4 animate-spin" aria-hidden="true" />}
+              {isEnrolling && <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />}
               {isEnrolling ? 'Enrolling...' : 'Enroll in Course'}
             </button>
           </div>
@@ -267,7 +267,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader className="w-6 h-6 animate-spin text-lsc-orange" aria-hidden="true" />
+            <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
             <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading courses...</span>
           </div>
         ) : courses.length > 0 ? (

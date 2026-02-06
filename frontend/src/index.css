@@ -213,8 +213,10 @@ textarea:focus-visible,
 }
 
 .dyslexia-font,
-.dyslexia-font * {
-  font-family: 'OpenDyslexic', sans-serif !important;
+.dyslexia-font *,
+[data-dyslexia-font="true"],
+[data-dyslexia-font="true"] * {
+  font-family: 'OpenDyslexic', 'Comic Sans MS', 'Atkinson Hyperlegible', sans-serif !important;
   letter-spacing: 0.05em;
   word-spacing: 0.1em;
   line-height: 1.8;

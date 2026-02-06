@@ -233,11 +233,11 @@ export default function IndieBookDetailPage(): React.ReactElement {
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
         <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Link to="/indie" className="hover:text-lsc-orange">Indie Books</Link>
+          <Link to="/indie" className="hover:text-lsc-orange hover:underline">Indie Books</Link>
           {book.genre && (
             <>
               <span className="mx-2">/</span>
-              <Link to={`/indie/genre/${encodeURIComponent(book.genre)}`} className="hover:text-lsc-orange">
+              <Link to={`/indie/genre/${encodeURIComponent(book.genre)}`} className="hover:text-lsc-orange hover:underline">
                 {book.genre}
               </Link>
             </>

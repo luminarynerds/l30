@@ -287,7 +287,7 @@ export function BreakReminder({
           </div>
 
           {/* Gentle reminder text */}
-          <p className="mt-3 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-center">
+          <p className="mt-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center">
             Stand, stretch, look away from the screen, or grab some water
           </p>
         </div>

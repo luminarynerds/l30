@@ -11,7 +11,7 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }

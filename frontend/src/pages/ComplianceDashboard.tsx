@@ -77,7 +77,7 @@ export default function ComplianceDashboard(): React.ReactElement {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin text-lsc-orange mx-auto mb-4" />
+          <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange mx-auto mb-4" />
           <p className="text-lsc-dark dark:text-lsc-cream">Loading compliance dashboard...</p>
         </div>
       </div>
@@ -126,7 +126,7 @@ export default function ComplianceDashboard(): React.ReactElement {
               className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
             >
               {isRefreshing ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               ) : (
                 <RefreshCw className="w-4 h-4" />
               )}

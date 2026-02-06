@@ -290,6 +290,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 setStatusFilter(e.target.value)
                 setPage(1)
               }}
+              aria-label="Filter by request status"
               className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All Statuses</option>

@@ -136,7 +136,7 @@ export function UndoConfirmationDialog({
           >
             {isLoading ? (
               <>
-                <span className="inline-block animate-spin mr-2">⚙️</span>
+                <span className="inline-block motion-safe:animate-spin mr-2">⚙️</span>
                 Processing...
               </>
             ) : isExpired ? (

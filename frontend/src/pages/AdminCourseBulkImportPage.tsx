@@ -454,7 +454,7 @@ export default function AdminCourseBulkImportPage() {
                 >
                   {importing ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                       Importing...
                     </>
                   ) : (

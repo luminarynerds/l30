@@ -356,7 +356,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
               >
                 {deleteMutation.isPending ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <RefreshCw className="w-4 h-4 motion-safe:animate-spin" />
                     Deleting...
                   </>
                 ) : (
@@ -387,7 +387,7 @@ function DashboardTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-green-600 animate-spin" />
+        <RefreshCw className="h-8 w-8 text-green-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -627,7 +627,7 @@ function StrainsTab({
       {/* Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <RefreshCw className="h-8 w-8 text-green-600 animate-spin" />
+          <RefreshCw className="h-8 w-8 text-green-600 motion-safe:animate-spin" />
         </div>
       ) : (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
@@ -790,7 +790,7 @@ function ModerationTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-green-600 animate-spin" />
+        <RefreshCw className="h-8 w-8 text-green-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -908,7 +908,7 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-green-600 animate-spin" />
+        <RefreshCw className="h-8 w-8 text-green-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -999,7 +999,7 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-green-600 animate-spin" />
+        <RefreshCw className="h-8 w-8 text-green-600 motion-safe:animate-spin" />
       </div>
     )
   }
@@ -1398,7 +1398,7 @@ function StrainFormModal({
           >
             {isLoading ? (
               <>
-                <RefreshCw className="w-4 h-4 animate-spin" />
+                <RefreshCw className="w-4 h-4 motion-safe:animate-spin" />
                 Saving...
               </>
             ) : (

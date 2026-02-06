@@ -9,7 +9,8 @@
  * - Bulk update item status
  */
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
+import FocusTrap from 'focus-trap-react'
 import {
   AlertTriangle,
   Trash2,
@@ -378,6 +379,38 @@ export default function BulkItemOperations({
     return actions
   }, [itemType, handleBulkWriteOff, showAssignMendingModal, showPriorityModal])
 
+  // Track if any modal is open
+  const anyModalOpen = showMarkLostModal || showAssignMendingModal || showPriorityModal
+
+  // Handle Escape key for modals
+  useEffect(() => {
+    if (!anyModalOpen) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setShowMarkLostModal(false)
+        setShowAssignMendingModal(false)
+        setShowPriorityModal(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [anyModalOpen])
+
+  // Lock body scroll when any modal is open
+  useEffect(() => {
+    if (anyModalOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [anyModalOpen])
+
   // Get label for item type
   const itemLabel = useMemo(() => {
     switch (itemType) {
@@ -420,6 +453,7 @@ export default function BulkItemOperations({
 
       {/* Mark Lost Modal */}
       {showMarkLostModal && (
+        <FocusTrap active={showMarkLostModal} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
@@ -518,10 +552,12 @@ export default function BulkItemOperations({
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
 
       {/* Assign Mending Modal */}
       {showAssignMendingModal && (
+        <FocusTrap active={showAssignMendingModal} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
@@ -621,10 +657,12 @@ export default function BulkItemOperations({
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
 
       {/* Priority Update Modal */}
       {showPriorityModal && (
+        <FocusTrap active={showPriorityModal} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
@@ -713,6 +751,7 @@ export default function BulkItemOperations({
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
     </div>
   )

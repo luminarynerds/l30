@@ -83,7 +83,7 @@ export default function StreamingPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
       </div>
     )
   }
@@ -227,12 +227,14 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               placeholder="Search movies, audiobooks, music..."
+              aria-label="Search streaming content"
               className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
           <select
             value={contentTypeFilter}
             onChange={(e) => setContentTypeFilter(e.target.value as StreamingContentType | '')}
+            aria-label="Filter by content type"
             className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           >
             <option value="">All Types</option>
@@ -246,6 +248,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
           <select
             value={serviceFilter}
             onChange={(e) => setServiceFilter(e.target.value as StreamingService | '')}
+            aria-label="Filter by service"
             className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           >
             <option value="">All Services</option>
@@ -257,7 +260,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
             disabled={loading || !query.trim()}
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
             Search
           </button>
         </div>
@@ -409,7 +412,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                   className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {checkingOut ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                   ) : (
                     <Play className="w-5 h-5" />
                   )}
@@ -542,7 +545,7 @@ function CheckoutsTab({
                       className="px-4 py-2 text-gray-600 hover:text-gray-900 text-sm flex items-center gap-2"
                     >
                       {returningId === checkout.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                       ) : (
                         <X className="w-4 h-4" />
                       )}

@@ -416,14 +416,14 @@ export default function CommitteesSection({
                               {member.role.replace('_', ' ')}
                             </span>
                           </div>
-                          <div className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+                          <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
                             Since {new Date(member.appointed_date).toLocaleDateString()}
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 text-center py-4">
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-4">
                       No active members in this committee
                     </p>
                   )}

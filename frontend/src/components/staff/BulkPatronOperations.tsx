@@ -9,7 +9,8 @@
  * - Bulk export patrons
  */
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
+import FocusTrap from 'focus-trap-react'
 import {
   Ban,
   CheckCircle,
@@ -280,6 +281,37 @@ export default function BulkPatronOperations({
     }
   }, [token])
 
+  // Track if any modal is open
+  const anyModalOpen = showNotificationModal || showWaiveFinesModal
+
+  // Handle Escape key for modals
+  useEffect(() => {
+    if (!anyModalOpen) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setShowNotificationModal(false)
+        setShowWaiveFinesModal(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [anyModalOpen])
+
+  // Lock body scroll when any modal is open
+  useEffect(() => {
+    if (anyModalOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [anyModalOpen])
+
   // Define bulk actions
   const bulkActions: BulkAction[] = useMemo(() => [
     {
@@ -396,6 +428,7 @@ export default function BulkPatronOperations({
 
       {/* Waive Fines Modal */}
       {showWaiveFinesModal && (
+        <FocusTrap active={showWaiveFinesModal} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
@@ -472,10 +505,12 @@ export default function BulkPatronOperations({
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
 
       {/* Notification Modal */}
       {showNotificationModal && (
+        <FocusTrap active={showNotificationModal} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
@@ -587,6 +622,7 @@ export default function BulkPatronOperations({
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
     </div>
   )

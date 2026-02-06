@@ -233,6 +233,8 @@ const CalendarExportMenu = React.memo(function CalendarExportMenu({
   events,
   onClose,
 }: CalendarExportMenuProps) {
+  const menuRef = React.useRef<HTMLDivElement>(null)
+
   const handleExportAll = () => {
     downloadICalFeed(events, 'library-events.ics')
     onClose()
@@ -245,24 +247,58 @@ const CalendarExportMenu = React.memo(function CalendarExportMenu({
     onClose()
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    const items = menuRef.current?.querySelectorAll('[role="menuitem"]') as NodeListOf<HTMLElement> | undefined
+    if (!items?.length) return
+
+    const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement)
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault()
+        items[(currentIndex + 1) % items.length].focus()
+        break
+      case 'ArrowUp':
+        e.preventDefault()
+        items[(currentIndex - 1 + items.length) % items.length].focus()
+        break
+      case 'Home':
+        e.preventDefault()
+        items[0].focus()
+        break
+      case 'End':
+        e.preventDefault()
+        items[items.length - 1].focus()
+        break
+      case 'Escape':
+        e.preventDefault()
+        onClose()
+        break
+    }
+  }
+
   return (
     <div
+      ref={menuRef}
       className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-2 z-20 min-w-[200px]"
       role="menu"
       aria-label="Calendar export options"
+      onKeyDown={handleKeyDown}
     >
       <button
         onClick={handleExportAll}
-        className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+        className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
         role="menuitem"
+        tabIndex={-1}
       >
         <Download className="w-4 h-4" aria-hidden="true" />
         Download all events (.ics)
       </button>
       <button
         onClick={handleCopySubscriptionUrl}
-        className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2"
+        className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
         role="menuitem"
+        tabIndex={-1}
       >
         <ExternalLink className="w-4 h-4" aria-hidden="true" />
         Copy subscription URL
@@ -441,15 +477,88 @@ const MonthView = React.memo(function MonthView({
     )
   }
 
+  // Build mobile list data: days with events, sorted by date
+  const mobileDays = useMemo(() => {
+    const days: { day: number; date: Date; events: Event[] }[] = []
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dayEvents = eventsByDay[d]
+      if (dayEvents && dayEvents.length > 0) {
+        days.push({ day: d, date: new Date(year, month, d), events: dayEvents })
+      }
+    }
+    return days
+  }, [eventsByDay, daysInMonth, year, month])
+
   return (
-    <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-      <div className="min-w-[480px] sm:min-w-0">
+    <>
+      {/* Mobile: list view grouped by date */}
+      <div className="block sm:hidden">
+        {mobileDays.length === 0 ? (
+          <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/60 text-sm">
+            No events this month
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {mobileDays.map(({ day, date, events: dayEvents }) => {
+              const isToday = isCurrentMonth && today.getDate() === day
+              const isSelected = selectedDate && selectedDate.getDate() === day &&
+                selectedDate.getMonth() === month && selectedDate.getFullYear() === year
+
+              return (
+                <div key={day}>
+                  <button
+                    onClick={() => onDateSelect(new Date(year, month, day))}
+                    className={clsx(
+                      'w-full text-left px-3 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 transition-colors',
+                      isSelected
+                        ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light'
+                        : isToday
+                          ? 'bg-lsc-cream dark:bg-lsc-dark/20 text-lsc-orange dark:text-lsc-orange-light'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/10'
+                    )}
+                  >
+                    <span className={clsx(
+                      'inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold',
+                      isSelected
+                        ? 'bg-lsc-orange text-white'
+                        : isToday
+                          ? 'ring-2 ring-lsc-orange'
+                          : ''
+                    )}>
+                      {day}
+                    </span>
+                    <span>
+                      {date.toLocaleDateString(locale, { weekday: 'long', month: 'short', day: 'numeric' })}
+                    </span>
+                    <span className="ml-auto text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      {dayEvents.length} event{dayEvents.length !== 1 ? 's' : ''}
+                    </span>
+                  </button>
+                  <div className="mt-1 space-y-1 pl-2">
+                    {dayEvents.map((event) => (
+                      <EventCard
+                        key={event.id}
+                        event={event}
+                        onClick={() => onEventClick(event)}
+                        locale={locale}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop: full calendar grid */}
+      <div className="hidden sm:block">
         {/* Day headers */}
         <div className="grid grid-cols-7 gap-0 mb-2" role="row">
           {DAYS_OF_WEEK.map((day) => (
             <div
               key={day}
-              className="p-1.5 sm:p-2 text-center text-xs sm:text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/80"
+              className="p-2 text-center text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/80"
               role="columnheader"
             >
               {day}
@@ -466,7 +575,7 @@ const MonthView = React.memo(function MonthView({
           {calendarDays}
         </div>
       </div>
-    </div>
+    </>
   )
 })
 
@@ -526,8 +635,62 @@ const WeekView = React.memo(function WeekView({
   }, [events, weekStart, currentDate])
 
   return (
-    <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-      <div className="min-w-[600px]">
+    <>
+      {/* Mobile: vertical day-by-day list */}
+      <div className="block sm:hidden space-y-4">
+        {weekDays.map((day) => {
+          const key = formatDateKey(day)
+          const dayEvents = eventsByDay[key] || []
+          const isToday = isSameDay(day, today)
+          const isSelected = selectedDate && isSameDay(day, selectedDate)
+
+          return (
+            <div key={key}>
+              <div
+                className={clsx(
+                  'flex items-center gap-2 px-3 py-2 rounded-lg font-semibold text-sm',
+                  isSelected
+                    ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light'
+                    : isToday
+                      ? 'bg-lsc-cream dark:bg-lsc-dark/20 text-lsc-orange dark:text-lsc-orange-light'
+                      : 'text-lsc-dark dark:text-lsc-cream'
+                )}
+              >
+                <span className={clsx(
+                  'inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold',
+                  isSelected
+                    ? 'bg-lsc-orange text-white'
+                    : isToday
+                      ? 'ring-2 ring-lsc-orange'
+                      : ''
+                )}>
+                  {day.getDate()}
+                </span>
+                <span>{day.toLocaleDateString(locale, { weekday: 'long', month: 'short', day: 'numeric' })}</span>
+              </div>
+              {dayEvents.length === 0 ? (
+                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-3">
+                  No events
+                </div>
+              ) : (
+                <div className="mt-1 space-y-1 pl-2">
+                  {dayEvents.map((event) => (
+                    <EventCard
+                      key={event.id}
+                      event={event}
+                      onClick={() => onEventClick(event)}
+                      locale={locale}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Desktop: full 7-column grid */}
+      <div className="hidden sm:block">
         {/* Day headers with dates */}
         <div className="grid grid-cols-7 gap-2 mb-3" role="row">
           {weekDays.map((day) => {
@@ -592,7 +755,7 @@ const WeekView = React.memo(function WeekView({
                 aria-label={`${day.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}, ${dayEvents.length} events`}
               >
                 {dayEvents.length === 0 ? (
-                  <div className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 text-center py-4">
+                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-4">
                     No events
                   </div>
                 ) : (
@@ -610,7 +773,7 @@ const WeekView = React.memo(function WeekView({
           })}
         </div>
       </div>
-    </div>
+    </>
   )
 })
 
@@ -765,11 +928,6 @@ const EventCalendarView = React.memo(function EventCalendarView({
             </button>
           </div>
         </div>
-
-        {/* Mobile hint */}
-        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 sm:hidden">
-          Swipe to see full calendar
-        </p>
 
         {/* Calendar Content */}
         {viewMode === 'month' ? (

@@ -120,7 +120,7 @@ export function AuditTrailViewer({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="animate-spin mr-2">⚙️</div>
+        <div className="motion-safe:animate-spin mr-2">⚙️</div>
         <span className="text-gray-600">Loading activity...</span>
       </div>
     );

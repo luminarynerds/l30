@@ -83,7 +83,7 @@ export const IndieRecommendationsSection: React.FC = () => {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="animate-spin inline-block">
+          <div className="motion-safe:animate-spin inline-block">
             <Flame className="w-8 h-8 text-lsc-orange" />
           </div>
           <p className="mt-3 text-lsc-dark dark:text-lsc-cream">Loading indie recommendations...</p>
@@ -202,7 +202,7 @@ const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-orange/20 to-lsc-brown/20">
-            <span className="text-lsc-dark/40 dark:text-lsc-cream/40 text-center px-2">
+            <span className="text-lsc-dark/60 dark:text-lsc-cream/60 text-center px-2">
               No cover
             </span>
           </div>
