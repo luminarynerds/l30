@@ -24,7 +24,7 @@
  */
 
 import React from 'react'
-import { ExternalLink, AlertCircle } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 
 export type TrustBadgeColor = 'orange' | 'blue' | 'green' | 'purple' | 'gray'
 

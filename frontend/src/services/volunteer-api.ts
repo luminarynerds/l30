@@ -1,8 +1,8 @@
-"""
-Volunteer Management API Service
-
-Handles all API calls for volunteer management functionality
-"""
+/**
+ * Volunteer Management API Service
+ *
+ * Handles all API calls for volunteer management functionality
+ */
 
 import { api } from './api';
 

@@ -49,7 +49,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
   holdDurationMs = 500,
   onTriggered,
 }) => {
-  const { triggerAlert, isLoading, isMobileDevice } = usePanicAlert()
+  const { triggerAlert, isLoading } = usePanicAlert()
 
   const [isPressed, setIsPressed] = useState(false)
   const [tapCount, setTapCount] = useState(0)
