@@ -75,7 +75,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       toast.success("Comment added successfully");
       setNewComment("");
       fetchComments();
-    } catch (_err) {
+    } catch {
       toast.error("Unable to add comment. Please try again.");
     } finally {
       setSubmitting(false);
@@ -97,7 +97,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       // Expand replies for the parent comment
       setExpandedReplies((prev) => new Set(prev).add(parentId));
       fetchComments();
-    } catch (_err) {
+    } catch {
       toast.error("Unable to add reply. Please try again.");
     } finally {
       setSubmitting(false);
@@ -116,7 +116,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       setEditingComment(null);
       setEditContent("");
       fetchComments();
-    } catch (_err) {
+    } catch {
       toast.error("Unable to update comment. Please try again.");
     } finally {
       setSubmitting(false);
@@ -129,7 +129,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       toast.success("Comment deleted successfully");
       setDeleteConfirm(null);
       fetchComments();
-    } catch (_err) {
+    } catch {
       toast.error("Unable to delete comment. Please try again.");
     }
   };

@@ -131,7 +131,7 @@ export const ThreatResponseCenter: React.FC = () => {
     }
   };
 
-  const handleEvacuation = async (routeId: number, rallyPointId: number) => {
+  const _handleEvacuation = async (routeId: number, rallyPointId: number) => {
     if (!activeAlert) return;
 
     try {

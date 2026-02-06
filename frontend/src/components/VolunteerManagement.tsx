@@ -1,20 +1,20 @@
-"""
-Comprehensive Volunteer Management Frontend Components
-
-Features:
-- Volunteer profile creation and management
-- Application submission and tracking
-- Background check status
-- Training completion records
-- Shift scheduling and sign-up
-- Hour logging and tracking
-- Skill profile and matching
-- Milestone achievements (100 hours!)
-- Communication history
-- Recognition and appreciation
-- Reference letter generation
-- Volunteer dashboard
-"""
+/**
+ * Comprehensive Volunteer Management Frontend Components
+ *
+ * Features:
+ * - Volunteer profile creation and management
+ * - Application submission and tracking
+ * - Background check status
+ * - Training completion records
+ * - Shift scheduling and sign-up
+ * - Hour logging and tracking
+ * - Skill profile and matching
+ * - Milestone achievements (100 hours!)
+ * - Communication history
+ * - Recognition and appreciation
+ * - Reference letter generation
+ * - Volunteer dashboard
+ */
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';

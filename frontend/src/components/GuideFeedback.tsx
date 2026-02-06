@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ThumbsUp, ThumbsDown, MessageSquare } from 'lucide-react'
+import { ThumbsUp, ThumbsDown } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { submitGuideFeedback } from '@/services/guide-feedback-api'
 import { isApiError } from '@/lib/api-client'
@@ -16,7 +16,7 @@ interface GuideFeedbackProps {
 
 export default function GuideFeedback({
   guideId,
-  guideTitle,
+  guideTitle: _guideTitle,
   onSubmitFeedback,
 }: GuideFeedbackProps): React.ReactElement {
   const [helpful, setHelpful] = useState<boolean | null>(null)

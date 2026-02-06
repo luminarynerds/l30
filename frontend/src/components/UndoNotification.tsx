@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, CheckCircle, Clock, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 
 interface UndoNotificationProps {
   id: string;
@@ -23,7 +23,7 @@ interface UndoNotificationProps {
  * - Status feedback
  */
 export function UndoNotification({
-  id,
+  id: _id,
   actionType,
   actionDescription,
   timeWindowMinutes,
