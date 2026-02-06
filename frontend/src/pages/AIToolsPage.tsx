@@ -6,6 +6,7 @@ import {
   MapPin, Palette, Lock, Eye, Loader, ExternalLink
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 
 interface ChatMessage {
   role: 'user' | 'assistant'
@@ -159,6 +160,7 @@ function AIToolCard({ tool, expanded, onToggle }: {
 
 
 export default function AIToolsPage(): React.ReactElement {
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
   const [ernieQuestion, setErnieQuestion] = useState('')
   const [ernieMessages, setErnieMessages] = useState<ChatMessage[]>([])
@@ -716,7 +718,7 @@ export default function AIToolsPage(): React.ReactElement {
           Click any tool to learn more about what it does and how it works.
         </p>
         <div className="space-y-3">
-          {aiTools.map(tool => (
+          {aiTools.filter(tool => tool.link !== '/seed-library' || isFeatureEnabled('seed_library_enabled')).map(tool => (
             <AIToolCard
               key={tool.name}
               tool={tool}
