@@ -80,6 +80,7 @@ export const mockOrganizationFeatures = {
   banned_books_tracking_enabled: true,
   patron_portal_enabled: true,
   self_checkout_enabled: true,
+  seed_library_enabled: false,
   enabled_focus_modes: ['deep_dive', 'pomodoro'],
   enabled_themes: ['light', 'dark', 'forest'],
   enabled_fonts: ['dyslexic', 'opendyslexic'],
