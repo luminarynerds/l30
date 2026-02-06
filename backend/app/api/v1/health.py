@@ -10,8 +10,8 @@ import redis.asyncio as aioredis
 from datetime import datetime, timezone
 import logging
 
-from app.core.database import get_db
-from app.core.config import get_settings
+from ...core.database import get_db
+from ...core.config import get_settings
 from app.models.user import User
 from .auth import get_current_user
 

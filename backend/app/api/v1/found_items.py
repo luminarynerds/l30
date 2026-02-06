@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, status, Uplo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
+from ...core.database import get_db
 from app.models.user import User, UserRole
 from app.schemas.found_items import (
     AutoMatchFoundItemRequest,
