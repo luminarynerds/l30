@@ -83,12 +83,27 @@ from ...schemas.cannabis_strain import (
     UsageReportResponse,
 )
 from ...services.cannabis_strain_service import CannabisStrainService
+from ...services.organization_features_service import OrganizationFeaturesService
 from ...services.privacy_audit import PrivacyAuditLogger
 from ...utils.pagination_utils import PaginationHelper
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import get_age_verified_user, verify_age_for_user
 
-router = APIRouter(prefix="/cannabis", tags=["cannabis-strains"])
+
+async def require_seed_library_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Dependency that checks if the seed library feature flag is enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "seed_library_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Seed library feature is not enabled",
+        )
+
+router = APIRouter(
+    prefix="/cannabis",
+    tags=["cannabis-strains"],
+    dependencies=[Depends(require_seed_library_enabled)],
+)
 
 
 # ============================================================================
