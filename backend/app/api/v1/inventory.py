@@ -26,6 +26,7 @@ from ...schemas.inventory import (AuditCreate, AuditListResponse, AuditResponse,
                                   ItemCopyResponse, ItemCopyUpdate,
                                   RepairRequest, WithdrawRequest)
 from .auth import get_current_user
+from .dependencies import require_staff
 from .lifecycle import create_lifecycle_event
 
 router = APIRouter(prefix="/inventory", tags=["inventory"])
@@ -101,11 +102,6 @@ def validate_condition_transition(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid condition transition from {current.value} to {new.value}",
         )
-
-
-def require_staff(user: User):
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def generate_barcode() -> str:

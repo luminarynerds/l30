@@ -13,15 +13,9 @@ from ...models.user import User, UserRole
 from ...schemas.lifecycle import (LifecycleEventCreate, LifecycleEventResponse,
                                   LifecycleTimelineResponse)
 from .auth import get_current_user
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/lifecycle", tags=["lifecycle"])
-
-
-def require_staff(user: User) -> User:
-    """Require staff role or higher"""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
-    return user
 
 
 async def create_lifecycle_event(
@@ -66,7 +60,7 @@ async def get_item_copy_lifecycle(
     Get complete lifecycle timeline for a specific item copy.
     Staff only.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
     # Verify copy exists
     result = await db.execute(
         select(ItemCopy)
@@ -139,7 +133,7 @@ async def get_catalog_item_lifecycle(
     Returns a list of timelines, one per copy.
     Staff only.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
     # Verify item exists
     result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
     item = result.scalar_one_or_none()
@@ -180,7 +174,7 @@ async def create_manual_lifecycle_event(
     Manually create a lifecycle event (e.g., for notes or custom tracking).
     Staff only.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
     # Verify copy exists
     result = await db.execute(
         select(ItemCopy)
