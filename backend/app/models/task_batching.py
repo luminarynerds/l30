@@ -4,11 +4,10 @@ Task Batching Models
 Intelligent task batching system that analyzes pending work and suggests
 grouping similar tasks together to reduce context-switching and improve efficiency.
 """
-from datetime import datetime
 from enum import Enum
 from typing import Optional
 
-from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.orm import relationship
 
 from ..core.database import Base
@@ -85,7 +84,7 @@ class TaskBatchSuggestion(Base):
     dismissed_reason = Column(Text, nullable=True)
 
     # Activity tracking
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     accepted_at = Column(DateTime, nullable=True)
     dismissed_at = Column(DateTime, nullable=True)
     expires_at = Column(DateTime, nullable=True, index=True)
@@ -122,7 +121,7 @@ class BatchProcessingSession(Base):
     batch_type = Column(SQLEnum(TaskBatchType), nullable=False)
 
     # Timing
-    started_at = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
+    started_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
     completed_at = Column(DateTime, nullable=True, index=True)
     actual_duration_minutes = Column(Integer, nullable=True)
 
