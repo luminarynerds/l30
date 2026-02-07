@@ -103,25 +103,6 @@ const startHereResources: Resource[] = [
 
 const otherResources: Resource[] = [
   {
-    name: 'Kanopy',
-    description: 'Award-winning films, documentaries, and The Great Courses.',
-    icon: Monitor,
-    details: '10 play credits per month. Includes criterion collection, indie films, and educational content.',
-    timeEstimate: '5 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile + Smart TV + App',
-    features: ['Award-winning films', 'Documentaries', 'The Great Courses', '10 play credits/month', 'High-definition quality'],
-    offlineAccess: false,
-    downloadLimits: '10 streaming credits per month',
-    privacyPolicyUrl: 'https://www.kanopy.com/privacy',
-    exitStrategy: {
-      service: 'Kanopy',
-      steps: ['Log into your Kanopy account', 'Go to Account Settings', 'Select "Cancel my account"', 'Confirm cancellation'],
-      timeline: 'Your account will be closed and access will end immediately',
-    },
-  },
-  {
     name: 'PressReader',
     description: '7,000+ newspapers and magazines from around the world.',
     icon: Newspaper,
