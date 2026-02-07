@@ -62,11 +62,11 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
 
   if (!visible) return null
 
-  const positionClasses = {
-    'top-left': 'top-4 left-4',
-    'top-right': 'top-4 right-4',
-    'bottom-left': 'bottom-4 left-4',
-    'bottom-right': 'bottom-4 right-4',
+  const positionStyles: Record<string, React.CSSProperties> = {
+    'top-left': { top: '1rem', left: '1rem' },
+    'top-right': { top: '1rem', right: '1rem' },
+    'bottom-left': { bottom: '1rem', left: '1rem' },
+    'bottom-right': { bottom: '1rem', right: '1rem' },
   }
 
   const handleMouseDown = async () => {
@@ -156,7 +156,8 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
 
   return (
     <div
-      className={`fixed ${positionClasses[position]} z-50 cursor-pointer`}
+      className="fixed z-50 cursor-pointer"
+      style={positionStyles[position]}
       role="button"
       tabIndex={0}
       onMouseDown={handleMouseDown}
