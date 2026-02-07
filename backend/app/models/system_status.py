@@ -1,7 +1,9 @@
 """
 System Status Monitoring Models
 
-Comprehensive system status monitoring and transparent health reporting capabilities.
+Comprehensive system status monitoring, transparent health reporting,
+offline mode tracking, paper backup procedures, and staff notification
+capabilities. Honesty about tech problems reduces stress for everyone.
 """
 from datetime import datetime
 from enum import Enum
@@ -13,7 +15,7 @@ from ..core.database import Base
 
 
 class SystemStatus(str, Enum):
-    """System status levels"""
+    """System status levels - honest, transparent labels"""
     OPERATIONAL = "operational"
     DEGRADED = "degraded"
     SLOW = "slow"
@@ -37,13 +39,42 @@ class IssueComponent(str, Enum):
     SMS = "sms"
     PRINTING = "printing"
     RFID = "rfid"
+    NETWORK = "network"
+    SELF_CHECKOUT = "self_checkout"
+
+
+class StaffNotificationType(str, Enum):
+    """Types of staff notifications for system events"""
+    ISSUE_DETECTED = "issue_detected"
+    ISSUE_UPDATED = "issue_updated"
+    ISSUE_RESOLVED = "issue_resolved"
+    DEGRADATION_WARNING = "degradation_warning"
+    OUTAGE_ALERT = "outage_alert"
+    RECOVERY_COMPLETE = "recovery_complete"
+    MAINTENANCE_SCHEDULED = "maintenance_scheduled"
+    MAINTENANCE_STARTING = "maintenance_starting"
+    OFFLINE_MODE_ACTIVATED = "offline_mode_activated"
+    OFFLINE_MODE_DEACTIVATED = "offline_mode_deactivated"
+
+
+class PaperBackupType(str, Enum):
+    """Types of paper backup procedures available during outages"""
+    CHECKOUT_FORM = "checkout_form"
+    RETURN_FORM = "return_form"
+    PATRON_REGISTRATION = "patron_registration"
+    HOLD_REQUEST = "hold_request"
+    FINE_PAYMENT = "fine_payment"
+    ROOM_RESERVATION = "room_reservation"
+    EVENT_SIGNUP = "event_signup"
+    GENERAL_REFERENCE = "general_reference"
 
 
 class SystemStatusLog(Base):
     """
-    Tracks system issues, maintenance windows, and status changes
+    Tracks system issues, maintenance windows, and status changes.
 
     Provides transparent communication about system health to staff and patrons.
+    Staff are notified before patrons ask. Tech failures are never blamed on staff.
     """
     __tablename__ = "system_status_logs"
 
@@ -56,6 +87,11 @@ class SystemStatusLog(Base):
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
 
+    # Human-friendly message for patrons (no jargon, no blame)
+    patron_message = Column(Text, nullable=True)
+    # Internal technical details for staff
+    technical_details = Column(Text, nullable=True)
+
     # Timing
     started_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     estimated_fix_time = Column(DateTime, nullable=True)
@@ -66,6 +102,17 @@ class SystemStatusLog(Base):
     is_scheduled = Column(Boolean, default=False)  # Planned maintenance
     notified_staff = Column(Boolean, default=False)
     notified_patrons = Column(Boolean, default=False)
+    staff_notified_at = Column(DateTime, nullable=True)
+    patrons_notified_at = Column(DateTime, nullable=True)
+
+    # Recovery alert tracking
+    recovery_alert_sent = Column(Boolean, default=False)
+    recovery_alert_sent_at = Column(DateTime, nullable=True)
+
+    # Graceful degradation - which features remain available
+    available_features = Column(JSON, nullable=True)  # List of features still working
+    degraded_features = Column(JSON, nullable=True)  # List of features impacted
+    offline_alternatives = Column(JSON, nullable=True)  # Paper/manual alternatives
 
     # Staff tracking
     reported_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
@@ -75,16 +122,16 @@ class SystemStatusLog(Base):
     resolution_notes = Column(Text, nullable=True)
 
     # Relationships
-    # Note: organization_id FK exists but no Organization model defined yet
     reported_by = relationship("User", foreign_keys=[reported_by_id])
     resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
 
 class SystemHealthMetrics(Base):
     """
-    Real-time performance metrics
+    Real-time performance metrics.
 
     Records response times, resource usage, and error rates for health monitoring.
+    When things are slow, we acknowledge it honestly rather than pretending everything is fine.
     """
     __tablename__ = "system_health_metrics"
 
@@ -104,12 +151,159 @@ class SystemHealthMetrics(Base):
     memory_usage_percent = Column(Float, nullable=True)
     disk_usage_percent = Column(Float, nullable=True)
 
+    # Database health
+    db_connection_pool_used = Column(Integer, nullable=True)
+    db_connection_pool_available = Column(Integer, nullable=True)
+    db_query_latency_ms = Column(Float, nullable=True)
+
+    # Cache health
+    cache_hit_rate_percent = Column(Float, nullable=True)
+    cache_latency_ms = Column(Float, nullable=True)
+
     # Error rates
     error_rate_percent = Column(Float, nullable=True)
     error_count = Column(Integer, default=0)
 
     # Flags
     is_degraded = Column(Boolean, default=False, index=True)
+    is_slow = Column(Boolean, default=False, index=True)
+    slow_reason = Column(String(255), nullable=True)
+
+
+class StaffStatusNotification(Base):
+    """
+    Staff notifications about system status changes.
+
+    Staff should always be informed before patrons ask. This ensures
+    staff can proactively help patrons and never feel blindsided.
+    """
+    __tablename__ = "staff_status_notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
+
+    # Link to the issue
+    issue_id = Column(Integer, ForeignKey("system_status_logs.id", ondelete="CASCADE"), nullable=True)
+
+    # Notification details
+    notification_type = Column(SQLEnum(StaffNotificationType), nullable=False)
+    title = Column(String(255), nullable=False)
+    message = Column(Text, nullable=False)
+
+    # What staff should tell patrons (scripted talking points)
+    patron_talking_points = Column(Text, nullable=True)
+    # What manual workarounds are available
+    workaround_instructions = Column(Text, nullable=True)
+
+    # Delivery tracking
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    sent_at = Column(DateTime, nullable=True)
+    channels = Column(JSON, nullable=True)  # ["dashboard", "email", "sms"]
+
+    # Acknowledgment tracking
+    acknowledged_by = Column(JSON, nullable=True)  # List of staff user IDs who acknowledged
 
     # Relationships
-    # Note: organization_id FK exists but no Organization model defined yet
+    issue = relationship("SystemStatusLog", foreign_keys=[issue_id])
+
+
+class PaperBackupProcedure(Base):
+    """
+    Paper backup procedures for when technology fails.
+
+    Having printable forms and clear manual procedures ready means
+    library service never stops, even during a complete outage.
+    """
+    __tablename__ = "paper_backup_procedures"
+
+    id = Column(Integer, primary_key=True, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
+
+    # Procedure details
+    backup_type = Column(SQLEnum(PaperBackupType), nullable=False, index=True)
+    title = Column(String(255), nullable=False)
+    description = Column(Text, nullable=False)
+
+    # Step-by-step instructions for staff
+    instructions = Column(Text, nullable=False)
+    # Printable form template (HTML content)
+    form_template = Column(Text, nullable=True)
+
+    # When to use this procedure
+    trigger_conditions = Column(Text, nullable=True)  # e.g., "When circulation system is down"
+    applicable_components = Column(JSON, nullable=True)  # Which components trigger this
+
+    # Status
+    is_active = Column(Boolean, default=True)
+    last_reviewed_at = Column(DateTime, nullable=True)
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    # Version control
+    version = Column(Integer, default=1)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, nullable=True)
+
+    # Relationships
+    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+
+
+class OfflineModeSession(Base):
+    """
+    Tracks offline mode sessions and pending sync data.
+
+    When the system goes down, staff can continue working in offline mode.
+    All transactions are auto-saved locally and synced when connectivity returns.
+    """
+    __tablename__ = "offline_mode_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    organization_id = Column(Integer, nullable=False, index=True)
+
+    # Session info
+    started_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    ended_at = Column(DateTime, nullable=True)
+    started_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    # Trigger
+    trigger_issue_id = Column(Integer, ForeignKey("system_status_logs.id", ondelete="SET NULL"), nullable=True)
+    trigger_reason = Column(String(255), nullable=True)
+
+    # Sync status
+    pending_transactions = Column(Integer, default=0)
+    synced_transactions = Column(Integer, default=0)
+    failed_transactions = Column(Integer, default=0)
+    sync_completed_at = Column(DateTime, nullable=True)
+    sync_errors = Column(JSON, nullable=True)
+
+    # Relationships
+    started_by = relationship("User", foreign_keys=[started_by_id])
+    trigger_issue = relationship("SystemStatusLog", foreign_keys=[trigger_issue_id])
+
+
+class AutoSaveEntry(Base):
+    """
+    Auto-saved work from staff and patron sessions.
+
+    Everything is auto-saved always. No one should ever lose work
+    because of a system hiccup.
+    """
+    __tablename__ = "auto_save_entries"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Who and what
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    context_type = Column(String(100), nullable=False)  # e.g., "checkout", "catalog_edit", "patron_edit"
+    context_id = Column(String(255), nullable=True)  # Related entity ID
+
+    # Saved data
+    saved_data = Column(JSON, nullable=False)
+    saved_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+    # Recovery
+    recovered = Column(Boolean, default=False)
+    recovered_at = Column(DateTime, nullable=True)
+    expired = Column(Boolean, default=False)
+
+    # Relationships
+    user = relationship("User", foreign_keys=[user_id])
