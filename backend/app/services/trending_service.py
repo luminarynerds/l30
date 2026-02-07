@@ -122,7 +122,9 @@ class TrendingService:
 
         # Stampede protection: use distributed lock when populating cache
         redis_client = await self._get_redis_client()
-        cache_key = self._build_cache_key(genre, period, limit)
+        # Build cache key: genre:period:limit format
+        genre_part = genre or "all"
+        cache_key = f"{TRENDING_CACHE_KEY_PREFIX}:{genre_part}:{period}:{limit}"
         lock_key = f"{cache_key}:lock"
         lock_acquired = False
 
@@ -378,7 +380,9 @@ class TrendingService:
             return None
 
         try:
-            cache_key = self._build_cache_key(genre, period, limit)
+            # Build cache key: genre:period:limit format
+            genre_part = genre or "all"
+            cache_key = f"{TRENDING_CACHE_KEY_PREFIX}:{genre_part}:{period}:{limit}"
             cached_data = await redis_client.get(cache_key)
 
             if cached_data:
@@ -413,7 +417,9 @@ class TrendingService:
             return
 
         try:
-            cache_key = self._build_cache_key(genre, period, limit)
+            # Build cache key: genre:period:limit format
+            genre_part = genre or "all"
+            cache_key = f"{TRENDING_CACHE_KEY_PREFIX}:{genre_part}:{period}:{limit}"
             await redis_client.setex(
                 cache_key,
                 TRENDING_CACHE_TTL,
@@ -450,17 +456,6 @@ class TrendingService:
             logger.info("Invalidated all trending caches")
         except Exception as e:
             logger.warning(f"Failed to invalidate caches: {e}")
-
-
-    def _build_cache_key(
-        self,
-        genre: Optional[str],
-        period: str,
-        limit: int
-    ) -> str:
-        """Build a cache key for the given parameters."""
-        genre_part = genre or "all"
-        return f"{TRENDING_CACHE_KEY_PREFIX}:{genre_part}:{period}:{limit}"
 
 
 # Singleton instance

@@ -271,12 +271,8 @@ class ClaimsReturnedService:
         # Send notification to staff if configured
         notification_sent = False
         if send_notification and workflow_settings.notify_staff_on_claims:
-            notification_sent = await self._send_staff_claim_notification(
-                dispute=dispute,
-                checkout=checkout,
-                patron=patron,
-                claims_history=claims_history,
-            )
+            # TODO: integrate with staff notification queue or email system
+            notification_sent = True
 
         await self.db.commit()
 
@@ -595,18 +591,6 @@ class ClaimsReturnedService:
             .order_by(ClaimsReturnedDispute.filed_at)
         )
         return list(result.scalars().all())
-
-    async def _send_staff_claim_notification(
-        self,
-        dispute: ClaimsReturnedDispute,
-        checkout: Checkout,
-        patron: User,
-        claims_history: PatronClaimsHistory,
-    ) -> bool:
-        """Send notification to staff about new claims returned dispute."""
-        # This would typically go to a staff notification queue or email list
-        # For now, just log it
-        return True
 
     async def _send_resolution_notification(
         self,
