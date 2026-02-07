@@ -10,7 +10,8 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import PyJWTError as JWTError
 
 from app.core.config import get_settings
 from app.core.security import (
@@ -406,7 +407,7 @@ class TestJWTSecurityEdgeCases:
             algorithm="HS256",
         )
 
-        with pytest.raises(jwt.JWTClaimsError) as exc:
+        with pytest.raises(jwt.MissingRequiredClaimError) as exc:
             verify_token(token, check_blacklist=False)
         assert "sub" in str(exc.value)
 
@@ -422,7 +423,7 @@ class TestJWTSecurityEdgeCases:
             algorithm="HS256",
         )
 
-        with pytest.raises(jwt.JWTClaimsError) as exc:
+        with pytest.raises(jwt.MissingRequiredClaimError) as exc:
             verify_token(token, check_blacklist=False)
         assert "email" in str(exc.value)
 
@@ -439,7 +440,7 @@ class TestJWTSecurityEdgeCases:
             algorithm="HS256",
         )
 
-        with pytest.raises((JWTError, jwt.JWTClaimsError)):
+        with pytest.raises((JWTError, jwt.MissingRequiredClaimError)):
             verify_token(token, check_blacklist=False)
 
     def test_token_signature_stripping_attack(self):

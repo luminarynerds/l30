@@ -9,7 +9,8 @@ import asyncio
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock, patch
 
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import PyJWTError as JWTError
 import pytest
 
 
