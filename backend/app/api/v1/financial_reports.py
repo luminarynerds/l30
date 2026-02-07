@@ -284,7 +284,7 @@ async def get_budget_vs_actual(
 async def export_report(
     request: Request,
     report_type: str = Path(..., description="Type of report to export"),
-    format: str = Query("csv", regex="^(csv|json)$", description="Export format"),
+    format: str = Query("csv", pattern="^(csv|json)$", description="Export format"),
     start_date: Optional[str] = Query(None, description="Start date (ISO format)"),
     end_date: Optional[str] = Query(None, description="End date (ISO format)"),
     staff_user: User = Depends(require_admin),
@@ -641,7 +641,7 @@ async def list_monthly_reports(
 async def download_monthly_report(
     request: Request,
     report_id: str = Path(..., description="ID of the report to download"),
-    format: str = Query("pdf", regex="^(pdf|csv|json)$", description="Download format"),
+    format: str = Query("pdf", pattern="^(pdf|csv|json)$", description="Download format"),
     staff_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
