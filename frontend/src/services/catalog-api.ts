@@ -135,12 +135,8 @@ export async function searchCatalog(
   if (params.sort_by) urlParams.set('sort_by', params.sort_by)
   if (params.sort_direction) urlParams.set('sort_direction', params.sort_direction)
 
-  try {
-    const queryString = urlParams.toString()
-    return await fetchApi<CatalogSearchResult>(`/catalog${queryString ? '?' + queryString : ''}`)
-  } catch {
-    throw new Error('Failed to search catalog')
-  }
+  const queryString = urlParams.toString()
+  return await fetchApi<CatalogSearchResult>(`/catalog${queryString ? '?' + queryString : ''}`)
 }
 
 export async function getCatalogItem(id: number): Promise<CatalogItem> {
@@ -183,11 +179,7 @@ export interface CoverPopulateResponse {
 // ==================== Cover Image Functions ====================
 
 export async function getCoverStats(): Promise<CoverStats> {
-  try {
-    return await fetchApi<CoverStats>('/catalog/covers/stats')
-  } catch {
-    throw new Error('Failed to fetch cover statistics')
-  }
+  return await fetchApi<CoverStats>('/catalog/covers/stats')
 }
 
 export async function fetchCoverForItem(
