@@ -9,7 +9,7 @@ import {
   StreamingServiceConfig,
   formatServiceName,
   formatContentType,
-} from '../services/streaming-api'
+} from '../api/streaming-api'
 import {
   Play,
   DollarSign,

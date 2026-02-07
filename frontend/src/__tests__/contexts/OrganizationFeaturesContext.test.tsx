@@ -15,11 +15,11 @@ import {
   OrganizationFeaturesProvider,
   useOrganizationFeatures,
 } from '@/contexts/OrganizationFeaturesContext'
-import api from '@/services/api'
+import api from '@/api/api'
 import { mockOrganizationFeatures } from '../utils/mock-helpers'
 
 // Mock the API module
-vi.mock('@/services/api', () => ({
+vi.mock('@/api/api', () => ({
   default: {
     get: vi.fn(),
   },

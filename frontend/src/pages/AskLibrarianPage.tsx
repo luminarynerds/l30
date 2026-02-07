@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Send, Sparkles, Users, MessageCircle, ThumbsUp, ThumbsDown, X, ArrowLeft } from "lucide-react";
-import api from "../services/api";
+import api from "../api/api";
 import toast from "react-hot-toast";
 import { getAgentIcon } from "../utils/icons";
 

@@ -7,7 +7,7 @@ import AccountPage from "../pages/AccountPage"
 import { AuthProvider } from "../contexts/AuthContext"
 
 // Mock the API module
-vi.mock("../services/api", () => ({
+vi.mock("../api/api", () => ({
   getMyCheckouts: vi.fn().mockResolvedValue([]),
   getMyHolds: vi.fn().mockResolvedValue([]),
   getMyHistory: vi.fn().mockResolvedValue([]),

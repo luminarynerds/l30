@@ -11,7 +11,7 @@ import { MemoryRouter, MemoryRouterProps } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { vi } from "vitest"
 import { createContext, useContext, useState, useCallback } from "react"
-import type { User, RegisterData, UpdateProfileData } from "../../services/api"
+import type { User, RegisterData, UpdateProfileData } from "../../api/api"
 
 // Create a fresh QueryClient for each test
 function createTestQueryClient() {
@@ -427,7 +427,7 @@ export { customRender as render }
  */
 export function setupPageMocks() {
   // Mock API module
-  vi.mock("../../services/api", () => ({
+  vi.mock("../../api/api", () => ({
     default: {
       get: vi.fn().mockResolvedValue({ data: null }),
       post: vi.fn().mockResolvedValue({ data: null }),

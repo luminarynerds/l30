@@ -20,7 +20,7 @@ import {
   Calendar,
   Sparkles,
 } from 'lucide-react'
-import { Checkout, Hold, FinesSummary } from '../../services/api'
+import { Checkout, Hold, FinesSummary } from '../../api/api'
 import {
   StatCard,
   DueDate,

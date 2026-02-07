@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Loader2, AlertCircle } from 'lucide-react'
-import { type ReadingProgram, type ReadingProgramCreateData } from '@/services/api'
+import { type ReadingProgram, type ReadingProgramCreateData } from '@/api/api'
 
 interface AdminProgramFormProps {
   program?: ReadingProgram

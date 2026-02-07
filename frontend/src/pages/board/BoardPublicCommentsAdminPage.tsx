@@ -45,8 +45,8 @@ import {
   type CommentPeriod,
   type PublicCommentSubmit,
   type CommentPeriodCreate,
-} from '../../services/board-public-comments-api'
-import api from '../../services/api'
+} from '../../api/board-public-comments-api'
+import api from '../../api/api'
 
 interface BoardMeeting {
   id: number

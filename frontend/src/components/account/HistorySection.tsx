@@ -14,7 +14,7 @@ import {
   ChevronRight,
   X,
 } from 'lucide-react'
-import { Checkout } from '../../services/api'
+import { Checkout } from '../../api/api'
 
 interface HistorySectionProps {
   history: Checkout[]

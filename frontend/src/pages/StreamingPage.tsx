@@ -15,7 +15,7 @@ import {
   formatDuration,
   isCheckoutExpiringSoon,
   getCheckoutTimeRemaining,
-} from '../services/streaming-api'
+} from '../api/streaming-api'
 import {
   Play,
   Search,

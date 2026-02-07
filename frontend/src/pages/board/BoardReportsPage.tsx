@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Download, Plus, RefreshCw, Loader2 } from "lucide-react";
-import api from "../../services/api";
+import api from "../../api/api";
 import toast from "react-hot-toast";
 
 interface BoardReport {

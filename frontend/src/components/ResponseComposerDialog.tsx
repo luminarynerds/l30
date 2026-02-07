@@ -13,7 +13,7 @@ import {
   strainReviewResponseAPI,
   indieEbookReviewResponseAPI,
   type CreateReviewResponseRequest,
-} from '@/services/review-response-api'
+} from '@/api/review-response-api'
 
 interface ResponseComposerDialogProps {
   isOpen: boolean

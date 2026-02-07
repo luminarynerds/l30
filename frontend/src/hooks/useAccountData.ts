@@ -22,7 +22,7 @@ import {
   Favorite,
   ReadingList,
   ReadingListWithItems,
-} from '../services/api'
+} from '../api/api'
 import toast from 'react-hot-toast'
 
 export function useCheckouts(token: string | null) {

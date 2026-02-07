@@ -24,7 +24,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import { format } from 'date-fns'
-import * as techBookingAPI from '@/services/tech-booking-api'
+import * as techBookingAPI from '@/api/tech-booking-api'
 
 interface PatronSessionDetailsCardProps {
   booking: techBookingAPI.BookingDetailResponse

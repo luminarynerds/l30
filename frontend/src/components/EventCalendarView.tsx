@@ -6,7 +6,7 @@ import {
   Download,
   ExternalLink,
 } from 'lucide-react'
-import type { Event } from '@/services/api'
+import type { Event } from '@/api/api'
 import { clsx } from '@/utils/helpers'
 import { downloadICalFeed } from '@/utils/calendarExport'
 import { useLanguage } from '@/i18n/I18nContext'

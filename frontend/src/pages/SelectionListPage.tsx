@@ -30,7 +30,7 @@ import {
   addInsightToPurchaseConsideration,
   type CollectionIntelligenceReport,
   type CollectionInsightItem,
-} from '@/services/api'
+} from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
 const PRIORITIES = [

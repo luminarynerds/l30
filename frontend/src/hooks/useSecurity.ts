@@ -8,7 +8,7 @@ import {
   revokeSession,
   revokeAllOtherSessions,
   Session,
-} from '../services/api'
+} from '../api/api'
 import toast from 'react-hot-toast'
 
 export function useSessions(token: string | null) {

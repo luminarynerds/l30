@@ -17,7 +17,7 @@ import {
   Clock,
   ShieldAlert,
 } from 'lucide-react'
-import { User } from '../../services/api'
+import { User } from '../../api/api'
 import {
   checkDeletionEligibility,
   exportUserData,
@@ -25,7 +25,7 @@ import {
   cancelDeletionRequest,
   DeletionEligibility,
   DataExport,
-} from '../../services/privacy-api'
+} from '../../api/privacy-api'
 
 interface SettingsSectionProps {
   user: User | null

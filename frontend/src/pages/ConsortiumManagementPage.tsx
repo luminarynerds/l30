@@ -15,7 +15,7 @@ import {
   BillingTab,
   WhiteLabelTab,
 } from '../components/admin/consortium'
-import type { ConsortiumDetail } from '../services/consortium-api'
+import type { ConsortiumDetail } from '../api/consortium-api'
 
 type TabType = 'consortiums' | 'members' | 'resources' | 'billing' | 'whitelabel'
 

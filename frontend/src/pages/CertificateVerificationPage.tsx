@@ -18,7 +18,7 @@ import {
   getMyCertificates,
   downloadCertificate,
   type Certificate,
-} from '@/services/api'
+} from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import toast from 'react-hot-toast'
 

@@ -30,7 +30,7 @@ import {
   OverDriveHold,
   OverDriveIntegrationStatus,
   formatOverDriveFormat,
-} from '../../services/overdrive-api'
+} from '../../api/overdrive-api'
 
 interface DigitalContentSectionProps {
   token: string

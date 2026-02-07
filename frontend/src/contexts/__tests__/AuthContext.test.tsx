@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { AuthProvider, useAuth } from '../AuthContext'
 
 // Mock the API module
-vi.mock('../../services/api', () => ({
+vi.mock('../../api/api', () => ({
   login: vi.fn(),
   register: vi.fn(),
   logout: vi.fn(),
@@ -78,7 +78,7 @@ describe('AuthContext', () => {
 
   describe('initial state', () => {
     it('starts with isLoading true', async () => {
-      const { refreshAccessToken } = await import('../../services/api')
+      const { refreshAccessToken } = await import('../../api/api')
       ;(refreshAccessToken as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('No session'))
 
       render(
@@ -97,7 +97,7 @@ describe('AuthContext', () => {
     })
 
     it('sets isLoading to false after initial auth check', async () => {
-      const { refreshAccessToken } = await import('../../services/api')
+      const { refreshAccessToken } = await import('../../api/api')
       ;(refreshAccessToken as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('No session'))
 
       render(
@@ -118,7 +118,7 @@ describe('AuthContext', () => {
 
   describe('sessionExpired state', () => {
     it('starts with sessionExpired false', async () => {
-      const { refreshAccessToken } = await import('../../services/api')
+      const { refreshAccessToken } = await import('../../api/api')
       ;(refreshAccessToken as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('No session'))
 
       render(
@@ -135,7 +135,7 @@ describe('AuthContext', () => {
     })
 
     it('clearSessionExpired resets the sessionExpired flag', async () => {
-      const { refreshAccessToken } = await import('../../services/api')
+      const { refreshAccessToken } = await import('../../api/api')
       ;(refreshAccessToken as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('No session'))
 
       render(
@@ -170,7 +170,7 @@ describe('AuthContext', () => {
 
   describe('SessionTimeoutWarning integration', () => {
     it('does not show timeout warning initially', async () => {
-      const { refreshAccessToken } = await import('../../services/api')
+      const { refreshAccessToken } = await import('../../api/api')
       ;(refreshAccessToken as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('No session'))
 
       render(

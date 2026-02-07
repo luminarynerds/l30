@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Clock, MapPin, Users, QrCode } from 'lucide-react';
-import { walkInRoomsApi } from '../services/walk-in-rooms-api';
+import { walkInRoomsApi } from '../api/walk-in-rooms-api';
 import WalkInRoomAvailabilityDisplay from '../components/walk-in/WalkInRoomAvailabilityDisplay';
 import WalkInBookingFlow from '../components/walk-in/WalkInBookingFlow';
 import QueueDisplay from '../components/walk-in/QueueDisplay';

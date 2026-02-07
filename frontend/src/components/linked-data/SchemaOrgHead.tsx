@@ -12,7 +12,7 @@ import {
   getCatalogItemSchemaOrg,
   getLibrarySchemaOrg,
   type SchemaOrgMarkup,
-} from '@/services/linked-data-api'
+} from '@/api/linked-data-api'
 
 interface SchemaOrgHeadProps {
   /** Type of entity to get Schema.org markup for */

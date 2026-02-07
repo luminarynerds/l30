@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
-import api from '../services/api';
+import api from '../api/api';
 import toast from 'react-hot-toast';
 import { addToRecentlyViewed, setLastLesson } from './LearnPage';
 

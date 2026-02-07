@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Clock, MapPin, RefreshCw } from 'lucide-react';
-import { walkInRoomsApi } from '../../services/walk-in-rooms-api';
+import { walkInRoomsApi } from '../../api/walk-in-rooms-api';
 
 interface EntranceDisplayItem {
   room_id: number;
