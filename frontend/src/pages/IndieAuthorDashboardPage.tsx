@@ -69,7 +69,7 @@ function StatCard({ icon, label, value, subtext }: {
 }
 
 function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
-  const statusInfo = STATUS_LABELS[ebook.submission_status]
+  const statusInfo = STATUS_LABELS[ebook.submission_status] ?? { label: 'Unknown', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300', icon: null }
 
   return (
     <Link
