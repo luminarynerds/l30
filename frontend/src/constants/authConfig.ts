@@ -2,6 +2,43 @@
  * Authentication configuration and validation rules
  */
 
+/**
+ * Common weak passwords blocked by the backend.
+ * Kept in sync with backend/app/core/security.py COMMON_PASSWORDS.
+ */
+export const COMMON_PASSWORDS: Set<string> = new Set([
+  'password',
+  'password123',
+  '123456',
+  '12345678',
+  'qwerty',
+  'abc123',
+  'monkey',
+  '1234567',
+  'letmein',
+  'trustno1',
+  'dragon',
+  'baseball',
+  'iloveyou',
+  'master',
+  'sunshine',
+  'ashley',
+  'foobar',
+  'passw0rd',
+  'shadow',
+  '123123',
+  '654321',
+  'superman',
+  'qazwsx',
+  'michael',
+  'football',
+  'password1',
+  'password12',
+  'princess',
+  'admin',
+  'welcome',
+])
+
 export const AUTH_CONFIG = {
   // Password requirements
   PASSWORD: {
@@ -37,6 +74,7 @@ export const AUTH_CONFIG = {
     PASSWORD_REQUIRED: "Don't forget your password!",
     PASSWORD_TOO_SHORT: "Your password needs to be at least 8 characters - a bit longer for better security!",
     PASSWORD_NEEDS_DIGIT: 'Add a number to your password (0-9) to make it stronger',
+    PASSWORD_TOO_COMMON: "That password is too easy to guess. Try something more unique that only you would know!",
     PASSWORD_MISMATCH: "Those passwords don't match. Try typing them both again?",
     CARD_REQUIRED: "Pop in your library card number - you'll find it on your physical card",
     CARD_INVALID: 'Library card numbers look like LSC followed by 6 digits - for example, LSC123456. Check your physical card!',
