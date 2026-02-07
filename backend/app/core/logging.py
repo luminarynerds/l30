@@ -3,8 +3,6 @@
 import logging
 import logging.config
 import os
-import sys
-from logging.handlers import RotatingFileHandler
 
 from pythonjsonlogger import jsonlogger
 

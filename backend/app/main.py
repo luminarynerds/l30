@@ -8,13 +8,8 @@ import sentry_sdk
 
 from .api.v1.registry import register_all_routers
 from .core.config import get_settings
-from .core.exception_handlers import (
-    api_error_handler, http_exception_handler, unhandled_exception_handler,
-    validation_exception_handler
-)
 from .core.exceptions import APIError
 from .core.logging import get_logger, setup_logging
-from .core.middleware_config import configure_middleware
 from .core.monitoring import setup_sentry
 from .core.rate_limit import limiter
 from .middleware.security_headers import SecurityHeadersMiddleware

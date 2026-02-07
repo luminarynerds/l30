@@ -8,14 +8,11 @@ Provides comprehensive metrics collection for:
 - Performance degradation detection
 """
 
-import json
 import logging
-import time
-import threading
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 from threading import Lock
 
 logger = logging.getLogger("app")

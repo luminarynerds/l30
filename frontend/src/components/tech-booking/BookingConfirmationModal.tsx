@@ -16,7 +16,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
-import { toast } from 'sonner'
+import toast from 'react-hot-toast'
 import { format } from 'date-fns'
 import * as techBookingAPI from '@/api/tech-booking-api'
 
