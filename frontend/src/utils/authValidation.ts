@@ -2,7 +2,7 @@
  * Authentication form validation utilities
  */
 
-import { AUTH_CONFIG } from '../constants/authConfig'
+import { AUTH_CONFIG, COMMON_PASSWORDS } from '../constants/authConfig'
 
 /**
  * Validate email format
@@ -12,8 +12,8 @@ export function validateEmail(email: string): { isValid: boolean; error?: string
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.EMAIL_REQUIRED }
   }
 
-  // RFC 5322 simplified regex for email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  // RFC 5321 compliant email regex
+  const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/
   if (!emailRegex.test(email)) {
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.EMAIL_INVALID }
   }
@@ -35,6 +35,10 @@ export function validatePassword(password: string): { isValid: boolean; error?: 
 
   if (AUTH_CONFIG.PASSWORD.REQUIRE_DIGIT && !/\d/.test(password)) {
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_NEEDS_DIGIT }
+  }
+
+  if (COMMON_PASSWORDS.has(password.toLowerCase())) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_TOO_COMMON }
   }
 
   return { isValid: true }

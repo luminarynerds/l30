@@ -19,6 +19,7 @@ from ...core.database import get_db
 from ...models.ai_tools import AITool
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
+from .dependencies import require_admin
 
 router = APIRouter(prefix="/ai-tools", tags=["ai-tools"])
 
@@ -122,20 +123,6 @@ class AIToolUpdate(BaseModel):
     in_library_only: Optional[bool] = None
     requires_auth: Optional[bool] = None
     sort_order: Optional[int] = Field(default=None, ge=0)
-
-
-# ============================================================================
-# Helper Functions
-# ============================================================================
-
-
-def require_admin(user: User) -> User:
-    """Require admin role"""
-    if user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
-        )
-    return user
 
 
 async def get_ollama_base_url(db: AsyncSession) -> str:
@@ -371,7 +358,7 @@ async def create_ai_tool(
     current_user: User = Depends(get_current_user),
 ) -> AIToolDetailResponse:
     """Create a new AI tool (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     # Check if tool_id already exists
     result = await db.execute(select(AITool).where(AITool.tool_id == tool_data.tool_id))
@@ -402,7 +389,7 @@ async def get_ai_tool(
     current_user: User = Depends(get_current_user),
 ) -> AIToolDetailResponse:
     """Get an AI tool (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
@@ -424,7 +411,7 @@ async def update_ai_tool(
     current_user: User = Depends(get_current_user),
 ) -> AIToolDetailResponse:
     """Update an AI tool (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
@@ -455,7 +442,7 @@ async def delete_ai_tool(
     current_user: User = Depends(get_current_user),
 ) -> None:
     """Delete an AI tool (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
@@ -475,7 +462,7 @@ async def get_tools_stats(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> dict:
     """Get AI tools usage statistics (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(select(AITool))
     tools = result.scalars().all()

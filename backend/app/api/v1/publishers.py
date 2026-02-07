@@ -41,29 +41,9 @@ from ...schemas.publisher_data import (
     PublisherWithImprintsResponse,
 )
 from .auth import get_current_user
+from .dependencies import require_admin, require_staff
 
 router = APIRouter(prefix="/publishers", tags=["publishers"])
-
-
-# ============================================================================
-# Authorization Helpers
-# ============================================================================
-
-
-def require_staff(user: User):
-    """Require user to be staff or higher"""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required"
-        )
-
-
-def require_admin(user: User):
-    """Require admin access"""
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
-        )
 
 
 # ============================================================================

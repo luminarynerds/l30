@@ -18,6 +18,7 @@ from ...core.database import get_db
 from ...models.strategic import StrategicMilestone, StrategicPlan
 from ...models.user import User
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import require_admin, require_staff
 
 router = APIRouter(prefix="/strategic", tags=["strategic-milestones"])
 
@@ -94,24 +95,6 @@ class PublicMilestone(BaseModel):
 
 
 # ============================================================================
-# Helper Functions
-# ============================================================================
-
-def require_staff(current_user: User):
-    """Ensure user is staff or admin."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
-    return current_user
-
-
-def require_admin(current_user: User):
-    """Ensure user is an admin."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
-    return current_user
-
-
-# ============================================================================
 # Milestone Endpoints
 # ============================================================================
 
@@ -166,7 +149,7 @@ async def create_milestone(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a milestone (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Verify plan exists
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
@@ -190,7 +173,7 @@ async def update_milestone(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a milestone (staff/admin)."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(StrategicMilestone).where(StrategicMilestone.id == milestone_id)
@@ -217,7 +200,7 @@ async def delete_milestone(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a milestone (admin only)."""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(
         select(StrategicMilestone).where(StrategicMilestone.id == milestone_id)

@@ -12,6 +12,7 @@ from ...core.database import get_db
 from ...models.knowledge_base import KnowledgeEntry
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
+from .dependencies import require_admin, require_staff
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge-base"])
 
@@ -88,29 +89,6 @@ class KnowledgeEntryUpdate(BaseModel):
     then_try: Optional[str] = Field(default=None, max_length=200)
     then_try_author: Optional[str] = Field(default=None, max_length=200)
     reason: Optional[str] = None
-
-
-# ============================================================================
-# Helper Functions
-# ============================================================================
-
-
-def require_staff(user: User) -> User:
-    """Require staff, admin, or super admin role"""
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required"
-        )
-    return user
-
-
-def require_admin(user: User) -> User:
-    """Require admin or super admin role"""
-    if user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
-        )
-    return user
 
 
 # ============================================================================
@@ -304,7 +282,7 @@ async def create_knowledge_entry(
 
     Staff can share their expertise with patrons through the knowledge base.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Create entry
     entry = KnowledgeEntry(
@@ -327,7 +305,7 @@ async def get_admin_knowledge_entry(
     current_user: User = Depends(get_current_user),
 ) -> KnowledgeEntryResponse:
     """Get a knowledge base entry (staff/admin only)"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
@@ -350,7 +328,7 @@ async def update_knowledge_entry(
     current_user: User = Depends(get_current_user),
 ) -> KnowledgeEntryResponse:
     """Update a knowledge base entry (staff/admin only)"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
@@ -380,7 +358,7 @@ async def delete_knowledge_entry(
     current_user: User = Depends(get_current_user),
 ) -> None:
     """Delete a knowledge base entry (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(
         select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
@@ -401,7 +379,7 @@ async def get_knowledge_stats(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> dict:
     """Get knowledge base statistics (staff/admin only)"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Count by category
     result = await db.execute(
