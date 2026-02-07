@@ -56,6 +56,7 @@ export interface CatalogItem {
   isbn: string | null
   publisher: string | null
   publication_year: number | null
+  edition: string | null
   description: string | null
   subjects: string | null
   cover_url: string | null
@@ -63,6 +64,10 @@ export interface CatalogItem {
   location: string | null
   barcode: string | null
   created_at: string
+
+  // Series information
+  series_name: string | null
+  series_number: string | null
 
   // Multimedia fields - DVD/Blu-ray/Video
   director: string | null

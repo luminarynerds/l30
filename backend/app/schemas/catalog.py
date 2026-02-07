@@ -12,11 +12,16 @@ class CatalogItemBase(BaseModel):
     isbn: str | None = Field(None, max_length=20)
     publisher: str | None = Field(None, max_length=255)
     publication_year: int | None = None
+    edition: str | None = Field(None, max_length=255)
     description: str | None = Field(None, max_length=10000)
     subjects: str | None = Field(None, max_length=1000)
     cover_url: str | None = Field(None, max_length=2048)
     page_count: int | None = None
     location: str | None = Field(None, max_length=500)
+
+    # Series information - MARC 490
+    series_name: str | None = Field(None, max_length=255)
+    series_number: str | None = Field(None, max_length=50)
 
     # Multimedia fields - DVD/Blu-ray/Video
     director: str | None = Field(None, max_length=255)
@@ -57,11 +62,16 @@ class CatalogItemUpdate(BaseModel):
     isbn: str | None = Field(None, max_length=20)
     publisher: str | None = Field(None, max_length=255)
     publication_year: int | None = None
+    edition: str | None = Field(None, max_length=255)
     description: str | None = Field(None, max_length=10000)
     subjects: str | None = Field(None, max_length=1000)
     cover_url: str | None = Field(None, max_length=2048)
     page_count: int | None = None
     location: str | None = Field(None, max_length=500)
+
+    # Series information - MARC 490
+    series_name: str | None = Field(None, max_length=255)
+    series_number: str | None = Field(None, max_length=50)
 
     # Multimedia fields - DVD/Blu-ray/Video
     director: str | None = Field(None, max_length=255)
