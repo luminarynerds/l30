@@ -29,7 +29,7 @@ interface LCSHSubject {
 }
 
 export default function StaffLCSHPage(): React.ReactElement {
-  const { user, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
 
   const [searchQuery, setSearchQuery] = useState("")
@@ -110,7 +110,7 @@ export default function StaffLCSHPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
     navigate("/account")
     return <></>
   }

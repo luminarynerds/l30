@@ -125,7 +125,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
 
   // Check authentication
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !['ADMIN', 'SUPER_ADMIN'].includes(user.role)))) {
+    if (!authLoading && (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role))) {
       toast.error("Admin access required for RFID Simulator")
       navigate("/staff/rfid")
     }
@@ -338,7 +338,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
   }
 
   if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
-  if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) return <></>
+  if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) return <></>
 
   return (
     <div className="min-h-screen">

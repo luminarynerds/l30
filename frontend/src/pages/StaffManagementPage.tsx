@@ -8,7 +8,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 const ROLES = ['STAFF', 'ADMIN', 'LIBRARIAN', 'CIRCULATION', 'CATALOGING', 'REFERENCE']
 
 export default function StaffManagementPage(): React.ReactElement {
-  const { user, token, isAuthenticated } = useAuth()
+  const { user, token } = useAuth()
   const [staff, setStaff] = useState<StaffMember[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -26,12 +26,12 @@ export default function StaffManagementPage(): React.ReactElement {
   const [deleteStaffConfirm, setDeleteStaffConfirm] = useState<{ id: number; name: string } | null>(null)
 
   useEffect(() => {
-    if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+    if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
       toast.error('Admin access required')
       return
     }
     loadStaff()
-  }, [isAuthenticated, user])
+  }, [user])
 
   const loadStaff = async () => {
     if (!token) return
@@ -102,7 +102,7 @@ export default function StaffManagementPage(): React.ReactElement {
     }
   }
 
-  if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+  if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

@@ -22,7 +22,7 @@ type TabType = 'consortiums' | 'members' | 'resources' | 'billing' | 'whitelabel
 // ==================== Main Page Component ====================
 
 export default function ConsortiumManagementPage(): React.ReactElement {
-  const { user, token, isAuthenticated } = useAuth()
+  const { user, token } = useAuth()
   const [activeTab, setActiveTab] = useState<TabType>('consortiums')
   const [selectedConsortium, setSelectedConsortium] = useState<ConsortiumDetail | null>(null)
 
@@ -32,7 +32,7 @@ export default function ConsortiumManagementPage(): React.ReactElement {
   }
 
   // Check admin access
-  if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+  if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

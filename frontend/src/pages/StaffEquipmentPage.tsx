@@ -89,7 +89,7 @@ function getEquipmentIcon(type: EquipmentType | null) {
 }
 
 export default function StaffEquipmentPage(): React.ReactElement {
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -160,11 +160,11 @@ export default function StaffEquipmentPage(): React.ReactElement {
   const [depositCollected, setDepositCollected] = useState(false)
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, user, navigate])
 
   useEffect(() => {
     const tab = searchParams.get("tab") as TabId
@@ -475,7 +475,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+  if (!user || user.role === "PATRON") return <></>
 
   return (
     <div className="min-h-screen">

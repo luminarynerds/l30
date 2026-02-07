@@ -121,7 +121,7 @@ async def find_applicable_policy(
     Returns:
         The best matching FinePolicy, or None if no policies exist
     """
-    item_type = item.item_type if hasattr(item, "item_type") else "book"
+    item_type = item.item_type
 
     # Get all applicable policies
     stmt = select(FinePolicy).where(FinePolicy.is_active == True)

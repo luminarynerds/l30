@@ -100,7 +100,7 @@ function formatCurrency(amount: number | null | undefined): string {
 }
 
 export default function StaffLostDamagedPage(): React.ReactElement {
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabId>("lost")
@@ -145,11 +145,11 @@ export default function StaffLostDamagedPage(): React.ReactElement {
   const [bulkPriority, setBulkPriority] = useState(3)
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, user, navigate])
 
   // Lost items query
   const { data: lostItemsData, isLoading: lostLoading, refetch: refetchLost } = useQuery({
@@ -393,7 +393,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+  if (!user || user.role === "PATRON") return <></>
 
   return (
     <div className="min-h-screen">
