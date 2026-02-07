@@ -40,18 +40,9 @@ from ...schemas.genealogy import (
     GenealogyTrainingCourseUpdate,
 )
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/genealogy", tags=["genealogy"])
-
-
-def require_staff(user: Optional[User]) -> User:
-    """Require staff or admin role."""
-    if not user or user.role not in [UserRole.ADMIN, UserRole.STAFF, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only staff and administrators can access this resource"
-        )
-    return user
 
 
 # ============ GENEALOGY INQUIRIES ============
@@ -91,7 +82,7 @@ async def list_genealogy_inquiries(
     current_user: User = Depends(get_current_user),
 ):
     """List genealogy inquiries (staff only)."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     query = select(GenealogyInquiry)
     if status:
@@ -109,7 +100,7 @@ async def get_genealogy_inquiry(
     current_user: User = Depends(get_current_user),
 ):
     """Get genealogy inquiry details (staff only)."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(GenealogyInquiry).where(GenealogyInquiry.id == inquiry_id)
@@ -132,7 +123,7 @@ async def update_genealogy_inquiry(
     current_user: User = Depends(get_current_user),
 ):
     """Update genealogy inquiry response (staff only)."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(GenealogyInquiry).where(GenealogyInquiry.id == inquiry_id)
@@ -206,7 +197,7 @@ async def create_genealogy_course(
     current_user: User = Depends(get_current_user),
 ):
     """Create genealogy training course (staff only)."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     course = GenealogyTrainingCourse(**course_data.model_dump())
     db.add(course)
@@ -223,7 +214,7 @@ async def update_genealogy_course(
     current_user: User = Depends(get_current_user),
 ):
     """Update genealogy training course (staff only)."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(GenealogyTrainingCourse).where(GenealogyTrainingCourse.id == course_id)
@@ -372,7 +363,7 @@ async def list_archive_submissions(
     current_user: User = Depends(get_current_user),
 ):
     """List archive submissions for review (staff only)."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     query = select(CommunityArchiveSubmission)
     if status:
@@ -408,7 +399,7 @@ async def get_archive_submission(
 
     # Check access permissions
     if submission.status != "published" and submission.access_level == "private":
-        if not current_user or not require_staff(current_user):
+        if not current_user or not await require_staff(current_user):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Access denied"
@@ -425,7 +416,7 @@ async def update_archive_submission(
     current_user: User = Depends(get_current_user),
 ):
     """Update archive submission review (staff only)."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(CommunityArchiveSubmission).where(

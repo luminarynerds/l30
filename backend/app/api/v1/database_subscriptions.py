@@ -55,22 +55,9 @@ from ...schemas.database_subscription import (
     SubscriptionExpirationAlert,
 )
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/databases", tags=["databases"])
-
-
-def is_admin_or_staff(user: User) -> bool:
-    """Check if user is admin or staff."""
-    return user.role in [UserRole.ADMIN, UserRole.STAFF, UserRole.DIRECTOR]
-
-
-def require_admin_or_staff(user: User) -> None:
-    """Require admin or staff role."""
-    if not is_admin_or_staff(user):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only staff and administrators can access this resource"
-        )
 
 
 def update_subscription_status(subscription: DatabaseSubscription) -> None:
@@ -98,7 +85,7 @@ async def list_proxy_configs(
     current_user: User = Depends(get_current_user),
 ):
     """List all proxy configurations (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(ProxyConfiguration).order_by(ProxyConfiguration.name)
@@ -214,7 +201,7 @@ async def list_vendors(
     current_user: User = Depends(get_current_user),
 ):
     """List all database vendors (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(DatabaseVendor).order_by(DatabaseVendor.name)
@@ -229,7 +216,7 @@ async def create_vendor(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new database vendor (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     # Check for duplicate name
     existing = await db.execute(
@@ -256,7 +243,7 @@ async def update_vendor(
     current_user: User = Depends(get_current_user),
 ):
     """Update a database vendor (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(select(DatabaseVendor).where(DatabaseVendor.id == vendor_id))
     vendor = result.scalar_one_or_none()
@@ -306,7 +293,7 @@ async def list_subscriptions(
     current_user: User = Depends(get_current_user),
 ):
     """List all database subscriptions (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     query = select(DatabaseSubscription).options(selectinload(DatabaseSubscription.vendor))
 
@@ -341,7 +328,7 @@ async def get_subscription(
     current_user: User = Depends(get_current_user),
 ):
     """Get a specific database subscription (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(DatabaseSubscription)
@@ -365,7 +352,7 @@ async def create_subscription(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new database subscription (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     # Validate vendor exists
     if subscription_in.vendor_id:
@@ -403,7 +390,7 @@ async def update_subscription(
     current_user: User = Depends(get_current_user),
 ):
     """Update a database subscription (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(DatabaseSubscription).where(DatabaseSubscription.id == subscription_id)
@@ -691,7 +678,7 @@ async def get_subscription_usage(
     current_user: User = Depends(get_current_user),
 ):
     """Get usage statistics for a subscription (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     query = select(DatabaseUsageStats).where(
         DatabaseUsageStats.subscription_id == subscription_id
@@ -713,7 +700,7 @@ async def add_usage_stats(
     current_user: User = Depends(get_current_user),
 ):
     """Add usage statistics for a subscription (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     # Verify subscription exists
     sub_result = await db.execute(
@@ -755,7 +742,7 @@ async def get_subscription_dashboard(
     current_user: User = Depends(get_current_user),
 ):
     """Get subscription management dashboard (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     today = date.today()
 
@@ -831,7 +818,7 @@ async def get_renewal_notifications(
     current_user: User = Depends(get_current_user),
 ):
     """Get renewal notification history for a subscription (staff only)."""
-    require_admin_or_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(DatabaseRenewalNotification)

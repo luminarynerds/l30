@@ -5,10 +5,10 @@ This module handles PTO requests, approvals, accruals, and balance tracking.
 Emphasizes positive messaging: time off is essential, not weakness.
 """
 
-from datetime import datetime, date
+from datetime import date
 from enum import Enum
 from typing import Optional
-from sqlalchemy import Column, String, Integer, Float, DateTime, Date, ForeignKey, Boolean, Text, Enum as SQLEnum
+from sqlalchemy import Column, String, Integer, Float, DateTime, Date, ForeignKey, Boolean, Text, Enum as SQLEnum, func
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -67,8 +67,8 @@ class PTORequest(Base):
     return_inbox_date = Column(Date, nullable=True)
 
     # Track created/updated
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="pto_requests")
@@ -98,7 +98,7 @@ class PTOApproval(Base):
     status = Column(SQLEnum(PTORequestStatus), nullable=False)
     notes = Column(Text, nullable=True)
     coverage_assessment = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     pto_request = relationship("PTORequest", backref="approvals")
@@ -127,7 +127,7 @@ class PTOBalance(Base):
     # Dates
     year = Column(Integer, nullable=False)  # Calendar year for accrual
     last_accrual_date = Column(DateTime, nullable=True)
-    last_updated = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    last_updated = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", backref="pto_balance")
@@ -150,7 +150,7 @@ class PTOReminder(Base):
     message = Column(Text, nullable=False)
 
     # Tracking
-    sent_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    sent_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     read_at = Column(DateTime, nullable=True)
     dismissed_at = Column(DateTime, nullable=True)
 
