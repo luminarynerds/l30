@@ -109,6 +109,24 @@ LSC is committed to maintaining a safe, welcoming community environment while re
 
 ---
 
+### 7. **PROFESSIONAL_JUDGMENT.md**
+**What**: Framework for trusting staff as professionals; policy flexibility; override with reason
+**Key Topics**:
+- Policy flexibility for edge cases with decision authority levels
+- Exception documentation for institutional learning (not surveillance)
+- Trusting staff decisions with presumption of good faith
+- Override with reason, not permission (immediate, documented, reviewed)
+- Professional development choice (self-directed growth)
+- Committee participation options (voluntary, equal voice)
+- Project leadership opportunities (any level, expertise-based)
+- Voice in policy changes (proposals, comment periods, anonymous feedback)
+- Expertise recognition (registry, peer recognition, consultation)
+
+**For**: All staff, supervisors, directors
+**Read if**: You want to understand staff professional authority and how to exercise judgment
+
+---
+
 ## Training Documents (Use These for Staff Training)
 
 ### **STAFF_TRAINING_SAFETY_POLICIES.md**
@@ -438,6 +456,9 @@ For questions about these policies:
 6. **Want to understand restoration?** → Go to RESTORATIVE_JUSTICE_COMMUNITY.md
 7. **Training staff?** → Use STAFF_TRAINING_SAFETY_POLICIES.md
 8. **Managing data retention?** → Go to DATA_RETENTION_SCHEDULE.md
+9. **Exercising professional judgment?** → Go to PROFESSIONAL_JUDGMENT.md
+10. **Want to join a committee or lead a project?** → Go to PROFESSIONAL_JUDGMENT.md
+11. **Proposing a policy change?** → Go to PROFESSIONAL_JUDGMENT.md
 
 ---
 
