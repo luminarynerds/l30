@@ -27,17 +27,17 @@ jobs:
     - name: Black format check
       run: |
         cd backend
-        black --check app tests || true
+        black --check app tests
 
     - name: isort import check
       run: |
         cd backend
-        isort --check-only app tests || true
+        isort --check-only app tests
 
     - name: Flake8 lint
       run: |
         cd backend
-        flake8 app --count --select=E9,F63,F7,F82 --show-source --statistics || true
+        flake8 app --count --select=E9,F63,F7,F82 --show-source --statistics
 
   frontend-lint:
     runs-on: ubuntu-latest
@@ -59,9 +59,9 @@ jobs:
     - name: ESLint
       run: |
         cd frontend
-        npm run lint || true
+        npm run lint
 
     - name: Type check
       run: |
         cd frontend
-        npm run typecheck || true
+        npm run typecheck
