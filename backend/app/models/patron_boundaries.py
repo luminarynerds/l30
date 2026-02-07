@@ -4,11 +4,10 @@ Patron Boundary Management Models
 Comprehensive patron boundary management system to protect library staff from
 scope creep and patron manipulation with proper escalation procedures and appeal processes.
 """
-from datetime import datetime
 from enum import Enum
 from typing import Optional
 
-from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text, Index
+from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text, Index, func
 from sqlalchemy.orm import relationship
 
 from ..core.database import Base
@@ -81,7 +80,7 @@ class PatronBoundary(Base):
     approved_by_director = Column(Boolean, default=False)
 
     # Duration
-    start_date = Column(DateTime, nullable=False, default=datetime.utcnow)
+    start_date = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     end_date = Column(DateTime, nullable=True)
     is_permanent = Column(Boolean, default=False)
 
@@ -100,8 +99,8 @@ class PatronBoundary(Base):
     approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Audit trail
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     deleted_at = Column(DateTime, nullable=True)  # Soft delete
     is_deleted = Column(Boolean, default=False, index=True)
 
@@ -134,7 +133,7 @@ class OutOfScopeRequest(Base):
 
     # Request details
     request_description = Column(Text, nullable=False)
-    request_date = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    request_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     staff_member_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Categorization
@@ -180,7 +179,7 @@ class BoundaryTemplate(Base):
     follow_up_actions = Column(JSON, nullable=True)
 
     # Audit
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     usage_count = Column(Integer, default=0)
 
@@ -217,7 +216,7 @@ class BoundaryPolicy(Base):
     # Audit
     effective_date = Column(DateTime, nullable=False)
     last_reviewed_date = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet
@@ -237,7 +236,7 @@ class UnreasonableDemandLog(Base):
 
     # Incident details
     demand_description = Column(Text, nullable=False)
-    incident_date = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    incident_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     staff_member_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Why unreasonable
@@ -284,7 +283,7 @@ class BoundaryEscalation(Base):
     requires_further_escalation = Column(Boolean, default=False)
 
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     resolved_at = Column(DateTime, nullable=True)
 
     # Relationships
