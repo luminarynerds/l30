@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Activity,
@@ -19,6 +19,7 @@ import {
   Calendar,
   Info
 } from 'lucide-react'
+import api from '../services/api'
 
 type ServiceStatus = 'operational' | 'degraded' | 'outage' | 'maintenance'
 
@@ -45,96 +46,30 @@ interface Incident {
   }>
 }
 
-interface UptimeDay {
-  date: Date
-  status: ServiceStatus
-  uptimePercent: number
-}
-
-// Mock data - in production this would come from an API
-const mockServices: Service[] = [
-  {
-    id: 'catalog',
-    name: 'Library Catalog',
-    description: 'Search and browse our collection of books, media, and resources',
-    status: 'operational',
-    icon: Book,
-    lastChecked: new Date(),
-  },
-  {
-    id: 'accounts',
-    name: 'Account System',
-    description: 'Login, manage holds, renewals, and library card information',
-    status: 'operational',
-    icon: User,
-    lastChecked: new Date(),
-  },
-  {
-    id: 'digital',
-    name: 'Digital Resources',
-    description: 'eBooks, audiobooks, streaming media, and online databases',
-    status: 'operational',
-    icon: Smartphone,
-    lastChecked: new Date(),
-  },
-  {
-    id: 'website',
-    name: 'Website',
-    description: 'Main library website, events, and online services',
-    status: 'operational',
-    icon: Globe,
-    lastChecked: new Date(),
-  },
-  {
-    id: 'database',
-    name: 'Database Services',
-    description: 'Research databases, journals, and reference materials',
-    status: 'operational',
-    icon: Database,
-    lastChecked: new Date(),
-  },
-  {
-    id: 'wifi',
-    name: 'Public WiFi',
-    description: 'In-library wireless internet access',
-    status: 'operational',
-    icon: Wifi,
-    lastChecked: new Date(),
-  },
+// Static service definitions - status is updated from API
+const SERVICE_DEFINITIONS: Array<{ id: string; name: string; description: string; icon: React.ElementType }> = [
+  { id: 'catalog', name: 'Library Catalog', description: 'Search and browse our collection of books, media, and resources', icon: Book },
+  { id: 'accounts', name: 'Account System', description: 'Login, manage holds, renewals, and library card information', icon: User },
+  { id: 'digital', name: 'Digital Resources', description: 'eBooks, audiobooks, streaming media, and online databases', icon: Smartphone },
+  { id: 'website', name: 'Website', description: 'Main library website, events, and online services', icon: Globe },
+  { id: 'database', name: 'Database Services', description: 'Research databases, journals, and reference materials', icon: Database },
+  { id: 'wifi', name: 'Public WiFi', description: 'In-library wireless internet access', icon: Wifi },
 ]
 
-// Mock incidents - empty array means no current incidents
-const mockIncidents: Incident[] = []
-
-// Mock scheduled maintenance
-const mockMaintenance: Array<{
-  id: string
-  title: string
-  scheduledStart: Date
-  scheduledEnd: Date
-  affectedServices: string[]
-  description: string
-}> = []
-
-// Generate mock uptime history (last 30 days, all operational for demo)
-function generateUptimeHistory(): UptimeDay[] {
-  const history: UptimeDay[] = []
-  const today = new Date()
-
-  for (let i = 29; i >= 0; i--) {
-    const date = new Date(today)
-    date.setDate(date.getDate() - i)
-    history.push({
-      date,
-      status: 'operational',
-      uptimePercent: 99.9 + Math.random() * 0.1, // 99.9% - 100%
-    })
+function mapApiStatusToServiceStatus(apiStatus: string): ServiceStatus {
+  switch (apiStatus) {
+    case 'major_outage':
+    case 'partial_outage':
+      return 'outage'
+    case 'degraded':
+    case 'slow':
+      return 'degraded'
+    case 'maintenance':
+      return 'maintenance'
+    default:
+      return 'operational'
   }
-
-  return history
 }
-
-const mockUptimeHistory = generateUptimeHistory()
 
 function getStatusColor(status: ServiceStatus): string {
   switch (status) {
@@ -223,10 +158,83 @@ function formatDateTime(date: Date): string {
 }
 
 export default function StatusPage(): React.ReactElement {
-  const [services, setServices] = useState<Service[]>(mockServices)
-  const [incidents] = useState<Incident[]>(mockIncidents)
+  const [services, setServices] = useState<Service[]>(
+    SERVICE_DEFINITIONS.map(def => ({ ...def, status: 'operational' as ServiceStatus, lastChecked: new Date() }))
+  )
+  const [incidents, setIncidents] = useState<Incident[]>([])
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
   const [isRefreshing, setIsRefreshing] = useState(false)
+
+  // Fetch real status from API
+  const fetchStatus = useCallback(async () => {
+    try {
+      // Fetch system status (public endpoint)
+      const statusData = await api.get('/api/v1/system-status')
+      const now = new Date()
+
+      // Map active issues to affected components
+      const affectedComponents = new Set<string>()
+      const activeIncidents: Incident[] = []
+
+      if (statusData.active_issues && statusData.active_issues.length > 0) {
+        for (const issue of statusData.active_issues) {
+          if (issue.component) {
+            affectedComponents.add(issue.component)
+          }
+          activeIncidents.push({
+            id: String(issue.id),
+            title: issue.title,
+            status: 'identified',
+            severity: issue.status === 'major_outage' ? 'critical' : issue.status === 'partial_outage' ? 'major' : 'minor',
+            startedAt: issue.started_at ? new Date(issue.started_at) : now,
+            updatedAt: issue.started_at ? new Date(issue.started_at) : now,
+            description: issue.description || '',
+            updates: [],
+          })
+        }
+      }
+
+      setIncidents(activeIncidents)
+
+      // Update service statuses based on API overall status and affected components
+      const overallApiStatus = mapApiStatusToServiceStatus(statusData.status)
+      setServices(SERVICE_DEFINITIONS.map(def => ({
+        ...def,
+        status: affectedComponents.has(def.id) ? overallApiStatus : 'operational',
+        lastChecked: now,
+      })))
+
+      setLastUpdated(now)
+    } catch {
+      // If API call fails, also check basic health endpoint
+      try {
+        const health = await api.get('/api/v1/health/ready')
+        const now = new Date()
+        const dbHealthy = health.checks?.database?.status === 'healthy'
+        const redisHealthy = health.checks?.redis?.status === 'healthy'
+
+        setServices(SERVICE_DEFINITIONS.map(def => ({
+          ...def,
+          status: (!dbHealthy && (def.id === 'catalog' || def.id === 'accounts' || def.id === 'database'))
+            ? 'degraded'
+            : (!redisHealthy && def.id === 'website')
+              ? 'degraded'
+              : 'operational',
+          lastChecked: now,
+        })))
+        setLastUpdated(now)
+      } catch {
+        // Both endpoints failed - mark website as degraded since the API itself is having issues
+        const now = new Date()
+        setServices(SERVICE_DEFINITIONS.map(def => ({
+          ...def,
+          status: def.id === 'website' ? 'degraded' : 'operational',
+          lastChecked: now,
+        })))
+        setLastUpdated(now)
+      }
+    }
+  }, [])
 
   // Calculate overall system status
   const getOverallStatus = (): ServiceStatus => {
@@ -239,26 +247,25 @@ export default function StatusPage(): React.ReactElement {
   const overallStatus = getOverallStatus()
   const OverallStatusIcon = getStatusIcon(overallStatus)
 
-  // Calculate uptime percentage
-  const uptimePercent = mockUptimeHistory.reduce((acc, day) => acc + day.uptimePercent, 0) / mockUptimeHistory.length
+  // Fetch status on mount
+  useEffect(() => {
+    fetchStatus()
+  }, [fetchStatus])
 
-  // Simulate refresh
+  // Refresh handler
   const handleRefresh = async () => {
     setIsRefreshing(true)
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    setLastUpdated(new Date())
-    setServices(services.map((s: Service) => ({ ...s, lastChecked: new Date() })))
+    await fetchStatus()
     setIsRefreshing(false)
   }
 
   // Auto-refresh every 60 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      setLastUpdated(new Date())
+      fetchStatus()
     }, 60000)
     return () => clearInterval(interval)
-  }, [])
+  }, [fetchStatus])
 
   return (
     <div className="space-y-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -359,8 +366,8 @@ export default function StatusPage(): React.ReactElement {
         </section>
       )}
 
-      {/* Scheduled Maintenance */}
-      {mockMaintenance.length > 0 && (
+      {/* Scheduled Maintenance - shown when maintenance incidents exist */}
+      {incidents.filter(i => i.severity === 'minor' && i.status === 'monitoring').length > 0 && (
         <section className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
           <div className="flex items-center gap-2 mb-4">
             <Calendar aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -369,7 +376,7 @@ export default function StatusPage(): React.ReactElement {
             </h2>
           </div>
           <div className="space-y-4">
-            {mockMaintenance.map((maintenance) => (
+            {incidents.filter(i => i.severity === 'minor' && i.status === 'monitoring').map((maintenance) => (
               <div key={maintenance.id} className="bg-white dark:bg-earth-800 rounded-lg p-4">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                   {maintenance.title}
@@ -378,7 +385,7 @@ export default function StatusPage(): React.ReactElement {
                   {maintenance.description}
                 </p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {formatDateTime(maintenance.scheduledStart)} - {formatDateTime(maintenance.scheduledEnd)}
+                  Started: {formatDateTime(maintenance.startedAt)}
                 </p>
               </div>
             ))}
@@ -387,7 +394,7 @@ export default function StatusPage(): React.ReactElement {
       )}
 
       {/* No Issues Message */}
-      {incidents.length === 0 && mockMaintenance.length === 0 && overallStatus === 'operational' && (
+      {incidents.length === 0 && overallStatus === 'operational' && (
         <section className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6">
           <div className="flex items-start gap-4">
             <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-800/50 flex items-center justify-center flex-shrink-0">
@@ -448,42 +455,38 @@ export default function StatusPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Uptime History */}
+      {/* Current Status Summary */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
             <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
             <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
-              30-Day Uptime History
+              Current Status
             </h2>
           </div>
           <div className="text-right">
-            <span className="text-2xl font-bold text-green-600 dark:text-green-400">
-              {uptimePercent.toFixed(2)}%
+            <span className={`text-2xl font-bold ${getStatusColor(overallStatus)}`}>
+              {services.filter(s => s.status === 'operational').length}/{services.length}
             </span>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Average Uptime</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Services Operational</p>
           </div>
         </div>
 
-        {/* Uptime bars */}
+        {/* Status bar */}
         <div className="mb-4">
-          <div className="flex gap-1" role="img" aria-label="30-day uptime history chart">
-            {mockUptimeHistory.map((day, index) => (
+          <div className="flex gap-1" role="img" aria-label="Service status overview">
+            {services.map((service) => (
               <div
-                key={index}
+                key={service.id}
                 className={`flex-1 h-8 rounded ${
-                  day.status === 'operational' ? 'bg-green-500 dark:bg-green-600' :
-                  day.status === 'degraded' ? 'bg-yellow-500 dark:bg-yellow-600' :
-                  day.status === 'outage' ? 'bg-red-500 dark:bg-red-600' :
+                  service.status === 'operational' ? 'bg-green-500 dark:bg-green-600' :
+                  service.status === 'degraded' ? 'bg-yellow-500 dark:bg-yellow-600' :
+                  service.status === 'outage' ? 'bg-red-500 dark:bg-red-600' :
                   'bg-blue-500 dark:bg-blue-600'
                 }`}
-                title={`${formatDate(day.date)}: ${day.uptimePercent.toFixed(2)}% uptime`}
+                title={`${service.name}: ${getStatusLabel(service.status)}`}
               />
             ))}
-          </div>
-          <div className="flex justify-between mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            <span>30 days ago</span>
-            <span>Today</span>
           </div>
         </div>
 
