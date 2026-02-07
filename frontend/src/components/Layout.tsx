@@ -133,6 +133,7 @@ export default function Layout(): React.ReactElement {
       { to: '/', label: t('navigation.home'), icon: Home, exact: true },
       { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
       { to: '/events', label: t('navigation.events'), icon: Calendar },
+      { to: '/account', label: t('navigation.account'), icon: User },
     ],
     [t]
   )
@@ -517,17 +518,10 @@ export default function Layout(): React.ReactElement {
                 />
               </div>
 
-              {/* Mobile: Search, Notifications, and Account icons */}
+              {/* Mobile: Search and Notifications only — account access via bottom nav More menu */}
               <div className="flex lg:hidden items-center gap-1">
                 <HeaderSearch />
                 {isAuthenticated && <NotificationsDropdown />}
-                <Link
-                  to="/account"
-                  className="flex items-center justify-center w-10 h-10 rounded-full text-lsc-cream hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-                  aria-label={t('navigation.myAccount')}
-                >
-                  <User aria-hidden="true" className="w-5 h-5" />
-                </Link>
               </div>
             </div>
           </div>
