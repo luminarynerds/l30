@@ -161,24 +161,21 @@ export default function AdminEmailNotificationConfigPage() {
 
   const loadAuditLogs = async () => {
     try {
-      // In a real implementation, fetch from audit log endpoint
-      // const response = await api.get('/api/v1/audit-logs?resource=notification-config');
-      // setAuditLogs(response.data);
-
-      // For demo purposes, use sample data
-      setAuditLogs([
-        {
-          id: 1,
-          action: 'Updated notification settings',
-          changes: {
-            courtesy_notice_days_before: { old: 5, new: 3 },
-          },
-          changed_by: 'admin@library.org',
-          changed_at: new Date(Date.now() - 86400000).toISOString(),
-        },
-      ]);
+      const response = await api.get('/api/v1/admin/audit/staff-activity?page=1&page_size=10');
+      if (response && response.logs) {
+        setAuditLogs(response.logs.map((log: { id: number; action?: string; activity_type?: string; changes?: Record<string, { old: string | number | boolean; new: string | number | boolean }>; details?: Record<string, { old: string | number | boolean; new: string | number | boolean }>; changed_by?: string; admin_email?: string; changed_at?: string; created_at?: string }) => ({
+          id: log.id,
+          action: log.action || log.activity_type || 'Configuration change',
+          changes: log.changes || log.details || {},
+          changed_by: log.changed_by || log.admin_email || 'Unknown',
+          changed_at: log.changed_at || log.created_at || new Date().toISOString(),
+        })));
+      } else {
+        setAuditLogs([]);
+      }
     } catch (error) {
       console.error('Failed to load audit logs:', error);
+      setAuditLogs([]);
     }
   };
 
