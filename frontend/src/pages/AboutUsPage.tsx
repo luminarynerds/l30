@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Users, Coffee, Cat, Lightbulb, BookOpen } from 'lucide-react'
-import { getStaffBios, getLatestErnieSighting, getCurrentCookie } from '../services/api'
+import { getStaffBios, getLatestErnieSighting, getCurrentCookie } from '../api/api'
 import { useTranslation } from '../i18n/I18nContext'
 import {
   InfoCardSkeleton,

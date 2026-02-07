@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
-import api from '../services/api';
+import api from '../api/api';
 
 export interface UserPreferences {
   id: number;

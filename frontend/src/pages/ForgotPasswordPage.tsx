@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { forgotPassword } from '../services/api'
+import { forgotPassword } from '../api/api'
 import { validateEmail } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { useTranslation } from '../i18n/I18nContext'

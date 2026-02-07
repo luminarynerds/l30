@@ -4,7 +4,7 @@
  */
 import { Bookmark, ChevronRight, ChevronDown, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import type { Event } from '@/services/api'
+import type { Event } from '@/api/api'
 import EventCard from './EventCard'
 
 interface SavedEventsSectionProps {

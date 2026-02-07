@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ThumbsUp, ThumbsDown } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { submitGuideFeedback } from '@/services/guide-feedback-api'
+import { submitGuideFeedback } from '@/api/guide-feedback-api'
 import { isApiError } from '@/lib/api-client'
 
 interface GuideFeedbackProps {

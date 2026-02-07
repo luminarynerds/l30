@@ -483,7 +483,8 @@ class ShiftSwapService:
         # Same shift type
         if giver_listing.shift_type == taker_listing.shift_type:
             score += 30
-        elif self._are_compatible_shift_types(giver_listing.shift_type, taker_listing.shift_type):
+        # Partial shifts are compatible with anything
+        elif giver_listing.shift_type == "partial" or taker_listing.shift_type == "partial":
             score += 15
 
         # Date proximity (shifts close to each other)
@@ -504,13 +505,6 @@ class ShiftSwapService:
             score += 8
 
         return min(score, 100.0)
-
-    def _are_compatible_shift_types(self, type1: str, type2: str) -> bool:
-        """Check if two shift types are compatible"""
-        # Partial shifts are compatible with anything
-        if type1 == "partial" or type2 == "partial":
-            return True
-        return False
 
     async def _get_user_reliability_score(self, user_id: int) -> float:
         """Get user's reliability score"""

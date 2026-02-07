@@ -155,7 +155,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
     }
     try {
       const url = editingService
-        ? `/api/v1/api-status/services/${editingService.id}`
+        ? `/api/v1/api-stat../api/${editingService.id}`
         : "/api/v1/api-status/services"
       const method = editingService ? "PUT" : "POST"
 
@@ -182,7 +182,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
   const handleUpdateServiceStatus = async (serviceId: number, status: string) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/api-status/services/${serviceId}/status`, {
+      const response = await fetch(`/api/v1/api-stat../api/${serviceId}/status`, {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -202,7 +202,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
   const handleDeleteService = async (serviceId: number) => {
     if (!token || !confirm("Delete this service?")) return
     try {
-      const response = await fetch(`/api/v1/api-status/services/${serviceId}`, {
+      const response = await fetch(`/api/v1/api-stat../api/${serviceId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       })

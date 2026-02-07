@@ -6,7 +6,7 @@ import {
   selfCheckoutItem,
   Checkout,
   SelfCheckoutItem,
-} from '../services/api'
+} from '../api/api'
 import {
   User, LogIn, UserPlus, LogOut, ScanBarcode,
   Loader2, AlertCircle, Settings, Bell, Shield, History,

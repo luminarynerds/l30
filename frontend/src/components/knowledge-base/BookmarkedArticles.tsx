@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Eye, ThumbsUp, Trash2 } from 'lucide-react';
-import { apiClient } from '../../services/api';
+import { apiClient } from '../../api/api';
 import ArticleViewer from './ArticleViewer';
 import toast from 'react-hot-toast';
 

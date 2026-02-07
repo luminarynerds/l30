@@ -7,7 +7,7 @@ import {
   BarChart3, Download, Calendar, MapPin, Users, XCircle
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { fetchAllLostDamagedReports } from "../services/reports-api"
+import { fetchAllLostDamagedReports } from "../api/reports-api"
 import type {
   FinancialSummary,
   ChargesByType,
@@ -16,7 +16,7 @@ import type {
   LostByLocation,
   MonthlyTrend,
   PatronRisk,
-} from "../services/reports-api"
+} from "../api/reports-api"
 import {
   ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend,
   BarChart, Bar, XAxis, YAxis, CartesianGrid,

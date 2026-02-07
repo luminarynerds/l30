@@ -16,6 +16,7 @@ from ..core.logging import get_logger
 from ..services.compliance_service import ComplianceService
 from ..models.user import User, UserRole
 from ..core.email import send_email, COLORS
+from .unified_scheduler import ScheduleType, get_scheduling_service
 
 logger = get_logger(__name__)
 
@@ -230,3 +231,57 @@ Please review and address these items immediately to maintain compliance.
             f"Error in compliance escalation check: {e}",
             exc_info=True
         )
+
+
+def initialize_compliance_deadline_jobs(scheduler_instance) -> None:
+    """Initialize compliance deadline scheduled jobs with the unified scheduler.
+
+    Args:
+        scheduler_instance: APScheduler AsyncIOScheduler instance
+    """
+    from apscheduler.triggers.cron import CronTrigger
+
+    unified_scheduler = get_scheduling_service()
+
+    def _add_job(func, trigger, job_id, job_type, name):
+        """Add job to both native and unified schedulers."""
+        scheduler_instance.add_job(
+            func,
+            trigger,
+            id=job_id,
+            name=name,
+            replace_existing=True,
+            misfire_grace_time=3600,
+        )
+        try:
+            if unified_scheduler and unified_scheduler.scheduler:
+                unified_scheduler.add_job(
+                    func,
+                    trigger,
+                    job_id,
+                    job_type,
+                    name,
+                    misfire_grace_time=3600,
+                )
+        except Exception as e:
+            logger.warning(f"Failed to register job {job_id} with unified scheduler: {e}")
+
+    # Compliance deadline check at 8 AM
+    _add_job(
+        check_compliance_deadlines,
+        CronTrigger(hour=8, minute=0),
+        "compliance_deadline_check",
+        ScheduleType.COMPLIANCE_DEADLINE,
+        "Compliance Deadline Check",
+    )
+
+    # Compliance escalation check (every Monday at 9 AM)
+    _add_job(
+        escalate_overdue_compliance_items,
+        CronTrigger(day_of_week=0, hour=9, minute=0),
+        "compliance_escalation_check",
+        ScheduleType.COMPLIANCE_ESCALATION,
+        "Compliance Escalation Check",
+    )
+
+    logger.info("Initialized compliance deadline scheduled jobs")

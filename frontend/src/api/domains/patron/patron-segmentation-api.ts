@@ -1,0 +1,695 @@
+import { fetchApi, isApiError } from '@/lib/api-client'
+
+// ==================== Tag Types ====================
+
+export type TagColor = 'blue' | 'green' | 'yellow' | 'red' | 'purple' | 'orange' | 'pink' | 'gray'
+
+export interface Tag {
+  id: number
+  name: string
+  color: string
+  description: string | null
+  is_custom: boolean
+  is_active: boolean
+  created_at: string
+  patron_count: number
+}
+
+export interface TagListResponse {
+  tags: Tag[]
+  total: number
+}
+
+export interface TagCreate {
+  name: string
+  color?: string
+  description?: string
+}
+
+export interface TagUpdate {
+  name?: string
+  color?: string
+  description?: string
+  is_active?: boolean
+}
+
+export interface PatronTag {
+  id: number
+  tag_id: number
+  tag_name: string
+  tag_color: string
+  assigned_at: string
+  notes: string | null
+}
+
+export interface PatronTagAssignment {
+  patron_id: number
+  tag_id: number
+  notes?: string
+}
+
+export interface BulkTagAssignment {
+  patron_ids: number[]
+  tag_id: number
+  notes?: string
+}
+
+export interface BulkTagAssignmentResponse {
+  assigned: number
+  skipped: number
+  total_requested: number
+}
+
+// ==================== Group Types ====================
+
+export interface PatronGroup {
+  id: number
+  name: string
+  description: string | null
+  is_active: boolean
+  allow_self_join: boolean
+  max_members: number | null
+  member_count: number
+  created_at: string
+  created_by_name: string | null
+}
+
+export interface GroupListResponse {
+  groups: PatronGroup[]
+  total: number
+}
+
+export interface GroupCreate {
+  name: string
+  description?: string
+  allow_self_join?: boolean
+  max_members?: number
+}
+
+export interface GroupUpdate {
+  name?: string
+  description?: string
+  is_active?: boolean
+  allow_self_join?: boolean
+  max_members?: number
+}
+
+export interface GroupMember {
+  id: number
+  patron_id: number
+  patron_name: string
+  patron_email: string
+  joined_at: string
+  role: string | null
+  notes: string | null
+}
+
+export interface GroupDetail extends PatronGroup {
+  members: GroupMember[]
+}
+
+export interface GroupMemberAdd {
+  patron_id: number
+  role?: string
+  notes?: string
+}
+
+export interface BulkGroupMemberAdd {
+  patron_ids: number[]
+  role?: string
+}
+
+export interface BulkGroupMemberResponse {
+  added: number
+  skipped: number
+  total_requested: number
+}
+
+export interface GroupStats {
+  group_id: number
+  group_name: string
+  member_count: number
+  total_checkouts: number
+  active_checkouts: number
+  total_fines: string
+  unpaid_fines: string
+}
+
+export interface GroupMessageRequest {
+  subject: string
+  message: string
+}
+
+export interface GroupMessageResponse {
+  status: string
+  group_id: number
+  group_name: string
+  recipient_count: number
+  subject: string
+  message_preview: string
+}
+
+export interface GroupExportResponse {
+  group_name: string
+  exported_at: string
+  member_count: number
+  members: Array<{
+    id: number
+    first_name: string
+    last_name: string
+    email: string
+    phone: string | null
+    library_card: string | null
+    joined_group_at: string | null
+    role: string | null
+  }>
+}
+
+// ==================== Patrons by Tag/Group Types ====================
+
+export interface PatronByTagResponse {
+  tag: {
+    id: number
+    name: string
+    color: string
+  }
+  patrons: Array<{
+    id: number
+    first_name: string
+    last_name: string
+    email: string
+    library_card: string | null
+    is_active: boolean
+  }>
+  total: number
+}
+
+export interface PatronByGroupResponse {
+  group: {
+    id: number
+    name: string
+  }
+  patrons: Array<{
+    id: number
+    first_name: string
+    last_name: string
+    email: string
+    library_card: string | null
+    is_active: boolean
+    role_in_group: string | null
+  }>
+  total: number
+}
+
+// ==================== Tag Management Functions ====================
+
+/**
+ * List all tags with optional filtering
+ */
+export async function listTags(
+  token: string,
+  options?: {
+    search?: string
+    include_inactive?: boolean
+  }
+): Promise<TagListResponse> {
+  try {
+    const params = new URLSearchParams()
+    if (options?.search) params.set('search', options.search)
+    if (options?.include_inactive) params.set('include_inactive', 'true')
+    const queryString = params.toString() ? `?${params.toString()}` : ''
+    return await fetchApi<TagListResponse>(`/staff/tags${queryString}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch tags')
+    }
+    throw error
+  }
+}
+
+/**
+ * Create a new custom tag (admin only)
+ */
+export async function createTag(token: string, data: TagCreate): Promise<Tag> {
+  try {
+    return await fetchApi<Tag>('/staff/tags', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create tag')
+    }
+    throw error
+  }
+}
+
+/**
+ * Update a tag (admin only)
+ */
+export async function updateTag(token: string, tagId: number, data: TagUpdate): Promise<Tag> {
+  try {
+    return await fetchApi<Tag>(`/staff/tags/${tagId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update tag')
+    }
+    throw error
+  }
+}
+
+/**
+ * Delete a custom tag (admin only). System tags cannot be deleted.
+ */
+export async function deleteTag(token: string, tagId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/staff/tags/${tagId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete tag')
+    }
+    throw error
+  }
+}
+
+/**
+ * Seed system tags if they don't exist (admin only)
+ */
+export async function seedSystemTags(token: string): Promise<TagListResponse> {
+  try {
+    return await fetchApi<TagListResponse>('/staff/tags/seed', {
+      method: 'POST',
+      token,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to seed system tags')
+    }
+    throw error
+  }
+}
+
+// ==================== Patron Tag Assignment Functions ====================
+
+/**
+ * Get all tags assigned to a patron
+ */
+export async function getPatronTags(token: string, patronId: number): Promise<PatronTag[]> {
+  try {
+    return await fetchApi<PatronTag[]>(`/staff/patrons/${patronId}/tags`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch patron tags')
+    }
+    throw error
+  }
+}
+
+/**
+ * Assign a tag to a patron
+ */
+export async function assignTagToPatron(
+  token: string,
+  patronId: number,
+  tagId: number,
+  notes?: string
+): Promise<PatronTag> {
+  try {
+    return await fetchApi<PatronTag>(`/staff/patrons/${patronId}/tags`, {
+      method: 'POST',
+      token,
+      body: {
+        patron_id: patronId,
+        tag_id: tagId,
+        notes,
+      },
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to assign tag')
+    }
+    throw error
+  }
+}
+
+/**
+ * Remove a tag from a patron
+ */
+export async function removeTagFromPatron(
+  token: string,
+  patronId: number,
+  tagId: number
+): Promise<void> {
+  try {
+    await fetchApi<void>(`/staff/patrons/${patronId}/tags/${tagId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to remove tag')
+    }
+    throw error
+  }
+}
+
+/**
+ * Bulk assign a tag to multiple patrons
+ */
+export async function bulkAssignTag(
+  token: string,
+  data: BulkTagAssignment
+): Promise<BulkTagAssignmentResponse> {
+  try {
+    return await fetchApi<BulkTagAssignmentResponse>('/staff/tags/bulk-assign', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to bulk assign tags')
+    }
+    throw error
+  }
+}
+
+// ==================== Group Management Functions ====================
+
+/**
+ * List all patron groups with optional filtering
+ */
+export async function listGroups(
+  token: string,
+  options?: {
+    search?: string
+    include_inactive?: boolean
+    limit?: number
+    offset?: number
+  }
+): Promise<GroupListResponse> {
+  try {
+    const params = new URLSearchParams()
+    if (options?.search) params.set('search', options.search)
+    if (options?.include_inactive) params.set('include_inactive', 'true')
+    if (options?.limit) params.set('limit', options.limit.toString())
+    if (options?.offset) params.set('offset', options.offset.toString())
+    const queryString = params.toString() ? `?${params.toString()}` : ''
+    return await fetchApi<GroupListResponse>(`/staff/patron-groups${queryString}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch groups')
+    }
+    throw error
+  }
+}
+
+/**
+ * Create a new patron group
+ */
+export async function createGroup(token: string, data: GroupCreate): Promise<PatronGroup> {
+  try {
+    return await fetchApi<PatronGroup>('/staff/patron-groups', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create group')
+    }
+    throw error
+  }
+}
+
+/**
+ * Get group details including all members
+ */
+export async function getGroupDetail(token: string, groupId: number): Promise<GroupDetail> {
+  try {
+    return await fetchApi<GroupDetail>(`/staff/patron-groups/${groupId}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch group details')
+    }
+    throw error
+  }
+}
+
+/**
+ * Update a patron group
+ */
+export async function updateGroup(
+  token: string,
+  groupId: number,
+  data: GroupUpdate
+): Promise<PatronGroup> {
+  try {
+    return await fetchApi<PatronGroup>(`/staff/patron-groups/${groupId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update group')
+    }
+    throw error
+  }
+}
+
+/**
+ * Delete a patron group (admin only)
+ */
+export async function deleteGroup(token: string, groupId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/staff/patron-groups/${groupId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete group')
+    }
+    throw error
+  }
+}
+
+// ==================== Group Member Functions ====================
+
+/**
+ * Add a patron to a group
+ */
+export async function addGroupMember(
+  token: string,
+  groupId: number,
+  data: GroupMemberAdd
+): Promise<GroupMember> {
+  try {
+    return await fetchApi<GroupMember>(`/staff/patron-groups/${groupId}/members`, {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to add member to group')
+    }
+    throw error
+  }
+}
+
+/**
+ * Bulk add patrons to a group
+ */
+export async function bulkAddGroupMembers(
+  token: string,
+  groupId: number,
+  data: BulkGroupMemberAdd
+): Promise<BulkGroupMemberResponse> {
+  try {
+    return await fetchApi<BulkGroupMemberResponse>(`/staff/patron-groups/${groupId}/members/bulk`, {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to bulk add members')
+    }
+    throw error
+  }
+}
+
+/**
+ * Remove a patron from a group
+ */
+export async function removeGroupMember(
+  token: string,
+  groupId: number,
+  patronId: number
+): Promise<void> {
+  try {
+    await fetchApi<void>(`/staff/patron-groups/${groupId}/members/${patronId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to remove member from group')
+    }
+    throw error
+  }
+}
+
+// ==================== Group Feature Functions ====================
+
+/**
+ * Get statistics for a patron group
+ */
+export async function getGroupStats(token: string, groupId: number): Promise<GroupStats> {
+  try {
+    return await fetchApi<GroupStats>(`/staff/patron-groups/${groupId}/stats`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch group statistics')
+    }
+    throw error
+  }
+}
+
+/**
+ * Send a message to all members of a group
+ */
+export async function sendGroupMessage(
+  token: string,
+  groupId: number,
+  data: GroupMessageRequest
+): Promise<GroupMessageResponse> {
+  try {
+    return await fetchApi<GroupMessageResponse>(`/staff/patron-groups/${groupId}/message`, {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to send group message')
+    }
+    throw error
+  }
+}
+
+/**
+ * Export group member list with patron details
+ */
+export async function exportGroupMembers(
+  token: string,
+  groupId: number
+): Promise<GroupExportResponse> {
+  try {
+    return await fetchApi<GroupExportResponse>(`/staff/patron-groups/${groupId}/export`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to export group members')
+    }
+    throw error
+  }
+}
+
+// ==================== Patron Search by Tag/Group ====================
+
+/**
+ * Get all patrons with a specific tag
+ */
+export async function getPatronsByTag(
+  token: string,
+  tagId: number,
+  options?: {
+    limit?: number
+    offset?: number
+  }
+): Promise<PatronByTagResponse> {
+  try {
+    const params = new URLSearchParams()
+    if (options?.limit) params.set('limit', options.limit.toString())
+    if (options?.offset) params.set('offset', options.offset.toString())
+    const queryString = params.toString() ? `?${params.toString()}` : ''
+    return await fetchApi<PatronByTagResponse>(`/staff/patrons/by-tag/${tagId}${queryString}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch patrons by tag')
+    }
+    throw error
+  }
+}
+
+/**
+ * Get all patrons in a specific group
+ */
+export async function getPatronsByGroup(
+  token: string,
+  groupId: number,
+  options?: {
+    limit?: number
+    offset?: number
+  }
+): Promise<PatronByGroupResponse> {
+  try {
+    const params = new URLSearchParams()
+    if (options?.limit) params.set('limit', options.limit.toString())
+    if (options?.offset) params.set('offset', options.offset.toString())
+    const queryString = params.toString() ? `?${params.toString()}` : ''
+    return await fetchApi<PatronByGroupResponse>(`/staff/patrons/by-group/${groupId}${queryString}`, { token })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch patrons by group')
+    }
+    throw error
+  }
+}
+
+// ==================== Utility Functions ====================
+
+/**
+ * Get the CSS classes for a tag color badge
+ */
+export function getTagColorClasses(color: string): string {
+  const colorMap: Record<string, string> = {
+    blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    green: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    yellow: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    red: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    purple: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
+    orange: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
+    pink: 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-400',
+    gray: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+  }
+  return colorMap[color] || colorMap.gray
+}
+
+/**
+ * Available tag colors for selection
+ */
+export const TAG_COLORS: { value: TagColor; label: string; classes: string }[] = [
+  { value: 'blue', label: 'Blue', classes: 'bg-blue-500' },
+  { value: 'green', label: 'Green', classes: 'bg-green-500' },
+  { value: 'yellow', label: 'Yellow', classes: 'bg-yellow-500' },
+  { value: 'red', label: 'Red', classes: 'bg-red-500' },
+  { value: 'purple', label: 'Purple', classes: 'bg-purple-500' },
+  { value: 'orange', label: 'Orange', classes: 'bg-orange-500' },
+  { value: 'pink', label: 'Pink', classes: 'bg-pink-500' },
+  { value: 'gray', label: 'Gray', classes: 'bg-gray-500' },
+]

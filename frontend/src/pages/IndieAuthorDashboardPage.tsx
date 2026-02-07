@@ -29,7 +29,7 @@ import {
   getMyEbooks,
   type IndieEbook,
   type EbookSubmissionStatus,
-} from '@/services/indie-api'
+} from '@/api/indie-api'
 
 const STATUS_LABELS: Record<EbookSubmissionStatus, { label: string; color: string; icon: React.ReactNode }> = {
   draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300', icon: <Edit className="w-3 h-3" /> },

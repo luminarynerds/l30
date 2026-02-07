@@ -209,11 +209,20 @@ class AddressService:
         if normalized_line2 and len(normalized_line2) > 35:
             warnings.append("Address line 2 exceeds 35 characters, may cause formatting issues")
 
-        if not AddressService._has_street_number(normalized_line1):
+        # Check if address line has a street number (pattern: starts with digits and space)
+        if not bool(re.match(r"^\d+\s", normalized_line1)):
             warnings.append("Address line 1 may be missing a street number")
 
         # Check if line 2 should be merged with line 1
-        if normalized_line2 and AddressService._is_unit_designator(normalized_line2):
+        # Check if line is just a unit designator
+        is_unit_designator = False
+        if normalized_line2:
+            for designator in UNIT_DESIGNATORS.values():
+                if normalized_line2.startswith(designator + " "):
+                    is_unit_designator = True
+                    break
+
+        if normalized_line2 and is_unit_designator:
             if len(f"{normalized_line1} {normalized_line2}") <= 35:
                 normalized_line1 = f"{normalized_line1} {normalized_line2}"
                 normalized_line2 = None
@@ -314,19 +323,6 @@ class AddressService:
         city = re.sub(r"\s+", " ", city)
         city = city.replace(".", "")
         return city
-
-    @staticmethod
-    def _has_street_number(line: str) -> bool:
-        """Check if address line has a street number"""
-        return bool(re.match(r"^\d+\s", line))
-
-    @staticmethod
-    def _is_unit_designator(line: str) -> bool:
-        """Check if line is just a unit designator"""
-        for designator in UNIT_DESIGNATORS.values():
-            if line.startswith(designator + " "):
-                return True
-        return False
 
     @staticmethod
     def format_for_envelope(

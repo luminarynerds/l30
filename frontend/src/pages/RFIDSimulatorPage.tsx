@@ -8,7 +8,7 @@ import {
   FlaskConical, Cpu, Clock, List, BarChart3, Wrench
 } from "lucide-react"
 import toast from "react-hot-toast"
-import * as rfidSimulatorApi from "../services/rfid-simulator-api"
+import * as rfidSimulatorApi from "../api/rfid-simulator-api"
 
 const API_BASE = "/api/v1/rfid"
 

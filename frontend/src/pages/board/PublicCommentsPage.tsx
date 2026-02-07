@@ -17,13 +17,13 @@ import {
   Info,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import api from '../../services/api'
+import api from '../../api/api'
 import {
   getMeetingCommentPeriods,
   submitPublicComment,
   type CommentPeriod,
   type PublicCommentSubmit,
-} from '../../services/board-public-comments-api'
+} from '../../api/board-public-comments-api'
 
 interface BoardMeeting {
   id: number

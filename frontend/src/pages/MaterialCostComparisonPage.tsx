@@ -25,7 +25,7 @@ import {
   type CostComparisonSummary,
   type MaterialFormatCosts,
   type CostFactor,
-} from '../services/material-cost-api'
+} from '../api/material-cost-api'
 
 // Category icons mapping
 const categoryIcons: Record<string, React.ElementType> = {

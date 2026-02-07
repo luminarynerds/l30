@@ -13,7 +13,7 @@ import {
   updateConsortiumSettings,
   type ConsortiumDetail,
   type ConsortiumSettings,
-} from '../../../services/consortium-api'
+} from '../../../api/consortium-api'
 
 function SharedResourcesTab({
   token,

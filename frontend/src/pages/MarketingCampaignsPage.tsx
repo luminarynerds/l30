@@ -51,7 +51,7 @@ import {
   getStatusLabel,
   getStatusColor,
   getFrequencyLabel,
-} from '@/services/marketing-api'
+} from '@/api/marketing-api'
 
 type TabId = 'campaigns' | 'subscribers' | 'analytics' | 'interests'
 

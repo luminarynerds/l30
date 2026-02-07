@@ -32,7 +32,7 @@ import {
   type FineAnalytics,
   type PopularItem,
   type CirculationTrend,
-} from '@/services/api'
+} from '@/api/api'
 
 function StatCard({ title, value, icon: Icon, trend, color = 'blue' }: {
   title: string

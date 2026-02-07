@@ -1,7 +1,7 @@
 import { useId, useState, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { X, MapPin, Phone, Mail, Globe, Clock, Navigation2, Accessibility, Users, Wrench, Truck, Zap } from 'lucide-react'
-import { Branch, getBranchHours, getBranchTypeLabel, formatBranchAddress, isBranchOpen } from '@/services/branch-api'
+import { Branch, getBranchHours, getBranchTypeLabel, formatBranchAddress, isBranchOpen } from '@/api/branch-api'
 
 interface BranchDetailModalProps {
   branch: Branch

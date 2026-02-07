@@ -7,7 +7,7 @@ import {
   updateReadingProgram,
   deleteReadingProgram,
   type ReadingProgramCreateData,
-} from '@/services/api'
+} from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import AdminProgramForm from '@/components/AdminProgramForm'
 import toast from 'react-hot-toast'

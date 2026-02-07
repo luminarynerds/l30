@@ -43,7 +43,7 @@ import {
   type StaffReviewQueueItem,
   type IndieAuthor,
   type ContentRating,
-} from '@/services/indie-api'
+} from '@/api/indie-api'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, string> = {
   general: 'General',

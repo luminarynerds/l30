@@ -27,7 +27,7 @@ const mockGetDatabases = vi.fn()
 const mockGetMe = vi.fn()
 const mockGetOrganizationFeatures = vi.fn()
 
-vi.mock('@/services/api', () => ({
+vi.mock('@/api/api', () => ({
   getCatalog: () => mockGetCatalog(),
   getEvents: () => mockGetEvents(),
   getReadingPrograms: () => mockGetReadingPrograms(),

@@ -7,8 +7,8 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { ShoppingCart, Loader2, CheckCircle, AlertTriangle, Barcode } from 'lucide-react'
-import { staffCheckoutItem } from '@/services/staff-api'
-import type { Patron } from '@/services/staff-api'
+import { staffCheckoutItem } from '@/api/staff-api'
+import type { Patron } from '@/api/staff-api'
 import toast from 'react-hot-toast'
 import { AccessibleModal } from '../training/AccessibleModal'
 
