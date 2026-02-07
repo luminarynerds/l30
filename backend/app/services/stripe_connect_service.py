@@ -20,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.indie_author import IndieAuthor, RoyaltyTransaction, RoyaltyTransactionStatus, AuthorBalance, AuthorPayoutHistory
-from .payout_notification_service import PayoutNotificationService
+from .unified_notification_service import notification_factory, NotificationType
 
 logger = logging.getLogger(__name__)
 
@@ -250,13 +250,20 @@ class StripeConnectService:
             author = user.scalar_one_or_none()
 
             if author and author.user:
-                await PayoutNotificationService.send_payout_notification(
-                    author_name=author.pen_name,
-                    author_email=author.user.email,
-                    amount=amount_dollars,
-                    transfer_id=transfer.id,
-                    ebook_count=author.approved_books,
-                    checkout_count=author.total_borrows
+                # Send payout notification via unified service
+                context = {
+                    "author_name": author.pen_name,
+                    "amount": amount_dollars,
+                    "transfer_id": transfer.id,
+                    "ebook_count": author.approved_books,
+                    "checkout_count": author.total_borrows,
+                }
+                await notification_factory.send_alert_notification(
+                    notification_type=NotificationType.PAYOUT_SENT,
+                    recipient_email=author.user.email,
+                    subject=f"Royalty Payout Received - ${amount_dollars:.2f}",
+                    body=f"Your payout of ${amount_dollars:.2f} has been processed.",
+                    context_data=context,
                 )
 
             logger.info(
