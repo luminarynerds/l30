@@ -5,7 +5,8 @@ Unit tests for authentication module.
 from datetime import datetime, timedelta
 
 import pytest
-from jose import jwt, JWTError
+import jwt
+from jwt.exceptions import PyJWTError as JWTError
 
 from app.core.config import get_settings
 from app.core.security import (PasswordValidationError, blacklist_token,

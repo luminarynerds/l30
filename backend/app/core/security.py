@@ -12,7 +12,8 @@ try:
 except ImportError:
     REDIS_AVAILABLE = False
 
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import PyJWTError as JWTError
 from passlib.context import CryptContext
 
 from .config import get_settings
@@ -438,14 +439,14 @@ def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
 
     # Verify required claims exist
     if "sub" not in payload:
-        raise jwt.JWTClaimsError("Token missing required 'sub' (subject) claim")
+        raise jwt.MissingRequiredClaimError("sub")
 
     if "email" not in payload:
-        raise jwt.JWTClaimsError("Token missing required 'email' claim")
+        raise jwt.MissingRequiredClaimError("email")
 
     # Verify token has expiry information
     if "exp" not in payload:
-        raise jwt.JWTClaimsError("Token missing required 'exp' (expiry) claim")
+        raise jwt.MissingRequiredClaimError("exp")
 
     # SECURITY: At this point, token expiry has been verified by jwt.decode()
     # with verify_exp=True option. Expired tokens will raise ExpiredSignatureError
