@@ -107,10 +107,15 @@ async def get_redis() -> redis.Redis:
     global redis_client
     if redis_client is None:
         ssl_context = _get_redis_ssl_context()
+        connection_kwargs = {
+            "decode_responses": True,
+        }
+        # Only add ssl parameter if SSL context is provided
+        if ssl_context is not None:
+            connection_kwargs["ssl"] = ssl_context
         redis_client = redis.from_url(
             settings.redis_url,
-            decode_responses=True,
-            ssl=ssl_context,
+            **connection_kwargs,
         )
     return redis_client
 
