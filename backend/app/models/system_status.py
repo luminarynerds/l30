@@ -5,6 +5,7 @@ Comprehensive system status monitoring, transparent health reporting,
 offline mode tracking, paper backup procedures, and staff notification
 capabilities. Honesty about tech problems reduces stress for everyone.
 """
+from datetime import datetime
 from enum import Enum
 
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, func
