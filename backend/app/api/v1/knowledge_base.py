@@ -282,7 +282,7 @@ async def create_knowledge_entry(
 
     Staff can share their expertise with patrons through the knowledge base.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Create entry
     entry = KnowledgeEntry(
@@ -305,7 +305,7 @@ async def get_admin_knowledge_entry(
     current_user: User = Depends(get_current_user),
 ) -> KnowledgeEntryResponse:
     """Get a knowledge base entry (staff/admin only)"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
@@ -328,7 +328,7 @@ async def update_knowledge_entry(
     current_user: User = Depends(get_current_user),
 ) -> KnowledgeEntryResponse:
     """Update a knowledge base entry (staff/admin only)"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
@@ -358,7 +358,7 @@ async def delete_knowledge_entry(
     current_user: User = Depends(get_current_user),
 ) -> None:
     """Delete a knowledge base entry (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(
         select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
@@ -379,7 +379,7 @@ async def get_knowledge_stats(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> dict:
     """Get knowledge base statistics (staff/admin only)"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Count by category
     result = await db.execute(
