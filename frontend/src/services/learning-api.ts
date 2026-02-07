@@ -169,7 +169,7 @@ export interface QuizAttemptListItem {
 async function authFetch<T>(url: string, options?: RequestInit): Promise<T> {
   const token = getAccessToken()
   const headers: Record<string, string> = {
-    ...(options?.headers as Record<string, string> || {}),
+    ...options?.headers as Record<string, string>,
   }
   if (token) headers['Authorization'] = `Bearer ${token}`
   if (options?.body) headers['Content-Type'] = 'application/json'

@@ -272,18 +272,12 @@ async def update_support_ticket(
             detail="Support ticket not found",
         )
 
-    # Update status if provided
+    # Update status if provided (Pydantic schema validates the value)
     if update_data.status:
-        try:
-            ticket.status = SupportTicketStatus(update_data.status)
-            # Set resolved_at timestamp when marking as resolved or closed
-            if update_data.status in ["resolved", "closed"]:
-                ticket.resolved_at = datetime.now(timezone.utc)
-        except ValueError:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid status. Must be one of: open, in_progress, resolved, closed",
-            )
+        ticket.status = SupportTicketStatus(update_data.status)
+        # Set resolved_at timestamp when marking as resolved or closed
+        if update_data.status in ["resolved", "closed"]:
+            ticket.resolved_at = datetime.now(timezone.utc)
 
     # Update internal notes if provided
     if update_data.internal_notes is not None:

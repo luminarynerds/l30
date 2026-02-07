@@ -48,11 +48,11 @@ export default function RubricDetailPage() {
   const handleExportCSV = () => {
     if (!rubric) return;
 
-    const levels = Object.keys(rubric.level_labels || {}).sort((a, b) => Number(b) - Number(a));
+    const levels = Object.keys(rubric.level_labels).sort((a, b) => Number(b) - Number(a));
     const criteria = rubric.criteria || [];
 
     // Build CSV content
-    const headers = ['Criteria', ...levels.map((l) => `${rubric.level_labels?.[l]} (${l})`)];
+    const headers = ['Criteria', ...levels.map((l) => `${rubric.level_labels[l]} (${l})`)];
     const rows = criteria.map((c) => {
       return [
         c.name,

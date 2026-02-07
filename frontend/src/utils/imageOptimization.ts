@@ -33,8 +33,6 @@ export function getOptimizedImageUrl(
   width?: number,
   useWebP?: boolean
 ): string {
-  if (!imagePath) return ''
-
   // If path already has query params, append to existing
   const separator = imagePath.includes('?') ? '&' : '?'
 
