@@ -3,10 +3,9 @@ System Status Monitoring Models
 
 Comprehensive system status monitoring and transparent health reporting capabilities.
 """
-from datetime import datetime
 from enum import Enum
 
-from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.orm import relationship
 
 from ..core.database import Base
@@ -57,7 +56,7 @@ class SystemStatusLog(Base):
     description = Column(Text, nullable=False)
 
     # Timing
-    started_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    started_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     estimated_fix_time = Column(DateTime, nullable=True)
     resolved_at = Column(DateTime, nullable=True)
 
@@ -92,7 +91,7 @@ class SystemHealthMetrics(Base):
     organization_id = Column(Integer, nullable=False, index=True)
 
     # Timing
-    recorded_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    recorded_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
 
     # Performance metrics
     response_time_p50_ms = Column(Float, nullable=True)
