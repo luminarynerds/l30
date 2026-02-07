@@ -111,9 +111,14 @@ class CatalogItem(Base):
     isbn = Column(String(20), nullable=True, index=True)
     publisher = Column(String(255), nullable=True)
     publication_year = Column(Integer, nullable=True)
+    edition = Column(String(255), nullable=True)  # MARC 250 - Edition statement
 
     description = Column(Text, nullable=True)
     subjects = Column(String(500), nullable=True, index=True)
+
+    # Series information - MARC 490
+    series_name = Column(String(255), nullable=True, index=True)
+    series_number = Column(String(50), nullable=True)  # e.g., "Book 1", "Vol. 3"
 
     cover_url = Column(String(500), nullable=True)
     page_count = Column(Integer, nullable=True)

@@ -1079,6 +1079,17 @@ export default function CatalogItemPage(): React.ReactElement {
                     by {item.author}
                   </p>
                 )}
+                {item.series_name && (
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+                    <Link
+                      to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
+                      className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                    >
+                      {item.series_name}
+                    </Link>
+                    {item.series_number && <span className="ml-2">• {item.series_number}</span>}
+                  </p>
+                )}
               </div>
 
               {/* Quick info */}
@@ -1494,6 +1505,26 @@ export default function CatalogItemPage(): React.ReactElement {
                   Publication Year
                 </dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.publication_year}</dd>
+              </div>
+            )}
+            {item.edition && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Edition</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.edition}</dd>
+              </div>
+            )}
+            {item.series_name && (
+              <div>
+                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Series</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">
+                  <Link
+                    to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
+                    className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  >
+                    {item.series_name}
+                  </Link>
+                  {item.series_number && <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/70">• {item.series_number}</span>}
+                </dd>
               </div>
             )}
             {item.page_count && (
