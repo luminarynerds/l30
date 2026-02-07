@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import {
-  Smartphone, Monitor, Newspaper, GraduationCap, Languages,
+  Monitor, Newspaper, GraduationCap, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
-  Sparkles, Clock, Zap, Bot, ExternalLink, Shield, TriangleAlert
+  Sparkles, Clock, Zap, Bot, ExternalLink, Shield
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
@@ -40,26 +40,6 @@ interface Resource {
 }
 
 const startHereResources: Resource[] = [
-  {
-    name: 'Libby by OverDrive',
-    description: 'Ending April 1 — Finish any checkouts before then. See Hoopla for an alternative.',
-    icon: Smartphone,
-    badge: 'Ending April 1',
-    badgeColor: 'text-red-600 dark:text-red-400',
-    details: 'We are ending our contract with OverDrive due to concerns about patron privacy, restrictive licensing terms, and rising costs. Libby will stop working on April 1, 2025. Please finish any checkouts before that date. Hoopla offers eBooks and audiobooks with no waitlists.',
-    timeEstimate: '5 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile + App',
-    features: ['Service ending April 1, 2025', 'Finish checkouts before cutoff', 'Hoopla is a great alternative', 'No new holds recommended'],
-    offlineAccess: true,
-    privacyPolicyUrl: 'https://www.overdrive.com/policies/privacy-policy',
-    exitStrategy: {
-      service: 'Libby',
-      steps: ['Finish any current checkouts before April 1', 'Downloaded items will stop working after April 1', 'No account cancellation needed on your end'],
-      timeline: 'Service ends April 1, 2025. All access will be removed at that time.',
-    },
-  },
   {
     name: 'Hoopla Digital',
     description: 'Movies, TV, music, audiobooks, and comics. No waitlists ever.',
@@ -208,7 +188,7 @@ const faqs = [
   },
   {
     question: 'Is the library using AI to pick my books?',
-    answer: 'We aren\'t. But Libby is. OverDrive (the company that runs the Libby app) recently launched an AI tool called "Inspire Me" and has started allowing AI-narrated audiobooks into the collection. If you use the "Inspire Me" feature in Libby, you\'re chatting with an AI, not a librarian. It\'s okay for ideas, but it doesn\'t know what you actually like. Some audiobooks are now read by "Digital Voices." We try to filter them out because we believe human art deserves human voices, but some slip through. Always check the "Narrator" field before you download.',
+    answer: 'We aren\'t. One of the reasons we dropped OverDrive was their push toward AI — AI-narrated audiobooks, AI recommendation chatbots, and unclear data practices. Our Indie Author catalog is curated by real library staff. Hoopla does include some AI-narrated audiobooks from publishers. We try to filter them out because we believe human art deserves human voices, but some slip through. Always check the "Narrator" field before you download.',
   },
   {
     question: 'Do these apps track me? What about their AI?',
@@ -423,22 +403,19 @@ export default function DigitalResourcesPage(): React.ReactElement {
         </p>
       </div>
 
-      {/* OverDrive Closure Notice */}
-      <div className="bg-red-50 dark:bg-red-900/20 border-2 border-red-300 dark:border-red-800 rounded-xl p-5">
+      {/* OverDrive Ended Notice */}
+      <div className="bg-lsc-cream dark:bg-lsc-brown/20 border-2 border-lsc-border dark:border-earth-700 rounded-xl p-5">
         <div className="flex gap-4">
-          <TriangleAlert aria-hidden="true" className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div className="space-y-2">
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              OverDrive (Libby) Is Going Away April 1
+              OverDrive (Libby) Has Been Canceled
             </h2>
             <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-              We've made the difficult decision to end our contract with OverDrive. After careful review, we found that OverDrive's privacy practices don't meet the standards we believe our patrons deserve, the licensing terms increasingly favor the publisher over the library, and the rising costs make it harder to justify when better alternatives exist.
+              We ended our OverDrive contract. The costs were unsustainable — we were spending more each year and receiving less value, a classic enshittification pattern driven by private equity ownership. As good stewards of your tax dollars, we decided to reinvest in our community instead.
             </p>
             <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-              <strong>Libby will stop working on April 1, 2025.</strong> Any items you have checked out will need to be finished before then. Holds will not be fulfilled after that date.
-            </p>
-            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-              <strong>What to use instead:</strong> Hoopla has eBooks, audiobooks, and more with no waitlists. Our physical collection is always here too. We're also exploring new digital lending options that better respect your privacy—stay tuned.
+              <strong>What to use instead:</strong> Hoopla for newer titles, audiobooks, movies, and music (no waitlists). Project Gutenberg for 70,000+ free classics. Our Indie Author catalog for staff-vetted independent writers. And the savings are funding MakerSpace 3.0.
             </p>
           </div>
         </div>
@@ -474,7 +451,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             </h2>
             <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 space-y-3">
               <p>
-                <strong>AI-narrated audiobooks exist in these collections.</strong> OverDrive (Libby) and Hoopla both include audiobooks read by synthetic "Digital Voices" instead of human narrators. Publishers don't always clearly label these. We try to filter them out, but some slip through. Before downloading an audiobook, check the narrator field—names like "Synthesized Voice," "Digital Voice," or "AI Narrator" indicate machine narration.
+                <strong>AI-narrated audiobooks exist in these collections.</strong> Hoopla includes audiobooks read by synthetic "Digital Voices" instead of human narrators. Publishers don't always clearly label these. We try to filter them out, but some slip through. Before downloading an audiobook, check the narrator field—names like "Synthesized Voice," "Digital Voice," or "AI Narrator" indicate machine narration.
               </p>
               <p>
                 <strong>We don't control what's in these collections.</strong> These are third-party services with their own curation decisions. Hoopla in particular uses a pay-per-use model where we pay for access to a broad catalog we didn't individually select. This means content may appear that doesn't meet our usual collection standards, including AI-generated or AI-narrated materials.
@@ -483,7 +460,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
                 <strong>Our position:</strong> We believe human creativity deserves human voices. We advocate for clear labeling from vendors and try to prioritize human-narrated content. But transparency starts with being honest with you: we don't have full visibility into what our vendors include, and the lines around AI-generated content are still being drawn industry-wide.
               </p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-2 border-t border-amber-200 dark:border-amber-800">
-                <strong>How to spot AI narration in Libby:</strong> Search for "Digital Voice" or "Synthesized Voice" in the app. Narrator fields with these terms indicate AI narration. When in doubt, ask us—we're happy to help you find human-narrated alternatives.
+                <strong>How to spot AI narration:</strong> Check the narrator field in Hoopla before borrowing. Names like "Digital Voice," "Synthesized Voice," or "AI Narrator" indicate machine narration. When in doubt, ask us—we're happy to help you find human-narrated alternatives.
               </p>
             </div>
           </div>
