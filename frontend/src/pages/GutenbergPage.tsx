@@ -21,6 +21,8 @@ import {
   DollarSign,
   Hammer,
   ArrowRight,
+  PenLine,
+  ShieldCheck,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 
@@ -258,16 +260,16 @@ export default function GutenbergPage(): React.ReactElement {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 mb-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
               <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-900/30 flex items-center justify-center mb-3">
                 <TrendingDown className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Unsustainable Costs</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                We cannot sustain our digital collection at the pace OverDrive's costs keep climbing.
-                Each year we spend more money and receive less value in return. The math simply
-                doesn't work for a library our size.
+                It's impossible to keep up. Each year we spend more and receive less value — the
+                costs are climbing at a pace we simply cannot sustain. It's stressful on staff,
+                stressful on patrons, and the math doesn't work.
               </p>
             </div>
 
@@ -284,14 +286,26 @@ export default function GutenbergPage(): React.ReactElement {
             </div>
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
+                <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              </div>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Stewards of Your Tax Dollars</h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                We want to be good stewards of your tax funds, and OverDrive isn't it. Every dollar
+                we send to a private equity firm is a dollar that doesn't go back into
+                our community.
+              </p>
+            </div>
+
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
               <div className="w-10 h-10 rounded-xl bg-green-50 dark:bg-green-900/30 flex items-center justify-center mb-3">
                 <Hammer className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Reinvesting in Ourselves</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                As a system, a board, and a community, we decided we'd rather reinvest those dollars
-                in ourselves than hand them to a private equity firm. That reinvestment
-                is <strong>MakerSpace 3.0</strong> — and free resources like Project Gutenberg.
+                As a system, a board, and a community, we decided to reinvest those dollars in
+                ourselves — <strong>MakerSpace 3.0</strong>, our <strong>Indie Author</strong> program,
+                and free resources like Project Gutenberg.
               </p>
             </div>
           </div>
@@ -506,6 +520,83 @@ export default function GutenbergPage(): React.ReactElement {
           </div>
         </section>
 
+        {/* Indie Author Selection */}
+        <section>
+          <div className="bg-gradient-to-br from-lsc-cream to-lsc-white dark:from-earth-800 dark:to-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <div className="flex items-start gap-3 mb-2">
+              <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg flex-shrink-0">
+                <PenLine className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                  Indie Author Selection
+                </h2>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                  Vetted independent authors, right here in our catalog. This is what reinvesting in ourselves looks like.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 grid md:grid-cols-2 gap-6">
+              <div>
+                <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed">
+                  Instead of sending your tax dollars to a private equity firm for digital content we
+                  don't own, we're building something better. Our Indie Author program gives
+                  independent writers a platform — and gives you access to fresh, diverse voices
+                  that no algorithm at a corporate publisher would greenlight.
+                </p>
+                <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed mt-3">
+                  Every title is reviewed by library staff before it enters the collection. Between
+                  Gutenberg's 70,000 classics, our growing indie catalog, and more resources
+                  coming online shortly — we're building a digital collection that actually
+                  serves <em>you</em>, not shareholders.
+                </p>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+                  <PenLine className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Staff-Vetted Titles</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Every indie book is reviewed before entering our catalog</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+                  <Heart className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Support Real Authors</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Your reads directly support independent writers, not corporate middlemen</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+                  <Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Fresh Voices</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Discover genres, perspectives, and stories you won't find elsewhere</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
+              <Link
+                to="/indie/discover"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              >
+                <PenLine className="w-4 h-4" aria-hidden="true" />
+                Browse Indie Authors
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/indie"
+                className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              >
+                View full indie catalog
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* What Replaces OverDrive */}
         <section>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
@@ -515,7 +606,7 @@ export default function GutenbergPage(): React.ReactElement {
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
               With OverDrive ending, here's how to keep reading digitally — without the enshittification.
             </p>
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
                   <Library className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
@@ -535,11 +626,35 @@ export default function GutenbergPage(): React.ReactElement {
                     <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>Perfect for classics and school texts</span>
                   </li>
+                </ul>
+              </div>
+              <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
+                <div className="flex items-center gap-2 mb-3">
+                  <PenLine className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Indie Authors</h3>
+                </div>
+                <p className="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-2">STAFF-VETTED</p>
+                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <li className="flex items-start gap-2">
-                    <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>No library card required</span>
+                    <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>Fresh titles from independent writers</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>Every book reviewed by library staff</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>Support authors directly, not middlemen</span>
                   </li>
                 </ul>
+                <Link
+                  to="/indie/discover"
+                  className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                >
+                  Browse indie catalog
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
               </div>
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
@@ -555,10 +670,6 @@ export default function GutenbergPage(): React.ReactElement {
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>No waitlists — instant borrowing</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>10 items per month</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -583,11 +694,7 @@ export default function GutenbergPage(): React.ReactElement {
                   </li>
                   <li className="flex items-start gap-2">
                     <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Workshops, certifications, and training</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Your dollars invested locally, not extracted</span>
+                    <span>Workshops and training</span>
                   </li>
                 </ul>
                 <Link
