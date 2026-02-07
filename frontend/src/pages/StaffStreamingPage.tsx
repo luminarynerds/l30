@@ -90,7 +90,7 @@ export default function StaffStreamingPage() {
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Streaming Services</h1>
               <p className="text-gray-500 mt-1">
-                Manage Hoopla and Kanopy streaming integrations
+                Manage Hoopla streaming integration
               </p>
             </div>
             <button
