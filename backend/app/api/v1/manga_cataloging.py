@@ -21,6 +21,7 @@ from ...models.user import User
 from ...schemas.manga_cataloging import (
     BatchCreateMangaVolumesRequest,
     CopyAndIncrementVolumeRequest,
+    ISBNLookupResponse,
     MangaCatalogingStats,
     MangaCatalogingTemplateCreate,
     MangaCatalogingTemplateResponse,
@@ -29,6 +30,7 @@ from ...schemas.manga_cataloging import (
     MangaVolumeRecordResponse,
     MangaVolumeRecordUpdate,
     QuickAddMangaVolumeRequest,
+    SeriesInfoResponse,
 )
 from ...services.manga_cataloging_service import MangaCatalogingService
 from .dependencies import require_staff
@@ -401,8 +403,27 @@ async def fetch_cover_from_isbn(
 
 
 @router.get(
+    "/isbn/{isbn}/lookup",
+    response_model=ISBNLookupResponse,
+)
+async def isbn_lookup_autofill(
+    isbn: str,
+    staff_user: User = Depends(require_staff),
+):
+    """
+    Lookup full book metadata from ISBN for auto-fill.
+
+    Queries Open Library and Google Books APIs to return title, author,
+    publisher, publication date, page count, cover URL, and description.
+    Use this to auto-fill catalog fields when adding a new volume by ISBN.
+    """
+    metadata = await MangaCatalogingService.lookup_isbn_metadata(isbn)
+    return ISBNLookupResponse(**metadata)
+
+
+@router.get(
     "/series/{series_title}/info",
-    response_model=dict,
+    response_model=SeriesInfoResponse,
 )
 async def get_series_info(
     series_title: str,
@@ -414,6 +435,7 @@ async def get_series_info(
 
     Returns common fields (publisher, language, format) that can
     be used as defaults for new volumes in the series.
+    Includes the next suggested volume number for the series.
     """
     series_info = (
         await MangaCatalogingService.get_series_info_from_previous_volumes(
@@ -429,11 +451,17 @@ async def get_series_info(
     )
     volume_count = result.scalar() or 0
 
-    return {
-        "series_title": series_title,
-        "total_volumes": volume_count,
-        "auto_populate_info": series_info,
-    }
+    # Get next volume number
+    next_volume = await MangaCatalogingService.get_next_volume_number(
+        db, series_title
+    )
+
+    return SeriesInfoResponse(
+        series_title=series_title,
+        total_volumes=volume_count,
+        next_volume_number=next_volume,
+        auto_populate_info=series_info,
+    )
 
 
 @router.get(
