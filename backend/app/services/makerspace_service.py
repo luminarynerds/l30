@@ -9,8 +9,6 @@ import logging
 import secrets
 from datetime import datetime, date, timedelta, timezone
 from decimal import Decimal
-from typing import Sequence
-
 from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -24,7 +22,6 @@ from ..models.makerspace import (
     CertificationStatus, IncidentSeverity, MaintenanceType, MaintenanceStatus,
     PaymentStatus
 )
-from ..models.user import User
 
 logger = logging.getLogger(__name__)
 
