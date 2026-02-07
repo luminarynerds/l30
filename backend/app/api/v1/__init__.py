@@ -172,6 +172,7 @@ from . import (
     unified_search,
     usage_statistics,
     users,
+    work_relationships,
     z3950_cataloging,
 )
 
@@ -338,5 +339,6 @@ __all__ = [
     "unified_search",
     "usage_statistics",
     "users",
+    "work_relationships",
     "z3950_cataloging",
 ]
