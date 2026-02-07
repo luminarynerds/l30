@@ -306,18 +306,17 @@ export const faqCategories: FAQCategory[] = [
     items: [
       {
         question: 'How do I access eBooks and audiobooks?',
-        quickAnswer: 'Download Libby app → search our library → sign in with card number.',
+        quickAnswer: 'Use Hoopla (instant borrowing) or browse Project Gutenberg for free classics.',
         answer: (
           <div className="space-y-3">
-            <p className="font-medium">4 steps to get started:</p>
+            <p className="font-medium">Two great options:</p>
             <ol className="list-decimal list-inside space-y-2 ml-2">
-              <li>Download the <strong>Libby</strong> app (free)</li>
-              <li>Search for "Little Schitt Creek Regional Library"</li>
-              <li>Sign in with your library card number</li>
-              <li>Start borrowing!</li>
+              <li>Download the <strong>Hoopla</strong> app (free) — newer titles, audiobooks, movies, music</li>
+              <li>Visit <strong>Project Gutenberg</strong> — 70,000+ free classic eBooks, no account needed</li>
+              <li>Browse our <strong>Indie Author</strong> catalog — staff-vetted independent writers</li>
             </ol>
             <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-              <strong>Limit:</strong> Up to 10 digital items at once
+              <strong>Hoopla limit:</strong> Up to 10 items per month, always available instantly
             </p>
           </div>
         ),
@@ -329,10 +328,13 @@ export const faqCategories: FAQCategory[] = [
           <div className="space-y-3">
             <div className="grid gap-2 text-sm">
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Libby</strong> — eBooks and audiobooks
+                <strong>Hoopla</strong> — eBooks, audiobooks, movies, music, comics
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Kanopy</strong> — Streaming films and documentaries
+                <strong>Project Gutenberg</strong> — 70,000+ free classic eBooks
+              </div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>Indie Authors</strong> — Staff-vetted independent writers
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
                 <strong>LinkedIn Learning</strong> — Professional courses
@@ -383,20 +385,20 @@ export const faqCategories: FAQCategory[] = [
       },
       {
         question: 'How do I download eBooks to my e-reader?',
-        quickAnswer: 'Kindle: send from Libby. Kobo/other: download ePub from Libby.',
+        quickAnswer: 'Hoopla: send to Kindle or download ePub. Gutenberg: download any format directly.',
         answer: (
           <div className="space-y-3">
-            <p className="font-medium">For Kindle:</p>
+            <p className="font-medium">From Hoopla:</p>
             <ol className="list-decimal list-inside space-y-1 ml-2">
-              <li>Find book in Libby</li>
-              <li>Choose "Send to Kindle"</li>
-              <li>Sign into Amazon to complete</li>
+              <li>Find book in Hoopla app</li>
+              <li>Borrow and download for offline reading</li>
+              <li>Returns automatically when lending period ends</li>
             </ol>
-            <p className="font-medium mt-4">For Kobo and other e-readers:</p>
+            <p className="font-medium mt-4">From Project Gutenberg:</p>
             <ol className="list-decimal list-inside space-y-1 ml-2">
-              <li>Find book in Libby</li>
-              <li>Download the ePub file</li>
-              <li>Transfer to your device</li>
+              <li>Find book on gutenberg.org</li>
+              <li>Download EPUB (most e-readers) or Kindle format</li>
+              <li>Transfer to your device — it's yours to keep forever</li>
             </ol>
             <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
               <strong>Need help?</strong> We offer free one-on-one tutorials!
@@ -900,7 +902,7 @@ export const faqCategories: FAQCategory[] = [
             <p className="font-medium mt-4">Available resources:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li><strong>Dyslexia-friendly books</strong> — special fonts, spacing, and paper color</li>
-              <li><strong>Audiobooks</strong> — physical CDs and digital through Libby</li>
+              <li><strong>Audiobooks</strong> — physical CDs and digital through Hoopla</li>
               <li><strong>Text-to-speech software</strong> — on select computers</li>
               <li><strong>Reading guides/rulers</strong> — to borrow or keep</li>
               <li><strong>Large print books</strong> — easier on the eyes</li>
@@ -937,7 +939,7 @@ export const faqCategories: FAQCategory[] = [
               <li>Books in French, Spanish, Mandarin, Arabic, and more</li>
               <li>Multilingual children's books</li>
               <li>International newspapers and magazines</li>
-              <li>Foreign language films on DVD and Kanopy</li>
+              <li>Foreign language films on DVD and Hoopla</li>
             </ul>
             <p className="font-medium mt-4">Language learning:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
