@@ -13,7 +13,7 @@ import logging
 from typing import Optional
 
 import httpx
-from sqlalchemy import and_, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.catalog import CatalogItem, ItemType
@@ -107,6 +107,118 @@ class MangaCatalogingService:
             logger.warning(f"Failed to fetch cover from Google Books for ISBN {isbn}: {e}")
 
         return None
+
+    @staticmethod
+    async def lookup_isbn_metadata(isbn: str) -> dict:
+        """Lookup full book metadata from ISBN for auto-fill.
+
+        Queries Open Library and Google Books APIs to return title, author,
+        publisher, publication date, page count, cover URL, and description.
+        """
+        if not isbn:
+            return {"isbn": isbn, "found": False, "source": None}
+
+        metadata: dict = {"isbn": isbn, "found": False, "source": None}
+
+        # Try Open Library first
+        try:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                response = await client.get(
+                    f"https://openlibrary.org/isbn/{isbn}.json"
+                )
+                if response.status_code == 200:
+                    data = response.json()
+                    metadata["found"] = True
+                    metadata["source"] = "open_library"
+                    metadata["title"] = data.get("title")
+                    metadata["page_count"] = data.get("number_of_pages")
+                    metadata["publish_date"] = data.get("publish_date")
+
+                    # Get publishers from array
+                    publishers = data.get("publishers", [])
+                    if publishers:
+                        metadata["publisher"] = publishers[0]
+
+                    # Cover image
+                    if "covers" in data and data["covers"]:
+                        cover_id = data["covers"][0]
+                        metadata["cover_url"] = (
+                            f"https://covers.openlibrary.org/b/id/{cover_id}-M.jpg"
+                        )
+
+                    # Get author info via works key
+                    authors = data.get("authors", [])
+                    if authors:
+                        author_key = authors[0].get("key", "")
+                        if author_key:
+                            author_resp = await client.get(
+                                f"https://openlibrary.org{author_key}.json"
+                            )
+                            if author_resp.status_code == 200:
+                                author_data = author_resp.json()
+                                metadata["author"] = author_data.get("name")
+
+                    return metadata
+        except Exception as e:
+            logger.warning(
+                f"Failed to fetch metadata from Open Library for ISBN {isbn}: {e}"
+            )
+
+        # Try Google Books as fallback
+        try:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                response = await client.get(
+                    "https://www.googleapis.com/books/v1/volumes",
+                    params={"q": f"isbn:{isbn}"},
+                )
+                if response.status_code == 200:
+                    data = response.json()
+                    if "items" in data and data["items"]:
+                        vol = data["items"][0].get("volumeInfo", {})
+                        metadata["found"] = True
+                        metadata["source"] = "google_books"
+                        metadata["title"] = vol.get("title")
+                        metadata["author"] = (
+                            ", ".join(vol.get("authors", []))
+                            if vol.get("authors")
+                            else None
+                        )
+                        metadata["publisher"] = vol.get("publisher")
+                        metadata["publish_date"] = vol.get("publishedDate")
+                        metadata["page_count"] = vol.get("pageCount")
+                        metadata["description"] = vol.get("description")
+                        metadata["language"] = vol.get("language")
+
+                        # Categories / subjects
+                        categories = vol.get("categories", [])
+                        if categories:
+                            metadata["subjects"] = ", ".join(categories)
+
+                        # Cover image
+                        image_links = vol.get("imageLinks", {})
+                        if "thumbnail" in image_links:
+                            metadata["cover_url"] = image_links["thumbnail"]
+
+                        return metadata
+        except Exception as e:
+            logger.warning(
+                f"Failed to fetch metadata from Google Books for ISBN {isbn}: {e}"
+            )
+
+        return metadata
+
+    @staticmethod
+    async def get_next_volume_number(
+        db: AsyncSession, series_title: str
+    ) -> int:
+        """Get the next volume number for a series based on existing volumes."""
+        result = await db.execute(
+            select(func.max(MangaVolumeRecord.volume_number)).where(
+                MangaVolumeRecord.series_title == series_title
+            )
+        )
+        max_volume = result.scalar()
+        return (max_volume or 0) + 1
 
     @staticmethod
     async def get_series_info_from_previous_volumes(
