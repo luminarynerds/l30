@@ -1,6 +1,10 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
+// Re-export enhanced dashboard types and functions from services layer
+export type { EnhancedDashboardStats } from '../services/staff/patron-api'
+export { getEnhancedDashboardStats } from '../services/staff/reports-api'
+
 // Types for circulation reports
 export interface DailyStats {
   date: string

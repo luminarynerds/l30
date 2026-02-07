@@ -30,73 +30,61 @@ export default defineConfig({
         passes: 2,
       },
     },
-    // Target modern browsers for smaller output
-    target: 'es2020',
-    // Warn on chunks > 250KB
-    chunkSizeWarningLimit: 250,
     cssCodeSplit: true,
+    chunkSizeWarningLimit: 250,
     rollupOptions: {
       output: {
-        // Granular code splitting for optimal caching and loading
         manualChunks: (id) => {
-          // Core React runtime - cached long-term, rarely changes
+          // React core - cached long-term, rarely changes
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
-            return 'vendor-react-core'
+            return 'vendor-react'
           }
-          // React Router - separate from core for route-only updates
-          if (id.includes('node_modules/react-router-dom') || id.includes('node_modules/react-router')) {
+          // Router - separate from React core for independent caching
+          if (id.includes('node_modules/react-router-dom') || id.includes('node_modules/react-router/') || id.includes('node_modules/@remix-run/')) {
             return 'vendor-router'
           }
-          // React Query - state management, changes independently
+          // React Query - state management, updates more frequently
           if (id.includes('node_modules/@tanstack/react-query')) {
             return 'vendor-query'
           }
-          // Virtual scrolling - only loaded by catalog/list pages
+          // Virtual list - only loaded by catalog/list pages
           if (id.includes('node_modules/@tanstack/react-virtual')) {
             return 'vendor-virtual'
           }
-          // Charting library - only admin/analytics pages
-          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-')) {
+          // Recharts - heavy charting lib, only needed by analytics/dashboard pages
+          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-') || id.includes('node_modules/victory-')) {
             return 'vendor-charts'
           }
-          // UI notification library
-          if (id.includes('node_modules/react-hot-toast')) {
-            return 'vendor-toast'
-          }
-          // Icons - tree-shake but group the used ones
+          // Lucide icons - tree-shaken but still significant
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons'
           }
-          // Date utilities - used across many pages
+          // Date utilities
           if (id.includes('node_modules/date-fns')) {
             return 'vendor-date'
           }
-          // Small utilities - clsx, tailwind-merge
-          if (id.includes('node_modules/clsx') || id.includes('node_modules/tailwind-merge')) {
+          // Small utility libs - clsx, tailwind-merge, dompurify
+          if (id.includes('node_modules/clsx') || id.includes('node_modules/tailwind-merge') || id.includes('node_modules/dompurify')) {
             return 'vendor-utils'
           }
-          // DOMPurify - security, used on content pages
-          if (id.includes('node_modules/dompurify')) {
-            return 'vendor-sanitize'
+          // Toast notifications
+          if (id.includes('node_modules/react-hot-toast')) {
+            return 'vendor-toast'
           }
-          // Focus trap - accessibility modals
+          // Focus trap - only used by modals/dialogs
           if (id.includes('node_modules/focus-trap')) {
             return 'vendor-a11y'
           }
-          // Staff-only pages - split into separate chunk group
-          if (id.includes('/pages/Staff') || id.includes('/pages/staff/')) {
+          // Staff/admin route group - split from public pages
+          if (id.includes('/pages/Staff') || id.includes('/pages/Admin') || id.includes('/pages/staff/') || id.includes('/components/staff/') || id.includes('/components/admin/')) {
             return 'pages-staff'
           }
-          // Admin-only pages
-          if (id.includes('/pages/Admin')) {
-            return 'pages-admin'
-          }
-          // Board governance pages
-          if (id.includes('/pages/board/') || id.includes('/pages/Board')) {
+          // Board pages - rarely accessed
+          if (id.includes('/pages/board/') || id.includes('/components/board/')) {
             return 'pages-board'
           }
-          // Indie author platform pages
-          if (id.includes('/pages/Indie')) {
+          // Indie author pages
+          if (id.includes('/pages/Indie') || id.includes('/components/indie/')) {
             return 'pages-indie'
           }
           // Learning/course pages
@@ -107,13 +95,17 @@ export default defineConfig({
           if (id.includes('useNeurodivergentUX') || id.includes('useServiceWorker') || id.includes('useReconnectingWebSocket')) {
             return 'heavy-hooks'
           }
+          // Neurodivergent components - can be lazy loaded
+          if (id.includes('neurodivergent/')) {
+            return 'neurodivergent-components'
+          }
           // Accessibility feature module
           if (id.includes('features/accessibility/')) {
             return 'feature-accessibility'
           }
-          // Neurodivergent components - can be lazy loaded
-          if (id.includes('neurodivergent/')) {
-            return 'neurodivergent-components'
+          // i18n translations
+          if (id.includes('/i18n/') && id.includes('translations')) {
+            return 'i18n'
           }
         },
       },

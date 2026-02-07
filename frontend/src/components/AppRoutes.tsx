@@ -253,15 +253,26 @@ const PublicCommentsPage = lazy(() => import('../pages/board/PublicCommentsPage'
 // Shift Swap Board
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
 
-// Loading fallback component for Suspense boundaries around code-split routes
+// Skeleton-based loading fallback for code-split routes
+// Uses a stable layout to minimize CLS (Cumulative Layout Shift)
 function RouteLoadingFallback() {
   const { t } = useTranslation()
   return (
-    <div className="flex items-center justify-center min-h-[50vh]" role="status" aria-label="Loading page">
-      <div className="text-center">
-        <div className="motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange mx-auto mb-4" aria-hidden="true" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('common.loading')}</p>
+    <div className="min-h-[50vh] px-4 py-8 max-w-5xl mx-auto" role="status" aria-label="Loading page" aria-live="polite">
+      {/* Skeleton header - fixed height prevents layout shift */}
+      <div className="h-8 w-64 bg-earth-200 dark:bg-earth-700 rounded-lg mb-6 motion-safe:animate-pulse" aria-hidden="true" />
+      {/* Skeleton content blocks */}
+      <div className="space-y-4" aria-hidden="true">
+        <div className="h-4 w-full bg-earth-100 dark:bg-earth-800 rounded motion-safe:animate-pulse" />
+        <div className="h-4 w-5/6 bg-earth-100 dark:bg-earth-800 rounded motion-safe:animate-pulse" />
+        <div className="h-4 w-4/6 bg-earth-100 dark:bg-earth-800 rounded motion-safe:animate-pulse" />
       </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8" aria-hidden="true">
+        <div className="h-40 bg-earth-100 dark:bg-earth-800 rounded-2xl motion-safe:animate-pulse" />
+        <div className="h-40 bg-earth-100 dark:bg-earth-800 rounded-2xl motion-safe:animate-pulse" />
+        <div className="h-40 bg-earth-100 dark:bg-earth-800 rounded-2xl motion-safe:animate-pulse" />
+      </div>
+      <p className="sr-only">{t('common.loading')}</p>
     </div>
   )
 }
