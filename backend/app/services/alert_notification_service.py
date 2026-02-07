@@ -1,11 +1,8 @@
 """
-Alert Notification Service for Privacy and Moderation Issues.
+Alert Notification Service (Unified Facade)
 
-Provides:
-- Email notifications for critical alerts
-- Daily digest summaries
-- Alert escalation policies
-- Notification preferences management
+Provides notifications for Privacy and Moderation Issues.
+Now delegates to unified_notification_service for consistency.
 """
 
 import logging
@@ -16,17 +13,16 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
-from ..models.monitoring import (
-    AlertSeverity, ModerationAlert, PrivacyAlert
-)
+from ..models.monitoring import AlertSeverity, ModerationAlert, PrivacyAlert
 from ..models.user import User, UserRole
+from .unified_notification_service import notification_factory, NotificationType
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
 
 class AlertNotificationService:
-    """Send notifications for alerts."""
+    """Send notifications for alerts (privacy, moderation, etc)."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -54,10 +50,21 @@ class AlertNotificationService:
             subject = f"Privacy Alert: {alert.alert_type.value.replace('_', ' ').title()}"
             body = self._format_privacy_alert_email(alert)
 
-            # Send to all admins
+            # Send to all admins via unified service
             for admin in admins:
                 if admin.email:
-                    await self._send_email(admin.email, subject, body)
+                    context = {
+                        "severity": alert.severity.value,
+                        "user_id": alert.user_id,
+                        "change_count": alert.change_count,
+                    }
+                    await notification_factory.send_alert_notification(
+                        notification_type=NotificationType.PRIVACY_ALERT,
+                        recipient_email=admin.email,
+                        subject=subject,
+                        body=body,
+                        context_data=context,
+                    )
 
             logger.info(
                 f"Privacy alert notification sent for alert {alert.id}",
@@ -96,10 +103,20 @@ class AlertNotificationService:
             subject = f"Moderation Alert: {alert.alert_type.replace('_', ' ').title()}"
             body = self._format_moderation_alert_email(alert)
 
-            # Send to all admins
+            # Send to all admins via unified service
             for admin in admins:
                 if admin.email:
-                    await self._send_email(admin.email, subject, body)
+                    context = {
+                        "severity": alert.severity.value,
+                        "pending_count": alert.pending_count,
+                    }
+                    await notification_factory.send_alert_notification(
+                        notification_type=NotificationType.MODERATION_ALERT,
+                        recipient_email=admin.email,
+                        subject=subject,
+                        body=body,
+                        context_data=context,
+                    )
 
             logger.info(
                 f"Moderation alert notification sent for alert {alert.id}",
@@ -151,10 +168,20 @@ class AlertNotificationService:
             subject = f"Daily Alert Digest - {datetime.now().strftime('%Y-%m-%d')}"
             body = self._format_daily_digest_email(privacy_alerts, mod_alerts)
 
-            # Send to all admins
+            # Send to all admins via unified service
             for admin in admins:
                 if admin.email:
-                    await self._send_email(admin.email, subject, body)
+                    context = {
+                        "privacy_alerts": len(privacy_alerts),
+                        "moderation_alerts": len(mod_alerts),
+                    }
+                    await notification_factory.send_alert_notification(
+                        notification_type=NotificationType.DAILY_DIGEST,
+                        recipient_email=admin.email,
+                        subject=subject,
+                        body=body,
+                        context_data=context,
+                    )
 
             logger.info(
                 "Daily alert digest sent",
@@ -167,10 +194,7 @@ class AlertNotificationService:
             return True
 
         except Exception as e:
-            logger.error(
-                f"Failed to send daily digest: {e}",
-                exc_info=True
-            )
+            logger.error(f"Failed to send daily digest: {e}", exc_info=True)
             return False
 
     def _format_privacy_alert_email(self, alert: PrivacyAlert) -> str:
@@ -263,7 +287,6 @@ Summary:
 - Critical Issues: {sum(1 for a in privacy_alerts if a.severity == AlertSeverity.CRITICAL) + sum(1 for a in mod_alerts if a.severity == AlertSeverity.CRITICAL)}
 
 Please review the monitoring dashboard for details on all alerts.
-
 """
 
     def _format_severity_section(self, title: str, by_severity: Dict[str, int]) -> str:
@@ -279,17 +302,3 @@ Please review the monitoring dashboard for details on all alerts.
                 lines.append(f"  - {severity.title()}: {count}")
 
         return "\n".join(lines)
-
-    async def _send_email(self, to_email: str, subject: str, body: str) -> bool:
-        """Send email (stub - implement with email service)."""
-        # This is a placeholder for actual email sending
-        # In production, integrate with SendGrid, AWS SES, or similar
-        try:
-            logger.info(
-                f"Email notification (not sent - configure email service)",
-                extra={"to": to_email, "subject": subject}
-            )
-            return True
-        except Exception as e:
-            logger.error(f"Failed to send email to {to_email}: {e}")
-            return False
