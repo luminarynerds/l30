@@ -71,6 +71,10 @@ class WorkType(str, Enum):
     three_dimensional_form = "three_dimensional_form"
     three_dimensional_moving_image = "three_dimensional_moving_image"
     two_dimensional_moving_image = "two_dimensional_moving_image"
+    # Graphic materials
+    graphic_novel = "graphic_novel"
+    manga = "manga"
+    comic = "comic"
     other = "other"
 
 
@@ -131,6 +135,13 @@ class ContributorRole(str, Enum):
     compiler = "compiler"
     contributor = "contributor"
     creator = "creator"
+    # Comic/graphic novel specific roles
+    writer = "writer"                   # Comic writer
+    penciller = "penciller"             # Comic pencil artist
+    inker = "inker"                     # Comic ink artist
+    colorist = "colorist"               # Comic colorist
+    letterer = "letterer"               # Comic letterer
+    comic_artist = "comic_artist"       # Comic artist (general)
     other = "other"
 
 
