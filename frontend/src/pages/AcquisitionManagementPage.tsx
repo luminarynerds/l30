@@ -33,7 +33,7 @@ interface AcquisitionFund {
 const API_BASE = '/api/v1/acquisition'
 
 export default function AcquisitionManagementPage(): React.ReactElement {
-  const { user, token, isAuthenticated } = useAuth()
+  const { user, token } = useAuth()
   const [activeTab, setActiveTab] = useState<'vendors' | 'orders' | 'funds'>('vendors')
   const [isLoading, setIsLoading] = useState(false)
   const [showForm, setShowForm] = useState(false)
@@ -60,12 +60,12 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   const [deleteOrderConfirm, setDeleteOrderConfirm] = useState<{ id: number; name: string } | null>(null)
 
   useEffect(() => {
-    if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
+    if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
       toast.error('Staff access required')
       return
     }
     loadData()
-  }, [isAuthenticated, user, activeTab])
+  }, [user, activeTab])
 
   const loadData = async () => {
     if (!token) return
@@ -208,7 +208,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
     }
   }
 
-  if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
+  if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

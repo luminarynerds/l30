@@ -48,7 +48,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     }
   }, [authLoading, isAuthenticated, user])
 
-  useEffect(() => { if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) { toast.error("Staff access required"); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
+  useEffect(() => { if (!authLoading && (!user || user.role === "PATRON")) { toast.error("Staff access required"); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
 
   const handlePatronSearch = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -237,7 +237,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   })
 
   if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
-  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+  if (!user || user.role === "PATRON") return <></>
 
   return (
     <div className="min-h-screen">

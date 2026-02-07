@@ -525,7 +525,7 @@ function PatronHistoryModal({
 }
 
 export default function StaffClaimsReturnedPage(): React.ReactElement {
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabId>("active")
@@ -540,11 +540,11 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
   const [expandedClaimId, setExpandedClaimId] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, user, navigate])
 
   // Active claims query
   const { data: activeClaimsData, isLoading: activeLoading, refetch: refetchActive } = useQuery({
@@ -687,7 +687,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+  if (!user || user.role === "PATRON") return <></>
 
   const currentClaims = activeTab === "active"
     ? activeClaimsData?.items

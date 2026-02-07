@@ -105,7 +105,7 @@ export default function StaffPicksPage(): React.ReactElement {
 
   // Auth check
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -389,7 +389,7 @@ export default function StaffPicksPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || user.role === "PATRON") {
+  if (!user || user.role === "PATRON") {
     return <></>
   }
 

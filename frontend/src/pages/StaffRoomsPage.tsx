@@ -716,7 +716,7 @@ function EquipmentFormModal({
 }
 
 export default function StaffRoomsPage(): React.ReactElement {
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token, isLoading: authLoading } = useAuth()
   const { language } = useLanguage()
   const locale = getLocale(language)
   const navigate = useNavigate()
@@ -748,11 +748,11 @@ export default function StaffRoomsPage(): React.ReactElement {
   })
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, user, navigate])
 
   // Fetch rooms
   const { data: roomsData, isLoading: roomsLoading, refetch: refetchRooms } = useQuery({
@@ -945,7 +945,7 @@ export default function StaffRoomsPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+  if (!user || user.role === "PATRON") return <></>
 
   return (
     <div className="min-h-screen">

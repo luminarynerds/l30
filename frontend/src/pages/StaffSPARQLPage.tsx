@@ -51,7 +51,7 @@ LIMIT 10`)
   const [showExamples, setShowExamples] = useState(false)
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)))) {
+    if (!authLoading && (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role))) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -151,7 +151,7 @@ LIMIT 10`)
     )
   }
 
-  if (!isAuthenticated || !user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
     return <></>
   }
 
