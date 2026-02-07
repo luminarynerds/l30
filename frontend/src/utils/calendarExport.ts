@@ -3,7 +3,7 @@
  * Provides functions to generate iCal (.ics) files and Google Calendar links
  */
 
-import type { Event } from '@/services/api'
+import type { Event } from '@/api/api'
 
 /**
  * Formats a date for iCal format (YYYYMMDDTHHMMSS)

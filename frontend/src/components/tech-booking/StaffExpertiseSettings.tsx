@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import * as techBookingAPI from '@/services/tech-booking-api'
+import * as techBookingAPI from '@/api/tech-booking-api'
 
 export function StaffExpertiseSettings() {
   const [isEditing, setIsEditing] = useState(false)

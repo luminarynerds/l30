@@ -25,10 +25,10 @@ import {
   getPatronCheckouts,
   staffCheckoutItem,
   getPatronFineHistory,
-} from '@/services/staff-api'
-import { placeHold } from '@/services/circulation-api'
-import type { Patron, PatronCheckout } from '@/services/staff-api'
-import type { Fine, HoldResponse } from '@/services/circulation-api'
+} from '@/api/staff-api'
+import { placeHold } from '@/api/circulation-api'
+import type { Patron, PatronCheckout } from '@/api/staff-api'
+import type { Fine, HoldResponse } from '@/api/circulation-api'
 import toast from 'react-hot-toast'
 import { AccessibleModal } from '../training/AccessibleModal'
 import ProblemResolutionAlert from './ProblemResolutionAlert'

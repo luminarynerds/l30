@@ -23,7 +23,7 @@ import {
   getFAQs,
   type KnowledgeBaseEntry,
   type ReadAlike,
-} from '@/services/api'
+} from '@/api/api'
 
 const ENTRY_TYPES = [
   { value: 'faq', label: 'FAQ', icon: HelpCircle },

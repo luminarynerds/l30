@@ -9,7 +9,7 @@ import { TrendingUp, Users, Target, BookOpen, Award } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
-import * as techBookingAPI from '@/services/tech-booking-api'
+import * as techBookingAPI from '@/api/tech-booking-api'
 
 interface AnalyticsDashboardProps {
   bookings: techBookingAPI.BookingDetailResponse[]

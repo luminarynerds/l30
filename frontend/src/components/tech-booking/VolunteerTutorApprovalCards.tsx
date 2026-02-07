@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
-import * as techBookingAPI from '@/services/tech-booking-api'
+import * as techBookingAPI from '@/api/tech-booking-api'
 
 interface VolunteerTutorApprovalCardsProps {
   tutors: techBookingAPI.TechVolunteerTutor[]

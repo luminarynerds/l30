@@ -10,7 +10,7 @@ import {
 
   searchCatalog,
   getCatalogItem,
-} from "../services/api"
+} from "../api/api"
 
 describe("API Service", () => {
   const mockToken = "test-token-123"

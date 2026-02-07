@@ -24,7 +24,7 @@ import {
   type StatisticalReport,
   type PeriodType,
   type ExportFormat
-} from "../services/usage-statistics-api"
+} from "../api/usage-statistics-api"
 import { useUsageStatisticsColors, useChartTooltipStyle } from "../hooks/useChartColors"
 
 export default function UsageStatisticsPage(): React.ReactElement {

@@ -20,7 +20,7 @@ import {
   Square,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { emergencyOperationsAPI } from "../services/emergency-operations-api"
+import { emergencyOperationsAPI } from "../api/emergency-operations-api"
 
 interface PaperSubmission {
   id: number

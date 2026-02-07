@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Zap, Filter, X } from 'lucide-react';
-import api from '../../services/api';
+import api from '../../api/api';
 import ExternalResourceCard from './ExternalResourceCard';
 
 interface ExternalResource {

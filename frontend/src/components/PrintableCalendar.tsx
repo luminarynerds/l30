@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { Printer, X, Calendar } from 'lucide-react'
-import type { Event } from '@/services/api'
+import type { Event } from '@/api/api'
 
 interface PrintableCalendarProps {
   events: Event[]

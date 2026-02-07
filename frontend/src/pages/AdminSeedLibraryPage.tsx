@@ -60,7 +60,7 @@ import {
   type PopularStrainStats,
   type EducationResource,
   type CannabisEvent,
-} from '../services/cannabis-api'
+} from '../api/cannabis-api'
 
 type TabType = 'dashboard' | 'strains' | 'moderation' | 'education' | 'events'
 

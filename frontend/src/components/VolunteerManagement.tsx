@@ -27,7 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calendar, Clock, Award, Heart, FileText, Users, CheckCircle2, AlertCircle, TrendingUp, Gift } from 'lucide-react';
-import { volunteerApi } from '@/services/volunteerApi';
+import { volunteerApi } from '@/api/volunteerApi';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 // ============================================================================

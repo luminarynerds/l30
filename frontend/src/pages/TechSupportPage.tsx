@@ -17,7 +17,7 @@ import {
   Users,
   ArrowRight,
 } from 'lucide-react'
-import { getUpcomingClasses, getTechHelpOptions, getQuickAccessSections, TechClass, TechHelpOption, QuickAccessSection } from '@/services/tech-support-api'
+import { getUpcomingClasses, getTechHelpOptions, getQuickAccessSections, TechClass, TechHelpOption, QuickAccessSection } from '@/api/tech-support-api'
 
 type TabId = 'resources' | 'classes' | 'help'
 

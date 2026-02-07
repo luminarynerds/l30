@@ -12,10 +12,10 @@ import { clsx } from '@/utils/helpers'
 import { useTranslation } from '../i18n/I18nContext'
 import { useAuth } from '../contexts/AuthContext'
 import { getAccessToken } from '../utils/tokenStore'
-import { searchPatrons } from '../services/staff/patron-api'
-import { searchCatalog } from '../services/catalog-api'
-import { getPurchaseOrders } from '../services/acquisition-po-api'
-import { getEvents } from '../services/events-api'
+import { searchPatrons } from '../api/staff/patron-api'
+import { searchCatalog } from '../api/catalog-api'
+import { getPurchaseOrders } from '../api/acquisition-po-api'
+import { getEvents } from '../api/events-api'
 import {
   type StaffSearchEntityType,
   type StaffSearchResult,

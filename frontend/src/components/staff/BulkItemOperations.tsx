@@ -37,7 +37,7 @@ import {
   type BulkWriteOffResponse,
   type BulkMendingAssignRequest,
   type BulkMendingAssignResponse,
-} from '@/services/staff-api'
+} from '@/api/staff-api'
 
 // ==================== Types ====================
 

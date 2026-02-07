@@ -11,7 +11,7 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { logger } from '@/utils/logger'
-import type { ContentRating } from '@/services/indie-api'
+import type { ContentRating } from '@/api/indie-api'
 
 // ==================== Types ====================
 

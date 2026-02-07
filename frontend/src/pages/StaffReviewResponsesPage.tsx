@@ -43,7 +43,7 @@ import {
   type PendingReviewItem,
   type ReviewResponseStats,
   type CreateReviewResponseRequest,
-} from '@/services/review-response-api'
+} from '@/api/review-response-api'
 import { clsx, formatDate } from '@/utils/helpers'
 
 const REVIEW_TYPE_LABELS: Record<ReviewType, string> = {

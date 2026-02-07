@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AccessibleModal } from '../training/AccessibleModal';
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext';
-import api from '@/services/api';
+import api from '@/api/api';
 import { AlertCircle, CheckCircle, Loader } from 'lucide-react';
 
 interface StaffFeatureFlagsModalProps {

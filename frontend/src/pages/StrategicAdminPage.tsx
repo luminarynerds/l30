@@ -5,7 +5,7 @@ import {
   Star, Image, FileText, Eye, EyeOff, Sparkles,
   Award, Clock, Building2, Users, Layers, Copy, MessageCircle, GripVertical
 } from "lucide-react";
-import api from "../services/api";
+import api from "../api/api";
 import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
 import StrategicComments, { CommentCountBadge } from "../components/StrategicComments";

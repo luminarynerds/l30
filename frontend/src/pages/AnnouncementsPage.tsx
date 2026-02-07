@@ -28,7 +28,7 @@ import {
   archiveAnnouncement,
   type Announcement,
   type AnnouncementCreateData,
-} from '@/services/api'
+} from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import ConfirmDialog from '@/components/ConfirmDialog'
 

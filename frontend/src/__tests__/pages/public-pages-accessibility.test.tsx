@@ -57,7 +57,7 @@ import ResetPasswordPage from "../../pages/ResetPasswordPage"
 import VerifyEmailPage from "../../pages/VerifyEmailPage"
 
 // Mock API module
-vi.mock("../../services/api", () => ({
+vi.mock("../../api/api", () => ({
   default: {
     get: vi.fn().mockImplementation((url: string) => {
       // Return data directly for course/learning paths endpoints
@@ -109,13 +109,13 @@ vi.mock("../../services/api", () => ({
 }))
 
 // Mock catalog API separately since it's imported directly
-vi.mock("../../services/catalog-api", () => ({
+vi.mock("../../api/catalog-api", () => ({
   searchCatalog: vi.fn().mockResolvedValue({ items: [], total: 0, page: 1, per_page: 20 }),
   getCatalogItem: vi.fn().mockResolvedValue({ id: 1, title: "Test Item" }),
 }))
 
 // Mock makerspace API
-vi.mock("../../services/makerspace-api", () => ({
+vi.mock("../../api/makerspace-api", () => ({
   getResources: vi.fn().mockResolvedValue({ items: [], total: 0 }),
   getCertificationTypes: vi.fn().mockResolvedValue([]),
   getMyCertifications: vi.fn().mockResolvedValue([]),

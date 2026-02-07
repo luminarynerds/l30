@@ -1,4 +1,4 @@
-import type { ConsortiumMemberStatus, BillingStatus } from '../../../services/consortium-api'
+import type { ConsortiumMemberStatus, BillingStatus } from '../../../api/consortium-api'
 
 // Status badge styles
 export const STATUS_STYLES: Record<ConsortiumMemberStatus, { bg: string; text: string }> = {

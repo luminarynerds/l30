@@ -62,7 +62,7 @@ import {
   type Role,
   type Permission,
   type PermissionTemplate,
-} from '../services/staff-api'
+} from '../api/staff-api'
 import AddUserModal from '../components/AddUserModal'
 import EditUserModal from '../components/EditUserModal'
 import ConfirmDialog from '../components/ConfirmDialog'

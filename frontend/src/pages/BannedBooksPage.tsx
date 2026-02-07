@@ -12,7 +12,7 @@ import {
   type BookChallengePublic,
   type ChallengeOutcome,
   type ChallengeReason,
-} from '../services/api'
+} from '../api/api'
 
 export default function BannedBooksPage() {
   const { data: challenges, isLoading: challengesLoading } = useQuery({

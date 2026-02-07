@@ -16,7 +16,7 @@ import {
   PatronCheckout,
   Hold,
   PatronStatistics,
-} from "../services/api"
+} from "../api/api"
 import {
   BulkOperationsPanel,
   useBulkSelection,
@@ -80,7 +80,7 @@ import {
   getPatronFamily,
   LinkedAccountInfo,
   PatronFamilyResponse,
-} from "../services/staff-api"
+} from "../api/staff-api"
 import {
   getPatronNotes,
   createPatronNote,
@@ -102,7 +102,7 @@ import {
   getMessageChannelLabel,
   getNoteCategories,
   getMessageChannels,
-} from "../services/patron-communication-api"
+} from "../api/patron-communication-api"
 import {
   listTags,
   createTag,
@@ -129,7 +129,7 @@ import {
   PatronGroup,
   GroupDetail,
   GroupStats,
-} from "../services/patron-segmentation-api"
+} from "../api/patron-segmentation-api"
 import {
   Search,
   User,
@@ -204,7 +204,7 @@ import {
   initiatePatronDeletion,
   cancelPatronDeletion,
   StaffDeletionEligibility,
-} from "../services/privacy-api"
+} from "../api/privacy-api"
 import {
   PatronStatisticsDashboard,
   PatronSearchBar,

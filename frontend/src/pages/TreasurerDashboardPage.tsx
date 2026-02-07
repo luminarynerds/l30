@@ -21,7 +21,7 @@ import {
   FileDown,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { listBillingRecords, getFinancialSummary, recordPayment, type ConsortiumBilling, type BillingStatus } from '../services/consortium-api'
+import { listBillingRecords, getFinancialSummary, recordPayment, type ConsortiumBilling, type BillingStatus } from '../api/consortium-api'
 
 type StatusFilter = 'all' | BillingStatus
 
