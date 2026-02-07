@@ -418,19 +418,41 @@ class ShiftSwapService:
         """Send notifications for pending matches"""
 
         if matches is None:
-            # Get all pending notifications
+            # Get all pending notifications with eager-loaded listings
+            # to avoid N+1 queries (previously 1 + 2N queries, now 1 query)
             result = await self.session.execute(
-                select(ShiftSwapMatch).where(
+                select(ShiftSwapMatch)
+                .where(
                     ShiftSwapMatch.status == SwapMatchStatus.pending_notification
+                )
+                .options(
+                    selectinload(ShiftSwapMatch.giver_listing),
+                    selectinload(ShiftSwapMatch.taker_listing),
                 )
             )
             matches = result.scalars().all()
 
+        # Batch-load listings for any matches that don't have them loaded
+        listing_ids = set()
+        for match in matches:
+            if not hasattr(match, '_sa_instance_state') or 'giver_listing' not in match.__dict__:
+                listing_ids.add(match.giver_listing_id)
+                listing_ids.add(match.taker_listing_id)
+
+        listings_by_id = {}
+        if listing_ids:
+            result = await self.session.execute(
+                select(ShiftSwapListing).where(
+                    ShiftSwapListing.id.in_(listing_ids)
+                )
+            )
+            listings_by_id = {l.id: l for l in result.scalars().all()}
+
         notified_matches = []
 
         for match in matches:
-            giver_listing = await self.get_listing(match.giver_listing_id)
-            taker_listing = await self.get_listing(match.taker_listing_id)
+            giver_listing = getattr(match, 'giver_listing', None) or listings_by_id.get(match.giver_listing_id)
+            taker_listing = getattr(match, 'taker_listing', None) or listings_by_id.get(match.taker_listing_id)
 
             if not giver_listing or not taker_listing:
                 continue
@@ -614,18 +636,21 @@ class ShiftSwapService:
         cutoff_date = check_out_shift_date - timedelta(days=7)
 
         # Find swaps this user was involved in for dates near the call-out
+        # Eager-load listings to avoid N+1 (previously 1 + N queries, now 1 query)
         result = await self.session.execute(
-            select(ShiftSwapClaim).where(
+            select(ShiftSwapClaim)
+            .where(
                 and_(
                     ShiftSwapClaim.claimer_id == user_id,
                     ShiftSwapClaim.status == ShiftSwapClaimStatus.completed,
                 )
             )
+            .options(selectinload(ShiftSwapClaim.listing))
         )
         claims = result.scalars().all()
 
         for claim in claims:
-            listing = await self.get_listing(claim.listing_id)
+            listing = claim.listing
             if listing and cutoff_date <= listing.shift_date <= check_out_shift_date:
                 # Gaming detected!
                 score = await self.get_or_create_reliability_score(user_id)
