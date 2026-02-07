@@ -10,6 +10,7 @@ import {
   FileX, HelpCircle, ClipboardList
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { Modal } from "../components/Modal"
 import {
   // Lost items
   listLostItems, processFoundItem, writeOffLostItem, autoConvertOverdueToLost,
@@ -1133,9 +1134,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Modals */}
           {/* Found Item Modal */}
           {showFoundModal && selectedLostItem && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Mark Item as Found</h3>
+            <Modal isOpen onClose={() => { setShowFoundModal(false); setSelectedLostItem(null) }} title="Mark Item as Found" size="sm">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Item: <strong>{selectedLostItem.item_title || `Item #${selectedLostItem.item_copy_id}`}</strong>
                 </p>
@@ -1184,15 +1183,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     {processFoundMutation.isPending ? "Processing..." : "Mark Found"}
                   </button>
                 </div>
-              </div>
-            </div>
+            </Modal>
           )}
 
           {/* Write Off Modal */}
           {showWriteOffModal && selectedLostItem && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Write Off Lost Item</h3>
+            <Modal isOpen onClose={() => { setShowWriteOffModal(false); setSelectedLostItem(null) }} title="Write Off Lost Item" size="sm">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Item: <strong>{selectedLostItem.item_title || `Item #${selectedLostItem.item_copy_id}`}</strong>
                 </p>
@@ -1229,15 +1225,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     {writeOffMutation.isPending ? "Processing..." : "Write Off"}
                   </button>
                 </div>
-              </div>
-            </div>
+            </Modal>
           )}
 
           {/* Send to Mending Modal */}
           {showMendingModal && selectedDamagedItem && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Send to Mending Queue</h3>
+            <Modal isOpen onClose={() => { setShowMendingModal(false); setSelectedDamagedItem(null) }} title="Send to Mending Queue" size="sm">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Item: <strong>{selectedDamagedItem.item_title || `Item #${selectedDamagedItem.item_copy_id}`}</strong>
                 </p>
@@ -1275,15 +1268,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     {sendToMendingMutation.isPending ? "Processing..." : "Send to Mending"}
                   </button>
                 </div>
-              </div>
-            </div>
+            </Modal>
           )}
 
           {/* Resolve Claim Modal */}
           {showResolveClaimModal && selectedClaim && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resolve Claim</h3>
+            <Modal isOpen onClose={() => { setShowResolveClaimModal(false); setSelectedClaim(null) }} title="Resolve Claim" size="sm">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Item: <strong>{selectedClaim.item_title || `Item #${selectedClaim.item_copy_id}`}</strong><br />
                   Patron: <strong>{selectedClaim.patron_name}</strong>
@@ -1343,8 +1333,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     {resolveClaimMutation.isPending ? "Processing..." : claimApproved ? "Approve Claim" : "Deny Claim"}
                   </button>
                 </div>
-              </div>
-            </div>
+            </Modal>
           )}
 
           {/* Auto-Convert Modal */}
