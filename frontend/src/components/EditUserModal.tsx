@@ -30,8 +30,8 @@ export default function EditUserModal({
     role: string
     is_active: boolean
   }>({
-    first_name: user.first_name || '',
-    last_name: user.last_name || '',
+    first_name: user.first_name,
+    last_name: user.last_name,
     role: user.role,
     is_active: user.is_active,
   })
@@ -92,8 +92,8 @@ export default function EditUserModal({
   }
 
   const hasChanges =
-    formData.first_name !== (user.first_name || '') ||
-    formData.last_name !== (user.last_name || '') ||
+    formData.first_name !== user.first_name ||
+    formData.last_name !== user.last_name ||
     formData.role !== user.role ||
     formData.is_active !== user.is_active
 

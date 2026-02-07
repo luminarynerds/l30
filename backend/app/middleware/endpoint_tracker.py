@@ -225,20 +225,15 @@ class EndpointTrackerMiddleware(BaseHTTPMiddleware):
         if request.url.path in EXCLUDED_ENDPOINTS:
             return await call_next(request)
 
-        try:
-            # Process the request
-            response = await call_next(request)
+        # Process the request
+        response = await call_next(request)
 
-            # Record the endpoint hit asynchronously (fire and forget)
-            # We don't await this to avoid adding latency to request processing
-            asyncio.create_task(
-                self.tracker.record_endpoint(
-                    request.method, request.url.path, response.status_code
-                )
+        # Record the endpoint hit asynchronously (fire and forget)
+        # We don't await this to avoid adding latency to request processing
+        asyncio.create_task(
+            self.tracker.record_endpoint(
+                request.method, request.url.path, response.status_code
             )
+        )
 
-            return response
-
-        except Exception:
-            # Log exceptions but don't track them to avoid double-recording
-            raise
+        return response

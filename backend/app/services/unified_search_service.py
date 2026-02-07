@@ -210,9 +210,10 @@ class UnifiedSearchService:
             search_tasks.append(self._search_overdrive(query, formats, limit + offset))
 
         # Execute all searches concurrently
-        results_lists = await asyncio.gather(*search_tasks, return_exceptions=True)
+        # Each search method handles its own errors and returns [] on failure
+        results_lists = await asyncio.gather(*search_tasks)
 
-        # Collect results, handling errors gracefully
+        # Collect results
         all_results: list[UnifiedSearchResult] = []
         source_counts: dict[str, int] = {}
         sources_searched: list[str] = []
@@ -222,14 +223,8 @@ class UnifiedSearchService:
             if source:
                 sources_searched.append(source.value)
 
-            if isinstance(results, Exception):
-                logger.error(f"Search error for source {source}: {results}")
-                source_counts[source.value if source else "unknown"] = 0
-                continue
-
-            if isinstance(results, list):
-                all_results.extend(results)
-                source_counts[source.value if source else "unknown"] = len(results)
+            all_results.extend(results)
+            source_counts[source.value if source else "unknown"] = len(results)
 
         # Deduplicate by ISBN if requested
         if deduplicate:

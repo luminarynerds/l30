@@ -69,7 +69,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   const pageSize = 20
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !["ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role)))) {
+    if (!authLoading && (!user || !["ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role))) {
       toast.error("Admin access required")
       navigate("/account")
     }
@@ -221,7 +221,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || !["ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role)) {
+  if (!user || !["ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role)) {
     return <></>
   }
 

@@ -51,7 +51,7 @@ import {
 type TabId = "overview" | "partners" | "visits" | "checkouts" | "deposits" | "cards" | "templates" | "reports"
 
 export default function StaffOutreachPage(): React.ReactElement {
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabId>("overview")
@@ -102,11 +102,11 @@ export default function StaffOutreachPage(): React.ReactElement {
   const [reportPartnerId, setReportPartnerId] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, user, navigate])
 
   // Queries
   const { data: overdueSummary, isLoading: overdueLoading, refetch: refetchOverdue } = useQuery({
@@ -393,7 +393,7 @@ export default function StaffOutreachPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+  if (!user || user.role === "PATRON") return <></>
 
   return (
     <div className="min-h-screen">
