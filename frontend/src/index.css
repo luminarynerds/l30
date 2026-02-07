@@ -1,3 +1,5 @@
+@import './styles/dyslexia-friendly.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -1134,6 +1136,7 @@ textarea,
 /* Note: These styles are imported in the main app entry point */
 /* @import './styles/neuro-inclusive.css'; */
 /* @import './styles/colorblind.css'; */
+/* Dyslexia-friendly styles are imported at the top of this file */
 
 /* ===============================================
    RTL (Right-to-Left) LANGUAGE SUPPORT

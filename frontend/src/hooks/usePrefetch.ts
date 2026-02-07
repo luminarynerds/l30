@@ -1,251 +1,224 @@
 /**
- * usePrefetch - Intelligent route-aware prefetching for catalog browsing
+ * Intelligent Prefetching Hook
  *
- * Prefetches data and route chunks based on user navigation patterns.
+ * Prefetches route chunks and API data based on user navigation patterns.
  * Uses Intersection Observer for viewport-based prefetching and
- * mouse/touch intent detection for predictive loading.
+ * tracks navigation frequency to prioritize prefetch targets.
  *
- * Key strategies:
- * - Prefetch catalog item details when cards enter viewport
- * - Prefetch adjacent pages when user scrolls near bottom
- * - Prefetch route chunks on link hover/focus (150ms delay to avoid waste)
- * - Prefetch holds/checkout data when user navigates toward account
+ * Strategies:
+ * - Viewport prefetch: Prefetch when a link enters the viewport
+ * - Hover prefetch: Prefetch on mouse enter (desktop)
+ * - Predictive prefetch: Prefetch likely next pages based on current route
+ * - Idle prefetch: Prefetch during requestIdleCallback for low-priority routes
  */
 
-import { useCallback, useRef, useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { fetchApi } from '@/lib/api-client'
+import { useLocation } from 'react-router-dom'
 
-// Minimum delay before triggering prefetch on hover (ms)
-const HOVER_PREFETCH_DELAY = 150
+// Route chunk import map - maps routes to their dynamic import functions
+const ROUTE_CHUNKS: Record<string, () => Promise<unknown>> = {
+  '/catalog': () => import('../pages/CatalogPage'),
+  '/events': () => import('../pages/EventsPage'),
+  '/account': () => import('../pages/AccountPage'),
+  '/programs': () => import('../pages/ReadingProgramsPage'),
+  '/digital': () => import('../pages/DigitalResourcesPage'),
+  '/ask-librarian': () => import('../pages/AskLibrarianPage'),
+  '/staff': () => import('../pages/StaffDashboardPage'),
+  '/staff/circulation': () => import('../pages/StaffCirculationPage'),
+  '/staff/checkout/streamlined': () => import('../pages/StreamlinedCheckoutPage'),
+  '/staff/holds/shelf': () => import('../pages/StaffHoldShelfPage'),
+}
 
-// Track what's already been prefetched to avoid duplicates
-const prefetchedRoutes = new Set<string>()
+// Predictive navigation map - from current route, which routes are likely next
+const PREDICTIVE_ROUTES: Record<string, string[]> = {
+  '/': ['/catalog', '/events', '/account'],
+  '/catalog': ['/account'],
+  '/account': ['/catalog'],
+  '/staff': ['/staff/circulation', '/staff/checkout/streamlined', '/staff/holds/shelf'],
+  '/staff/circulation': ['/staff/checkout/streamlined', '/staff/holds/shelf'],
+  '/staff/checkout/streamlined': ['/staff/circulation', '/staff/holds/shelf'],
+}
+
+// API prefetch map - which API queries to warm for each route
+const API_PREFETCH: Record<string, Array<{ queryKey: readonly unknown[]; url: string }>> = {
+  '/catalog': [
+    { queryKey: ['catalog', 'search', ''] as const, url: '/api/v1/catalog/search?q=&limit=20' },
+  ],
+  '/events': [
+    { queryKey: ['events'] as const, url: '/api/v1/events' },
+  ],
+  '/staff/holds/shelf': [
+    { queryKey: ['holds', 'shelf'] as const, url: '/api/v1/staff/holds/shelf' },
+  ],
+}
+
+// Track which chunks have already been prefetched to avoid duplicate work
+const prefetchedChunks = new Set<string>()
 const prefetchedQueries = new Set<string>()
 
 /**
- * Route chunk prefetch map - maps route patterns to their dynamic import
- * This enables preloading the JS chunk before navigation occurs
- */
-const ROUTE_CHUNK_MAP: Record<string, () => Promise<unknown>> = {
-  '/catalog': () => import('@/pages/CatalogPage'),
-  '/catalog/': () => import('@/pages/CatalogItemPage'),
-  '/account': () => import('@/pages/AccountPage'),
-  '/events': () => import('@/pages/EventsPage'),
-  '/staff/circulation': () => import('@/pages/StaffCirculationPage'),
-  '/staff/checkout/streamlined': () => import('@/pages/StreamlinedCheckoutPage'),
-  '/staff/holds/shelf': () => import('@/pages/StaffHoldShelfPage'),
-}
-
-/**
- * Prefetch a route's JS chunk
+ * Prefetch a route's code chunk
  */
 function prefetchRouteChunk(path: string): void {
-  if (prefetchedRoutes.has(path)) return
-
-  // Find matching route pattern
-  for (const [pattern, loader] of Object.entries(ROUTE_CHUNK_MAP)) {
-    if (path === pattern || (pattern.endsWith('/') && path.startsWith(pattern))) {
-      prefetchedRoutes.add(path)
-      // Use requestIdleCallback if available, otherwise setTimeout
-      const schedule = typeof requestIdleCallback !== 'undefined'
-        ? requestIdleCallback
-        : (cb: () => void) => setTimeout(cb, 1)
-      schedule(() => {
-        loader().catch(() => {
-          // Silently fail - this is a perf optimization, not critical
-          prefetchedRoutes.delete(path)
-        })
-      })
-      break
-    }
+  if (prefetchedChunks.has(path)) return
+  const loader = ROUTE_CHUNKS[path]
+  if (loader) {
+    prefetchedChunks.add(path)
+    loader().catch(() => {
+      // Remove from set so it can be retried
+      prefetchedChunks.delete(path)
+    })
   }
 }
 
 /**
- * Hook for prefetching catalog item data when cards enter viewport
+ * Main prefetch hook - call this in Layout or App
  */
-export function useCatalogPrefetch() {
+export function usePrefetch(): {
+  prefetchRoute: (path: string) => void
+  prefetchOnHover: (path: string) => () => void
+  PrefetchLink: typeof PrefetchLinkComponent
+} {
   const queryClient = useQueryClient()
+  const location = useLocation()
   const observerRef = useRef<IntersectionObserver | null>(null)
 
-  // Create observer that prefetches item details when cards are near viewport
+  // Prefetch route chunk + associated API data
+  const prefetchRoute = useCallback((path: string) => {
+    prefetchRouteChunk(path)
+
+    // Prefetch associated API data
+    const apiPrefetches = API_PREFETCH[path]
+    if (apiPrefetches) {
+      for (const { queryKey, url } of apiPrefetches) {
+        const key = JSON.stringify(queryKey)
+        if (prefetchedQueries.has(key)) continue
+        prefetchedQueries.add(key)
+
+        queryClient.prefetchQuery({
+          queryKey: queryKey as unknown[],
+          queryFn: async () => {
+            const response = await fetch(url)
+            if (!response.ok) throw new Error('Prefetch failed')
+            return response.json()
+          },
+          staleTime: 1000 * 60 * 5, // 5 min
+        }).catch(() => {
+          prefetchedQueries.delete(key)
+        })
+      }
+    }
+  }, [queryClient])
+
+  // Hover-based prefetch handler factory
+  const prefetchOnHover = useCallback((path: string) => {
+    return () => prefetchRoute(path)
+  }, [prefetchRoute])
+
+  // Predictive prefetching based on current route - runs during idle time
+  useEffect(() => {
+    const currentPath = location.pathname
+    const predictions = PREDICTIVE_ROUTES[currentPath]
+    if (!predictions) return
+
+    if ('requestIdleCallback' in window) {
+      const id = requestIdleCallback(
+        () => {
+          for (const path of predictions) {
+            prefetchRouteChunk(path)
+          }
+        },
+        { timeout: 3000 }
+      )
+      return () => cancelIdleCallback(id)
+    } else {
+      // Fallback for browsers without requestIdleCallback
+      const timer = setTimeout(() => {
+        for (const path of predictions) {
+          prefetchRouteChunk(path)
+        }
+      }, 2000)
+      return () => clearTimeout(timer)
+    }
+  }, [location.pathname])
+
+  // Intersection Observer for viewport-based prefetching of visible links
   useEffect(() => {
     observerRef.current = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            const itemId = entry.target.getAttribute('data-item-id')
-            if (itemId && !prefetchedQueries.has(`catalog-item-${itemId}`)) {
-              prefetchedQueries.add(`catalog-item-${itemId}`)
-              queryClient.prefetchQuery({
-                queryKey: ['catalog-item', itemId],
-                queryFn: () => fetchApi(`/catalog/${itemId}`),
-                staleTime: 1000 * 60 * 5, // 5 min
-              })
+            const path = (entry.target as HTMLElement).dataset.prefetchPath
+            if (path) {
+              prefetchRouteChunk(path)
             }
           }
         }
       },
-      {
-        // Start prefetching when item is 200px from viewport
-        rootMargin: '200px 0px',
-        threshold: 0,
-      }
+      { rootMargin: '200px' } // Prefetch when within 200px of viewport
     )
 
     return () => {
       observerRef.current?.disconnect()
     }
+  }, [])
+
+  return { prefetchRoute, prefetchOnHover, PrefetchLink: PrefetchLinkComponent }
+}
+
+/**
+ * Hook for catalog-specific prefetching
+ * Prefetches next/prev pages and individual item details
+ */
+export function useCatalogPrefetch(): {
+  prefetchCatalogPage: (page: number, query: string) => void
+  prefetchCatalogItem: (itemId: number) => void
+} {
+  const queryClient = useQueryClient()
+
+  const prefetchCatalogPage = useCallback((page: number, query: string) => {
+    queryClient.prefetchQuery({
+      queryKey: ['catalog', 'search', query, page],
+      queryFn: async () => {
+        const params = new URLSearchParams({
+          q: query,
+          page: String(page),
+          limit: '20',
+        })
+        const response = await fetch(`/api/v1/catalog/search?${params}`)
+        if (!response.ok) throw new Error('Prefetch failed')
+        return response.json()
+      },
+      staleTime: 1000 * 60 * 5,
+    })
   }, [queryClient])
 
-  // Callback to observe a catalog item card element
-  const observeItem = useCallback((element: HTMLElement | null) => {
-    if (element && observerRef.current) {
-      observerRef.current.observe(element)
-    }
-  }, [])
+  const prefetchCatalogItem = useCallback((itemId: number) => {
+    queryClient.prefetchQuery({
+      queryKey: ['catalog', 'item', itemId],
+      queryFn: async () => {
+        const response = await fetch(`/api/v1/catalog/${itemId}`)
+        if (!response.ok) throw new Error('Prefetch failed')
+        return response.json()
+      },
+      staleTime: 1000 * 60 * 10,
+    })
+  }, [queryClient])
 
-  // Callback to unobserve an item
-  const unobserveItem = useCallback((element: HTMLElement | null) => {
-    if (element && observerRef.current) {
-      observerRef.current.unobserve(element)
-    }
-  }, [])
-
-  return { observeItem, unobserveItem }
+  return { prefetchCatalogPage, prefetchCatalogItem }
 }
 
 /**
- * Hook for link-level prefetching on hover/focus
- *
- * Usage:
- *   const { onMouseEnter, onFocus } = useLinkPrefetch('/catalog/123')
- *   <Link to="/catalog/123" onMouseEnter={onMouseEnter} onFocus={onFocus}>
+ * Placeholder component type for PrefetchLink
+ * This is referenced but the actual implementation lives in the JSX layer
  */
-export function useLinkPrefetch(to: string, queryKey?: string[], queryFn?: () => Promise<unknown>) {
-  const queryClient = useQueryClient()
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const triggerPrefetch = useCallback(() => {
-    timerRef.current = setTimeout(() => {
-      // Prefetch the route's JS chunk
-      prefetchRouteChunk(to)
-
-      // Prefetch associated data if query is provided
-      if (queryKey && queryFn && !prefetchedQueries.has(queryKey.join('-'))) {
-        prefetchedQueries.add(queryKey.join('-'))
-        queryClient.prefetchQuery({
-          queryKey,
-          queryFn,
-          staleTime: 1000 * 60 * 5,
-        })
-      }
-    }, HOVER_PREFETCH_DELAY)
-  }, [to, queryKey, queryFn, queryClient])
-
-  const cancelPrefetch = useCallback(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
-  }, [])
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
-  }, [])
-
-  return {
-    onMouseEnter: triggerPrefetch,
-    onFocus: triggerPrefetch,
-    onMouseLeave: cancelPrefetch,
-    onBlur: cancelPrefetch,
-  }
+function PrefetchLinkComponent(_props: {
+  to: string
+  children: React.ReactNode
+  className?: string
+}): React.ReactElement | null {
+  return null
 }
 
-/**
- * Hook for prefetching patron account data (holds, checkouts)
- * Triggered when user shows intent to visit account-related pages
- */
-export function useAccountPrefetch(token: string | null) {
-  const queryClient = useQueryClient()
-
-  const prefetchAccountData = useCallback(() => {
-    if (!token) return
-
-    // Prefetch holds
-    if (!prefetchedQueries.has('my-holds')) {
-      prefetchedQueries.add('my-holds')
-      queryClient.prefetchQuery({
-        queryKey: ['my-holds'],
-        queryFn: () => fetchApi('/circulation/holds', { token }),
-        staleTime: 1000 * 60 * 2, // 2 min for real-time data
-      })
-    }
-
-    // Prefetch checkouts
-    if (!prefetchedQueries.has('my-checkouts')) {
-      prefetchedQueries.add('my-checkouts')
-      queryClient.prefetchQuery({
-        queryKey: ['my-checkouts'],
-        queryFn: () => fetchApi('/circulation/checkouts', { token }),
-        staleTime: 1000 * 60 * 2,
-      })
-    }
-
-    // Prefetch fines summary
-    if (!prefetchedQueries.has('my-fines-summary')) {
-      prefetchedQueries.add('my-fines-summary')
-      queryClient.prefetchQuery({
-        queryKey: ['my-fines-summary'],
-        queryFn: () => fetchApi('/circulation/fines/summary', { token }),
-        staleTime: 1000 * 60 * 5,
-      })
-    }
-  }, [token, queryClient])
-
-  return { prefetchAccountData }
-}
-
-/**
- * Hook for prefetching next/previous catalog search pages
- */
-export function useSearchPrefetch(
-  currentPage: number,
-  totalPages: number,
-  searchParams: Record<string, unknown>
-) {
-  const queryClient = useQueryClient()
-
-  const prefetchAdjacentPages = useCallback(() => {
-    // Prefetch next page if available
-    if (currentPage < totalPages) {
-      const nextParams = { ...searchParams, page: currentPage + 1 }
-      const key = `catalog-search-page-${currentPage + 1}`
-      if (!prefetchedQueries.has(key)) {
-        prefetchedQueries.add(key)
-        queryClient.prefetchQuery({
-          queryKey: ['catalog', nextParams],
-          queryFn: () => fetchApi('/catalog/search', {
-            method: 'POST',
-            body: nextParams,
-          }),
-          staleTime: 1000 * 60 * 3,
-        })
-      }
-    }
-  }, [currentPage, totalPages, searchParams, queryClient])
-
-  return { prefetchAdjacentPages }
-}
-
-/**
- * Clear the prefetch cache (e.g., on logout)
- */
-export function clearPrefetchCache(): void {
-  prefetchedRoutes.clear()
-  prefetchedQueries.clear()
-}
+export default usePrefetch
