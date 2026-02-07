@@ -5,11 +5,10 @@ Comprehensive focus time management system allowing staff to schedule protected
 deep work periods with manager approval workflows, emergency override capabilities,
 and detailed analytics tracking.
 """
-from datetime import datetime
 from enum import Enum
 from typing import Optional
 
-from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, Index
+from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, Index, func
 from sqlalchemy.orm import relationship
 
 from ..core.database import Base
@@ -96,8 +95,8 @@ class FocusTimeBlock(Base):
     notification_method = Column(String(50), nullable=True)  # email, sms, slack, etc.
 
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     cancelled_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
 
@@ -137,7 +136,7 @@ class FocusTimeApproval(Base):
     conditions = Column(JSON, nullable=True)  # Optional conditions attached to approval
 
     # Timestamps
-    requested_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    requested_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     decided_at = Column(DateTime, nullable=True)
     expires_at = Column(DateTime, nullable=True)
 
@@ -175,7 +174,7 @@ class FocusTimeOverride(Base):
     resolution_notes = Column(Text, nullable=True)
 
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     focus_block = relationship("FocusTimeBlock", back_populates="overrides")
@@ -214,7 +213,7 @@ class FocusTimeTracking(Base):
     optimal_time_of_day = Column(String(50), nullable=True)  # morning, afternoon, evening
 
     # Updated timestamp
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     focus_block = relationship("FocusTimeBlock", back_populates="tracking")
@@ -250,8 +249,8 @@ class FocusTimeSettings(Base):
     batch_notification_interval_minutes = Column(Integer, default=30)
 
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet

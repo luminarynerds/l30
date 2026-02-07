@@ -1,7 +1,6 @@
 """Joy Capture Models"""
-from datetime import datetime
 from enum import Enum
-from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.orm import relationship
 from ..core.database import Base
 
@@ -26,7 +25,7 @@ class BrightSpot(Base):
     mood = Column(SQLEnum(MoodType), default=MoodType.DELIGHTFUL)
     visibility = Column(SQLEnum(JoyVisibility), default=JoyVisibility.TEAM)
     is_featured = Column(Boolean, default=False, index=True)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
     user = relationship("User")
 
@@ -38,7 +37,7 @@ class PatronThankYou(Base):
     patron_name = Column(String(255), nullable=True)
     message = Column(Text, nullable=False)
     can_share = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
     staff = relationship("User")
 
@@ -50,6 +49,6 @@ class JoyJarEntry(Base):
     entry_text = Column(Text, nullable=False)
     is_anonymous = Column(Boolean, default=False)
     mood = Column(SQLEnum(MoodType), default=MoodType.GRATEFUL)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
     user = relationship("User")
