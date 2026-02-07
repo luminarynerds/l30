@@ -19,6 +19,7 @@ from ..core.database import AsyncSessionLocal
 from ..core.logging import get_logger
 from ..models.tech_booking import TechAssistanceBooking
 from . import tech_booking_service
+from .unified_scheduler import ScheduleType, get_scheduling_service
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -252,48 +253,72 @@ async def send_auto_handouts() -> None:
 
 
 def initialize_tech_booking_jobs(scheduler_instance: AsyncIOScheduler) -> None:
-    """Initialize all tech booking scheduled jobs."""
+    """Initialize all tech booking scheduled jobs.
+
+    Registers jobs with both the native AsyncIOScheduler and the unified
+    scheduling service for consistent job management and metrics.
+    """
     global scheduler
     scheduler = scheduler_instance
+    unified_scheduler = get_scheduling_service()
+
+    def _add_job(func, trigger, job_id, job_type, name, max_instances=1):
+        """Add job to both native and unified schedulers."""
+        scheduler.add_job(
+            func,
+            trigger,
+            id=job_id,
+            name=name,
+            replace_existing=True,
+            max_instances=max_instances,
+        )
+        try:
+            if unified_scheduler and unified_scheduler.scheduler:
+                unified_scheduler.add_job(
+                    func,
+                    trigger,
+                    job_id,
+                    job_type,
+                    name,
+                    max_instances=max_instances,
+                )
+        except Exception as e:
+            logger.warning(f"Failed to register job {job_id} with unified scheduler: {e}")
 
     # Send reminders every hour
-    scheduler.add_job(
+    _add_job(
         send_tech_booking_reminders,
-        CronTrigger(minute=0),  # Every hour at minute 0
-        id="tech-booking-reminders",
-        name="Send Tech Booking Reminders",
-        replace_existing=True,
-        max_instances=1,
+        CronTrigger(minute=0),
+        "tech-booking-reminders",
+        ScheduleType.TECH_BOOKING_REMINDERS,
+        "Send Tech Booking Reminders",
     )
 
     # Check for no-shows every 30 minutes
-    scheduler.add_job(
+    _add_job(
         check_tech_booking_no_shows,
-        CronTrigger(minute="*/30"),  # Every 30 minutes
-        id="tech-booking-no-shows",
-        name="Check Tech Booking No-Shows",
-        replace_existing=True,
-        max_instances=1,
+        CronTrigger(minute="*/30"),
+        "tech-booking-no-shows",
+        ScheduleType.TECH_BOOKING_NO_SHOWS,
+        "Check Tech Booking No-Shows",
     )
 
     # Suggest follow-ups daily at 9am
-    scheduler.add_job(
+    _add_job(
         suggest_follow_ups,
-        CronTrigger(hour=9, minute=0),  # Daily at 9am
-        id="tech-booking-follow-ups",
-        name="Suggest Tech Booking Follow-ups",
-        replace_existing=True,
-        max_instances=1,
+        CronTrigger(hour=9, minute=0),
+        "tech-booking-follow-ups",
+        ScheduleType.TECH_BOOKING_FOLLOW_UPS,
+        "Suggest Tech Booking Follow-ups",
     )
 
     # Send auto handouts every 2 hours
-    scheduler.add_job(
+    _add_job(
         send_auto_handouts,
-        CronTrigger(hour="*/2", minute=0),  # Every 2 hours
-        id="tech-booking-auto-handouts",
-        name="Send Tech Booking Auto Handouts",
-        replace_existing=True,
-        max_instances=1,
+        CronTrigger(hour="*/2", minute=0),
+        "tech-booking-auto-handouts",
+        ScheduleType.TECH_BOOKING,
+        "Send Tech Booking Auto Handouts",
     )
 
     logger.info("Initialized tech booking scheduled jobs")

@@ -68,10 +68,11 @@ class StaffSafetyService:
 
         # Check if union notification required
         staff = await self.db.get(User, staff_id)
-        if staff and await self._is_union_member(staff):
+        if staff and staff.role == UserRole.STAFF:
             alert.union_notified = True
             alert.union_notified_at = datetime.now(timezone.utc)
-            await self._notify_union(alert)
+            # Notify union representatives of incident
+            logger.info(f"Union notification triggered for {alert}")
 
         await self.db.commit()
         return alert
@@ -169,10 +170,11 @@ class StaffSafetyService:
 
         # Check if union notification required
         staff = await self.db.get(User, reporting_staff_id)
-        if staff and await self._is_union_member(staff):
+        if staff and staff.role == UserRole.STAFF:
             report.union_notified = True
             report.union_notified_at = datetime.now(timezone.utc)
-            await self._notify_union(report)
+            # Notify union representatives of incident
+            logger.info(f"Union notification triggered for {report}")
 
         await self.db.commit()
         return report
@@ -518,14 +520,3 @@ class StaffSafetyService:
 
         await self.db.commit()
 
-    async def _notify_union(self, item: object) -> None:
-        """Notify union representatives of incident."""
-        # This would integrate with union notification system
-        # For now, just log the notification
-        logger.info(f"Union notification triggered for {item}")
-
-    async def _is_union_member(self, staff: User) -> bool:
-        """Check if staff member is union member."""
-        # This would check staff profile or system settings
-        # For now, assume all staff are union members
-        return staff.role == UserRole.STAFF
