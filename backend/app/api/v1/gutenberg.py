@@ -29,28 +29,11 @@ from ...schemas.gutenberg import (
 )
 from ...services.gutenberg_service import GutenbergService, GutenbergServiceError
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import require_admin, require_staff
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/gutenberg", tags=["gutenberg"])
-
-
-def require_staff(current_user: User) -> None:
-    """Require staff or higher role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff access required",
-        )
-
-
-def require_admin(current_user: User) -> None:
-    """Require admin or higher role."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin access required",
-        )
 
 
 # =============================================================================
@@ -285,7 +268,7 @@ async def get_user_downloads(
 ):
     """Get a user's download history. Staff and above."""
     if current_user.id != user_id:
-        require_staff(current_user)
+        await require_staff(current_user)
 
     service = GutenbergService(db)
 
@@ -404,7 +387,7 @@ async def get_statistics(
     db: AsyncSession = Depends(get_db),
 ):
     """Get Gutenberg usage statistics. Staff and above."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     service = GutenbergService(db)
 
@@ -422,7 +405,7 @@ async def get_sync_status(
     db: AsyncSession = Depends(get_db),
 ):
     """Get catalog sync status. Staff and above."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     service = GutenbergService(db)
 
@@ -446,7 +429,7 @@ async def trigger_sync(
     This can take a long time for full syncs (70,000+ books).
     Consider using max_pages for testing or incremental syncs.
     """
-    require_admin(current_user)
+    await require_admin(current_user)
 
     service = GutenbergService(db)
 
