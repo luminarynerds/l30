@@ -1,0 +1,868 @@
+import { useState, useEffect, useCallback } from "react"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  listMangaTemplates,
+  createMangaTemplate,
+  deleteMangaTemplate,
+  listMangaVolumes,
+  quickAddMangaVolume,
+  copyAndIncrementVolume,
+  batchCreateMangaVolumes,
+  isbnLookup,
+  getSeriesInfo,
+  getMangaCatalogingStats,
+  MangaCatalogingTemplate,
+  MangaVolumeRecord,
+  ISBNLookupResult,
+  SeriesInfo,
+  MangaCatalogingStats,
+} from "../services/manga-cataloging-api"
+import {
+  Book, Plus, Copy, Search, Loader2, Trash2, X, BarChart3,
+  BookOpen, Image, Layers, ArrowRight, ChevronDown, ChevronUp,
+} from "lucide-react"
+import toast from "react-hot-toast"
+
+type ActiveTab = "quick-add" | "templates" | "batch" | "volumes" | "stats"
+
+export default function StaffMangaCatalogingPage(): React.ReactElement {
+  const { user, isLoading: authLoading } = useAuth()
+  const [activeTab, setActiveTab] = useState<ActiveTab>("quick-add")
+  const [templates, setTemplates] = useState<MangaCatalogingTemplate[]>([])
+  const [volumes, setVolumes] = useState<MangaVolumeRecord[]>([])
+  const [stats, setStats] = useState<MangaCatalogingStats | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+
+  // Quick Add state
+  const [seriesTitle, setSeriesTitle] = useState("")
+  const [seriesInfo, setSeriesInfo] = useState<SeriesInfo | null>(null)
+  const [quickAddForm, setQuickAddForm] = useState({
+    title: "", author: "", isbn: "", publisher: "",
+    original_language: "Japanese", publication_date: "",
+    volume_number: 1, template_id: undefined as number | undefined,
+    auto_fetch_cover: true,
+  })
+  const [isbnLookupResult, setIsbnLookupResult] = useState<ISBNLookupResult | null>(null)
+  const [isLookingUp, setIsLookingUp] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+
+  // Template form state
+  const [showTemplateForm, setShowTemplateForm] = useState(false)
+  const [templateForm, setTemplateForm] = useState({
+    name: "", series_title: "", author: "", publisher: "",
+    original_language: "Japanese", genre: "manga,graphic novels",
+    subjects: "manga,graphic novels,Japanese comics",
+    format: "volume", isbn_pattern: "", page_count_average: "",
+    auto_increment_volume: true, auto_fetch_cover: true,
+    auto_populate_series_info: true,
+  })
+
+  // Batch state
+  const [batchSeriesTitle, setBatchSeriesTitle] = useState("")
+  const [batchVolumes, setBatchVolumes] = useState<Array<{ volume_number: number; title: string; isbn: string }>>([
+    { volume_number: 1, title: "", isbn: "" },
+  ])
+  const [isBatchCreating, setIsBatchCreating] = useState(false)
+
+  // Copy & increment state
+  const [copySourceId, setCopySourceId] = useState("")
+  const [copyNewVolNum, setCopyNewVolNum] = useState("")
+  const [copyNewIsbn, setCopyNewIsbn] = useState("")
+  const [isCopying, setIsCopying] = useState(false)
+
+  // Volume search state
+  const [volumeSearchSeries, setVolumeSearchSeries] = useState("")
+
+  const loadTemplates = useCallback(async () => {
+    try {
+      const data = await listMangaTemplates()
+      setTemplates(data)
+    } catch {
+      // templates load silently
+    }
+  }, [])
+
+  const loadVolumes = useCallback(async (series?: string) => {
+    try {
+      const data = await listMangaVolumes(series || undefined)
+      setVolumes(data)
+    } catch {
+      // volumes load silently
+    }
+  }, [])
+
+  const loadStats = useCallback(async () => {
+    try {
+      const data = await getMangaCatalogingStats()
+      setStats(data)
+    } catch {
+      // stats load silently
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      loadTemplates()
+    }
+  }, [authLoading, user, loadTemplates])
+
+  useEffect(() => {
+    if (activeTab === "volumes") loadVolumes()
+    if (activeTab === "stats") loadStats()
+  }, [activeTab, loadVolumes, loadStats])
+
+  // Fetch series info when series title changes
+  const handleFetchSeriesInfo = async () => {
+    if (!seriesTitle.trim()) return
+    setIsLoading(true)
+    try {
+      const info = await getSeriesInfo(seriesTitle)
+      setSeriesInfo(info)
+      setQuickAddForm(prev => ({
+        ...prev,
+        volume_number: info.next_volume_number,
+        publisher: (info.auto_populate_info.publisher as string) || prev.publisher,
+        original_language: (info.auto_populate_info.original_language as string) || prev.original_language,
+      }))
+      toast.success(`Series found: ${info.total_volumes} volumes`)
+    } catch {
+      setSeriesInfo(null)
+      toast.error("Series not found - will create new template")
+    }
+    setIsLoading(false)
+  }
+
+  // ISBN Lookup
+  const handleISBNLookup = async () => {
+    const isbn = quickAddForm.isbn.trim()
+    if (!isbn) return
+    setIsLookingUp(true)
+    try {
+      const result = await isbnLookup(isbn)
+      setIsbnLookupResult(result)
+      if (result.found) {
+        setQuickAddForm(prev => ({
+          ...prev,
+          title: result.title || prev.title,
+          author: result.author || prev.author,
+          publisher: result.publisher || prev.publisher,
+          publication_date: result.publish_date || prev.publication_date,
+        }))
+        toast.success(`ISBN found: ${result.title}`)
+      } else {
+        toast.error("ISBN not found in external databases")
+      }
+    } catch {
+      toast.error("ISBN lookup failed")
+    }
+    setIsLookingUp(false)
+  }
+
+  // Quick Add Volume
+  const handleQuickAdd = async () => {
+    if (!seriesTitle.trim() || !quickAddForm.title.trim()) {
+      toast.error("Series title and volume title are required")
+      return
+    }
+    setIsSaving(true)
+    try {
+      await quickAddMangaVolume({
+        series_title: seriesTitle,
+        volume_number: quickAddForm.volume_number,
+        title: quickAddForm.title,
+        author: quickAddForm.author || undefined,
+        isbn: quickAddForm.isbn || undefined,
+        publisher: quickAddForm.publisher || undefined,
+        original_language: quickAddForm.original_language || undefined,
+        publication_date: quickAddForm.publication_date || undefined,
+        template_id: quickAddForm.template_id,
+        auto_fetch_cover: quickAddForm.auto_fetch_cover,
+      })
+      toast.success(`Volume ${quickAddForm.volume_number} added to ${seriesTitle}`)
+      // Increment for next volume
+      setQuickAddForm(prev => ({
+        ...prev,
+        volume_number: prev.volume_number + 1,
+        title: "",
+        isbn: "",
+        publication_date: "",
+      }))
+      setIsbnLookupResult(null)
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Failed to add volume"
+      toast.error(msg)
+    }
+    setIsSaving(false)
+  }
+
+  // Create Template
+  const handleCreateTemplate = async () => {
+    if (!templateForm.name.trim() || !templateForm.series_title.trim()) {
+      toast.error("Template name and series title are required")
+      return
+    }
+    setIsSaving(true)
+    try {
+      await createMangaTemplate({
+        name: templateForm.name,
+        series_title: templateForm.series_title,
+        author: templateForm.author || undefined,
+        publisher: templateForm.publisher || undefined,
+        original_language: templateForm.original_language,
+        genre: templateForm.genre,
+        subjects: templateForm.subjects,
+        format: templateForm.format,
+        isbn_pattern: templateForm.isbn_pattern || undefined,
+        page_count_average: templateForm.page_count_average ? Number(templateForm.page_count_average) : undefined,
+        auto_increment_volume: templateForm.auto_increment_volume,
+        auto_fetch_cover: templateForm.auto_fetch_cover,
+        auto_populate_series_info: templateForm.auto_populate_series_info,
+      } as Partial<MangaCatalogingTemplate>)
+      toast.success("Template created")
+      setShowTemplateForm(false)
+      loadTemplates()
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Failed to create template"
+      toast.error(msg)
+    }
+    setIsSaving(false)
+  }
+
+  // Delete Template
+  const handleDeleteTemplate = async (id: number) => {
+    try {
+      await deleteMangaTemplate(id)
+      toast.success("Template deleted")
+      loadTemplates()
+    } catch {
+      toast.error("Failed to delete template")
+    }
+  }
+
+  // Copy & Increment
+  const handleCopyIncrement = async () => {
+    if (!copySourceId || !copyNewVolNum) {
+      toast.error("Source volume ID and new volume number are required")
+      return
+    }
+    setIsCopying(true)
+    try {
+      await copyAndIncrementVolume({
+        source_volume_id: Number(copySourceId),
+        new_volume_number: Number(copyNewVolNum),
+        isbn: copyNewIsbn || undefined,
+      })
+      toast.success(`Volume ${copyNewVolNum} created from copy`)
+      setCopySourceId("")
+      setCopyNewVolNum("")
+      setCopyNewIsbn("")
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Copy failed"
+      toast.error(msg)
+    }
+    setIsCopying(false)
+  }
+
+  // Batch Create
+  const handleBatchCreate = async () => {
+    if (!batchSeriesTitle.trim() || batchVolumes.length === 0) {
+      toast.error("Series title and at least one volume are required")
+      return
+    }
+    setIsBatchCreating(true)
+    try {
+      const result = await batchCreateMangaVolumes({
+        series_title: batchSeriesTitle,
+        volumes: batchVolumes.map(v => ({
+          volume_number: v.volume_number,
+          title: v.title || `${batchSeriesTitle} Vol. ${v.volume_number}`,
+          isbn: v.isbn || undefined,
+        })),
+      })
+      toast.success(`Batch created: ${result.created}/${result.total_volumes} volumes`)
+      if (result.failed > 0) {
+        toast.error(`${result.failed} volumes failed`)
+      }
+      setBatchVolumes([{ volume_number: 1, title: "", isbn: "" }])
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Batch creation failed"
+      toast.error(msg)
+    }
+    setIsBatchCreating(false)
+  }
+
+  const addBatchRow = () => {
+    const lastNum = batchVolumes[batchVolumes.length - 1]?.volume_number || 0
+    setBatchVolumes(prev => [...prev, { volume_number: lastNum + 1, title: "", isbn: "" }])
+  }
+
+  const removeBatchRow = (index: number) => {
+    setBatchVolumes(prev => prev.filter((_, i) => i !== index))
+  }
+
+  const updateBatchRow = (index: number, field: string, value: string | number) => {
+    setBatchVolumes(prev => prev.map((row, i) => i === index ? { ...row, [field]: value } : row))
+  }
+
+  if (authLoading) {
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin" /></div>
+  }
+
+  const tabs: { key: ActiveTab; label: string; icon: React.ReactNode }[] = [
+    { key: "quick-add", label: "Quick Add", icon: <Plus className="w-4 h-4" /> },
+    { key: "templates", label: "Templates", icon: <BookOpen className="w-4 h-4" /> },
+    { key: "batch", label: "Batch Create", icon: <Layers className="w-4 h-4" /> },
+    { key: "volumes", label: "Volumes", icon: <Book className="w-4 h-4" /> },
+    { key: "stats", label: "Statistics", icon: <BarChart3 className="w-4 h-4" /> },
+  ]
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      <StaffSidebar />
+      <main className="flex-1 p-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold text-gray-900">Manga Cataloging</h1>
+            <p className="text-gray-600 mt-1">Efficient cataloging for manga series with templates, auto-fill, and batch operations</p>
+          </div>
+
+          {/* Tab Navigation */}
+          <div className="flex space-x-1 bg-white rounded-lg shadow-sm p-1 mb-6">
+            {tabs.map(tab => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  activeTab === tab.key
+                    ? "bg-indigo-100 text-indigo-700"
+                    : "text-gray-600 hover:bg-gray-100"
+                }`}
+              >
+                {tab.icon}
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Quick Add Tab */}
+          {activeTab === "quick-add" && (
+            <div className="space-y-6">
+              {/* Series Lookup */}
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-semibold mb-4">Series Lookup</h2>
+                <div className="flex gap-3">
+                  <input
+                    type="text"
+                    placeholder="Enter series title (e.g., 'One Piece', 'Naruto')"
+                    value={seriesTitle}
+                    onChange={e => setSeriesTitle(e.target.value)}
+                    onKeyDown={e => e.key === "Enter" && handleFetchSeriesInfo()}
+                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  />
+                  <button
+                    onClick={handleFetchSeriesInfo}
+                    disabled={isLoading || !seriesTitle.trim()}
+                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                    Lookup
+                  </button>
+                </div>
+                {seriesInfo && (
+                  <div className="mt-3 p-3 bg-indigo-50 rounded-lg text-sm">
+                    <p><strong>Volumes in series:</strong> {seriesInfo.total_volumes}</p>
+                    <p><strong>Next volume:</strong> #{seriesInfo.next_volume_number}</p>
+                    {seriesInfo.auto_populate_info.publisher && (
+                      <p><strong>Publisher:</strong> {String(seriesInfo.auto_populate_info.publisher)}</p>
+                    )}
+                    {seriesInfo.auto_populate_info.genre && (
+                      <p><strong>Genre:</strong> {String(seriesInfo.auto_populate_info.genre)}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* ISBN Lookup & Auto-Fill */}
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-semibold mb-4">ISBN Lookup & Auto-Fill</h2>
+                <div className="flex gap-3 mb-4">
+                  <input
+                    type="text"
+                    placeholder="Enter ISBN (e.g., 978-1-4215-0001-5)"
+                    value={quickAddForm.isbn}
+                    onChange={e => setQuickAddForm(prev => ({ ...prev, isbn: e.target.value }))}
+                    onKeyDown={e => e.key === "Enter" && handleISBNLookup()}
+                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  />
+                  <button
+                    onClick={handleISBNLookup}
+                    disabled={isLookingUp || !quickAddForm.isbn.trim()}
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {isLookingUp ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                    Lookup ISBN
+                  </button>
+                </div>
+                {isbnLookupResult?.found && (
+                  <div className="flex gap-4 p-3 bg-green-50 rounded-lg text-sm">
+                    {isbnLookupResult.cover_url && (
+                      <img src={isbnLookupResult.cover_url} alt="Cover" className="w-16 h-24 object-cover rounded shadow" />
+                    )}
+                    <div>
+                      <p><strong>Title:</strong> {isbnLookupResult.title}</p>
+                      <p><strong>Author:</strong> {isbnLookupResult.author}</p>
+                      <p><strong>Publisher:</strong> {isbnLookupResult.publisher}</p>
+                      <p><strong>Source:</strong> {isbnLookupResult.source}</p>
+                      <p className="text-green-700 mt-1">Fields auto-filled from ISBN data</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Quick Add Form */}
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-semibold mb-4">Add Volume</h2>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Volume Number</label>
+                    <input
+                      type="number" min={0}
+                      value={quickAddForm.volume_number}
+                      onChange={e => setQuickAddForm(prev => ({ ...prev, volume_number: Number(e.target.value) }))}
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                    <input
+                      type="text"
+                      placeholder={seriesTitle ? `${seriesTitle} Vol. ${quickAddForm.volume_number}` : "Volume title"}
+                      value={quickAddForm.title}
+                      onChange={e => setQuickAddForm(prev => ({ ...prev, title: e.target.value }))}
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Author</label>
+                    <input
+                      type="text"
+                      value={quickAddForm.author}
+                      onChange={e => setQuickAddForm(prev => ({ ...prev, author: e.target.value }))}
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Publisher</label>
+                    <input
+                      type="text"
+                      value={quickAddForm.publisher}
+                      onChange={e => setQuickAddForm(prev => ({ ...prev, publisher: e.target.value }))}
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Language</label>
+                    <input
+                      type="text"
+                      value={quickAddForm.original_language}
+                      onChange={e => setQuickAddForm(prev => ({ ...prev, original_language: e.target.value }))}
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Publication Date</label>
+                    <input
+                      type="text"
+                      placeholder="YYYY-MM-DD"
+                      value={quickAddForm.publication_date}
+                      onChange={e => setQuickAddForm(prev => ({ ...prev, publication_date: e.target.value }))}
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Template</label>
+                    <select
+                      value={quickAddForm.template_id || ""}
+                      onChange={e => setQuickAddForm(prev => ({ ...prev, template_id: e.target.value ? Number(e.target.value) : undefined }))}
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    >
+                      <option value="">Auto-detect / None</option>
+                      {templates.map(t => (
+                        <option key={t.id} value={t.id}>{t.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex items-center gap-2 pt-6">
+                    <input
+                      type="checkbox"
+                      checked={quickAddForm.auto_fetch_cover}
+                      onChange={e => setQuickAddForm(prev => ({ ...prev, auto_fetch_cover: e.target.checked }))}
+                      className="rounded"
+                      id="auto-cover"
+                    />
+                    <label htmlFor="auto-cover" className="text-sm text-gray-700 flex items-center gap-1">
+                      <Image className="w-4 h-4" /> Auto-fetch cover from ISBN
+                    </label>
+                  </div>
+                </div>
+                <div className="mt-6 flex gap-3">
+                  <button
+                    onClick={handleQuickAdd}
+                    disabled={isSaving}
+                    className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                    Add Volume
+                  </button>
+                </div>
+              </div>
+
+              {/* Copy & Increment */}
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Copy className="w-5 h-5" /> Copy Previous Volume & Increment
+                </h2>
+                <p className="text-sm text-gray-500 mb-4">
+                  Clone all fields from an existing volume record and increment the volume number.
+                  This is the fastest way to add sequential volumes in a series.
+                </p>
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Source Volume ID</label>
+                    <input
+                      type="number"
+                      value={copySourceId}
+                      onChange={e => setCopySourceId(e.target.value)}
+                      placeholder="e.g., 42"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">New Volume Number</label>
+                    <input
+                      type="number"
+                      value={copyNewVolNum}
+                      onChange={e => setCopyNewVolNum(e.target.value)}
+                      placeholder="e.g., 5"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">New ISBN (optional)</label>
+                    <input
+                      type="text"
+                      value={copyNewIsbn}
+                      onChange={e => setCopyNewIsbn(e.target.value)}
+                      placeholder="978-..."
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                </div>
+                <button
+                  onClick={handleCopyIncrement}
+                  disabled={isCopying}
+                  className="mt-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
+                >
+                  {isCopying ? <Loader2 className="w-4 h-4 animate-spin" /> : <Copy className="w-4 h-4" />}
+                  Copy & Increment
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Templates Tab */}
+          {activeTab === "templates" && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className="text-lg font-semibold">Manga Cataloging Templates</h2>
+                <button
+                  onClick={() => setShowTemplateForm(!showTemplateForm)}
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2"
+                >
+                  {showTemplateForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  {showTemplateForm ? "Cancel" : "New Template"}
+                </button>
+              </div>
+
+              {showTemplateForm && (
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                  <h3 className="text-md font-semibold mb-4">Create Template</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Template Name</label>
+                      <input type="text" value={templateForm.name}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, name: e.target.value }))}
+                        placeholder="e.g., Shonen Jump Standard"
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Series Title</label>
+                      <input type="text" value={templateForm.series_title}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, series_title: e.target.value }))}
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Author</label>
+                      <input type="text" value={templateForm.author}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, author: e.target.value }))}
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Publisher</label>
+                      <input type="text" value={templateForm.publisher}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, publisher: e.target.value }))}
+                        placeholder="e.g., VIZ Media"
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Genre</label>
+                      <input type="text" value={templateForm.genre}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, genre: e.target.value }))}
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Subjects</label>
+                      <input type="text" value={templateForm.subjects}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, subjects: e.target.value }))}
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Format</label>
+                      <select value={templateForm.format}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, format: e.target.value }))}
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                        <option value="volume">Volume</option>
+                        <option value="omnibus">Omnibus</option>
+                        <option value="box_set">Box Set</option>
+                        <option value="complete">Complete</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Avg. Page Count</label>
+                      <input type="number" value={templateForm.page_count_average}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, page_count_average: e.target.value }))}
+                        placeholder="e.g., 200"
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                  </div>
+                  <div className="flex gap-4 mt-4">
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" checked={templateForm.auto_increment_volume}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, auto_increment_volume: e.target.checked }))}
+                        className="rounded" />
+                      Auto-increment volume number
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" checked={templateForm.auto_fetch_cover}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, auto_fetch_cover: e.target.checked }))}
+                        className="rounded" />
+                      Auto-fetch covers
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" checked={templateForm.auto_populate_series_info}
+                        onChange={e => setTemplateForm(prev => ({ ...prev, auto_populate_series_info: e.target.checked }))}
+                        className="rounded" />
+                      Auto-populate from previous volumes
+                    </label>
+                  </div>
+                  <button onClick={handleCreateTemplate} disabled={isSaving}
+                    className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
+                    {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                    Create Template
+                  </button>
+                </div>
+              )}
+
+              {/* Template List */}
+              <div className="space-y-3">
+                {templates.length === 0 ? (
+                  <div className="bg-white rounded-lg shadow-sm p-8 text-center text-gray-500">
+                    No templates yet. Create one to speed up cataloging.
+                  </div>
+                ) : (
+                  templates.map(t => (
+                    <div key={t.id} className="bg-white rounded-lg shadow-sm p-4">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h3 className="font-semibold text-gray-900">{t.name}</h3>
+                          <p className="text-sm text-gray-500 mt-1">
+                            Series: {t.series_title} | Author: {t.author || "N/A"} | Publisher: {t.publisher || "N/A"}
+                          </p>
+                          <div className="flex gap-3 mt-2 text-xs text-gray-400">
+                            <span>Genre: {t.genre}</span>
+                            <span>Format: {t.format}</span>
+                            <span>Language: {t.original_language}</span>
+                            {t.auto_fetch_cover && <span className="text-green-600">Auto-cover</span>}
+                            {t.auto_increment_volume && <span className="text-blue-600">Auto-increment</span>}
+                          </div>
+                        </div>
+                        <button onClick={() => handleDeleteTemplate(t.id)}
+                          className="text-red-500 hover:text-red-700 p-1">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Batch Create Tab */}
+          {activeTab === "batch" && (
+            <div className="space-y-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Layers className="w-5 h-5" /> Batch Create Volumes
+                </h2>
+                <p className="text-sm text-gray-500 mb-4">
+                  Add multiple volumes at once for a multi-volume purchase. Template defaults and
+                  auto-fetch covers will be applied to each volume.
+                </p>
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Series Title</label>
+                  <input type="text" value={batchSeriesTitle}
+                    onChange={e => setBatchSeriesTitle(e.target.value)}
+                    placeholder="e.g., My Hero Academia"
+                    className="w-full max-w-md px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="grid grid-cols-12 gap-2 text-xs font-medium text-gray-500 uppercase">
+                    <div className="col-span-2">Vol #</div>
+                    <div className="col-span-5">Title</div>
+                    <div className="col-span-4">ISBN</div>
+                    <div className="col-span-1"></div>
+                  </div>
+                  {batchVolumes.map((vol, i) => (
+                    <div key={i} className="grid grid-cols-12 gap-2">
+                      <input type="number" value={vol.volume_number}
+                        onChange={e => updateBatchRow(i, "volume_number", Number(e.target.value))}
+                        className="col-span-2 px-2 py-1 border rounded text-sm" />
+                      <input type="text" value={vol.title}
+                        onChange={e => updateBatchRow(i, "title", e.target.value)}
+                        placeholder={batchSeriesTitle ? `${batchSeriesTitle} Vol. ${vol.volume_number}` : "Title"}
+                        className="col-span-5 px-2 py-1 border rounded text-sm" />
+                      <input type="text" value={vol.isbn}
+                        onChange={e => updateBatchRow(i, "isbn", e.target.value)}
+                        placeholder="ISBN"
+                        className="col-span-4 px-2 py-1 border rounded text-sm" />
+                      <button onClick={() => removeBatchRow(i)}
+                        className="col-span-1 text-red-400 hover:text-red-600 flex items-center justify-center"
+                        disabled={batchVolumes.length <= 1}>
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex gap-3 mt-4">
+                  <button onClick={addBatchRow}
+                    className="px-3 py-1 text-sm border rounded-lg hover:bg-gray-50 flex items-center gap-1">
+                    <Plus className="w-3 h-3" /> Add Row
+                  </button>
+                  <button onClick={handleBatchCreate} disabled={isBatchCreating}
+                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
+                    {isBatchCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Layers className="w-4 h-4" />}
+                    Create {batchVolumes.length} Volume{batchVolumes.length !== 1 ? "s" : ""}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Volumes Tab */}
+          {activeTab === "volumes" && (
+            <div className="space-y-4">
+              <div className="flex gap-3">
+                <input type="text" value={volumeSearchSeries}
+                  onChange={e => setVolumeSearchSeries(e.target.value)}
+                  placeholder="Filter by series title..."
+                  className="flex-1 max-w-md px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                <button onClick={() => loadVolumes(volumeSearchSeries)}
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2">
+                  <Search className="w-4 h-4" /> Search
+                </button>
+              </div>
+              <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+                    <tr>
+                      <th className="px-4 py-3">ID</th>
+                      <th className="px-4 py-3">Series</th>
+                      <th className="px-4 py-3">Vol</th>
+                      <th className="px-4 py-3">ISBN</th>
+                      <th className="px-4 py-3">Publisher</th>
+                      <th className="px-4 py-3">Cover</th>
+                      <th className="px-4 py-3">Created</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {volumes.length === 0 ? (
+                      <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500">No volumes found</td></tr>
+                    ) : (
+                      volumes.map(v => (
+                        <tr key={v.id} className="hover:bg-gray-50">
+                          <td className="px-4 py-2 text-gray-500">{v.id}</td>
+                          <td className="px-4 py-2 font-medium">{v.series_title}</td>
+                          <td className="px-4 py-2">{v.volume_number}</td>
+                          <td className="px-4 py-2 text-gray-500">{v.isbn || "-"}</td>
+                          <td className="px-4 py-2 text-gray-500">{v.publisher || "-"}</td>
+                          <td className="px-4 py-2">
+                            {v.cover_image_url ? (
+                              <img src={v.cover_image_url} alt="" className="w-8 h-12 object-cover rounded" />
+                            ) : (
+                              <span className="text-gray-400">-</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2 text-gray-500 text-xs">
+                            {new Date(v.created_at).toLocaleDateString()}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Stats Tab */}
+          {activeTab === "stats" && (
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+              {stats ? (
+                <>
+                  <div className="bg-white rounded-lg shadow-sm p-6 text-center">
+                    <p className="text-3xl font-bold text-indigo-600">{stats.total_templates}</p>
+                    <p className="text-sm text-gray-500 mt-1">Templates</p>
+                  </div>
+                  <div className="bg-white rounded-lg shadow-sm p-6 text-center">
+                    <p className="text-3xl font-bold text-indigo-600">{stats.total_volumes}</p>
+                    <p className="text-sm text-gray-500 mt-1">Total Volumes</p>
+                  </div>
+                  <div className="bg-white rounded-lg shadow-sm p-6 text-center">
+                    <p className="text-3xl font-bold text-indigo-600">{stats.total_series}</p>
+                    <p className="text-sm text-gray-500 mt-1">Unique Series</p>
+                  </div>
+                  <div className="bg-white rounded-lg shadow-sm p-6 text-center">
+                    <p className="text-3xl font-bold text-indigo-600">{stats.avg_volumes_per_series}</p>
+                    <p className="text-sm text-gray-500 mt-1">Avg Volumes/Series</p>
+                  </div>
+                  <div className="bg-white rounded-lg shadow-sm p-6 text-center">
+                    <p className="text-3xl font-bold text-green-600">{stats.templates_with_auto_cover}</p>
+                    <p className="text-sm text-gray-500 mt-1">Auto-Cover Templates</p>
+                  </div>
+                </>
+              ) : (
+                <div className="col-span-full bg-white rounded-lg shadow-sm p-8 text-center">
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-gray-400" />
+                  <p className="text-gray-500">Loading statistics...</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}
