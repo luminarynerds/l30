@@ -413,7 +413,7 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [isLoadingFamily, setIsLoadingFamily] = useState(false)
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -1546,7 +1546,7 @@ export default function StaffPatronsPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+  if (!user || user.role === "PATRON") return <></>
 
   return (
     <div className="min-h-screen">

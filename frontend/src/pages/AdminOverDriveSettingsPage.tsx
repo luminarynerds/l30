@@ -70,7 +70,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
   const [newClientSecret, setNewClientSecret] = useState("")
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !["ADMIN", "SUPER_ADMIN"].includes(user.role)))) {
+    if (!authLoading && (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role))) {
       toast.error("Admin access required")
       navigate("/account")
     }
@@ -223,7 +223,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
     return <></>
   }
 

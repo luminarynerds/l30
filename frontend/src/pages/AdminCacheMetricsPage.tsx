@@ -102,7 +102,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
   const [clearingCache, setClearingCache] = useState(false)
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !["ADMIN", "SUPER_ADMIN", "STAFF"].includes(user.role)))) {
+    if (!authLoading && (!user || !["ADMIN", "SUPER_ADMIN", "STAFF"].includes(user.role))) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -201,7 +201,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || !["ADMIN", "SUPER_ADMIN", "STAFF"].includes(user.role)) {
+  if (!user || !["ADMIN", "SUPER_ADMIN", "STAFF"].includes(user.role)) {
     return <></>
   }
 

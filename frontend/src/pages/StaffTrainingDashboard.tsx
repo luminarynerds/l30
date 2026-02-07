@@ -178,7 +178,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
     return allCourses.filter((c: CourseListItem) => !enrolledIds.has(c.id));
   }, [allCourses, courses]);
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === 'PATRON'))) {
+    if (!authLoading && (!user || user.role === 'PATRON')) {
       toast.error('Staff access required');
       navigate('/account');
     }
@@ -358,7 +358,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
     );
   }
 
-  if (!isAuthenticated || !user || user.role === 'PATRON') {
+  if (!user || user.role === 'PATRON') {
     return <></>;
   }
 

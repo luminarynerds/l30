@@ -1137,7 +1137,7 @@ function CollectionTab({
 // ============== Main Component ==============
 
 export default function StaffAnalyticsPage(): React.ReactElement {
-  const { token, isLoading: authLoading, isAuthenticated, user } = useAuth()
+  const { token, isLoading: authLoading, user } = useAuth()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<AnalyticsTab>("circulation")
   const [showFilters, setShowFilters] = useState(false)
@@ -1165,11 +1165,11 @@ export default function StaffAnalyticsPage(): React.ReactElement {
   }
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, user, navigate])
 
   const handleExport = () => {
     toast.success("Export functionality coming soon!")
@@ -1191,7 +1191,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || user.role === "PATRON") {
+  if (!user || user.role === "PATRON") {
     return <></>
   }
 
