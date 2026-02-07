@@ -1563,7 +1563,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   </button>
                 </div>
               </div>
-            </div>
+            </Modal>
           )}
         </section>
       </div>

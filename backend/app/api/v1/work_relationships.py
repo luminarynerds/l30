@@ -17,7 +17,7 @@ Example scenarios:
 
 from typing import Optional, List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -92,6 +92,7 @@ async def create_relationship(
 )
 @limiter.limit("30/minute")
 async def get_relationship(
+    request: Request,
     relationship_id: int,
     db: AsyncSession = Depends(get_db)
 ):
@@ -124,6 +125,7 @@ async def get_relationship(
 )
 @limiter.limit("30/minute")
 async def get_related_works(
+    request: Request,
     work_id: int,
     relationship_types: Optional[str] = Query(
         None,
@@ -190,6 +192,7 @@ async def get_related_works(
 )
 @limiter.limit("30/minute")
 async def get_all_formats(
+    request: Request,
     work_id: int,
     db: AsyncSession = Depends(get_db)
 ):
@@ -260,6 +263,7 @@ async def create_suggestion(
 )
 @limiter.limit("30/minute")
 async def get_suggestions(
+    request: Request,
     work_id: int,
     global_only: bool = Query(True, description="Only show global suggestions"),
     db: AsyncSession = Depends(get_db)
@@ -279,6 +283,7 @@ async def get_suggestions(
 )
 @limiter.limit("30/minute")
 async def search_discovery(
+    request: Request,
     series_name: str,
     db: AsyncSession = Depends(get_db)
 ):
@@ -346,6 +351,7 @@ async def update_relationship(
 )
 @limiter.limit("10/minute")
 async def delete_relationship(
+    request: Request,
     relationship_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
