@@ -348,16 +348,16 @@ export default function AccountPage(): React.ReactElement {
   const selfCheckoutEnabled = isFeatureEnabled('self_checkout_enabled')
 
   // Calculate badge counts for navigation
-  const activeCheckoutsCount = checkouts.checkouts?.filter(
+  const activeCheckoutsCount = checkouts.checkouts.filter(
     (c) => c.status === 'active' || c.status === 'overdue'
-  ).length ?? 0
-  const overdueCount = checkouts.checkouts?.filter(
+  ).length
+  const overdueCount = checkouts.checkouts.filter(
     (c) => new Date(c.due_date) < new Date()
-  ).length ?? 0
-  const activeHoldsCount = holds.holds?.filter(
+  ).length
+  const activeHoldsCount = holds.holds.filter(
     (h) => h.status === 'pending' || h.status === 'ready'
-  ).length ?? 0
-  const readyHoldsCount = holds.holds?.filter((h) => h.status === 'ready').length ?? 0
+  ).length
+  const readyHoldsCount = holds.holds.filter((h) => h.status === 'ready').length
 
   const tabs = [
     { id: 'overview' as const, label: 'Overview', icon: User, badge: undefined, urgent: false },
@@ -502,9 +502,9 @@ export default function AccountPage(): React.ReactElement {
                   onTabChange={(tab) => setActiveTab(tab as AccountTab)}
                   onRenewAll={async () => {
                     // Renew all eligible checkouts
-                    const renewableCheckouts = checkouts.checkouts?.filter(
+                    const renewableCheckouts = checkouts.checkouts.filter(
                       (c) => c.status === 'active' && c.renewals_remaining > 0
-                    ) ?? []
+                    )
                     let renewed = 0
                     for (const checkout of renewableCheckouts) {
                       try {
@@ -774,14 +774,14 @@ export default function AccountPage(): React.ReactElement {
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
-                  ) : (checkouts.checkouts?.length ?? 0) === 0 ? (
+                  ) : checkouts.checkouts.length === 0 ? (
                     <div className="text-center py-12">
                       <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {checkouts.checkouts?.map(checkout => (
+                      {checkouts.checkouts.map(checkout => (
                         <div
                           key={checkout.id}
                           className={`p-4 rounded-2xl border-2 ${
@@ -850,14 +850,14 @@ export default function AccountPage(): React.ReactElement {
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
-                  ) : (holds.holds?.length ?? 0) === 0 ? (
+                  ) : holds.holds.length === 0 ? (
                     <div className="text-center py-12">
                       <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {holds.holds?.map(hold => (
+                      {holds.holds.map(hold => (
                         <div key={hold.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
@@ -931,14 +931,14 @@ export default function AccountPage(): React.ReactElement {
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
-                  ) : (favorites.favorites?.length ?? 0) === 0 ? (
+                  ) : favorites.favorites.length === 0 ? (
                     <div className="text-center py-12">
                       <Heart className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No favorites yet</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {favorites.favorites?.map(favorite => (
+                      {favorites.favorites.map(favorite => (
                         <div key={favorite.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
@@ -1012,7 +1012,7 @@ export default function AccountPage(): React.ReactElement {
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
-                  ) : (history.history?.length ?? 0) === 0 ? (
+                  ) : history.history.length === 0 ? (
                     <div className="text-center py-12">
                       <History className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No checkout history</p>

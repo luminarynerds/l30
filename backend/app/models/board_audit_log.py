@@ -197,7 +197,7 @@ class BoardAuditLog(Base):
         return {
             "id": self.id,
             "user_id": self.user_id,
-            "action": self.action.value if isinstance(self.action, BoardAuditAction) else self.action,
+            "action": self.action.value,
             "entity_type": self.entity_type,
             "entity_id": self.entity_id,
             "meeting_id": self.meeting_id,

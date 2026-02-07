@@ -53,11 +53,7 @@ export interface HoldResponse {
 // ==================== Circulation Functions ====================
 
 export async function getMyCheckouts(token: string): Promise<Checkout[]> {
-  try {
-    return await fetchApi<Checkout[]>('/circulation/checkouts', { token })
-  } catch {
-    throw new Error('Failed to fetch checkouts')
-  }
+  return await fetchApi<Checkout[]>('/circulation/checkouts', { token })
 }
 
 export async function getMyHolds(token: string): Promise<Hold[]> {
@@ -110,27 +106,15 @@ export async function cancelHold(token: string, holdId: number): Promise<void> {
 }
 
 export async function getMyHistory(token: string): Promise<Checkout[]> {
-  try {
-    return await fetchApi<Checkout[]>('/circulation/history', { token })
-  } catch {
-    throw new Error('Failed to fetch history')
-  }
+  return await fetchApi<Checkout[]>('/circulation/history', { token })
 }
 
 export async function getMyFines(token: string): Promise<Fine[]> {
-  try {
-    return await fetchApi<Fine[]>('/circulation/fines', { token })
-  } catch {
-    throw new Error('Failed to fetch fines')
-  }
+  return await fetchApi<Fine[]>('/circulation/fines', { token })
 }
 
 export async function getMyFinesSummary(token: string): Promise<FinesSummary> {
-  try {
-    return await fetchApi<FinesSummary>('/circulation/fines/summary', { token })
-  } catch {
-    throw new Error('Failed to fetch fines summary')
-  }
+  return await fetchApi<FinesSummary>('/circulation/fines/summary', { token })
 }
 
 // placeHold moved from catalog-api (uses /circulation/holds endpoint)

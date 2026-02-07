@@ -103,13 +103,9 @@ export async function logout(token: string): Promise<void> {
 
 export async function refreshAccessToken(): Promise<RefreshTokenResponse> {
   // Refresh token is sent automatically via httpOnly cookie
-  try {
-    return await fetchApi<RefreshTokenResponse>('/auth/refresh', {
-      method: 'POST',
-    })
-  } catch {
-    throw new Error('Failed to refresh token')
-  }
+  return await fetchApi<RefreshTokenResponse>('/auth/refresh', {
+    method: 'POST',
+  })
 }
 
 export async function forgotPassword(email: string): Promise<MessageResponse> {
@@ -184,41 +180,25 @@ export async function changePassword(token: string, currentPassword: string, new
 }
 
 export async function getSessions(token: string): Promise<{ sessions: Session[] }> {
-  try {
-    return await fetchApi<{ sessions: Session[] }>('/auth/sessions', { token })
-  } catch {
-    throw new Error('Failed to get sessions')
-  }
+  return await fetchApi<{ sessions: Session[] }>('/auth/sessions', { token })
 }
 
 export async function revokeSession(token: string, sessionId: number): Promise<MessageResponse> {
-  try {
-    return await fetchApi<MessageResponse>(`/auth/sessions/${sessionId}`, {
-      method: 'DELETE',
-      token,
-    })
-  } catch {
-    throw new Error('Failed to revoke session')
-  }
+  return await fetchApi<MessageResponse>(`/auth/sessions/${sessionId}`, {
+    method: 'DELETE',
+    token,
+  })
 }
 
 export async function revokeAllOtherSessions(token: string): Promise<RevokeAllSessionsResponse> {
-  try {
-    return await fetchApi<RevokeAllSessionsResponse>('/auth/sessions/revoke-all-others', {
-      method: 'POST',
-      token,
-    })
-  } catch {
-    throw new Error('Failed to revoke sessions')
-  }
+  return await fetchApi<RevokeAllSessionsResponse>('/auth/sessions/revoke-all-others', {
+    method: 'POST',
+    token,
+  })
 }
 
 export async function getMe(token: string): Promise<User> {
-  try {
-    return await fetchApi<User>('/auth/me', { token })
-  } catch {
-    throw new Error('Failed to get user profile')
-  }
+  return await fetchApi<User>('/auth/me', { token })
 }
 
 export async function updateMe(token: string, data: UpdateProfileData): Promise<User> {

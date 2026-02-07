@@ -311,7 +311,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
                           <Users className="w-5 h-5 text-lsc-orange" />
-                          Members ({cohortDetail.members?.length || 0})
+                          Members ({cohortDetail.members.length})
                         </h3>
                         <button
                           onClick={() => setShowAddMemberModal(true)}
@@ -321,7 +321,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                           Add
                         </button>
                       </div>
-                      {cohortDetail.members && cohortDetail.members.length > 0 ? (
+                      {cohortDetail.members.length > 0 ? (
                         <div className="space-y-2">
                           {cohortDetail.members.map((member: CohortMember) => (
                             <div key={member.user_id} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
@@ -364,10 +364,10 @@ export default function TrainingCohortsPage(): React.ReactElement {
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
                           <GraduationCap className="w-5 h-5 text-lsc-orange" />
-                          Assigned Training ({cohortDetail.trainings?.length || 0})
+                          Assigned Training ({cohortDetail.trainings.length})
                         </h3>
                       </div>
-                      {cohortDetail.trainings && cohortDetail.trainings.length > 0 ? (
+                      {cohortDetail.trainings.length > 0 ? (
                         <div className="space-y-2">
                           {cohortDetail.trainings.map((training: CohortTraining) => (
                             <div key={training.id} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">

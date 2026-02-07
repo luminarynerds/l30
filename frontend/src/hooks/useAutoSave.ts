@@ -195,32 +195,28 @@ function saveDraft(
 function cleanupOldDrafts(): void {
   if (!isStorageAvailable()) return
 
-  try {
-    const keysToRemove: string[] = []
+  const keysToRemove: string[] = []
 
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i)
-      if (!key?.startsWith(STORAGE_KEY_PREFIX) && key !== NEW_BOOK_KEY) continue
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i)
+    if (!key?.startsWith(STORAGE_KEY_PREFIX) && key !== NEW_BOOK_KEY) continue
 
-      try {
-        const stored = localStorage.getItem(key)
-        if (!stored) continue
+    try {
+      const stored = localStorage.getItem(key)
+      if (!stored) continue
 
-        const draft = JSON.parse(stored) as StoredDraft
-        if (isDraftExpired(draft)) {
-          keysToRemove.push(key)
-        }
-      } catch {
-        // Remove corrupted entries
+      const draft = JSON.parse(stored) as StoredDraft
+      if (isDraftExpired(draft)) {
         keysToRemove.push(key)
       }
+    } catch {
+      // Remove corrupted entries
+      keysToRemove.push(key)
     }
-
-    keysToRemove.forEach(key => localStorage.removeItem(key))
-    logger.info('Cleaned up old drafts', { removed: keysToRemove.length })
-  } catch (error) {
-    logger.error('Failed to cleanup old drafts:', error)
   }
+
+  keysToRemove.forEach(key => localStorage.removeItem(key))
+  logger.info('Cleaned up old drafts', { removed: keysToRemove.length })
 }
 
 function removeDraft(ebookId: string | null): void {
