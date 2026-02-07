@@ -270,19 +270,28 @@ async def _warm_recommendation_service() -> CacheWarmingResult:
             result = await session.execute(stmt)
             top_ebook_ids = [row[0] for row in result.all()]
 
-            # Pre-warm recommendations for top ebooks
-            warmed_count = 0
-            for ebook_id in top_ebook_ids:
+            # Pre-warm recommendations for top ebooks using asyncio.gather
+            # for parallel execution instead of sequential loop
+            import asyncio
+
+            async def _warm_single(eid: int) -> bool:
                 try:
                     await service.get_recommendations_for_ebook(
-                        ebook_id=ebook_id,
+                        ebook_id=eid,
                         db=session,
                         limit=5,
                         use_cache=True,
                     )
-                    warmed_count += 1
+                    return True
                 except Exception as inner_e:
-                    logger.debug(f"Could not warm recommendations for ebook {ebook_id}: {inner_e}")
+                    logger.debug(f"Could not warm recommendations for ebook {eid}: {inner_e}")
+                    return False
+
+            results = await asyncio.gather(
+                *[_warm_single(eid) for eid in top_ebook_ids],
+                return_exceptions=True,
+            )
+            warmed_count = sum(1 for r in results if r is True)
 
         duration = (time.perf_counter() - start) * 1000
         logger.info(f"Warmed recommendations for {warmed_count} ebooks in {duration:.2f}ms")

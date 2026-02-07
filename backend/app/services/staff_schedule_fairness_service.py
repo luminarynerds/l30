@@ -80,20 +80,26 @@ class StaffScheduleFairnessService:
         if not all_staff:
             return violations
 
-        # Count weekend shifts per staff member
-        weekend_counts = {}
+        # Count weekend shifts per staff member using a single GROUP BY query
+        # instead of N+1 individual COUNT queries (was 1+N queries, now 1 query)
+        weekend_results = self.db.query(
+            StaffShift.staff_id,
+            func.count(StaffShift.id).label("count"),
+        ).filter(
+            and_(
+                StaffShift.branch_id == branch_id,
+                StaffShift.shift_date >= period_start,
+                StaffShift.shift_date <= period_end,
+                StaffShift.is_weekend == True,
+                StaffShift.status != ShiftStatus.CANCELLED,
+            )
+        ).group_by(StaffShift.staff_id).all()
+
+        weekend_counts = {row.staff_id: row.count for row in weekend_results}
+        # Ensure all staff are represented (even those with 0 weekend shifts)
         for staff in all_staff:
-            count = self.db.query(func.count(StaffShift.id)).filter(
-                and_(
-                    StaffShift.staff_id == staff.id,
-                    StaffShift.branch_id == branch_id,
-                    StaffShift.shift_date >= period_start,
-                    StaffShift.shift_date <= period_end,
-                    StaffShift.is_weekend == True,
-                    StaffShift.status != ShiftStatus.CANCELLED,
-                )
-            ).scalar()
-            weekend_counts[staff.id] = count or 0
+            if staff.id not in weekend_counts:
+                weekend_counts[staff.id] = 0
 
         # Check if distribution is fair (within 1 shift difference)
         if weekend_counts:
@@ -138,20 +144,26 @@ class StaffScheduleFairnessService:
         if not all_staff:
             return violations
 
-        # Count holiday shifts per staff
-        holiday_counts = {}
+        # Count holiday shifts per staff using a single GROUP BY query
+        # instead of N+1 individual COUNT queries (was 1+N queries, now 1 query)
+        holiday_results = self.db.query(
+            StaffShift.staff_id,
+            func.count(StaffShift.id).label("count"),
+        ).filter(
+            and_(
+                StaffShift.branch_id == branch_id,
+                StaffShift.shift_date >= period_start,
+                StaffShift.shift_date <= period_end,
+                StaffShift.is_holiday == True,
+                StaffShift.status != ShiftStatus.CANCELLED,
+            )
+        ).group_by(StaffShift.staff_id).all()
+
+        holiday_counts = {row.staff_id: row.count for row in holiday_results}
+        # Ensure all staff are represented (even those with 0 holiday shifts)
         for staff in all_staff:
-            count = self.db.query(func.count(StaffShift.id)).filter(
-                and_(
-                    StaffShift.staff_id == staff.id,
-                    StaffShift.branch_id == branch_id,
-                    StaffShift.shift_date >= period_start,
-                    StaffShift.shift_date <= period_end,
-                    StaffShift.is_holiday == True,
-                    StaffShift.status != ShiftStatus.CANCELLED,
-                )
-            ).scalar()
-            holiday_counts[staff.id] = count or 0
+            if staff.id not in holiday_counts:
+                holiday_counts[staff.id] = 0
 
         # Check equity (within 1 shift)
         if holiday_counts:
