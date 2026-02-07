@@ -32,7 +32,9 @@ def upgrade() -> None:
     # =========================================================================
     # PHASE 1: Enable required PostgreSQL extensions
     # =========================================================================
-    op.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
+    # pg_trgm extension should be pre-installed or created by superuser
+    # op.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
+    pass  # Extensions assumed pre-installed
 
     # =========================================================================
     # PHASE 2: Patron Search Optimization (users table)
