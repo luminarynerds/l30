@@ -296,8 +296,8 @@ export default function RegisterPage(): React.ReactElement {
     try {
       // Don't send confirm_password to the API
       const { confirm_password: _, ...registrationData } = formData
-      await register(registrationData)
-      setLibraryCard('LSC' + Math.floor(100000 + Math.random() * 900000))
+      const newUser = await register(registrationData)
+      setLibraryCard(newUser.library_card || '')
       setSuccess(true)
     } catch (_err) {
       const authError = normalizeAuthError(_err)

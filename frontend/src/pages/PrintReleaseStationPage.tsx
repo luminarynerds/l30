@@ -31,12 +31,11 @@ export default function PrintReleaseStationPage() {
         throw new Error('Please enter release code or scan card');
       }
 
-      // In a real implementation, this would look up the job by code or card
-      // For now, we'll just show a simulated flow
-      const response = await api.post('/print/release', {
+      const response = await api.post('/api/v1/print/release', {
+        release_code: releaseCode || undefined,
+        card_number: cardNumber || undefined,
         job_id: printJob?.id,
-        release_station_id: 1, // Would be set by station hardware
-        card_number_last_4: cardNumber.slice(-4),
+        payment_method: paymentMethod,
       });
 
       setSuccess('Print job released successfully!');
