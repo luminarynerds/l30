@@ -424,3 +424,13 @@ from .threat_response import (
     RallyPoint, EvacuationEvent, ReunificationEvent, MediaResponseProtocol,
     AllClearAnnouncement, ThreatResponsePlan
 )
+from .professional_judgment import (
+    OverrideCategory, OverrideStatus, ExceptionOutcome,
+    CommitteeStatus, CommitteeMemberRole, MembershipStatus,
+    ProjectStatus, PolicyFeedbackType, PolicyFeedbackStatus,
+    ExpertiseLevel, DevelopmentCategory, DevelopmentActivityType,
+    RecognitionType,
+    PolicyOverride, Committee, CommitteeMember, StaffProject,
+    PolicyFeedback, StaffExpertise, ExpertiseRecognition,
+    ProfessionalDevelopmentPlan, ProfessionalDevelopmentActivity
+)
