@@ -62,8 +62,8 @@ export function AudibleTrialExit() {
       alternativePromo={{
         title: 'Explore Library Audiobooks',
         description:
-          'Use the OverDrive app to borrow audiobooks for free from the library.',
-        link: '/digital-resources/audiobooks',
+          'Use Hoopla to borrow audiobooks for free from the library.',
+        link: '/digital',
       }}
       actionButtonText="Got It"
     />
@@ -153,8 +153,8 @@ export function TrialServicesOverview() {
       timeline:
         'Free trial credits remain available through end of trial period.',
       promoTitle: 'Library Audiobooks',
-      promoDesc: 'Borrow audiobooks free through OverDrive app.',
-      promoLink: '/digital-resources/audiobooks',
+      promoDesc: 'Borrow audiobooks free through Hoopla.',
+      promoLink: '/digital',
     },
     {
       service: 'LinkedIn Premium',
