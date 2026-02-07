@@ -1338,9 +1338,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
 
           {/* Auto-Convert Modal */}
           {showAutoConvertModal && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Auto-Convert Overdue Items</h3>
+            <Modal isOpen onClose={() => setShowAutoConvertModal(false)} title="Auto-Convert Overdue Items" size="sm">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Automatically mark items as lost if they have been overdue for a specified number of days.
                 </p>
@@ -1391,15 +1389,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     {autoConvertMutation.isPending ? "Processing..." : autoConvertDryRun ? "Preview" : "Convert"}
                   </button>
                 </div>
-              </div>
-            </div>
+            </Modal>
           )}
 
           {/* Bulk Write-Off Modal */}
           {showBulkWriteOffModal && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full max-h-[80vh] overflow-y-auto">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Bulk Write-Off Lost Items</h3>
+            <Modal isOpen onClose={() => { setShowBulkWriteOffModal(false); setSelectedLostItems([]); setLastSelectedLostIndex(null) }} title="Bulk Write-Off Lost Items" size="md">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Select items to write off from the lost items list, then use this modal to process them.
                 </p>
@@ -1473,15 +1468,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     {bulkWriteOffMutation.isPending ? "Processing..." : `Write Off ${selectedLostItems.length} Items`}
                   </button>
                 </div>
-              </div>
-            </div>
+            </Modal>
           )}
 
           {/* Bulk Assign Modal */}
           {showBulkAssignModal && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full max-h-[80vh] overflow-y-auto">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Bulk Assign Mending Queue</h3>
+            <Modal isOpen onClose={() => { setShowBulkAssignModal(false); setSelectedMendingItems([]); setLastSelectedMendingIndex(null) }} title="Bulk Assign Mending Queue" size="md">
                 {mendingData?.items && mendingData.items.filter(i => !i.is_completed).length > 0 ? (
                   <>
                     <div className="max-h-60 overflow-y-auto border border-lsc-border dark:border-earth-600 rounded-lg mb-4">
