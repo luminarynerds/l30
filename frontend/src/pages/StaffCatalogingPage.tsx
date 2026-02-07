@@ -31,7 +31,11 @@ const ITEM_STATUSES = [
   { value: "checked_out", label: "Checked Out", group: "Circulation" },
   { value: "on_hold", label: "On Hold", group: "Circulation" },
   { value: "in_transit", label: "In Transit", group: "Circulation" },
+  // Acquisitions
+  { value: "on_order", label: "On Order", group: "Acquisitions" },
+  { value: "in_processing", label: "In Processing", group: "Acquisitions" },
   // Lost
+  { value: "missing", label: "Missing", group: "Lost" },
   { value: "lost", label: "Lost", group: "Lost" },
   { value: "lost_by_patron", label: "Lost by Patron", group: "Lost" },
   { value: "lost_in_transit", label: "Lost in Transit", group: "Lost" },
@@ -41,6 +45,10 @@ const ITEM_STATUSES = [
   { value: "damaged_repairable", label: "Damaged - Repairable", group: "Damaged" },
   { value: "damaged_withdrawn", label: "Damaged - Withdrawn", group: "Damaged" },
   { value: "in_mending", label: "In Mending", group: "Damaged" },
+  // Collection
+  { value: "withdrawn", label: "Withdrawn", group: "Collection" },
+  { value: "reference", label: "Reference", group: "Collection" },
+  { value: "restricted", label: "Restricted", group: "Collection" },
 ]
 
 interface FormData {
@@ -414,7 +422,9 @@ export default function StaffCatalogingPage(): React.ReactElement {
     const group = f?.group || "Available"
     const c = group === "Available" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
       : group === "Circulation" ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+      : group === "Acquisitions" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
       : group === "Lost" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+      : group === "Collection" ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400"
       : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
     return <span className={`px-2 py-0.5 text-xs font-medium rounded ${c}`}>{label}</span>
   }
@@ -713,7 +723,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Status</label>
                   <select name="status" value={formData.status} onChange={handleFormChange}
                     className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange">
-                    {["Available", "Circulation", "Lost", "Damaged"].map(group => (
+                    {["Available", "Circulation", "Acquisitions", "Lost", "Damaged", "Collection"].map(group => (
                       <optgroup key={group} label={group}>
                         {ITEM_STATUSES.filter(s => s.group === group).map((s) => (
                           <option key={s.value} value={s.value}>{s.label}</option>

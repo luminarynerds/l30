@@ -126,6 +126,42 @@ function getStatusConfig(status: string): { label: string; className: string; de
         className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200',
         description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available, or call (555) 123-4567.',
       }
+    case 'on_order':
+      return {
+        label: 'On Order',
+        className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
+        description: 'This item has been ordered but not yet received. Check back soon or place a hold to be notified when it arrives.',
+      }
+    case 'in_processing':
+      return {
+        label: 'In Processing',
+        className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
+        description: 'This item is being cataloged and prepared for the shelf. It will be available soon. You can place a hold to reserve it.',
+      }
+    case 'missing':
+      return {
+        label: 'Missing',
+        className: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
+        description: 'This item cannot be located on the shelf. Staff are searching for it. Ask at the desk for help finding alternatives.',
+      }
+    case 'withdrawn':
+      return {
+        label: 'Withdrawn',
+        className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200',
+        description: 'This item has been removed from the collection and is no longer available. Ask staff to suggest similar titles.',
+      }
+    case 'reference':
+      return {
+        label: 'Reference',
+        className: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200',
+        description: 'This is a reference item and cannot be checked out. It is available for in-library use only. Ask staff for assistance.',
+      }
+    case 'restricted':
+      return {
+        label: 'Restricted',
+        className: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200',
+        description: 'This item requires special access. Please ask staff at the reference desk for assistance.',
+      }
     default:
       return {
         label: status,
