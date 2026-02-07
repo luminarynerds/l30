@@ -133,6 +133,7 @@ export default function Layout(): React.ReactElement {
       { to: '/', label: t('navigation.home'), icon: Home, exact: true },
       { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
       { to: '/events', label: t('navigation.events'), icon: Calendar },
+      { to: '/account', label: t('navigation.account'), icon: User },
     ],
     [t]
   )
