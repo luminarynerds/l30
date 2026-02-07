@@ -45,8 +45,7 @@ All documentation is in the `/docs/` directory.
 - [Backend Architecture](/docs/architecture/backend.md) — API structure
 - [Frontend Architecture](/docs/architecture/frontend.md) — React patterns
 - [Testing Guide](/docs/development/testing.md) — Writing tests
-- **NEW:** [Learning Journeys Walkthrough](/docs/guides/LEARNING_JOURNEYS_WALKTHROUGH.md) — Understand the system through patron personas
-- [Seed Data Quick Start](/SEED_DATA_QUICK_START.md) — How to seed demo data
+- [Learning Journeys Walkthrough](/docs/guides/LEARNING_JOURNEYS_WALKTHROUGH.md) — Understand the system through patron personas
 
 **I'm running this in production:**
 - [Deployment Guide](/docs/operations/deployment.md) — Deploy to production
@@ -60,7 +59,7 @@ All documentation is in the `/docs/` directory.
 
 ### See Everything
 
-Full documentation index: [/docs/index.md](/docs/index.md)
+Full documentation: [/docs/README.md](/docs/README.md)
 
 ---
 
