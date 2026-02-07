@@ -45,12 +45,11 @@ All documentation is in the `/docs/` directory.
 - [Backend Architecture](/docs/architecture/backend.md) — API structure
 - [Frontend Architecture](/docs/architecture/frontend.md) — React patterns
 - [Testing Guide](/docs/development/testing.md) — Writing tests
-- **NEW:** [Learning Journeys Walkthrough](/docs/guides/LEARNING_JOURNEYS_WALKTHROUGH.md) — Understand the system through patron personas
-- [Seed Data Quick Start](/SEED_DATA_QUICK_START.md) — How to seed demo data
+- [Learning Journeys Walkthrough](/docs/guides/LEARNING_JOURNEYS_WALKTHROUGH.md) — Understand the system through patron personas
 
 **I'm running this in production:**
-- [Deployment Guide](/docs/operations/deployment.md) — Deploy to production
-- [Runbooks](/docs/operations/runbooks.md) — Fix problems fast
+- [Deployment Guide](/docs/operations/DEPLOYMENT.md) — Deploy to production
+- [Runbooks](/docs/operations/RUNBOOKS.md) — Fix problems fast
 - [Monitoring](/docs/operations/monitoring/) — Watch system health
 - [Backup & Recovery](/docs/operations/backup/) — Protect your data
 
@@ -60,7 +59,7 @@ All documentation is in the `/docs/` directory.
 
 ### See Everything
 
-Full documentation index: [/docs/index.md](/docs/index.md)
+Full documentation: [/docs/README.md](/docs/README.md)
 
 ---
 
@@ -243,7 +242,7 @@ cp .env.example .env.production
 docker-compose up -d
 ```
 
-**More details:** [Deployment Guide](/docs/operations/deployment.md)
+**More details:** [Deployment Guide](/docs/operations/DEPLOYMENT.md)
 
 ## Troubleshooting
 
@@ -271,7 +270,7 @@ MIT License
 5. Ensure CI/CD passes
 6. Request code review
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for detailed guidelines.
+See [CONTRIBUTING.md](./docs/development/CONTRIBUTING.md) for detailed guidelines.
 
 ---
 
