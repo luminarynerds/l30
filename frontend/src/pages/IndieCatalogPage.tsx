@@ -63,7 +63,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
 }): React.ReactElement {
   const { user } = useAuth()
   const isAvailable = ebook.available_copies > 0
-  const ratingInfo = CONTENT_RATING_LABELS[ebook.content_rating]
+  const ratingInfo = CONTENT_RATING_LABELS[ebook.content_rating] ?? { label: 'Unrated', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' }
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 hover:shadow-md transition-shadow">

@@ -40,7 +40,7 @@ const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: strin
 }
 
 function BookCard({ book }: { book: BookCard }): React.ReactElement {
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating]
+  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' }
   const isAvailable = book.available_copies > 0
 
   return (
