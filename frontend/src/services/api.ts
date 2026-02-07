@@ -135,6 +135,9 @@ export * from './financial-reports-api'
 // API Status domain (health monitoring)
 export * from './api-status-api'
 
+// System Status domain (transparent health reporting, offline mode, auto-save)
+export * from './system-status-api'
+
 // Indie Author domain (indie authors, ebooks, discovery, engagement, reading lists, recommendations)
 export * from './indie-api'
 
