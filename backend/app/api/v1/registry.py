@@ -23,7 +23,7 @@ from . import (
     indie_stripe_connect, intelligent_scheduling, inventory, joy_capture,
     knowledge_base, lcsh, law_enforcement, learning, learning_certificates,
     learning_gamification, learning_lessons, learning_paths, learning_quizzes,
-    legal, library_agents, lifecycle, link_health, linked_data, manga_cataloging,
+    legal, library_agents, lifecycle, link_health, linked_data, comic_cataloging, manga_cataloging,
     marketing, material_cost, meta_tags, monitoring, notifications,
     organization_features, outreach, partner_collaboration, patron_boundaries,
     patron_communication, patron_segmentation, permissions, privacy, public_records,
@@ -50,6 +50,7 @@ def register_catalog_routers(app: FastAPI) -> None:
     app.include_router(catalog.router, prefix="/api/v1")
     app.include_router(bibframe_catalog.router, prefix="/api/v1")
     app.include_router(z3950_cataloging.router, prefix="/api/v1")
+    app.include_router(comic_cataloging.router, prefix="/api/v1")
     app.include_router(manga_cataloging.router, prefix="/api/v1")
     app.include_router(linked_data.router, prefix="/api/v1")
     app.include_router(sparql.router, prefix="/api/v1")
