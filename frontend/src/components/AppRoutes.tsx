@@ -208,6 +208,7 @@ const StaffBookChallengesPage = lazy(() => import('../pages/StaffBookChallengesP
 // New admin/staff pages for compliance, settings, and monitoring
 const AdminCIPACompliancePage = lazy(() => import('../pages/AdminCIPACompliancePage'))
 const AdminStateCompliancePage = lazy(() => import('../pages/AdminStateCompliancePage'))
+const UnifiedComplianceAuditPage = lazy(() => import('../pages/UnifiedComplianceAuditPage'))
 const AdminLawEnforcementPage = lazy(() => import('../pages/AdminLawEnforcementPage'))
 const AdminPublicRecordsPage = lazy(() => import('../pages/AdminPublicRecordsPage'))
 const AdminSMSSettingsPage = lazy(() => import('../pages/AdminSMSSettingsPage'))
@@ -482,6 +483,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="intellectual-freedom" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
               <Route path="staff/book-challenges" element={<RequireFeature feature="banned_books_tracking_enabled"><RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffBookChallengesPage /></RequireAuth></RequireFeature>} />
               {/* Compliance and Legal routes */}
+              <Route path="admin/unified-compliance" element={<RequireAuth requiredRoles={['ADMIN']}><UnifiedComplianceAuditPage /></RequireAuth>} />
               <Route path="admin/cipa" element={<RequireAuth requiredRoles={['ADMIN']}><AdminCIPACompliancePage /></RequireAuth>} />
               <Route path="admin/state-compliance" element={<RequireAuth requiredRoles={['ADMIN']}><AdminStateCompliancePage /></RequireAuth>} />
               <Route path="admin/law-enforcement" element={<RequireAuth requiredRoles={['ADMIN']}><AdminLawEnforcementPage /></RequireAuth>} />
