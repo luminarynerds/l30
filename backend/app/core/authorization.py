@@ -7,7 +7,6 @@ import asyncio
 import logging
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
-from functools import lru_cache
 from typing import Callable, Optional
 
 from fastapi import Depends, HTTPException, status
