@@ -7,7 +7,7 @@
 
 import { useCallback, useState, useRef, useEffect } from 'react'
 import { useQuery, UseQueryResult } from '@tanstack/react-query'
-import * as api from '../services/federatedSearchApi'
+import * as api from '../api/federatedSearchApi'
 import type {
   FederatedSearchQuery,
   FederatedSearchResponse,

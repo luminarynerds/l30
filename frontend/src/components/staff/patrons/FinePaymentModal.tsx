@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react'
 import { X, Loader2, AlertCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
-import { makePartialPayment, type Patron, type PaymentMethod } from '@/services/staff-api'
+import { makePartialPayment, type Patron, type PaymentMethod } from '@/api/staff-api'
 import toast from 'react-hot-toast'
 
 interface FinePaymentModalProps {

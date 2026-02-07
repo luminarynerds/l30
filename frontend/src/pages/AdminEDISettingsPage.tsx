@@ -22,7 +22,7 @@ import {
   Clock,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import * as ediApi from "../services/edi-api"
+import * as ediApi from "../api/edi-api"
 
 export default function AdminEDISettingsPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()

@@ -8,7 +8,7 @@ import {
   Branch,
   BranchWithDistance,
   BranchType,
-} from '@/services/branch-api'
+} from '@/api/branch-api'
 
 interface BranchFinderProps {
   /** Filter to specific branch types */

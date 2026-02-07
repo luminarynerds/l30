@@ -55,7 +55,7 @@ import {
   CheckInException,
   StatisticsSummary,
   ExceptionType,
-} from "../services/book-drop-api"
+} from "../api/book-drop-api"
 import {
   Package,
   Plus,

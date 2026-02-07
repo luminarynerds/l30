@@ -7,7 +7,7 @@
 import React, { useState, useEffect } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import * as api from '../services/federatedSearchApi'
+import * as api from '../api/federatedSearchApi'
 import type { SearchFilters as SearchFiltersType, SearchSource } from '../types/federated-search.types'
 
 // ==================== Types ====================

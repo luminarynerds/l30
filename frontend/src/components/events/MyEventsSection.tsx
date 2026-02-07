@@ -4,7 +4,7 @@
  */
 import { Calendar, MapPin, Clock, X, ChevronRight, CalendarCheck } from 'lucide-react'
 import type { StoredRegistration } from '@/hooks/useEventPersonalization'
-import type { Event } from '@/services/api'
+import type { Event } from '@/api/api'
 
 interface MyEventsSectionProps {
   registrations: StoredRegistration[]

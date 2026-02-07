@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Search, X, Filter, History, Tag, ChevronDown, Users, Layers } from 'lucide-react'
-import type { EventFilters } from '@/services/api'
+import type { EventFilters } from '@/api/api'
 
 interface EventFiltersProps {
   filters: EventFilters

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown, Clock, Zap, Heart, MessageCircle, DollarSign, CheckCircle, AlertCircle } from 'lucide-react'
-import { LegalCollection, recordCollectionFeedback } from '@/services/legal-api'
+import { LegalCollection, recordCollectionFeedback } from '@/api/legal-api'
 import SaveButton from './SaveButton'
 import RelatedCollections from './RelatedCollections'
 

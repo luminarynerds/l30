@@ -19,7 +19,7 @@ import {
   Check,
   Link2,
 } from 'lucide-react';
-import api from '../services/api';
+import api from '../api/api';
 import AccessibleFormField, {
   AccessibleToggle,
   inputClasses,

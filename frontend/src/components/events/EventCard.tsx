@@ -3,7 +3,7 @@
  * Used in the main events list and personalized sections
  */
 import { Clock, MapPin, Users, UserPlus, Bookmark } from 'lucide-react'
-import type { Event } from '@/services/api'
+import type { Event } from '@/api/api'
 
 interface EventCardProps {
   event: Event

@@ -7,7 +7,7 @@
 
 import React, { useState } from 'react'
 import CatalogSearchWidget, { type CatalogSearchWidgetProps } from './CatalogSearchWidget'
-import type { CatalogItem } from '@/services/catalog-api'
+import type { CatalogItem } from '@/api/catalog-api'
 
 // ==================== Basic Usage ====================
 

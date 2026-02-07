@@ -5,7 +5,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Loader2, CreditCard, Smartphone, CheckCircle, AlertCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
-import { authenticateWithOverDrive } from '../../services/overdrive-api'
+import { authenticateWithOverDrive } from '../../api/overdrive-api'
 
 interface OverDriveAuthModalProps {
   isOpen: boolean

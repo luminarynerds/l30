@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { onboardingApi } from '@/services/onboarding-api';
+import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, MessageCircle, Star } from 'lucide-react';
 
 interface OnboardingFeedbackFormProps {

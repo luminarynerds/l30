@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import DOMPurify from 'dompurify'
 import { Heart, MessageCircle, ChevronDown, BookOpen } from 'lucide-react'
-import { LegalGuideSummary } from '@/services/legal-api'
+import { LegalGuideSummary } from '@/api/legal-api'
 import CollapsibleSection from './CollapsibleSection'
 import SaveButton from './SaveButton'
 import GlossaryTermLink from './GlossaryTermLink'

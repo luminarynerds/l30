@@ -63,7 +63,7 @@ import {
   type CostReportSummary,
   type CostComparisonReport,
   type CostTrendData,
-} from '../services/material-cost-admin-api'
+} from '../api/material-cost-admin-api'
 
 type TabType = 'dashboard' | 'costs' | 'categories' | 'reports'
 

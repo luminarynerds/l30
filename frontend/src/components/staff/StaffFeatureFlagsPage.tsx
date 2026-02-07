@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext';
-import api from '@/services/api';
+import api from '@/api/api';
 import { AlertCircle, CheckCircle, Loader, ToggleLeft, ToggleRight, RefreshCw } from 'lucide-react';
 import { AdminLayout } from '../admin/AdminLayout';
 

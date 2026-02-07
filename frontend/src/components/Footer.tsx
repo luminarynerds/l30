@@ -23,7 +23,7 @@ import {
   Library,
 } from 'lucide-react'
 import { useTranslation } from '../i18n/I18nContext'
-import { subscribeToNewsletter } from '../services/marketing-api'
+import { subscribeToNewsletter } from '../api/marketing-api'
 
 // Custom X (Twitter) icon since lucide doesn't have the new X logo
 function XIcon({ className }: { className?: string }) {

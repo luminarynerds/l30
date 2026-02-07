@@ -34,7 +34,7 @@ import {
   getCategoryDisplayName,
   type PublicDatabase,
   type DatabaseCategory,
-} from '../services/databases-api'
+} from '../api/databases-api'
 
 export default function DatabasesPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState('')

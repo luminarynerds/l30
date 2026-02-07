@@ -15,7 +15,7 @@ import {
   Ban,
   AlertCircle,
 } from "lucide-react";
-import api from "../../services/api";
+import api from "../../api/api";
 
 interface BoardMotion {
   id: number;

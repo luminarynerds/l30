@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
-import api from '../services/api';
+import api from '../api/api';
 import toast from 'react-hot-toast';
 import { Settings, Save, RefreshCw } from 'lucide-react';
 import { AdminLayout } from '../components/admin/AdminLayout';

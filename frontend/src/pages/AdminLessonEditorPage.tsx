@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import DOMPurify from "dompurify";
-import api from "../services/api";
+import api from "../api/api";
 import {
   Save, ArrowLeft, Loader2, Plus, Trash2, Eye, EyeOff,
   FileText, Video, HelpCircle, Beaker, FlaskConical,

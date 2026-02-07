@@ -20,7 +20,7 @@ import {
   ClaimsReturnedDispute,
   ClaimDisputeStatus,
   PatronClaimsHistory,
-} from "../services/staff-api"
+} from "../api/staff-api"
 
 type TabId = "active" | "resolved" | "overdue" | "statistics"
 

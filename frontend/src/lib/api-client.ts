@@ -1,4 +1,4 @@
-import { API_BASE } from '@/services/types'
+import { API_BASE } from '@/api/types'
 
 /**
  * Centralized API client for consistent error handling and request management.

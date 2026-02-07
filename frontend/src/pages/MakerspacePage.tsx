@@ -21,7 +21,7 @@ import {
   AlertCircle,
   Award,
 } from 'lucide-react'
-import { getEvents, type Event } from '@/services/api'
+import { getEvents, type Event } from '@/api/api'
 import {
   getResources,
   getCertificationTypes,
@@ -33,9 +33,7 @@ import {
   submitJob,
   uploadJobFile,
   getQueueStatus,
-  getResourceOperatingHours,
-  getDynamicAvailability,
-} from '@/services/makerspace-api'
+} from '@/api/makerspace-api'
 import RegistrationModal from '@/components/RegistrationModal'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'

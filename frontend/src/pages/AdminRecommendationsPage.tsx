@@ -48,7 +48,7 @@ import {
   type SimilarityAlgorithm,
   type RecommendationStats,
   type SimilarityStrategy,
-} from '../services/recommendations-api'
+} from '../api/recommendations-api'
 
 type TabType = 'settings' | 'algorithms' | 'statistics'
 

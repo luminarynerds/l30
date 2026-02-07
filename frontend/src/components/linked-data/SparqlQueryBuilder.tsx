@@ -24,7 +24,7 @@ import {
   getSparqlExamples,
   type SparqlResults,
   type SparqlBinding,
-} from '@/services/linked-data-api'
+} from '@/api/linked-data-api'
 
 interface SparqlQueryBuilderProps {
   /** Initial query to display */
