@@ -44,6 +44,9 @@ Phase 7: STAFF & EVENTS
   - seed_featured_books.py: Featured books spotlight
   - seed_author_follows.py: Author relationships
 
+Phase 8: UGC & MODERATION
+  - seed_ugc_data.py: Event reviews, content flags, staff responses, reading lists
+
 USAGE:
   python run_all_seeds.py                 # Run all seeds
   python run_all_seeds.py --phase 1       # Run just phase 1
@@ -95,6 +98,9 @@ SEEDS = [
     ("seed_staff_training", "Phase 7: Staff - Training", 7),
     ("seed_featured_books", "Phase 7: Staff - Featured Books", 7),
     ("seed_author_follows", "Phase 7: Staff - Author Follows", 7),
+
+    # Phase 8: UGC & Moderation
+    ("seed_ugc_data", "Phase 8: UGC - Reviews, Flags, Responses, Reading Lists", 8),
 ]
 
 
