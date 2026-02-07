@@ -53,8 +53,8 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
   useEffect(() => {
     if (user) {
       setProfileData({
-        first_name: user.first_name || '',
-        last_name: user.last_name || '',
+        first_name: user.first_name,
+        last_name: user.last_name,
         phone: user.phone || '',
       })
     }

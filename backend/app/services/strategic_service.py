@@ -65,8 +65,7 @@ async def update_plan(
         )
 
     for key, value in plan_data.items():
-        if value is not None:
-            setattr(db_plan, key, value)
+        setattr(db_plan, key, value)
     db_plan.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(db_plan)

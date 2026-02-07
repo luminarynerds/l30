@@ -172,9 +172,6 @@ Format with clear headers."""
         if current_content:
             self._save_section(sections, current_section, current_content)
 
-        if isinstance(sections["executive_summary"], list):
-            sections["executive_summary"] = " ".join(sections["executive_summary"])
-
         return sections
 
     def _save_section(self, sections, section, content):

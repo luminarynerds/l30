@@ -75,7 +75,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
   const pageSize = 20
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role)))) {
+    if (!authLoading && (!user || !["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role))) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -217,7 +217,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || !["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role)) {
+  if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role)) {
     return <></>
   }
 

@@ -62,7 +62,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
   const [viewMode, setViewMode] = useState<"config" | "stats">("config")
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !["ADMIN", "SUPER_ADMIN"].includes(user.role)))) {
+    if (!authLoading && (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role))) {
       toast.error("Admin access required")
       navigate("/account")
     }
@@ -152,7 +152,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
     return <></>
   }
 

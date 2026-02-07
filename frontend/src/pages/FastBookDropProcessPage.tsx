@@ -94,7 +94,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
 
   // Initialize
   useEffect(() => {
-    if (!isAuthenticated || !user) {
+    if (!user) {
       navigate("/login")
       return
     }
@@ -338,7 +338,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user) {
+  if (!user) {
     return null
   }
 

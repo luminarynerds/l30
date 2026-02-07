@@ -240,7 +240,7 @@ class DamagedItemWorkflowService:
             else workflow_settings.default_replacement_cost
 
         # Assess damage
-        damage_type_values = [dt.value if isinstance(dt, DamageType) else dt for dt in damage_types]
+        damage_type_values = [dt.value for dt in damage_types]
         assessment = self.assess_damage(
             severity=severity,
             damage_types=damage_type_values,
