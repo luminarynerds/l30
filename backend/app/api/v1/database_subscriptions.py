@@ -55,22 +55,9 @@ from ...schemas.database_subscription import (
     SubscriptionExpirationAlert,
 )
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/databases", tags=["databases"])
-
-
-def is_admin_or_staff(user: User) -> bool:
-    """Check if user is admin or staff."""
-    return user.role in [UserRole.ADMIN, UserRole.STAFF, UserRole.DIRECTOR]
-
-
-def require_admin_or_staff(user: User) -> None:
-    """Require admin or staff role."""
-    if not is_admin_or_staff(user):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only staff and administrators can access this resource"
-        )
 
 
 def update_subscription_status(subscription: DatabaseSubscription) -> None:

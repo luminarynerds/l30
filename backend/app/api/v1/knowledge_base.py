@@ -12,6 +12,7 @@ from ...core.database import get_db
 from ...models.knowledge_base import KnowledgeEntry
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
+from .dependencies import require_admin, require_staff
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge-base"])
 
@@ -88,29 +89,6 @@ class KnowledgeEntryUpdate(BaseModel):
     then_try: Optional[str] = Field(default=None, max_length=200)
     then_try_author: Optional[str] = Field(default=None, max_length=200)
     reason: Optional[str] = None
-
-
-# ============================================================================
-# Helper Functions
-# ============================================================================
-
-
-def require_staff(user: User) -> User:
-    """Require staff, admin, or super admin role"""
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required"
-        )
-    return user
-
-
-def require_admin(user: User) -> User:
-    """Require admin or super admin role"""
-    if user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
-        )
-    return user
 
 
 # ============================================================================
