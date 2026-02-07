@@ -3,10 +3,6 @@ from functools import lru_cache
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
 
-# From time_config - authentication and circulation timings
-from .time_config import TimeConfig
-# From resource_limits_config - database and security limits
-from .resource_limits_config import ResourceLimitsConfig
 
 
 class Settings(BaseSettings):
