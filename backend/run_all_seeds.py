@@ -22,6 +22,8 @@ SEED_SCRIPTS = [
     # Phase 2: Collections and relationships
     ("seed_collections.py", "Collections and featured items"),
     ("seed_board_members.py", "Board members"),
+    ("seed_board_meetings.py", "Board meeting schedule (past and upcoming)"),
+    ("seed_board_governance.py", "Board governance (agendas, minutes, documents, votes, strategic plan, audit logs)"),
     ("seed_staff_training.py", "Staff training materials"),
 
     # Phase 3: Circulation and holds (depends on users + catalog)
