@@ -12,11 +12,12 @@ def verify_imports():
 
     # Test 1: Verify correct exceptions can be imported
     try:
-        from jose import jwt, JWTError
-        print("✓ jose imports (JWTError) - PASS")
+        import jwt
+        from jwt.exceptions import PyJWTError as JWTError
+        print("✓ jwt imports (PyJWTError as JWTError) - PASS")
     except ImportError as e:
-        errors.append(f"✗ jose imports failed: {e}")
-        print(f"✗ jose imports failed: {e}")
+        errors.append(f"✗ jwt imports failed: {e}")
+        print(f"✗ jwt imports failed: {e}")
 
     # Test 2: Verify security functions exist and are correct
     try:
@@ -109,7 +110,7 @@ def verify_functionality():
     # Test token creation
     try:
         from app.core.security import create_access_token, verify_token
-        from jose import jwt
+        import jwt
 
         token = create_access_token("test@example.com")
         payload = verify_token(token)
@@ -124,7 +125,7 @@ def verify_functionality():
     try:
         from datetime import timedelta
         from app.core.security import create_access_token, verify_token
-        from jose import jwt
+        import jwt
 
         expired_token = create_access_token("test@example.com", expires_delta=timedelta(seconds=-1))
         try:
@@ -140,7 +141,7 @@ def verify_functionality():
     # Test invalid token raises JWTError
     try:
         from app.core.security import verify_token
-        from jose import JWTError
+        from jwt.exceptions import PyJWTError as JWTError
 
         try:
             verify_token("invalid.token.here")
