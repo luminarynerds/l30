@@ -123,7 +123,7 @@ async def list_copies(
     current_user: User = Depends(get_current_user),
 ):
     """List item copies with optional filters"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     query = select(ItemCopy).options(selectinload(ItemCopy.catalog_item))
     count_query = select(func.count(ItemCopy.id))
@@ -170,7 +170,7 @@ async def get_copy(
     current_user: User = Depends(get_current_user),
 ):
     """Get item copy details"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(ItemCopy)
@@ -194,7 +194,7 @@ async def create_copy(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new item copy"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Verify catalog item exists
     cat_result = await db.execute(
@@ -251,7 +251,7 @@ async def update_copy(
     current_user: User = Depends(get_current_user),
 ):
     """Update an item copy"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
     copy = result.scalar_one_or_none()
@@ -317,7 +317,7 @@ async def withdraw_copy(
     current_user: User = Depends(get_current_user),
 ):
     """Withdraw an item copy from circulation"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
     copy = result.scalar_one_or_none()
@@ -371,7 +371,7 @@ async def repair_copy(
     Repair an item copy, improving its condition.
     This is the only way to transition an item to a better condition state.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
     copy = result.scalar_one_or_none()
@@ -441,7 +441,7 @@ async def get_condition_history(
     current_user: User = Depends(get_current_user),
 ):
     """Get condition change history for an item copy"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(ConditionChange)
@@ -469,7 +469,7 @@ async def log_condition_change(
     current_user: User = Depends(get_current_user),
 ):
     """Log a condition change for an item copy"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
     copy = result.scalar_one_or_none()
@@ -533,7 +533,7 @@ async def list_audits(
     current_user: User = Depends(get_current_user),
 ):
     """List inventory audits"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     query = select(InventoryAudit).options(selectinload(InventoryAudit.created_by))
     count_query = select(func.count(InventoryAudit.id))
@@ -567,7 +567,7 @@ async def create_audit(
     current_user: User = Depends(get_current_user),
 ):
     """Start a new inventory audit"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Count expected items
     count_query = select(func.count(ItemCopy.id)).where(
@@ -599,7 +599,7 @@ async def get_audit(
     current_user: User = Depends(get_current_user),
 ):
     """Get audit details"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(InventoryAudit)
@@ -622,7 +622,7 @@ async def get_scan_status(
     current_user: User = Depends(get_current_user),
 ):
     """Get the current scan status for an audit."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(InventoryAudit)
@@ -650,7 +650,7 @@ async def scan_item(
     current_user: User = Depends(get_current_user),
 ):
     """Scan an item during an audit"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Verify audit exists and is active - lock to prevent concurrent stat updates
     audit_result = await db.execute(
@@ -743,7 +743,7 @@ async def get_completion_status(
     current_user: User = Depends(get_current_user),
 ):
     """Check if an audit can be completed."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(InventoryAudit)
@@ -770,7 +770,7 @@ async def complete_audit(
     current_user: User = Depends(get_current_user),
 ):
     """Complete an inventory audit"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(InventoryAudit)
@@ -804,7 +804,7 @@ async def lookup_barcode(
     current_user: User = Depends(get_current_user),
 ):
     """Look up an item by barcode"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     result = await db.execute(
         select(ItemCopy)
@@ -832,7 +832,7 @@ async def get_copies_condition_info(
 
     Returns current condition, valid transitions, and endpoint metadata.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Get the copy
     result = await db.execute(
@@ -890,7 +890,7 @@ async def get_copies_repair_info(
 
     Returns current condition, valid repair transitions, and repair endpoint metadata.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Get the copy
     result = await db.execute(
@@ -960,7 +960,7 @@ async def get_copies_withdraw_info(
 
     Returns item details and withdrawal endpoint metadata.
     """
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Get the copy
     result = await db.execute(

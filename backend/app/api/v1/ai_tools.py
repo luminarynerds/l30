@@ -358,7 +358,7 @@ async def create_ai_tool(
     current_user: User = Depends(get_current_user),
 ) -> AIToolDetailResponse:
     """Create a new AI tool (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     # Check if tool_id already exists
     result = await db.execute(select(AITool).where(AITool.tool_id == tool_data.tool_id))
@@ -389,7 +389,7 @@ async def get_ai_tool(
     current_user: User = Depends(get_current_user),
 ) -> AIToolDetailResponse:
     """Get an AI tool (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
@@ -411,7 +411,7 @@ async def update_ai_tool(
     current_user: User = Depends(get_current_user),
 ) -> AIToolDetailResponse:
     """Update an AI tool (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
@@ -442,7 +442,7 @@ async def delete_ai_tool(
     current_user: User = Depends(get_current_user),
 ) -> None:
     """Delete an AI tool (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
@@ -462,7 +462,7 @@ async def get_tools_stats(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> dict:
     """Get AI tools usage statistics (admin only)"""
-    require_admin(current_user)
+    await require_admin(current_user)
 
     result = await db.execute(select(AITool))
     tools = result.scalars().all()
