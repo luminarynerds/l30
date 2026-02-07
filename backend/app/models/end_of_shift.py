@@ -1,7 +1,6 @@
 """End-of-Shift Checklist Models"""
-from datetime import datetime
 from enum import Enum
-from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.orm import relationship
 from ..core.database import Base
 
@@ -23,7 +22,7 @@ class ShiftChecklistSession(Base):
     shift_date = Column(DateTime, nullable=False, index=True)
     items_completed = Column(Integer, default=0)
     total_items = Column(Integer, default=0)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     # Note: organization_id FK exists but no Organization model defined yet
     staff = relationship("User")
 
@@ -33,7 +32,7 @@ class DailyWin(Base):
     organization_id = Column(Integer, nullable=False, index=True)
     staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     win_description = Column(Text, nullable=False)
-    win_date = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    win_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     is_public = Column(Boolean, default=False)
     # Note: organization_id FK exists but no Organization model defined yet
     staff = relationship("User")
