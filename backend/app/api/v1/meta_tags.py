@@ -31,7 +31,7 @@ async def get_meta_tags(
     resource_type: str = Query(
         ...,
         description="Type of resource: 'book', 'event', 'author', or 'reading-list'",
-        regex="^(book|event|author|reading-list)$",
+        pattern="^(book|event|author|reading-list)$",
     ),
     resource_id: int = Query(..., description="ID of the resource", ge=1),
     db: AsyncSession = Depends(get_db),
