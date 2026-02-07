@@ -29,7 +29,7 @@ from . import (
     patron_communication, patron_segmentation, permissions, privacy, public_records,
     publishers, reading, reading_lists_public, reading_minutes, reading_programs,
     releases, reports, review_responses, rfid, roles, rubrics,
-    school_reading_partnerships, series_management, shift_swap, signage, sip2,
+    school_reading_partnerships, series_management, semantic_search, shift_swap, signage, sip2,
     social_sharing, sparql, staff, staff_catalog, staff_circulation,
     staff_collection_alerts, staff_dashboard, staff_error_recovery, staff_fines,
     staff_medical_emergency_alerts, staff_outreach, staff_patrons_account,
@@ -243,6 +243,7 @@ def register_content_routers(app: FastAPI) -> None:
     app.include_router(reports.router, prefix="/api/v1")
     app.include_router(review_responses.router, prefix="/api/v1")
     app.include_router(series_management.router, prefix="/api/v1")
+    app.include_router(semantic_search.router, prefix="/api/v1")
     app.include_router(signage.router, prefix="/api/v1")
     app.include_router(social_sharing.router, prefix="/api")
     app.include_router(storytime.router, prefix="/api/v1")
