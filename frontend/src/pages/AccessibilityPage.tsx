@@ -1,13 +1,13 @@
-import { Accessibility, Eye, Ear, Hand, Monitor, MessageCircle, Phone, Mail } from 'lucide-react'
+import { PersonStanding, Eye, Ear, Hand, Monitor, MessageCircle, Phone, Mail } from 'lucide-react'
 
-export default function AccessibilityPage(): React.ReactElement {
+export default function AccessibilityPage(): JSX.Element {
   return (
     <div className="space-y-8">
       {/* Header */}
       <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-2xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
           <div className="w-16 h-16 bg-white/10 rounded-xl flex items-center justify-center">
-            <Accessibility aria-hidden="true" className="w-8 h-8" />
+            <PersonStanding aria-hidden="true" className="w-8 h-8" />
           </div>
           <div>
             <h1 className="text-3xl font-serif font-bold">Accessibility</h1>
