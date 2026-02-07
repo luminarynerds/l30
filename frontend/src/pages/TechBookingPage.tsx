@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { format, addDays } from 'date-fns'
 
-import * as techBookingAPI from '@/services/tech-booking-api'
+import * as techBookingAPI from '@/api/tech-booking-api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'

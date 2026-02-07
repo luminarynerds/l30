@@ -23,7 +23,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { onboardingApi } from '@/services/onboarding-api';
+import { onboardingApi } from '@/api/onboarding-api';
 import { useToast } from '@/hooks/use-toast';
 import { OnboardingProgressCard } from '@/components/staff/OnboardingProgressCard';
 import { StaffOnboardingDetailsModal } from '@/components/staff/StaffOnboardingDetailsModal';

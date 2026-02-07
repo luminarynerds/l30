@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
-import { shiftSwapApi } from '../services/shift-swap-api'
+import { shiftSwapApi } from '../api/shift-swap-api'
 import ShiftSwapBoardView from '../components/shift-swap/ShiftSwapBoardView'
 import CreateListingModal from '../components/shift-swap/CreateListingModal'
 import ListingDetailsModal from '../components/shift-swap/ListingDetailsModal'

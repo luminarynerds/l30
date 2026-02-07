@@ -1,6 +1,6 @@
 import { CheckCircle, X } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
-import type { Event } from '@/services/api'
+import type { Event } from '@/api/api'
 
 interface EventReviewFormProps {
   event: Event

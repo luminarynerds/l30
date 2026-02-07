@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { verifyEmail, resendVerification } from '../services/api'
+import { verifyEmail, resendVerification } from '../api/api'
 
 export default function VerifyEmailPage(): React.ReactElement {
   const [searchParams] = useSearchParams()

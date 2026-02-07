@@ -15,7 +15,7 @@ import {
   type ConsortiumDetail,
   type ConsortiumBilling,
   type FinancialSummary,
-} from '../../../services/consortium-api'
+} from '../../../api/consortium-api'
 import { BILLING_STATUS_STYLES } from './StatusBadges'
 
 function BillingTab({

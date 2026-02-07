@@ -8,7 +8,7 @@ import {
   getStaffActionLabel,
   STAFF_AUDIT_ACTIONS,
   StaffAuditLog,
-} from "../services/audit-log-api"
+} from "../api/audit-log-api"
 import {
   FileText,
   Search,

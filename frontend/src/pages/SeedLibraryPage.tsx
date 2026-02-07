@@ -28,7 +28,7 @@ import {
   type CannabisStrainSummary,
   type StrainType as ApiStrainType,
   type StrainSearchParams,
-} from '../services/cannabis-api'
+} from '../api/cannabis-api'
 
 interface FAQ {
   question: string

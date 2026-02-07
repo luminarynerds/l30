@@ -14,7 +14,7 @@ import {
   FileText,
   Layers,
 } from 'lucide-react';
-import api from '../services/api';
+import api from '../api/api';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 // Types for course data

@@ -5,7 +5,7 @@ import {
   CollectionDevelopmentReport,
   formatServiceName,
   formatContentType,
-} from '../services/streaming-api'
+} from '../api/streaming-api'
 import {
   FileText,
   TrendingUp,

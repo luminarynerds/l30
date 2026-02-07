@@ -10,7 +10,7 @@ import {
   Calendar,
   Trash2,
 } from 'lucide-react'
-import { Favorite } from '../../services/api'
+import { Favorite } from '../../api/api'
 
 interface FavoritesSectionProps {
   favorites: Favorite[]

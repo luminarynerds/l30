@@ -39,20 +39,6 @@ class CatalogSearchService:
         # Escape backslashes first, then wildcards
         return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
-    def _normalize_isbn(self, isbn: str) -> str:
-        """
-        Normalize ISBN by removing hyphens and spaces.
-
-        Args:
-            isbn: The ISBN string (may contain hyphens/spaces)
-
-        Returns:
-            Normalized ISBN without hyphens or spaces
-        """
-        if not isbn:
-            return isbn
-        return isbn.replace("-", "").replace(" ", "")
-
     async def advanced_search(
         self,
         db: AsyncSession,
@@ -122,7 +108,8 @@ class CatalogSearchService:
 
         # ISBN search (normalize both search term and database values)
         if isbn:
-            normalized_isbn = self._normalize_isbn(isbn)
+            # Normalize ISBN by removing hyphens and spaces
+            normalized_isbn = isbn.replace("-", "").replace(" ", "") if isbn else isbn
             escaped_isbn = self._escape_like_value(normalized_isbn)
             # Search for ISBN with or without hyphens
             search_conditions.append(
@@ -234,7 +221,8 @@ class CatalogSearchService:
             )
 
         if isbn:
-            normalized_isbn = self._normalize_isbn(isbn)
+            # Normalize ISBN by removing hyphens and spaces
+            normalized_isbn = isbn.replace("-", "").replace(" ", "") if isbn else isbn
             escaped_isbn = self._escape_like_value(normalized_isbn)
             search_conditions.append(
                 or_(

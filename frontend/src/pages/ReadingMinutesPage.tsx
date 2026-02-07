@@ -21,7 +21,7 @@ import {
   getReadingLeaderboard,
   type ReadingMinutesStatus,
   type LeaderboardEntry,
-} from '@/services/reading-minutes-api'
+} from '@/api/reading-minutes-api'
 
 type ViewTab = 'status' | 'log' | 'leaderboard'
 

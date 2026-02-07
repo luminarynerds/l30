@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CreditCard, CheckCircle, AlertCircle, Clock, ArrowRight, User, Mail, Phone, MapPin, Calendar, IdCard } from 'lucide-react'
-import { submitCardApplication, checkApplicationStatus, CardApplication, CardApplicationCreate } from '@/services/card-applications-api'
+import { submitCardApplication, checkApplicationStatus, CardApplication, CardApplicationCreate } from '@/api/card-applications-api'
 
 const US_STATES = [
   { value: 'AL', label: 'Alabama' }, { value: 'AK', label: 'Alaska' }, { value: 'AZ', label: 'Arizona' },

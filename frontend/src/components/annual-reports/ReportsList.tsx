@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Eye, Download, CheckCircle, AlertCircle } from 'lucide-react'
-import { AnnualReport } from '../../services/annual-reports-api'
+import { AnnualReport } from '../../api/annual-reports-api'
 import ReportDetailsModal from './ReportDetailsModal'
 
 interface ReportsListProps {

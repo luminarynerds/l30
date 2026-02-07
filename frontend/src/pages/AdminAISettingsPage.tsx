@@ -5,7 +5,7 @@ import {
   Settings, Cpu, Sparkles, TestTube, BarChart3, Save, RefreshCw,
   CheckCircle, XCircle, AlertCircle, Loader2, Download, ChevronDown, ChevronUp
 } from "lucide-react";
-import api from "../services/api";
+import api from "../api/api";
 import toast from "react-hot-toast";
 
 interface OllamaModel {

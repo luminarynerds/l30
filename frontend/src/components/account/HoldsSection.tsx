@@ -11,7 +11,7 @@ import {
   AlertCircle,
   Users,
 } from 'lucide-react'
-import { Hold } from '../../services/api'
+import { Hold } from '../../api/api'
 
 interface HoldsSectionProps {
   holds: Hold[]

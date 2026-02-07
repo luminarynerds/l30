@@ -368,8 +368,9 @@ class BookDropService:
                 session.book_drop.exempt_overnight_fines if session.book_drop else False
             )
 
-            # Step 5: Process the return
-            await self._complete_checkout_return(checkout)
+            # Step 5: Process the return - mark checkout as returned
+            checkout.status = CheckoutStatus.returned
+            checkout.returned_at = utc_now()
 
             # Step 6: Check for holds (hold trap)
             hold = await self._check_and_trap_hold(result, item_copy)
@@ -593,11 +594,6 @@ class BookDropService:
         )
         self.db.add(fine)
         return fine
-
-    async def _complete_checkout_return(self, checkout: Checkout) -> None:
-        """Mark checkout as returned"""
-        checkout.status = CheckoutStatus.returned
-        checkout.returned_at = utc_now()
 
     async def _check_and_trap_hold(
         self,

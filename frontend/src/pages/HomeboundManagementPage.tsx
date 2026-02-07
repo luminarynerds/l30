@@ -22,7 +22,7 @@ import {
   HomeboundReportSummary,
   HomeboundApplicationStatus,
   DeliveryStatus,
-} from '../services/homeboundApi';
+} from '../api/homeboundApi';
 import {
   Home,
   Users,

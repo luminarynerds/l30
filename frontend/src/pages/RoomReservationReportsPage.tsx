@@ -41,7 +41,7 @@ import {
   type RoomUtilizationResponse,
   type PopularTimesResponse,
   type NoShowTrackingResponse,
-} from "../services/reports-api"
+} from "../api/reports-api"
 import { useRoomReservationColors } from "../hooks/useChartColors"
 
 export default function RoomReservationReportsPage(): React.ReactElement {

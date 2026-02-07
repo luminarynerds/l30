@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
 import { useAuth } from "../contexts/AuthContext";
-import api from "../services/api";
+import api from "../api/api";
 
 export default function LearningPathDetailPage() {
   const { id } = useParams<{ id: string }>();

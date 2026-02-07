@@ -18,7 +18,7 @@ import {
   type ConsortiumDetail,
   type ConsortiumMember,
   type ConsortiumMemberDetail,
-} from '../../../services/consortium-api'
+} from '../../../api/consortium-api'
 import { STATUS_STYLES, MEMBER_TYPE_LABELS } from './StatusBadges'
 
 function MembersTab({

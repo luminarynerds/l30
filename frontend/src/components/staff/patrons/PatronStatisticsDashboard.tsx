@@ -11,7 +11,7 @@ import {
   Activity,
   UserX,
 } from "lucide-react"
-import { PatronStatistics } from "../../../services/api"
+import { PatronStatistics } from "../../../api/api"
 
 type AlertFilter = "none" | "overdue" | "fines" | "inactive"
 

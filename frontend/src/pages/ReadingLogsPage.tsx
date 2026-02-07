@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Loader2, TrendingUp, Award, Calendar, Trophy, Star } from 'lucide-react'
-import { getMyRegistrations, getProgramProgress } from '@/services/api'
+import { getMyRegistrations, getProgramProgress } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import ReadingLogEntryForm from '@/components/ReadingLogEntryForm'
 

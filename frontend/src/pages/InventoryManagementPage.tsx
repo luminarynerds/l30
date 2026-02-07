@@ -34,7 +34,7 @@ import {
   type ItemCopy,
   type InventoryAudit,
   type ConditionHistory,
-} from '@/services/api'
+} from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
 type TabType = 'copies' | 'audits' | 'lookup'

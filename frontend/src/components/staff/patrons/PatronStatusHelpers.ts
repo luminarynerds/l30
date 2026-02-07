@@ -1,4 +1,4 @@
-import { Patron } from "../../../services/api"
+import { Patron } from "../../../api/api"
 
 export type PatronStatus = "active" | "suspended" | "blocked" | "deceased"
 

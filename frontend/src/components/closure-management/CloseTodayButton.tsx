@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { AlertCircle, AlertTriangle } from 'lucide-react'
-import { createBranchClosure } from '../../services/branch-api'
+import { createBranchClosure } from '../../api/branch-api'
 
 interface CloseTodayButtonProps {
   branchId: number

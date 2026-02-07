@@ -1,7 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Users, AlertCircle } from 'lucide-react';
-import { walkInRoomsApi } from '../../services/walk-in-rooms-api';
+import { walkInRoomsApi } from '../../api/walk-in-rooms-api';
 
 /**
  * Queue display showing wait times for busy rooms

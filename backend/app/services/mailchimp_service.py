@@ -51,10 +51,6 @@ class MailchimpService:
         """Check if Mailchimp is properly configured."""
         return all([self.api_key, self.server, self.list_id])
 
-    def _get_subscriber_hash(self, email: str) -> str:
-        """Get MD5 hash of lowercase email for Mailchimp API."""
-        return hashlib.md5(email.lower().encode()).hexdigest()
-
     async def _make_request(
         self,
         method: str,
@@ -107,7 +103,8 @@ class MailchimpService:
             subscription.mailchimp_sync_status = MailchimpSyncStatus.NOT_APPLICABLE
             return True
 
-        subscriber_hash = self._get_subscriber_hash(subscription.email)
+        # Compute MD5 hash of lowercase email for Mailchimp API
+        subscriber_hash = hashlib.md5(subscription.email.lower().encode()).hexdigest()
 
         # Map status to Mailchimp status
         status_map = {
@@ -185,7 +182,8 @@ class MailchimpService:
         if not self.is_configured:
             return True
 
-        subscriber_hash = self._get_subscriber_hash(email)
+        # Compute MD5 hash of lowercase email for Mailchimp API
+        subscriber_hash = hashlib.md5(email.lower().encode()).hexdigest()
 
         success, _, error = await self._make_request(
             "DELETE",

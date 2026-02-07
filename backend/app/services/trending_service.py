@@ -114,7 +114,6 @@ class TrendingService:
         Returns:
             List of trending book dictionaries with score and metadata
         """
-        # Try to get from cache first
         if use_cache:
             cached = await self._get_from_cache(genre, period, limit)
             if cached is not None:
@@ -123,19 +122,19 @@ class TrendingService:
 
         # Stampede protection: use distributed lock when populating cache
         redis_client = await self._get_redis_client()
-        cache_key = self._build_cache_key(genre, period, limit)
+        # Build cache key: genre:period:limit format
+        genre_part = genre or "all"
+        cache_key = f"{TRENDING_CACHE_KEY_PREFIX}:{genre_part}:{period}:{limit}"
         lock_key = f"{cache_key}:lock"
         lock_acquired = False
 
         if redis_client and use_cache:
             try:
-                # Try to acquire a distributed lock (atomic SET NX with expiration)
                 lock_acquired = await redis_client.set(
                     lock_key, "1", nx=True, ex=self._lock_timeout
                 )
 
                 if not lock_acquired:
-                    # Another process is calculating; wait and retry from cache
                     logger.debug(f"Lock not acquired for trending {genre}/{period}, waiting for cache population")
                     for _ in range(self._lock_max_retries):
                         await asyncio.sleep(self._lock_retry_delay)
@@ -143,23 +142,19 @@ class TrendingService:
                         if cached is not None:
                             return cached
 
-                    # If still no cache after retries, proceed to calculate anyway
                     logger.warning(f"Cache still empty after waiting for trending {genre}/{period}, calculating")
             except Exception as e:
                 logger.warning(f"Failed to acquire lock for trending: {e}")
 
         try:
-            # Calculate trending scores
             logger.info(f"Calculating trending scores for genre={genre}, period={period}, limit={limit}")
             trending_books = await self._calculate_trending(db, limit, genre, period)
 
-            # Cache the results
             if use_cache:
                 await self._save_to_cache(trending_books, genre, period, limit)
 
             return trending_books
         finally:
-            # Release the lock if we acquired it
             if lock_acquired and redis_client:
                 try:
                     await redis_client.delete(lock_key)
@@ -180,7 +175,6 @@ class TrendingService:
         """
         now = datetime.now(timezone.utc)
 
-        # Determine time windows based on period
         if period == "90d":
             days_7 = now - timedelta(days=7)
             days_30 = now - timedelta(days=30)
@@ -195,7 +189,6 @@ class TrendingService:
             days_30 = now - timedelta(days=30)
             time_filter = days_7
 
-        # Get approved, lending-enabled books
         base_query = (
             select(IndieEbook)
             .where(
@@ -206,7 +199,6 @@ class TrendingService:
             )
         )
 
-        # Apply genre filter if specified
         if genre:
             base_query = base_query.where(IndieEbook.genre == genre)
 
@@ -216,7 +208,6 @@ class TrendingService:
         trending_data = []
 
         for ebook in ebooks:
-            # Count borrows in last 7 days
             borrows_7d_query = (
                 select(func.count(IndieEbookBorrow.id))
                 .where(
@@ -229,7 +220,6 @@ class TrendingService:
             borrows_7d_result = await db.execute(borrows_7d_query)
             borrows_7d = borrows_7d_result.scalar() or 0
 
-            # Count borrows in last 30 days
             borrows_30d_query = (
                 select(func.count(IndieEbookBorrow.id))
                 .where(
@@ -242,12 +232,9 @@ class TrendingService:
             borrows_30d_result = await db.execute(borrows_30d_query)
             borrows_30d = borrows_30d_result.scalar() or 0
 
-            # Calculate trending score
-            # Formula: (borrows_last_7_days × 3) + (borrows_last_30_days × 1) + (average_rating × 2)
             rating_component = (ebook.average_rating or 0) * 2
             trending_score = (borrows_7d * 3) + (borrows_30d * 1) + rating_component
 
-            # Skip books with zero score (no recent activity)
             if trending_score > 0:
                 trending_data.append({
                     "ebook_id": ebook.id,
@@ -264,10 +251,7 @@ class TrendingService:
                     "calculated_at": now.isoformat()
                 })
 
-        # Sort by trending score descending
         trending_data.sort(key=lambda x: x["trending_score"], reverse=True)
-
-        # Return top N
         return trending_data[:limit]
 
     async def update_ebook_trending_score(
@@ -300,7 +284,6 @@ class TrendingService:
         days_7 = now - timedelta(days=7)
         days_30 = now - timedelta(days=30)
 
-        # Count recent borrows
         borrows_7d_query = (
             select(func.count(IndieEbookBorrow.id))
             .where(
@@ -325,11 +308,9 @@ class TrendingService:
         borrows_30d_result = await db.execute(borrows_30d_query)
         borrows_30d = borrows_30d_result.scalar() or 0
 
-        # Calculate score
         rating_component = (ebook.average_rating or 0) * 2
         trending_score = (borrows_7d * 3) + (borrows_30d * 1) + rating_component
 
-        # Update the ebook record
         ebook.trending_score = trending_score
         ebook.trending_score_updated_at = now
 
@@ -359,7 +340,6 @@ class TrendingService:
         """
         logger.info("Starting bulk trending score update")
 
-        # Get all approved, lending-enabled books
         query = (
             select(IndieEbook)
             .where(
@@ -379,7 +359,6 @@ class TrendingService:
             await self.update_ebook_trending_score(db, ebook.id)
             updated_count += 1
 
-        # Invalidate all trending caches
         await self._invalidate_all_caches()
 
         logger.info(f"Bulk trending update complete: {updated_count} ebooks updated")
@@ -401,7 +380,9 @@ class TrendingService:
             return None
 
         try:
-            cache_key = self._build_cache_key(genre, period, limit)
+            # Build cache key: genre:period:limit format
+            genre_part = genre or "all"
+            cache_key = f"{TRENDING_CACHE_KEY_PREFIX}:{genre_part}:{period}:{limit}"
             cached_data = await redis_client.get(cache_key)
 
             if cached_data:
@@ -436,7 +417,9 @@ class TrendingService:
             return
 
         try:
-            cache_key = self._build_cache_key(genre, period, limit)
+            # Build cache key: genre:period:limit format
+            genre_part = genre or "all"
+            cache_key = f"{TRENDING_CACHE_KEY_PREFIX}:{genre_part}:{period}:{limit}"
             await redis_client.setex(
                 cache_key,
                 TRENDING_CACHE_TTL,
@@ -473,20 +456,6 @@ class TrendingService:
             logger.info("Invalidated all trending caches")
         except Exception as e:
             logger.warning(f"Failed to invalidate caches: {e}")
-
-    async def invalidate_cache(self) -> None:
-        """Public helper to invalidate all trending caches."""
-        await self._invalidate_all_caches()
-
-    def _build_cache_key(
-        self,
-        genre: Optional[str],
-        period: str,
-        limit: int
-    ) -> str:
-        """Build a cache key for the given parameters."""
-        genre_part = genre or "all"
-        return f"{TRENDING_CACHE_KEY_PREFIX}:{genre_part}:{period}:{limit}"
 
 
 # Singleton instance

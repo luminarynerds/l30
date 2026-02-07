@@ -34,7 +34,7 @@ import {
   type LegalClinicSummary,
   type LegalProviderSummary,
   type LegalCollection,
-} from '../services/legal-api'
+} from '../api/legal-api'
 import LegalCollectionCard from '../components/legal/LegalCollectionCard'
 import ExpandableGuideCard from '../components/legal/ExpandableGuideCard'
 import ExpandableFormCard from '../components/legal/ExpandableFormCard'

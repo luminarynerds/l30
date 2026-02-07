@@ -73,7 +73,11 @@ class StreamingServiceManager:
         if service in self._clients:
             return self._clients[service]
 
-        config = await self._get_service_config(service)
+        # Get service configuration from database
+        result = await self.db.execute(
+            select(StreamingServiceConfig).where(StreamingServiceConfig.service == service)
+        )
+        config = result.scalar_one_or_none()
         if not config or not config.is_active:
             raise StreamingServiceError(f"Service {service.value} is not configured or inactive")
 
@@ -96,13 +100,6 @@ class StreamingServiceManager:
 
         self._clients[service] = client
         return client
-
-    async def _get_service_config(self, service: StreamingService) -> StreamingServiceConfig | None:
-        """Get service configuration from database."""
-        result = await self.db.execute(
-            select(StreamingServiceConfig).where(StreamingServiceConfig.service == service)
-        )
-        return result.scalar_one_or_none()
 
     async def _get_all_active_configs(self) -> list[StreamingServiceConfig]:
         """Get all active streaming service configurations."""

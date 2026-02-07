@@ -7,7 +7,7 @@ import {
   Filter, Calendar, User, Tag, CheckCircle
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { fetchAllCirculationReports } from "../services/reports-api"
+import { fetchAllCirculationReports } from "../api/reports-api"
 import type {
   DailyStats,
   HoldStats,
@@ -16,7 +16,7 @@ import type {
   OverdueItem,
   TrendDataPoint,
   InventorySummary,
-} from "../services/reports-api"
+} from "../api/reports-api"
 
 // Item types available for filtering
 const ITEM_TYPES = [

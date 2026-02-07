@@ -11,7 +11,7 @@ import {
   Clock,
   AlertCircle,
 } from 'lucide-react'
-import { Checkout } from '../../services/api'
+import { Checkout } from '../../api/api'
 import { useLanguage } from '../../i18n/I18nContext'
 import { formatDate as formatLocalizedDate } from '../../i18n/localization'
 

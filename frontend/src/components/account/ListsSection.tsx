@@ -17,7 +17,7 @@ import {
   Lock,
   Globe,
 } from 'lucide-react'
-import { ReadingList, ReadingListWithItems, ListItem } from '../../services/api'
+import { ReadingList, ReadingListWithItems, ListItem } from '../../api/api'
 
 interface ListsSectionProps {
   lists: ReadingList[]

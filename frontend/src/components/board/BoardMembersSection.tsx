@@ -3,7 +3,7 @@ import { Plus, Edit2, Trash2, Search, Loader2, AlertCircle, Mail, Phone, UserChe
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import BoardMemberForm from './BoardMemberForm'
-import api from '../../services/api'
+import api from '../../api/api'
 
 export interface BoardMember {
   id: number

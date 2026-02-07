@@ -119,6 +119,8 @@ const AcquisitionManagementPage = lazy(() => import('../pages/AcquisitionManagem
 const IndieCatalogPage = lazy(() => import('../pages/IndieCatalogPage'))
 const IndieAuthorRegisterPage = lazy(() => import('../pages/IndieAuthorRegisterPage'))
 const IndieAuthorDashboardPage = lazy(() => import('../pages/IndieAuthorDashboardPage'))
+const IndieAuthorEarningsPage = lazy(() => import('../pages/IndieAuthorEarningsPage'))
+const IndieAuthorAnalyticsPage = lazy(() => import('../pages/IndieAuthorAnalyticsPage'))
 const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
 const StaffIndieReviewPage = lazy(() => import('../pages/StaffIndieReviewPage'))
 const StaffMakerspacePage = lazy(() => import('../pages/StaffMakerspacePage'))
@@ -417,6 +419,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="indie/author/register" element={<IndieAuthorRegisterPage />} />
               <Route path="indie-authors/register" element={<IndieAuthorRegisterPage />} />
               <Route path="indie/dashboard" element={<RequireAuth><IndieAuthorDashboardPage /></RequireAuth>} />
+              <Route path="indie/earnings" element={<RequireAuth><IndieAuthorEarningsPage /></RequireAuth>} />
+              <Route path="indie/analytics" element={<RequireAuth><IndieAuthorAnalyticsPage /></RequireAuth>} />
               <Route path="indie/book/new" element={<RequireAuth><IndieBookFormPage /></RequireAuth>} />
               <Route path="indie-authors/books/new" element={<RequireAuth><IndieBookFormPage /></RequireAuth>} />
               <Route path="indie/book/edit/:id" element={<RequireAuth><IndieBookFormPage /></RequireAuth>} />

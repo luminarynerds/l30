@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react'
 import { Loader2, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { createUser, type CreateUserData } from '../services/staff-api'
+import { createUser, type CreateUserData } from '../api/staff-api'
 import { useAuth } from '../contexts/AuthContext'
 import { AccessibleModal } from './training/AccessibleModal'
 

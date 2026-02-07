@@ -17,7 +17,7 @@ import {
   SIP2Transaction,
   TerminalStats,
   TransactionStats,
-} from "../services/sip2-api"
+} from "../api/sip2-api"
 import {
   Monitor,
   Plus,

@@ -14,7 +14,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import MeetingForm from './MeetingForm'
 import MeetingDetailModal from './MeetingDetailModal'
-import api from '../../services/api'
+import api from '../../api/api'
 
 export interface BoardMeeting {
   id: number
