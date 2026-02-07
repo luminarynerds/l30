@@ -187,10 +187,15 @@ class DeliveryNotificationScheduler:
                 name=patron.full_name
             )
 
-            time_window = self._format_time_window(
-                delivery.scheduled_time_start,
-                delivery.scheduled_time_end
-            )
+            # Format time window for display
+            if delivery.scheduled_time_start and delivery.scheduled_time_end:
+                time_window = f"{delivery.scheduled_time_start} - {delivery.scheduled_time_end}"
+            elif delivery.scheduled_time_start:
+                time_window = f"after {delivery.scheduled_time_start}"
+            elif delivery.scheduled_time_end:
+                time_window = f"before {delivery.scheduled_time_end}"
+            else:
+                time_window = "during business hours"
 
             context = {
                 "patron_name": patron.first_name,
@@ -254,17 +259,3 @@ class DeliveryNotificationScheduler:
 
         return results
 
-    def _format_time_window(
-        self,
-        start: Optional[str],
-        end: Optional[str]
-    ) -> str:
-        """Format time window for display."""
-        if start and end:
-            return f"{start} - {end}"
-        elif start:
-            return f"after {start}"
-        elif end:
-            return f"before {end}"
-        else:
-            return "during business hours"
