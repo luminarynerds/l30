@@ -4,10 +4,12 @@ Seed script for Legal Resources featuring LA County resources.
 
 This script populates:
 - Legal topics (family, housing, etc.)
-- LA County Law Library as a provider
+- LA County legal service providers
 - LASC (LA Superior Court) common forms
 - Legal guides
-- Legal clinics
+- Legal glossary terms
+- Legal clinic schedules
+- Clinic registrations
 """
 import asyncio
 import sys
@@ -21,8 +23,10 @@ from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
 from app.models.legal import (
     LegalTopic, LegalForm, LegalGuide, LegalServiceProvider,
-    LegalClinic, CourtLocation, FormDifficulty, FormStatus,
-    GuideReadingLevel, ProviderType, ClinicStatus, CourtType
+    LegalClinic, LegalClinicRegistration, LegalGlossaryTerm,
+    CourtLocation, FormDifficulty, FormStatus,
+    GuideReadingLevel, ProviderType, ClinicStatus, CourtType,
+    RegistrationStatus
 )
 from app.models.user import User
 from datetime import date, datetime, timedelta
@@ -606,6 +610,483 @@ Contact a legal aid organization immediately. Free help is available for low-inc
     await db.commit()
 
 
+async def seed_glossary_terms(db: AsyncSession, topic_map: dict):
+    """Create legal glossary terms."""
+    print("Seeding legal glossary terms...")
+
+    terms_data = [
+        {
+            "term": "Plaintiff",
+            "slug": "plaintiff",
+            "definition_simple": "The person who starts a court case by suing someone else.",
+            "definition_standard": "The party who initiates a lawsuit by filing a complaint with the court, alleging that the defendant has caused them harm or violated their rights.",
+            "definition_legal": "The party who brings a civil action or suit against another in a court of law.",
+            "pronunciation": "PLAYN-tiff",
+            "related_term_slugs": ["defendant", "complaint", "petitioner"],
+            "usage_example": "Maria was the plaintiff in the small claims case because she filed the lawsuit to recover her security deposit.",
+            "context_notes": "Used in civil cases. In family law, the equivalent term is 'petitioner'.",
+            "translations": {"es": "Demandante", "zh": "原告"},
+            "topic_ids": [],
+        },
+        {
+            "term": "Defendant",
+            "slug": "defendant",
+            "definition_simple": "The person who is being sued or accused in a court case.",
+            "definition_standard": "The party against whom a lawsuit is filed or who is accused of a crime in a criminal proceeding.",
+            "definition_legal": "The party against whom relief or recovery is sought in an action or suit, or the accused in a criminal case.",
+            "pronunciation": "dih-FEN-dunt",
+            "related_term_slugs": ["plaintiff", "respondent"],
+            "usage_example": "The landlord was named as the defendant in the tenant's habitability lawsuit.",
+            "context_notes": "Used in both civil and criminal cases. In family law, the equivalent term is 'respondent'.",
+            "translations": {"es": "Demandado", "zh": "被告"},
+            "topic_ids": [],
+        },
+        {
+            "term": "Petitioner",
+            "slug": "petitioner",
+            "definition_simple": "The person who asks the court for something, like a divorce or restraining order.",
+            "definition_standard": "The party who files a petition with the court requesting judicial action, commonly used in family law and certain civil proceedings.",
+            "definition_legal": "The party presenting a petition to the court; the party who initiates an equity proceeding or who takes an appeal from a judgment.",
+            "pronunciation": "peh-TIH-shun-er",
+            "related_term_slugs": ["respondent", "plaintiff"],
+            "usage_example": "She was the petitioner in the divorce case because she filed the paperwork first.",
+            "context_notes": "Used primarily in family law cases instead of 'plaintiff'.",
+            "translations": {"es": "Peticionario", "zh": "申请人"},
+            "topic_ids": list(filter(None, [topic_map.get("family")])),
+        },
+        {
+            "term": "Respondent",
+            "slug": "respondent",
+            "definition_simple": "The person who responds to a petition filed in court.",
+            "definition_standard": "The party who is required to answer a petition filed in court, commonly used in family law proceedings as the counterpart to the petitioner.",
+            "definition_legal": "The party against whom a petition is filed, especially in family law or appellate proceedings.",
+            "pronunciation": "rih-SPON-dunt",
+            "related_term_slugs": ["petitioner", "defendant"],
+            "usage_example": "Her husband was the respondent in the divorce case because she filed first.",
+            "context_notes": "Used in family law instead of 'defendant'.",
+            "translations": {"es": "Demandado", "zh": "被申请人"},
+            "topic_ids": list(filter(None, [topic_map.get("family")])),
+        },
+        {
+            "term": "Unlawful Detainer",
+            "slug": "unlawful-detainer",
+            "definition_simple": "The legal name for an eviction lawsuit.",
+            "definition_standard": "A legal action filed by a landlord to evict a tenant who remains on the property after the right to occupy has ended, such as after a lease expires or proper notice has been given.",
+            "definition_legal": "A summary proceeding to recover possession of real property from one who holds possession without right, typically a tenant who has defaulted on rent or violated lease terms.",
+            "pronunciation": "un-LAW-ful dih-TAY-ner",
+            "related_term_slugs": ["eviction", "complaint", "defendant"],
+            "usage_example": "The landlord filed an unlawful detainer action after the tenant did not pay rent for two months.",
+            "context_notes": "This is the formal legal term for eviction in California courts.",
+            "translations": {"es": "Retención ilegal", "zh": "非法扣留"},
+            "topic_ids": list(filter(None, [topic_map.get("housing")])),
+        },
+        {
+            "term": "Eviction",
+            "slug": "eviction",
+            "definition_simple": "When a landlord forces a tenant to move out through a court order.",
+            "definition_standard": "The legal process by which a landlord removes a tenant from a rental property, typically through a court action known as an unlawful detainer.",
+            "definition_legal": "The act of depriving a person of possession of lands or tenements held or occupied by that person, pursuant to a lawful court order.",
+            "pronunciation": "ih-VIK-shun",
+            "related_term_slugs": ["unlawful-detainer", "tenant", "landlord"],
+            "usage_example": "The eviction process in California requires the landlord to give proper written notice before filing a lawsuit.",
+            "context_notes": "California law requires specific notices before an eviction can be filed in court.",
+            "translations": {"es": "Desalojo", "zh": "驱逐"},
+            "topic_ids": list(filter(None, [topic_map.get("housing")])),
+        },
+        {
+            "term": "Complaint",
+            "slug": "complaint",
+            "definition_simple": "The first paper filed in a lawsuit that explains what happened and what you want the court to do.",
+            "definition_standard": "The initial document filed by the plaintiff to begin a civil lawsuit, stating the facts of the case and the legal basis for the claim.",
+            "definition_legal": "The initial pleading that sets forth a claim for relief by stating the grounds upon which the court's jurisdiction depends, the plaintiff's claim, and the demand for judgment.",
+            "pronunciation": "kum-PLAYNT",
+            "related_term_slugs": ["plaintiff", "defendant", "petition"],
+            "usage_example": "The attorney helped draft a complaint alleging that the contractor failed to complete the work as agreed.",
+            "context_notes": "In family law cases, the equivalent document is called a 'petition'.",
+            "translations": {"es": "Demanda", "zh": "诉状"},
+            "topic_ids": [],
+        },
+        {
+            "term": "Filing Fee",
+            "slug": "filing-fee",
+            "definition_simple": "The money you pay the court when you file papers.",
+            "definition_standard": "A fee charged by the court when documents are filed, such as a complaint or petition. Fee waivers are available for those who cannot afford to pay.",
+            "definition_legal": "The statutory fee required by the clerk of court for the filing of legal documents and the commencement of legal proceedings.",
+            "pronunciation": "FY-ling fee",
+            "related_term_slugs": ["fee-waiver", "complaint", "petition"],
+            "usage_example": "The filing fee for a divorce petition in California is $435, but you can apply for a fee waiver if you can't afford it.",
+            "context_notes": "Fee waivers are available for low-income individuals. Use form FW-001 in California.",
+            "translations": {"es": "Tarifa de presentación", "zh": "申请费"},
+            "topic_ids": [],
+        },
+        {
+            "term": "Fee Waiver",
+            "slug": "fee-waiver",
+            "definition_simple": "A court order that says you don't have to pay court fees because you can't afford them.",
+            "definition_standard": "A court-granted exemption from paying filing fees and other court costs for individuals who demonstrate financial hardship.",
+            "definition_legal": "An order by the court excusing a party from payment of court fees and costs based on a showing of indigency or financial inability to pay.",
+            "pronunciation": "fee WAY-ver",
+            "related_term_slugs": ["filing-fee"],
+            "usage_example": "She applied for a fee waiver using form FW-001 because her income was below the poverty level.",
+            "context_notes": "In California, you may qualify if you receive public benefits, your income is at or below 125% of the federal poverty level, or you cannot pay basic living expenses.",
+            "translations": {"es": "Exención de tarifas", "zh": "费用减免"},
+            "topic_ids": [],
+        },
+        {
+            "term": "Restraining Order",
+            "slug": "restraining-order",
+            "definition_simple": "A court order that tells someone to stay away from you and not contact you.",
+            "definition_standard": "A court order that prohibits a person from engaging in specific conduct, such as contacting or coming near another person, designed to protect victims of harassment, abuse, or threats.",
+            "definition_legal": "An order issued by a court of competent jurisdiction directing a party to refrain from certain acts, including but not limited to contact, harassment, and proximity to the protected party.",
+            "pronunciation": "rih-STRAY-ning OR-der",
+            "related_term_slugs": ["petitioner", "respondent"],
+            "usage_example": "She obtained a domestic violence restraining order after her ex-partner threatened her.",
+            "context_notes": "In California, there are several types: domestic violence (DV), civil harassment (CH), elder abuse (EA), and workplace violence (WV).",
+            "translations": {"es": "Orden de restricción", "zh": "禁制令"},
+            "topic_ids": list(filter(None, [topic_map.get("family")])),
+        },
+        {
+            "term": "Service of Process",
+            "slug": "service-of-process",
+            "definition_simple": "Officially giving court papers to the other person in your case.",
+            "definition_standard": "The formal delivery of legal documents (such as a complaint or summons) to the opposing party, notifying them of the legal action and giving them an opportunity to respond.",
+            "definition_legal": "The procedure by which a party to a suit gives appropriate notice to the opposing party by delivering formal documents according to the prescribed rules of court.",
+            "pronunciation": "SER-vis of PRAH-ses",
+            "related_term_slugs": ["complaint", "summons"],
+            "usage_example": "Service of process must be completed by someone over 18 who is not a party to the case.",
+            "context_notes": "You cannot serve papers on someone yourself. A friend, process server, or sheriff can do it for you.",
+            "translations": {"es": "Notificación judicial", "zh": "送达程序"},
+            "topic_ids": [],
+        },
+        {
+            "term": "Continuance",
+            "slug": "continuance",
+            "definition_simple": "Postponing a court date to a later time.",
+            "definition_standard": "A postponement or adjournment of a scheduled court hearing or trial to a future date, which may be requested by either party or ordered by the court.",
+            "definition_legal": "The adjournment or postponement of an action pending in a court to a subsequent day of the same or another term.",
+            "pronunciation": "kun-TIN-yoo-uns",
+            "related_term_slugs": [],
+            "usage_example": "The judge granted a continuance so the defendant could have more time to find an attorney.",
+            "context_notes": "Courts may grant or deny continuance requests. Having a good reason increases the chance of approval.",
+            "translations": {"es": "Aplazamiento", "zh": "延期"},
+            "topic_ids": [],
+        },
+    ]
+
+    for term_data in terms_data:
+        result = await db.execute(
+            select(LegalGlossaryTerm).where(LegalGlossaryTerm.slug == term_data["slug"])
+        )
+        existing = result.scalar_one_or_none()
+
+        if not existing:
+            term = LegalGlossaryTerm(**term_data, is_active=True)
+            db.add(term)
+            print(f"  Created glossary term: {term_data['term']}")
+        else:
+            print(f"  Glossary term already exists: {term_data['term']}")
+
+    await db.commit()
+
+
+async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -> list:
+    """Create upcoming legal clinic schedules."""
+    print("Seeding legal clinic schedules...")
+
+    # Get provider IDs for clinic associations
+    result = await db.execute(
+        select(LegalServiceProvider).where(LegalServiceProvider.slug == "lafla")
+    )
+    lafla = result.scalar_one_or_none()
+    lafla_id = lafla.id if lafla else None
+
+    result = await db.execute(
+        select(LegalServiceProvider).where(LegalServiceProvider.slug == "nlsla")
+    )
+    nlsla = result.scalar_one_or_none()
+    nlsla_id = nlsla.id if nlsla else None
+
+    result = await db.execute(
+        select(LegalServiceProvider).where(LegalServiceProvider.slug == "la-county-law-library")
+    )
+    law_library = result.scalar_one_or_none()
+    law_library_id = law_library.id if law_library else None
+
+    # Schedule clinics in the upcoming weeks
+    today = date.today()
+    next_saturday = today + timedelta(days=(5 - today.weekday()) % 7 or 7)
+
+    clinics_data = [
+        {
+            "title": "Eviction Defense Workshop",
+            "topic_id": topic_map.get("housing"),
+            "description": "Free workshop for tenants facing eviction. Attorneys will help you understand your rights and fill out response forms.",
+            "provider_id": lafla_id,
+            "date": next_saturday,
+            "start_time": "10:00",
+            "end_time": "13:00",
+            "timezone": "America/Los_Angeles",
+            "is_virtual": False,
+            "location_name": "LA County Law Library - Main Branch",
+            "location_address": "301 W 1st Street, Los Angeles, CA 90012",
+            "location_room": "Meeting Room A",
+            "capacity": 25,
+            "current_registrations": 8,
+            "registration_required": True,
+            "eligibility_notes": "Open to all LA County tenants facing eviction. No income requirement for workshop attendance.",
+            "what_to_bring": [
+                {"item": "Eviction notice or court papers", "required": True},
+                {"item": "Photo ID", "required": True},
+                {"item": "Lease or rental agreement", "required": False},
+                {"item": "Rent payment receipts", "required": False},
+            ],
+            "languages_available": ["English", "Spanish"],
+            "interpreter_available": True,
+            "wheelchair_accessible": True,
+            "attorney_names": ["Maria Garcia, Esq.", "James Chen, Esq."],
+            "volunteer_count": 3,
+            "status": ClinicStatus.registration_open,
+            "public_notes": "Walk-ins welcome if space is available. Priority given to registered attendees.",
+        },
+        {
+            "title": "Family Law Self-Help Clinic",
+            "topic_id": topic_map.get("family"),
+            "description": "Get help with divorce, custody, child support, and domestic violence restraining orders from volunteer attorneys.",
+            "provider_id": lafla_id,
+            "date": next_saturday + timedelta(days=7),
+            "start_time": "09:00",
+            "end_time": "12:00",
+            "timezone": "America/Los_Angeles",
+            "is_virtual": True,
+            "virtual_link": "https://zoom.us/j/example",
+            "virtual_platform": "Zoom",
+            "capacity": 20,
+            "current_registrations": 5,
+            "registration_required": True,
+            "eligibility_notes": "Open to low-income LA County residents. Income verification may be required for full representation.",
+            "what_to_bring": [
+                {"item": "Any court documents you have received", "required": True},
+                {"item": "Financial information (pay stubs, tax returns)", "required": False},
+                {"item": "Children's birth certificates", "required": False},
+            ],
+            "languages_available": ["English", "Spanish", "Korean"],
+            "interpreter_available": True,
+            "wheelchair_accessible": True,
+            "asl_interpreter": True,
+            "attorney_names": ["Patricia Reyes, Esq."],
+            "volunteer_count": 4,
+            "status": ClinicStatus.registration_open,
+            "public_notes": "Virtual clinic via Zoom. Link will be emailed to registered participants.",
+        },
+        {
+            "title": "Small Claims Court Preparation",
+            "topic_id": topic_map.get("small-claims"),
+            "description": "Learn how to prepare and present your small claims case. Covers filing, serving papers, and what to expect in court.",
+            "provider_id": law_library_id,
+            "date": next_saturday + timedelta(days=14),
+            "start_time": "14:00",
+            "end_time": "16:00",
+            "timezone": "America/Los_Angeles",
+            "is_virtual": False,
+            "location_name": "LA County Law Library - Main Branch",
+            "location_address": "301 W 1st Street, Los Angeles, CA 90012",
+            "location_room": "Conference Room B",
+            "capacity": 30,
+            "current_registrations": 12,
+            "registration_required": False,
+            "eligibility_notes": "Open to the public. No income requirement.",
+            "what_to_bring": [
+                {"item": "Any contracts or agreements related to your dispute", "required": False},
+                {"item": "Evidence (photos, receipts, text messages)", "required": False},
+            ],
+            "languages_available": ["English"],
+            "interpreter_available": False,
+            "wheelchair_accessible": True,
+            "attorney_names": [],
+            "volunteer_count": 2,
+            "status": ClinicStatus.registration_open,
+            "public_notes": "No registration required. First come, first served.",
+        },
+        {
+            "title": "Immigration Rights Know Your Rights Session",
+            "topic_id": topic_map.get("immigration"),
+            "description": "Know your rights regarding immigration enforcement. Learn what to do if ICE comes to your door, your workplace, or stops you.",
+            "provider_id": nlsla_id,
+            "date": next_saturday + timedelta(days=21),
+            "start_time": "18:00",
+            "end_time": "20:00",
+            "timezone": "America/Los_Angeles",
+            "is_virtual": True,
+            "virtual_link": "https://teams.microsoft.com/example",
+            "virtual_platform": "Microsoft Teams",
+            "capacity": 50,
+            "current_registrations": 15,
+            "registration_required": True,
+            "eligibility_notes": "Open to all community members regardless of immigration status.",
+            "what_to_bring": [],
+            "languages_available": ["English", "Spanish"],
+            "interpreter_available": True,
+            "wheelchair_accessible": True,
+            "attorney_names": ["Roberto Alvarez, Esq.", "Linda Park, Esq."],
+            "volunteer_count": 5,
+            "status": ClinicStatus.registration_open,
+            "public_notes": "This is an educational session only. Individual legal advice will not be provided.",
+        },
+        {
+            "title": "Name Change Petition Workshop",
+            "topic_id": topic_map.get("name-change"),
+            "description": "Step-by-step assistance with completing name change petition forms. Attorneys available for questions.",
+            "provider_id": law_library_id,
+            "date": next_saturday + timedelta(days=28),
+            "start_time": "10:00",
+            "end_time": "12:00",
+            "timezone": "America/Los_Angeles",
+            "is_virtual": False,
+            "location_name": "LA County Law Library - Torrance Branch",
+            "location_address": "825 Maple Ave, Torrance, CA 90503",
+            "capacity": 15,
+            "current_registrations": 3,
+            "registration_required": True,
+            "eligibility_notes": "Open to all. Especially helpful for those seeking adult name change or gender marker change.",
+            "what_to_bring": [
+                {"item": "Photo ID", "required": True},
+                {"item": "Birth certificate", "required": False},
+                {"item": "Filing fee ($435) or fee waiver form FW-001", "required": True},
+            ],
+            "languages_available": ["English", "Spanish"],
+            "interpreter_available": False,
+            "wheelchair_accessible": True,
+            "attorney_names": ["Sarah Kim, Esq."],
+            "volunteer_count": 2,
+            "status": ClinicStatus.scheduled,
+            "public_notes": "Registration opens one week before the event.",
+        },
+    ]
+
+    clinic_ids = []
+    for clinic_data in clinics_data:
+        result = await db.execute(
+            select(LegalClinic).where(
+                LegalClinic.title == clinic_data["title"],
+                LegalClinic.date == clinic_data["date"]
+            )
+        )
+        existing = result.scalar_one_or_none()
+
+        if not existing:
+            clinic = LegalClinic(
+                **clinic_data,
+                created_by_id=admin_id,
+            )
+            db.add(clinic)
+            await db.flush()
+            clinic_ids.append(clinic.id)
+            print(f"  Created clinic: {clinic_data['title']} ({clinic_data['date']})")
+        else:
+            clinic_ids.append(existing.id)
+            print(f"  Clinic already exists: {clinic_data['title']}")
+
+    await db.commit()
+    return clinic_ids
+
+
+async def seed_clinic_registrations(db: AsyncSession, clinic_ids: list):
+    """Create sample clinic registrations."""
+    print("Seeding clinic registrations...")
+
+    if not clinic_ids:
+        print("  No clinics available for registrations.")
+        return
+
+    # Sample registrations for the first clinic (Eviction Defense Workshop)
+    first_clinic_id = clinic_ids[0]
+
+    registrations_data = [
+        {
+            "clinic_id": first_clinic_id,
+            "name": "Ana Rodriguez",
+            "email": "ana.r@example.com",
+            "phone": "213-555-0101",
+            "preferred_contact": "email",
+            "status": RegistrationStatus.confirmed,
+            "language_preference": "Spanish",
+            "interpreter_needed": True,
+            "issue_description": "Received 3-day notice to pay or quit. Need help understanding my options.",
+            "confirmation_sent": True,
+        },
+        {
+            "clinic_id": first_clinic_id,
+            "name": "David Chen",
+            "email": "d.chen@example.com",
+            "preferred_contact": "email",
+            "status": RegistrationStatus.confirmed,
+            "language_preference": "English",
+            "interpreter_needed": False,
+            "issue_description": "Landlord is trying to evict me after I complained about mold in the apartment.",
+            "confirmation_sent": True,
+        },
+        {
+            "clinic_id": first_clinic_id,
+            "name": "Maria Santos",
+            "phone": "818-555-0202",
+            "preferred_contact": "phone",
+            "status": RegistrationStatus.pending,
+            "language_preference": "Spanish",
+            "interpreter_needed": True,
+            "issue_description": "Received eviction papers but I don't understand them.",
+            "confirmation_sent": False,
+        },
+    ]
+
+    # Add registrations for the second clinic (Family Law) if available
+    if len(clinic_ids) > 1:
+        second_clinic_id = clinic_ids[1]
+        registrations_data.extend([
+            {
+                "clinic_id": second_clinic_id,
+                "name": "Jennifer Park",
+                "email": "j.park@example.com",
+                "preferred_contact": "email",
+                "status": RegistrationStatus.confirmed,
+                "language_preference": "English",
+                "interpreter_needed": False,
+                "issue_description": "Need help filing for divorce. Married 5 years, no children.",
+                "confirmation_sent": True,
+            },
+            {
+                "clinic_id": second_clinic_id,
+                "name": "Carlos Mendez",
+                "email": "c.mendez@example.com",
+                "phone": "323-555-0303",
+                "preferred_contact": "phone",
+                "status": RegistrationStatus.confirmed,
+                "language_preference": "Spanish",
+                "interpreter_needed": True,
+                "issue_description": "Need help with child custody modification.",
+                "confirmation_sent": True,
+            },
+        ])
+
+    for reg_data in registrations_data:
+        # Check if registration already exists (by name + clinic_id)
+        result = await db.execute(
+            select(LegalClinicRegistration).where(
+                LegalClinicRegistration.clinic_id == reg_data["clinic_id"],
+                LegalClinicRegistration.name == reg_data["name"]
+            )
+        )
+        existing = result.scalar_one_or_none()
+
+        if not existing:
+            registration = LegalClinicRegistration(**reg_data)
+            db.add(registration)
+            print(f"  Created registration: {reg_data['name']}")
+        else:
+            print(f"  Registration already exists: {reg_data['name']}")
+
+    await db.commit()
+
+
 async def main():
     """Main seed function."""
     print("=" * 60)
@@ -628,6 +1109,9 @@ async def main():
             await seed_la_county_providers(db, topic_map, admin_id)
             await seed_lasc_forms(db, topic_map, admin_id)
             await seed_legal_guides(db, topic_map, admin_id)
+            await seed_glossary_terms(db, topic_map)
+            clinic_ids = await seed_legal_clinics(db, topic_map, admin_id)
+            await seed_clinic_registrations(db, clinic_ids)
 
             print("\n" + "=" * 60)
             print("Legal resources seeded successfully!")
