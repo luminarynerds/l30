@@ -15,7 +15,6 @@ from ..core.config import get_settings
 from ..core.email import send_email, COLORS
 from ..models.catalog import CatalogItem
 from ..models.circulation import Checkout, Hold
-from ..models.fine import Fine
 from ..models.notification import (
     NotificationPreferences,
     NotificationQueue,

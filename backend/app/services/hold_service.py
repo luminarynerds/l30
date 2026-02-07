@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 # From circulation_config - uses time_config
 from ..core.circulation_config import HOLD_EXPIRY_DAYS
 from ..models.catalog import CatalogItem, ItemStatus
-from ..models.circulation import Hold, HoldStatus, Checkout, CheckoutStatus
+from ..models.circulation import Hold, HoldStatus
 
 logger = logging.getLogger(__name__)
 
