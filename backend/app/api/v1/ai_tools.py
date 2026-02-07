@@ -19,6 +19,7 @@ from ...core.database import get_db
 from ...models.ai_tools import AITool
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
+from .dependencies import require_admin
 
 router = APIRouter(prefix="/ai-tools", tags=["ai-tools"])
 
@@ -122,20 +123,6 @@ class AIToolUpdate(BaseModel):
     in_library_only: Optional[bool] = None
     requires_auth: Optional[bool] = None
     sort_order: Optional[int] = Field(default=None, ge=0)
-
-
-# ============================================================================
-# Helper Functions
-# ============================================================================
-
-
-def require_admin(user: User) -> User:
-    """Require admin role"""
-    if user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
-        )
-    return user
 
 
 async def get_ollama_base_url(db: AsyncSession) -> str:
