@@ -11,15 +11,15 @@ dependencies = [
     "alembic>=1.13.1",
     "asyncpg>=0.29.0",
     "psycopg2-binary>=2.9.9",
-    "python-jose[cryptography]>=3.4.0",  # CVE-2024-33663, CVE-2024-33664, CVE-2025-61152
+    "python-jose[cryptography]>=3.4.0",  # DEPRECATED: has CVEs (CVE-2024-33663, CVE-2024-33664, CVE-2025-61152) - migrate to PyJWT
     "passlib>=1.7.4",
-    "bcrypt==4.0.1",
+    "bcrypt==4.0.1",  # Pinned: passlib 1.7.x incompatible with bcrypt>=4.1
     "python-multipart>=0.0.6",
     "pydantic[email]>=2.5.3",
     "pydantic-settings>=2.1.0",
     "redis>=5.0.1",
     "httpx>=0.26.0",
-    "email-validator>=2.1.0",
+    # email-validator removed: transitive dep of pydantic[email], not imported directly
     "slowapi>=0.1.9",
     "rapidfuzz>=3.0.0",
     "pymarc>=5.0.0",
@@ -29,8 +29,8 @@ dependencies = [
     "sentry-sdk>=1.40.0",
     "python-json-logger>=2.0.7",
     "cryptography>=43.0.1",
-    "urllib3>=2.6.3",
-    "requests>=2.32.4",
+    # urllib3 removed: transitive dep of httpx/other packages, never imported directly
+    # requests removed: not imported in app code; httpx is the HTTP client used throughout
     "apscheduler>=3.10.0",
     "aiofiles>=23.0.0",
     "paramiko>=3.4.0",
