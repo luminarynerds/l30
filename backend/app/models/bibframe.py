@@ -149,6 +149,8 @@ class AuthoritySource(str, Enum):
     ISSN = "issn"           # International Standard Serial Number
     DOI = "doi"             # Digital Object Identifier
     OCLC = "oclc"           # OCLC WorldCat number
+    NDLSH = "ndlsh"         # National Diet Library Subject Headings (Japan)
+    JPNO = "jpno"           # Japanese National Bibliography Number
 
 
 # ============================================================================
@@ -527,6 +529,14 @@ class BibframeContributor(Base):
     birth_date = Column(String(20), nullable=True)
     death_date = Column(String(20), nullable=True)
 
+    # Japanese name support
+    family_name_kanji = Column(String(255), nullable=True)  # e.g., "手塚"
+    given_name_kanji = Column(String(255), nullable=True)  # e.g., "治虫"
+    family_name_hiragana = Column(String(255), nullable=True)  # e.g., "てづか"
+    given_name_hiragana = Column(String(255), nullable=True)  # e.g., "はるむし"
+    name_order = Column(String(20), nullable=True, default="family_given")  # family_given or given_family
+    romanization_system = Column(String(20), nullable=True, default="hepburn")  # hepburn, nihon, kunrei
+
     # Organization-specific fields
     organization_type = Column(String(100), nullable=True)  # e.g., "publisher", "government"
     place = Column(String(255), nullable=True)
@@ -724,6 +734,8 @@ class AuthorityLink(Base):
             AuthoritySource.ISSN: "urn:issn:{id}",
             AuthoritySource.DOI: "https://doi.org/{id}",
             AuthoritySource.OCLC: "https://www.worldcat.org/oclc/{id}",
+            AuthoritySource.NDLSH: "https://id.ndl.go.jp/auth/ndlsh/{id}",
+            AuthoritySource.JPNO: "https://id.ndl.go.jp/jpno/{id}",
         }
         template = uri_templates.get(self.source, "urn:{source}:{id}")
         return template.format(id=self.authority_id, source=self.source.value if self.source else "unknown")
