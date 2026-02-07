@@ -352,6 +352,10 @@ from .series_management import (
     SeriesPopularity, SeriesType, NotificationTrigger, WaitlistStatus,
     RecommendationReason
 )
+from .work_relationships import (
+    WorkRelationship, CrossFormatDiscovery, FormatSuggestion,
+    RelationshipType, RelationshipDirection
+)
 from .manga_cataloging import (
     MangaCatalogingTemplate, MangaVolumeRecord
 )
