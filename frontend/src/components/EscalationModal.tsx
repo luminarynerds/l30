@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { X, Mail, Phone, MapPin, Clock } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { createSupportTicket } from '@/services/support-api'
+import { createSupportTicket } from '@/api/support-api'
 import { isApiError } from '@/lib/api-client'
 
 interface EscalationModalProps {

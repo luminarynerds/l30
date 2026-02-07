@@ -18,7 +18,7 @@ import { BrowserRouter } from "react-router-dom"
 const mockApiGet = vi.fn()
 const mockApiPut = vi.fn()
 
-vi.mock("../../services/api", () => ({
+vi.mock("../../api/api", () => ({
   default: {
     get: (...args: unknown[]) => mockApiGet(...args),
     put: (...args: unknown[]) => mockApiPut(...args),

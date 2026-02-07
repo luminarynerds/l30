@@ -14,7 +14,7 @@ import {
   RevenueReport,
   PopularEquipmentItem,
   IncidentSummaryReport
-} from "../services/reports-api"
+} from "../api/reports-api"
 import {
   BarChart, Bar, PieChart as RePieChart, Pie, Cell, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend

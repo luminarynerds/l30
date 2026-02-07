@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { ArrowLeft, CheckCircle, Clock, QrCode, AlertCircle, Share2 } from 'lucide-react';
-import { walkInRoomsApi } from '../../services/walk-in-rooms-api';
+import { walkInRoomsApi } from '../../api/walk-in-rooms-api';
 import QRCodeGenerator from './QRCodeGenerator';
 
 interface Room {

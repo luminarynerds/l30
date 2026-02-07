@@ -8,7 +8,7 @@ import {
   formatServiceName,
   formatContentType,
   formatDuration,
-} from '../services/streaming-api'
+} from '../api/streaming-api'
 import {
   Play,
   Smartphone,

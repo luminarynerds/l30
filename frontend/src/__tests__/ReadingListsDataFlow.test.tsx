@@ -17,7 +17,7 @@ import { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AccountPage from '../pages/AccountPage'
 import { AuthProvider } from '../contexts/AuthContext'
-import * as collectionsApi from '../services/collections-api'
+import * as collectionsApi from '../api/collections-api'
 
 // Mock data
 const mockReadingLists = [
@@ -99,7 +99,7 @@ afterEach(() => {
 })
 
 // Mock the API module
-vi.mock('../services/api', () => ({
+vi.mock('../api/api', () => ({
   getMyCheckouts: vi.fn().mockResolvedValue([]),
   getMyHolds: vi.fn().mockResolvedValue([]),
   getMyHistory: vi.fn().mockResolvedValue([]),

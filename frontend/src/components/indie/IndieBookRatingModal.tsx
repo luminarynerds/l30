@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AccessibleModal } from '../training/AccessibleModal';
 import { Button } from '@/components/ui/Button';
-import api from '@/services/api';
+import api from '@/api/api';
 import { Star, AlertCircle, CheckCircle } from 'lucide-react';
 
 interface IndieBookRatingModalProps {

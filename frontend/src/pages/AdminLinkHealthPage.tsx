@@ -67,7 +67,7 @@ import {
   type BulkCheckResponse,
   type PlatformStatus,
   type AlertSeverity,
-} from "@/services/link-health-api"
+} from "@/api/link-health-api"
 
 type ViewMode = "overview" | "broken" | "degraded" | "alerts" | "history" | "config"
 

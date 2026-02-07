@@ -41,7 +41,7 @@ import {
   CostConfig,
   CostSummary,
   PatronRequiringPrint,
-} from "../services/print-notices-api"
+} from "../api/print-notices-api"
 
 type TabId = "queue" | "batches" | "history" | "costs" | "patrons"
 

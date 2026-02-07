@@ -52,7 +52,7 @@ import {
   type CheckoutReturn,
   type MaintenanceType,
   type MaintenanceComplete,
-} from "../services/equipment-api"
+} from "../api/equipment-api"
 
 type TabId = "equipment" | "checkouts" | "reservations" | "maintenance" | "alerts" | "reports"
 

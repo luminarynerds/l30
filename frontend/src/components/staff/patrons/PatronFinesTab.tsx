@@ -1,6 +1,6 @@
 import React, { useState } from "react"
 import { DollarSign } from "lucide-react"
-import { Patron } from "../../../services/api"
+import { Patron } from "../../../api/api"
 import { FinePaymentModal } from "./FinePaymentModal"
 
 interface PatronFinesTabProps {

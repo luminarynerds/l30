@@ -10,7 +10,7 @@ import {
   CardApplicationStatus,
   CardApplicationStats,
   CardApplicationReview,
-} from '@/services/card-applications-api'
+} from '@/api/card-applications-api'
 
 function StatusBadge({ status }: { status: CardApplicationStatus }) {
   const styles = {

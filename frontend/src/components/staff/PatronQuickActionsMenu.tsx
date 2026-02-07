@@ -18,7 +18,7 @@ import {
   StarOff,
   ExternalLink,
 } from 'lucide-react'
-import type { Patron } from '@/services/staff-api'
+import type { Patron } from '@/api/staff-api'
 import toast from 'react-hot-toast'
 
 // ==================== Types ====================

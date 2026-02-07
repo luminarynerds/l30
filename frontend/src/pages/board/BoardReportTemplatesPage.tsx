@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Plus, Edit2, Trash2, Star, Loader2 } from "lucide-react";
-import api from "../../services/api";
+import api from "../../api/api";
 import toast from "react-hot-toast";
 
 interface ReportTemplate {

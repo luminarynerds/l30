@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import Layout from "../../components/Layout"
 
 // Mock the API module to prevent real API calls
-vi.mock("../../services/api", () => ({
+vi.mock("../../api/api", () => ({
   default: {
     get: vi.fn().mockResolvedValue({ data: null }),
     put: vi.fn().mockResolvedValue({ data: null }),

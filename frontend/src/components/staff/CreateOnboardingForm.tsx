@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { onboardingApi } from '@/services/onboarding-api';
+import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2 } from 'lucide-react';
 
 interface CreateOnboardingFormProps {

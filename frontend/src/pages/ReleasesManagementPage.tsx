@@ -31,8 +31,8 @@ import {
   type LibrarianReleaseItem,
   type Author,
   type AuthorCreate,
-} from '../services/releases-api'
-import { getVendors, getFunds, type Vendor, type Fund } from '../services/acquisition-api'
+} from '../api/releases-api'
+import { getVendors, getFunds, type Vendor, type Fund } from '../api/acquisition-api'
 
 type ActiveTab = 'releases' | 'authors' | 'settings'
 

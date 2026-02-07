@@ -10,7 +10,7 @@ import {
   Download,
   ExternalLink,
 } from 'lucide-react'
-import type { Event } from '@/services/api'
+import type { Event } from '@/api/api'
 import { clsx } from '@/utils/helpers'
 import {
   downloadICalEvent,

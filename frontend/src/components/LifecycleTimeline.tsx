@@ -26,7 +26,7 @@ import {
   FileQuestion,
   type LucideIcon,
 } from 'lucide-react'
-import { LifecycleEvent, LifecycleEventType } from '../services/api'
+import { LifecycleEvent, LifecycleEventType } from '../api/api'
 
 interface LifecycleTimelineProps {
   events: LifecycleEvent[]

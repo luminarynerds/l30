@@ -4,7 +4,7 @@ import {
   Target, TrendingUp, Clock, Plus,
   ChevronDown, ChevronUp,  Trash2, BarChart3
 } from "lucide-react";
-import api from "../services/api";
+import api from "../api/api";
 import toast from "react-hot-toast";
 
 interface Metric {

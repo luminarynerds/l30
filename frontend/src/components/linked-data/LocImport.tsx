@@ -24,7 +24,7 @@ import {
   importFromLoc,
   type LocSearchResult,
   type LocImportResult,
-} from '@/services/linked-data-api'
+} from '@/api/linked-data-api'
 import { useTranslation } from '@/i18n/I18nContext'
 
 interface LocImportProps {

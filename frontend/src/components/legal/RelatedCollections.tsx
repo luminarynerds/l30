@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react'
-import { LegalCollection } from '@/services/legal-api'
+import { LegalCollection } from '@/api/legal-api'
 
 interface RelatedCollectionsProps {
   relatedCollections: LegalCollection[]

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { getEvents } from '@/services/api'
-import { searchCatalog } from '@/services/catalog-api'
+import { getEvents } from '@/api/api'
+import { searchCatalog } from '@/api/catalog-api'
 import {
   BookOpen, Calendar, Monitor, Briefcase,
   CreditCard, ArrowRight,

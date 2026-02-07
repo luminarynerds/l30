@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
-import api from "../../services/api";
+import api from "../../api/api";
 
 interface BoardMeeting {
   id: number;

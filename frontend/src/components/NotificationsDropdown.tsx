@@ -5,7 +5,7 @@ import {
   CheckCheck, ExternalLink, Loader2
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import api from '../services/api'
+import api from '../api/api'
 
 // Notification types and their corresponding icons/colors
 const notificationConfig: Record<string, { icon: React.ElementType; colorClass: string; bgClass: string }> = {

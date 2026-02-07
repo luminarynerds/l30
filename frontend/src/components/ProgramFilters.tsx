@@ -1,5 +1,5 @@
 import { Filter, X, Search, ArrowUpDown, Sun, Snowflake, BookOpen, PartyPopper } from 'lucide-react'
-import { ReadingProgramFilters } from '@/services/api'
+import { ReadingProgramFilters } from '@/api/api'
 
 export type SortOption = 'popular' | 'newest' | 'ending_soon' | 'alphabetical'
 

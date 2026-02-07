@@ -4,7 +4,7 @@ import {
   PatronCheckout,
   Hold,
   PatronStatistics,
-} from "../../../services/api"
+} from "../../../api/api"
 import {
   Fine,
   PaymentPlan,
@@ -22,7 +22,7 @@ import {
   AccountSettingsUpdate,
   EstateOutstandingResponse,
   MarkDeceasedRequest,
-} from "../../../services/staff-api"
+} from "../../../api/staff-api"
 import {
   PatronNote,
   PatronMessage,
@@ -30,10 +30,10 @@ import {
   NoteCategory,
   MessageType,
   MessageChannel,
-} from "../../../services/patron-communication-api"
-import { PatronActivity, PatronActivityListResponse } from "../../../services/staff-api"
-import { PatronFamilyResponse } from "../../../services/staff-api"
-import { StaffDeletionEligibility } from "../../../services/privacy-api"
+} from "../../../api/patron-communication-api"
+import { PatronActivity, PatronActivityListResponse } from "../../../api/staff-api"
+import { PatronFamilyResponse } from "../../../api/staff-api"
+import { StaffDeletionEligibility } from "../../../api/privacy-api"
 
 interface PatronDetail extends Patron {
   checkouts?: PatronCheckout[]

@@ -14,7 +14,7 @@ import {
   Square,
 } from "lucide-react"
 import { BulkOperationsPanel, useBulkSelection, type BulkAction, type BulkOperationResult } from "../../../components/staff"
-import { Patron } from "../../../services/api"
+import { Patron } from "../../../api/api"
 import { usePatronManagement } from "./PatronManagementContext"
 
 interface PatronSearchProps {

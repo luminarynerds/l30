@@ -1,5 +1,5 @@
 import { BookOpen, Calendar, Target, Users, CheckCircle, Sun, Snowflake, PartyPopper, Pause, Clock, TrendingUp, Flame, type LucideIcon } from 'lucide-react'
-import { ReadingProgram, ReadingRegistration } from '@/services/api'
+import { ReadingProgram, ReadingRegistration } from '@/api/api'
 
 interface ProgramCardProps {
   program: ReadingProgram

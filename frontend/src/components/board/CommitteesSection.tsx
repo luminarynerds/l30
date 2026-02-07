@@ -13,7 +13,7 @@ import {
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import CommitteeForm from './CommitteeForm'
-import api from '../../services/api'
+import api from '../../api/api'
 
 export interface CommitteeMember {
   id: number

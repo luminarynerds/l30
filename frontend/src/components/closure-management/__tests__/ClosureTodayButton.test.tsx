@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { CloseTodayButton } from '../CloseTodayButton'
 
 // Mock the API call
-jest.mock('../../../services/branch-api', () => ({
+jest.mock('../../../api/branch-api', () => ({
   createBranchClosure: jest.fn(),
 }))
 

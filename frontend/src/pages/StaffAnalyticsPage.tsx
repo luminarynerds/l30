@@ -70,7 +70,7 @@ import {
   type FineAgingData,
   type PaymentMethodData,
   type WaivedFineData,
-} from "../services/analytics-api"
+} from "../api/analytics-api"
 
 type AnalyticsTab = "circulation" | "popular" | "fines" | "patrons" | "collection"
 
