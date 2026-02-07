@@ -74,11 +74,7 @@ function saveToStorage<T>(key: string, value: T): void {
 
 function removeFromStorage(key: string): void {
   if (!safeLocalStorage()) return
-  try {
-    localStorage.removeItem(key)
-  } catch {
-    // Silently fail
-  }
+  localStorage.removeItem(key)
 }
 
 export function useEventPersonalization() {

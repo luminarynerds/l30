@@ -88,7 +88,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
   const [viewMode, setViewMode] = useState<"health" | "privacy" | "moderation" | "settings">("health")
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !["ADMIN", "SUPER_ADMIN"].includes(user.role)))) {
+    if (!authLoading && (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role))) {
       toast.error("Admin access required")
       navigate("/account")
     }
@@ -215,7 +215,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
     return <></>
   }
 

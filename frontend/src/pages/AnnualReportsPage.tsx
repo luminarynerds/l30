@@ -23,7 +23,7 @@ const currentYear = new Date().getFullYear()
 const FISCAL_YEARS = Array.from({ length: 10 }, (_, i) => currentYear - i)
 
 export default function AnnualReportsPage(): React.ReactElement {
-  const { user, token, isAuthenticated } = useAuth()
+  const { user, token } = useAuth()
   const [reports, setReports] = useState<AnnualReport[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [showGenerateModal, setShowGenerateModal] = useState(false)
@@ -33,7 +33,7 @@ export default function AnnualReportsPage(): React.ReactElement {
 
   // Check authentication
   useEffect(() => {
-    if (!isAuthenticated || !user) {
+    if (!user) {
       toast.error('Authentication required')
       return
     }
@@ -44,7 +44,7 @@ export default function AnnualReportsPage(): React.ReactElement {
     }
 
     loadReports()
-  }, [isAuthenticated, user])
+  }, [user])
 
   const loadReports = async () => {
     if (!token) return

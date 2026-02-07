@@ -18,7 +18,7 @@ export const RubricViewer: React.FC<Props> = ({
   compact = false,
 }) => {
   const criteria = rubric.criteria || [];
-  const levels = Object.keys(rubric.level_labels || {}).sort((a, b) => Number(b) - Number(a));
+  const levels = Object.keys(rubric.level_labels).sort((a, b) => Number(b) - Number(a));
 
   if (criteria.length === 0) {
     return (

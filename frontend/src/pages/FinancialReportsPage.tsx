@@ -19,7 +19,7 @@ interface Fund {
 }
 
 export default function FinancialReportsPage(): React.ReactElement {
-  const { user, token, isAuthenticated } = useAuth()
+  const { user, token } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
   const [fines, setFines] = useState<FinancialData[]>([])
   const [funds, setFunds] = useState<Fund[]>([])
@@ -27,12 +27,12 @@ export default function FinancialReportsPage(): React.ReactElement {
   const [totalExpenses, setTotalExpenses] = useState(0)
 
   useEffect(() => {
-    if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+    if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
       toast.error('Admin access required')
       return
     }
     loadFinancialData()
-  }, [isAuthenticated, user])
+  }, [user])
 
   const loadFinancialData = async () => {
     if (!token) return
@@ -43,9 +43,10 @@ export default function FinancialReportsPage(): React.ReactElement {
       if (finesRes.ok) {
         try {
           const data = await finesRes.json()
-          setFines(data.items || [])
-          const revenue = data.items?.reduce((sum: number, item: FinancialData) => sum + item.revenue, 0) || 0
-          const expenses = data.items?.reduce((sum: number, item: FinancialData) => sum + item.expenses, 0) || 0
+          const items = data.items || []
+          setFines(items)
+          const revenue = items.reduce((sum: number, item: FinancialData) => sum + item.revenue, 0)
+          const expenses = items.reduce((sum: number, item: FinancialData) => sum + item.expenses, 0)
           setTotalRevenue(revenue)
           setTotalExpenses(expenses)
         } catch (parseErr) {
@@ -107,7 +108,7 @@ export default function FinancialReportsPage(): React.ReactElement {
     a.click()
   }
 
-  if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+  if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

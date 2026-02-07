@@ -165,7 +165,7 @@ class FAQChatbotService:
                 best_score = similarity
                 best_match = entry
 
-        if best_match and isinstance(best_match, KnowledgeEntry):
+        if best_match:
             confidence = int(best_score * 100)
             return (best_match, None, confidence)
 

@@ -181,11 +181,10 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
       }
     }
 
-    try {
-      const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token')
 
-      // Prepare request body based on action type
-      let body: any = {}
+    // Prepare request body based on action type
+    let body: any = {}
 
       if (action.action_type === 'waive') {
         body = { waive_reason: inputValue }
@@ -218,9 +217,6 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
       }
 
       return await response.json()
-    } catch (error) {
-      throw error
-    }
   }
 
   return (
