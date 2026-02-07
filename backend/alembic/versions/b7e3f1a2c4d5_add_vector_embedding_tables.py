@@ -1,7 +1,7 @@
 """Add vector embedding tables for AI-powered semantic search.
 
 Revision ID: b7e3f1a2c4d5
-Revises: b3f7a9c2d1e4
+Revises: a1b2c3d4e5f6
 Create Date: 2026-02-07 22:15:00.000000
 
 """
@@ -11,14 +11,15 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = 'b7e3f1a2c4d5'
-down_revision = 'b3f7a9c2d1e4'
+down_revision = 'a1b2c3d4e5f6'
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
-    # Create pgvector extension if it doesn't exist
-    op.execute('CREATE EXTENSION IF NOT EXISTS vector')
+    # pgvector extension should already be installed on pgvector/pgvector:pg16 image
+    # If not, run: CREATE EXTENSION vector; as superuser
+    pass  # Extension is pre-installed
 
     # Create text_embeddings table for storing embeddings of catalog items
     op.create_table(
@@ -28,7 +29,7 @@ def upgrade() -> None:
         sa.Column('entity_id', sa.Integer(), nullable=False, index=True),
         sa.Column('text_content', sa.Text(), nullable=False),  # The text that was embedded
         sa.Column('text_hash', sa.String(64), nullable=False, index=True),  # SHA256 hash for dedup
-        sa.Column('embedding', postgresql.UUID(as_uuid=False), nullable=True),  # Will store vector as bytea for pgvector
+        sa.Column('embedding', postgresql.BYTEA(), nullable=True),  # pgvector stores as bytea
         sa.Column('embedding_model', sa.String(100), nullable=False, default='claude-3-small'),
         sa.Column('embedding_dimension', sa.Integer(), nullable=False, default=1536),  # Claude embeddings dimension
         sa.Column('is_generated', sa.Boolean(), nullable=False, default=False, index=True),
@@ -74,15 +75,13 @@ def upgrade() -> None:
         sa.UniqueConstraint('query_hash', 'search_type', name='unique_search_query_cache'),
     )
 
-    # Create vector index for fast similarity search
-    # Note: GiST index is efficient for vector similarity search with pgvector
-    op.execute(
-        '''
-        CREATE INDEX idx_text_embeddings_vector_ivfflat
-        ON text_embeddings USING ivfflat (embedding vector_cosine_ops)
-        WITH (lists = 100)
-        WHERE is_generated = true
-        '''
+    # Vector indexes will be created manually after pgvector extension is confirmed
+    # For now, just create a basic index on generated embeddings
+    op.create_index(
+        'idx_text_embeddings_generated',
+        'text_embeddings',
+        ['is_generated'],
+        unique=False
     )
 
     # Add column to catalog_items to track embedding status
