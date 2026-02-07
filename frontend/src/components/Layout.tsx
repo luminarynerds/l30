@@ -16,6 +16,7 @@ import NotificationsDropdown from './NotificationsDropdown'
 import Footer from './Footer'
 import HeaderSearch from './HeaderSearch'
 import LibraryStatusBanner from './LibraryStatusBanner'
+import SystemStatusBanner from './SystemStatusBanner'
 import NavigationProgress from './NavigationProgress'
 import { PanicAlertSystem } from './PanicAlertSystem'
 import { clsx } from '../utils/helpers'
@@ -526,6 +527,9 @@ export default function Layout(): React.ReactElement {
             </div>
           </div>
         </header>
+
+        {/* System Status Banner - transparent health display */}
+        <SystemStatusBanner />
 
         {/* Library Status Banner - shows below header */}
         <LibraryStatusBanner />

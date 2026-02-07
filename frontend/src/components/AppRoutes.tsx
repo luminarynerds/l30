@@ -198,6 +198,7 @@ const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 const CareersPage = lazy(() => import('../pages/CareersPage'))
 // System Status page
 const StatusPage = lazy(() => import('../pages/StatusPage'))
+const SystemStatusPage = lazy(() => import('../pages/SystemStatusPage'))
 // Material Cost Transparency page
 const MaterialCostComparisonPage = lazy(() => import('../pages/MaterialCostComparisonPage'))
 // Banned Books / Intellectual Freedom pages
@@ -321,6 +322,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="privacy" element={<PrivacyPage />} />
               <Route path="terms" element={<TermsOfServicePage />} />
               <Route path="status" element={<StatusPage />} />
+              <Route path="system-status" element={<SystemStatusPage />} />
               {/* Learning routes */}
               <Route path="learn" element={<LearnPage />} />
               <Route path="learn/catalog" element={<LearnCatalogPage />} />
