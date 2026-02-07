@@ -291,6 +291,16 @@ class CatalogMARCService:
             Field(tag="245", indicators=[indicator1, str(nonfiling)], subfields=title_subfields)
         )
 
+        # 250 - Edition Statement
+        if item.edition:
+            record.add_field(
+                Field(
+                    tag="250",
+                    indicators=[" ", " "],
+                    subfields=[Subfield(code="a", value=item.edition)],
+                )
+            )
+
         # 260/264 - Publication Information
         if item.publisher or item.publication_year:
             pub_subfields = []
@@ -303,6 +313,16 @@ class CatalogMARCService:
                 record.add_field(
                     Field(tag="264", indicators=[" ", "1"], subfields=pub_subfields)
                 )
+
+        # 490 - Series Statement
+        if item.series_name:
+            series_subfields = [Subfield(code="a", value=item.series_name)]
+            if item.series_number:
+                series_subfields.append(Subfield(code="v", value=item.series_number))
+
+            record.add_field(
+                Field(tag="490", indicators=["1", " "], subfields=series_subfields)
+            )
 
         # 300 - Physical Description
         extent_parts = []
