@@ -43,9 +43,10 @@ export default function FinancialReportsPage(): React.ReactElement {
       if (finesRes.ok) {
         try {
           const data = await finesRes.json()
-          setFines(data.items || [])
-          const revenue = data.items?.reduce((sum: number, item: FinancialData) => sum + item.revenue, 0) || 0
-          const expenses = data.items?.reduce((sum: number, item: FinancialData) => sum + item.expenses, 0) || 0
+          const items = data.items || []
+          setFines(items)
+          const revenue = items.reduce((sum: number, item: FinancialData) => sum + item.revenue, 0)
+          const expenses = items.reduce((sum: number, item: FinancialData) => sum + item.expenses, 0)
           setTotalRevenue(revenue)
           setTotalExpenses(expenses)
         } catch (parseErr) {

@@ -71,7 +71,6 @@ export function debounce<T extends (...args: unknown[]) => unknown>(
  * Capitalize first letter of a string
  */
 export function capitalize(str: string): string {
-  if (!str) return ''
   return str.charAt(0).toUpperCase() + str.slice(1)
 }
 

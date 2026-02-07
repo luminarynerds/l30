@@ -43,7 +43,7 @@ export const RubricAssessment: React.FC<Props> = ({
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
 
   const criteria = rubric.criteria || [];
-  const levels = Object.keys(rubric.level_labels || {}).sort((a, b) => Number(b) - Number(a));
+  const levels = Object.keys(rubric.level_labels).sort((a, b) => Number(b) - Number(a));
 
   // Calculate current score
   const calculateScore = useCallback(() => {

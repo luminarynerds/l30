@@ -130,11 +130,7 @@ export default function Footer() {
   const [isSubscribing, setIsSubscribing] = useState(false)
   const [subscribeStatus, setSubscribeStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [newsletterDismissed, setNewsletterDismissed] = useState(() => {
-    try {
-      return localStorage.getItem('newsletterDismissed') === 'true'
-    } catch {
-      return false
-    }
+    return localStorage.getItem('newsletterDismissed') === 'true'
   })
 
   // Get current library status with softer language
@@ -179,11 +175,7 @@ export default function Footer() {
 
   const dismissNewsletter = () => {
     setNewsletterDismissed(true)
-    try {
-      localStorage.setItem('newsletterDismissed', 'true')
-    } catch {
-      // Ignore
-    }
+    localStorage.setItem('newsletterDismissed', 'true')
   }
 
   const googleMapsUrl = 'https://www.google.com/maps/search/?api=1&query=123+Main+Street+Little+Schitt+Creek+SN+12345'
