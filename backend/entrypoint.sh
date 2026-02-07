@@ -10,7 +10,7 @@ MAX_RETRIES=10
 RETRY_COUNT=0
 
 while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    if alembic upgrade head 2>/dev/null; then
+    if alembic upgrade heads 2>/dev/null; then
         echo "✅ Database migrations applied successfully"
         break
     fi
