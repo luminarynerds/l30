@@ -35,7 +35,8 @@ from . import (
     staff_medical_emergency_alerts, staff_outreach, staff_patrons_account,
     staff_picks, staff_reports, staff_rooms, staff_tech_booking, state_compliance,
     storytime, strategic, streaming, support, system_status, task_batching,
-    tech_booking, threat_response, training, unified_search, users,
+    tech_booking, threat_response, training, unified_compliance_audit,
+    unified_search, users,
     walk_in_rooms, z3950_cataloging
 )
 
@@ -149,6 +150,7 @@ def register_compliance_routers(app: FastAPI) -> None:
     app.include_router(cipa_compliance.router, prefix="/api/v1")
     app.include_router(state_compliance.router, prefix="/api/v1")
     app.include_router(privacy.router, prefix="/api/v1")
+    app.include_router(unified_compliance_audit.router, prefix="/api/v1")
 
 
 def register_community_routers(app: FastAPI) -> None:
