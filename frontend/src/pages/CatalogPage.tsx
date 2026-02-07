@@ -278,11 +278,21 @@ function ItemCard({
             </span>
             <span className={clsx(
               'text-xs px-2 py-1 rounded',
-              item.status === 'available'
-                ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
+              item.status === 'available' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
+                : item.status === 'on_hold' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
+                : item.status === 'in_transit' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
+                : item.status === 'on_order' || item.status === 'in_processing' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
+                : item.status === 'lost' || item.status === 'missing' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
+                : item.status === 'reference' || item.status === 'restricted' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200'
+                : item.status === 'withdrawn' || item.status === 'damaged' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200'
                 : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'
             )}>
-              {item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}
+              {
+                { available: 'Available', checked_out: 'Checked Out', on_hold: 'On Hold', in_transit: 'In Transit',
+                  on_order: 'On Order', in_processing: 'In Processing', missing: 'Missing', lost: 'Lost',
+                  damaged: 'Damaged', withdrawn: 'Withdrawn', reference: 'Reference', restricted: 'Restricted',
+                }[item.status] || item.status.replace('_', ' ')
+              }
             </span>
 
             {/* Reading time estimate */}
@@ -948,6 +958,15 @@ export default function CatalogPage(): React.ReactElement {
                 <option value="available">Available Now</option>
                 <option value="checked_out">Checked Out</option>
                 <option value="on_hold">On Hold</option>
+                <option value="in_transit">In Transit</option>
+                <option value="on_order">On Order</option>
+                <option value="in_processing">In Processing</option>
+                <option value="missing">Missing</option>
+                <option value="lost">Lost</option>
+                <option value="damaged">Damaged</option>
+                <option value="withdrawn">Withdrawn</option>
+                <option value="reference">Reference</option>
+                <option value="restricted">Restricted</option>
               </select>
             </div>
           </div>
