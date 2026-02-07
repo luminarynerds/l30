@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, AlertTriangle, Lock, ArrowLeft, Download, Star, Share2, MessageSquare, Info } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -54,18 +54,6 @@ export default function CourseDetailPage() {
   const [prerequisites, setPrerequisites] = useState<PrerequisitesStatus | null>(null);
   const [loadingPrereqs, setLoadingPrereqs] = useState(false);
 
-  // Ref to track review submission timeout for cleanup
-  const reviewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Cleanup timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (reviewTimeoutRef.current) {
-        clearTimeout(reviewTimeoutRef.current);
-      }
-    };
-  }, []);
-
   useEffect(() => {
     if (id) {
       // Fetch course details - public endpoint for patron-level courses
@@ -96,18 +84,19 @@ export default function CourseDetailPage() {
         });
       }
 
-      // Fetch course reviews (mock data for now - in production this would be a real API)
-      // Simulating API response with mock data
-      setRatingSummary({
-        average_rating: 4.5,
-        total_reviews: 12,
-        rating_distribution: { 5: 7, 4: 3, 3: 1, 2: 1, 1: 0 }
+      // Fetch course reviews from API
+      api.get(`/api/v1/learning/courses/${id}/reviews`).then(data => {
+        if (data.summary) {
+          setRatingSummary(data.summary);
+        }
+        if (data.reviews) {
+          setReviews(data.reviews);
+        }
+      }).catch(() => {
+        // Reviews endpoint may not exist yet - show empty state
+        setRatingSummary(null);
+        setReviews([]);
       });
-      setReviews([
-        { id: 1, user_name: 'Sarah M.', rating: 5, comment: 'Excellent course! Very well structured and easy to follow. The neurodivergent-friendly approach really helped me stay focused.', created_at: '2024-12-15' },
-        { id: 2, user_name: 'James K.', rating: 4, comment: 'Great content, learned a lot. Would love to see more interactive exercises.', created_at: '2024-12-10' },
-        { id: 3, user_name: 'Maria L.', rating: 5, comment: 'The multiple format options (audio, visual, text) made this so accessible. Highly recommend!', created_at: '2024-12-05' },
-      ]);
     } else { setLoading(false); }
   }, [id, isAuthenticated]);
 
@@ -117,9 +106,12 @@ export default function CourseDetailPage() {
       return;
     }
     setSubmittingReview(true);
-    // In production, this would be an API call
-    // Store timeout in ref for cleanup on unmount
-    reviewTimeoutRef.current = setTimeout(() => {
+    try {
+      await api.post(`/api/v1/learning/courses/${id}/reviews`, {
+        rating: userRating,
+        comment: userComment,
+      });
+      // Optimistically update the UI
       const newReview: CourseReview = {
         id: Date.now(),
         user_name: 'You',
@@ -136,9 +128,12 @@ export default function CourseDetailPage() {
       setShowReviewForm(false);
       setUserRating(0);
       setUserComment('');
-      setSubmittingReview(false);
       toast.success('Thank you for your review!');
-    }, 500);
+    } catch {
+      toast.error('Unable to submit review. Please try again.');
+    } finally {
+      setSubmittingReview(false);
+    }
   };
 
   const handleShareCertificate = async () => {
