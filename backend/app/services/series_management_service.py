@@ -135,15 +135,19 @@ class SeriesManagementService:
     def get_patron_books_in_series(
         self, user_id: int, series_title: str
     ) -> List[PatronReadingHistory]:
-        """Get all books patron has read in a specific series."""
-        series_works = self.db.query(SeriesReadingOrder).filter(
-            SeriesReadingOrder.series_title == series_title
-        ).all()
-        work_ids = [s.bibframe_work_id for s in series_works]
+        """Get all books patron has read in a specific series.
 
-        return self.db.query(PatronReadingHistory).filter(
-            PatronReadingHistory.user_id == user_id,
-            PatronReadingHistory.bibframe_work_id.in_(work_ids)
+        Uses a single JOIN query instead of two sequential queries
+        to eliminate the extra round-trip.
+        """
+        return self.db.query(PatronReadingHistory).join(
+            SeriesReadingOrder,
+            PatronReadingHistory.bibframe_work_id == SeriesReadingOrder.bibframe_work_id,
+        ).filter(
+            and_(
+                PatronReadingHistory.user_id == user_id,
+                SeriesReadingOrder.series_title == series_title,
+            )
         ).all()
 
     def mark_book_as_favorite(self, user_id: int, bibframe_work_id: int) -> PatronReadingHistory:
