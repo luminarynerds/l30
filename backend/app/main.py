@@ -1,3 +1,4 @@
+import sentry_sdk
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -152,8 +153,8 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
     )
 
 
-# Security headers middleware (runs last, added first)
-app.add_middleware(SecurityHeadersMiddleware)
+# Configure all middleware (CORS, security headers, logging, etc.)
+configure_middleware(app)
 
 # Caching headers middleware - adds Cache-Control headers for efficient caching
 app.add_middleware(CachingHeadersMiddleware)
@@ -194,7 +195,6 @@ app.add_middleware(
 
 # Register all API routers via the registry module
 register_all_routers(app)
-
 
 @app.on_event("startup")
 async def startup_event():

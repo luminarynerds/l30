@@ -41,6 +41,193 @@ from .auth import get_current_user
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
 
+def _escape_ilike(value: str) -> str:
+    """Escape SQL ILIKE special characters to prevent injection."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+async def _execute_catalog_search(
+    db: AsyncSession,
+    q: str | None = None,
+    title: str | None = None,
+    author: str | None = None,
+    subject: str | None = None,
+    publication_year: int | None = None,
+    item_type: ItemType | None = None,
+    status: ItemStatus | None = None,
+    year_min: int | None = None,
+    year_max: int | None = None,
+    location: str | None = None,
+    cataloging_status: CatalogingStatus | None = None,
+    sensitivity_level: SensitivityLevel | None = None,
+    is_new: bool = False,
+    sort_by: str | None = None,
+    sort_direction: str | None = None,
+    page: int = 1,
+    per_page: int = 20,
+    current_user: User | None = None,
+) -> dict:
+    """Shared catalog search logic used by all list/search endpoints.
+
+    Handles query building, security filtering, pagination, caching,
+    and response formatting in one place.
+    """
+    # Build cache key from all parameters
+    cache_key = make_cache_key(
+        "catalog:search",
+        query=q,
+        title=title,
+        author=author,
+        subject=subject,
+        publication_year=publication_year,
+        item_type=item_type.value if item_type else None,
+        status=status.value if status else None,
+        year_min=year_min,
+        year_max=year_max,
+        location=location,
+        cataloging_status=cataloging_status.value if cataloging_status else None,
+        sensitivity_level=sensitivity_level.value if sensitivity_level else None,
+        is_new=is_new,
+        sort_by=sort_by,
+        sort_direction=sort_direction,
+        page=page,
+        per_page=per_page,
+        user_role=current_user.role.value if current_user else None,
+    )
+
+    cached_result = await get_cached(cache_key)
+    if cached_result:
+        return cached_result
+
+    query = select(CatalogItem)
+    count_query = select(func.count(CatalogItem.id))
+
+    # Full-text search across multiple fields
+    if q:
+        search = f"%{_escape_ilike(q)}%"
+        search_filter = or_(
+            CatalogItem.title.ilike(search),
+            CatalogItem.author.ilike(search),
+            CatalogItem.description.ilike(search),
+            CatalogItem.artist.ilike(search),
+            CatalogItem.director.ilike(search),
+            CatalogItem.isbn.ilike(search),
+            CatalogItem.subjects.ilike(search),
+            CatalogItem.brand.ilike(search),
+        )
+        query = query.where(search_filter)
+        count_query = count_query.where(search_filter)
+
+    # Individual field filters
+    if title:
+        pattern = f"%{_escape_ilike(title)}%"
+        query = query.where(CatalogItem.title.ilike(pattern))
+        count_query = count_query.where(CatalogItem.title.ilike(pattern))
+
+    if author:
+        pattern = f"%{_escape_ilike(author)}%"
+        query = query.where(CatalogItem.author.ilike(pattern))
+        count_query = count_query.where(CatalogItem.author.ilike(pattern))
+
+    if subject:
+        pattern = f"%{_escape_ilike(subject)}%"
+        query = query.where(CatalogItem.subjects.ilike(pattern))
+        count_query = count_query.where(CatalogItem.subjects.ilike(pattern))
+
+    if publication_year is not None:
+        query = query.where(CatalogItem.publication_year == publication_year)
+        count_query = count_query.where(CatalogItem.publication_year == publication_year)
+
+    if item_type:
+        query = query.where(CatalogItem.item_type == item_type)
+        count_query = count_query.where(CatalogItem.item_type == item_type)
+
+    if status:
+        query = query.where(CatalogItem.status == status)
+        count_query = count_query.where(CatalogItem.status == status)
+
+    if year_min is not None:
+        query = query.where(CatalogItem.publication_year >= year_min)
+        count_query = count_query.where(CatalogItem.publication_year >= year_min)
+    if year_max is not None:
+        query = query.where(CatalogItem.publication_year <= year_max)
+        count_query = count_query.where(CatalogItem.publication_year <= year_max)
+
+    if location:
+        pattern = f"%{_escape_ilike(location)}%"
+        query = query.where(CatalogItem.location.ilike(pattern))
+        count_query = count_query.where(CatalogItem.location.ilike(pattern))
+
+    # Cataloging status filter - role-based visibility
+    if cataloging_status:
+        query = query.where(CatalogItem.cataloging_status == cataloging_status)
+        count_query = count_query.where(CatalogItem.cataloging_status == cataloging_status)
+    else:
+        if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
+            query = query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+            count_query = count_query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+
+    # Sensitivity level filter - role-based access control
+    if sensitivity_level:
+        query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
+        count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
+    else:
+        if not current_user:
+            query = query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+            count_query = count_query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+        elif current_user.role == UserRole.PATRON:
+            query = query.where(
+                (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
+                (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
+            )
+            count_query = count_query.where(
+                (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
+                (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
+            )
+
+    # New arrivals filter
+    if is_new:
+        from datetime import datetime, timedelta, timezone
+        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
+        query = query.where(CatalogItem.created_at >= thirty_days_ago)
+        count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    offset = (page - 1) * per_page
+
+    # Sorting
+    sort_column = CatalogItem.title
+    if sort_by == "title":
+        sort_column = CatalogItem.title
+    elif sort_by == "author":
+        sort_column = CatalogItem.author
+    elif sort_by == "year":
+        sort_column = CatalogItem.publication_year
+    elif sort_by == "relevance":
+        sort_column = CatalogItem.id
+
+    if sort_direction == "asc":
+        query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
+    else:
+        query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    response_data = {
+        "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "pages": (total + per_page - 1) // per_page,
+    }
+
+    await set_cached(cache_key, response_data, ttl_seconds=300)
+    return response_data
+
+
 async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
     """Dependency that requires the user to have staff or admin role."""
     if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
@@ -326,108 +513,14 @@ async def list_catalog_root(
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(lambda: None),
 ):
-    """List all catalog items with optional filtering. Root endpoint - delegates to /items."""
-    query = select(CatalogItem)
-    count_query = select(func.count(CatalogItem.id))
-
-    # Search filter
-    if q:
-        # SECURITY: Escape SQL ILIKE special characters to prevent injection
-        # Replace % and _ with escaped versions to treat them as literals
-        q_escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        search = f"%{q_escaped}%"
-        search_filter = or_(
-            CatalogItem.title.ilike(search),
-            CatalogItem.author.ilike(search),
-            CatalogItem.description.ilike(search),
-        )
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
-
-    # Title filter
-    if title:
-        title_escaped = title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.title.ilike(f"%{title_escaped}%"))
-        count_query = count_query.where(CatalogItem.title.ilike(f"%{title_escaped}%"))
-
-    # Author filter
-    if author:
-        author_escaped = author.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.author.ilike(f"%{author_escaped}%"))
-        count_query = count_query.where(CatalogItem.author.ilike(f"%{author_escaped}%"))
-
-    # Subject filter
-    if subject:
-        subject_escaped = subject.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.subjects.ilike(f"%{subject_escaped}%"))
-        count_query = count_query.where(CatalogItem.subjects.ilike(f"%{subject_escaped}%"))
-
-    # Year filters
-    if publication_year:
-        query = query.where(CatalogItem.publication_year == publication_year)
-        count_query = count_query.where(CatalogItem.publication_year == publication_year)
-
-    if year_min:
-        query = query.where(CatalogItem.publication_year >= year_min)
-        count_query = count_query.where(CatalogItem.publication_year >= year_min)
-
-    if year_max:
-        query = query.where(CatalogItem.publication_year <= year_max)
-        count_query = count_query.where(CatalogItem.publication_year <= year_max)
-
-    # Type filter
-    if item_type:
-        query = query.where(CatalogItem.item_type == item_type)
-        count_query = count_query.where(CatalogItem.item_type == item_type)
-
-    # Status filter
-    if status:
-        query = query.where(CatalogItem.status == status)
-        count_query = count_query.where(CatalogItem.status == status)
-
-    # Location filter
-    if location:
-        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-        count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-
-    # New arrivals filter
-    if is_new:
-        from datetime import datetime, timedelta
-        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
-        query = query.where(CatalogItem.created_at >= thirty_days_ago)
-        count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
-
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    offset = (page - 1) * per_page
-
-    # Apply sorting
-    sort_column = CatalogItem.id  # Default sort
-    if sort_by == "title":
-        sort_column = CatalogItem.title
-    elif sort_by == "author":
-        sort_column = CatalogItem.author
-    elif sort_by == "year":
-        sort_column = CatalogItem.publication_year
-    # For relevance, keep default id sort (could be improved with full-text search scoring)
-
-    if sort_direction == "asc":
-        query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
-    else:
-        query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
-
-    result = await db.execute(query)
-    items = result.scalars().all()
-
-    total_pages = (total + per_page - 1) // per_page if per_page > 0 else 0
-    return CatalogPaginatedResponse(
-        items=items,
-        total=total,
-        page=page,
-        per_page=per_page,
-        pages=total_pages,
+    """List all catalog items with optional filtering. Root endpoint - delegates to shared search logic."""
+    return await _execute_catalog_search(
+        db=db, q=q, title=title, author=author, subject=subject,
+        publication_year=publication_year, item_type=item_type, status=status,
+        year_min=year_min, year_max=year_max, location=location,
+        cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
+        is_new=is_new, sort_by=sort_by, sort_direction=sort_direction,
+        page=page, per_page=per_page, current_user=current_user,
     )
 
 
@@ -455,183 +548,15 @@ async def list_catalog_items(
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(lambda: None),
 ):
-    """List all catalog items with optional filtering. Alias for the search endpoint."""
-    # Build cache key from search parameters
-    cache_key = make_cache_key(
-        "catalog:search",
-        query=q,
-        title=title,
-        author=author,
-        subject=subject,
-        publication_year=publication_year,
-        item_type=item_type.value if item_type else None,
-        status=status.value if status else None,
-        year_min=year_min,
-        year_max=year_max,
-        location=location,
-        cataloging_status=cataloging_status.value if cataloging_status else None,
-        sensitivity_level=sensitivity_level.value if sensitivity_level else None,
-        is_new=is_new,
-        sort_by=sort_by,
-        sort_direction=sort_direction,
-        page=page,
-        per_page=per_page,
-        user_role=current_user.role.value if current_user else None,
+    """List all catalog items with optional filtering."""
+    return await _execute_catalog_search(
+        db=db, q=q, title=title, author=author, subject=subject,
+        publication_year=publication_year, item_type=item_type, status=status,
+        year_min=year_min, year_max=year_max, location=location,
+        cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
+        is_new=is_new, sort_by=sort_by, sort_direction=sort_direction,
+        page=page, per_page=per_page, current_user=current_user,
     )
-
-    # Check cache first
-    cached_result = await get_cached(cache_key)
-    if cached_result:
-        return cached_result
-
-    query = select(CatalogItem)
-    count_query = select(func.count(CatalogItem.id))
-
-    # Search filter
-    if q:
-        # SECURITY: Escape SQL ILIKE special characters to prevent injection
-        # Replace % and _ with escaped versions to treat them as literals
-        q_escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        search = f"%{q_escaped}%"
-        search_filter = or_(
-            CatalogItem.title.ilike(search),
-            CatalogItem.author.ilike(search),
-            CatalogItem.description.ilike(search),
-            CatalogItem.artist.ilike(search),
-            CatalogItem.director.ilike(search),
-            CatalogItem.isbn.ilike(search),
-            CatalogItem.subjects.ilike(search),
-            CatalogItem.brand.ilike(search),
-        )
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
-
-    # Individual field filters
-    if title:
-        # SECURITY: Escape SQL ILIKE special characters
-        title_escaped = title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.title.ilike(f"%{title_escaped}%"))
-        count_query = count_query.where(CatalogItem.title.ilike(f"%{title_escaped}%"))
-
-    if author:
-        # SECURITY: Escape SQL ILIKE special characters
-        author_escaped = author.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.author.ilike(f"%{author_escaped}%"))
-        count_query = count_query.where(CatalogItem.author.ilike(f"%{author_escaped}%"))
-
-    if subject:
-        # SECURITY: Escape SQL ILIKE special characters
-        subject_escaped = subject.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.subjects.ilike(f"%{subject_escaped}%"))
-        count_query = count_query.where(CatalogItem.subjects.ilike(f"%{subject_escaped}%"))
-
-    if publication_year is not None:
-        query = query.where(CatalogItem.publication_year == publication_year)
-        count_query = count_query.where(CatalogItem.publication_year == publication_year)
-
-    # Type filter
-    if item_type:
-        query = query.where(CatalogItem.item_type == item_type)
-        count_query = count_query.where(CatalogItem.item_type == item_type)
-
-    # Status filter
-    if status:
-        query = query.where(CatalogItem.status == status)
-        count_query = count_query.where(CatalogItem.status == status)
-
-    # Publication year range filter
-    if year_min is not None:
-        query = query.where(CatalogItem.publication_year >= year_min)
-        count_query = count_query.where(CatalogItem.publication_year >= year_min)
-    if year_max is not None:
-        query = query.where(CatalogItem.publication_year <= year_max)
-        count_query = count_query.where(CatalogItem.publication_year <= year_max)
-
-    # Location filter
-    if location:
-        # SECURITY: Escape SQL ILIKE special characters to prevent injection
-        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-        count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-
-    # Cataloging status filter - applies role-based visibility rules
-    if cataloging_status:
-        query = query.where(CatalogItem.cataloging_status == cataloging_status)
-        count_query = count_query.where(CatalogItem.cataloging_status == cataloging_status)
-    else:
-        # By default, hide UNCATALOGED items from public/patron users, allow for staff/admin
-        if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-            query = query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
-            count_query = count_query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
-
-    # Sensitivity level filter - applies role-based access control
-    if sensitivity_level:
-        query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
-        count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
-    else:
-        # Apply role-based sensitivity filtering
-        if not current_user:
-            # Public user: only see PUBLIC items
-            query = query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
-            count_query = count_query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
-        elif current_user.role == UserRole.PATRON:
-            # Patron: see PUBLIC and SENSITIVE items (but not CONFIDENTIAL)
-            query = query.where(
-                (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
-                (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
-            )
-            count_query = count_query.where(
-                (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
-                (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
-            )
-        # STAFF and ADMIN can see all sensitivity levels (no filter applied)
-
-    # New arrivals filter (last 30 days)
-    if is_new:
-        from datetime import datetime, timedelta, timezone
-
-        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
-        query = query.where(CatalogItem.created_at >= thirty_days_ago)
-        count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
-
-    # Get total count
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    # Pagination
-    offset = (page - 1) * per_page
-
-    # Apply sorting
-    sort_column = CatalogItem.title  # Default sort
-    if sort_by == "title":
-        sort_column = CatalogItem.title
-    elif sort_by == "author":
-        sort_column = CatalogItem.author
-    elif sort_by == "year":
-        sort_column = CatalogItem.publication_year
-    elif sort_by == "relevance":
-        sort_column = CatalogItem.id  # Relevance defaults to id order
-
-    if sort_direction == "asc":
-        query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
-    else:
-        query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
-
-    result = await db.execute(query)
-    items = result.scalars().all()
-
-    response_data = {
-        "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page,
-    }
-
-    # Cache the result for 5 minutes
-    await set_cached(cache_key, response_data, ttl_seconds=300)
-
-    return response_data
 
 
 @router.get("/books", response_model=CatalogPaginatedResponse)
@@ -888,186 +813,25 @@ async def search_catalog(
     year_min: int | None = Query(None, description="Minimum publication year"),
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
+    cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status"),
+    sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(lambda: None),
 ):
-    # Build cache key from search parameters
-    cache_key = make_cache_key(
-        "catalog:search",
-        query=q,
-        title=title,
-        author=author,
-        subject=subject,
-        publication_year=publication_year,
-        item_type=item_type.value if item_type else None,
-        status=status.value if status else None,
-        year_min=year_min,
-        year_max=year_max,
-        location=location,
-        is_new=is_new,
-        sort_by=sort_by,
-        sort_direction=sort_direction,
-        page=page,
-        per_page=per_page,
+    """Search catalog items with filtering, caching, and role-based access control."""
+    return await _execute_catalog_search(
+        db=db, q=q, title=title, author=author, subject=subject,
+        publication_year=publication_year, item_type=item_type, status=status,
+        year_min=year_min, year_max=year_max, location=location,
+        cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
+        is_new=is_new, sort_by=sort_by, sort_direction=sort_direction,
+        page=page, per_page=per_page, current_user=current_user,
     )
-
-    # Check cache first
-    cached_result = await get_cached(cache_key)
-    if cached_result:
-        return cached_result
-
-    query = select(CatalogItem)
-    count_query = select(func.count(CatalogItem.id))
-
-    # Search filter
-    if q:
-        # SECURITY: Escape SQL ILIKE special characters to prevent injection
-        # Replace % and _ with escaped versions to treat them as literals
-        q_escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        search = f"%{q_escaped}%"
-        search_filter = or_(
-            CatalogItem.title.ilike(search),
-            CatalogItem.author.ilike(search),
-            CatalogItem.description.ilike(search),
-            CatalogItem.artist.ilike(search),
-            CatalogItem.director.ilike(search),
-            CatalogItem.isbn.ilike(search),
-            CatalogItem.subjects.ilike(search),
-            CatalogItem.brand.ilike(search),
-        )
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
-
-    # Individual field filters
-    if title:
-        # SECURITY: Escape SQL ILIKE special characters
-        title_escaped = title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.title.ilike(f"%{title_escaped}%"))
-        count_query = count_query.where(CatalogItem.title.ilike(f"%{title_escaped}%"))
-
-    if author:
-        # SECURITY: Escape SQL ILIKE special characters
-        author_escaped = author.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.author.ilike(f"%{author_escaped}%"))
-        count_query = count_query.where(CatalogItem.author.ilike(f"%{author_escaped}%"))
-
-    if subject:
-        # SECURITY: Escape SQL ILIKE special characters
-        subject_escaped = subject.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.subjects.ilike(f"%{subject_escaped}%"))
-        count_query = count_query.where(CatalogItem.subjects.ilike(f"%{subject_escaped}%"))
-
-    if publication_year is not None:
-        query = query.where(CatalogItem.publication_year == publication_year)
-        count_query = count_query.where(CatalogItem.publication_year == publication_year)
-
-    # Type filter
-    if item_type:
-        query = query.where(CatalogItem.item_type == item_type)
-        count_query = count_query.where(CatalogItem.item_type == item_type)
-
-    # Status filter
-    if status:
-        query = query.where(CatalogItem.status == status)
-        count_query = count_query.where(CatalogItem.status == status)
-
-    # Publication year range filter
-    if year_min is not None:
-        query = query.where(CatalogItem.publication_year >= year_min)
-        count_query = count_query.where(CatalogItem.publication_year >= year_min)
-    if year_max is not None:
-        query = query.where(CatalogItem.publication_year <= year_max)
-        count_query = count_query.where(CatalogItem.publication_year <= year_max)
-
-    # Location filter
-    if location:
-        # SECURITY: Escape SQL ILIKE special characters to prevent injection
-        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-        count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-
-    # Cataloging status filter - applies role-based visibility rules
-    if cataloging_status:
-        query = query.where(CatalogItem.cataloging_status == cataloging_status)
-        count_query = count_query.where(CatalogItem.cataloging_status == cataloging_status)
-    else:
-        # By default, hide UNCATALOGED items from public/patron users, allow for staff/admin
-        if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-            query = query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
-            count_query = count_query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
-
-    # Sensitivity level filter - applies role-based access control
-    if sensitivity_level:
-        query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
-        count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
-    else:
-        # Apply role-based sensitivity filtering
-        if not current_user:
-            # Public user: only see PUBLIC items
-            query = query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
-            count_query = count_query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
-        elif current_user.role == UserRole.PATRON:
-            # Patron: see PUBLIC and SENSITIVE items (but not CONFIDENTIAL)
-            query = query.where(
-                (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
-                (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
-            )
-            count_query = count_query.where(
-                (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
-                (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
-            )
-        # STAFF and ADMIN can see all sensitivity levels (no filter applied)
-
-    # New arrivals filter (last 30 days)
-    if is_new:
-        from datetime import datetime, timedelta, timezone
-
-        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
-        query = query.where(CatalogItem.created_at >= thirty_days_ago)
-        count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
-
-    # Get total count
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    # Pagination
-    offset = (page - 1) * per_page
-
-    # Apply sorting
-    sort_column = CatalogItem.title  # Default sort
-    if sort_by == "title":
-        sort_column = CatalogItem.title
-    elif sort_by == "author":
-        sort_column = CatalogItem.author
-    elif sort_by == "year":
-        sort_column = CatalogItem.publication_year
-    elif sort_by == "relevance":
-        sort_column = CatalogItem.id  # Relevance defaults to id order
-
-    if sort_direction == "asc":
-        query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
-    else:
-        query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
-
-    result = await db.execute(query)
-    items = result.scalars().all()
-
-    response_data = {
-        "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page,
-    }
-
-    # Cache the result for 5 minutes
-    await set_cached(cache_key, response_data, ttl_seconds=300)
-
-    return response_data
 
 
 @router.get("/barcode/{barcode}", response_model=CatalogItemResponse)
