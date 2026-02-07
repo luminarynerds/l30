@@ -73,7 +73,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
   const [processingHoldId, setProcessingHoldId] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }

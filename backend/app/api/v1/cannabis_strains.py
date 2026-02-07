@@ -1789,7 +1789,7 @@ async def get_discussions__thread_id__replies(
 
     # Fetch paginated replies from the thread
     # The replies are already loaded via relationships on the thread object
-    replies = thread.replies if hasattr(thread, 'replies') else []
+    replies = thread.replies
 
     # Apply pagination manually since replies are already in memory
     start_idx = (page - 1) * per_page
@@ -1901,7 +1901,7 @@ async def get_lists__list_id__strains(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
 
     # Extract strains from list items
-    strains = [item.strain for item in strain_list.items] if hasattr(strain_list, 'items') else []
+    strains = [item.strain for item in strain_list.items]
 
     # Apply pagination
     start_idx = (page - 1) * per_page

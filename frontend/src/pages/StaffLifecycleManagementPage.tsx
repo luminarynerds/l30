@@ -72,7 +72,7 @@ const STAGE_COLORS: Record<LifecycleStage, { bg: string; text: string; border: s
 type ViewMode = "search" | "timeline" | "stages" | "stats"
 
 export default function StaffLifecycleManagementPage(): React.ReactElement {
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
 
   // View state
@@ -97,11 +97,11 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
 
   // Auth check
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, user, navigate])
 
   // Search handler
   const handleSearch = useCallback(async () => {
@@ -195,7 +195,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || user.role === "PATRON") {
+  if (!user || user.role === "PATRON") {
     return <></>
   }
 

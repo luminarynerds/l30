@@ -69,7 +69,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
   const pageSize = 20
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !["ADMIN", "SUPER_ADMIN", "DIRECTOR", "LEGAL"].includes(user.role)))) {
+    if (!authLoading && (!user || !["ADMIN", "SUPER_ADMIN", "DIRECTOR", "LEGAL"].includes(user.role))) {
       toast.error("Director or Legal access required")
       navigate("/account")
     }
@@ -190,7 +190,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || !["ADMIN", "SUPER_ADMIN", "DIRECTOR", "LEGAL"].includes(user.role)) {
+  if (!user || !["ADMIN", "SUPER_ADMIN", "DIRECTOR", "LEGAL"].includes(user.role)) {
     return <></>
   }
 

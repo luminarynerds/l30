@@ -13,14 +13,14 @@ import AdminProgramForm from '@/components/AdminProgramForm'
 import toast from 'react-hot-toast'
 
 export default function AdminReadingProgramsPage(): React.ReactElement {
-  const { user, token, isAuthenticated } = useAuth()
+  const { user, token } = useAuth()
   const queryClient = useQueryClient()
   const [showForm, setShowForm] = useState(false)
   const [editingProgram, setEditingProgram] = useState<unknown>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null)
 
   // Check authorization
-  if (!isAuthenticated || !user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
+  if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

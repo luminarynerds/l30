@@ -157,11 +157,7 @@ export function usePrinterPreferences(): UsePrinterPreferencesReturn {
   const clearPreferences = useCallback(() => {
     setPreferences(DEFAULT_PREFERENCES)
     if (isStorageAvailable()) {
-      try {
-        localStorage.removeItem(STORAGE_KEY)
-      } catch {
-        // Silent fail
-      }
+      localStorage.removeItem(STORAGE_KEY)
     }
   }, [])
 
