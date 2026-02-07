@@ -98,17 +98,20 @@ export default function StaffHoldShelfPage(): React.ReactElement {
       })
       setPullList(response)
 
-      // Load capacity status if we have a selected location or default branch
-      if (selectedLocation && user?.id) {
-        // Use a default branch ID for now (would need to be passed from context in production)
-        const branchId = 1 // This would come from user context
-        const capacityResponse = await fetchApi(
-          `/api/v1/circulation/holds/shelf-capacity/${branchId}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        )
-        setCapacityStatus(capacityResponse)
+      // Load capacity status using the selected location
+      if (selectedLocation) {
+        try {
+          const capacityResponse = await fetchApi(
+            `/api/v1/circulation/holds/shelf-capacity?location=${encodeURIComponent(selectedLocation)}`,
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          )
+          setCapacityStatus(capacityResponse)
+        } catch {
+          // Shelf capacity endpoint may not support location param yet
+          setCapacityStatus(null)
+        }
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to load pull list")
