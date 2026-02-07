@@ -1,0 +1,799 @@
+/**
+ * SystemStatusPage - Transparent system health dashboard
+ *
+ * Public page showing current system status, active issues,
+ * estimated fix times, and recent recoveries.
+ * Staff see additional details: health metrics, paper backups,
+ * offline mode controls, and notification management.
+ *
+ * Philosophy: Honesty about tech problems reduces stress.
+ * Don't blame staff for tech failures.
+ */
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '../contexts/AuthContext'
+import {
+  Activity,
+  AlertTriangle,
+  Bell,
+  BellOff,
+  CheckCircle,
+  Clock,
+  CloudOff,
+  Database,
+  FileText,
+  Gauge,
+  HardDrive,
+  Printer,
+  RefreshCw,
+  Server,
+  Shield,
+  WifiOff,
+  Wrench,
+  Zap,
+} from 'lucide-react'
+import {
+  getSystemStatus,
+  getRecentRecoveries,
+  getDegradationInfo,
+  getHealthMetrics,
+  getStaffNotifications,
+  acknowledgeNotification,
+  getPaperBackups,
+  getOfflineModeStatus,
+  startOfflineMode,
+  endOfflineMode,
+  reportIssue,
+  resolveIssue,
+} from '../services/system-status-api'
+import type {
+  SystemStatusLevel,
+  StaffNotification,
+  HealthMetric,
+  PaperBackupProcedure,
+} from '../services/system-status-api'
+import toast from 'react-hot-toast'
+
+const STATUS_POLL_INTERVAL = 30_000
+
+export default function SystemStatusPage() {
+  const { user, token } = useAuth()
+  const isStaff = user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)
+  const queryClient = useQueryClient()
+
+  // Public data
+  const { data: status, isLoading } = useQuery({
+    queryKey: ['system-status'],
+    queryFn: getSystemStatus,
+    refetchInterval: STATUS_POLL_INTERVAL,
+  })
+
+  const { data: recoveries } = useQuery({
+    queryKey: ['system-recoveries'],
+    queryFn: () => getRecentRecoveries(24),
+    refetchInterval: 60_000,
+  })
+
+  const { data: degradation } = useQuery({
+    queryKey: ['system-degradation'],
+    queryFn: getDegradationInfo,
+    refetchInterval: STATUS_POLL_INTERVAL,
+  })
+
+  const { data: offlineStatus } = useQuery({
+    queryKey: ['offline-mode-status'],
+    queryFn: getOfflineModeStatus,
+    refetchInterval: STATUS_POLL_INTERVAL,
+  })
+
+  if (isLoading) {
+    return (
+      <div className="max-w-4xl mx-auto p-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-gray-200 rounded w-1/3" />
+          <div className="h-32 bg-gray-200 rounded" />
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto p-6 space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">System Status</h1>
+        <p className="text-gray-600 mt-1">
+          Transparent, real-time information about our systems.
+        </p>
+      </div>
+
+      {/* Current Status Banner */}
+      <StatusOverview status={status} offlineActive={offlineStatus?.offline_mode_active || false} />
+
+      {/* Active Issues */}
+      {status?.active_issues && status.active_issues.length > 0 && (
+        <ActiveIssuesSection
+          issues={status.active_issues}
+          isStaff={!!isStaff}
+          token={token || ''}
+        />
+      )}
+
+      {/* Degradation Info */}
+      {degradation?.degraded && (
+        <DegradationSection degradation={degradation} />
+      )}
+
+      {/* Staff-only sections */}
+      {isStaff && token && (
+        <>
+          <StaffNotificationsSection token={token} />
+          <HealthMetricsSection token={token} />
+          <OfflineModeSection token={token} offlineStatus={offlineStatus} />
+          <PaperBackupsSection token={token} />
+          <ReportIssueSection token={token} />
+        </>
+      )}
+
+      {/* Recent Recoveries */}
+      {recoveries?.recoveries && recoveries.recoveries.length > 0 && (
+        <RecoveriesSection recoveries={recoveries.recoveries} />
+      )}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Status Overview
+// ---------------------------------------------------------------------------
+
+function StatusOverview({
+  status,
+  offlineActive,
+}: {
+  status: ReturnType<typeof getSystemStatus> extends Promise<infer T> ? T | undefined : never
+  offlineActive: boolean
+}) {
+  const config = getStatusConfig(status?.status || 'operational')
+
+  return (
+    <div className={`rounded-lg border-2 ${config.border} ${config.bg} p-6`}>
+      <div className="flex items-center gap-3">
+        <div className={`w-4 h-4 rounded-full ${config.dot}`} />
+        <h2 className={`text-xl font-semibold ${config.text}`}>{config.label}</h2>
+      </div>
+      <p className={`mt-2 ${config.subtext}`}>{status?.message}</p>
+
+      {offlineActive && (
+        <div className="mt-3 flex items-center gap-2 text-amber-700 bg-amber-50 rounded px-3 py-2">
+          <CloudOff className="w-4 h-4" aria-hidden="true" />
+          <span className="text-sm font-medium">
+            Offline mode is active. Paper backup procedures are in use.
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function getStatusConfig(level: SystemStatusLevel) {
+  const configs: Record<string, { border: string; bg: string; dot: string; text: string; subtext: string; label: string }> = {
+    operational: { border: 'border-green-300', bg: 'bg-green-50', dot: 'bg-green-500', text: 'text-green-800', subtext: 'text-green-700', label: 'All Systems Operational' },
+    slow: { border: 'border-yellow-300', bg: 'bg-yellow-50', dot: 'bg-yellow-500', text: 'text-yellow-800', subtext: 'text-yellow-700', label: 'Running Slow Today' },
+    degraded: { border: 'border-orange-300', bg: 'bg-orange-50', dot: 'bg-orange-500', text: 'text-orange-800', subtext: 'text-orange-700', label: 'Degraded Performance' },
+    partial_outage: { border: 'border-orange-400', bg: 'bg-orange-50', dot: 'bg-orange-600', text: 'text-orange-900', subtext: 'text-orange-700', label: 'Partial Outage' },
+    major_outage: { border: 'border-red-400', bg: 'bg-red-50', dot: 'bg-red-600', text: 'text-red-900', subtext: 'text-red-700', label: 'Major Outage' },
+    maintenance: { border: 'border-blue-300', bg: 'bg-blue-50', dot: 'bg-blue-500', text: 'text-blue-800', subtext: 'text-blue-700', label: 'Scheduled Maintenance' },
+  }
+  return configs[level] || configs.operational
+}
+
+// ---------------------------------------------------------------------------
+// Active Issues
+// ---------------------------------------------------------------------------
+
+function ActiveIssuesSection({
+  issues,
+  isStaff,
+  token,
+}: {
+  issues: Array<{
+    id: number
+    title: string
+    component: string | null
+    status: string
+    description: string
+    patron_message: string | null
+    estimated_fix_time: string | null
+    degraded_features: string[] | null
+  }>
+  isStaff: boolean
+  token: string
+}) {
+  const queryClient = useQueryClient()
+  const [resolvingId, setResolvingId] = useState<number | null>(null)
+  const [notes, setNotes] = useState('')
+
+  const resolveMutation = useMutation({
+    mutationFn: (issueId: number) =>
+      resolveIssue(token, issueId, { resolution_notes: notes, send_recovery_alert: true }),
+    onSuccess: () => {
+      toast.success("Issue resolved - recovery alert sent")
+      queryClient.invalidateQueries({ queryKey: ['system-status'] })
+      queryClient.invalidateQueries({ queryKey: ['system-recoveries'] })
+      setResolvingId(null)
+      setNotes('')
+    },
+  })
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-gray-900 mb-3">Active Issues</h2>
+      <div className="space-y-3">
+        {issues.map((issue) => (
+          <div key={issue.id} className="border rounded-lg p-4 bg-white">
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-500" aria-hidden="true" />
+                  <h3 className="font-medium text-gray-900">{issue.title}</h3>
+                </div>
+                <p className="text-sm text-gray-600 mt-1">
+                  {issue.patron_message || issue.description}
+                </p>
+                {issue.degraded_features && issue.degraded_features.length > 0 && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    Affected: {issue.degraded_features.join(', ')}
+                  </p>
+                )}
+              </div>
+              {issue.estimated_fix_time && (
+                <div className="flex items-center gap-1 text-sm text-gray-500 flex-shrink-0">
+                  <Clock className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    Est. fix:{' '}
+                    {new Date(issue.estimated_fix_time).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Staff: resolve button */}
+            {isStaff && (
+              <div className="mt-3 border-t pt-3">
+                {resolvingId === issue.id ? (
+                  <div className="space-y-2">
+                    <textarea
+                      className="w-full border rounded px-3 py-2 text-sm"
+                      placeholder="Resolution notes..."
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      rows={2}
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700"
+                        onClick={() => resolveMutation.mutate(issue.id)}
+                        disabled={!notes.trim()}
+                      >
+                        Resolve & Send "We're Back" Alert
+                      </button>
+                      <button
+                        className="px-3 py-1 text-gray-600 text-sm hover:text-gray-800"
+                        onClick={() => setResolvingId(null)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    className="text-sm text-green-600 hover:text-green-800"
+                    onClick={() => setResolvingId(issue.id)}
+                  >
+                    Mark as resolved
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Degradation Info
+// ---------------------------------------------------------------------------
+
+function DegradationSection({ degradation }: { degradation: { degraded_features: string[]; available_features: string[]; alternatives: Record<string, string> } }) {
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-gray-900 mb-3">What's Working & What's Not</h2>
+      <div className="grid md:grid-cols-2 gap-4">
+        {degradation.available_features.length > 0 && (
+          <div className="border rounded-lg p-4 bg-green-50">
+            <h3 className="font-medium text-green-800 flex items-center gap-2">
+              <CheckCircle className="w-4 h-4" aria-hidden="true" /> Working
+            </h3>
+            <ul className="mt-2 space-y-1 text-sm text-green-700">
+              {degradation.available_features.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {degradation.degraded_features.length > 0 && (
+          <div className="border rounded-lg p-4 bg-orange-50">
+            <h3 className="font-medium text-orange-800 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4" aria-hidden="true" /> Affected
+            </h3>
+            <ul className="mt-2 space-y-1 text-sm text-orange-700">
+              {degradation.degraded_features.map((f) => (
+                <li key={f}>
+                  {f}
+                  {degradation.alternatives[f] && (
+                    <span className="text-orange-600"> — Alternative: {degradation.alternatives[f]}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Staff Notifications
+// ---------------------------------------------------------------------------
+
+function StaffNotificationsSection({ token }: { token: string }) {
+  const queryClient = useQueryClient()
+  const { data } = useQuery({
+    queryKey: ['staff-status-notifications'],
+    queryFn: () => getStaffNotifications(token, false, 10),
+    refetchInterval: 30_000,
+  })
+
+  const ackMutation = useMutation({
+    mutationFn: (id: number) => acknowledgeNotification(token, id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff-status-notifications'] }),
+  })
+
+  if (!data?.notifications || data.notifications.length === 0) return null
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+        <Bell className="w-5 h-5" aria-hidden="true" /> Staff Alerts
+      </h2>
+      <p className="text-sm text-gray-500 mb-3">
+        You're notified first so you can help patrons proactively. Tech issues are never your fault.
+      </p>
+      <div className="space-y-2">
+        {data.notifications.map((n) => (
+          <div
+            key={n.id}
+            className={`border rounded-lg p-4 ${n.acknowledged ? 'bg-gray-50' : 'bg-white border-blue-200'}`}
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="font-medium text-gray-900 text-sm">{n.title}</p>
+                <p className="text-sm text-gray-600 mt-1">{n.message}</p>
+                {n.patron_talking_points && (
+                  <div className="mt-2 bg-blue-50 rounded px-3 py-2">
+                    <p className="text-xs font-medium text-blue-800">What to tell patrons:</p>
+                    <p className="text-xs text-blue-700 mt-0.5">{n.patron_talking_points}</p>
+                  </div>
+                )}
+                {n.workaround_instructions && (
+                  <div className="mt-2 bg-amber-50 rounded px-3 py-2">
+                    <p className="text-xs font-medium text-amber-800">Workaround:</p>
+                    <p className="text-xs text-amber-700 mt-0.5">{n.workaround_instructions}</p>
+                  </div>
+                )}
+              </div>
+              {!n.acknowledged && (
+                <button
+                  className="text-xs text-blue-600 hover:text-blue-800 flex-shrink-0"
+                  onClick={() => ackMutation.mutate(n.id)}
+                >
+                  Acknowledge
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-gray-400 mt-2">
+              {n.created_at && new Date(n.created_at).toLocaleString()}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Health Metrics (Staff)
+// ---------------------------------------------------------------------------
+
+function HealthMetricsSection({ token }: { token: string }) {
+  const { data } = useQuery({
+    queryKey: ['system-health-metrics'],
+    queryFn: () => getHealthMetrics(token, 5),
+    refetchInterval: 30_000,
+  })
+
+  const latest = data?.metrics?.[0]
+  if (!latest) return null
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+        <Activity className="w-5 h-5" aria-hidden="true" /> System Health Metrics
+      </h2>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <MetricCard
+          label="Response Time (p95)"
+          value={latest.response_time_p95_ms != null ? `${Math.round(latest.response_time_p95_ms)}ms` : 'N/A'}
+          icon={<Zap className="w-4 h-4" />}
+          status={latest.is_slow ? 'warning' : 'ok'}
+        />
+        <MetricCard
+          label="DB Latency"
+          value={latest.db_query_latency_ms != null ? `${Math.round(latest.db_query_latency_ms)}ms` : 'N/A'}
+          icon={<Database className="w-4 h-4" />}
+          status={latest.db_query_latency_ms && latest.db_query_latency_ms > 500 ? 'warning' : 'ok'}
+        />
+        <MetricCard
+          label="Cache Hit Rate"
+          value={latest.cache_hit_rate_percent != null ? `${Math.round(latest.cache_hit_rate_percent)}%` : 'N/A'}
+          icon={<Server className="w-4 h-4" />}
+          status={latest.cache_hit_rate_percent && latest.cache_hit_rate_percent < 80 ? 'warning' : 'ok'}
+        />
+        <MetricCard
+          label="Error Rate"
+          value={latest.error_rate_percent != null ? `${latest.error_rate_percent.toFixed(1)}%` : 'N/A'}
+          icon={<AlertTriangle className="w-4 h-4" />}
+          status={latest.error_rate_percent && latest.error_rate_percent > 5 ? 'warning' : 'ok'}
+        />
+      </div>
+      {latest.is_slow && latest.slow_reason && (
+        <p className="text-sm text-amber-600 mt-2">
+          Slow: {latest.slow_reason}
+        </p>
+      )}
+    </section>
+  )
+}
+
+function MetricCard({
+  label,
+  value,
+  icon,
+  status,
+}: {
+  label: string
+  value: string
+  icon: React.ReactNode
+  status: 'ok' | 'warning'
+}) {
+  return (
+    <div className={`border rounded-lg p-3 ${status === 'warning' ? 'bg-amber-50 border-amber-200' : 'bg-white'}`}>
+      <div className="flex items-center gap-2 text-gray-500 text-xs">{icon} {label}</div>
+      <p className={`text-lg font-semibold mt-1 ${status === 'warning' ? 'text-amber-700' : 'text-gray-900'}`}>
+        {value}
+      </p>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Offline Mode (Staff)
+// ---------------------------------------------------------------------------
+
+function OfflineModeSection({
+  token,
+  offlineStatus,
+}: {
+  token: string
+  offlineStatus: { offline_mode_active: boolean; session_id?: number; started_at?: string; reason?: string } | undefined
+}) {
+  const queryClient = useQueryClient()
+  const [reason, setReason] = useState('')
+
+  const startMutation = useMutation({
+    mutationFn: () => startOfflineMode(token, reason),
+    onSuccess: () => {
+      toast.success('Offline mode activated - paper backup procedures ready')
+      queryClient.invalidateQueries({ queryKey: ['offline-mode-status'] })
+      setReason('')
+    },
+  })
+
+  const endMutation = useMutation({
+    mutationFn: () => endOfflineMode(token, offlineStatus?.session_id || 0),
+    onSuccess: (data) => {
+      toast.success(`Offline mode ended (${data.duration_minutes} minutes). Time to enter paper transactions.`)
+      queryClient.invalidateQueries({ queryKey: ['offline-mode-status'] })
+    },
+  })
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+        <CloudOff className="w-5 h-5" aria-hidden="true" /> Offline Mode
+      </h2>
+      <p className="text-sm text-gray-500 mb-3">
+        When the system is down, activate offline mode. Staff continue serving patrons with paper forms.
+        All data syncs when connectivity returns.
+      </p>
+
+      {offlineStatus?.offline_mode_active ? (
+        <div className="border-2 border-amber-300 rounded-lg p-4 bg-amber-50">
+          <div className="flex items-center gap-2 text-amber-800 font-medium">
+            <WifiOff className="w-4 h-4" aria-hidden="true" />
+            Offline Mode Active
+          </div>
+          <p className="text-sm text-amber-700 mt-1">
+            Started: {offlineStatus.started_at && new Date(offlineStatus.started_at).toLocaleString()}
+            {offlineStatus.reason && ` — ${offlineStatus.reason}`}
+          </p>
+          <button
+            className="mt-3 px-4 py-2 bg-green-600 text-white text-sm rounded hover:bg-green-700"
+            onClick={() => endMutation.mutate()}
+          >
+            End Offline Mode — Systems Back Online
+          </button>
+        </div>
+      ) : (
+        <div className="border rounded-lg p-4 bg-white">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              className="flex-1 border rounded px-3 py-2 text-sm"
+              placeholder="Reason for going offline (optional)"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+            <button
+              className="px-4 py-2 bg-amber-600 text-white text-sm rounded hover:bg-amber-700"
+              onClick={() => startMutation.mutate()}
+            >
+              Activate Offline Mode
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Paper Backups (Staff)
+// ---------------------------------------------------------------------------
+
+function PaperBackupsSection({ token }: { token: string }) {
+  const { data } = useQuery({
+    queryKey: ['paper-backups'],
+    queryFn: () => getPaperBackups(token),
+  })
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+        <FileText className="w-5 h-5" aria-hidden="true" /> Paper Backup Procedures
+      </h2>
+      <p className="text-sm text-gray-500 mb-3">
+        Ready-to-print forms and step-by-step manual procedures.
+        Library service never stops, even during a complete outage.
+      </p>
+
+      {data?.procedures && data.procedures.length > 0 ? (
+        <div className="grid md:grid-cols-2 gap-3">
+          {data.procedures.map((proc) => (
+            <div key={proc.id} className="border rounded-lg p-4 bg-white hover:bg-gray-50">
+              <div className="flex items-center justify-between">
+                <h3 className="font-medium text-gray-900 text-sm">{proc.title}</h3>
+                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
+                  {proc.backup_type.replace(/_/g, ' ')}
+                </span>
+              </div>
+              <p className="text-xs text-gray-600 mt-1">{proc.description}</p>
+              {proc.trigger_conditions && (
+                <p className="text-xs text-amber-600 mt-1">Use when: {proc.trigger_conditions}</p>
+              )}
+              <div className="mt-2 flex gap-2">
+                <button
+                  className="text-xs text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                  onClick={() => window.print()}
+                >
+                  <Printer className="w-3 h-3" /> Print Form
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-gray-500 italic">
+          No paper backup procedures configured yet. Admin can add them from the settings.
+        </p>
+      )}
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Report Issue (Staff)
+// ---------------------------------------------------------------------------
+
+function ReportIssueSection({ token }: { token: string }) {
+  const queryClient = useQueryClient()
+  const [open, setOpen] = useState(false)
+  const [form, setForm] = useState({
+    status: 'slow' as SystemStatusLevel,
+    title: '',
+    description: '',
+    component: '',
+    estimated_fix_time: '',
+  })
+
+  const mutation = useMutation({
+    mutationFn: () =>
+      reportIssue(token, {
+        ...form,
+        component: form.component || undefined,
+        estimated_fix_time: form.estimated_fix_time || undefined,
+      }),
+    onSuccess: () => {
+      toast.success('Issue reported - staff have been notified')
+      queryClient.invalidateQueries({ queryKey: ['system-status'] })
+      queryClient.invalidateQueries({ queryKey: ['staff-status-notifications'] })
+      setOpen(false)
+      setForm({ status: 'slow', title: '', description: '', component: '', estimated_fix_time: '' })
+    },
+  })
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+        <Shield className="w-5 h-5" aria-hidden="true" /> Report System Issue
+      </h2>
+
+      {!open ? (
+        <button
+          className="px-4 py-2 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-50"
+          onClick={() => setOpen(true)}
+        >
+          Report a new issue
+        </button>
+      ) : (
+        <div className="border rounded-lg p-4 bg-white space-y-3">
+          <div className="grid md:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Severity</label>
+              <select
+                className="mt-1 w-full border rounded px-3 py-2 text-sm"
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value as SystemStatusLevel })}
+              >
+                <option value="slow">Slow Performance</option>
+                <option value="degraded">Degraded</option>
+                <option value="partial_outage">Partial Outage</option>
+                <option value="major_outage">Major Outage</option>
+                <option value="maintenance">Scheduled Maintenance</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Component</label>
+              <select
+                className="mt-1 w-full border rounded px-3 py-2 text-sm"
+                value={form.component}
+                onChange={(e) => setForm({ ...form, component: e.target.value })}
+              >
+                <option value="">General</option>
+                <option value="database">Database</option>
+                <option value="cache">Cache</option>
+                <option value="search">Search</option>
+                <option value="circulation">Circulation</option>
+                <option value="catalog">Catalog</option>
+                <option value="authentication">Authentication</option>
+                <option value="printing">Printing</option>
+                <option value="rfid">RFID</option>
+                <option value="self_checkout">Self-Checkout</option>
+                <option value="network">Network</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Title</label>
+            <input
+              type="text"
+              className="mt-1 w-full border rounded px-3 py-2 text-sm"
+              placeholder="Brief description of the issue"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Description</label>
+            <textarea
+              className="mt-1 w-full border rounded px-3 py-2 text-sm"
+              placeholder="What's happening? Include any error messages."
+              rows={3}
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Estimated Fix Time (optional)</label>
+            <input
+              type="datetime-local"
+              className="mt-1 w-full border rounded px-3 py-2 text-sm"
+              value={form.estimated_fix_time}
+              onChange={(e) => setForm({ ...form, estimated_fix_time: e.target.value })}
+            />
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              className="px-4 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700 disabled:opacity-50"
+              onClick={() => mutation.mutate()}
+              disabled={!form.title.trim() || !form.description.trim()}
+            >
+              Report Issue & Notify Staff
+            </button>
+            <button
+              className="px-4 py-2 text-gray-600 text-sm hover:text-gray-800"
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </button>
+          </div>
+
+          <p className="text-xs text-gray-500">
+            A patron-friendly message will be automatically generated.
+            Staff will receive talking points so they can help patrons without feeling blamed.
+          </p>
+        </div>
+      )}
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Recent Recoveries
+// ---------------------------------------------------------------------------
+
+function RecoveriesSection({ recoveries }: { recoveries: Array<{ id: number; title: string; component: string | null; resolved_at: string | null; resolution_notes: string | null; duration_minutes: number | null }> }) {
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+        <CheckCircle className="w-5 h-5 text-green-600" aria-hidden="true" /> Recently Resolved
+      </h2>
+      <div className="space-y-2">
+        {recoveries.map((r) => (
+          <div key={r.id} className="border rounded-lg p-3 bg-green-50">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-green-800">{r.title}</p>
+              <p className="text-xs text-green-600">
+                {r.duration_minutes != null && `Resolved in ${r.duration_minutes} min`}
+              </p>
+            </div>
+            {r.resolution_notes && (
+              <p className="text-xs text-green-700 mt-1">{r.resolution_notes}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
