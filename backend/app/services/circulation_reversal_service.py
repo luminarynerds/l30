@@ -151,7 +151,7 @@ async def undo_checkout(
         details={
             "checkout_id": checkout_id,
             "item_id": checkout.item_id,
-            "item_barcode": item.barcode if hasattr(item, "barcode") else None,
+            "item_barcode": item.barcode,
             "patron_id": checkout.user_id,
             "old_checkout_status": old_checkout_status,
             "new_checkout_status": CheckoutStatus.returned,
@@ -173,7 +173,7 @@ async def undo_checkout(
 
     return CirculationReversalResult(
         success=True,
-        message=f"Successfully undid checkout {checkout_id}. Item {item.barcode if hasattr(item, 'barcode') else item_id} has been returned.",
+        message=f"Successfully undid checkout {checkout_id}. Item {item.barcode or item_id} has been returned.",
         audit_log_id=audit_log.id,
         reverted_changes={
             "checkout_status": old_checkout_status,
@@ -269,7 +269,7 @@ async def reverse_return(
         details={
             "checkout_id": checkout_id,
             "item_id": checkout.item_id,
-            "item_barcode": item.barcode if hasattr(item, "barcode") else None,
+            "item_barcode": item.barcode,
             "patron_id": checkout.user_id,
             "old_checkout_status": old_checkout_status,
             "new_checkout_status": CheckoutStatus.active,
@@ -350,7 +350,7 @@ async def revert_item_status_change(
         action=AuditAction.CIRCULATION_REVERT_ITEM_STATUS,
         details={
             "item_id": item_id,
-            "item_barcode": item.barcode if hasattr(item, "barcode") else None,
+            "item_barcode": item.barcode,
             "old_status": old_status,
             "new_status": previous_status,
             "reason": reason,
