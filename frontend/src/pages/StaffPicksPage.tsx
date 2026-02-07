@@ -37,7 +37,6 @@ import {
   BookOpen,
   Calendar,
   User,
-  BarChart3,
   RefreshCw,
   AlertTriangle,
   CheckCircle,
@@ -46,12 +45,6 @@ import {
 import toast from "react-hot-toast"
 
 type ViewMode = "lists" | "detail"
-
-interface ListAnalytics {
-  views: number
-  checkouts: number
-  lastViewed: string | null
-}
 
 export default function StaffPicksPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -100,9 +93,6 @@ export default function StaffPicksPage(): React.ReactElement {
   const [deletingList, setDeletingList] = useState<StaffPicksList | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  // Analytics (mock for now, can be connected to real analytics endpoint)
-  const [analytics, setAnalytics] = useState<Record<number, ListAnalytics>>({})
-
   // Auth check
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
@@ -118,16 +108,6 @@ export default function StaffPicksPage(): React.ReactElement {
     try {
       const data = await getStaffPicksLists(token, includeInactive)
       setLists(data)
-      // Generate mock analytics for demonstration
-      const mockAnalytics: Record<number, ListAnalytics> = {}
-      data.forEach((list) => {
-        mockAnalytics[list.id] = {
-          views: Math.floor(Math.random() * 500) + 50,
-          checkouts: Math.floor(Math.random() * 100) + 10,
-          lastViewed: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
-        }
-      })
-      setAnalytics(mockAnalytics)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to load lists")
     } finally {
@@ -521,21 +501,6 @@ export default function StaffPicksPage(): React.ReactElement {
                               <Calendar className="w-4 h-4" />
                               {formatDate(list.created_at)}
                             </span>
-                            {(() => {
-                              const listAnalytics = analytics[list.id]
-                              return listAnalytics ? (
-                                <>
-                                  <span className="flex items-center gap-1">
-                                    <Eye className="w-4 h-4" />
-                                    {listAnalytics.views} views
-                                  </span>
-                                  <span className="flex items-center gap-1">
-                                    <BarChart3 className="w-4 h-4" />
-                                    {listAnalytics.checkouts} checkouts
-                                  </span>
-                                </>
-                              ) : null
-                            })()}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -639,24 +604,6 @@ export default function StaffPicksPage(): React.ReactElement {
                             <Calendar className="w-4 h-4" />
                             {formatDate(selectedList.created_at)}
                           </span>
-                          {(() => {
-                            const selectedAnalytics = analytics[selectedList.id]
-                            return selectedAnalytics ? (
-                              <>
-                                <span className="flex items-center gap-1">
-                                  <Eye className="w-4 h-4" />
-                                  {selectedAnalytics.views} views
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <BarChart3 className="w-4 h-4" />
-                                  {selectedAnalytics.checkouts} checkouts
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  Last viewed: {formatDateTime(selectedAnalytics.lastViewed)}
-                                </span>
-                              </>
-                            ) : null
-                          })()}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -690,41 +637,27 @@ export default function StaffPicksPage(): React.ReactElement {
                       </div>
                     </div>
 
-                    {/* Analytics panel */}
-                    {(() => {
-                      const panelAnalytics = analytics[selectedList.id]
-                      return panelAnalytics ? (
-                        <div className="grid grid-cols-3 gap-4 mt-6 mb-6">
-                          <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4">
-                            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                              <Eye className="w-4 h-4" />
-                              <span className="text-sm">Total Views</span>
-                            </div>
-                            <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                              {panelAnalytics.views}
-                            </p>
-                          </div>
-                          <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4">
-                            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                              <BarChart3 className="w-4 h-4" />
-                              <span className="text-sm">Checkouts</span>
-                            </div>
-                            <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                              {panelAnalytics.checkouts}
-                            </p>
-                          </div>
-                          <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4">
-                            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                              <BookOpen className="w-4 h-4" />
-                              <span className="text-sm">Items</span>
-                            </div>
-                            <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                              {selectedList.item_count}
-                            </p>
-                          </div>
+                    {/* List summary panel */}
+                    <div className="grid grid-cols-2 gap-4 mt-6 mb-6">
+                      <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4">
+                        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                          <BookOpen className="w-4 h-4" />
+                          <span className="text-sm">Items</span>
                         </div>
-                      ) : null
-                    })()}
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                          {selectedList.item_count}
+                        </p>
+                      </div>
+                      <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4">
+                        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                          <Calendar className="w-4 h-4" />
+                          <span className="text-sm">Last Updated</span>
+                        </div>
+                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                          {formatDate(selectedList.updated_at || selectedList.created_at)}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 ) : null}
               </div>

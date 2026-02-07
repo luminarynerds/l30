@@ -85,47 +85,59 @@ export default function AdminDashboardPage() {
       if (import.meta.env.DEV) {
         console.error('Failed to fetch audit logs:', error);
       }
-      // Use mock data if API fails
-      setRecentLogs(getMockAuditLogs());
+      // Show empty state if API fails
+      setRecentLogs([]);
     }
   }, []);
 
-  // Check system health
+  // Check system health using real health endpoints
   const checkSystemHealth = useCallback(async () => {
+    const now = new Date().toISOString();
+    const healthChecks: SystemHealthStatus[] = [];
+
     try {
-      const healthChecks: SystemHealthStatus[] = [
-        {
-          name: 'Database Connection',
-          status: 'healthy',
-          lastChecked: new Date().toISOString(),
-          message: 'Connected',
-        },
-        {
-          name: 'API Responsiveness',
-          status: 'healthy',
-          lastChecked: new Date().toISOString(),
-          message: 'All systems operational',
-        },
-        {
-          name: 'Feature Flag Sync',
-          status: 'healthy',
-          lastChecked: new Date().toISOString(),
-          message: 'Synchronized',
-        },
-        {
-          name: 'Configuration Backup',
-          status: 'healthy',
-          lastChecked: new Date().toISOString(),
-          message: 'Last backup: 2 hours ago',
-        },
-      ];
-      setSystemHealth(healthChecks);
-    } catch (error) {
-      if (import.meta.env.DEV) {
-        console.error('Failed to check system health:', error);
-      }
+      const readiness = await api.get('/api/v1/health/ready');
+      const checks = readiness.checks || {};
+
+      healthChecks.push({
+        name: 'Database Connection',
+        status: checks.database?.status === 'healthy' ? 'healthy' : 'error',
+        lastChecked: now,
+        message: checks.database?.status === 'healthy' ? 'Connected' : (checks.database?.error || 'Unavailable'),
+      });
+
+      healthChecks.push({
+        name: 'Cache (Redis)',
+        status: checks.redis?.status === 'healthy' ? 'healthy' : 'degraded',
+        lastChecked: now,
+        message: checks.redis?.status === 'healthy' ? 'Connected' : (checks.redis?.error || 'Unavailable'),
+      });
+
+      healthChecks.push({
+        name: 'API Responsiveness',
+        status: readiness.status === 'ready' ? 'healthy' : 'degraded',
+        lastChecked: now,
+        message: readiness.status === 'ready' ? 'All systems operational' : 'Service degraded',
+      });
+
+      healthChecks.push({
+        name: 'Feature Flag Sync',
+        status: features ? 'healthy' : 'degraded',
+        lastChecked: now,
+        message: features ? 'Synchronized' : 'Unable to load features',
+      });
+    } catch {
+      // Health endpoint itself failed
+      healthChecks.push(
+        { name: 'API Responsiveness', status: 'error', lastChecked: now, message: 'Health check failed' },
+        { name: 'Database Connection', status: 'error', lastChecked: now, message: 'Unable to verify' },
+        { name: 'Cache (Redis)', status: 'error', lastChecked: now, message: 'Unable to verify' },
+        { name: 'Feature Flag Sync', status: features ? 'healthy' : 'degraded', lastChecked: now, message: features ? 'Synchronized' : 'Unable to load features' },
+      );
     }
-  }, []);
+
+    setSystemHealth(healthChecks);
+  }, [features]);
 
   useEffect(() => {
     const loadDashboard = async () => {
@@ -548,42 +560,3 @@ function isWithinLast24Hours(dateString: string): boolean {
   return hours < 24;
 }
 
-function getMockAuditLogs(): AuditLogEntry[] {
-  return [
-    {
-      id: 1,
-      admin_email: 'admin@library.org',
-      action: 'Feature Flag Updated',
-      old_value: 'false',
-      new_value: 'true',
-      reason: 'Enabling new feature for beta testing',
-      created_at: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: 2,
-      admin_email: 'admin@library.org',
-      action: 'System Limits Changed',
-      old_value: '5',
-      new_value: '10',
-      created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: 3,
-      admin_email: 'admin@library.org',
-      action: 'Email Configuration Updated',
-      created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: 4,
-      admin_email: 'admin@library.org',
-      action: 'Personalization Settings Updated',
-      created_at: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: 5,
-      admin_email: 'admin@library.org',
-      action: 'Financial Policy Updated',
-      created_at: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
-    },
-  ];
-}

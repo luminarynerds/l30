@@ -79,7 +79,7 @@ const genres: Genre[] = [
 const faqs: FAQ[] = [
   {
     question: 'What is Project Gutenberg?',
-    answer: 'Project Gutenberg is the oldest digital library, founded in 1971. It offers over 70,000 free eBooks, primarily works that have entered the public domain in the United States. These are books whose copyright has expired, making them freely available to everyone.',
+    answer: 'Project Gutenberg is the oldest digital library, founded in 1971. It offers over 75,000 free eBooks, primarily works that have entered the public domain in the United States. These are books whose copyright has expired, making them freely available to everyone.',
   },
   {
     question: 'Are these books really free?',
@@ -104,9 +104,9 @@ const faqs: FAQ[] = [
 ]
 
 const quickStats = [
-  { label: 'Free eBooks', value: '70,000+', icon: BookOpen },
+  { label: 'Free eBooks', value: '75,000+', icon: BookOpen },
   { label: 'Languages', value: '60+', icon: Globe },
-  { label: 'Years Running', value: '50+', icon: Clock },
+  { label: 'Years Running', value: '54', icon: Clock },
   { label: 'Volunteers Worldwide', value: 'Thousands', icon: Users },
 ]
 
