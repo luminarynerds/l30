@@ -13,12 +13,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, waitFor, act } from '@testing-library/react'
 import { ReactNode } from 'react'
 import { AuthProvider, useAuth } from '@/contexts/AuthContext'
-import * as api from '@/services/api'
+import * as api from '@/api/api'
 import * as tokenStore from '@/utils/tokenStore'
 import { mockUser, mockLoginResponse, mockRefreshResponse } from '../utils/mock-helpers'
 
 // Mock the API module
-vi.mock('@/services/api', () => ({
+vi.mock('@/api/api', () => ({
   login: vi.fn(),
   register: vi.fn(),
   logout: vi.fn(),

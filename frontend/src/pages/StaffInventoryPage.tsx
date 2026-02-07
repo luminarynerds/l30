@@ -4,7 +4,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import { Loader2, Package, Clipboard, Search, Plus, Trash2, X, Check, QrCode, Clock } from "lucide-react"
 import toast from "react-hot-toast"
-import { getItemCopyLifecycle, LifecycleTimeline as LifecycleTimelineType } from "../services/api"
+import { getItemCopyLifecycle, LifecycleTimeline as LifecycleTimelineType } from "../api/api"
 import { LifecycleTimeline } from "../components/LifecycleTimeline"
 
 const API_BASE = "/api/v1/inventory"

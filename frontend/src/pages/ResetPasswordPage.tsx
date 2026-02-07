@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
-import { resetPassword } from '../services/api'
+import { resetPassword } from '../api/api'
 import { validatePassword, validatePasswordMatch } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'

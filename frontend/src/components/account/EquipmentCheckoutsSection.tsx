@@ -22,7 +22,7 @@ import {
   formatEquipmentType,
   isCheckoutOverdue,
   parseAccessories,
-} from '../../services/equipment-api'
+} from '../../api/equipment-api'
 
 interface EquipmentCheckoutsSectionProps {
   token: string

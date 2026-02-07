@@ -14,7 +14,7 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { acknowledgePanicAlert, resolvePanicAlert } from '../services/panic-alert-api'
+import { acknowledgePanicAlert, resolvePanicAlert } from '../api/panic-alert-api'
 
 export default function StaffPanicAlertsPage(): React.ReactElement {
   const navigate = useNavigate()

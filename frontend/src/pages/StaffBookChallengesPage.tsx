@@ -23,7 +23,7 @@ import {
   type ChallengeStatus,
   type ChallengeOutcome,
   type ChallengeReason,
-} from '../services/api'
+} from '../api/api'
 
 const STATUS_OPTIONS: ChallengeStatus[] = [
   'RECEIVED', 'UNDER_REVIEW', 'COMMITTEE_REVIEW', 'BOARD_REVIEW',

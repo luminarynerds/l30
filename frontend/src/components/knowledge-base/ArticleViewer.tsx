@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { ArrowLeft, Bookmark, Flag, ThumbsUp, ThumbsDown, History, AlertCircle } from 'lucide-react';
-import { apiClient } from '../../services/api';
+import { apiClient } from '../../api/api';
 
 interface ArticleViewerProps {
   articleId: number;

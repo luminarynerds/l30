@@ -16,7 +16,7 @@ import {
   suspendCertification, reinstateCertification, getCertificationStatusColor,
   type ResourceSummary, type QueueItem, type Job, type CertificationStatus,
   type StaffCertificationListItem, type CertificationType
-} from "../services/makerspace-api"
+} from "../api/makerspace-api"
 import { fetchApi } from "@/lib/api-client"
 
 type TabId = "queue" | "resources" | "certifications" | "inventory" | "incidents" | "reports"

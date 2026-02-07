@@ -27,7 +27,7 @@ import {
   getPatronRiskReportLostDamaged, getMonthlyTrend,
   // Bulk operations
   bulkWriteOffLostItems, bulkAssignMending,
-} from "../services/staff-api"
+} from "../api/staff-api"
 
 type TabId = "lost" | "damaged" | "claims" | "mending" | "reports" | "bulk"
 

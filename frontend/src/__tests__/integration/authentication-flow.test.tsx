@@ -24,7 +24,7 @@ const mockLogout = vi.fn()
 const mockGetMe = vi.fn()
 const mockRefreshToken = vi.fn()
 
-vi.mock('@/services/api', () => ({
+vi.mock('@/api/api', () => ({
   login: () => mockLogin(),
   register: () => mockRegister(),
   logout: () => mockLogout(),

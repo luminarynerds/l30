@@ -11,7 +11,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import VotingForm from './VotingForm'
 import VotingDetailModal from './VotingDetailModal'
-import api from '../../services/api'
+import api from '../../api/api'
 
 export interface VoteItem {
   id: number

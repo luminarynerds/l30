@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getEvents, createEvent, updateEvent, deleteEvent, type Event, type EventCreate } from '../services/api'
+import { getEvents, createEvent, updateEvent, deleteEvent, type Event, type EventCreate } from '../api/api'
 import EventForm, { type EventFormData } from '../components/EventForm'
 import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search } from 'lucide-react'
 import toast from 'react-hot-toast'

@@ -33,7 +33,7 @@ import {
   HomeboundEnrollmentStatus,
   DeliveryStatus,
   RouteStatus,
-} from "../services/homeboundApi"
+} from "../api/homeboundApi"
 
 type TabId = "applications" | "patrons" | "deliveries" | "routes" | "schedule" | "reports"
 

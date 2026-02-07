@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Plus, Edit, Trash2, Loader2 } from "lucide-react";
-import api from "../services/api";
+import api from "../api/api";
 import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function AdminLearningPathsPage() {

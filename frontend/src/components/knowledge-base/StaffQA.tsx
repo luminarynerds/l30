@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ThumbsUp, MessageSquare, X } from 'lucide-react';
-import { apiClient } from '../../services/api';
+import { apiClient } from '../../api/api';
 
 interface Question {
   id: number;

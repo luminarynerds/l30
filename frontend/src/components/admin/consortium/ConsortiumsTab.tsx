@@ -16,7 +16,7 @@ import {
   type Consortium,
   type ConsortiumCreate,
   type ConsortiumDetail,
-} from '../../../services/consortium-api'
+} from '../../../api/consortium-api'
 
 function ConsortiumsTab({
   token,

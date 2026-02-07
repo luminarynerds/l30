@@ -10,7 +10,7 @@ import {
   CheckCircle,
   AlertCircle,
 } from 'lucide-react'
-import { NotificationPreferences } from '../../services/api'
+import { NotificationPreferences } from '../../api/api'
 
 interface NotificationsSectionProps {
   preferences: NotificationPreferences | null

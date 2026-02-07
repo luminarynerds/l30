@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { Plus, Search, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { listStaff, createStaffMember, updateStaffMember, deleteStaffMember, type StaffMember } from '../services/api'
+import { listStaff, createStaffMember, updateStaffMember, deleteStaffMember, type StaffMember } from '../api/api'
 import ConfirmDialog from '../components/ConfirmDialog'
 
 const ROLES = ['STAFF', 'ADMIN', 'LIBRARIAN', 'CIRCULATION', 'CATALOGING', 'REFERENCE']

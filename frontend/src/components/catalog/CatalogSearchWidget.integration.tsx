@@ -8,7 +8,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CatalogSearchWidget from './CatalogSearchWidget'
-import type { CatalogItem } from '@/services/catalog-api'
+import type { CatalogItem } from '@/api/catalog-api'
 
 // ==================== Page Integration ====================
 

@@ -3,7 +3,7 @@
  * Based on user's category and audience preferences
  */
 import { Sparkles, Settings } from 'lucide-react'
-import type { Event } from '@/services/api'
+import type { Event } from '@/api/api'
 import type { EventPreferences } from '@/hooks/useEventPersonalization'
 import EventCard from './EventCard'
 

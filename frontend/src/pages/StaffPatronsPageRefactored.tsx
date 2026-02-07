@@ -14,12 +14,12 @@ import {
   getPatronFamily,
   updatePatron,
   togglePatronBlock,
-} from "../services/api"
+} from "../api/api"
 import {
   bulkBlockPatrons,
   bulkWaiveFines,
   exportPatrons,
-} from "../services/staff-api"
+} from "../api/staff-api"
 import {
   BulkOperationsPanel,
   useBulkSelection,
@@ -39,7 +39,7 @@ import {
 import type {
   PatronManagementContextType,
 } from "../components/staff/PatronManagement"
-import { Patron, PatronCheckout, Hold, PatronStatistics } from "../services/api"
+import { Patron, PatronCheckout, Hold, PatronStatistics } from "../api/api"
 
 /**
  * Refactored StaffPatronsPage - reduced from 4,320 to ~250 lines

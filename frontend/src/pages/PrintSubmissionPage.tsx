@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import PrintCostConfirmation from '../components/print/PrintCostConfirmation';
 import PrintPreviewModal from '../components/print/PrintPreviewModal';
-import api from '../services/api';
+import api from '../api/api';
 
 interface PrintJobRequest {
   job_name: string;

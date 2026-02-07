@@ -13,7 +13,7 @@ import {
   type ConsortiumDetail,
   type ConsortiumMember,
   type ConsortiumWhiteLabel,
-} from '../../../services/consortium-api'
+} from '../../../api/consortium-api'
 
 function WhiteLabelTab({
   token,

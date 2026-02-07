@@ -16,7 +16,7 @@ import {
   ShieldOff,
   LogOut,
 } from 'lucide-react'
-import { Session } from '../../services/api'
+import { Session } from '../../api/api'
 
 interface SecuritySectionProps {
   sessions: Session[]

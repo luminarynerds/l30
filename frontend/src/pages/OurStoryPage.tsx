@@ -3,7 +3,7 @@ import {
   Heart, Target, Users, Sparkles, Calendar, Award,
   BookOpen, ArrowRight, MapPin, Clock
 } from "lucide-react";
-import api from "../services/api";
+import api from "../api/api";
 import { RichTextDisplay } from "../components/RichTextEditor";
 
 interface TimelineEvent {

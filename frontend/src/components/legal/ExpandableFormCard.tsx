@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Heart, MessageCircle, ChevronDown, FileText, ExternalLink } from 'lucide-react'
-import { LegalForm } from '@/services/legal-api'
+import { LegalForm } from '@/api/legal-api'
 import CollapsibleSection from './CollapsibleSection'
 import SaveButton from './SaveButton'
 import GlossaryTermLink from './GlossaryTermLink'

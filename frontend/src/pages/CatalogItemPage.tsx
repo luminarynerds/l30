@@ -46,7 +46,7 @@ import {
   type CatalogItem,
   type Favorite,
   type ReadingList,
-} from '@/services/api'
+} from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { clsx } from '@/utils/helpers'

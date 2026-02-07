@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, GraduationCap, CheckCircle, ChevronRight, Award, Sparkles, Settings, Search, Clock, History, Compass, TrendingUp, BarChart3, Play, Zap, Coffee, Target, Lightbulb, Star, Shuffle, RefreshCw } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
-import api from '../services/api';
+import api from '../api/api';
 import { UserStatsCard, GentleProgress } from '../components/training';
 
 interface EnrolledCourse {

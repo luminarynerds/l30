@@ -29,7 +29,7 @@ import {
   Keyboard,
   ArrowUpDown,
 } from 'lucide-react'
-import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection, searchCatalog } from '@/services/api'
+import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection, searchCatalog } from '@/api/api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'

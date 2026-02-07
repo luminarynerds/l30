@@ -14,7 +14,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import MinutesForm from './MinutesForm'
 import MinutesDetailModal from './MinutesDetailModal'
-import api from '../../services/api'
+import api from '../../api/api'
 
 export interface MeetingMinutes {
   id: number

@@ -20,7 +20,7 @@ import {
   rolloverFunds,
   type Fund,
   type FundCreateData,
-} from '@/services/api'
+} from '@/api/api'
 
 export default function AcquisitionFundsPage(): React.ReactElement {
   const queryClient = useQueryClient()

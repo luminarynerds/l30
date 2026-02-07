@@ -24,7 +24,7 @@ import {
   fastProcessingScan,
   getDestinationSummary,
   endSession,
-} from "../services/book-drop-api"
+} from "../api/book-drop-api"
 import {
   AlertCircle,
   Volume2,

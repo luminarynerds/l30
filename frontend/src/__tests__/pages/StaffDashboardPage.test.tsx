@@ -4,10 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from '../../contexts/AuthContext'
 import StaffDashboardPage from '../../pages/StaffDashboardPage'
-import * as api from '../../services/api'
+import * as api from '../../api/api'
 
 // Mock the API module
-vi.mock('../../services/api')
+vi.mock('../../api/api')
 
 // Mock react-hot-toast
 vi.mock('react-hot-toast', () => ({
