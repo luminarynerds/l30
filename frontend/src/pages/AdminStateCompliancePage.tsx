@@ -70,7 +70,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
   const [viewMode, setViewMode] = useState<"overview" | "states" | "deadlines" | "alerts">("overview")
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && !["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role)))) {
+    if (!authLoading && (!user || !["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role))) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -202,7 +202,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || !["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role)) {
+  if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"].includes(user.role)) {
     return <></>
   }
 

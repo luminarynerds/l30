@@ -53,12 +53,12 @@ interface ReadingProgram {
 }
 
 export default function TeacherReadingDashboardPage(): React.ReactElement {
-  const { user, token, isAuthenticated } = useAuth()
+  const { user, token } = useAuth()
   const [schoolId, setSchoolId] = useState<number | null>(null)
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'active' | 'completed'>('all')
 
   // Check authorization
-  if (!isAuthenticated || !user) {
+  if (!user) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

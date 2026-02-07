@@ -38,7 +38,7 @@ interface QueueJob {
 }
 
 export default function StaffMakerspacePage(): React.ReactElement {
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabId>("queue")
@@ -48,11 +48,11 @@ export default function StaffMakerspacePage(): React.ReactElement {
   const [suspendReason, setSuspendReason] = useState("")
 
   useEffect(() => {
-    if (!authLoading && (!isAuthenticated || (user && user.role === "PATRON"))) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, user, navigate])
 
   // Fetch job queue
   const { data: queueData, isLoading: queueLoading, refetch: refetchQueue } = useQuery({
@@ -269,7 +269,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
     )
   }
 
-  if (!isAuthenticated || !user || user.role === "PATRON") return <></>
+  if (!user || user.role === "PATRON") return <></>
 
   return (
     <div className="min-h-screen">

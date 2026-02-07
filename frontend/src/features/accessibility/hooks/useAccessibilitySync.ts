@@ -41,7 +41,7 @@ export function useAccessibilitySync({
    * Fetch settings from API
    */
   const fetchFromAPI = useCallback(async (): Promise<AccessibilitySettings | null> => {
-    if (!isAuthenticated || !userId) return null;
+    if (!userId) return null;
 
     try {
       const response = await rawApi.get(`${API_BASE}/preferences`);
