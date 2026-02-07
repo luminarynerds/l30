@@ -468,3 +468,12 @@ from .genealogy_research import (
     ResearchGuidanceSuggestion, ResearchGuidanceType,
     ExternalRecordReference, ExternalDatabaseSource,
 )
+from .unified_compliance_audit import (
+    RegulationType, RequirementStatus, VerificationMethod,
+    ViolationSeverity, ViolationStatus, RetentionAction,
+    IncidentSeverity, IncidentStatus, IncidentCategory,
+    AccessType, DataCategory,
+    ReportType as CompReportType, ReportStatus as CompReportStatus,
+    ComplianceRequirement, ImmutableAuditEntry, ComplianceViolation,
+    RetentionPolicyRule, ComplianceIncident, StaffAccessLog, ComplianceReport,
+)
