@@ -157,8 +157,13 @@ export default function Layout(): React.ReactElement {
     setAuthModalOpen(false)
   }, [])
 
+  const isAdminRoute = location.pathname.startsWith('/admin')
+
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex flex-col">
+    <div className={clsx(
+      "bg-lsc-cream dark:bg-lsc-dark flex flex-col",
+      isAdminRoute ? "h-screen overflow-hidden" : "min-h-screen"
+    )}>
       {/* Panic Alert System - discreet safety alert for staff */}
       {isStaffUser && <PanicAlertSystem />}
 
@@ -535,44 +540,51 @@ export default function Layout(): React.ReactElement {
       {/* Main Content */}
       <main
         id="main-content"
-        className="flex-1 max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
+        className={clsx(
+          "flex-1",
+          isAdminRoute
+            ? "overflow-hidden"
+            : "max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
+        )}
         tabIndex={-1}
       >
-        <Breadcrumbs />
+        {!isAdminRoute && <Breadcrumbs />}
         <Outlet />
       </main>
 
-      <Footer />
+      {!isAdminRoute && <Footer />}
 
       {/* Mobile Bottom Navigation */}
-      <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40 shadow-lg"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-        aria-label={t('navigation.mobileNavigation')}
-      >
-        <div className="flex justify-around items-stretch">
-          {bottomNavItems.map(({ to, label, icon: Icon, exact }) => (
-            <Link
-              key={to}
-              to={to}
-              className={clsx(
-                'flex flex-col items-center justify-center gap-1 px-3 py-3 min-w-[64px] min-h-[56px] flex-1 rounded-none transition-colors touch-manipulation active:scale-95',
-                isActive(to, exact)
-                  ? 'text-lsc-orange dark:text-lsc-orange-light'
-                  : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
-              )}
-              aria-label={label}
-              aria-current={isActive(to, exact) ? 'page' : undefined}
-            >
-              <Icon aria-hidden="true" className="w-6 h-6" />
-              <span className="text-xs whitespace-nowrap leading-tight">{label}</span>
-            </Link>
-          ))}
-          <MobileMoreMenu
-            onOpenAuth={handleOpenLogin}
-          />
-        </div>
-      </nav>
+      {!isAdminRoute && (
+        <nav
+          className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40 shadow-lg"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+          aria-label={t('navigation.mobileNavigation')}
+        >
+          <div className="flex justify-around items-stretch">
+            {bottomNavItems.map(({ to, label, icon: Icon, exact }) => (
+              <Link
+                key={to}
+                to={to}
+                className={clsx(
+                  'flex flex-col items-center justify-center gap-1 px-3 py-3 min-w-[64px] min-h-[56px] flex-1 rounded-none transition-colors touch-manipulation active:scale-95',
+                  isActive(to, exact)
+                    ? 'text-lsc-orange dark:text-lsc-orange-light'
+                    : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
+                )}
+                aria-label={label}
+                aria-current={isActive(to, exact) ? 'page' : undefined}
+              >
+                <Icon aria-hidden="true" className="w-6 h-6" />
+                <span className="text-xs whitespace-nowrap leading-tight">{label}</span>
+              </Link>
+            ))}
+            <MobileMoreMenu
+              onOpenAuth={handleOpenLogin}
+            />
+          </div>
+        </nav>
+      )}
 
       {/* Auth Modals */}
       <AuthModals
