@@ -1,4 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { AuthError } from '../utils/authErrors'
+import { AUTH_CONFIG } from '../constants/authConfig'
 import { MessageResponse } from './types'
 
 // ==================== Auth Types ====================
@@ -70,11 +72,16 @@ export async function login(email: string, password: string): Promise<TokenRespo
     })
   } catch (error) {
     if (isApiError(error)) {
-      if (error.status === 423) throw new Error('Account is temporarily locked. Please try again later.')
-      if (error.status === 429) throw new Error('Too many login attempts. Please wait a minute.')
-      throw new Error(error.detail || 'Login failed')
+      if (error.status === 423) throw new AuthError(error.detail || AUTH_CONFIG.ERROR_MESSAGES.ACCOUNT_LOCKED, 423, false)
+      if (error.status === 429) throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.RATE_LIMITED, 429, true)
+      if (error.status === 401) throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.INVALID_CREDENTIALS, 401, false)
+      if (error.status >= 500) throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.SERVER_ERROR, error.status, true)
+      throw new AuthError(error.detail || AUTH_CONFIG.ERROR_MESSAGES.GENERIC_LOGIN_FAILED, error.status, false)
     }
-    throw error
+    if (error instanceof TypeError) {
+      throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.NETWORK_ERROR, undefined, true)
+    }
+    throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.GENERIC_LOGIN_FAILED, undefined, false)
   }
 }
 
@@ -86,9 +93,12 @@ export async function register(data: RegisterData): Promise<User> {
     })
   } catch (error) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Registration failed')
+      throw new AuthError(error.detail || AUTH_CONFIG.ERROR_MESSAGES.GENERIC_REGISTER_FAILED, error.status, false)
     }
-    throw error
+    if (error instanceof TypeError) {
+      throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.NETWORK_ERROR, undefined, true)
+    }
+    throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.GENERIC_REGISTER_FAILED, undefined, false)
   }
 }
 
