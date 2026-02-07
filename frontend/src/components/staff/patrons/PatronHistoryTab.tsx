@@ -24,7 +24,7 @@ import {
 import {
   PatronActivityListResponse,
   PatronActivityType,
-} from "../../../services/staff-api"
+} from "../../../api/staff-api"
 
 interface PatronHistoryTabProps {
   activityData: PatronActivityListResponse | null

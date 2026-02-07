@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { addDays, format } from 'date-fns'
-import * as techBookingAPI from '@/services/tech-booking-api'
+import * as techBookingAPI from '@/api/tech-booking-api'
 
 interface FollowUpQuickBookProps {
   originalBooking: techBookingAPI.BookingDetailResponse

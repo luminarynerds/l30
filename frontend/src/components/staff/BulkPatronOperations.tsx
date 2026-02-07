@@ -37,7 +37,7 @@ import {
   type BulkBlockResponse,
   type BulkWaiveFinesResponse,
   type BulkNotificationResponse,
-} from '@/services/staff-api'
+} from '@/api/staff-api'
 
 // ==================== Types ====================
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, ThumbsUp, Bookmark, Flag } from 'lucide-react';
-import { apiClient } from '../../services/api';
+import { apiClient } from '../../api/api';
 import ArticleViewer from './ArticleViewer';
 
 interface Article {

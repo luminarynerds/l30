@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import api from "../services/api";
+import api from "../api/api";
 import {
   BookOpen, FileText, Video, HelpCircle, Beaker, FlaskConical,
   ArrowRight, Loader2, Users, Clock, Award

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BranchFinder } from '@/components/BranchFinder'
 import { BranchDetailModal } from '@/components/BranchDetailModal'
-import { Branch, BranchType } from '@/services/branch-api'
+import { Branch, BranchType } from '@/api/branch-api'
 
 export function BranchesPage() {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'bookmobile'>('all')

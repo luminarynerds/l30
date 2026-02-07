@@ -38,7 +38,7 @@ import {
   type ContentRating,
   type EbookSubmissionStatus,
   type EbookFormat,
-} from '@/services/indie-api'
+} from '@/api/indie-api'
 
 const GENRES = [
   'Fiction',

@@ -7,7 +7,7 @@ import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
 import { useTranslation } from '../i18n/I18nContext'
 import { PatronWelcomeWizard } from '../components/onboarding'
-import { resendVerification } from '../services/api'
+import { resendVerification } from '../api/api'
 
 // Common email domain typos and their corrections
 const EMAIL_TYPO_CORRECTIONS: Record<string, string> = {

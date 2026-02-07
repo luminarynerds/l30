@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import api from '@/services/api';
+import api from '@/api/api';
 import { Heart, Star, Users, TrendingUp } from 'lucide-react';
 
 interface IndieAuthor {

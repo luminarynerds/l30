@@ -31,7 +31,7 @@ import {
   formatCarrierType,
   getAuthorityUrl,
   type AuthoritySource,
-} from '@/services/linked-data-api'
+} from '@/api/linked-data-api'
 
 interface BibframeWorkDetailProps {
   /** Work ID to display */

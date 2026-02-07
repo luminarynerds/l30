@@ -18,6 +18,7 @@ from ..core.config import get_settings
 from ..models.board.report import ReportSchedule, BoardReport
 from .board_report_service import BoardReportService
 from .board_report_email_service import BoardReportEmailService
+from .unified_scheduler import ScheduleType, get_scheduling_service
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -276,6 +277,20 @@ class BoardReportScheduler:
             logger.info(f"Removed schedule {schedule_id} from scheduler")
         except Exception as e:
             logger.warning(f"Schedule {schedule_id} not found in scheduler: {e}")
+
+    def register_with_unified_scheduler(self) -> None:
+        """Register board report scheduler instance with unified scheduler.
+
+        This allows the unified scheduler to manage and monitor board report
+        generation jobs alongside other scheduled jobs in the system.
+        """
+        unified_scheduler = get_scheduling_service()
+        if unified_scheduler and self.scheduler:
+            try:
+                unified_scheduler.scheduler = self.scheduler
+                logger.info("Registered board report scheduler with unified scheduler")
+            except Exception as e:
+                logger.warning(f"Failed to register with unified scheduler: {e}")
 
 
 # Global scheduler instance

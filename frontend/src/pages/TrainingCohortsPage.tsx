@@ -29,7 +29,7 @@ import {
   type CohortCreateData,
   type CohortMember,
   type CohortTraining,
-} from '@/services/api'
+} from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
 export default function TrainingCohortsPage(): React.ReactElement {

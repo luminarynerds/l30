@@ -29,7 +29,7 @@ import {
   FlagStatistics,
   FlagListResponse,
   FlagsFeedback,
-} from "../services/contentFlagService"
+} from "../api/contentFlagService"
 
 // Status badge configuration
 const STATUS_CONFIG: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {

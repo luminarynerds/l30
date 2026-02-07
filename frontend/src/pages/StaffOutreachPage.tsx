@@ -46,7 +46,7 @@ import {
   DepositSummary,
   PartnerEngagementAudit,
   NotificationStats,
-} from "../services/staff-outreach-api"
+} from "../api/staff-outreach-api"
 
 type TabId = "overview" | "partners" | "visits" | "checkouts" | "deposits" | "cards" | "templates" | "reports"
 

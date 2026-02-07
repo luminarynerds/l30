@@ -279,36 +279,24 @@ class OccupancyDetectionService:
         triggers = result.scalars().all()
 
         active_content = []
+        levels = ["empty", "low", "moderate", "high", "full"]
 
         for trigger in triggers:
-            if self._matches_occupancy_trigger(trigger, current_level):
+            # Check if occupancy matches trigger condition
+            matches = False
+            if trigger.comparison == "equals":
+                matches = current_level == trigger.trigger_level
+            elif trigger.comparison == "above":
+                # Check if occupancy is at or above threshold
+                matches = levels.index(current_level) >= levels.index(trigger.trigger_level)
+            elif trigger.comparison == "below":
+                # Check if occupancy is at or below threshold
+                matches = levels.index(current_level) <= levels.index(trigger.trigger_level)
+
+            if matches:
                 active_content.append(trigger.content_id)
 
         return active_content
-
-    def _matches_occupancy_trigger(
-        self, trigger: SignageOccupancyTrigger, current_level: str
-    ) -> bool:
-        """Check if occupancy matches trigger."""
-        if trigger.comparison == "equals":
-            return current_level == trigger.trigger_level
-        elif trigger.comparison == "above":
-            return self._occupancy_level_above(current_level, trigger.trigger_level)
-        elif trigger.comparison == "below":
-            return self._occupancy_level_below(current_level, trigger.trigger_level)
-        return False
-
-    @staticmethod
-    def _occupancy_level_above(current: str, threshold: str) -> bool:
-        """Check if occupancy is at or above threshold."""
-        levels = ["empty", "low", "moderate", "high", "full"]
-        return levels.index(current) >= levels.index(threshold)
-
-    @staticmethod
-    def _occupancy_level_below(current: str, threshold: str) -> bool:
-        """Check if occupancy is at or below threshold."""
-        levels = ["empty", "low", "moderate", "high", "full"]
-        return levels.index(current) <= levels.index(threshold)
 
     @staticmethod
     def _calculate_occupancy_level(
@@ -353,8 +341,8 @@ class ContentOptimizationService:
             self.db.add(optimization)
             await self.db.flush()
 
-        # Analyze engagement
-        engagement_score = await self._calculate_engagement_score(content_id)
+        # Analyze engagement - TODO: integrate with SignageAnalyticsService
+        engagement_score = 75.0  # Placeholder value
         optimization.engagement_score = engagement_score
 
         # Generate recommendations
@@ -375,12 +363,6 @@ class ContentOptimizationService:
             "insights": optimization.insights,
             "confidence_score": optimization.confidence_score,
         }
-
-    async def _calculate_engagement_score(self, content_id: int) -> float:
-        """Calculate engagement score (0-100) based on analytics."""
-        # This would integrate with SignageAnalyticsService
-        # For now, return placeholder
-        return 75.0
 
     async def _generate_recommendations(
         self, content_id: int, engagement_score: float

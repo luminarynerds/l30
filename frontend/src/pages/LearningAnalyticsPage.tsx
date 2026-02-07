@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
-import api from '../services/api';
+import api from '../api/api';
 
 interface EnrolledCourse {
   course: { id: number; title: string; description: string; estimated_minutes: number | null; difficulty?: string; };

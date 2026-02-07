@@ -7,7 +7,7 @@ import {
   generateAnnualReport,
   AnnualReport,
   ReportListResponse,
-} from '../services/annual-reports-api'
+} from '../api/annual-reports-api'
 import GenerateReportModal from '../components/annual-reports/GenerateReportModal'
 import ReportsList from '../components/annual-reports/ReportsList'
 

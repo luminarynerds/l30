@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Calendar, MapPin, Video, Clock } from "lucide-react";
-import api from "../../services/api";
+import api from "../../api/api";
 
 interface BoardMeeting {
   id: number;

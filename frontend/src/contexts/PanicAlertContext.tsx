@@ -9,7 +9,7 @@ import {
   PanicAlertNotificationPreferences,
   PanicAlertNotificationPreferencesCreate,
   PanicAlertSource,
-} from '@/services/panic-alert-api'
+} from '@/api/panic-alert-api'
 import { usePanicAlertServiceWorker } from '@/hooks/usePanicAlertServiceWorker'
 
 export interface PanicAlertContextType {

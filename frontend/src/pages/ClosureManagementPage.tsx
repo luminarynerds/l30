@@ -6,7 +6,7 @@ import {
   CheckCircle,
 } from 'lucide-react'
 import { CloseTodayButton, ClosuresList } from '../components/closure-management'
-import { listUpcomingClosures } from '../services/branch-api'
+import { listUpcomingClosures } from '../api/branch-api'
 
 interface BranchClosure {
   id: number

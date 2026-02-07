@@ -10,7 +10,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
-import type { Patron } from '@/services/staff-api'
+import type { Patron } from '@/api/staff-api'
 
 // ==================== Types ====================
 

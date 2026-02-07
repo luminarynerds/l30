@@ -10,7 +10,7 @@ import {
   refreshAccessToken,
   RegisterData,
   UpdateProfileData
-} from '../services/api'
+} from '../api/api'
 import { setAccessToken, clearAccessToken } from '../utils/tokenStore'
 import SessionTimeoutWarning from '../components/SessionTimeoutWarning'
 

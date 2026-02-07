@@ -4,7 +4,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { Smartphone, Clock, Loader2, CheckCircle } from 'lucide-react'
-import { getOverDriveAvailability, OverDriveAvailability } from '../../services/overdrive-api'
+import { getOverDriveAvailability, OverDriveAvailability } from '../../api/overdrive-api'
 
 interface OverDriveAvailabilityBadgeProps {
   overdriveId: string

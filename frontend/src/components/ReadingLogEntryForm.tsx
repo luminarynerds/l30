@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { Loader2, CheckCircle, BookOpen, Clock, Award } from 'lucide-react'
-import { createLogEntry, type ReadingRegistration, type ReadingProgram } from '@/services/api'
+import { createLogEntry, type ReadingRegistration, type ReadingProgram } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 
 interface ReadingLogEntryFormProps {

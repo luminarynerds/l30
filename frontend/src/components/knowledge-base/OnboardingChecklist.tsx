@@ -1,7 +1,7 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, Clock, AlertCircle } from 'lucide-react';
-import { apiClient } from '../../services/api';
+import { apiClient } from '../../api/api';
 
 interface ChecklistItem {
   id: string;

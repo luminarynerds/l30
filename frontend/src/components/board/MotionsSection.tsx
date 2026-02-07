@@ -15,7 +15,7 @@ import {
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import MotionForm from './MotionForm'
-import api from '../../services/api'
+import api from '../../api/api'
 
 export interface BoardMotion {
   id: number

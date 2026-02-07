@@ -45,7 +45,7 @@ import {
   type SubscriptionDashboard,
   type SubscriptionStatus,
   type DatabaseCategory,
-} from '../services/databases-api'
+} from '../api/databases-api'
 
 type TabType = 'dashboard' | 'subscriptions' | 'vendors' | 'proxy'
 

@@ -20,7 +20,7 @@ import {
   Calendar,
   User,
 } from 'lucide-react';
-import { onboardingApi } from '@/services/onboarding-api';
+import { onboardingApi } from '@/api/onboarding-api';
 import { useToast } from '@/hooks/use-toast';
 
 interface StaffOnboardingDetailsModalProps {

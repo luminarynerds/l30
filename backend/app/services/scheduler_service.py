@@ -47,11 +47,18 @@ from .job_failure_service import (
     cleanup_old_job_logs,
     process_retry_queue,
 )
+from .unified_scheduler import (
+    ScheduleType,
+    SchedulingService,
+    get_scheduling_service,
+    set_scheduling_service,
+)
 
 settings = get_settings()
 logger = get_logger(__name__)
 
 scheduler: Optional[AsyncIOScheduler] = None
+unified_scheduling_service: Optional[SchedulingService] = None
 
 
 def get_overdue_fine_per_day() -> Decimal:
@@ -2721,12 +2728,19 @@ def init_scheduler() -> None:
     - sqlalchemy: Persistent storage, survives restarts (recommended for production)
 
     Configure via SCHEDULER_JOB_STORE environment variable.
+
+    Also initializes the unified scheduling service for job registry and metrics.
     """
-    global scheduler
+    global scheduler, unified_scheduling_service
 
     if not settings.scheduler_enabled:
         logger.info("Scheduler is disabled via configuration")
         return
+
+    # Initialize the unified scheduling service
+    unified_scheduling_service = SchedulingService()
+    set_scheduling_service(unified_scheduling_service)
+    logger.info("Initialized unified scheduling service")
 
     # Configure job stores based on settings
     jobstores = {}
@@ -2754,34 +2768,67 @@ def init_scheduler() -> None:
         jobstores=jobstores if jobstores else None,
     )
 
+    # Set scheduler in unified service for job registration
+    unified_scheduling_service.scheduler = scheduler
+
+    def _add_job_to_unified(
+        func,
+        trigger,
+        job_id,
+        job_type,
+        name,
+        misfire_grace_time=3600,
+    ):
+        """Add job to both native and unified scheduler."""
+        scheduler.add_job(
+            func,
+            trigger,
+            id=job_id,
+            name=name,
+            replace_existing=True,
+            misfire_grace_time=misfire_grace_time,
+        )
+        # Also register with unified scheduler for metrics and management
+        try:
+            unified_scheduling_service.add_job(
+                func,
+                trigger,
+                job_id,
+                job_type,
+                name,
+                misfire_grace_time=misfire_grace_time,
+            )
+        except Exception as e:
+            logger.warning(f"Failed to register job {job_id} with unified scheduler: {e}")
+
     # Daily fine calculation at 2 AM
-    scheduler.add_job(
+    _add_job_to_unified(
         calculate_daily_overdue_fines,
         CronTrigger(hour=2, minute=0),
-        id="daily_fine_calculation",
-        name="Daily Overdue Fine Calculation",
-        replace_existing=True,
-        misfire_grace_time=3600,  # Allow 1 hour grace period for misfires
+        "daily_fine_calculation",
+        ScheduleType.FINE_CALCULATION,
+        "Daily Overdue Fine Calculation",
+        misfire_grace_time=3600,
     )
 
     # Hourly hold expiration check (at the top of each hour)
-    scheduler.add_job(
+    _add_job_to_unified(
         expire_old_holds,
         CronTrigger(minute=0),
-        id="hourly_hold_expiration",
-        name="Hourly Hold Expiration Check",
-        replace_existing=True,
-        misfire_grace_time=1800,  # 30 minute grace period
+        "hourly_hold_expiration",
+        ScheduleType.HOLD_EXPIRATION,
+        "Hourly Hold Expiration Check",
+        misfire_grace_time=1800,
     )
 
     # Daily overdue notifications at 6 AM
-    scheduler.add_job(
+    _add_job_to_unified(
         send_overdue_notifications,
         CronTrigger(hour=6, minute=0),
-        id="daily_overdue_notifications",
-        name="Daily Overdue Notifications",
-        replace_existing=True,
-        misfire_grace_time=3600,  # 1 hour grace period
+        "daily_overdue_notifications",
+        ScheduleType.OVERDUE_NOTIFICATIONS,
+        "Daily Overdue Notifications",
+        misfire_grace_time=3600,
     )
 
     # Daily data retention job at 3 AM

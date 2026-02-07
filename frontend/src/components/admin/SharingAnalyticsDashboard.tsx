@@ -30,7 +30,7 @@ import {
   getPlatformColor,
   getPlatformDisplayName,
   formatDate,
-} from '../../services/sharing-analytics-api';
+} from '../../api/sharing-analytics-api';
 import LoadingSpinner from '../LoadingSpinner';
 
 interface DateRange {

@@ -7,7 +7,7 @@ import {
   Maximize2, Minimize2
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import api from '../services/api'
+import api from '../api/api'
 import toast from 'react-hot-toast'
 import { clsx } from '../utils/helpers'
 import { EMPTY_STATE_MESSAGES } from '../constants/brandMessages'

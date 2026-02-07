@@ -13,7 +13,7 @@ import {
   formatPercent,
   YoYComparison,
   ValidationResponse,
-} from '../../services/annual-reports-api'
+} from '../../api/annual-reports-api'
 import { useAuth } from '../../contexts/AuthContext'
 
 interface ReportDetailsModalProps {

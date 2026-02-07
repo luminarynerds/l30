@@ -15,8 +15,8 @@ import {
   StaffPicksList,
   StaffPicksListWithItems,
   StaffPicksItem,
-} from "../services/staff-picks-api"
-import { searchCatalog, CatalogItem } from "../services/catalog-api"
+} from "../api/staff-picks-api"
+import { searchCatalog, CatalogItem } from "../api/catalog-api"
 import {
   List,
   Plus,

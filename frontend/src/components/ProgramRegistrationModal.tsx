@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2, CheckCircle } from 'lucide-react'
-import { registerForProgram, type ReadingProgram, type ReadingRegistrationCreate } from '@/services/api'
+import { registerForProgram, type ReadingProgram, type ReadingRegistrationCreate } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { AccessibleModal } from './training/AccessibleModal'
 

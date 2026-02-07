@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useEffect } from 'react'
-import { shiftSwapApi } from '../../services/shift-swap-api'
+import { shiftSwapApi } from '../../api/shift-swap-api'
 
 interface Props {
   onClose: () => void

@@ -20,7 +20,7 @@ from ..models.user import User
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.event_registration import EventRegistration, RegistrationStatus
 from ..models.notification import NotificationType, NotificationQueue
-from .notification_service import NotificationService
+from .unified_notification_service import notification_service
 
 settings = get_settings()
 logger = logging.getLogger(__name__)

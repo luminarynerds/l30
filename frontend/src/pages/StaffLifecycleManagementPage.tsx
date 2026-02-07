@@ -17,7 +17,7 @@ import {
   LifecycleEventType,
   LifecycleStage,
   LifecycleEventCreate,
-} from "../services/lifecycle-api"
+} from "../api/lifecycle-api"
 import {
   Loader2,
   Search,

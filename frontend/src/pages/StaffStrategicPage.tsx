@@ -5,7 +5,7 @@ import {
   Target, TrendingUp, Users, Building2, CheckCircle2,
   Clock, Award, ChevronRight, BarChart3, Lightbulb
 } from "lucide-react";
-import api from "../services/api";
+import api from "../api/api";
 import toast from "react-hot-toast";
 
 interface Goal {

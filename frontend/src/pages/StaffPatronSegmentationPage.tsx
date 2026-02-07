@@ -21,7 +21,7 @@ import {
   PatronGroup,
   GroupDetail,
   GroupStats,
-} from "../services/patron-segmentation-api"
+} from "../api/patron-segmentation-api"
 import {
   Tags,
   Users,

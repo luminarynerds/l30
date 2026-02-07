@@ -8,7 +8,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { MessageSquare, Plus, Loader2, Trash2 } from 'lucide-react'
 import { clsx, formatDate } from '@/utils/helpers'
 import toast from 'react-hot-toast'
-import { ReviewResponse, eventReviewResponseAPI, strainReviewResponseAPI, indieEbookReviewResponseAPI } from '@/services/review-response-api'
+import { ReviewResponse, eventReviewResponseAPI, strainReviewResponseAPI, indieEbookReviewResponseAPI } from '@/api/review-response-api'
 import ResponseComposerDialog from './ResponseComposerDialog'
 
 interface ReviewResponsesSectionProps {

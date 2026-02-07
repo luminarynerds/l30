@@ -32,7 +32,7 @@ import {
   Users2,
   Loader2,
 } from 'lucide-react'
-import { getEvents, type Event } from '@/services/api'
+import { getEvents, type Event } from '@/api/api'
 import RegistrationModal from '@/components/RegistrationModal'
 import { WorkshopCardSkeletonList } from '@/components/skeletons'
 
