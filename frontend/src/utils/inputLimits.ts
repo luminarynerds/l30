@@ -14,7 +14,7 @@ export const INPUT_LIMITS = {
 
   // Catalog fields
   TITLE_MAX: 500,
-  AUTHOR_MAX: 255,
+  AUTHOR_MAX: 200,
   ISBN_MAX: 20,
   PUBLISHER_MAX: 255,
   DESCRIPTION_MAX: 10000,
@@ -24,7 +24,7 @@ export const INPUT_LIMITS = {
   COVER_URL_MAX: 2048,
 
   // Search and filters
-  SEARCH_QUERY_MAX: 500,
+  SEARCH_QUERY_MAX: 1000,
   FILTER_LOCATION_MAX: 50,
 
   // General
