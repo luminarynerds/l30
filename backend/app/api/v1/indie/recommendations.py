@@ -136,7 +136,7 @@ async def get_top_rated_indie_books(
 async def get_indie_books_by_genre(
     genre: str,
     limit: int = Query(20, ge=1, le=100),
-    sort_by: str = Query("rating", regex="^(rating|popular|new)$"),
+    sort_by: str = Query("rating", pattern="^(rating|popular|new)$"),
     db: AsyncSession = Depends(get_db),
 ):
     """

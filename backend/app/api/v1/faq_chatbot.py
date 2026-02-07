@@ -309,7 +309,7 @@ async def get_seasonal_faqs(
 async def create_faq_pattern(
     faq_id: int = Query(...),
     pattern_text: str = Query(..., min_length=1, max_length=500),
-    match_type: str = Query("keyword", regex="^(exact|keyword|semantic)$"),
+    match_type: str = Query("keyword", pattern="^(exact|keyword|semantic)$"),
     priority: int = Query(1, ge=1, le=10),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user)

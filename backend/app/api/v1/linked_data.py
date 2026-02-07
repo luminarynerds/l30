@@ -161,7 +161,7 @@ async def list_works(
     language: Optional[str] = Query(None, max_length=10),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
-    include: Optional[str] = Query("full", regex="^(minimal|full)$"),
+    include: Optional[str] = Query("full", pattern="^(minimal|full)$"),
     accept: Optional[str] = Header(None),
     db: AsyncSession = Depends(get_db),
 ):

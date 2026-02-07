@@ -676,7 +676,7 @@ async def get_http_405_trend(
     summary="Get debugging context for 405 endpoint"
 )
 async def get_http_405_debug(
-    method: str = Path(..., regex="^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$"),
+    method: str = Path(..., pattern="^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$"),
     path: str = Path(...),
     current_user: User = Depends(_verify_admin_access),
 ) -> HTTP405DebugContext:
