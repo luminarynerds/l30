@@ -144,6 +144,7 @@ class QuickAddMangaVolumeRequest(BaseModel):
     author: Optional[str] = None
     isbn: Optional[str] = None
     publisher: Optional[str] = None
+    original_language: Optional[str] = None
     publication_date: Optional[str] = None
     template_id: Optional[int] = None
     copy_from_volume_id: Optional[int] = None  # Copy and increment from existing volume
@@ -165,6 +166,32 @@ class BatchCreateMangaVolumesRequest(BaseModel):
     template_id: Optional[int] = None
     start_volume: int = 1
     volumes: list[dict]  # List of volume data with title, isbn, etc.
+
+
+class ISBNLookupResponse(BaseModel):
+    """Response from ISBN metadata lookup for auto-fill"""
+
+    isbn: str
+    found: bool
+    source: Optional[str] = None
+    title: Optional[str] = None
+    author: Optional[str] = None
+    publisher: Optional[str] = None
+    publish_date: Optional[str] = None
+    page_count: Optional[int] = None
+    cover_url: Optional[str] = None
+    description: Optional[str] = None
+    language: Optional[str] = None
+    subjects: Optional[str] = None
+
+
+class SeriesInfoResponse(BaseModel):
+    """Response for series info with auto-populate data and next volume"""
+
+    series_title: str
+    total_volumes: int
+    next_volume_number: int
+    auto_populate_info: dict
 
 
 class MangaCatalogingStats(BaseModel):
