@@ -378,6 +378,15 @@ from .shift_swap import (
     ShiftSwapAudit,
     ShiftType
 )
+from .fair_scheduling import (
+    ScheduleGeneration, ScheduleGenerationStatus,
+    ScheduleExplanation, ScheduleExplanationType,
+    LearnedPreference,
+    StaffFatigueRecord, FatigueLevel,
+    CalloutCoverageRequest, CalloutStatus, CalloutUrgency,
+    PayrollRecord, PayrollExportBatch, PayrollExportStatus,
+    StaffSchedulingProfile, EmploymentType,
+)
 from .tech_booking import (
     TechTopic, SkillLevel, BookingStatus, FollowUpStatus,
     TechAssistanceStaff, TechAssistanceBooking, TechSessionNote,
