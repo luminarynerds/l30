@@ -21,7 +21,6 @@ from app.models import (
     NotificationType, User
 )
 from app.services.shift_swap_service import ShiftSwapService
-from app.services.notification_service import send_notification
 
 logger = logging.getLogger(__name__)
 
