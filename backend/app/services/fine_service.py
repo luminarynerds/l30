@@ -5,6 +5,11 @@ This service provides:
 - Fine payment processing
 - Fine waiver management
 - User fine summaries and reporting
+
+Amount representation conventions:
+- Domain layer (PatronAccount aggregate): amounts in **int cents** (e.g. 1050 = $10.50)
+- Service/model layer (this module, Fine model): amounts in **Decimal dollars** (e.g. Decimal("10.50"))
+Use ``cents_to_dollars`` / ``dollars_to_cents`` when crossing the boundary.
 """
 
 import logging
@@ -25,6 +30,21 @@ from ..models.permission import RoleSettings
 from ..models.user import User
 
 logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Cents <-> Dollars conversion helpers (domain <-> service/model boundary)
+# ---------------------------------------------------------------------------
+
+def cents_to_dollars(cents: int) -> Decimal:
+    """Convert cents (domain) to dollars (service/model layer)."""
+    return Decimal(cents) / Decimal(100)
+
+
+def dollars_to_cents(dollars: Decimal) -> int:
+    """Convert dollars (service/model layer) to cents (domain)."""
+    return int((dollars * Decimal(100)).to_integral_value())
+
 
 # Configuration constants (these can be overridden by FinePolicy)
 # FINE-FREE LIBRARY: Late fees are $0.00
@@ -156,6 +176,8 @@ async def check_and_create_overdue_fine(
     )
     existing_fine = existing_fine_result.scalar_one_or_none()
 
+    # new_amount is Decimal (dollars) — suitable for the Fine model's Numeric column.
+    # If sourcing from a domain event with cent amounts, use cents_to_dollars() instead.
     new_amount = OVERDUE_FINE_PER_DAY * overdue_days
 
     if existing_fine:
@@ -277,6 +299,9 @@ async def record_fine_payment(
 
     # Calculate new amounts
     payment_amount = min(amount, fine.balance)
+    # When forwarding to the domain aggregate (PatronAccount.record_payment),
+    # convert Decimal dollars to int cents:
+    #   payment_cents = dollars_to_cents(payment_amount)
     fine.amount_paid += payment_amount
     fine.paid_at = utc_now()
 

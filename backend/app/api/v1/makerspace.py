@@ -1401,8 +1401,10 @@ async def get_calculate_cost(
     current_user: User = Depends(get_current_user),
 ):
     """Get /calculate-cost information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: calculate makerspace job cost"
+    )
 
 
 
@@ -1413,8 +1415,10 @@ async def get_certifications_enroll__type_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /certifications/enroll/{type_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: enroll in a certification program"
+    )
 
 
 
@@ -1425,8 +1429,10 @@ async def get_certifications__certification_id__complete_training(
     current_user: User = Depends(get_current_user),
 ):
     """Get /certifications/{certification_id}/complete-training information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: complete certification training"
+    )
 
 
 
@@ -1437,8 +1443,10 @@ async def get_certifications__certification_id__submit_quiz(
     current_user: User = Depends(get_current_user),
 ):
     """Get /certifications/{certification_id}/submit-quiz information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: submit certification quiz"
+    )
 
 
 
@@ -1448,6 +1456,8 @@ async def get_jobs_upload(
     current_user: User = Depends(get_current_user),
 ):
     """Get /jobs/upload information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: upload a makerspace job"
+    )
 
