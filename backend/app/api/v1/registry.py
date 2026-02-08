@@ -26,11 +26,7 @@ from . import (
     legal, library_agents, lifecycle, link_health, linked_data, comic_cataloging, manga_cataloging,
     marketing, material_cost, meta_tags, monitoring, notifications,
     organization_features, outreach, partner_collaboration, patron_boundaries,
-<<<<<<< HEAD
-    patron_communication, patron_segmentation, permissions, postgres_search, privacy, public_records,
-=======
-    patron_communication, patron_onboarding, patron_segmentation, permissions, privacy, public_records,
->>>>>>> cd561888 (Add patron onboarding flow with 5-step wizard and homepage personalization)
+    patron_communication, patron_onboarding, patron_segmentation, permissions, postgres_search, privacy, public_records,
     publishers, reading, reading_lists_public, reading_minutes, reading_programs,
     releases, reports, review_responses, rfid, roles, rubrics,
     school_reading_partnerships, series_management, semantic_search, shift_swap, signage, sip2,
@@ -41,7 +37,7 @@ from . import (
     storytime, strategic, streaming, support, system_status, task_batching,
     tech_booking, threat_response, training, unified_compliance_audit,
     unified_reports, unified_search, users,
-    walk_in_rooms, z3950_cataloging,
+    walk_in_rooms, workflows, z3950_cataloging,
     patron_ws,
 )
 
@@ -229,6 +225,7 @@ def register_facilities_routers(app: FastAPI) -> None:
     app.include_router(focus_time.router, prefix="/api/v1")
     app.include_router(joy_capture.router, prefix="/api/v1")
     app.include_router(task_batching.router, prefix="/api/v1")
+    app.include_router(workflows.router, prefix="/api/v1")
 
 
 def register_content_routers(app: FastAPI) -> None:
