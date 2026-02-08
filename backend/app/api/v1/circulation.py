@@ -1440,8 +1440,10 @@ async def get_holds_process_expired(
     current_user: User = Depends(get_current_user),
 ):
     """Get /holds/process-expired information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: process expired holds"
+    )
 
 
 
@@ -1452,8 +1454,10 @@ async def get_holds__hold_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /holds/{hold_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: retrieve hold details by ID"
+    )
 
 
 
@@ -1463,8 +1467,10 @@ async def get_jobs_process_expired_holds(
     current_user: User = Depends(get_current_user),
 ):
     """Get /jobs/process-expired-holds information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: process expired holds job"
+    )
 
 
 
@@ -1474,6 +1480,8 @@ async def get_jobs_process_overdue_fines(
     current_user: User = Depends(get_current_user),
 ):
     """Get /jobs/process-overdue-fines information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: process overdue fines job"
+    )
 

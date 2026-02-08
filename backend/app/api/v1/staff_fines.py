@@ -1191,8 +1191,10 @@ async def get_fines__fine_id__partial_payment(
     current_user: User = Depends(get_current_user),
 ):
     """Get /fines/{fine_id}/partial-payment information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: process partial payment for a fine"
+    )
 
 
 
@@ -1203,8 +1205,10 @@ async def get_fines__fine_id__pay(
     current_user: User = Depends(get_current_user),
 ):
     """Get /fines/{fine_id}/pay information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: process full payment for a fine"
+    )
 
 
 
@@ -1215,6 +1219,8 @@ async def get_fines__fine_id__waive(
     current_user: User = Depends(get_current_user),
 ):
     """Get /fines/{fine_id}/waive information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: waive a fine"
+    )
 

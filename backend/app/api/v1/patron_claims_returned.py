@@ -415,6 +415,8 @@ async def get_file(
     current_user: User = Depends(get_current_user),
 ):
     """Get /file information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: file a patron claims-returned request"
+    )
 

@@ -645,8 +645,10 @@ async def get_checkin__checkout_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /checkin/{checkout_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: retrieve checkin details for a checkout"
+    )
 
 
 
@@ -666,8 +668,10 @@ async def get_lost_items_process(
     current_user: User = Depends(get_current_user),
 ):
     """Get /lost-items/process information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: process lost items"
+    )
 
 
 # =============================================================================

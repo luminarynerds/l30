@@ -225,6 +225,22 @@ async def startup_event():
             # Cache warming failure should not prevent startup
             logger.warning(f"Cache warming failed (non-fatal): {e}")
 
+    # Fix legacy holds with NULL expires_at to prevent indefinite item blocking
+    try:
+        from .core.database import AsyncSessionLocal
+        from .services.hold_service import fix_null_expires_at_holds
+
+        async with AsyncSessionLocal() as db:
+            fixed_count = await fix_null_expires_at_holds(db)
+            await db.commit()
+            if fixed_count > 0:
+                logger.info(
+                    "Fixed legacy holds with NULL expires_at",
+                    extra={"fixed_count": fixed_count},
+                )
+    except Exception as e:
+        logger.warning(f"Hold expires_at cleanup failed (non-fatal): {e}")
+
     # Initialize background job scheduler
     init_scheduler()
 
