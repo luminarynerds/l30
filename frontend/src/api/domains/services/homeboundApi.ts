@@ -1,7 +1,7 @@
 /**
  * Homebound Delivery Service API Client
  */
-import api from './api';
+import api from '@/api/client';
 
 // ============================================================================
 // Types

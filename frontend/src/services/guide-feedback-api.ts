@@ -1,5 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
-import { getAccessToken } from '../utils/tokenStore'
+import { getAccessToken } from '@/utils/tokenStore'
 
 // Types for guide feedback
 export type FeedbackType = 'helpful' | 'not_helpful' | 'outdated' | 'broken_link' | 'suggestion' | 'content_request'

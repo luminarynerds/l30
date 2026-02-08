@@ -387,7 +387,7 @@ export async function deleteProxyConfig(id: number): Promise<void> {
 }
 
 // Vendors
-export async function getVendors(): Promise<DatabaseVendor[]> {
+export async function getDatabaseVendors(): Promise<DatabaseVendor[]> {
   return fetchApi<DatabaseVendor[]>('/databases/vendors')
 }
 

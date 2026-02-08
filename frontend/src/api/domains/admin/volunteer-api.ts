@@ -1,10 +1,10 @@
-"""
-Volunteer Management API Service
+/**
+ * Volunteer Management API Service
+ *
+ * Handles all API calls for volunteer management functionality
+ */
 
-Handles all API calls for volunteer management functionality
-"""
-
-import { api } from './api';
+import { api } from '@/api/client';
 
 const BASE_URL = '/api/v1/volunteers';
 

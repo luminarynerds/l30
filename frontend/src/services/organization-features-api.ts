@@ -3,7 +3,7 @@
  * Handles API calls for organization-wide feature management
  */
 import { fetchApi, isApiError } from '@/lib/api-client'
-import { getAccessToken } from '../utils/tokenStore'
+import { getAccessToken } from '@/utils/tokenStore'
 
 // ==================== Types ====================
 
