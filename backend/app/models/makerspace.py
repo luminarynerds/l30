@@ -23,7 +23,7 @@ from ..core.database import Base
 # Enums
 # =============================================================================
 
-class ResourceType(str, Enum, TimestampMixin):
+class ResourceType(str, Enum):
     """Types of makerspace equipment/resources."""
     printer_3d = "3d_printer"
     laser_cutter = "laser_cutter"

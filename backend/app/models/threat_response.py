@@ -24,7 +24,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class ThreatLevel(str, Enum, TimestampMixin):
+class ThreatLevel(str, Enum):
     """Active threat severity levels."""
     SHELTER_IN_PLACE = "shelter_in_place"  # Immediate threat nearby, lockdown
     EVACUATION = "evacuation"               # Must leave building
@@ -119,7 +119,6 @@ class ThreatAlert(Base):
     # Timestamps,
         server_default=func.now(),
         index=True
-    ),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -164,7 +163,6 @@ class StaffCheckIn(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
         server_default=func.now(),
         onupdate=func.now()
     )

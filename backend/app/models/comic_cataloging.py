@@ -41,7 +41,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class ComicFormat(str, Enum, TimestampMixin):
+class ComicFormat(str, Enum):
     """Format type for comic items."""
     single_issue = "single_issue"        # Individual comic book issue
     trade_paperback = "trade_paperback"  # Collected trade paperback

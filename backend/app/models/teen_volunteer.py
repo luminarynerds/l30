@@ -33,7 +33,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class TeenVolunteerStatus(str, Enum, TimestampMixin):
+class TeenVolunteerStatus(str, Enum):
     """Status of teen volunteer enrollment."""
     pending_approval = "pending_approval"
     active = "active"

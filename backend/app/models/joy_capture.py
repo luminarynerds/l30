@@ -5,7 +5,7 @@ from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, I
 from sqlalchemy.orm import relationship
 from ..core.database import Base
 
-class JoyVisibility(str, Enum, TimestampMixin):
+class JoyVisibility(str, Enum):
     TEAM = "team"
     ORGANIZATION = "organization"
     PUBLIC = "public"

@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ItemType(str, Enum, TimestampMixin):
+class ItemType(str, Enum):
     book = "book"
     audiobook = "audiobook"
     ebook = "ebook"

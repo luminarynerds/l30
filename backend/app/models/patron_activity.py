@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PatronActivityType(str, Enum, TimestampMixin):
+class PatronActivityType(str, Enum):
     """Types of patron activities that can be tracked."""
     checkout = "checkout"
     return_item = "return"
@@ -58,7 +58,6 @@ class PatronActivity(Base):
     # Activity type
     activity_type = Column(
         SQLEnum(PatronActivityType, name="patronactivitytype", create_type=False),
-        nullable=False,
     )
 
     # Description of the activity
@@ -90,7 +89,6 @@ class PatronActivity(Base):
     # Additional metadata as JSON string
     metadata_json = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="activities")

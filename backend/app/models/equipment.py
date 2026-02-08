@@ -26,7 +26,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class EquipmentType(str, enum.Enum, TimestampMixin):
+class EquipmentType(str, enum.Enum):
     """Types of equipment available for lending."""
     LAPTOP = "laptop"
     HOTSPOT = "hotspot"
@@ -232,7 +232,6 @@ class EquipmentCheckout(Base):
             "equipment_id",
             unique=True,
             postgresql_where=text("status = 'active'"),
-        ),
         Index("ix_equipment_checkouts_user_status", "user_id", "status"),
         Index("ix_equipment_checkouts_due_status", "due_date", "status"),
     )
@@ -258,7 +257,6 @@ class EquipmentCheckout(Base):
             }),
             name="equipment_checkout_status_enum",
             native_enum=False,
-        ),
         default="active",
         nullable=False,
     )
@@ -471,7 +469,6 @@ class EquipmentReservation(Base):
             "equipment_id", "user_id",
             unique=True,
             postgresql_where=text("status IN ('pending', 'confirmed', 'ready_for_pickup')"),
-        ),
     )
 
     id = Column(Integer, primary_key=True, index=True)
@@ -596,7 +593,6 @@ class EquipmentAlert(Base):
             }),
             name="equipment_alert_type_enum",
             native_enum=False,
-        ),
         nullable=False,
     )
 
@@ -611,7 +607,6 @@ class EquipmentAlert(Base):
             }),
             name="alert_priority_enum",
             native_enum=False,
-        ),
         default="medium",
         nullable=False,
     )
@@ -627,7 +622,6 @@ class EquipmentAlert(Base):
             }),
             name="alert_status_enum",
             native_enum=False,
-        ),
         default="active",
         nullable=False,
     )

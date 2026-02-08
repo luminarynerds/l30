@@ -42,7 +42,6 @@ class StaffBio(Base, TimestampMixin):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Audit, server_default=func.now(), nullable=False
-    ),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,

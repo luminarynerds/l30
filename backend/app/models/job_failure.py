@@ -28,7 +28,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class FailedJobStatus(str, Enum, TimestampMixin):
+class FailedJobStatus(str, Enum):
     """Status of a failed job record."""
     PENDING = "pending"  # Awaiting manual review
     RETRYING = "retrying"  # Being retried automatically
@@ -77,13 +77,11 @@ class FailedJobRecord(Base):
     # Status tracking
     status = Column(
         SQLEnum(FailedJobStatus),
-        nullable=False,
         default=FailedJobStatus.PENDING,
         index=True
     )
     severity = Column(
         SQLEnum(JobSeverity),
-        nullable=False,
         default=JobSeverity.MEDIUM,
         index=True
     )
@@ -99,7 +97,6 @@ class FailedJobRecord(Base):
     resolved_by = Column(String(255), nullable=True)  # "system" or user email
     resolution_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True), onupdate=func.now())
 
     # Composite indexes for common queries
     __table_args__ = (
@@ -159,7 +156,6 @@ class JobExecutionLog(Base):
     # Instance tracking (for horizontal scaling)
     instance_id = Column(String(100), nullable=True)
 
-    # Timestamps, server_default=func.now())
 
     # Composite indexes for analytics
     __table_args__ = (
@@ -209,7 +205,6 @@ class JobAlertThreshold(Base):
     # Enable/disable alerts for this job
     alerts_enabled = Column(Boolean, nullable=False, default=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     def __repr__(self) -> str:
         return (

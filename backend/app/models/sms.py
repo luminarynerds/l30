@@ -20,7 +20,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SMSDeliveryStatus(str, Enum, TimestampMixin):
+class SMSDeliveryStatus(str, Enum):
     """Status of an SMS message in the delivery pipeline"""
     PENDING = "pending"          # Queued for sending
     SENT = "sent"                # Sent to provider (Twilio)
@@ -218,7 +218,6 @@ class SMSTemplate(Base):
     description = Column(Text, nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit fields
     created_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True

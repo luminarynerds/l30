@@ -22,7 +22,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class EntityType(str, Enum, TimestampMixin):
+class EntityType(str, Enum):
     """Types of entities that can have version history."""
     CHECKOUT = "CHECKOUT"
     HOLD = "HOLD"
@@ -73,7 +73,6 @@ class VersionHistory(Base):
     changed_by_user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -91,7 +90,6 @@ class VersionHistory(Base):
     deleted_by_user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     deletion_reason = Column(String(500), nullable=True)
 
@@ -100,7 +98,6 @@ class VersionHistory(Base):
     user_agent = Column(String(500), nullable=True)
     change_reason = Column(String(500), nullable=True)  # Why was this changed?
 
-    # Timestamps, server_default=func.now(), index=True)
 
     # Relationships
     changed_by = relationship(
@@ -146,7 +143,6 @@ class SoftDeleteMixin:
     deleted_by_user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     deletion_reason = Column(String(500), nullable=True)
 

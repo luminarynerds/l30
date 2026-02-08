@@ -36,7 +36,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RelationshipType(str, Enum, TimestampMixin):
+class RelationshipType(str, Enum):
     """Types of relationships between works."""
     # Adaptation relationships
     manga_to_anime = "manga_to_anime"  # Manga adapted as anime
@@ -175,7 +175,6 @@ class WorkRelationship(Base):
         UniqueConstraint(
             "source_work_id", "target_work_id", "relationship_type",
             name="uq_work_relationship"
-        ),
         Index("ix_work_relationships_source", "source_work_id"),
         Index("ix_work_relationships_target", "target_work_id"),
         Index("ix_work_relationships_type", "relationship_type"),
@@ -298,7 +297,6 @@ class FormatSuggestion(Base):
         UniqueConstraint(
             "source_work_id", "target_work_id",
             name="uq_format_suggestion"
-        ),
         Index("ix_format_suggestions_active", "is_active"),
         Index("ix_format_suggestions_global", "is_global"),
         Index("ix_format_suggestions_confidence", "confidence_score"),

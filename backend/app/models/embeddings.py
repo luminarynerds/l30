@@ -37,7 +37,7 @@ from ..core.database import Base
 from app.core.datetime_utils import utc_now
 
 
-class EntityType(str, Enum, TimestampMixin):
+class EntityType(str, Enum):
     """Types of entities that can have embeddings."""
     CATALOG_ITEM_TITLE = "catalog_item_title"
     CATALOG_ITEM_AUTHOR = "catalog_item_author"
@@ -118,7 +118,6 @@ class TextEmbedding(Base):
             postgresql_using="hnsw",
             postgresql_with={"m": 16, "ef_construction": 64},
             postgresql_ops={"embedding": "vector_cosine_ops"},
-        ),
         # Composite index for filtered searches by entity_type + source
         Index("ix_text_embeddings_type_source", "entity_type", "source_collection"),
         Index("ix_text_embeddings_generated", "is_generated", "entity_type"),
@@ -177,7 +176,6 @@ class AuthorEmbedding(Base):
             postgresql_using="hnsw",
             postgresql_with={"m": 16, "ef_construction": 64},
             postgresql_ops={"embedding": "vector_cosine_ops"},
-        ),
     )
 
     def to_dict(self):

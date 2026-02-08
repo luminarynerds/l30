@@ -31,7 +31,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class SharedEventType(str, Enum, TimestampMixin):
+class SharedEventType(str, Enum):
     """Types of events on the shared calendar."""
     program = "program"
     workshop = "workshop"
@@ -771,7 +771,6 @@ class PartnerImpactReport(Base):
         UniqueConstraint(
             "partner_id", "reporting_period_start", "reporting_period_end",
             name="uq_impact_report_period"
-        ),
     )
 
 

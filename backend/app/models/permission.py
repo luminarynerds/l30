@@ -20,7 +20,6 @@ class Permission(Base, TimestampMixin):
     description = Column(Text, nullable=True)
     category = Column(String(50), nullable=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     role_permissions = relationship("RolePermission", back_populates="permission")
 
@@ -36,7 +35,6 @@ class RolePermission(Base):
         Integer, ForeignKey("permissions.id", ondelete="CASCADE"), nullable=False
     )
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     permission = relationship("Permission", back_populates="role_permissions")
 
@@ -77,4 +75,3 @@ class RoleSettings(Base):
     requires_guardian = Column(Boolean, default=False, nullable=False)
     home_delivery_eligible = Column(Boolean, default=False, nullable=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())

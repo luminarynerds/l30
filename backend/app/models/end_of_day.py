@@ -25,7 +25,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class EODTaskType(str, enum.Enum, TimestampMixin):
+class EODTaskType(str, enum.Enum):
     """Types of end-of-day tasks"""
     CLOSE_REGISTERS = "close_registers"
     PROCESS_HOLDS = "process_holds"
@@ -340,6 +340,5 @@ class EODStatistics(Base):
         UniqueConstraint(
             "closing_date", "branch_location",
             name="uq_eod_statistics_date_branch"
-        ),
         Index("ix_eod_statistics_date", "closing_date"),
     )

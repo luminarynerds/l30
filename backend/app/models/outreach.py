@@ -21,7 +21,7 @@ from ..core.database import Base
 # Enums
 # =============================================================================
 
-class PartnerType(str, Enum, TimestampMixin):
+class PartnerType(str, Enum):
     """Type of outreach partner organization."""
     SCHOOL = "school"
     DAYCARE = "daycare"
@@ -184,7 +184,6 @@ class OutreachPartner(Base):
     tags = Column(JSONB, default=list)  # Flexible tagging
     custom_fields = Column(JSONB, default=dict)  # Organization-specific data
 
-    # Audit fields
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
 
     # Relationships
@@ -859,7 +858,6 @@ class OutreachNotificationTemplate(Base):
         UniqueConstraint(
             "notification_type", "channel", "is_default",
             name="uq_default_template_per_type_channel"
-        ),
     )
 
     def __repr__(self):

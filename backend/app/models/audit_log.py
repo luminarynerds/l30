@@ -14,7 +14,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AuditAction(str, Enum, TimestampMixin):
+class AuditAction(str, Enum):
     """Types of actions that can be logged in the audit trail."""
     CREATE_USER = "CREATE_USER"
     UPDATE_USER = "UPDATE_USER"
@@ -85,7 +85,6 @@ class AuditLog(Base):
     admin_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -94,7 +93,6 @@ class AuditLog(Base):
     target_user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -111,7 +109,6 @@ class AuditLog(Base):
     # User agent string for additional context
     user_agent = Column(String(500), nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True), onupdate=func.now())
 
     # Relationships
     admin = relationship(
