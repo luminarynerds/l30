@@ -68,22 +68,22 @@ export default function ExternalResourceCard({
   };
 
   const getTopicColor = (topic: string) => {
-    return TOPIC_COLORS[topic] || 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
+    return TOPIC_COLORS[topic] || 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300';
   };
 
   return (
     <div
       className={`flex flex-col h-full border rounded-lg overflow-hidden transition-all duration-300 ${
         isHovered
-          ? 'shadow-xl border-blue-300 dark:border-blue-600'
-          : 'shadow-md border-gray-200 dark:border-gray-700'
-      } bg-white dark:bg-gray-900`}
+          ? 'shadow-lg border-blue-300 dark:border-blue-600'
+          : 'shadow-md border-earth-200 dark:border-earth-700'
+      } bg-white dark:bg-earth-900`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Thumbnail */}
       {thumbnail_url && (
-        <div className="relative h-48 bg-gray-200 dark:bg-gray-800 overflow-hidden">
+        <div className="relative h-48 bg-earth-200 dark:bg-earth-800 overflow-hidden">
           <img
             src={thumbnail_url}
             alt={title}
@@ -103,19 +103,19 @@ export default function ExternalResourceCard({
       {/* Content */}
       <div className="flex flex-col flex-grow p-4">
         {/* Title */}
-        <h3 className="font-semibold text-lg mb-2 text-gray-900 dark:text-white line-clamp-2">
+        <h3 className="font-semibold text-lg mb-2 text-earth-900 dark:text-white line-clamp-2">
           {title}
         </h3>
 
         {/* Provider & Organization */}
         <div className="mb-2">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-earth-600 dark:text-earth-400">
             {source_organization ? `by ${source_organization}` : `from ${provider}`}
           </p>
         </div>
 
         {/* Description */}
-        <p className="text-sm text-gray-700 dark:text-gray-300 mb-3 line-clamp-2 flex-grow">
+        <p className="text-sm text-earth-700 dark:text-earth-300 mb-3 line-clamp-2 flex-grow">
           {description}
         </p>
 
@@ -131,14 +131,14 @@ export default function ExternalResourceCard({
           </span>
 
           {/* Resource Type */}
-          <span className="px-2 py-1 bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 rounded-full text-xs font-medium flex items-center gap-1">
+          <span className="px-2 py-1 bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300 rounded-full text-xs font-medium flex items-center gap-1">
             {RESOURCE_TYPE_ICONS[resource_type as keyof typeof RESOURCE_TYPE_ICONS] || <BookOpen className="w-3 h-3" />}
             {resource_type.charAt(0).toUpperCase() + resource_type.slice(1)}
           </span>
 
           {/* Duration */}
           {estimated_minutes && (
-            <span className="px-2 py-1 bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 rounded-full text-xs font-medium flex items-center gap-1">
+            <span className="px-2 py-1 bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300 rounded-full text-xs font-medium flex items-center gap-1">
               <Clock className="w-3 h-3" />
               {estimated_minutes}m
             </span>

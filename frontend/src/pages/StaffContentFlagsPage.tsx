@@ -68,7 +68,7 @@ const FLAG_TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   SUSPICIOUS_PATTERN: { label: "Suspicious Pattern", color: "bg-yellow-600" },
   OFF_TOPIC: { label: "Off Topic", color: "bg-blue-500" },
   DUPLICATE: { label: "Duplicate", color: "bg-slate-500" },
-  other: { label: "Other", color: "bg-gray-500" },
+  other: { label: "Other", color: "bg-earth-500" },
 }
 
 // Status options for filtering
@@ -172,7 +172,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-3">

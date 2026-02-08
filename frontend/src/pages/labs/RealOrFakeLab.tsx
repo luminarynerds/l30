@@ -94,7 +94,7 @@ export default function RealOrFakeLab() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 shadow-lg">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-pink-500 mb-4" />
             <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               {percentage >= 80 ? 'Eagle Eye!' : percentage >= 60 ? 'Good Instincts!' : 'AI Is Tricky!'}
@@ -113,10 +113,10 @@ export default function RealOrFakeLab() {
               </ul>
             </div>
             <div className="flex gap-4 justify-center">
-              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl">
+              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl">
                 <RotateCcw aria-hidden="true" className="w-5 h-5" /> Play Again
               </button>
-              <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-pink-600 text-white rounded-2xl hover:bg-pink-700">
+              <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-pink-600 text-white rounded-xl hover:bg-pink-700">
                 More Labs <ArrowRight aria-hidden="true" className="w-5 h-5" />
               </Link>
             </div>
@@ -133,7 +133,7 @@ export default function RealOrFakeLab() {
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="text-xl font-bold">Real or Fake?</h1>
@@ -201,14 +201,14 @@ export default function RealOrFakeLab() {
                   onClick={handleReveal}
                   disabled={!guess}
                   className={clsx(
-                    'px-8 py-3 rounded-2xl font-medium',
+                    'px-8 py-3 rounded-xl font-medium',
                     guess ? 'bg-pink-600 text-white hover:bg-pink-700' : 'bg-lsc-cream text-lsc-dark/70 cursor-not-allowed'
                   )}
                 >
                   Reveal Answer
                 </button>
               ) : (
-                <button onClick={handleNext} className="flex items-center gap-2 px-8 py-3 bg-pink-600 text-white rounded-2xl hover:bg-pink-700">
+                <button onClick={handleNext} className="flex items-center gap-2 px-8 py-3 bg-pink-600 text-white rounded-xl hover:bg-pink-700">
                   {currentRound < ROUNDS.length - 1 ? 'Next Image' : 'See Results'} <ArrowRight aria-hidden="true" className="w-5 h-5" />
                 </button>
               )}

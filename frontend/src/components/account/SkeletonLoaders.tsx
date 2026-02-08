@@ -27,7 +27,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({ className = '' }) => (
  * Skeleton for a single checkout/hold item card
  */
 export const ItemCardSkeleton: React.FC = () => (
-  <div className="p-4 rounded-2xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800">
+  <div className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800">
     <div className="flex items-start gap-4">
       {/* Book cover placeholder */}
       <Skeleton className="w-16 h-20 rounded-lg flex-shrink-0" />
@@ -54,7 +54,7 @@ export const ItemCardSkeleton: React.FC = () => (
  * Skeleton for the overview stats cards
  */
 export const StatsCardSkeleton: React.FC = () => (
-  <div className="bg-cream dark:bg-earth-800 rounded-2xl p-4">
+  <div className="bg-cream dark:bg-earth-800 rounded-xl p-4">
     <div className="flex items-center gap-3 mb-3">
       <Skeleton className="w-10 h-10 rounded-xl" />
       <Skeleton className="h-4 w-24" />
@@ -77,8 +77,8 @@ export const OverviewSkeleton: React.FC = () => (
 
     {/* Quick actions placeholder */}
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Skeleton className="h-32 rounded-2xl" />
-      <Skeleton className="h-32 rounded-2xl" />
+      <Skeleton className="h-32 rounded-xl" />
+      <Skeleton className="h-32 rounded-xl" />
     </div>
 
     {/* Recent items */}
@@ -123,7 +123,7 @@ export const GridSkeleton: React.FC<{ count?: number }> = ({ count = 6 }) => (
     {/* Grid */}
     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={`grid-skeleton-${i}`} className="rounded-2xl border-2 border-sage/20 dark:border-earth-700 p-4">
+        <div key={`grid-skeleton-${i}`} className="rounded-xl border-2 border-sage/20 dark:border-earth-700 p-4">
           <Skeleton className="w-full aspect-[3/4] rounded-lg mb-3" />
           <Skeleton className="h-4 w-3/4 mb-2" />
           <Skeleton className="h-3 w-1/2" />
@@ -143,7 +143,7 @@ export const NotificationsSkeleton: React.FC = () => (
       <Skeleton className="h-5 w-64 mb-6" />
     </div>
 
-    <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl space-y-4">
+    <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl space-y-4">
       <Skeleton className="h-6 w-40 mb-4" />
       {Array.from({ length: 5 }).map((_, i) => (
         <div key={`notification-skeleton-${i}`} className="flex items-center gap-4">
@@ -164,7 +164,7 @@ export const NotificationsSkeleton: React.FC = () => (
 export const SecuritySkeleton: React.FC = () => (
   <div className="space-y-6" aria-label="Loading security settings" role="status">
     {/* Password section */}
-    <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl space-y-4">
+    <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl space-y-4">
       <Skeleton className="h-6 w-40 mb-4" />
       <Skeleton className="h-10 w-full rounded-xl" />
       <Skeleton className="h-10 w-full rounded-xl" />
@@ -173,10 +173,10 @@ export const SecuritySkeleton: React.FC = () => (
     </div>
 
     {/* Sessions section */}
-    <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl space-y-4">
+    <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl space-y-4">
       <Skeleton className="h-6 w-32 mb-4" />
       {Array.from({ length: 2 }).map((_, i) => (
-        <div key={`session-skeleton-${i}`} className="p-4 rounded-2xl border-2 border-sage/20 dark:border-earth-700">
+        <div key={`session-skeleton-${i}`} className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-700">
           <div className="flex items-center gap-4">
             <Skeleton className="w-10 h-10 rounded-lg" />
             <div className="flex-1 space-y-2">

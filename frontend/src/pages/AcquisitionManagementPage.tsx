@@ -226,7 +226,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Acquisition Management</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage vendors, purchase orders, and acquisition funds</p>
           </div>
-          <button onClick={() => { setShowForm(true); }} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2 transition-colors">
+          <button onClick={() => { setShowForm(true); }} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 transition-colors">
             <Plus className="w-5 h-5" />
             Add New
           </button>
@@ -245,9 +245,9 @@ export default function AcquisitionManagementPage(): React.ReactElement {
             <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
           </div>
         ) : activeTab === 'vendors' ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-              <input type="text" placeholder="Search vendors..." value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} aria-label="Search vendors" className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+              <input type="text" placeholder="Search vendors..." value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} aria-label="Search vendors" className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -266,12 +266,12 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                       <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{v.name}</td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{v.email}</td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{v.phone || '-'}</td>
-                      <td className="px-4 py-3"><span className={`px-2 py-1 text-xs rounded ${v.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>{v.status}</span></td>
+                      <td className="px-4 py-3"><span className={`px-2 py-1 text-xs rounded ${v.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-earth-100 text-earth-700'}`}>{v.status}</span></td>
                       <td className="px-4 py-3 text-right flex gap-2 justify-end">
-                        <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl" aria-label={`Edit vendor ${v.name}`}>
+                        <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit vendor ${v.name}`}>
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
-                        <button onClick={() => setDeleteVendorConfirm({ id: v.id, name: v.name })} className="p-2 text-red-600 hover:text-red-700 rounded-2xl" aria-label={`Delete vendor ${v.name}`}>
+                        <button onClick={() => setDeleteVendorConfirm({ id: v.id, name: v.name })} className="p-2 text-red-600 hover:text-red-700 rounded-xl" aria-label={`Delete vendor ${v.name}`}>
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </td>
@@ -282,7 +282,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
             </div>
           </div>
         ) : activeTab === 'orders' ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-lsc-cream dark:bg-lsc-brown">
@@ -304,10 +304,10 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                       <td className="px-4 py-3"><span className="px-2 py-1 text-xs rounded bg-lsc-cream text-lsc-dark">{o.status}</span></td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(o.order_date).toLocaleDateString()}</td>
                       <td className="px-4 py-3 text-right flex gap-2 justify-end">
-                        <button onClick={() => openOrderForm(o)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl" aria-label={`Edit order ${o.po_number}`}>
+                        <button onClick={() => openOrderForm(o)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit order ${o.po_number}`}>
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
-                        <button onClick={() => setDeleteOrderConfirm({ id: o.id, name: o.po_number })} className="p-2 text-red-600 hover:text-red-700 rounded-2xl" aria-label={`Delete order ${o.po_number}`}>
+                        <button onClick={() => setDeleteOrderConfirm({ id: o.id, name: o.po_number })} className="p-2 text-red-600 hover:text-red-700 rounded-xl" aria-label={`Delete order ${o.po_number}`}>
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </td>
@@ -320,11 +320,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         ) : activeTab === 'funds' ? (
           <div className="grid gap-4">
             {funds.map((f) => (
-              <div key={f.id} className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+              <div key={f.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <div className="flex justify-between items-start mb-4">
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{f.name}</h3>
                   <div className="flex gap-2">
-                    <button onClick={() => openFundForm(f)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-2xl">
+                    <button onClick={() => openFundForm(f)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-xl">
                       <Edit2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -350,7 +350,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
 
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {activeTab === 'vendors' ? `${editingVendor ? 'Edit' : 'Add'} Vendor` : activeTab === 'orders' ? `${editingOrder ? 'Edit' : 'Create'} Order` : `${editingFund ? 'Edit' : 'Create'} Fund`}
@@ -362,11 +362,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
             <form onSubmit={(e) => { e.preventDefault(); activeTab === 'vendors' ? saveVendor() : activeTab === 'orders' ? saveOrder() : saveFund(); }} className="p-6 space-y-4">
               {activeTab === 'vendors' && (
                 <>
-                  <input type="text" placeholder="Name *" value={vendorForm.name} onChange={(e) => setVendorForm({ ...vendorForm, name: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <input type="email" placeholder="Email *" value={vendorForm.email} onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <input type="tel" placeholder="Phone" value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
-                  <input type="text" placeholder="Address" value={vendorForm.address} onChange={(e) => setVendorForm({ ...vendorForm, address: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
-                  <select id="vendor-status-select" aria-label="Vendor status" value={vendorForm.status} onChange={(e) => setVendorForm({ ...vendorForm, status: e.target.value as unknown })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <input type="text" placeholder="Name *" value={vendorForm.name} onChange={(e) => setVendorForm({ ...vendorForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="email" placeholder="Email *" value={vendorForm.email} onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="tel" placeholder="Phone" value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="text" placeholder="Address" value={vendorForm.address} onChange={(e) => setVendorForm({ ...vendorForm, address: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <select id="vendor-status-select" aria-label="Vendor status" value={vendorForm.status} onChange={(e) => setVendorForm({ ...vendorForm, status: e.target.value as unknown })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                   </select>
@@ -374,8 +374,8 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               )}
               {activeTab === 'orders' && (
                 <>
-                  <input type="text" placeholder="PO Number *" value={orderForm.po_number} onChange={(e) => setOrderForm({ ...orderForm, po_number: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <select id="order-vendor-select" aria-label="Order vendor" value={orderForm.vendor_id} onChange={(e) => setOrderForm({ ...orderForm, vendor_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <input type="text" placeholder="PO Number *" value={orderForm.po_number} onChange={(e) => setOrderForm({ ...orderForm, po_number: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <select id="order-vendor-select" aria-label="Order vendor" value={orderForm.vendor_id} onChange={(e) => setOrderForm({ ...orderForm, vendor_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value={0}>Select Vendor</option>
                     {vendors.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -383,8 +383,8 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                       </option>
                     ))}
                   </select>
-                  <input type="number" placeholder="Total Amount *" value={orderForm.total_amount || ''} onChange={(e) => setOrderForm({ ...orderForm, total_amount: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <select id="order-status-select" aria-label="Order status" value={orderForm.status} onChange={(e) => setOrderForm({ ...orderForm, status: e.target.value as unknown })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <input type="number" placeholder="Total Amount *" value={orderForm.total_amount || ''} onChange={(e) => setOrderForm({ ...orderForm, total_amount: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <select id="order-status-select" aria-label="Order status" value={orderForm.status} onChange={(e) => setOrderForm({ ...orderForm, status: e.target.value as unknown })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value="draft">Draft</option>
                     <option value="pending">Pending</option>
                     <option value="approved">Approved</option>
@@ -394,16 +394,16 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               )}
               {activeTab === 'funds' && (
                 <>
-                  <input type="text" placeholder="Fund Name *" value={fundForm.name} onChange={(e) => setFundForm({ ...fundForm, name: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <input type="number" placeholder="Balance" value={fundForm.balance || ''} onChange={(e) => setFundForm({ ...fundForm, balance: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
-                  <input type="number" placeholder="Allocated" value={fundForm.allocated || ''} onChange={(e) => setFundForm({ ...fundForm, allocated: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="text" placeholder="Fund Name *" value={fundForm.name} onChange={(e) => setFundForm({ ...fundForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="number" placeholder="Balance" value={fundForm.balance || ''} onChange={(e) => setFundForm({ ...fundForm, balance: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="number" placeholder="Allocated" value={fundForm.allocated || ''} onChange={(e) => setFundForm({ ...fundForm, allocated: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
                 </>
               )}
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border">
-                <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl disabled:opacity-50">
+                <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl disabled:opacity-50">
                   Cancel
                 </button>
-                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2 disabled:opacity-50">
+                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 disabled:opacity-50">
                   {isSubmitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />}
                   {isSubmitting ? 'Saving...' : 'Save'}
                 </button>

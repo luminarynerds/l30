@@ -83,7 +83,7 @@ export function PlainLanguageText({
     <>
       <Component className={className}>{transformedText}</Component>
       {readingLevel !== null && (
-        <span className="ml-2 text-xs text-gray-500" title="Reading level">
+        <span className="ml-2 text-xs text-earth-500" title="Reading level">
           (Grade {readingLevel})
         </span>
       )}

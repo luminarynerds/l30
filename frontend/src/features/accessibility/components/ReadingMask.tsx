@@ -186,13 +186,13 @@ export function ReadingMask({
 
       {/* Control panel */}
       <div
-        className="fixed right-4 z-[9999] flex flex-col items-center gap-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-2"
+        className="fixed right-4 z-[9999] flex flex-col items-center gap-1 bg-white dark:bg-earth-800 rounded-lg shadow-lg p-2"
         style={{ top: `calc(${position}% - 60px)` }}
       >
         {/* Move up button */}
         <button
           onClick={() => setPosition((prev) => Math.max(5, prev - 5))}
-          className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
+          className="p-1.5 hover:bg-earth-100 dark:hover:bg-earth-700 rounded transition-colors"
           aria-label="Move reading window up"
         >
           <ChevronUp className="w-4 h-4" aria-hidden="true" />
@@ -202,7 +202,7 @@ export function ReadingMask({
         <button
           onMouseDown={() => setIsDragging(true)}
           onTouchStart={() => setIsDragging(true)}
-          className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded cursor-move transition-colors"
+          className="p-1.5 hover:bg-earth-100 dark:hover:bg-earth-700 rounded cursor-move transition-colors"
           aria-label="Drag to move reading window"
         >
           <Move className="w-4 h-4" aria-hidden="true" />
@@ -211,7 +211,7 @@ export function ReadingMask({
         {/* Move down button */}
         <button
           onClick={() => setPosition((prev) => Math.min(95, prev + 5))}
-          className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
+          className="p-1.5 hover:bg-earth-100 dark:hover:bg-earth-700 rounded transition-colors"
           aria-label="Move reading window down"
         >
           <ChevronDown className="w-4 h-4" aria-hidden="true" />

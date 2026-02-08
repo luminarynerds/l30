@@ -72,7 +72,7 @@ function WhiteLabelTab({
 
   if (!selectedConsortium) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
         <Palette className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
         <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
           Select a consortium
@@ -98,7 +98,7 @@ function WhiteLabelTab({
       </div>
 
       {/* Member Selector */}
-      <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
         <label
           htmlFor="member-select"
           className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
@@ -129,7 +129,7 @@ function WhiteLabelTab({
           ) : (
             <div className="grid gap-6 md:grid-cols-2">
               {/* Branding Colors */}
-              <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+              <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Branding Colors
                 </h3>
@@ -168,7 +168,7 @@ function WhiteLabelTab({
               </div>
 
               {/* Domain & URLs */}
-              <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+              <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Domain Settings
                 </h3>
@@ -217,7 +217,7 @@ function WhiteLabelTab({
               </div>
 
               {/* Logos & Images */}
-              <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+              <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Logos & Images
                 </h3>
@@ -280,7 +280,7 @@ function WhiteLabelTab({
               </div>
 
               {/* Display Options */}
-              <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+              <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Display Options
                 </h3>
@@ -306,11 +306,11 @@ function WhiteLabelTab({
                             }
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-gray-700 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
                         </label>
                       ) : (
                         <span
-                          className={`text-sm font-medium ${(whiteLabel?.[key as keyof ConsortiumWhiteLabel] as boolean) !== false ? 'text-green-600' : 'text-gray-500'}`}
+                          className={`text-sm font-medium ${(whiteLabel?.[key as keyof ConsortiumWhiteLabel] as boolean) !== false ? 'text-green-600' : 'text-earth-500'}`}
                         >
                           {(whiteLabel?.[key as keyof ConsortiumWhiteLabel] as boolean) !== false
                             ? 'Yes'

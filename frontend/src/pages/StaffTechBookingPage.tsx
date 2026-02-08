@@ -78,8 +78,8 @@ export function StaffTechBookingPage() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Tech Assistance Management</h1>
-          <p className="text-lg text-gray-600">Manage your tech help sessions and expertise</p>
+          <h1 className="text-4xl font-bold text-earth-900 mb-2">Tech Assistance Management</h1>
+          <p className="text-lg text-earth-600">Manage your tech help sessions and expertise</p>
         </div>
 
         {/* Expertise Registration Card */}
@@ -127,8 +127,8 @@ export function StaffTechBookingPage() {
                   </div>
                 ) : assignedBookings.length === 0 ? (
                   <div className="text-center py-8">
-                    <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                    <p className="text-gray-500">No sessions scheduled for this date</p>
+                    <Calendar className="w-12 h-12 text-earth-300 mx-auto mb-3" />
+                    <p className="text-earth-500">No sessions scheduled for this date</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -234,7 +234,7 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
           staffExpertise ? (
             <div className="space-y-3">
               <div>
-                <span className="text-sm font-medium text-gray-600">Topics:</span>
+                <span className="text-sm font-medium text-earth-600">Topics:</span>
                 <div className="flex flex-wrap gap-2 mt-1">
                   {staffExpertise.expertise_topics.map((topic) => (
                     <span
@@ -248,11 +248,11 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
               </div>
               {staffExpertise.bio && (
                 <div>
-                  <span className="text-sm font-medium text-gray-600">Bio:</span>
-                  <p className="text-sm text-gray-700 mt-1">{staffExpertise.bio}</p>
+                  <span className="text-sm font-medium text-earth-600">Bio:</span>
+                  <p className="text-sm text-earth-700 mt-1">{staffExpertise.bio}</p>
                 </div>
               )}
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-earth-600">
                 Max Concurrent: <span className="font-medium">{staffExpertise.max_concurrent_sessions}</span>
               </div>
               {staffExpertise.is_volunteer_coordinator && (
@@ -262,14 +262,14 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
               )}
             </div>
           ) : (
-            <p className="text-sm text-gray-600">Not registered yet. Click Edit to get started.</p>
+            <p className="text-sm text-earth-600">Not registered yet. Click Edit to get started.</p>
           )
         ) : (
           <div className="space-y-4">
             <div>
               <Label className="text-sm font-medium">Teaching Topics</Label>
               {/* Topic selection would go here */}
-              <p className="text-sm text-gray-600 mt-1">Select topics you can teach</p>
+              <p className="text-sm text-earth-600 mt-1">Select topics you can teach</p>
             </div>
 
             <div>
@@ -352,13 +352,13 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
   const duration = Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60))
 
   return (
-    <div className="border border-gray-200 rounded-lg p-4 bg-white hover:shadow-md transition-shadow">
+    <div className="border border-earth-200 rounded-lg p-4 bg-white hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-3">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">
+          <h3 className="text-lg font-semibold text-earth-900">
             {booking.topic.replace(/_/g, ' ').toUpperCase()}
           </h3>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm text-earth-600 mt-1">
             {format(startTime, 'h:mm a')} - {format(endTime, 'h:mm a')}
           </p>
         </div>
@@ -368,7 +368,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
               ? 'bg-blue-100 text-blue-800'
               : booking.status === 'confirmed'
                 ? 'bg-green-100 text-green-800'
-                : 'bg-gray-100 text-gray-800'
+                : 'bg-earth-100 text-earth-800'
           }`}
         >
           {booking.status.replace('_', ' ')}
@@ -377,19 +377,19 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
 
       <div className="grid grid-cols-2 gap-3 mb-3 text-sm">
         <div>
-          <span className="text-gray-600">Patron:</span>
+          <span className="text-earth-600">Patron:</span>
           <span className="ml-2 font-medium">{booking.contact_name || 'N/A'}</span>
         </div>
         <div>
-          <span className="text-gray-600">Skill Level:</span>
+          <span className="text-earth-600">Skill Level:</span>
           <span className="ml-2 font-medium">{booking.skill_level}</span>
         </div>
         <div>
-          <span className="text-gray-600">Duration:</span>
+          <span className="text-earth-600">Duration:</span>
           <span className="ml-2 font-medium">{duration} min</span>
         </div>
         <div>
-          <span className="text-gray-600">Checked In:</span>
+          <span className="text-earth-600">Checked In:</span>
           <span className="ml-2 font-medium">
             {booking.checked_in_at ? '✓' : '-'}
           </span>
@@ -397,7 +397,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
       </div>
 
       {booking.description && (
-        <p className="text-sm text-gray-600 mb-3 italic">"{booking.description}"</p>
+        <p className="text-sm text-earth-600 mb-3 italic">"{booking.description}"</p>
       )}
 
       <div className="space-y-2">
@@ -412,7 +412,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
             Add Session Notes
           </Button>
         ) : (
-          <div className="space-y-2 p-3 bg-gray-50 rounded border border-gray-200">
+          <div className="space-y-2 p-3 bg-earth-50 rounded border border-earth-200">
             <Textarea
               value={noteContent}
               onChange={(e) => setNoteContent(e.target.value)}
@@ -484,15 +484,15 @@ function AllBookingsView() {
       </CardHeader>
       <CardContent>
         {bookings.length === 0 ? (
-          <p className="text-gray-500">No bookings found</p>
+          <p className="text-earth-500">No bookings found</p>
         ) : (
           <div className="space-y-2">
             {bookings.map((booking) => (
-              <div key={booking.id} className="p-3 border rounded hover:bg-gray-50">
+              <div key={booking.id} className="p-3 border rounded hover:bg-earth-50">
                 <div className="font-medium">
                   {booking.topic.replace(/_/g, ' ')} - {booking.contact_name}
                 </div>
-                <div className="text-sm text-gray-600">
+                <div className="text-sm text-earth-600">
                   {format(new Date(booking.start_time), 'MMM d, yyyy h:mm a')}
                 </div>
               </div>
@@ -515,7 +515,7 @@ function StatisticsView({ workloadStats }: { workloadStats?: any }) {
           <div className="text-3xl font-bold text-blue-600">
             {workloadStats?.total_sessions || 0}
           </div>
-          <p className="text-sm text-gray-600 mt-2">Last 30 days</p>
+          <p className="text-sm text-earth-600 mt-2">Last 30 days</p>
         </CardContent>
       </Card>
 
@@ -527,7 +527,7 @@ function StatisticsView({ workloadStats }: { workloadStats?: any }) {
           <div className="text-3xl font-bold text-green-600">
             {Math.round((workloadStats?.total_minutes || 0) / 60)}
           </div>
-          <p className="text-sm text-gray-600 mt-2">Last 30 days</p>
+          <p className="text-sm text-earth-600 mt-2">Last 30 days</p>
         </CardContent>
       </Card>
 
@@ -539,7 +539,7 @@ function StatisticsView({ workloadStats }: { workloadStats?: any }) {
           <div className="text-3xl font-bold text-purple-600">
             {workloadStats?.average_session_minutes || 0}m
           </div>
-          <p className="text-sm text-gray-600 mt-2">Minutes</p>
+          <p className="text-sm text-earth-600 mt-2">Minutes</p>
         </CardContent>
       </Card>
     </div>

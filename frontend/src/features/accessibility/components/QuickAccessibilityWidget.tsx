@@ -47,7 +47,7 @@ function QuickToggle({
         ${
           isActive
             ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
-            : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300'
+            : 'hover:bg-earth-100 dark:hover:bg-earth-800 text-earth-700 dark:text-earth-300'
         }
       `}
       aria-pressed={isActive}
@@ -56,7 +56,7 @@ function QuickToggle({
       <div
         className={`
           p-2 rounded-lg
-          ${isActive ? 'bg-amber-200 dark:bg-amber-800' : 'bg-gray-100 dark:bg-gray-800'}
+          ${isActive ? 'bg-amber-200 dark:bg-amber-800' : 'bg-earth-100 dark:bg-earth-800'}
         `}
       >
         {icon}
@@ -64,7 +64,7 @@ function QuickToggle({
       <div className="flex-1 min-w-0">
         <div className="font-medium text-sm">{label}</div>
         {description && (
-          <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+          <div className="text-xs text-earth-500 dark:text-earth-400 truncate">
             {description}
           </div>
         )}
@@ -72,7 +72,7 @@ function QuickToggle({
       <div
         className={`
           w-10 h-6 rounded-full relative transition-colors
-          ${isActive ? 'bg-amber-500' : 'bg-gray-300 dark:bg-gray-600'}
+          ${isActive ? 'bg-amber-500' : 'bg-earth-300 dark:bg-earth-600'}
         `}
         aria-hidden="true"
       >
@@ -168,7 +168,7 @@ export function QuickAccessibilityWidget({
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="p-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all"
+          className="p-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg hover:shadow-lg transition-all"
           aria-label="Open accessibility quick settings"
           aria-expanded={isOpen}
         >
@@ -180,7 +180,7 @@ export function QuickAccessibilityWidget({
       {isOpen && (
         <div
           className={`
-            bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700
+            bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-earth-200 dark:border-earth-700
             w-80 overflow-hidden transition-all
             ${isMinimized ? 'h-14' : ''}
           `}
@@ -188,17 +188,17 @@ export function QuickAccessibilityWidget({
           aria-label="Quick accessibility settings"
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+          <div className="flex items-center justify-between p-3 border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
             <div className="flex items-center gap-2">
               <Accessibility className="w-5 h-5 text-amber-500" aria-hidden="true" />
-              <span className="font-medium text-gray-900 dark:text-gray-100">
+              <span className="font-medium text-earth-900 dark:text-earth-100">
                 Quick Settings
               </span>
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setIsMinimized(!isMinimized)}
-                className="p-1.5 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                className="p-1.5 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-700 transition-colors"
                 aria-label={isMinimized ? 'Expand' : 'Minimize'}
               >
                 <ChevronUp
@@ -208,7 +208,7 @@ export function QuickAccessibilityWidget({
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                className="p-1.5 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-700 transition-colors"
                 aria-label="Close quick settings"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -222,14 +222,14 @@ export function QuickAccessibilityWidget({
               {/* Theme toggle */}
               <button
                 onClick={toggleTheme}
-                className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors"
+                className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:hover:bg-earth-800 text-earth-700 dark:text-earth-300 transition-colors"
               >
-                <div className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800">
+                <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
                   {getThemeIcon()}
                 </div>
                 <div className="flex-1">
                   <div className="font-medium text-sm">Theme</div>
-                  <div className="text-xs text-gray-500 capitalize">
+                  <div className="text-xs text-earth-500 capitalize">
                     {settings.theme}
                   </div>
                 </div>
@@ -301,9 +301,9 @@ export function QuickAccessibilityWidget({
                     setIsOpen(false);
                     onOpenSettings();
                   }}
-                  className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors mt-2 border-t border-gray-200 dark:border-gray-700 pt-3"
+                  className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:hover:bg-earth-800 text-earth-700 dark:text-earth-300 transition-colors mt-2 border-t border-earth-200 dark:border-earth-700 pt-3"
                 >
-                  <div className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800">
+                  <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
                     <Settings className="w-4 h-4" />
                   </div>
                   <span className="font-medium text-sm">All Settings</span>
@@ -314,9 +314,9 @@ export function QuickAccessibilityWidget({
 
           {/* Keyboard hint */}
           {!isMinimized && (
-            <div className="px-3 py-2 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-              <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                Press <kbd className="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded">?</kbd> for keyboard shortcuts
+            <div className="px-3 py-2 bg-earth-50 dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700">
+              <p className="text-xs text-earth-500 dark:text-earth-400 text-center">
+                Press <kbd className="px-1 py-0.5 bg-earth-200 dark:bg-earth-700 rounded">?</kbd> for keyboard shortcuts
               </p>
             </div>
           )}

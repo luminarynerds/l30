@@ -82,7 +82,7 @@ function BookCover({ book }: BookCoverProps): React.ReactElement {
 
   if (hasCover) {
     return (
-      <div className="book-cover h-48 w-full rounded-md shadow-md group-hover:-translate-y-2 transition duration-300 overflow-hidden bg-lsc-cream">
+      <div className="book-cover h-48 w-full rounded-lg shadow-md group-hover:-translate-y-2 transition duration-300 overflow-hidden bg-lsc-cream">
         <img
           src={book.cover_url!}
           alt={`Cover of ${book.title}`}

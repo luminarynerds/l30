@@ -72,7 +72,7 @@ const MobileMoreMenu = ({
             role="dialog"
             aria-modal="true"
             aria-label="More menu"
-            className="fixed bottom-0 left-0 right-0 bg-white dark:bg-lsc-dark rounded-t-2xl shadow-2xl z-50 p-4"
+            className="fixed bottom-0 left-0 right-0 bg-white dark:bg-lsc-dark rounded-t-2xl shadow-lg z-50 p-4"
             data-testid="menu-dialog"
           >
             <div className="flex justify-between items-center mb-4">

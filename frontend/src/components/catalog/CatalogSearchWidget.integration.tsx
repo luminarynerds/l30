@@ -174,7 +174,7 @@ export function ItemDetailModal({
 }: ItemDetailModalProps) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-lsc-border p-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold font-serif text-lsc-dark">Item Details</h2>

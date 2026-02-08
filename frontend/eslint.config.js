@@ -4,6 +4,7 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import lscDesignTokens from './eslint-plugins/lsc-design-tokens.js';
 
 export default tseslint.config(
   { ignores: ['dist'] },
@@ -18,6 +19,7 @@ export default tseslint.config(
       'react-hooks': reactHooks,
       'react-refresh': reactRefresh,
       'jsx-a11y': jsxA11y,
+      'lsc-design-tokens': lscDesignTokens,
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
@@ -26,6 +28,8 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      // Design token enforcement — see src/theme/design-tokens.ts
+      'lsc-design-tokens/no-banned-tokens': 'error',
       // Accessibility rules - enforce best practices
       'jsx-a11y/alt-text': 'warn',
       'jsx-a11y/anchor-has-content': 'warn',

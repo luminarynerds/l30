@@ -707,11 +707,11 @@ export function getStatusColor(status: SubscriptionStatus): string {
     case 'pending':
       return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
     case 'unsubscribed':
-      return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400'
+      return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-400'
     case 'bounced':
       return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
     default:
-      return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400'
+      return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-400'
   }
 }
 
@@ -737,7 +737,7 @@ export function getCampaignStatusLabel(status: MarketingCampaign['status']): str
 export function getCampaignStatusColor(status: MarketingCampaign['status']): string {
   switch (status) {
     case 'draft':
-      return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400'
+      return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-400'
     case 'scheduled':
       return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
     case 'sending':
@@ -749,7 +749,7 @@ export function getCampaignStatusColor(status: MarketingCampaign['status']): str
     case 'cancelled':
       return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
     default:
-      return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400'
+      return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-400'
   }
 }
 

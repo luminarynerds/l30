@@ -28,9 +28,9 @@ export default function PersonalizationSettingsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 py-8">
       <div className="max-w-6xl mx-auto px-4">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">
+        <h1 className="text-3xl font-bold text-earth-900 dark:text-white mb-8">
           Personalization Settings
         </h1>
 
@@ -42,7 +42,7 @@ export default function PersonalizationSettingsPage() {
 
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-3">
-            <nav className="space-y-2 bg-white dark:bg-gray-800 rounded-lg p-4 sticky top-4">
+            <nav className="space-y-2 bg-white dark:bg-earth-800 rounded-lg p-4 sticky top-4">
               {tabs.map(tab => (
                 <button
                   key={tab.id}
@@ -50,7 +50,7 @@ export default function PersonalizationSettingsPage() {
                   className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${
                     activeTab === tab.id
                       ? 'bg-blue-100 dark:bg-blue-900 text-blue-900 dark:text-blue-100'
-                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                      : 'text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
                   }`}
                 >
                   {tab.label}
@@ -60,7 +60,7 @@ export default function PersonalizationSettingsPage() {
           </div>
 
           <div className="col-span-9">
-            <div className="bg-white dark:bg-gray-800 rounded-lg p-8 space-y-6">
+            <div className="bg-white dark:bg-earth-800 rounded-lg p-8 space-y-6">
               {activeTab === 'display' && <DisplaySettings onSave={handleSave} />}
               {activeTab === 'dashboard' && <DashboardLayoutSettings onSave={handleSave} />}
               {activeTab === 'actions' && <FavoriteActionsSettings onSave={handleSave} />}
@@ -81,10 +81,10 @@ function DisplaySettings({ onSave }) {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Display & Theme</h2>
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">Display & Theme</h2>
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
             Theme
           </label>
           <select
@@ -93,7 +93,7 @@ function DisplaySettings({ onSave }) {
               await updatePreferences({ theme: e.target.value as any });
               onSave();
             }}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
+            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white"
           >
             <option value="light">Light</option>
             <option value="dark">Dark</option>
@@ -102,7 +102,7 @@ function DisplaySettings({ onSave }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Font Size</label>
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">Font Size</label>
           <div className="flex gap-3">
             {['small', 'medium', 'large'].map(size => (
               <button
@@ -114,7 +114,7 @@ function DisplaySettings({ onSave }) {
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   preferences.font_size === size
                     ? 'bg-blue-600 text-white'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+                    : 'bg-earth-200 dark:bg-earth-700 text-earth-800 dark:text-earth-200'
                 }`}
               >
                 {size.charAt(0).toUpperCase() + size.slice(1)}
@@ -123,8 +123,8 @@ function DisplaySettings({ onSave }) {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Accessibility</h3>
+        <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4">Accessibility</h3>
           {['dyslexia_font', 'reduced_motion', 'high_contrast', 'compact_mode'].map(option => {
             const labels = {
               dyslexia_font: 'Dyslexia-friendly font',
@@ -143,7 +143,7 @@ function DisplaySettings({ onSave }) {
                   }}
                   className="w-5 h-5 rounded"
                 />
-                <span className="text-gray-700 dark:text-gray-300">{labels[option]}</span>
+                <span className="text-earth-700 dark:text-earth-300">{labels[option]}</span>
               </label>
             );
           })}
@@ -157,20 +157,20 @@ function DashboardLayoutSettings({ onSave }) {
   const { layout } = useDashboardLayout();
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard Layout</h2>
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">Dashboard Layout</h2>
       <div className="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
         <p className="text-blue-800 dark:text-blue-100 text-sm">
           Configure your dashboard widgets from your dashboard directly.
         </p>
       </div>
       {layout.length === 0 ? (
-        <p className="text-gray-500 dark:text-gray-400">No widgets configured yet.</p>
+        <p className="text-earth-500 dark:text-earth-400">No widgets configured yet.</p>
       ) : (
         <div className="grid grid-cols-2 gap-4">
           {layout.map((widget: any) => (
-            <div key={widget.id} className="border border-gray-300 dark:border-gray-600 rounded-lg p-4">
-              <h4 className="font-medium text-gray-900 dark:text-white">{widget.type}</h4>
-              <p className="text-sm text-gray-500 dark:text-gray-400">ID: {widget.id}</p>
+            <div key={widget.id} className="border border-earth-300 dark:border-earth-600 rounded-lg p-4">
+              <h4 className="font-medium text-earth-900 dark:text-white">{widget.type}</h4>
+              <p className="text-sm text-earth-500 dark:text-earth-400">ID: {widget.id}</p>
             </div>
           ))}
         </div>
@@ -183,19 +183,19 @@ function FavoriteActionsSettings({ onSave }) {
   const { favorites, removeFavorite } = useFavoriteActions();
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Favorite Actions</h2>
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">Favorite Actions</h2>
       <div className="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
         <p className="text-blue-800 dark:text-blue-100 text-sm">
           Pin your most-used actions for quick access throughout the app.
         </p>
       </div>
       {favorites.length === 0 ? (
-        <p className="text-gray-500 dark:text-gray-400">No favorite actions yet.</p>
+        <p className="text-earth-500 dark:text-earth-400">No favorite actions yet.</p>
       ) : (
         <ul className="space-y-2">
           {(favorites as any[]).map((fav, idx) => (
-            <li key={idx} className="flex items-center justify-between bg-gray-100 dark:bg-gray-700 p-3 rounded-lg">
-              <span className="text-gray-900 dark:text-white">
+            <li key={idx} className="flex items-center justify-between bg-earth-100 dark:bg-earth-700 p-3 rounded-lg">
+              <span className="text-earth-900 dark:text-white">
                 {typeof fav === 'string' ? fav : fav.label}
               </span>
               <button
@@ -220,7 +220,7 @@ function KeyboardShortcutsSettings({ onSave }) {
   const { preferences, updatePreferences } = usePreferences();
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Keyboard Shortcuts</h2>
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">Keyboard Shortcuts</h2>
       <div>
         <label className="flex items-center gap-3 cursor-pointer">
           <input
@@ -232,20 +232,20 @@ function KeyboardShortcutsSettings({ onSave }) {
             }}
             className="w-5 h-5 rounded"
           />
-          <span className="text-gray-700 dark:text-gray-300">Enable keyboard shortcuts</span>
+          <span className="text-earth-700 dark:text-earth-300">Enable keyboard shortcuts</span>
         </label>
       </div>
       {preferences.keyboard_shortcuts_enabled && (
-        <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
-          <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Common Shortcuts</h3>
+        <div className="bg-earth-100 dark:bg-earth-700 rounded-lg p-4">
+          <h3 className="font-semibold text-earth-900 dark:text-white mb-4">Common Shortcuts</h3>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <code className="px-2 py-1 bg-gray-200 dark:bg-gray-600 rounded text-gray-900 dark:text-white">Ctrl+K</code>
-              <p className="text-gray-600 dark:text-gray-400 mt-1">Quick search</p>
+              <code className="px-2 py-1 bg-earth-200 dark:bg-earth-600 rounded text-earth-900 dark:text-white">Ctrl+K</code>
+              <p className="text-earth-600 dark:text-earth-400 mt-1">Quick search</p>
             </div>
             <div>
-              <code className="px-2 py-1 bg-gray-200 dark:bg-gray-600 rounded text-gray-900 dark:text-white">Ctrl+S</code>
-              <p className="text-gray-600 dark:text-gray-400 mt-1">Save</p>
+              <code className="px-2 py-1 bg-earth-200 dark:bg-earth-600 rounded text-earth-900 dark:text-white">Ctrl+S</code>
+              <p className="text-earth-600 dark:text-earth-400 mt-1">Save</p>
             </div>
           </div>
         </div>
@@ -258,7 +258,7 @@ function NotificationSettings({ onSave }) {
   const { preferences, updatePreferences } = usePreferences();
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Notifications</h2>
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">Notifications</h2>
       <div>
         <label className="flex items-center gap-3 mb-3 cursor-pointer">
           <input
@@ -270,11 +270,11 @@ function NotificationSettings({ onSave }) {
             }}
             className="w-5 h-5 rounded"
           />
-          <span className="text-gray-700 dark:text-gray-300">Email digests</span>
+          <span className="text-earth-700 dark:text-earth-300">Email digests</span>
         </label>
         {preferences.email_digests_enabled && (
           <div className="ml-8">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
               Digest frequency
             </label>
             <select
@@ -283,7 +283,7 @@ function NotificationSettings({ onSave }) {
                 await updatePreferences({ digest_frequency: e.target.value });
                 onSave();
               }}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
+              className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white"
             >
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
@@ -292,11 +292,11 @@ function NotificationSettings({ onSave }) {
           </div>
         )}
       </div>
-      <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-        <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Quiet Hours</h3>
+      <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
+        <h3 className="font-semibold text-earth-900 dark:text-white mb-3">Quiet Hours</h3>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Start time</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">Start time</label>
             <input
               type="time"
               value={preferences.quiet_hours_start || ''}
@@ -304,11 +304,11 @@ function NotificationSettings({ onSave }) {
                 await updatePreferences({ quiet_hours_start: e.target.value || undefined });
                 onSave();
               }}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
+              className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">End time</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">End time</label>
             <input
               type="time"
               value={preferences.quiet_hours_end || ''}
@@ -316,7 +316,7 @@ function NotificationSettings({ onSave }) {
                 await updatePreferences({ quiet_hours_end: e.target.value || undefined });
                 onSave();
               }}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
+              className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white"
             />
           </div>
         </div>
@@ -329,7 +329,7 @@ function ProductivitySettings({ onSave }) {
   const { preferences, updatePreferences } = usePreferences();
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Productivity Settings</h2>
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">Productivity Settings</h2>
       <div>
         <label className="flex items-center gap-3 mb-3 cursor-pointer">
           <input
@@ -341,12 +341,12 @@ function ProductivitySettings({ onSave }) {
             }}
             className="w-5 h-5 rounded"
           />
-          <span className="text-gray-700 dark:text-gray-300">Enable focus timer (Pomodoro)</span>
+          <span className="text-earth-700 dark:text-earth-300">Enable focus timer (Pomodoro)</span>
         </label>
         {preferences.enable_focus_timer && (
           <div className="ml-8 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                 Focus duration (minutes)
               </label>
               <input
@@ -356,13 +356,13 @@ function ProductivitySettings({ onSave }) {
                   await updatePreferences({ focus_timer_duration: parseInt(e.target.value) });
                   onSave();
                 }}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white"
                 min="1"
                 max="60"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                 Break duration (minutes)
               </label>
               <input
@@ -372,7 +372,7 @@ function ProductivitySettings({ onSave }) {
                   await updatePreferences({ break_duration: parseInt(e.target.value) });
                   onSave();
                 }}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white"
                 min="1"
                 max="30"
               />
@@ -386,7 +386,7 @@ function ProductivitySettings({ onSave }) {
                 }}
                 className="w-5 h-5 rounded"
               />
-              <span className="text-gray-700 dark:text-gray-300">Show break reminders</span>
+              <span className="text-earth-700 dark:text-earth-300">Show break reminders</span>
             </label>
           </div>
         )}
@@ -399,9 +399,9 @@ function WorkflowSettings({ onSave }) {
   const { preferences, updatePreferences } = usePreferences();
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Workflow Preferences</h2>
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">Workflow Preferences</h2>
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
           Default list view
         </label>
         <div className="flex gap-3">
@@ -415,7 +415,7 @@ function WorkflowSettings({ onSave }) {
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 preferences.default_list_view === view
                   ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+                  : 'bg-earth-200 dark:bg-earth-700 text-earth-800 dark:text-earth-200'
               }`}
             >
               {view.charAt(0).toUpperCase() + view.slice(1)}
@@ -434,18 +434,18 @@ function WorkflowSettings({ onSave }) {
             }}
             className="w-5 h-5 rounded"
           />
-          <span className="text-gray-700 dark:text-gray-300">Auto-expand item details</span>
+          <span className="text-earth-700 dark:text-earth-300">Auto-expand item details</span>
         </label>
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Focus mode</label>
+        <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">Focus mode</label>
         <select
           value={preferences.focus_mode}
           onChange={async (e) => {
             await updatePreferences({ focus_mode: e.target.value as any });
             onSave();
           }}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
+          className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white"
         >
           <option value="balanced">Balanced - Show all features</option>
           <option value="quick_scan">Quick Scan - Minimize distractions</option>

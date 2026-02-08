@@ -37,7 +37,7 @@ const variantClasses = {
   text: 'h-4 rounded',
   card: 'h-48 rounded-xl',
   avatar: '',
-  button: 'rounded-2xl',
+  button: 'rounded-xl',
   image: 'rounded-lg aspect-video',
 }
 

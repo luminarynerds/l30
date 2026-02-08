@@ -69,7 +69,7 @@ export function SearchLoadingState({
     <div className={clsx('space-y-4', className)}>
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <h3 className="text-sm font-semibold text-earth-900 dark:text-white flex items-center gap-2">
           {status === 'searching' && (
             <>
               <Loader2 className="w-4 h-4 animate-spin motion-safe:animate-spin" aria-hidden="true" />
@@ -90,7 +90,7 @@ export function SearchLoadingState({
           )}
           {status === 'cancelled' && (
             <>
-              <Clock className="w-4 h-4 text-gray-600" aria-hidden="true" />
+              <Clock className="w-4 h-4 text-earth-600" aria-hidden="true" />
               <span>Search cancelled</span>
             </>
           )}
@@ -98,7 +98,7 @@ export function SearchLoadingState({
 
         {/* Time Elapsed */}
         {elapsedTimeMs > 0 && (
-          <span className="text-xs text-gray-500 dark:text-gray-400" aria-label={`Search time: ${formatTime(elapsedTimeMs)}`}>
+          <span className="text-xs text-earth-500 dark:text-earth-400" aria-label={`Search time: ${formatTime(elapsedTimeMs)}`}>
             {formatTime(elapsedTimeMs)}
           </span>
         )}
@@ -107,7 +107,7 @@ export function SearchLoadingState({
       {/* Progress Bar */}
       {status === 'searching' && (
         <div
-          className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden"
+          className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2 overflow-hidden"
           role="progressbar"
           aria-valuenow={progressPercentage}
           aria-valuemin={0}
@@ -122,7 +122,7 @@ export function SearchLoadingState({
       )}
 
       {/* Summary Stats */}
-      <div className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+      <div className="text-xs text-earth-600 dark:text-earth-400 space-y-1">
         <div className="flex justify-between">
           <span>Sources:</span>
           <span>
@@ -148,7 +148,7 @@ export function SearchLoadingState({
 
       {/* Additional Messages */}
       {status === 'searching' && (
-        <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+        <p className="text-xs text-earth-500 dark:text-earth-400 italic">
           Searching across multiple sources. Results will appear as they arrive.
         </p>
       )}
@@ -184,7 +184,7 @@ function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.Rea
   const statusColor = getStatusColor(source.status)
 
   return (
-    <div className="flex items-center gap-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+    <div className="flex items-center gap-3 p-2 rounded-lg bg-earth-50 dark:bg-earth-800/50">
       {/* Status Icon */}
       <div className={clsx('flex-shrink-0', statusColor.icon)}>
         {statusIcon}
@@ -192,7 +192,7 @@ function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.Rea
 
       {/* Source Name */}
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-gray-900 dark:text-white">
+        <div className="text-sm font-medium text-earth-900 dark:text-white">
           {formatSourceName(source.source)}
         </div>
         {source.status === 'error' && source.error && (
@@ -210,7 +210,7 @@ function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.Rea
           {source.status === 'cancelled' && 'Cancelled'}
         </div>
         {source.timeMs && (
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <div className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">
             {(source.timeMs / 1000).toFixed(1)}s
           </div>
         )}
@@ -260,9 +260,9 @@ function getStatusColor(status: SourceSearchStatus['status']): {
     case 'error':
       return { icon: 'text-red-600', text: 'text-red-600 dark:text-red-400' }
     case 'cancelled':
-      return { icon: 'text-gray-500', text: 'text-gray-600 dark:text-gray-400' }
+      return { icon: 'text-earth-500', text: 'text-earth-600 dark:text-earth-400' }
     default:
-      return { icon: 'text-gray-500', text: 'text-gray-600 dark:text-gray-400' }
+      return { icon: 'text-earth-500', text: 'text-earth-600 dark:text-earth-400' }
   }
 }
 

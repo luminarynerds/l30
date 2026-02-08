@@ -27,9 +27,9 @@ vi.mock('@/api/domains/catalog/semantic-search-api', () => ({
     const colors: Record<string, string> = {
       high: 'text-green-700 bg-green-100',
       medium: 'text-yellow-700 bg-yellow-100',
-      low: 'text-gray-600 bg-gray-100',
+      low: 'text-earth-600 bg-earth-100',
     }
-    return colors[c] || 'text-gray-600 bg-gray-100'
+    return colors[c] || 'text-earth-600 bg-earth-100'
   }),
   getConfidenceLabel: vi.fn((c: string) => {
     const labels: Record<string, string> = {

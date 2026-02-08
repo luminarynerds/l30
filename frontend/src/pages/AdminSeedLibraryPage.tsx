@@ -334,7 +334,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Delete Strain?
             </h2>
@@ -945,7 +945,7 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
                     <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 capitalize">
                       {resource.topic.replace('_', ' ')}
                     </span>
-                    <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-300 capitalize">
+                    <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300 capitalize">
                       {resource.resource_type}
                     </span>
                     {resource.is_youth_appropriate && (
@@ -1123,7 +1123,7 @@ function StrainFormModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full my-8">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full my-8">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <Leaf className="h-5 w-5 text-green-600" />

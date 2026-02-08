@@ -147,7 +147,7 @@ export function WorkflowCard({
   return (
     <article
       className={clsx(
-        'rounded-2xl shadow-sm transition-all duration-200 overflow-hidden border border-lsc-border dark:border-lsc-brown/50',
+        'rounded-xl shadow-sm transition-all duration-200 overflow-hidden border border-lsc-border dark:border-lsc-brown/50',
         'bg-lsc-white dark:bg-earth-800 hover:shadow-md'
       )}
       id={cardId}

@@ -81,7 +81,7 @@ export default function ReadingLogEntryForm({
 
   if (success) {
     return (
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 text-center space-y-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 text-center space-y-4">
         <CheckCircle className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto" aria-hidden="true" />
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
           Reading logged!
@@ -117,7 +117,7 @@ export default function ReadingLogEntryForm({
               setRating('')
               setNotes('')
             }}
-            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors font-medium"
+            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors font-medium"
           >
             Log More Reading
           </button>
@@ -126,7 +126,7 @@ export default function ReadingLogEntryForm({
               onClick={() => {
                 onSuccess()
               }}
-              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
             >
               Done
             </button>
@@ -137,7 +137,7 @@ export default function ReadingLogEntryForm({
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 space-y-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 space-y-6">
       {/* Header */}
       <div>
         <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
@@ -233,10 +233,10 @@ export default function ReadingLogEntryForm({
                 min="1"
                 max="1440"
                 required
-                className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 placeholder="30"
               />
-              <div className="flex items-center px-4 py-3 bg-lsc-cream dark:bg-lsc-brown rounded-2xl text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+              <div className="flex items-center px-4 py-3 bg-lsc-cream dark:bg-lsc-brown rounded-xl text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
                 min
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function ReadingLogEntryForm({
             <div
               role="alert"
               aria-live="polite"
-              className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-2xl text-sm"
+              className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-xl text-sm"
             >
               {mutation.error?.message || 'Failed to log reading'}
             </div>
@@ -257,7 +257,7 @@ export default function ReadingLogEntryForm({
               <button
                 type="button"
                 onClick={onCancel}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
               >
                 Cancel
               </button>
@@ -265,7 +265,7 @@ export default function ReadingLogEntryForm({
             <button
               type="submit"
               disabled={mutation.isPending || !minutesRead}
-              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2 font-medium"
+              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
             >
               {mutation.isPending ? (
                 <>
@@ -407,7 +407,7 @@ export default function ReadingLogEntryForm({
             <div
               role="alert"
               aria-live="polite"
-              className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-2xl text-sm"
+              className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-xl text-sm"
             >
               {mutation.error?.message || 'Failed to log reading'}
             </div>
@@ -418,7 +418,7 @@ export default function ReadingLogEntryForm({
               <button
                 type="button"
                 onClick={onCancel}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
               >
                 Cancel
               </button>
@@ -426,7 +426,7 @@ export default function ReadingLogEntryForm({
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2 font-medium"
+              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
             >
               {mutation.isPending ? (
                 <>

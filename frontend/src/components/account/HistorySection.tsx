@@ -128,7 +128,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
               placeholder="Search by title or author..."
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full pl-10 pr-10 py-3 rounded-2xl border-2 border-sage/20 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/60 dark:placeholder:text-lsc-cream/60 focus:border-sage focus:outline-none transition-colors"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-sage/20 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/60 dark:placeholder:text-lsc-cream/60 focus:border-sage focus:outline-none transition-colors"
               aria-label="Search checkout history"
             />
             {searchQuery && (
@@ -206,7 +206,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
           {/* History List */}
           <div className="space-y-3">
             {paginatedHistory.map((item) => (
-              <div key={item.id} className="p-4 rounded-2xl bg-cream dark:bg-earth-800">
+              <div key={item.id} className="p-4 rounded-xl bg-cream dark:bg-earth-800">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                   {item.item_title}
                 </h3>

@@ -22,8 +22,8 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
   if (isLoading) {
     return (
       <div className="bg-white rounded-lg shadow p-6 animate-pulse">
-        <div className="h-6 bg-gray-200 rounded w-1/3 mb-4"></div>
-        <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+        <div className="h-6 bg-earth-200 rounded w-1/3 mb-4"></div>
+        <div className="h-4 bg-earth-200 rounded w-1/2"></div>
       </div>
     );
   }
@@ -39,10 +39,10 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
     <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg shadow-md border border-indigo-200 p-6">
       <div className="flex items-start justify-between mb-4">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 capitalize">
+          <h3 className="text-lg font-semibold text-earth-900 capitalize">
             {balance.pto_type.toLowerCase()} Days
           </h3>
-          <p className="text-sm text-gray-600 mt-1">Available days to use</p>
+          <p className="text-sm text-earth-600 mt-1">Available days to use</p>
         </div>
         <Calendar className="w-8 h-8 text-indigo-600" />
       </div>
@@ -50,9 +50,9 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
       <div className="space-y-4">
         {/* Available Days - Main Metric */}
         <div className="bg-white rounded-lg p-4 border-l-4 border-green-500">
-          <p className="text-sm text-gray-600 mb-1">Days Available</p>
+          <p className="text-sm text-earth-600 mb-1">Days Available</p>
           <p className="text-3xl font-bold text-green-600">{available.toFixed(1)}</p>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-earth-500 mt-2">
             ✓ You have {available.toFixed(1)} days to use before year-end
           </p>
         </div>
@@ -60,15 +60,15 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
         {/* Breakdown */}
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="bg-white rounded p-3">
-            <p className="text-xs text-gray-600">Annual</p>
-            <p className="text-lg font-semibold text-gray-900">{balance.annual_allotment}</p>
+            <p className="text-xs text-earth-600">Annual</p>
+            <p className="text-lg font-semibold text-earth-900">{balance.annual_allotment}</p>
           </div>
           <div className="bg-white rounded p-3">
-            <p className="text-xs text-gray-600">Used</p>
-            <p className="text-lg font-semibold text-gray-900">{balance.used_days}</p>
+            <p className="text-xs text-earth-600">Used</p>
+            <p className="text-lg font-semibold text-earth-900">{balance.used_days}</p>
           </div>
           <div className="bg-white rounded p-3">
-            <p className="text-xs text-gray-600">Pending</p>
+            <p className="text-xs text-earth-600">Pending</p>
             <p className="text-lg font-semibold text-blue-600">{balance.pending_days.toFixed(1)}</p>
           </div>
         </div>
@@ -76,10 +76,10 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
         {/* Progress Bar */}
         <div>
           <div className="flex justify-between items-center mb-2">
-            <span className="text-xs font-medium text-gray-700">Usage Progress</span>
-            <span className="text-xs text-gray-600">{utilizationPercent.toFixed(0)}%</span>
+            <span className="text-xs font-medium text-earth-700">Usage Progress</span>
+            <span className="text-xs text-earth-600">{utilizationPercent.toFixed(0)}%</span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
+          <div className="w-full bg-earth-200 rounded-full h-2">
             <div
               className="bg-gradient-to-r from-indigo-500 to-blue-500 h-2 rounded-full transition-all"
               style={{ width: `${Math.min(utilizationPercent, 100)}%` }}

@@ -77,7 +77,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
           {checkouts.map((checkout) => (
             <div
               key={checkout.id}
-              className={`p-4 rounded-2xl border-2 ${
+              className={`p-4 rounded-xl border-2 ${
                 isOverdue(checkout.due_date)
                   ? 'border-red-300 bg-red-50'
                   : 'border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800'
@@ -116,7 +116,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
                 <button
                   onClick={() => onRenew(checkout.id)}
                   disabled={renewingId === checkout.id}
-                  className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
+                  className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {renewingId === checkout.id ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

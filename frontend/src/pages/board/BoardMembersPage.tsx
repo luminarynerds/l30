@@ -66,10 +66,10 @@ export default function BoardMembersPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+          <div className="h-8 bg-earth-200 rounded w-1/3"></div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-64 bg-gray-200 rounded"></div>
+              <div key={i} className="h-64 bg-earth-200 rounded"></div>
             ))}
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function BoardMembersPage() {
     <div className="container mx-auto py-8 px-4">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board of Trustees</h1>
-        <p className="text-gray-600 dark:text-gray-200 mt-2">
+        <p className="text-earth-600 dark:text-earth-200 mt-2">
           The Little Schitt Creek Library is governed by a Board of Trustees who
           volunteer their time to oversee library operations and ensure the
           library serves our community effectively.
@@ -90,18 +90,18 @@ export default function BoardMembersPage() {
 
       {error ? (
         <div className="text-center py-12">
-          <p className="text-gray-600">{error}</p>
+          <p className="text-earth-600">{error}</p>
         </div>
       ) : members.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-gray-600">
+          <p className="text-earth-600">
             Board member information will be available soon.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {members.map((member) => (
-            <div key={member.id} className="bg-white rounded-2xl shadow-md overflow-hidden">
+            <div key={member.id} className="bg-white rounded-xl shadow-md overflow-hidden">
               <div className="p-6">
                 {member.photo_url && (
                   <img
@@ -110,13 +110,13 @@ export default function BoardMembersPage() {
                     className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
                   />
                 )}
-                <h3 className="text-lg font-semibold text-center text-gray-900">{member.full_name}</h3>
+                <h3 className="text-lg font-semibold text-center text-earth-900">{member.full_name}</h3>
                 <div className="text-center mt-1">
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
                     {positionLabels[member.position] || member.position}
                   </span>
                 </div>
-                <div className="mt-4 text-sm text-gray-600 space-y-2">
+                <div className="mt-4 text-sm text-earth-600 space-y-2">
                   {member.bio && <p>{member.bio}</p>}
                   <p>
                     <span className="font-medium">Term:</span>{" "}
@@ -147,9 +147,9 @@ export default function BoardMembersPage() {
         </div>
       )}
 
-      <div className="mt-12 bg-lsc-cream rounded-2xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-gray-900">About the Board</h2>
-        <p className="text-gray-600 mb-4">
+      <div className="mt-12 bg-lsc-cream rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-4 text-earth-900">About the Board</h2>
+        <p className="text-earth-600 mb-4">
           Board meetings are open to the public and typically held on the second
           Tuesday of each month. Check our{" "}
           <a href="/board/meetings" className="text-lsc-orange hover:underline">
@@ -157,7 +157,7 @@ export default function BoardMembersPage() {
           </a>{" "}
           for upcoming dates and agendas.
         </p>
-        <p className="text-gray-600">
+        <p className="text-earth-600">
           If you have questions or would like to contact the board, please email{" "}
           <a
             href="mailto:board@littleschitt.com"

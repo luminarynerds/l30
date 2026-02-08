@@ -102,7 +102,7 @@ export default function StaffOnboardingPage() {
         <div className="flex justify-between items-center mb-4">
           <div>
             <h1 className="text-3xl font-bold">Staff Onboarding</h1>
-            <p className="text-gray-600 mt-2">
+            <p className="text-earth-600 mt-2">
               Manage and track the onboarding process for new staff members
             </p>
           </div>
@@ -120,10 +120,10 @@ export default function StaffOnboardingPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Total</p>
+                  <p className="text-sm font-medium text-earth-600">Total</p>
                   <p className="text-2xl font-bold mt-1">{summary.total_onboarding_count}</p>
                 </div>
-                <Users className="w-8 h-8 text-gray-400 opacity-50" />
+                <Users className="w-8 h-8 text-earth-400 opacity-50" />
               </div>
             </CardContent>
           </Card>
@@ -132,7 +132,7 @@ export default function StaffOnboardingPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">In Progress</p>
+                  <p className="text-sm font-medium text-earth-600">In Progress</p>
                   <p className="text-2xl font-bold mt-1 text-blue-600">
                     {summary.in_progress_count}
                   </p>
@@ -146,7 +146,7 @@ export default function StaffOnboardingPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Completed</p>
+                  <p className="text-sm font-medium text-earth-600">Completed</p>
                   <p className="text-2xl font-bold mt-1 text-green-600">
                     {summary.completed_count}
                   </p>
@@ -160,7 +160,7 @@ export default function StaffOnboardingPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Pending</p>
+                  <p className="text-sm font-medium text-earth-600">Pending</p>
                   <p className="text-2xl font-bold mt-1 text-orange-600">
                     {summary.pending_count}
                   </p>
@@ -174,7 +174,7 @@ export default function StaffOnboardingPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Overdue</p>
+                  <p className="text-sm font-medium text-earth-600">Overdue</p>
                   <p className="text-2xl font-bold mt-1 text-red-600">{summary.overdue_count}</p>
                 </div>
                 <TrendingUp className="w-8 h-8 text-red-400 opacity-50" />
@@ -238,7 +238,7 @@ export default function StaffOnboardingPage() {
       <div>
         {isLoading ? (
           <div className="flex justify-center items-center py-12">
-            <div className="motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+            <div className="motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-earth-900"></div>
           </div>
         ) : filteredOnboardings && filteredOnboardings.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -253,8 +253,8 @@ export default function StaffOnboardingPage() {
         ) : (
           <Card className="border-dashed">
             <CardContent className="pt-12 text-center pb-12">
-              <Users className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500 mb-4">No onboarding records found</p>
+              <Users className="w-12 h-12 text-earth-300 mx-auto mb-4" />
+              <p className="text-earth-500 mb-4">No onboarding records found</p>
               <Button onClick={handleCreateNew} variant="outline" className="gap-2">
                 <Plus className="w-4 h-4" />
                 Create First Onboarding

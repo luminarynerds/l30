@@ -208,7 +208,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 rounded-2xl bg-lsc-brown/80 hover:bg-lsc-brown text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream"
+        className="p-2 rounded-xl bg-lsc-brown/80 hover:bg-lsc-brown text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-cream"
         aria-label={t('header.languageSelector')}
         aria-expanded={isOpen}
         aria-haspopup="menu"
@@ -219,7 +219,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
       {isOpen && (
         <div
           ref={menuRef}
-          className="absolute right-0 mt-2 w-64 bg-white dark:bg-lsc-dark rounded-2xl shadow-2xl border border-lsc-border dark:border-lsc-dark/30 py-2 z-50"
+          className="absolute right-0 mt-2 w-64 bg-white dark:bg-lsc-dark rounded-xl shadow-lg border border-lsc-border dark:border-lsc-dark/30 py-2 z-50"
           role="menu"
           aria-label={t('header.languageSelector')}
         >

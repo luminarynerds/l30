@@ -24,13 +24,13 @@ export default function StaffKnowledgeBase() {
   ] as const;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-earth-50">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <div className="bg-white border-b border-earth-200 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center gap-3 mb-6">
             <BookOpen className="w-8 h-8 text-blue-600" />
-            <h1 className="text-3xl font-bold text-gray-900">Staff Knowledge Base</h1>
+            <h1 className="text-3xl font-bold text-earth-900">Staff Knowledge Base</h1>
           </div>
 
           {activeTab === 'articles' && (
@@ -43,7 +43,7 @@ export default function StaffKnowledgeBase() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-white border-b border-earth-200">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex overflow-x-auto gap-1">
             {tabs.map(tab => {
@@ -58,7 +58,7 @@ export default function StaffKnowledgeBase() {
                   className={`flex items-center gap-2 px-4 py-4 border-b-2 font-medium text-sm whitespace-nowrap ${
                     activeTab === tab.id
                       ? 'border-blue-600 text-blue-600'
-                      : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+                      : 'border-transparent text-earth-600 hover:text-earth-900 hover:border-earth-300'
                   }`}
                 >
                   <Icon className="w-4 h-4" />

@@ -33,7 +33,7 @@ export default function QRCodeGenerator({ reservationId, roomName }: QRCodeGener
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-center p-6 bg-white border border-gray-200 rounded-lg">
+      <div className="flex justify-center p-6 bg-white border border-earth-200 rounded-lg">
         <div ref={qrRef}>
           <QRCode
             value={qrValue}
@@ -45,9 +45,9 @@ export default function QRCodeGenerator({ reservationId, roomName }: QRCodeGener
         </div>
       </div>
 
-      <div className="text-center text-sm text-gray-600">
+      <div className="text-center text-sm text-earth-600">
         <p className="mb-2">Scan with phone camera or show at entrance</p>
-        <p className="text-xs text-gray-500">Reservation ID: {reservationId}</p>
+        <p className="text-xs text-earth-500">Reservation ID: {reservationId}</p>
       </div>
 
       <div className="flex gap-2">
@@ -60,7 +60,7 @@ export default function QRCodeGenerator({ reservationId, roomName }: QRCodeGener
         </button>
         <button
           onClick={copyToClipboard}
-          className="flex-1 flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition"
+          className="flex-1 flex items-center justify-center gap-2 bg-earth-100 hover:bg-earth-200 text-earth-700 font-medium py-2 px-4 rounded-lg transition"
         >
           <Copy className="w-4 h-4" />
           Copy Link

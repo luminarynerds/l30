@@ -219,7 +219,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-earth-50">
       <StaffSidebar />
 
       <div className="flex-1 p-8">
@@ -230,8 +230,8 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="text-4xl font-bold text-gray-900">Community Resource Hubs</h1>
-              <p className="text-gray-600 mt-1">Emergency community support centers</p>
+              <h1 className="text-4xl font-bold text-earth-900">Community Resource Hubs</h1>
+              <p className="text-earth-600 mt-1">Emergency community support centers</p>
             </div>
           </div>
           <button
@@ -262,8 +262,8 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                           <Users className="w-6 h-6 text-green-600" />
                         </div>
                         <div>
-                          <h3 className="text-xl font-bold text-gray-900">{hub.hub_name}</h3>
-                          <p className="text-sm text-gray-600 mt-1 flex items-center gap-1">
+                          <h3 className="text-xl font-bold text-earth-900">{hub.hub_name}</h3>
+                          <p className="text-sm text-earth-600 mt-1 flex items-center gap-1">
                             <MapPin className="w-4 h-4" />
                             {hub.location_description}
                           </p>
@@ -280,7 +280,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
                     {/* Capacity & Services */}
                     <div>
-                      <h4 className="font-bold text-gray-900 mb-4">Capacity & Services</h4>
+                      <h4 className="font-bold text-earth-900 mb-4">Capacity & Services</h4>
 
                       <div className="space-y-3">
                         <div>
@@ -290,7 +290,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                               {hub.current_capacity_used} / {hub.max_capacity}
                             </span>
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                          <div className="w-full bg-earth-200 rounded-full h-2 overflow-hidden">
                             <div
                               className="bg-green-600 h-full transition-all"
                               style={{ width: `${(hub.current_capacity_used / hub.max_capacity) * 100}%` }}
@@ -300,13 +300,13 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
                         <div className="flex items-center gap-2 pt-2">
                           <TrendingUp className="w-4 h-4 text-blue-600" />
-                          <span className="text-sm text-gray-700">
+                          <span className="text-sm text-earth-700">
                             <strong>{hub.visitors_served_count}</strong> visitors served
                           </span>
                         </div>
 
                         <div className="pt-2">
-                          <p className="text-sm font-semibold text-gray-900 mb-2">Services Offered:</p>
+                          <p className="text-sm font-semibold text-earth-900 mb-2">Services Offered:</p>
                           <div className="flex flex-wrap gap-1">
                             {hub.hub_purposes.map((purpose) => (
                               <span
@@ -323,38 +323,38 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
                     {/* Status Checklist */}
                     <div>
-                      <h4 className="font-bold text-gray-900 mb-4">Readiness Checklist</h4>
+                      <h4 className="font-bold text-earth-900 mb-4">Readiness Checklist</h4>
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2 p-2 bg-gray-50 rounded">
+                        <div className="flex items-center gap-2 p-2 bg-earth-50 rounded">
                           {hub.supplies_stocked ? (
                             <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
                           ) : (
                             <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
                           )}
-                          <span className="text-sm text-gray-700">
+                          <span className="text-sm text-earth-700">
                             {hub.supplies_stocked ? "✓" : "✗"} Supplies Stocked
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 p-2 bg-gray-50 rounded">
+                        <div className="flex items-center gap-2 p-2 bg-earth-50 rounded">
                           {hub.equipment_tested ? (
                             <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
                           ) : (
                             <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
                           )}
-                          <span className="text-sm text-gray-700">
+                          <span className="text-sm text-earth-700">
                             {hub.equipment_tested ? "✓" : "✗"} Equipment Tested
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 p-2 bg-gray-50 rounded">
+                        <div className="flex items-center gap-2 p-2 bg-earth-50 rounded">
                           {hub.staff_trained ? (
                             <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
                           ) : (
                             <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
                           )}
-                          <span className="text-sm text-gray-700">
+                          <span className="text-sm text-earth-700">
                             {hub.staff_trained ? "✓" : "✗"} Staff Trained
                           </span>
                         </div>
@@ -376,23 +376,23 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
         ) : (
           <div className="bg-green-50 border-2 border-green-200 rounded-lg p-8 text-center mb-8">
             <Users className="w-12 h-12 text-green-600 mx-auto mb-3" />
-            <p className="text-gray-700 font-semibold">No active community hubs</p>
+            <p className="text-earth-700 font-semibold">No active community hubs</p>
           </div>
         )}
 
         {/* Available Hubs for Activation */}
         {hubs.filter((h) => !h.is_active).length > 0 && (
-          <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+          <div className="bg-white rounded-lg border-2 border-earth-200 p-6">
             <h2 className="text-xl font-bold mb-4">Available Hubs (Inactive)</h2>
             <div className="space-y-3">
               {hubs
                 .filter((h) => !h.is_active)
                 .map((hub) => (
-                  <div key={hub.id} className="p-4 bg-gray-50 rounded border border-gray-300">
+                  <div key={hub.id} className="p-4 bg-earth-50 rounded border border-earth-300">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-semibold text-gray-900">{hub.hub_name}</h4>
-                        <p className="text-sm text-gray-600 mt-1">{hub.location_description}</p>
+                        <h4 className="font-semibold text-earth-900">{hub.hub_name}</h4>
+                        <p className="text-sm text-earth-600 mt-1">{hub.location_description}</p>
                       </div>
                       <button
                         onClick={() => {
@@ -434,7 +434,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   value={form.hub_name}
                   onChange={(e) => setForm({ ...form, hub_name: e.target.value })}
                   placeholder="e.g., Main Library Emergency Hub"
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-green-500 outline-none"
                 />
               </div>
 
@@ -444,7 +444,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   value={form.location_description}
                   onChange={(e) => setForm({ ...form, location_description: e.target.value })}
                   placeholder="Describe the physical location..."
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-green-500 outline-none"
                   rows={2}
                 />
               </div>
@@ -456,7 +456,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   min="10"
                   value={form.max_capacity}
                   onChange={(e) => setForm({ ...form, max_capacity: parseInt(e.target.value) })}
-                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-green-500 outline-none"
                 />
               </div>
 
@@ -464,7 +464,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                 <label className="block font-semibold mb-2">Hub Purposes *</label>
                 <div className="space-y-2 max-h-40 overflow-y-auto">
                   {hubPurposes.map((purpose) => (
-                    <label key={purpose.id} className="flex items-center gap-2 p-2 hover:bg-gray-50">
+                    <label key={purpose.id} className="flex items-center gap-2 p-2 hover:bg-earth-50">
                       <input
                         type="checkbox"
                         checked={form.hub_purposes.includes(purpose.id)}
@@ -492,7 +492,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                 <label className="block font-semibold mb-2">Emergency Types *</label>
                 <div className="space-y-2 max-h-40 overflow-y-auto">
                   {emergencyTypes.map((type) => (
-                    <label key={type.id} className="flex items-center gap-2 p-2 hover:bg-gray-50">
+                    <label key={type.id} className="flex items-center gap-2 p-2 hover:bg-earth-50">
                       <input
                         type="checkbox"
                         checked={form.emergency_types.includes(type.id)}
@@ -520,7 +520,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                 <button
                   onClick={() => setShowCreateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 rounded-lg hover:bg-earth-50 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -552,7 +552,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
               </button>
             </div>
 
-            <p className="text-gray-700 mb-4">
+            <p className="text-earth-700 mb-4">
               Activating <strong>{selectedHub.hub_name}</strong> as an emergency community resource hub.
             </p>
 
@@ -563,7 +563,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   value={activateForm.activation_reason}
                   onChange={(e) => setActivateForm({ ...activateForm, activation_reason: e.target.value })}
                   placeholder="Why is this hub being activated?"
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-green-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -574,7 +574,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   value={activateForm.activation_message}
                   onChange={(e) => setActivateForm({ ...activateForm, activation_message: e.target.value })}
                   placeholder="Message to display to community members..."
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-green-500 outline-none"
                   rows={2}
                 />
               </div>
@@ -583,7 +583,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                 <button
                   onClick={() => setShowActivateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 rounded-lg hover:bg-earth-50 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>

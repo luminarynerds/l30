@@ -55,7 +55,7 @@ export function PatronSessionDetailsCard({
             <CardTitle className="text-lg">
               {booking.topic.replace(/_/g, ' ')}
             </CardTitle>
-            <div className="flex items-center gap-2 mt-2 text-sm text-gray-600">
+            <div className="flex items-center gap-2 mt-2 text-sm text-earth-600">
               <Calendar className="w-4 h-4" />
               {format(startTime, 'MMM d, yyyy')}
               <Clock className="w-4 h-4 ml-3" />
@@ -114,11 +114,11 @@ export function PatronSessionDetailsCard({
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-3 mt-3">
               {booking.session_notes.map((note) => (
-                <div key={note.id} className="p-3 bg-gray-50 rounded border">
-                  <p className="text-sm text-gray-700 mb-2">{note.content}</p>
+                <div key={note.id} className="p-3 bg-earth-50 rounded border">
+                  <p className="text-sm text-earth-700 mb-2">{note.content}</p>
                   {note.topics_covered && note.topics_covered.length > 0 && (
                     <div className="mb-2">
-                      <div className="text-xs font-semibold text-gray-600 mb-1">
+                      <div className="text-xs font-semibold text-earth-600 mb-1">
                         Topics Covered:
                       </div>
                       <div className="flex flex-wrap gap-1">
@@ -131,7 +131,7 @@ export function PatronSessionDetailsCard({
                     </div>
                   )}
                   {note.patron_comprehension_level && (
-                    <div className="text-xs text-gray-600">
+                    <div className="text-xs text-earth-600">
                       Comprehension Level: {note.patron_comprehension_level}/5
                     </div>
                   )}
@@ -166,11 +166,11 @@ export function PatronSessionDetailsCard({
                   className="p-3 bg-blue-50 rounded border border-blue-200 flex items-start justify-between gap-3"
                 >
                   <div>
-                    <div className="font-medium text-sm text-gray-900">
+                    <div className="font-medium text-sm text-earth-900">
                       {resource.title}
                     </div>
                     {resource.description && (
-                      <div className="text-xs text-gray-600 mt-1">
+                      <div className="text-xs text-earth-600 mt-1">
                         {resource.description}
                       </div>
                     )}
@@ -219,7 +219,7 @@ export function PatronSessionDetailsCard({
             <CollapsibleContent className="space-y-3 mt-3">
               {impact.skills_learned && impact.skills_learned.length > 0 && (
                 <div>
-                  <div className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                  <div className="text-sm font-semibold text-earth-900 mb-2 flex items-center gap-2">
                     <Award className="w-4 h-4" />
                     Skills Learned
                   </div>
@@ -235,11 +235,11 @@ export function PatronSessionDetailsCard({
 
               {impact.patron_feedback && (
                 <div>
-                  <div className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                  <div className="text-sm font-semibold text-earth-900 mb-2 flex items-center gap-2">
                     <MessageSquare className="w-4 h-4" />
                     Your Feedback
                   </div>
-                  <div className="text-sm text-gray-700 italic">
+                  <div className="text-sm text-earth-700 italic">
                     "{impact.patron_feedback}"
                   </div>
                 </div>
@@ -248,13 +248,13 @@ export function PatronSessionDetailsCard({
               <div className="p-3 bg-indigo-50 rounded border border-indigo-200">
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <div className="text-gray-600">Before</div>
+                    <div className="text-earth-600">Before</div>
                     <div className="text-lg font-bold text-indigo-600">
                       {impact.confidence_before || '—'}/5
                     </div>
                   </div>
                   <div>
-                    <div className="text-gray-600">After</div>
+                    <div className="text-earth-600">After</div>
                     <div className="text-lg font-bold text-green-600">
                       {impact.confidence_after || '—'}/5
                     </div>

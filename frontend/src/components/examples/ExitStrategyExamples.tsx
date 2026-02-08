@@ -201,7 +201,7 @@ export function TrialServicesOverview() {
         ))}
       </div>
 
-      <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 border-2 border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border-2 border-lsc-border dark:border-earth-700">
         <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Need Help?
         </h3>
@@ -283,7 +283,7 @@ export function ServiceDetailWithExit() {
       </div>
 
       {/* Call to Action */}
-      <div className="bg-lsc-orange/10 dark:bg-lsc-orange-light/20 rounded-2xl p-6 border-2 border-lsc-orange dark:border-lsc-orange-light">
+      <div className="bg-lsc-orange/10 dark:bg-lsc-orange-light/20 rounded-xl p-6 border-2 border-lsc-orange dark:border-lsc-orange-light">
         <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Ready to try Grammarly?
         </h3>
@@ -311,7 +311,7 @@ export function TrialResourceCard() {
   const [showExit, setShowExit] = React.useState(false)
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-2xl border-2 border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-white dark:bg-earth-800 rounded-xl border-2 border-lsc-border dark:border-earth-700 overflow-hidden">
       {/* Service Header */}
       <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange-light/10 dark:to-lsc-orange-light/5 p-6">
         <h3 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -422,7 +422,7 @@ export function CollapsibleTrialsList() {
 
 export function TrialSignupModal() {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 max-w-md mx-auto space-y-6 border-2 border-lsc-border dark:border-earth-700">
+    <div className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-md mx-auto space-y-6 border-2 border-lsc-border dark:border-earth-700">
       <div>
         <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Ready to Start?
@@ -495,7 +495,7 @@ export function TrialsPageTemplate() {
 
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-4">
-            <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 border-2 border-lsc-border dark:border-earth-700">
+            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-border dark:border-earth-700">
               <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Skillshare Premium
               </h3>
@@ -517,7 +517,7 @@ export function TrialsPageTemplate() {
           </div>
 
           <div className="space-y-4">
-            <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 border-2 border-lsc-border dark:border-earth-700">
+            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-border dark:border-earth-700">
               <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Audible
               </h3>

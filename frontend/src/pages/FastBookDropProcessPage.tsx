@@ -311,7 +311,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       case "red":
         return "bg-red-500"
       default:
-        return "bg-gray-500"
+        return "bg-earth-500"
     }
   }
 
@@ -326,13 +326,13 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       case "red":
         return "text-red-600"
       default:
-        return "text-gray-600"
+        return "text-earth-600"
     }
   }
 
   if (authLoading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-50">
+      <div className="flex items-center justify-center h-screen bg-earth-50">
         <Loader2 className="w-8 h-8 text-blue-600 motion-safe:animate-spin" />
       </div>
     )
@@ -343,7 +343,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   }
 
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen bg-earth-100">
       <StaffSidebar />
 
       <div className="flex-1 overflow-auto">
@@ -352,11 +352,11 @@ export default function FastBookDropProcessPage(): React.ReactElement {
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
               <Zap className="w-8 h-8 text-amber-600" />
-              <h1 className="text-3xl font-bold text-gray-900">Fast Book Drop Processing</h1>
+              <h1 className="text-3xl font-bold text-earth-900">Fast Book Drop Processing</h1>
             </div>
             <button
               onClick={() => navigate("/staff/book-drop")}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-200 rounded-lg transition"
+              className="flex items-center gap-2 px-4 py-2 text-earth-600 hover:bg-earth-200 rounded-lg transition"
             >
               <Home className="w-4 h-4" />
               Back to Management
@@ -367,8 +367,8 @@ export default function FastBookDropProcessPage(): React.ReactElement {
             // No active session
             <div className="bg-white rounded-lg shadow p-8 text-center">
               <AlertCircle className="w-16 h-16 text-blue-500 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">No Active Session</h2>
-              <p className="text-gray-600 mb-6">Start a new fast processing session to begin scanning items</p>
+              <h2 className="text-2xl font-bold text-earth-900 mb-4">No Active Session</h2>
+              <p className="text-earth-600 mb-6">Start a new fast processing session to begin scanning items</p>
               <button
                 onClick={handleStartSession}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition"
@@ -382,8 +382,8 @@ export default function FastBookDropProcessPage(): React.ReactElement {
               {/* Session Header with Statistics */}
               <div className="grid grid-cols-5 gap-4 mb-8">
                 <div className="bg-white rounded-lg shadow p-4">
-                  <div className="text-sm font-semibold text-gray-600">Total Scanned</div>
-                  <div className="text-4xl font-bold text-gray-900">{activeSession?.total_items || 0}</div>
+                  <div className="text-sm font-semibold text-earth-600">Total Scanned</div>
+                  <div className="text-4xl font-bold text-earth-900">{activeSession?.total_items || 0}</div>
                 </div>
                 <div className="bg-green-50 rounded-lg shadow p-4 border-l-4 border-green-500">
                   <div className="text-sm font-semibold text-green-700">Shelve</div>
@@ -409,15 +409,15 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                   {/* Timer and controls */}
                   <div className="flex items-center justify-between mb-8">
                     <div className="text-center">
-                      <div className="text-6xl font-mono font-bold text-gray-900">{formatTime(elapsedSeconds)}</div>
-                      <div className="text-sm text-gray-600 mt-2">Elapsed Time</div>
+                      <div className="text-6xl font-mono font-bold text-earth-900">{formatTime(elapsedSeconds)}</div>
+                      <div className="text-sm text-earth-600 mt-2">Elapsed Time</div>
                     </div>
                     <button
                       onClick={() => setSoundEnabled(!soundEnabled)}
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${
                         soundEnabled
                           ? "bg-blue-600 text-white hover:bg-blue-700"
-                          : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                          : "bg-earth-200 text-earth-700 hover:bg-earth-300"
                       }`}
                     >
                       <Volume2 className="w-5 h-5" />
@@ -434,7 +434,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
 
                   {/* Barcode input */}
                   <div className="mb-8">
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-sm font-semibold text-earth-700 mb-2">
                       Scan Barcode (Keep Scanning, Don't Stop)
                     </label>
                     <input
@@ -450,7 +450,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                         }
                       }}
                       placeholder="Ready to scan..."
-                      className="w-full px-4 py-3 text-2xl font-mono border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                      className="w-full px-4 py-3 text-2xl font-mono border-2 border-earth-300 rounded-lg focus:border-blue-500 focus:outline-none"
                       autoFocus
                       disabled={isProcessing}
                     />
@@ -478,7 +478,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                   )}
 
                   {isProcessing && (
-                    <div className="flex items-center justify-center gap-2 text-gray-600">
+                    <div className="flex items-center justify-center gap-2 text-earth-600">
                       <Loader2 className="w-6 h-6 motion-safe:animate-spin" />
                       Processing...
                     </div>
@@ -489,9 +489,9 @@ export default function FastBookDropProcessPage(): React.ReactElement {
               {/* Damage check prompt */}
               {damageCheckPending && lastResult && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                  <div className="bg-white rounded-lg shadow-2xl p-8 max-w-sm">
-                    <h3 className="text-lg font-bold text-gray-900 mb-4">Damage Check Required</h3>
-                    <p className="text-gray-600 mb-6">{lastResult.exception_message}</p>
+                  <div className="bg-white rounded-lg shadow-lg p-8 max-w-sm">
+                    <h3 className="text-lg font-bold text-earth-900 mb-4">Damage Check Required</h3>
+                    <p className="text-earth-600 mb-6">{lastResult.exception_message}</p>
                     <div className="flex gap-4">
                       <button
                         onClick={() => {
@@ -499,7 +499,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                           setCurrentBarcode("")
                           setTimeout(() => barcodeInputRef.current?.focus(), 100)
                         }}
-                        className="flex-1 px-4 py-2 bg-gray-200 text-gray-900 font-semibold rounded-lg hover:bg-gray-300 transition"
+                        className="flex-1 px-4 py-2 bg-earth-200 text-earth-900 font-semibold rounded-lg hover:bg-earth-300 transition"
                       >
                         Skip
                       </button>

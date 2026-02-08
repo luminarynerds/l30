@@ -104,31 +104,31 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       <div className="flex items-center gap-4 mb-6">
         <button
           onClick={onBack}
-          className="p-2 hover:bg-gray-100 rounded-lg transition"
+          className="p-2 hover:bg-earth-100 rounded-lg transition"
         >
-          <ArrowLeft className="w-6 h-6 text-gray-600" />
+          <ArrowLeft className="w-6 h-6 text-earth-600" />
         </button>
-        <h1 className="text-3xl font-bold text-gray-900">{article.title}</h1>
+        <h1 className="text-3xl font-bold text-earth-900">{article.title}</h1>
       </div>
 
       {/* Metadata */}
-      <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 mb-6">
+      <div className="bg-earth-50 rounded-lg border border-earth-200 p-4 mb-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
-            <p className="text-gray-600">Category</p>
-            <p className="font-medium text-gray-900">{article.category}</p>
+            <p className="text-earth-600">Category</p>
+            <p className="font-medium text-earth-900">{article.category}</p>
           </div>
           <div>
-            <p className="text-gray-600">Type</p>
-            <p className="font-medium text-gray-900">{article.content_type.replace('_', ' ')}</p>
+            <p className="text-earth-600">Type</p>
+            <p className="font-medium text-earth-900">{article.content_type.replace('_', ' ')}</p>
           </div>
           <div>
-            <p className="text-gray-600">Version</p>
-            <p className="font-medium text-gray-900">v{article.current_version}</p>
+            <p className="text-earth-600">Version</p>
+            <p className="font-medium text-earth-900">v{article.current_version}</p>
           </div>
           <div>
-            <p className="text-gray-600">Last Updated</p>
-            <p className="font-medium text-gray-900">
+            <p className="text-earth-600">Last Updated</p>
+            <p className="font-medium text-earth-900">
               {new Date(article.updated_at).toLocaleDateString()}
             </p>
           </div>
@@ -136,13 +136,13 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       </div>
 
       {/* Content */}
-      <div className="bg-white rounded-lg border border-gray-200 p-8 mb-6">
+      <div className="bg-white rounded-lg border border-earth-200 p-8 mb-6">
         {article.description && (
-          <p className="text-gray-700 mb-6 text-lg">{article.description}</p>
+          <p className="text-earth-700 mb-6 text-lg">{article.description}</p>
         )}
         <div className="prose prose-sm max-w-none">
           {article.content.split('\n').map((paragraph, index) => (
-            <p key={index} className="text-gray-700 mb-4 whitespace-pre-wrap">
+            <p key={index} className="text-earth-700 mb-4 whitespace-pre-wrap">
               {paragraph}
             </p>
           ))}
@@ -150,8 +150,8 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       </div>
 
       {/* Actions */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-        <h3 className="font-semibold text-gray-900 mb-4">Found this helpful?</h3>
+      <div className="bg-white rounded-lg border border-earth-200 p-6 mb-6">
+        <h3 className="font-semibold text-earth-900 mb-4">Found this helpful?</h3>
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => helpfulMutation.mutate(true)}
@@ -172,7 +172,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${
               isBookmarked
                 ? 'bg-yellow-100 hover:bg-yellow-200 border border-yellow-300 text-yellow-700'
-                : 'bg-gray-100 hover:bg-gray-200 border border-gray-300 text-gray-700'
+                : 'bg-earth-100 hover:bg-earth-200 border border-earth-300 text-earth-700'
             }`}
           >
             <Bookmark className="w-4 h-4" />
@@ -197,13 +197,13 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
           </div>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-earth-700 mb-1">
                 Reason
               </label>
               <select
                 value={flagReason}
                 onChange={e => setFlagReason(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
               >
                 <option value="">Select a reason...</option>
                 <option value="outdated">Outdated Information</option>
@@ -214,7 +214,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-earth-700 mb-1">
                 Description
               </label>
               <textarea
@@ -222,20 +222,20 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
                 onChange={e => setFlagDescription(e.target.value)}
                 placeholder="Please describe the issue..."
                 rows={4}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
               />
             </div>
             <div className="flex gap-3">
               <button
                 onClick={() => flagMutation.mutate()}
                 disabled={!flagReason || !flagDescription || flagMutation.isPending}
-                className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:bg-gray-400 text-white rounded-lg font-medium transition"
+                className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
               >
                 Submit Flag
               </button>
               <button
                 onClick={() => setShowFlagForm(false)}
-                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition"
+                className="px-4 py-2 bg-earth-200 hover:bg-earth-300 text-earth-700 rounded-lg font-medium transition"
               >
                 Cancel
               </button>
@@ -245,10 +245,10 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       )}
 
       {/* Version History */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="bg-white rounded-lg border border-earth-200 p-6">
         <button
           onClick={() => setShowVersionHistory(!showVersionHistory)}
-          className="flex items-center gap-2 font-semibold text-gray-900 hover:text-blue-600 transition"
+          className="flex items-center gap-2 font-semibold text-earth-900 hover:text-blue-600 transition"
         >
           <History className="w-5 h-5" />
           Version History
@@ -259,13 +259,13 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
             {article.versions.map(version => (
               <div key={version.id} className="border-l-4 border-blue-300 pl-4 py-2">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="font-medium text-gray-900">v{version.version_number}</span>
-                  <span className="text-sm text-gray-600">
+                  <span className="font-medium text-earth-900">v{version.version_number}</span>
+                  <span className="text-sm text-earth-600">
                     {new Date(version.created_at).toLocaleDateString()}
                   </span>
                 </div>
                 {version.change_notes && (
-                  <p className="text-sm text-gray-600">{version.change_notes}</p>
+                  <p className="text-sm text-earth-600">{version.change_notes}</p>
                 )}
               </div>
             ))}

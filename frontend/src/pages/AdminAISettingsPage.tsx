@@ -197,7 +197,7 @@ export default function AdminAISettingsPage() {
     >
       <div className="space-y-6">
         {/* Ollama Status Section */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
           <button
             onClick={() => toggleSection("status")}
             className="w-full px-6 py-4 flex items-center justify-between text-left"
@@ -261,12 +261,12 @@ export default function AdminAISettingsPage() {
                     value={pullModelName}
                     onChange={(e) => setPullModelName(e.target.value)}
                     placeholder="e.g., llama3.2:3b, mistral:7b"
-                    className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                    className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
                   />
                   <button
                     onClick={pullModel}
                     disabled={pulling || !pullModelName.trim()}
-                    className="px-4 py-2 bg-lsc-brown text-white rounded-2xl hover:bg-lsc-brown disabled:opacity-50 flex items-center gap-2"
+                    className="px-4 py-2 bg-lsc-brown text-white rounded-xl hover:bg-lsc-brown disabled:opacity-50 flex items-center gap-2"
                   >
                     {pulling ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Download className="h-4 w-4" />}
                     Pull
@@ -285,7 +285,7 @@ export default function AdminAISettingsPage() {
         </div>
 
         {/* Model Configuration Section */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
           <button
             onClick={() => toggleSection("config")}
             className="w-full px-6 py-4 flex items-center justify-between text-left"
@@ -310,7 +310,7 @@ export default function AdminAISettingsPage() {
                     id="ai-model-select"
                     value={briefConfig.model || ""}
                     onChange={(e) => setBriefConfig({ ...briefConfig, model: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
                   >
                     {ollamaStatus?.models?.map((m) => (
                       <option key={m.name} value={m.name}>{m.name}</option>
@@ -340,7 +340,7 @@ export default function AdminAISettingsPage() {
                     type="number"
                     value={briefConfig.max_tokens || 2000}
                     onChange={(e) => setBriefConfig({ ...briefConfig, max_tokens: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
                   />
                 </div>
               </div>
@@ -351,7 +351,7 @@ export default function AdminAISettingsPage() {
                   value={briefConfig.system_prompt || ""}
                   onChange={(e) => setBriefConfig({ ...briefConfig, system_prompt: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
                 />
               </div>
 
@@ -361,7 +361,7 @@ export default function AdminAISettingsPage() {
                   value={briefConfig.brief_prompt_template || ""}
                   onChange={(e) => setBriefConfig({ ...briefConfig, brief_prompt_template: e.target.value })}
                   rows={5}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 font-mono text-sm"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 font-mono text-sm"
                 />
                 <p className="text-xs text-lsc-dark/70 mt-1">
                   Available placeholders: {"{title}"}, {"{meeting_type}"}, {"{date}"}, {"{description}"}, {"{agenda_items}"}
@@ -384,7 +384,7 @@ export default function AdminAISettingsPage() {
               <button
                 onClick={() => saveConfig("meeting_brief", briefConfig)}
                 disabled={saving}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange disabled:opacity-50 flex items-center gap-2"
               >
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 Save Configuration
@@ -394,7 +394,7 @@ export default function AdminAISettingsPage() {
         </div>
 
         {/* Test Generation Section */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
           <button
             onClick={() => toggleSection("test")}
             className="w-full px-6 py-4 flex items-center justify-between text-left"
@@ -419,7 +419,7 @@ export default function AdminAISettingsPage() {
                   onChange={(e) => setTestPrompt(e.target.value)}
                   rows={3}
                   placeholder="Enter a test prompt..."
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
                 />
               </div>
 
@@ -432,21 +432,21 @@ export default function AdminAISettingsPage() {
                   onChange={(e) => setTestSystemPrompt(e.target.value)}
                   rows={2}
                   placeholder="Leave empty to use configured system prompt"
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
                 />
               </div>
 
               <button
                 onClick={runTest}
                 disabled={testing || !ollamaStatus?.connected}
-                className="px-4 py-2 bg-purple-600 text-white rounded-2xl hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 bg-purple-600 text-white rounded-xl hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
               >
                 {testing ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <TestTube className="h-4 w-4" />}
                 Run Test
               </button>
 
               {testResult && (
-                <div className={`p-4 rounded-2xl ${testResult.success ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"}`}>
+                <div className={`p-4 rounded-xl ${testResult.success ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"}`}>
                   {testResult.success ? (
                     <>
                       <div className="flex items-center gap-2 text-green-700 dark:text-green-300 mb-2">
@@ -473,7 +473,7 @@ export default function AdminAISettingsPage() {
         </div>
 
         {/* Statistics Section */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
           <button
             onClick={() => toggleSection("stats")}
             className="w-full px-6 py-4 flex items-center justify-between text-left"
@@ -492,19 +492,19 @@ export default function AdminAISettingsPage() {
           {expandedSections.includes("stats") && stats && (
             <div className="px-6 pb-6 border-t border-lsc-border dark:border-earth-700 pt-4">
               <div className="grid md:grid-cols-4 gap-4">
-                <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4 text-center">
+                <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4 text-center">
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.total_generations}</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Generations</p>
                 </div>
-                <div className="bg-green-50 dark:bg-green-900/20 rounded-2xl p-4 text-center">
+                <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 text-center">
                   <p className="text-2xl font-bold text-green-700 dark:text-green-300">{stats.completed}</p>
                   <p className="text-sm text-green-600 dark:text-green-400">Completed</p>
                 </div>
-                <div className="bg-red-50 dark:bg-red-900/20 rounded-2xl p-4 text-center">
+                <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4 text-center">
                   <p className="text-2xl font-bold text-red-700 dark:text-red-300">{stats.failed}</p>
                   <p className="text-sm text-red-600 dark:text-red-400">Failed</p>
                 </div>
-                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-4 text-center">
+                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 text-center">
                   <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{stats.success_rate.toFixed(0)}%</p>
                   <p className="text-sm text-blue-600 dark:text-blue-400">Success Rate</p>
                 </div>
@@ -539,7 +539,7 @@ export default function AdminAISettingsPage() {
         </div>
 
         {/* Server Configuration Section */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
           <button
             onClick={() => toggleSection("server")}
             className="w-full px-6 py-4 flex items-center justify-between text-left"
@@ -564,7 +564,7 @@ export default function AdminAISettingsPage() {
                     type="text"
                     value={ollamaConfig.base_url || ""}
                     onChange={(e) => setOllamaConfig({ ...ollamaConfig, base_url: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 font-mono"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 font-mono"
                   />
                 </div>
 
@@ -574,7 +574,7 @@ export default function AdminAISettingsPage() {
                     type="number"
                     value={ollamaConfig.timeout_seconds || 120}
                     onChange={(e) => setOllamaConfig({ ...ollamaConfig, timeout_seconds: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
                   />
                 </div>
 
@@ -584,7 +584,7 @@ export default function AdminAISettingsPage() {
                     type="number"
                     value={ollamaConfig.retry_attempts || 2}
                     onChange={(e) => setOllamaConfig({ ...ollamaConfig, retry_attempts: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
                   />
                 </div>
               </div>
@@ -592,7 +592,7 @@ export default function AdminAISettingsPage() {
               <button
                 onClick={() => saveConfig("ollama", ollamaConfig)}
                 disabled={saving}
-                className="px-4 py-2 bg-lsc-brown text-white rounded-2xl hover:bg-lsc-brown disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 bg-lsc-brown text-white rounded-xl hover:bg-lsc-brown disabled:opacity-50 flex items-center gap-2"
               >
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 Save Server Settings

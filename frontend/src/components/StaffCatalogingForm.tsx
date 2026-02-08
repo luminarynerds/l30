@@ -95,7 +95,7 @@ export default function StaffCatalogingForm({
           role="dialog"
           aria-modal="true"
           aria-labelledby={dialogTitleId}
-          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto"
         >
           {/* Header */}
           <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between z-10">
@@ -111,7 +111,7 @@ export default function StaffCatalogingForm({
               ref={closeButtonRef}
               onClick={onClose}
               disabled={isSaving}
-              className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange disabled:opacity-50"
+              className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange disabled:opacity-50"
               aria-label="Close form"
             >
               <X aria-hidden="true" className="w-5 h-5" />
@@ -140,10 +140,10 @@ export default function StaffCatalogingForm({
                 name="title"
                 value={formData.title}
                 onChange={onChange}
-                className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 required
                 aria-required="true"
-                maxLength={500}
+                maxLength={255}
               />
             </div>
 
@@ -157,7 +157,7 @@ export default function StaffCatalogingForm({
                   name="item_type"
                   value={formData.item_type}
                   onChange={onChange}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   required
                   aria-required="true"
                 >
@@ -178,7 +178,7 @@ export default function StaffCatalogingForm({
                   name="status"
                   value={formData.status}
                   onChange={onChange}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 >
                   {ITEM_STATUSES.map((s) => (
                     <option key={s.value} value={s.value}>
@@ -208,8 +208,8 @@ export default function StaffCatalogingForm({
                     name="author"
                     value={formData.author}
                     onChange={onChange}
-                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-                    maxLength={255}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    maxLength={200}
                   />
                 </div>
 
@@ -222,7 +222,7 @@ export default function StaffCatalogingForm({
                     name="isbn"
                     value={formData.isbn}
                     onChange={onChange}
-                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                     placeholder="978-0-123456-78-9"
                     maxLength={20}
                   />
@@ -237,7 +237,7 @@ export default function StaffCatalogingForm({
                     name="publication_year"
                     value={formData.publication_year}
                     onChange={onChange}
-                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                     placeholder="2024"
                   />
                 </div>
@@ -251,7 +251,7 @@ export default function StaffCatalogingForm({
                     name="publisher"
                     value={formData.publisher}
                     onChange={onChange}
-                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                     maxLength={255}
                   />
                 </div>
@@ -266,9 +266,9 @@ export default function StaffCatalogingForm({
                   value={formData.description}
                   onChange={onChange}
                   rows={3}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   placeholder="Brief description of the item..."
-                  maxLength={10000}
+                  maxLength={2000}
                 />
               </div>
             </div>
@@ -292,9 +292,9 @@ export default function StaffCatalogingForm({
                     name="location"
                     value={formData.location}
                     onChange={onChange}
-                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                     placeholder="e.g., Shelf A3, Section Fiction"
-                    maxLength={500}
+                    maxLength={100}
                   />
                 </div>
 
@@ -307,7 +307,7 @@ export default function StaffCatalogingForm({
                     name="barcode"
                     value={formData.barcode}
                     onChange={onChange}
-                    className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                     placeholder="123456789"
                     maxLength={50}
                   />
@@ -323,9 +323,9 @@ export default function StaffCatalogingForm({
                   name="subjects"
                   value={formData.subjects}
                   onChange={onChange}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   placeholder="e.g., Fiction, Mystery, Thriller"
-                  maxLength={1000}
+                  maxLength={500}
                 />
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Separate multiple subjects with commas
@@ -340,7 +340,7 @@ export default function StaffCatalogingForm({
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className="px-6 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange disabled:opacity-50"
+              className="px-6 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange disabled:opacity-50"
             >
               Cancel
             </button>
@@ -348,7 +348,7 @@ export default function StaffCatalogingForm({
               type="submit"
               disabled={isSaving}
               aria-busy={isSaving}
-              className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 disabled:cursor-not-allowed text-white rounded-2xl font-medium flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+              className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
             >
               {isSaving ? (
                 <>

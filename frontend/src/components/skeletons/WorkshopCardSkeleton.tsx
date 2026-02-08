@@ -32,7 +32,7 @@ export function WorkshopCardSkeleton(): React.ReactElement {
           </div>
         </div>
         {/* Register button */}
-        <div className="w-24 h-10 bg-lsc-border dark:bg-earth-700 rounded-2xl flex-shrink-0" />
+        <div className="w-24 h-10 bg-lsc-border dark:bg-earth-700 rounded-xl flex-shrink-0" />
       </div>
       <span className="sr-only">Loading...</span>
     </div>

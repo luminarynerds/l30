@@ -57,7 +57,7 @@ export default function VerifyEmailPage(): React.ReactElement {
   if (isVerifying) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-stone-900 px-4">
-        <div className="max-w-md w-full bg-white dark:bg-stone-800 rounded-2xl shadow-lg p-8 text-center">
+        <div className="max-w-md w-full bg-white dark:bg-stone-800 rounded-xl shadow-lg p-8 text-center">
           <div className="w-16 h-16 border-4 border-lsc-200 border-t-amber-600 rounded-full motion-safe:animate-spin mx-auto mb-4"></div>
           <h2 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mb-2">Verifying...</h2>
           <p className="text-stone-600 dark:text-stone-400">
@@ -71,7 +71,7 @@ export default function VerifyEmailPage(): React.ReactElement {
   if (isSuccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-stone-900 px-4">
-        <div className="max-w-md w-full bg-white dark:bg-stone-800 rounded-2xl shadow-lg p-8 text-center">
+        <div className="max-w-md w-full bg-white dark:bg-stone-800 rounded-xl shadow-lg p-8 text-center">
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -83,7 +83,7 @@ export default function VerifyEmailPage(): React.ReactElement {
           </p>
           <Link
             to="/account"
-            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors"
+            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl transition-colors"
           >
             Go to My Account
           </Link>
@@ -94,7 +94,7 @@ export default function VerifyEmailPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-stone-900 px-4">
-      <div className="max-w-md w-full bg-white dark:bg-stone-800 rounded-2xl shadow-lg p-8 text-center">
+      <div className="max-w-md w-full bg-white dark:bg-stone-800 rounded-xl shadow-lg p-8 text-center">
         <div className="w-16 h-16 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center mx-auto mb-4">
           <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -147,7 +147,7 @@ export default function VerifyEmailPage(): React.ReactElement {
 
         <Link
           to="/login"
-          className="inline-block px-6 py-2 bg-stone-200 hover:bg-stone-300 dark:bg-stone-700 dark:hover:bg-stone-600 text-stone-800 dark:text-stone-100 rounded-2xl transition-colors"
+          className="inline-block px-6 py-2 bg-stone-200 hover:bg-stone-300 dark:bg-stone-700 dark:hover:bg-stone-600 text-stone-800 dark:text-stone-100 rounded-xl transition-colors"
         >
           Return to Login
         </Link>

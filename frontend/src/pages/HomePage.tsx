@@ -157,7 +157,7 @@ export default function HomePage(): React.ReactElement {
               to={item.link}
               className="group flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange"
             >
-              <div className="w-10 h-10 rounded-2xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
                 <item.icon aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
               <div className="flex-1 min-w-0">
@@ -216,7 +216,7 @@ export default function HomePage(): React.ReactElement {
           {upcomingEvent ? (
             <div className="flex gap-4">
               <div className="text-center flex-shrink-0">
-                <div className="w-14 h-14 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex flex-col items-center justify-center border border-lsc-border dark:border-earth-700">
+                <div className="w-14 h-14 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex flex-col items-center justify-center border border-lsc-border dark:border-earth-700">
                   <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
                     {new Date(upcomingEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
                   </span>

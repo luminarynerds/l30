@@ -457,7 +457,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
             className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 flex flex-col"
           >
             <div className="flex items-start justify-between mb-3">
-              <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-2xl text-lsc-orange dark:text-lsc-orange-light">
+              <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl text-lsc-orange dark:text-lsc-orange-light">
                 {resource.icon}
               </div>
               {getAccessBadge(resource.access)}
@@ -479,7 +479,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 href={resource.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl text-sm font-medium transition-colors text-center flex items-center justify-center gap-2"
+                className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl text-sm font-medium transition-colors text-center flex items-center justify-center gap-2"
               >
                 Access Resource
                 <ExternalLink aria-hidden="true" className="w-4 h-4" />
@@ -514,7 +514,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Quick Access */}
-        <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
+        <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
             <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
@@ -581,7 +581,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               aria-label="Search resources"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
         </div>
@@ -723,7 +723,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
                 >
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-2xl text-lsc-orange dark:text-lsc-orange-light">
+                    <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl text-lsc-orange dark:text-lsc-orange-light">
                       {tech.icon}
                     </div>
                     <h4 className="font-semibold text-lsc-dark dark:text-earth-50">{tech.name}</h4>
@@ -835,12 +835,12 @@ export default function BusinessResourcesPage(): React.ReactElement {
                     {event.registration_required ? (
                       <button
                         onClick={() => setSelectedEvent(event)}
-                        className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl text-sm font-medium transition-colors whitespace-nowrap"
+                        className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap"
                       >
                         {event.spots_remaining === 0 ? 'Join Waitlist' : 'Register'}
                       </button>
                     ) : (
-                      <span className="px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-2xl text-sm font-medium whitespace-nowrap">
+                      <span className="px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-xl text-sm font-medium whitespace-nowrap">
                         No Registration Required
                       </span>
                     )}

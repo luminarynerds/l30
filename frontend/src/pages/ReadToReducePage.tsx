@@ -123,22 +123,22 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
         {!exportData ? (
           <div className="p-6">
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2"><Download className="w-5 h-5 text-lsc-orange" />Export Reading Report</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Generate a report to show your teacher or school.</p>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">From Date</label><input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
-                <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">To Date</label><input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
+                <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">From Date</label><input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
+                <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">To Date</label><input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
               </div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Teacher Name (optional)</label><input type="text" value={teacherName} onChange={(e) => setTeacherName(e.target.value)} placeholder="Mrs. Johnson" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">School Name (optional)</label><input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} placeholder="Schitt's Creek Elementary" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Teacher Name (optional)</label><input type="text" value={teacherName} onChange={(e) => setTeacherName(e.target.value)} placeholder="Mrs. Johnson" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">School Name (optional)</label><input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} placeholder="Schitt's Creek Elementary" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80" /></div>
             </div>
             <div className="flex justify-end gap-2 mt-6">
-              <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-2xl transition-colors">Cancel</button>
-              <button onClick={handleExport} disabled={isExporting} className="px-4 py-2 bg-lsc-cream0 hover:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center gap-2">{isExporting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}Generate Report</button>
+              <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-xl transition-colors">Cancel</button>
+              <button onClick={handleExport} disabled={isExporting} className="px-4 py-2 bg-lsc-cream0 hover:bg-lsc-orange text-white rounded-xl transition-colors flex items-center gap-2">{isExporting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}Generate Report</button>
             </div>
           </div>
         ) : (
@@ -148,7 +148,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
                 <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800/30 rounded-full mb-2 print:bg-transparent"><Book className="w-5 h-5 text-lsc-orange" /><span className="font-medium text-lsc-orange dark:text-lsc-cream/70">Little Schitt Creek Library</span></div>
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Reading Progress Report</h1>
               </div>
-              <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl p-4 mb-6 print:border print:border-lsc-border">
+              <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-4 mb-6 print:border print:border-lsc-border">
                 <div className="grid grid-cols-2 gap-4">
                   <div><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Student</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{exportData.patron_name}</p></div>
                   <div><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Report Period</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{exportData.date_from || "All time"} - {exportData.date_to || "Present"}</p></div>
@@ -157,9 +157,9 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-4 mb-6">
-                <div className="text-center p-4 bg-lsc-cream dark:bg-earth-800/20 rounded-2xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.total_minutes}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Minutes Read</p></div>
-                <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-dark/20 rounded-2xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.total_sessions}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Sessions</p></div>
-                <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.books_read?.length || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Books</p></div>
+                <div className="text-center p-4 bg-lsc-cream dark:bg-earth-800/20 rounded-xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.total_minutes}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Minutes Read</p></div>
+                <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.total_sessions}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Sessions</p></div>
+                <div className="text-center p-4 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl"><p className="text-3xl font-bold text-lsc-orange">{exportData.books_read?.length || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Books</p></div>
               </div>
               {exportData.badges_earned?.length > 0 && <div className="mb-6"><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Badges Earned</h3><div className="flex flex-wrap gap-2">{exportData.badges_earned.map((b: unknown) => <span key={b.slug} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-cream text-lsc-orange rounded-full text-sm">{b.name}</span>)}</div></div>}
               <div className="flex items-center justify-between border-t border-lsc-border dark:border-earth-700 pt-4">
@@ -168,8 +168,8 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
               </div>
             </div>
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2 print:hidden">
-              <button onClick={() => setExportData(null)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-2xl transition-colors">Back</button>
-              <button onClick={() => window.print()} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center gap-2"><Printer className="w-4 h-4" />Print Report</button>
+              <button onClick={() => setExportData(null)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-xl transition-colors">Back</button>
+              <button onClick={() => window.print()} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl transition-colors flex items-center gap-2"><Printer className="w-4 h-4" />Print Report</button>
             </div>
           </div>
         )}
@@ -268,7 +268,7 @@ export default function ReadToReducePage(): React.ReactElement {
   if (!isAuthenticated) return <div className="text-center py-12"><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Please log in to use Read to Reduce.</p></div>
   if (balance && balance.minutes_owed === 0) return (
     <div className="max-w-2xl mx-auto py-8 px-4">
-      <div className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-sage-900/20 dark:to-earth-800 rounded-2xl p-8 text-center shadow-lg border border-lsc-100 dark:border-lsc-dark">
+      <div className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-sage-900/20 dark:to-earth-800 rounded-xl p-8 text-center shadow-lg border border-lsc-100 dark:border-lsc-dark">
         <div className="w-20 h-20 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full flex items-center justify-center mx-auto mb-4"><Trophy className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" /></div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">You're All Caught Up!</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">You don't have any reading minutes to complete. Keep up the great work!</p>
@@ -306,29 +306,29 @@ export default function ReadToReducePage(): React.ReactElement {
         </div>
       )}
 
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
         <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Trophy className="w-5 h-5 text-lsc-orange" />Your Badges</h2>
         <div className="grid grid-cols-5 gap-3">{achievements.map(badge => <BadgeCard key={badge.slug} badge={badge} />)}</div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
           <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Book className="w-5 h-5 text-lsc-orange" />Log Your Reading</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">How many minutes did you read? *</label>
-              <div className="flex items-center gap-3"><input type="range" min={5} max={120} step={5} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-2xl appearance-none cursor-pointer accent-lsc-orange" /><span className="w-16 text-center text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{minutes} min</span></div>
+              <div className="flex items-center gap-3"><input type="range" min={5} max={120} step={5} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl appearance-none cursor-pointer accent-lsc-orange" /><span className="w-16 text-center text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{minutes} min</span></div>
             </div>
-            <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What book?</label><input type="text" value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} placeholder="e.g., Harry Potter" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80" /></div>
-            <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">When?</label><input type="date" value={readingDate} onChange={(e) => setReadingDate(e.target.value)} max={new Date().toISOString().split("T")[0]} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
-            <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What happened? (optional)</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Favorite part?" rows={2} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 resize-none" /></div>
-            <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 bg-lsc-cream0 hover:bg-lsc-orange disabled:bg-lsc-border text-white disabled:text-lsc-dark/50 font-medium rounded-2xl flex items-center justify-center gap-2 transition-colors">{isSubmitting ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Send className="w-5 h-5" />}Log Reading</button>
+            <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What book?</label><input type="text" value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} placeholder="e.g., Harry Potter" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80" /></div>
+            <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">When?</label><input type="date" value={readingDate} onChange={(e) => setReadingDate(e.target.value)} max={new Date().toISOString().split("T")[0]} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
+            <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What happened? (optional)</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Favorite part?" rows={2} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 resize-none" /></div>
+            <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 bg-lsc-cream0 hover:bg-lsc-orange disabled:bg-lsc-border text-white disabled:text-lsc-dark/50 font-medium rounded-xl flex items-center justify-center gap-2 transition-colors">{isSubmitting ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Send className="w-5 h-5" />}Log Reading</button>
           </form>
         </div>
 
         <div className="space-y-6">
           {community && (
-            <div className="bg-gradient-to-br from-lsc-orange to-lsc-orange dark:from-lsc-orange dark:to-earth-700 rounded-2xl p-6 text-white shadow-lg">
+            <div className="bg-gradient-to-br from-lsc-orange to-lsc-orange dark:from-lsc-orange dark:to-earth-700 rounded-xl p-6 text-white shadow-lg">
               <div className="flex items-center gap-2 mb-3"><Users className="w-5 h-5" /><h3 className="font-semibold">Reading Together</h3></div>
               <p className="text-3xl font-bold mb-1">{community.total_minutes.toLocaleString()} minutes</p>
               <p className="text-lsc-border text-sm">read by our library community</p>
@@ -336,7 +336,7 @@ export default function ReadToReducePage(): React.ReactElement {
             </div>
           )}
 
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Star className="w-5 h-5 text-lsc-orange" />Recent Activity</h2>
               <button onClick={() => setShowExport(true)} className="text-sm text-lsc-orange hover:text-lsc-orange flex items-center gap-1"><Download className="w-4 h-4" />Export</button>
@@ -344,7 +344,7 @@ export default function ReadToReducePage(): React.ReactElement {
             {logs.length > 0 ? (
               <div className="space-y-3 max-h-[300px] overflow-y-auto">
                 {logs.map((log) => (
-                  <div key={log.id} className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl border border-lsc-border dark:border-earth-700">
+                  <div key={log.id} className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl border border-lsc-border dark:border-earth-700">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{log.minutes} min</p>

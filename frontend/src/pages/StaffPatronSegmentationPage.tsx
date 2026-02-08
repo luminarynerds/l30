@@ -491,7 +491,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                           <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             <span>{tag.patron_count} patrons</span>
                             {!tag.is_active && (
-                              <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-gray-600 dark:text-gray-400">
+                              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-400">
                                 Inactive
                               </span>
                             )}
@@ -573,7 +573,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                                 {group.name}
                               </span>
                               {!group.is_active && (
-                                <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs text-gray-600 dark:text-gray-400">
+                                <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-earth-600 dark:text-earth-400">
                                   Inactive
                                 </span>
                               )}
@@ -716,7 +716,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       {/* Tag Modal */}
       {modalType === "tag" && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 {isEditing ? "Edit Tag" : "Create Tag"}
@@ -815,7 +815,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       {/* Group Modal */}
       {modalType === "group" && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 {isEditing ? "Edit Group" : "Create Group"}
@@ -922,7 +922,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       {/* Message Modal */}
       {modalType === "message" && selectedGroup && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Send Message to {selectedGroup.name}
@@ -993,7 +993,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && deletingItem && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Delete {deletingItem.type === "tag" ? "Tag" : "Group"}

@@ -139,7 +139,7 @@ export default function AdminProgramForm({
             onChange={handleChange}
             maxLength={200}
             required
-            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             placeholder="e.g., Summer Reading Challenge 2024"
           />
         </div>
@@ -157,7 +157,7 @@ export default function AdminProgramForm({
             value={formData.description || ''}
             onChange={handleChange}
             rows={3}
-            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             placeholder="e.g., Join us for an exciting summer reading adventure..."
           />
         </div>
@@ -172,7 +172,7 @@ export default function AdminProgramForm({
               name="program_type"
               value={formData.program_type || 'year_round'}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="summer">Summer Reading</option>
               <option value="winter">Winter Reading</option>
@@ -192,7 +192,7 @@ export default function AdminProgramForm({
               value={formData.age_group || ''}
               onChange={handleChange}
               maxLength={50}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder="e.g., Children, Teens, All Ages"
             />
           </div>
@@ -216,7 +216,7 @@ export default function AdminProgramForm({
               onChange={handleChange}
               min="0"
               max="150"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder="5"
             />
           </div>
@@ -233,7 +233,7 @@ export default function AdminProgramForm({
               onChange={handleChange}
               min="0"
               max="150"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder="12"
             />
           </div>
@@ -259,7 +259,7 @@ export default function AdminProgramForm({
               min={!program ? new Date().toISOString().split('T')[0] : undefined}
               aria-required="true"
               aria-describedby="start-date-hint"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             <p id="start-date-hint" className="sr-only">When the reading program begins</p>
           </div>
@@ -278,7 +278,7 @@ export default function AdminProgramForm({
               min={formData.start_date || new Date().toISOString().split('T')[0]}
               aria-required="true"
               aria-describedby="end-date-hint"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             <p id="end-date-hint" className="sr-only">When the reading program ends. Must be after start date.</p>
           </div>
@@ -299,7 +299,7 @@ export default function AdminProgramForm({
               name="reading_goal_type"
               value={formData.reading_goal_type || ''}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="">No goal</option>
               <option value="minutes">Minutes</option>
@@ -320,7 +320,7 @@ export default function AdminProgramForm({
               onChange={handleChange}
               min="1"
               disabled={!formData.reading_goal_type}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
               placeholder="100"
             />
           </div>
@@ -346,7 +346,7 @@ export default function AdminProgramForm({
 
       {/* Error */}
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/30 rounded-2xl flex gap-3">
+        <div className="p-4 bg-red-50 dark:bg-red-900/30 rounded-xl flex gap-3">
           <AlertCircle className="w-5 h-5 text-red-700 dark:text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-red-700 dark:text-red-400 text-sm">{error}</p>
         </div>
@@ -358,14 +358,14 @@ export default function AdminProgramForm({
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+          className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isLoading}
-          className="flex-1 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2 font-medium"
+          className="flex-1 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
         >
           {isLoading ? (
             <>

@@ -7,10 +7,10 @@ import React from 'react'
 
 export function EventCardSkeleton(): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-5 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading event">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading event">
       <div className="flex gap-4">
         {/* Date box placeholder */}
-        <div className="w-16 h-16 bg-lsc-cream dark:bg-earth-800 rounded-2xl flex-shrink-0" />
+        <div className="w-16 h-16 bg-lsc-cream dark:bg-earth-800 rounded-xl flex-shrink-0" />
 
         {/* Content placeholder */}
         <div className="flex-1 min-w-0 space-y-3">
@@ -38,7 +38,7 @@ export function EventCardSkeleton(): React.ReactElement {
         </div>
 
         {/* Button placeholder */}
-        <div className="w-24 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex-shrink-0" />
+        <div className="w-24 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex-shrink-0" />
       </div>
       <span className="sr-only">Loading...</span>
     </div>

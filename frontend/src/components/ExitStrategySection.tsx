@@ -104,7 +104,7 @@ const ExitStrategySection = React.forwardRef<
         ref={ref}
         className={`
           border-2 border-lsc-border dark:border-earth-700
-          rounded-2xl overflow-hidden
+          rounded-xl overflow-hidden
           bg-lsc-cream/50 dark:bg-lsc-brown/20
           transition-all duration-200
           ${className}

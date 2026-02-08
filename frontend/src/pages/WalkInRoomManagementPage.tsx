@@ -44,19 +44,19 @@ export default function WalkInRoomManagementPage() {
       {/* Header */}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">Walk-In Room Booking</h1>
-        <p className="text-gray-600">
+        <p className="text-earth-600">
           Book a study room instantly. No advance planning needed.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-4 border-b border-gray-200">
+      <div className="flex gap-4 border-b border-earth-200">
         <button
           onClick={() => setShowBookingFlow(false)}
           className={`px-4 py-2 font-medium border-b-2 transition ${
             !showBookingFlow
               ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-600'
+              : 'border-transparent text-earth-600'
           }`}
         >
           Available Rooms
@@ -66,7 +66,7 @@ export default function WalkInRoomManagementPage() {
           className={`px-4 py-2 font-medium border-b-2 transition ${
             showBookingFlow
               ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-600'
+              : 'border-transparent text-earth-600'
           }`}
         >
           My Booking
@@ -77,7 +77,7 @@ export default function WalkInRoomManagementPage() {
       {!showBookingFlow ? (
         <div className="space-y-6">
           {/* Entrance Display View */}
-          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div className="bg-white rounded-lg border border-earth-200 overflow-hidden">
             <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
               <h2 className="text-2xl font-bold text-white flex items-center gap-2">
                 <MapPin className="w-6 h-6" />
@@ -90,10 +90,10 @@ export default function WalkInRoomManagementPage() {
 
             {isLoading ? (
               <div className="p-8 flex items-center justify-center">
-                <div className="animate-pulse text-gray-500">Loading available rooms...</div>
+                <div className="animate-pulse text-earth-500">Loading available rooms...</div>
               </div>
             ) : availableRooms.length === 0 ? (
-              <div className="p-8 text-center text-gray-500">
+              <div className="p-8 text-center text-earth-500">
                 <Clock className="w-12 h-12 mx-auto mb-2 opacity-50" />
                 <p>All rooms currently booked.</p>
                 <p className="text-sm mt-1">Join a queue to be notified when one opens.</p>
@@ -107,25 +107,25 @@ export default function WalkInRoomManagementPage() {
                       setSelectedRoom(room);
                       setShowBookingFlow(true);
                     }}
-                    className="text-left p-4 border border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition"
+                    className="text-left p-4 border border-earth-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition"
                   >
                     <div className="flex items-start justify-between mb-2">
-                      <h3 className="font-semibold text-lg text-gray-900">{room.name}</h3>
+                      <h3 className="font-semibold text-lg text-earth-900">{room.name}</h3>
                       <span className="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-semibold">
                         AVAILABLE
                       </span>
                     </div>
 
                     {room.description && (
-                      <p className="text-sm text-gray-600 mb-3">{room.description}</p>
+                      <p className="text-sm text-earth-600 mb-3">{room.description}</p>
                     )}
 
                     <div className="space-y-2 text-sm">
-                      <div className="flex items-center gap-2 text-gray-700">
+                      <div className="flex items-center gap-2 text-earth-700">
                         <Users className="w-4 h-4" />
                         Capacity: {room.capacity} people
                       </div>
-                      <div className="flex items-center gap-2 text-gray-700">
+                      <div className="flex items-center gap-2 text-earth-700">
                         <Clock className="w-4 h-4" />
                         {room.walk_in_duration_minutes} min booking
                       </div>
@@ -134,7 +134,7 @@ export default function WalkInRoomManagementPage() {
                           {room.amenities.slice(0, 3).map((amenity) => (
                             <span
                               key={amenity}
-                              className="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs"
+                              className="bg-earth-100 text-earth-700 px-2 py-1 rounded text-xs"
                             >
                               {amenity}
                             </span>
@@ -161,7 +161,7 @@ export default function WalkInRoomManagementPage() {
           {selectedRoom ? (
             <WalkInBookingFlow room={selectedRoom} onBack={() => setShowBookingFlow(false)} />
           ) : (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-earth-500">
               <p>Select a room to book</p>
             </div>
           )}

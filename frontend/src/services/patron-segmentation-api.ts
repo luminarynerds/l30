@@ -675,7 +675,7 @@ export function getTagColorClasses(color: string): string {
     purple: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
     orange: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
     pink: 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-400',
-    gray: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+    gray: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
   }
   return colorMap[color] || colorMap.gray
 }
@@ -691,5 +691,5 @@ export const TAG_COLORS: { value: TagColor; label: string; classes: string }[] =
   { value: 'purple', label: 'Purple', classes: 'bg-purple-500' },
   { value: 'orange', label: 'Orange', classes: 'bg-orange-500' },
   { value: 'pink', label: 'Pink', classes: 'bg-pink-500' },
-  { value: 'gray', label: 'Gray', classes: 'bg-gray-500' },
+  { value: 'gray', label: 'Gray', classes: 'bg-earth-500' },
 ]

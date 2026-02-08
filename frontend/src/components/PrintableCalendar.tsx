@@ -313,7 +313,7 @@ export default function PrintableCalendar({
         aria-labelledby="print-dialog-title"
       >
         <div
-          className="bg-white dark:bg-earth-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-auto shadow-xl"
+          className="bg-white dark:bg-earth-800 rounded-xl max-w-4xl w-full max-h-[90vh] overflow-auto shadow-lg"
           onClick={e => e.stopPropagation()}
         >
           {/* Modal header */}
@@ -349,7 +349,7 @@ export default function PrintableCalendar({
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-black print:text-black">
                 {monthName} Events
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 print:text-gray-600">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 print:text-earth-600">
                 Little Schitt Creek Regional Library, Somewhere North
               </p>
             </div>
@@ -361,7 +361,7 @@ export default function PrintableCalendar({
                   {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(day => (
                     <th
                       key={day}
-                      className="border border-lsc-border dark:border-earth-600 bg-lsc-cream dark:bg-earth-700 p-2 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream print:bg-gray-100 print:text-black"
+                      className="border border-lsc-border dark:border-earth-600 bg-lsc-cream dark:bg-earth-700 p-2 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream print:bg-earth-100 print:text-black"
                     >
                       {day}
                     </th>
@@ -379,7 +379,7 @@ export default function PrintableCalendar({
                 Event Details
               </h2>
               {sortedEvents.length === 0 ? (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 print:text-gray-600">
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 print:text-earth-600">
                   No events scheduled for this month.
                 </p>
               ) : (
@@ -387,15 +387,15 @@ export default function PrintableCalendar({
                   {sortedEvents.map(event => (
                     <div
                       key={event.id}
-                      className="print-list-item border-b border-lsc-border dark:border-earth-700 pb-4 last:border-b-0 print:border-gray-300"
+                      className="print-list-item border-b border-lsc-border dark:border-earth-700 pb-4 last:border-b-0 print:border-earth-300"
                     >
-                      <div className="print-list-date text-sm text-lsc-orange dark:text-lsc-orange-light font-semibold print:text-gray-700">
+                      <div className="print-list-date text-sm text-lsc-orange dark:text-lsc-orange-light font-semibold print:text-earth-700">
                         {formatDate(event.start_time)}
                       </div>
                       <div className="print-list-title text-lg font-semibold text-lsc-dark dark:text-lsc-cream print:text-black">
                         {event.title}
                       </div>
-                      <div className="print-list-details text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 flex flex-wrap gap-4 print:text-gray-600">
+                      <div className="print-list-details text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 flex flex-wrap gap-4 print:text-earth-600">
                         <span>
                           <strong>Time:</strong> {formatTime(event.start_time)}
                           {event.end_time && ` - ${formatTime(event.end_time)}`}
@@ -417,12 +417,12 @@ export default function PrintableCalendar({
                         )}
                       </div>
                       {event.description && (
-                        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2 print:text-gray-700">
+                        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2 print:text-earth-700">
                           {event.description}
                         </p>
                       )}
                       {event.registration_required && (
-                        <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-2 font-medium print:text-gray-800">
+                        <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-2 font-medium print:text-earth-800">
                           Registration required
                           {event.max_attendees && ` (${event.max_attendees} spots)`}
                         </p>
@@ -434,7 +434,7 @@ export default function PrintableCalendar({
             </div>
 
             {/* Footer */}
-            <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-gray-300 print:text-gray-500">
+            <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-earth-300 print:text-earth-500">
               <p>
                 Little Schitt Creek Regional Library, Somewhere North | (555) 123-4567 | library@littleschitt.com
               </p>

@@ -46,7 +46,7 @@ export default function SavedEventsSection({
   return (
     <section
       aria-labelledby="saved-events-heading"
-      className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm overflow-hidden"
+      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
     >
       {/* Header - clickable to expand/collapse */}
       <button

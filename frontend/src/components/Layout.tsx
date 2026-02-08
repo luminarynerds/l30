@@ -18,7 +18,6 @@ import HeaderSearch from './HeaderSearch'
 import LibraryStatusBanner from './LibraryStatusBanner'
 import SystemStatusBanner from './SystemStatusBanner'
 import NavigationProgress from './NavigationProgress'
-import PageTransition from './PageTransition'
 import { PanicAlertSystem } from './PanicAlertSystem'
 import { clsx } from '../utils/helpers'
 
@@ -38,7 +37,7 @@ const NavLink = memo(function NavLink({
     <Link
       to={to}
       className={clsx(
-        'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-colors interactive-press',
+        'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
           ? 'bg-lsc-orange text-white'
@@ -175,19 +174,19 @@ export default function Layout(): React.ReactElement {
       <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:top-4 focus-within:left-4 focus-within:z-[60] focus-within:flex focus-within:gap-2">
         <a
           href="#main-navigation"
-          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-2xl focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-xl focus:shadow-lg"
         >
           {t('navigation.skipToNavigation') || 'Skip to navigation'}
         </a>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-2xl focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-xl focus:shadow-lg"
         >
           {t('navigation.skipToMainContent')}
         </a>
         <a
           href="#footer"
-          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-2xl focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-xl focus:shadow-lg"
         >
           {t('footer.skipToFooter')}
         </a>
@@ -215,7 +214,7 @@ export default function Layout(): React.ReactElement {
               {/* Logo and branding */}
               <Link
                 to="/"
-                className="flex items-center gap-3 flex-shrink-0 rounded-2xl px-2 py-1 -mx-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                className="flex items-center gap-3 flex-shrink-0 rounded-xl px-2 py-1 -mx-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 aria-label={`${t('header.libraryFullName')} - ${t('navigation.home')}`}
               >
                 <img
@@ -549,9 +548,7 @@ export default function Layout(): React.ReactElement {
         tabIndex={-1}
       >
         {!isAdminRoute && <Breadcrumbs />}
-        <PageTransition>
-          <Outlet />
-        </PageTransition>
+        <Outlet />
       </main>
 
       {!isAdminRoute && <Footer />}

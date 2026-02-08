@@ -296,7 +296,7 @@ export default function CareersPage(): React.ReactElement {
       {/* Why Work Here */}
       <section className="py-12 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-2xl p-8 border border-lsc-border dark:border-earth-600">
+          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-600">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <Library className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -494,7 +494,7 @@ export default function CareersPage(): React.ReactElement {
       {/* How to Apply */}
       <section className="py-16 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream dark:bg-earth-700 rounded-2xl p-8 border border-lsc-border dark:border-earth-600">
+          <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-600">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange rounded-full flex items-center justify-center">
                 <Mail className="w-6 h-6 text-white" />

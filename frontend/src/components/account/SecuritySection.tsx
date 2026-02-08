@@ -102,7 +102,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
       <div className="space-y-6">
         {/* Change Password Section */}
-        <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Key className="w-5 h-5" />
             Change Password
@@ -120,7 +120,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, currentPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
                   required
                 />
                 <button
@@ -149,7 +149,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, newPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
                   required
                 />
                 <button
@@ -164,7 +164,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               {passwordData.newPassword && (
                 <div className="mt-2">
                   <div className="flex items-center gap-2 mb-1">
-                    <div className="flex-1 h-2 bg-gray-200 dark:bg-earth-700 rounded-full overflow-hidden">
+                    <div className="flex-1 h-2 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
                       <div
                         className={`h-full transition-all duration-300 ${calculatePasswordStrength(passwordData.newPassword).color}`}
                         style={{ width: `${(calculatePasswordStrength(passwordData.newPassword).score + 1) * 20}%` }}
@@ -198,7 +198,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, confirmPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
                   required
                 />
                 <button
@@ -218,7 +218,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
             <button
               type="submit"
               disabled={isChangingPassword}
-              className="w-full bg-lsc-orange text-white py-2 rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isChangingPassword ? (
                 <>
@@ -236,7 +236,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         </div>
 
         {/* Two-Factor Authentication Section */}
-        <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Shield className="w-5 h-5" />
             Two-Factor Authentication
@@ -263,7 +263,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               <button
                 type="button"
                 disabled
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange/50 text-white rounded-2xl cursor-not-allowed"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange/50 text-white rounded-xl cursor-not-allowed"
               >
                 <ShieldCheck className="w-5 h-5" />
                 Enable 2FA (Coming Soon)
@@ -276,7 +276,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         </div>
 
         {/* Active Sessions Section */}
-        <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Smartphone className="w-5 h-5" />
@@ -338,7 +338,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               {sessions.map((session) => (
                 <div
                   key={session.id}
-                  className={`p-4 rounded-2xl border-2 ${
+                  className={`p-4 rounded-xl border-2 ${
                     session.is_current
                       ? 'border-lsc-orange/30 bg-lsc-orange/5'
                       : 'border-sage/20 dark:border-earth-600 bg-white dark:bg-lsc-brown'
@@ -369,7 +369,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                       <button
                         onClick={() => onRevokeSession(session.id)}
                         disabled={revokingSessionId === session.id}
-                        className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 text-sm"
+                        className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 text-sm"
                       >
                         {revokingSessionId === session.id ? (
                           <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

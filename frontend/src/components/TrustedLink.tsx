@@ -118,7 +118,7 @@ const TrustedLink = React.forwardRef<HTMLAnchorElement, TrustedLinkProps>(
           className={`
             bg-white dark:bg-earth-800
             border-2 border-lsc-border dark:border-earth-700
-            rounded-2xl p-5 sm:p-6
+            rounded-xl p-5 sm:p-6
             hover:border-lsc-orange dark:hover:border-lsc-orange-light
             hover:shadow-md dark:hover:shadow-lg
             transition-all duration-200

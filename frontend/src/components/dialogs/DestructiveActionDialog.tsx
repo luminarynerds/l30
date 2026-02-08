@@ -3,7 +3,8 @@
  * Displays confirmation dialog for destructive actions
  */
 
-import { Modal } from '../ui/Modal'
+import { useEffect } from 'react'
+import FocusTrap from 'focus-trap-react'
 
 export interface DestructiveActionDialogProps {
   isOpen: boolean
@@ -26,6 +27,35 @@ export function DestructiveActionDialog({
   onConfirm,
   onCancel,
 }: DestructiveActionDialogProps): React.ReactElement | null {
+  // Handle Escape key
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onCancel()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onCancel])
+
+  // Lock body scroll when open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
+
+  if (!isOpen) return null
+
   const getTypeStyles = () => {
     switch (type) {
       case 'destructive':
@@ -55,40 +85,14 @@ export function DestructiveActionDialog({
   const styles = getTypeStyles()
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onCancel}
-      size="sm"
-      dismissible={!isLoading}
-      footer={
-        <>
-          <button
-            onClick={onCancel}
-            disabled={isLoading}
-            className="flex-1 px-4 py-2 rounded-lg font-medium text-lsc-dark dark:text-lsc-cream bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={isLoading}
-            className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${styles.button}`}
-          >
-            {isLoading ? (
-              <span className="flex items-center justify-center gap-2">
-                <svg className="w-4 h-4 motion-safe:animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 2v20m10-10H2" />
-                </svg>
-                Processing...
-              </span>
-            ) : (
-              'Confirm'
-            )}
-          </button>
-        </>
-      }
+    <FocusTrap active={isOpen} focusTrapOptions={{ escapeDeactivates: true }}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="destructive-title"
     >
-      <div className="space-y-4">
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-sm w-full p-6 space-y-4 animate-in slide-in-from-bottom duration-200">
         {/* Icon */}
         <div className={`inline-flex items-center justify-center w-12 h-12 rounded-full ${styles.icon}`}>
           <svg className={`w-6 h-6 ${styles.iconColor}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -102,7 +106,7 @@ export function DestructiveActionDialog({
         </div>
 
         {/* Title */}
-        <h2 className={`text-lg font-bold ${styles.title}`}>
+        <h2 id="destructive-title" className={`text-lg font-bold ${styles.title}`}>
           {title}
         </h2>
 
@@ -122,7 +126,35 @@ export function DestructiveActionDialog({
             </p>
           </div>
         )}
+
+        {/* Action buttons */}
+        <div className="flex gap-3 pt-4">
+          <button
+            onClick={onCancel}
+            disabled={isLoading}
+            className="flex-1 px-4 py-2 rounded-lg font-medium text-lsc-dark dark:text-lsc-cream bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={isLoading}
+            className={`flex-1 px-4 py-2 rounded-lg font-medium text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${styles.button}`}
+          >
+            {isLoading ? (
+              <span className="flex items-center justify-center gap-2">
+                <svg className="w-4 h-4 motion-safe:animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 2v20m10-10H2" />
+                </svg>
+                Processing...
+              </span>
+            ) : (
+              'Confirm'
+            )}
+          </button>
+        </div>
       </div>
-    </Modal>
+    </div>
+    </FocusTrap>
   )
 }

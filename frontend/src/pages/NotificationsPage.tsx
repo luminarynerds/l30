@@ -453,7 +453,7 @@ export default function NotificationsPage(): React.ReactElement {
                 <button
                   onClick={() => setViewMode('list')}
                   className={clsx(
-                    'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors',
+                    'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
                     viewMode === 'list'
                       ? 'bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm'
                       : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
@@ -467,7 +467,7 @@ export default function NotificationsPage(): React.ReactElement {
                 <button
                   onClick={() => setViewMode('focus')}
                   className={clsx(
-                    'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors',
+                    'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
                     viewMode === 'focus'
                       ? 'bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm'
                       : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'

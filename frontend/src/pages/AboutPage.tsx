@@ -232,7 +232,7 @@ export default function AboutPage(): React.ReactElement {
       {/* How It All Started */}
       <section className="py-12 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-2xl p-8 border border-lsc-border dark:border-earth-600">
+          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-600">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <Sparkles className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -261,7 +261,7 @@ export default function AboutPage(): React.ReactElement {
       {/* What We're About */}
       <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-white dark:bg-earth-800 rounded-2xl p-8 border border-lsc-border dark:border-earth-600">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <Heart className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -402,7 +402,7 @@ export default function AboutPage(): React.ReactElement {
       {/* A Note on the Stacks */}
       <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-white dark:bg-earth-800 rounded-2xl p-8 border border-lsc-border dark:border-earth-600">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <BookMarked className="w-6 h-6 text-sage-600 dark:text-sage-400" />

@@ -178,7 +178,7 @@ export default function EventFilters({
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-4 space-y-4 w-full">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 space-y-4 w-full">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">

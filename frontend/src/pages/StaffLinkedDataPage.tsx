@@ -403,7 +403,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                               {work.contributors && work.contributors.length > 0 && (
                                 <span>{work.contributors.map((c) => c.name).join(", ")}</span>
                               )}
-                              <span className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded">
+                              <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded">
                                 {work.work_type}
                               </span>
                               {work.language && <span>{work.language}</span>}
@@ -481,7 +481,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                           {instance.publisher && <span>{instance.publisher}</span>}
                           {instance.publication_year && <span>{instance.publication_year}</span>}
                           {instance.isbn_13 && <span>ISBN: {instance.isbn_13}</span>}
-                          <span className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded">
+                          <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded">
                             {instance.instance_type}
                           </span>
                         </div>

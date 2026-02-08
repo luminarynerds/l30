@@ -39,13 +39,13 @@ const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: strin
 }
 
 function BookCard({ book, featured = false }: { book: BookCard; featured?: boolean }): React.ReactElement {
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' }
+  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
 
   if (featured) {
     return (
       <Link
         to={`/indie/book/${book.slug}`}
-        className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-md hover:shadow-lg transition-all overflow-hidden group"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg transition-all overflow-hidden group"
       >
         <div className="aspect-[2/3] bg-lsc-cream dark:bg-lsc-brown overflow-hidden">
           {book.cover_url ? (
@@ -186,7 +186,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
   return (
     <div className="space-y-10">
         {/* Hero Section */}
-        <div className="text-center py-8 bg-gradient-to-b from-lsc-orange/10 to-transparent dark:from-lsc-orange/5 rounded-3xl">
+        <div className="text-center py-8 bg-gradient-to-b from-lsc-orange/10 to-transparent dark:from-lsc-orange/5 rounded-xl">
           <Heart className="w-12 h-12 mx-auto mb-4 text-lsc-orange" />
           <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             Discover Local Stories
@@ -257,7 +257,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                 <Link
                   key={collection.id}
                   to={`/indie/collection/${collection.slug}`}
-                  className="bg-gradient-to-br from-lsc-orange/20 to-lsc-cream dark:from-lsc-orange/30 dark:to-earth-800 rounded-2xl p-5 hover:shadow-md transition-all"
+                  className="bg-gradient-to-br from-lsc-orange/20 to-lsc-cream dark:from-lsc-orange/30 dark:to-earth-800 rounded-xl p-5 hover:shadow-md transition-all"
                 >
                   <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
                     {collection.title}
@@ -314,7 +314,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
         )}
 
         {/* Discovery Feed CTA */}
-        <section className="bg-lsc-cream dark:bg-earth-800 rounded-2xl p-8 text-center">
+        <section className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-8 text-center">
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             Want More?
           </h2>

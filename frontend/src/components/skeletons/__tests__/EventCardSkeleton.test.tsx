@@ -19,17 +19,17 @@ const EventCardSkeleton = ({ count = 1 }: { count?: number }) => {
           className="event-card-skeleton animate-pulse"
           data-testid={`skeleton-event-${index}`}
         >
-          <div className="skeleton-banner h-32 bg-gray-200 dark:bg-gray-700 rounded-t-lg" />
+          <div className="skeleton-banner h-32 bg-earth-200 dark:bg-earth-700 rounded-t-lg" />
           <div className="skeleton-body p-4 space-y-3">
             <div className="skeleton-date flex gap-2">
-              <div className="h-12 w-12 bg-gray-200 dark:bg-gray-700 rounded" />
+              <div className="h-12 w-12 bg-earth-200 dark:bg-earth-700 rounded" />
               <div className="flex-1 space-y-2">
-                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4" />
-                <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2" />
+                <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-3/4" />
+                <div className="h-3 bg-earth-200 dark:bg-earth-700 rounded w-1/2" />
               </div>
             </div>
-            <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-full" />
-            <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-5/6" />
+            <div className="h-3 bg-earth-200 dark:bg-earth-700 rounded w-full" />
+            <div className="h-3 bg-earth-200 dark:bg-earth-700 rounded w-5/6" />
           </div>
         </div>
       ))}
@@ -193,15 +193,15 @@ describe('EventCardSkeleton Component', () => {
       render(<EventCardSkeleton />)
 
       const banner = document.querySelector('.skeleton-banner')
-      expect(banner?.className).toContain('dark:bg-gray-700')
+      expect(banner?.className).toContain('dark:bg-earth-700')
     })
 
     it('has dark mode classes on content elements', () => {
       render(<EventCardSkeleton />)
 
-      const elements = document.querySelectorAll('.skeleton-body .bg-gray-200')
+      const elements = document.querySelectorAll('.skeleton-body .bg-earth-200')
       elements.forEach(element => {
-        expect(element.className).toContain('dark:bg-gray-700')
+        expect(element.className).toContain('dark:bg-earth-700')
       })
     })
   })

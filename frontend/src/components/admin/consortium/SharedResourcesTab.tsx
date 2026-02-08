@@ -51,7 +51,7 @@ function SharedResourcesTab({
 
   if (!selectedConsortium) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
         <Share2 className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
         <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
           Select a consortium
@@ -87,7 +87,7 @@ function SharedResourcesTab({
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Catalog Sharing */}
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
               <Search className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -111,11 +111,11 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-gray-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_shared_catalog ? 'text-green-600' : 'text-gray-500'}`}
+                  className={`text-sm font-medium ${settings?.enable_shared_catalog ? 'text-green-600' : 'text-earth-500'}`}
                 >
                   {settings?.enable_shared_catalog ? 'Enabled' : 'Disabled'}
                 </span>
@@ -139,11 +139,11 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-gray-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.catalog_search_all_members ? 'text-green-600' : 'text-gray-500'}`}
+                  className={`text-sm font-medium ${settings?.catalog_search_all_members ? 'text-green-600' : 'text-earth-500'}`}
                 >
                   {settings?.catalog_search_all_members ? 'Enabled' : 'Disabled'}
                 </span>
@@ -153,7 +153,7 @@ function SharedResourcesTab({
         </div>
 
         {/* Reciprocal Borrowing */}
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
               <Share2 className="w-5 h-5 text-green-600 dark:text-green-400" />
@@ -181,11 +181,11 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-gray-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_reciprocal_borrowing ? 'text-green-600' : 'text-gray-500'}`}
+                  className={`text-sm font-medium ${settings?.enable_reciprocal_borrowing ? 'text-green-600' : 'text-earth-500'}`}
                 >
                   {settings?.enable_reciprocal_borrowing ? 'Enabled' : 'Disabled'}
                 </span>
@@ -239,7 +239,7 @@ function SharedResourcesTab({
         </div>
 
         {/* ILL Settings */}
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
               <RefreshCw className="w-5 h-5 text-purple-600 dark:text-purple-400" />
@@ -259,11 +259,11 @@ function SharedResourcesTab({
                     onChange={(e) => setFormData({ ...formData, enable_ill: e.target.checked })}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-gray-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_ill ? 'text-green-600' : 'text-gray-500'}`}
+                  className={`text-sm font-medium ${settings?.enable_ill ? 'text-green-600' : 'text-earth-500'}`}
                 >
                   {settings?.enable_ill ? 'Enabled' : 'Disabled'}
                 </span>
@@ -317,7 +317,7 @@ function SharedResourcesTab({
         </div>
 
         {/* Transit Settings */}
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
               <Settings className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -343,11 +343,11 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-gray-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
                 </label>
               ) : (
                 <span
-                  className={`text-sm font-medium ${settings?.enable_consortium_transit ? 'text-green-600' : 'text-gray-500'}`}
+                  className={`text-sm font-medium ${settings?.enable_consortium_transit ? 'text-green-600' : 'text-earth-500'}`}
                 >
                   {settings?.enable_consortium_transit ? 'Enabled' : 'Disabled'}
                 </span>

@@ -137,7 +137,7 @@ function ConsortiumsTab({
       </div>
 
       {consortiums.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
           <Building2 className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             No consortiums yet
@@ -157,7 +157,7 @@ function ConsortiumsTab({
           {consortiums.map((consortium) => (
             <div
               key={consortium.id}
-              className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
+              className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
             >
               <div className="flex items-start justify-between mb-4">
                 <div>
@@ -172,7 +172,7 @@ function ConsortiumsTab({
                   className={`px-2 py-1 rounded-full text-xs font-medium ${
                     consortium.is_active
                       ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                      : 'bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400'
+                      : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-400'
                   }`}
                 >
                   {consortium.is_active ? 'Active' : 'Inactive'}
@@ -206,7 +206,7 @@ function ConsortiumsTab({
       {/* Form Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-6 border-b border-lsc-200 dark:border-earth-700">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingId ? 'Edit Consortium' : 'New Consortium'}

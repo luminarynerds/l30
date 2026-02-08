@@ -154,7 +154,7 @@ function getSeverityColor(severity: string) {
     case 'serious':
       return 'bg-yellow-100 text-yellow-800 border-yellow-300';
     default:
-      return 'bg-gray-100 text-gray-800 border-gray-300';
+      return 'bg-earth-100 text-earth-800 border-earth-300';
   }
 }
 
@@ -483,7 +483,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           <h3 className="text-xl font-semibold text-red-700">Trigger Medical Emergency Alert</h3>
           <button
             onClick={() => setIsOpen(false)}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-earth-500 hover:text-earth-700"
           >
             <X className="w-6 h-6" />
           </button>
@@ -491,7 +491,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
 
         <div className="space-y-4">
           <div>
-            <label className="block font-semibold text-gray-700 mb-2">Emergency Type</label>
+            <label className="block font-semibold text-earth-700 mb-2">Emergency Type</label>
             <select
               value={emergencyType}
               onChange={(e) => setEmergencyType(e.target.value)}
@@ -508,7 +508,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-gray-700 mb-2">Location</label>
+            <label className="block font-semibold text-earth-700 mb-2">Location</label>
             <input
               type="text"
               value={location}
@@ -519,7 +519,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-gray-700 mb-2">Patron ID (if known)</label>
+            <label className="block font-semibold text-earth-700 mb-2">Patron ID (if known)</label>
             <input
               type="number"
               value={patronId}
@@ -530,7 +530,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-gray-700 mb-2">Consciousness Level</label>
+            <label className="block font-semibold text-earth-700 mb-2">Consciousness Level</label>
             <select
               value={consciousness}
               onChange={(e) => setConsciousness(e.target.value)}
@@ -543,7 +543,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-gray-700 mb-2">Observed Symptoms</label>
+            <label className="block font-semibold text-earth-700 mb-2">Observed Symptoms</label>
             <div className="space-y-2">
               {['Chest pain', 'Difficulty breathing', 'Bleeding', 'Severe injury', 'Loss of consciousness'].map(
                 (symptom) => (
@@ -568,7 +568,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-gray-700 mb-2">Additional Notes</label>
+            <label className="block font-semibold text-earth-700 mb-2">Additional Notes</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -594,7 +594,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
             </button>
             <button
               onClick={() => setIsOpen(false)}
-              className="px-4 py-2 border rounded hover:bg-gray-50"
+              className="px-4 py-2 border rounded hover:bg-earth-50"
             >
               Cancel
             </button>
@@ -805,14 +805,14 @@ export default function StaffMedicalEmergencyPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-earth-50">
       <StaffSidebar />
 
       <div className="flex-1 p-6">
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Medical Emergency Response System</h1>
-            <p className="text-gray-600">
+            <h1 className="text-3xl font-bold text-earth-900 mb-2">Medical Emergency Response System</h1>
+            <p className="text-earth-600">
               Coordinated medical emergency response with staff training, equipment locations, and patron medical info
             </p>
           </div>
@@ -826,7 +826,7 @@ export default function StaffMedicalEmergencyPage() {
                 className={`px-4 py-2 font-semibold border-b-2 transition ${
                   activeTab === tab
                     ? 'border-red-600 text-red-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                    : 'border-transparent text-earth-600 hover:text-earth-900'
                 }`}
               >
                 {tab === 'emergencies' && '🚨 Active Emergencies'}
@@ -841,9 +841,9 @@ export default function StaffMedicalEmergencyPage() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-1">Active Medical Emergencies</h2>
+                  <h2 className="text-2xl font-bold text-earth-900 mb-1">Active Medical Emergencies</h2>
                   {activeEmergencies && (
-                    <p className="text-gray-600">
+                    <p className="text-earth-600">
                       {activeEmergencies.total_active} active
                       {activeEmergencies.life_threatening_count > 0 &&
                         ` (${activeEmergencies.life_threatening_count} life-threatening)`}
@@ -866,7 +866,7 @@ export default function StaffMedicalEmergencyPage() {
               ) : (
                 <div className="bg-green-50 border border-green-200 rounded-lg p-8 text-center">
                   <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
-                  <p className="text-gray-600 font-semibold">No active medical emergencies</p>
+                  <p className="text-earth-600 font-semibold">No active medical emergencies</p>
                 </div>
               )}
             </div>
@@ -877,7 +877,7 @@ export default function StaffMedicalEmergencyPage() {
             <div className="space-y-6">
               {/* Trained Staff */}
               <div className="bg-white rounded-lg border p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <h3 className="text-xl font-bold text-earth-900 mb-4 flex items-center gap-2">
                   <Users className="w-6 h-6 text-blue-600" />
                   Staff with Medical Training
                 </h3>
@@ -892,7 +892,7 @@ export default function StaffMedicalEmergencyPage() {
                       <div key={staff.id} className="p-3 bg-blue-50 rounded border border-blue-200">
                         <div className="flex justify-between items-start">
                           <div>
-                            <p className="font-semibold text-gray-900">{staff.name}</p>
+                            <p className="font-semibold text-earth-900">{staff.name}</p>
                             <div className="flex gap-2 flex-wrap mt-1">
                               {staff.qualifications.map((q: string) => (
                                 <span key={q} className="bg-blue-200 text-blue-800 text-xs px-2 py-1 rounded">
@@ -901,19 +901,19 @@ export default function StaffMedicalEmergencyPage() {
                               ))}
                             </div>
                           </div>
-                          <span className="text-xs text-gray-500">{staff.phone}</span>
+                          <span className="text-xs text-earth-500">{staff.phone}</span>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-500">No staff with medical training currently</p>
+                  <p className="text-earth-500">No staff with medical training currently</p>
                 )}
               </div>
 
               {/* AED Locations */}
               <div className="bg-white rounded-lg border p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <h3 className="text-xl font-bold text-earth-900 mb-4 flex items-center gap-2">
                   <Zap className="w-6 h-6 text-yellow-600" />
                   AED (Automated External Defibrillator) Locations
                 </h3>
@@ -927,10 +927,10 @@ export default function StaffMedicalEmergencyPage() {
                     {aeds.map((aed: any) => (
                       <div key={aed.id} className="p-3 bg-yellow-50 rounded border border-yellow-200">
                         <div>
-                          <p className="font-semibold text-gray-900">{aed.location_description}</p>
-                          {aed.room_number && <p className="text-sm text-gray-600">Room: {aed.room_number}</p>}
+                          <p className="font-semibold text-earth-900">{aed.location_description}</p>
+                          {aed.room_number && <p className="text-sm text-earth-600">Room: {aed.room_number}</p>}
                           {aed.access_instructions && (
-                            <p className="text-sm text-gray-700 mt-1">
+                            <p className="text-sm text-earth-700 mt-1">
                               <strong>Access:</strong> {aed.access_instructions}
                             </p>
                           )}
@@ -947,13 +947,13 @@ export default function StaffMedicalEmergencyPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-500">No AED locations registered</p>
+                  <p className="text-earth-500">No AED locations registered</p>
                 )}
               </div>
 
               {/* First Aid Kit Locations */}
               <div className="bg-white rounded-lg border p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <h3 className="text-xl font-bold text-earth-900 mb-4 flex items-center gap-2">
                   <Home className="w-6 h-6 text-green-600" />
                   First Aid Kit Locations
                 </h3>
@@ -967,11 +967,11 @@ export default function StaffMedicalEmergencyPage() {
                     {firstAidKits.map((kit: any) => (
                       <div key={kit.id} className="p-3 bg-green-50 rounded border border-green-200">
                         <div>
-                          <p className="font-semibold text-gray-900">{kit.location_description}</p>
-                          {kit.room_number && <p className="text-sm text-gray-600">Room: {kit.room_number}</p>}
-                          <p className="text-sm text-gray-600">Type: {kit.kit_type}</p>
+                          <p className="font-semibold text-earth-900">{kit.location_description}</p>
+                          {kit.room_number && <p className="text-sm text-earth-600">Room: {kit.room_number}</p>}
+                          <p className="text-sm text-earth-600">Type: {kit.kit_type}</p>
                           {kit.access_instructions && (
-                            <p className="text-sm text-gray-700 mt-1">
+                            <p className="text-sm text-earth-700 mt-1">
                               <strong>Access:</strong> {kit.access_instructions}
                             </p>
                           )}
@@ -983,7 +983,7 @@ export default function StaffMedicalEmergencyPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-500">No first aid kit locations registered</p>
+                  <p className="text-earth-500">No first aid kit locations registered</p>
                 )}
               </div>
             </div>

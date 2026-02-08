@@ -190,7 +190,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       case "unhealthy":
         return "text-red-600 dark:text-red-400"
       default:
-        return "text-gray-600 dark:text-gray-400"
+        return "text-earth-600 dark:text-earth-400"
     }
   }
 
@@ -203,7 +203,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       case "medium":
         return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
       default:
-        return "text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700"
+        return "text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700"
     }
   }
 
@@ -534,7 +534,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
                         <div className={`px-2 py-1 text-xs font-medium rounded-full ${
                           threshold.enabled
                             ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                            : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                            : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
                         }`}>
                           {threshold.enabled ? "Enabled" : "Disabled"}
                         </div>

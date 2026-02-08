@@ -136,7 +136,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className="border-b border-gray-200 sticky top-16 bg-gray-50">
+        <div className="border-b border-earth-200 sticky top-16 bg-earth-50">
           <div className="flex gap-1 p-0">
             {['overview', 'notifications', 'external', 'events', 'reopening'].map(
               (tab) => (
@@ -155,7 +155,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                   className={`px-4 py-3 font-medium capitalize border-b-2 transition ${
                     activeTab === tab
                       ? 'border-red-600 text-red-600'
-                      : 'border-transparent text-gray-600 hover:text-gray-800'
+                      : 'border-transparent text-earth-600 hover:text-earth-800'
                   }`}
                 >
                   {tab}
@@ -171,7 +171,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-600">
+                  <label className="text-sm font-medium text-earth-600">
                     Start Date
                   </label>
                   <p className="text-lg font-semibold">
@@ -179,7 +179,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
                   </p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-600">
+                  <label className="text-sm font-medium text-earth-600">
                     End Date
                   </label>
                   <p className="text-lg font-semibold">
@@ -190,10 +190,10 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
 
               {closure.closure_documentation && (
                 <div>
-                  <label className="text-sm font-medium text-gray-600 block mb-2">
+                  <label className="text-sm font-medium text-earth-600 block mb-2">
                     Documentation
                   </label>
-                  <div className="bg-gray-50 p-4 rounded border border-gray-200">
+                  <div className="bg-earth-50 p-4 rounded border border-earth-200">
                     {closure.closure_documentation}
                   </div>
                 </div>
@@ -213,12 +213,12 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
               {statusItems.slice(0, 3).map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50"
+                  className="flex items-start gap-4 p-4 border border-earth-200 rounded-lg hover:bg-earth-50"
                 >
                   <item.icon className="w-5 h-5 mt-1 flex-shrink-0" />
                   <div className="flex-1">
                     <h4 className="font-medium">{item.label}</h4>
-                    <p className="text-sm text-gray-600">{item.description}</p>
+                    <p className="text-sm text-earth-600">{item.description}</p>
                   </div>
                   {item.completed ? (
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
@@ -235,12 +235,12 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
               {statusItems.slice(3).map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50"
+                  className="flex items-start gap-4 p-4 border border-earth-200 rounded-lg hover:bg-earth-50"
                 >
                   <item.icon className="w-5 h-5 mt-1 flex-shrink-0" />
                   <div className="flex-1">
                     <h4 className="font-medium">{item.label}</h4>
-                    <p className="text-sm text-gray-600">{item.description}</p>
+                    <p className="text-sm text-earth-600">{item.description}</p>
                   </div>
                   {item.completed ? (
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
@@ -257,12 +257,12 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
               {eventItems.map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50"
+                  className="flex items-start gap-4 p-4 border border-earth-200 rounded-lg hover:bg-earth-50"
                 >
                   <Clock className="w-5 h-5 mt-1 flex-shrink-0" />
                   <div className="flex-1">
                     <h4 className="font-medium">{item.label}</h4>
-                    <p className="text-sm text-gray-600">{item.description}</p>
+                    <p className="text-sm text-earth-600">{item.description}</p>
                   </div>
                   {item.completed ? (
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
@@ -278,7 +278,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
             <div className="space-y-4">
               {closure.reopening_announcement ? (
                 <div>
-                  <label className="text-sm font-medium text-gray-600 block mb-2">
+                  <label className="text-sm font-medium text-earth-600 block mb-2">
                     Reopening Announcement
                   </label>
                   <div className="bg-green-50 border border-green-200 rounded p-4">
@@ -297,10 +297,10 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="bg-gray-50 border-t border-gray-200 p-6 flex justify-end gap-4">
+        <div className="bg-earth-50 border-t border-earth-200 p-6 flex justify-end gap-4">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded font-medium transition"
+            className="px-4 py-2 text-earth-700 bg-earth-100 hover:bg-earth-200 rounded font-medium transition"
           >
             Close
           </button>

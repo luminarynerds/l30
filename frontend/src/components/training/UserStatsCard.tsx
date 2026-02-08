@@ -56,7 +56,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-4">
-        <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
+        <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
           <Flame aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.current_streak}</p>
@@ -64,7 +64,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
           </div>
         </div>
 
-        <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
+        <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
           <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.lessons_completed}</p>
@@ -72,7 +72,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
           </div>
         </div>
 
-        <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
+        <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
           <Trophy aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.courses_completed}</p>
@@ -80,7 +80,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
           </div>
         </div>
 
-        <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
+        <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
           <Beaker aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           <div>
             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{stats.labs_completed}</p>

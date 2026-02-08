@@ -288,14 +288,14 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                   <div className={`p-4 rounded-xl ${
                     config.is_enabled
                       ? "bg-green-100 dark:bg-green-900/30"
-                      : "bg-gray-100 dark:bg-gray-700"
+                      : "bg-earth-100 dark:bg-earth-700"
                   }`}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         {config.is_enabled ? (
                           <Wifi className="w-5 h-5 text-green-600 dark:text-green-400" />
                         ) : (
-                          <WifiOff className="w-5 h-5 text-gray-500" />
+                          <WifiOff className="w-5 h-5 text-earth-500" />
                         )}
                         <div>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -348,7 +348,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, is_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
                         </label>
                       </div>
 
@@ -438,7 +438,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, auto_sync_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
                         </label>
                       </div>
 
@@ -472,7 +472,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, webhook_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
                         </label>
                       </div>
                     </div>

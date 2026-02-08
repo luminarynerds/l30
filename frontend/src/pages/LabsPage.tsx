@@ -89,7 +89,7 @@ export default function LabsPage() {
             </div>
             <Link
               to="/account"
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-5 py-2 rounded-2xl font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
             >
               Sign Up Free
             </Link>
@@ -104,7 +104,7 @@ export default function LabsPage() {
               <Link
                 key={lab.slug}
                 to={`/learn/labs/${lab.slug}`}
-                className="group relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1"
+                className="group relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1"
               >
                 {/* Gradient Header */}
                 <div className={`h-24 bg-gradient-to-r ${lab.color} flex items-center justify-center`}>

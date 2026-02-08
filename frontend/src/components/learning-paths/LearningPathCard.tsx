@@ -37,7 +37,7 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
   return (
     <Link
       to={`/learning-paths/${id}`}
-      className="block bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-200 overflow-hidden border border-lsc-border dark:border-earth-700"
+      className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border border-lsc-border dark:border-earth-700"
     >
       <div className="relative h-48 bg-gradient-to-br from-lsc-orange/30 to-lsc-brown/30 dark:from-lsc-orange/20 dark:to-lsc-brown/40">
         {thumbnail_url ? (

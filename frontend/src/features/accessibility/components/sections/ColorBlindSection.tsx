@@ -77,10 +77,10 @@ export default function ColorBlindSection({
     <div>
       <div className="flex items-center gap-2 mb-3">
         <Eye
-          className="w-5 h-5 text-gray-600 dark:text-gray-700"
+          className="w-5 h-5 text-earth-600 dark:text-earth-700"
           aria-hidden="true"
         />
-        <label htmlFor="labelscolorblindmode" className="font-semibold text-gray-900 dark:text-dark-text dark:text-gray-100">
+        <label htmlFor="labelscolorblindmode" className="font-semibold text-earth-900 dark:text-dark-text dark:text-earth-100">
           {labels.colorBlindMode}
         </label>
       </div>
@@ -104,13 +104,13 @@ export default function ColorBlindSection({
               className={`w-full text-left px-3 py-2 rounded-lg border-2 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50 ${
                 isSelected
                   ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                  : "border-gray-300 dark:border-dark-border hover:border-blue-300"
+                  : "border-earth-300 dark:border-dark-border hover:border-blue-300"
               }`}
             >
-              <div className="font-medium text-sm text-gray-900 dark:text-dark-text dark:text-gray-100">
+              <div className="font-medium text-sm text-earth-900 dark:text-dark-text dark:text-earth-100">
                 {optionLabel}
               </div>
-              <div className="text-xs text-gray-600 dark:text-gray-700">
+              <div className="text-xs text-earth-600 dark:text-earth-700">
                 {description}
               </div>
             </button>

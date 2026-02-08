@@ -56,7 +56,7 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
           key={star}
           className={clsx(
             'w-4 h-4',
-            star <= rating ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'
+            star <= rating ? 'text-yellow-500 fill-yellow-500' : 'text-earth-300'
           )}
         />
       ))}
@@ -65,7 +65,7 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
 }
 
 function RecommendationCard({ book }: { book: BookCard }): React.ReactElement {
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' }
+  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
   return (
     <Link
       to={`/indie/book/${book.slug}`}
@@ -226,7 +226,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
     return () => { document.title = 'LSC Library' }
   }, [book])
 
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' }
+  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
   const isAvailable = book.available_copies > 0
 
   return (
@@ -250,7 +250,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
         <div className="grid md:grid-cols-3 gap-8">
           {/* Cover and Actions */}
           <div className="space-y-4">
-            <div className="aspect-[2/3] bg-lsc-cream dark:bg-lsc-brown rounded-2xl overflow-hidden shadow-lg">
+            <div className="aspect-[2/3] bg-lsc-cream dark:bg-lsc-brown rounded-xl overflow-hidden shadow-lg">
               {book.cover_url ? (
                 <img
                   src={book.cover_url}

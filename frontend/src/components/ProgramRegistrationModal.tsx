@@ -60,7 +60,7 @@ export default function ProgramRegistrationModal({
               </p>
               <button
                 onClick={onClose}
-                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors"
+                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
               >
                 Done
               </button>
@@ -68,7 +68,7 @@ export default function ProgramRegistrationModal({
           ) : (
             <>
               {/* Program info */}
-              <div className="mb-4 p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl">
+              <div className="mb-4 p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                   {program.name}
                 </h3>
@@ -107,23 +107,23 @@ export default function ProgramRegistrationModal({
                       name="goal_target"
                       value={goalTarget}
                       onChange={(e) => setGoalTarget(e.target.value)}
-                      className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       placeholder={program.reading_goal_value?.toString() || '100'}
                       min="1"
                     />
-                    <div className="flex items-center px-3 py-2 bg-lsc-cream dark:bg-lsc-brown rounded-2xl text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+                    <div className="flex items-center px-3 py-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
                       {program.reading_goal_type || 'units'}
                     </div>
                   </div>
                 </div>
 
                 {mutation.isError && (
-                  <div className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-2xl text-sm">
+                  <div className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-xl text-sm">
                     {mutation.error.message}
                   </div>
                 )}
 
-                <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-3 rounded-2xl text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-3 rounded-xl text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <p className="mb-2 font-medium">What happens next:</p>
                   <ul className="space-y-1 text-xs list-disc list-inside">
                     <li>You'll join the program and start tracking your reading</li>
@@ -137,14 +137,14 @@ export default function ProgramRegistrationModal({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={mutation.isPending}
-                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl transition-colors flex items-center justify-center gap-2"
                   >
                     {mutation.isPending ? (
                       <>

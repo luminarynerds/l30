@@ -91,7 +91,7 @@ export function FormatPicker({
               key={type}
               onClick={() => onSelect(type)}
               className={clsx(
-                'flex items-center gap-2 px-3 py-1.5 rounded-2xl text-sm font-medium transition-colors',
+                'flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors',
                 isActive
                   ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-500'
                   : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 border-2 border-transparent hover:border-lsc-border dark:hover:border-earth-500'
@@ -107,7 +107,7 @@ export function FormatPicker({
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
       <p className="text-lsc-dark dark:text-lsc-border mb-4 font-medium">
         How do you want to learn this?
       </p>

@@ -64,7 +64,7 @@ export function PatronHistoryTab({
       case "hold_fulfilled":
         return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "hold_cancelled":
-        return <XCircle aria-hidden="true" className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+        return <XCircle aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-400" />
       case "hold_expired":
         return <Clock aria-hidden="true" className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
       case "account_blocked":
@@ -74,9 +74,9 @@ export function PatronHistoryTab({
       case "account_created":
         return <UserPlus aria-hidden="true" className="w-4 h-4 text-blue-600 dark:text-blue-400" />
       case "profile_updated":
-        return <Edit3 aria-hidden="true" className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+        return <Edit3 aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-400" />
       default:
-        return <Activity aria-hidden="true" className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+        return <Activity aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-400" />
     }
   }
 
@@ -101,7 +101,7 @@ export function PatronHistoryTab({
       case "hold_expired":
         return "bg-yellow-100 dark:bg-yellow-900/30"
       default:
-        return "bg-gray-100 dark:bg-gray-800"
+        return "bg-earth-100 dark:bg-earth-800"
     }
   }
 

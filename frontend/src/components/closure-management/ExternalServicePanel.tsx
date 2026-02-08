@@ -143,7 +143,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
               className={`border rounded-lg transition ${
                 isCompleted
                   ? 'bg-green-50 border-green-200'
-                  : 'bg-white border-gray-200 hover:border-gray-300'
+                  : 'bg-white border-earth-200 hover:border-earth-300'
               }`}
             >
               <button
@@ -159,16 +159,16 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                     className={`p-2 rounded ${
                       isCompleted
                         ? 'bg-green-100 text-green-600'
-                        : 'bg-gray-100 text-gray-600'
+                        : 'bg-earth-100 text-earth-600'
                     }`}
                   >
                     {service.icon}
                   </div>
                   <div className="text-left">
-                    <h3 className="font-medium text-gray-900">
+                    <h3 className="font-medium text-earth-900">
                       {service.label}
                     </h3>
-                    <p className="text-sm text-gray-600 mt-1">
+                    <p className="text-sm text-earth-600 mt-1">
                       {service.description}
                     </p>
                   </div>
@@ -182,7 +182,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
               </button>
 
               {expandedService === service.key && (
-                <div className="bg-gray-50 border-t border-gray-200 p-4 space-y-3">
+                <div className="bg-earth-50 border-t border-earth-200 p-4 space-y-3">
                   {service.link && (
                     <a
                       href={service.link}
@@ -195,11 +195,11 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                     </a>
                   )}
 
-                  <div className="bg-white border border-gray-200 rounded p-4 text-sm">
-                    <p className="font-medium text-gray-900 mb-2">
+                  <div className="bg-white border border-earth-200 rounded p-4 text-sm">
+                    <p className="font-medium text-earth-900 mb-2">
                       Suggested message:
                     </p>
-                    <p className="text-gray-700 italic">
+                    <p className="text-earth-700 italic">
                       "{new Date().toLocaleDateString()} - {new Date().toLocaleTimeString()}: {
                         'We are temporarily closed today due to an unexpected closure.'
                       }"
@@ -211,7 +211,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                     disabled={isUpdating}
                     className={`w-full py-2 rounded font-medium transition ${
                       isCompleted
-                        ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                        ? 'bg-earth-200 text-earth-700 hover:bg-earth-300'
                         : 'bg-green-600 text-white hover:bg-green-700'
                     } disabled:opacity-50`}
                   >
@@ -225,14 +225,14 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
       </div>
 
       {/* Summary */}
-      <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-        <p className="text-sm text-gray-700">
+      <div className="bg-earth-50 border border-earth-200 rounded-lg p-4">
+        <p className="text-sm text-earth-700">
           <strong>Progress:</strong>{' '}
           {[website, phoneMessage, socialMedia, googleMaps, appleMaps].filter(Boolean)
             .length}/{services.length}{' '}
           services updated
         </p>
-        <div className="mt-3 h-2 bg-gray-200 rounded-full overflow-hidden">
+        <div className="mt-3 h-2 bg-earth-200 rounded-full overflow-hidden">
           <div
             className="h-full bg-green-600 rounded-full transition-all"
             style={{

@@ -179,7 +179,7 @@ export function LessonViewer({
           tabIndex={activeFocusTab === "quick-scan" ? 0 : -1}
           onClick={() => setActiveFocusTab("quick-scan")}
           className={clsx(
-            "flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-all",
+            "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all",
             activeFocusTab === "quick-scan"
               ? "bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light shadow-sm"
               : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-dark/70"
@@ -197,7 +197,7 @@ export function LessonViewer({
           tabIndex={activeFocusTab === "deep-dive" ? 0 : -1}
           onClick={() => setActiveFocusTab("deep-dive")}
           className={clsx(
-            "flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-all",
+            "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all",
             activeFocusTab === "deep-dive"
               ? "bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light shadow-sm"
               : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-dark/70"
@@ -216,7 +216,7 @@ export function LessonViewer({
             tabIndex={activeFocusTab === "listen" ? 0 : -1}
             onClick={() => setActiveFocusTab("listen")}
             className={clsx(
-              "flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-all",
+              "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all",
               activeFocusTab === "listen"
                 ? "bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light shadow-sm"
                 : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-dark/70"
@@ -257,7 +257,7 @@ export function LessonViewer({
           <div className="mt-3 flex gap-2">
             <button
               onClick={dismissBreakReminder}
-              className="px-3 py-1.5 text-xs font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors"
+              className="px-3 py-1.5 text-xs font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
             >
               Take 5 min break
             </button>
@@ -429,7 +429,7 @@ export function LessonViewer({
             <button
               onClick={() => setTtsEnabled(!ttsEnabled)}
               className={clsx(
-                "flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors",
+                "flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors",
                 ttsEnabled
                   ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light"
                   : "bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
@@ -442,7 +442,7 @@ export function LessonViewer({
             <button
               onClick={() => setFocusMode(!focusMode)}
               className={clsx(
-                "flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors",
+                "flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors",
                 focusMode
                   ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light"
                   : "bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
@@ -455,7 +455,7 @@ export function LessonViewer({
             <button
               onClick={() => setPomodoroEnabled(!pomodoroEnabled)}
               className={clsx(
-                "flex items-center gap-2 px-3 py-2 rounded-2xl text-sm transition-colors",
+                "flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors",
                 pomodoroEnabled
                   ? "bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light"
                   : "bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"
@@ -497,7 +497,7 @@ export function LessonViewer({
           {!isCompleted && (
             <button
               onClick={onComplete}
-              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium"
+              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
             >
               <CheckCircle aria-hidden="true" className="w-5 h-5" />
               Mark Complete
@@ -507,7 +507,7 @@ export function LessonViewer({
           {hasNext && (
             <button
               onClick={onNext}
-              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium"
+              className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
             >
               Next Lesson
               <ArrowRight aria-hidden="true" className="w-5 h-5" />

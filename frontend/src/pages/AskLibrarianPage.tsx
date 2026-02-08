@@ -162,7 +162,7 @@ export default function AskLibrarianPage() {
         {chatSession ? (
           // Chat View
           <div className="max-w-2xl mx-auto">
-            <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg overflow-hidden">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
               {/* Chat Header */}
               <div className="bg-lsc-orange dark:bg-lsc-orange-dark text-white p-6 flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -251,7 +251,7 @@ export default function AskLibrarianPage() {
                 <button
                   key={agent.id}
                   onClick={() => startChat(agent)}
-                  className="bg-white dark:bg-earth-800 rounded-2xl p-6 shadow-sm hover:shadow-lg hover:scale-105 transition-all text-left"
+                  className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg hover:scale-105 transition-all text-left"
                 >
                   <div
                     className={`w-16 h-16 ${agent.avatar_color} rounded-full flex items-center justify-center mx-auto mb-4`}
