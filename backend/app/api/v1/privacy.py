@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.email import (
     send_deletion_cancelled_email,
     send_deletion_complete_email,
@@ -409,13 +410,7 @@ async def grant_parental_consent(
     Called when parent clicks the consent link in email.
     """
     # Find child by consent token
-    result = await db.execute(
-        select(User).where(User.parental_consent_token == request.token)
-    )
-    child = result.scalar_one_or_none()
-
-    if not child:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid consent token")
+    child = await get_or_404(db, User, request.token, "Invalid consent token")
 
     # Check token expiry
     if child.parental_consent_token_expires and \
@@ -1017,13 +1012,7 @@ async def staff_initiate_deletion(
         )
 
     # Get target patron
-    result = await db.execute(
-        select(User).where(User.id == deletion_request.patron_id)
-    )
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, deletion_request.patron_id, "Patron not found")
 
     # Prevent staff from deleting admin accounts
     if patron.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
@@ -1112,11 +1101,7 @@ async def staff_check_patron_deletion_eligibility(
         )
 
     # Get target patron
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     return await check_deletion_eligibility(db, patron)
 
@@ -1142,11 +1127,7 @@ async def staff_cancel_patron_deletion(
         )
 
     # Get target patron
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     if not patron.deletion_requested_at:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No deletion request pending")

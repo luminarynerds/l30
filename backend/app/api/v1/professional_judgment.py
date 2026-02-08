@@ -17,6 +17,7 @@ from sqlalchemy import select, func as sa_func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.professional_judgment import (
     Committee,
     CommitteeMember,
@@ -127,10 +128,7 @@ async def get_policy_override(
     current_user: User = Depends(require_staff),
 ):
     """Get details of a specific policy override."""
-    result = await db.execute(select(PolicyOverride).where(PolicyOverride.id == override_id))
-    override = result.scalar_one_or_none()
-    if not override:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Override not found")
+    override = await get_or_404(db, PolicyOverride, override_id, "Override not found")
     return override
 
 
@@ -142,10 +140,7 @@ async def update_policy_override(
     current_user: User = Depends(require_staff),
 ):
     """Update a policy override (outcome, review, status)."""
-    result = await db.execute(select(PolicyOverride).where(PolicyOverride.id == override_id))
-    override = result.scalar_one_or_none()
-    if not override:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Override not found")
+    override = await get_or_404(db, PolicyOverride, override_id, "Override not found")
 
     update_data = data.model_dump(exclude_unset=True)
     if "review_notes" in update_data:
@@ -213,10 +208,7 @@ async def get_committee(
     current_user: User = Depends(require_staff),
 ):
     """Get details of a specific committee."""
-    result = await db.execute(select(Committee).where(Committee.id == committee_id))
-    committee = result.scalar_one_or_none()
-    if not committee:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Committee not found")
+    committee = await get_or_404(db, Committee, committee_id, "Committee not found")
     return committee
 
 
@@ -228,10 +220,7 @@ async def update_committee(
     current_user: User = Depends(require_staff),
 ):
     """Update committee details."""
-    result = await db.execute(select(Committee).where(Committee.id == committee_id))
-    committee = result.scalar_one_or_none()
-    if not committee:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Committee not found")
+    committee = await get_or_404(db, Committee, committee_id, "Committee not found")
 
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(committee, field, value)
@@ -255,10 +244,7 @@ async def join_committee(
     counts as work time.
     """
     # Verify committee exists
-    result = await db.execute(select(Committee).where(Committee.id == committee_id))
-    committee = result.scalar_one_or_none()
-    if not committee:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Committee not found")
+    committee = await get_or_404(db, Committee, committee_id, "Committee not found")
 
     # Check if already a member
     existing = await db.execute(
@@ -390,10 +376,7 @@ async def get_project(
     current_user: User = Depends(require_staff),
 ):
     """Get details of a specific project."""
-    result = await db.execute(select(StaffProject).where(StaffProject.id == project_id))
-    project = result.scalar_one_or_none()
-    if not project:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    project = await get_or_404(db, StaffProject, project_id, "Project not found")
     return project
 
 
@@ -405,10 +388,7 @@ async def update_project(
     current_user: User = Depends(require_staff),
 ):
     """Update a project (by project lead)."""
-    result = await db.execute(select(StaffProject).where(StaffProject.id == project_id))
-    project = result.scalar_one_or_none()
-    if not project:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    project = await get_or_404(db, StaffProject, project_id, "Project not found")
 
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(project, field, value)
@@ -426,10 +406,7 @@ async def approve_project(
     current_user: User = Depends(require_staff),
 ):
     """Approve or adjust a project proposal (director/supervisor)."""
-    result = await db.execute(select(StaffProject).where(StaffProject.id == project_id))
-    project = result.scalar_one_or_none()
-    if not project:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    project = await get_or_404(db, StaffProject, project_id, "Project not found")
 
     project.status = data.status
     project.approved_by_id = current_user.id
@@ -508,10 +485,7 @@ async def get_policy_feedback(
     current_user: User = Depends(require_staff),
 ):
     """Get details of specific policy feedback."""
-    result = await db.execute(select(PolicyFeedback).where(PolicyFeedback.id == feedback_id))
-    feedback = result.scalar_one_or_none()
-    if not feedback:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Feedback not found")
+    feedback = await get_or_404(db, PolicyFeedback, feedback_id, "Feedback not found")
     return feedback
 
 
@@ -523,10 +497,7 @@ async def review_policy_feedback(
     current_user: User = Depends(require_staff),
 ):
     """Review submitted policy feedback (supervisor/director)."""
-    result = await db.execute(select(PolicyFeedback).where(PolicyFeedback.id == feedback_id))
-    feedback = result.scalar_one_or_none()
-    if not feedback:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Feedback not found")
+    feedback = await get_or_404(db, PolicyFeedback, feedback_id, "Feedback not found")
 
     feedback.status = data.status
     feedback.reviewed_by_id = current_user.id
@@ -736,12 +707,7 @@ async def get_development_plan(
     current_user: User = Depends(require_staff),
 ):
     """Get details of a development plan."""
-    result = await db.execute(
-        select(ProfessionalDevelopmentPlan).where(ProfessionalDevelopmentPlan.id == plan_id)
-    )
-    plan = result.scalar_one_or_none()
-    if not plan:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Development plan not found")
+    plan = await get_or_404(db, ProfessionalDevelopmentPlan, plan_id, "Development plan not found")
     return plan
 
 

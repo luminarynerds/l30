@@ -21,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.security import hash_password
 from .auth import get_current_user
 from ...models.user import User, UserRole
@@ -460,16 +461,7 @@ async def update_mentorship_pairing(
     """Update a mentorship pairing."""
     # Get the pairing to check authorization
     from ...models.teen_volunteer import MentorshipPairing as MentorshipPairingModel
-    result = await db.execute(
-        select(MentorshipPairingModel).where(MentorshipPairingModel.id == pairing_id)
-    )
-    pairing_model = result.scalar_one_or_none()
-
-    if not pairing_model:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Mentorship pairing not found"
-        )
+    pairing_model = await get_or_404(db, MentorshipPairingModel, pairing_id, "Mentorship pairing not found")
 
     # Check authorization: must be staff/admin or involved in the pairing
     if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.DIRECTOR]:

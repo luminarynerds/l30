@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Upl
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.makerspace import (
     ResourceType, ResourceStatus, ReservationStatus, JobStatus,
@@ -976,13 +977,7 @@ async def get_waitlist_position(
     """Get current position in waitlist."""
     from sqlalchemy import select, func
 
-    result = await db.execute(
-        select(MakerspaceWaitlist).where(MakerspaceWaitlist.id == waitlist_id)
-    )
-    entry = result.scalar_one_or_none()
-
-    if not entry:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Waitlist entry not found")
+    entry = await get_or_404(db, MakerspaceWaitlist, waitlist_id, "Waitlist entry not found")
 
     if entry.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
@@ -1017,13 +1012,7 @@ async def leave_waitlist(
     """Leave the waitlist."""
     from sqlalchemy import select
 
-    result = await db.execute(
-        select(MakerspaceWaitlist).where(MakerspaceWaitlist.id == waitlist_id)
-    )
-    entry = result.scalar_one_or_none()
-
-    if not entry:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Waitlist entry not found")
+    entry = await get_or_404(db, MakerspaceWaitlist, waitlist_id, "Waitlist entry not found")
 
     if entry.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
@@ -1194,13 +1183,7 @@ async def register_for_workshop(
     from sqlalchemy import select, func
 
     # Get workshop
-    result = await db.execute(
-        select(MakerspaceWorkshop).where(MakerspaceWorkshop.id == workshop_id)
-    )
-    workshop = result.scalar_one_or_none()
-
-    if not workshop:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Workshop not found")
+    workshop = await get_or_404(db, MakerspaceWorkshop, workshop_id, "Workshop not found")
 
     if workshop.status != WorkshopStatus.published:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Workshop is not accepting registrations")

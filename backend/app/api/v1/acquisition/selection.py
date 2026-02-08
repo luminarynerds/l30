@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....models.acquisition import (
     Fund, PurchaseOrder, PurchaseOrderItem,
     SelectionListItem, SelectionPriority, SelectionSource, Vendor
@@ -413,12 +414,7 @@ async def remove_selection_item(
     """Remove item from selection list"""
     require_staff(current_user)
 
-    result = await db.execute(
-        select(SelectionListItem).where(SelectionListItem.id == item_id)
-    )
-    item = result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Selection item not found")
+    item = await get_or_404(db, SelectionListItem, item_id, "Selection item not found")
 
     await db.delete(item)
     await db.commit()

@@ -22,6 +22,7 @@ from sqlalchemy import func, select, extract, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
 from ....models.circulation import Checkout
 from ....models.fine import (
@@ -163,11 +164,7 @@ async def create_fine(
 
     SECURITY: Rate limited to 30 requests/minute to prevent abuse.
     """
-    patron_result = await db.execute(select(User).where(User.id == fine_data.user_id))
-    patron = patron_result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, fine_data.user_id, "Patron not found")
 
     if fine_data.checkout_id:
         checkout_result = await db.execute(
@@ -356,10 +353,7 @@ async def get_patron_fine_history(
 ):
     """Get full fine history for a patron including all fines and payment records."""
     # Get patron
-    patron_result = await db.execute(select(User).where(User.id == patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get all fines for patron
     fines_result = await db.execute(
@@ -579,10 +573,7 @@ async def create_payment_plan(
     SECURITY: Rate limited to 10 requests/minute to prevent abuse.
     """
     # Get patron
-    patron_result = await db.execute(select(User).where(User.id == patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Check for existing active payment plan
     existing_plan_result = await db.execute(
@@ -662,10 +653,7 @@ async def get_payment_plan(
 ):
     """Get the active payment plan for a patron."""
     # Get patron
-    patron_result = await db.execute(select(User).where(User.id == patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get active payment plan
     plan_result = await db.execute(
@@ -895,10 +883,7 @@ async def get_receipt(
 ):
     """Generate receipt data for a fine payment."""
     # Get fine
-    result = await db.execute(select(Fine).where(Fine.id == fine_id))
-    fine = result.scalar_one_or_none()
-    if not fine:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fine not found")
+    fine = await get_or_404(db, Fine, fine_id, "Fine not found")
 
     # Get patron
     patron_result = await db.execute(select(User).where(User.id == fine.user_id))
@@ -975,10 +960,7 @@ async def get_patron_fine_analytics(
 ):
     """Get fine analytics for a patron including breakdown, trends, and patterns."""
     # Get patron
-    patron_result = await db.execute(select(User).where(User.id == patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get all fines
     fines_result = await db.execute(
@@ -1117,10 +1099,7 @@ async def get_patron_payments(
 ):
     """Get all payment records for a patron."""
     # Get patron
-    patron_result = await db.execute(select(User).where(User.id == patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get patron's fine IDs
     fine_ids_result = await db.execute(

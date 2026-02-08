@@ -17,6 +17,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.cipa_compliance import (
     BypassReason,
     BypassStatus,
@@ -328,13 +329,7 @@ async def create_filter_bypass(
     - Bypass is time-limited and audited
     """
     # Get the patron
-    result = await db.execute(
-        select(User).where(User.id == bypass_request.patron_id)
-    )
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, bypass_request.patron_id, "Patron not found")
 
     # Verify patron is an adult
     if patron.is_minor:
@@ -512,13 +507,7 @@ async def revoke_filter_bypass(
 
     Immediately terminates the bypass and re-enables content filtering.
     """
-    result = await db.execute(
-        select(FilterBypassModel).where(FilterBypassModel.id == bypass_id)
-    )
-    bypass = result.scalar_one_or_none()
-
-    if not bypass:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bypass not found")
+    bypass = await get_or_404(db, FilterBypassModel, bypass_id, "Bypass not found")
 
     if bypass.status != BypassStatus.ACTIVE:
         raise HTTPException(
@@ -688,13 +677,7 @@ async def end_computer_session(
 
     Records session end time for usage statistics and E-rate reporting.
     """
-    result = await db.execute(
-        select(ComputerSession).where(ComputerSession.id == session_id)
-    )
-    session = result.scalar_one_or_none()
-
-    if not session:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
+    session = await get_or_404(db, ComputerSession, session_id, "Session not found")
 
     if session.status != ComputerSessionStatus.ACTIVE:
         raise HTTPException(

@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.ai_config import AIConfiguration
 from ...models.user import User
 from .dependencies import check_admin_access, require_admin
@@ -98,12 +99,7 @@ async def get_config(
     """Get a specific AI configuration (admin only)."""
     check_admin_access(current_user)
 
-    result = await db.execute(
-        select(AIConfiguration).where(AIConfiguration.config_key == config_key)
-    )
-    config = result.scalar_one_or_none()
-    if not config:
-        raise HTTPException(status_code=404, detail="Configuration not found")
+    config = await get_or_404(db, AIConfiguration, config_key, "Configuration not found")
     return config
 
 
@@ -117,12 +113,7 @@ async def update_config(
     """Update an AI configuration (admin only)."""
     check_admin_access(current_user)
 
-    result = await db.execute(
-        select(AIConfiguration).where(AIConfiguration.config_key == config_key)
-    )
-    config = result.scalar_one_or_none()
-    if not config:
-        raise HTTPException(status_code=404, detail="Configuration not found")
+    config = await get_or_404(db, AIConfiguration, config_key, "Configuration not found")
 
     config.config_value = update.config_value
     config.updated_by_id = current_user.id

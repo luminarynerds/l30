@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from .dependencies import get_current_user
 from app.models.user import User
 from app.models.pto import PTOType, PTORequestStatus

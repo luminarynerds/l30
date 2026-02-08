@@ -15,6 +15,7 @@ from ...core.cache import (
     set_cached,
 )
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.catalog import CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
 from ...models.user import User, UserRole
@@ -848,12 +849,7 @@ async def get_catalog_item_by_barcode(
     if cached_result:
         return cached_result
 
-    result = await db.execute(
-        select(CatalogItem).where(CatalogItem.barcode == barcode)
-    )
-    item = result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=404, detail="Item not found with that barcode")
+    item = await get_or_404(db, CatalogItem, barcode, "Item not found with that barcode")
 
     # Check visibility based on user role and item properties
     if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
@@ -890,10 +886,7 @@ async def get_catalog_item_by_id(
     if cached_result:
         return cached_result
 
-    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
-    item = result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
 
     # Check visibility based on user role and item properties
     if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
@@ -931,10 +924,7 @@ async def get_catalog_item(
     if cached_result:
         return cached_result
 
-    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
-    item = result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
 
     # Check visibility based on user role and item properties
     if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
@@ -988,10 +978,7 @@ async def update_catalog_item(
     current_user: User = Depends(require_staff_role),
 ):
     """Update a catalog item. Requires staff or admin role."""
-    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
-    item = result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
 
     update_data = item_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -1013,10 +1000,7 @@ async def delete_catalog_item(
     current_user: User = Depends(require_staff_role),
 ):
     """Delete a catalog item. Requires staff or admin role."""
-    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
-    item = result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
 
     await db.delete(item)
     await db.commit()
@@ -1397,11 +1381,7 @@ async def export_item_marc(
     - marcxml: MARCXML format
     - dc: Dublin Core XML format
     """
-    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
-    item = result.scalar_one_or_none()
-
-    if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
 
     try:
         if format == "binary":
@@ -1535,11 +1515,7 @@ async def fetch_cover_for_item(
     """
     from ...services.cover_service import get_cover_url
 
-    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
-    item = result.scalar_one_or_none()
-
-    if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
 
     # Fetch cover URL
     cover_url = await get_cover_url(

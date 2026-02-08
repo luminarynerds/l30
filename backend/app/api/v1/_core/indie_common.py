@@ -16,6 +16,7 @@ from sqlalchemy import select, func, or_, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ....core.shortcuts import get_or_404
 from ....models.user import User
 from ....models.indie_author import (
     IndieAuthor, IndieEbook,
@@ -44,23 +45,13 @@ async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
     Raises:
         HTTPException: 404 if author profile not found
     """
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.user_id == user.id)
-    )
-    author = result.scalar_one_or_none()
-    if not author:
-        raise HTTPException(status_code=404, detail="Author profile not found")
+    author = await get_or_404(db, IndieAuthor, user.id, "Author profile not found")
     return author
 
 
 async def get_author_by_id(author_id: int, db: AsyncSession) -> IndieAuthor:
     """Get author by ID, raise 404 if not found."""
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.id == author_id)
-    )
-    author = result.scalar_one_or_none()
-    if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+    author = await get_or_404(db, IndieAuthor, author_id, "Author not found")
     return author
 
 

@@ -19,6 +19,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
 from ....models.makerspace import (
     ResourceType, ResourceStatus, ReservationStatus, JobStatus, JobPriority,
@@ -1188,12 +1189,7 @@ async def refund_payment(
     from sqlalchemy import select
     from ....models.makerspace import MakerspacePayment
 
-    result = await db.execute(
-        select(MakerspacePayment).where(MakerspacePayment.id == payment_id)
-    )
-    payment = result.scalar_one_or_none()
-    if not payment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payment not found")
+    payment = await get_or_404(db, MakerspacePayment, payment_id, "Payment not found")
 
     try:
         payment = await MakerspacePaymentService.refund(

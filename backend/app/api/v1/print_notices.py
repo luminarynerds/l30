@@ -21,6 +21,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...utils.range_response import create_range_response
 from ...models.print_notice import (
@@ -110,11 +111,7 @@ async def update_patron_notice_preference(
 
     If setting to 'print', address fields should be provided.
     """
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     patron.notice_preference = preference_data.notice_preference
 
@@ -174,11 +171,7 @@ async def update_patron_address_status(
 
     Used after mail delivery confirmation or returned mail.
     """
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     patron.address_status = status_data.address_status
 

@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.permission import Permission
 from ...models.user import User
 
@@ -62,10 +63,5 @@ async def get_permission(
     """Get a specific permission by ID."""
     from fastapi import HTTPException
 
-    result = await db.execute(
-        select(Permission).where(Permission.id == permission_id)
-    )
-    permission = result.scalar_one_or_none()
-    if not permission:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Permission not found")
+    permission = await get_or_404(db, Permission, permission_id, "Permission not found")
     return permission

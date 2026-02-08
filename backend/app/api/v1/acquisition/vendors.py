@@ -10,6 +10,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....models.acquisition import Vendor
 from ....models.user import User, UserRole
 from ....schemas.acquisition import VendorCreate, VendorListResponse, VendorResponse, VendorUpdate
@@ -94,10 +95,7 @@ async def get_vendor(
     """Get vendor details"""
     require_staff(current_user)
 
-    result = await db.execute(select(Vendor).where(Vendor.id == vendor_id))
-    vendor = result.scalar_one_or_none()
-    if not vendor:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
+    vendor = await get_or_404(db, Vendor, vendor_id, "Vendor not found")
     return vendor
 
 
@@ -111,10 +109,7 @@ async def update_vendor(
     """Update a vendor"""
     require_staff(current_user)
 
-    result = await db.execute(select(Vendor).where(Vendor.id == vendor_id))
-    vendor = result.scalar_one_or_none()
-    if not vendor:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
+    vendor = await get_or_404(db, Vendor, vendor_id, "Vendor not found")
 
     for field, value in vendor_in.model_dump(exclude_unset=True).items():
         setattr(vendor, field, value)

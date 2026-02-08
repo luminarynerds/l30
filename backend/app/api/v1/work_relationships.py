@@ -21,6 +21,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from .auth import get_current_user
 from ...core.rate_limit import limiter
 from ...models.user import User
@@ -321,16 +322,7 @@ async def update_relationship(
             detail="Only staff can update relationships"
         )
 
-    result = await db.execute(
-        select(WorkRelationship).where(WorkRelationship.id == relationship_id)
-    )
-    relationship = result.scalar_one_or_none()
-
-    if not relationship:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Relationship not found"
-        )
+    relationship = await get_or_404(db, WorkRelationship, relationship_id, "Relationship not found")
 
     # Update fields
     update_data = request.dict(exclude_unset=True)

@@ -11,6 +11,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from .dependencies import require_staff, require_admin
 from ...models.focus_time import (
     ApprovalStatus,
@@ -301,13 +302,7 @@ async def approve_focus_time(
     current_user: User = Depends(require_staff),
 ):
     """Approve a focus time request (managers only)"""
-    result = await db.execute(
-        select(FocusTimeApproval).where(FocusTimeApproval.id == approval_id)
-    )
-    approval = result.scalar_one_or_none()
-
-    if not approval:
-        raise HTTPException(status_code=404, detail="Approval not found")
+    approval = await get_or_404(db, FocusTimeApproval, approval_id, "Approval not found")
 
     approval.status = ApprovalStatus.APPROVED
     approval.manager_id = current_user.id
@@ -339,13 +334,7 @@ async def reject_focus_time(
     current_user: User = Depends(require_staff),
 ):
     """Reject a focus time request (managers only)"""
-    result = await db.execute(
-        select(FocusTimeApproval).where(FocusTimeApproval.id == approval_id)
-    )
-    approval = result.scalar_one_or_none()
-
-    if not approval:
-        raise HTTPException(status_code=404, detail="Approval not found")
+    approval = await get_or_404(db, FocusTimeApproval, approval_id, "Approval not found")
 
     approval.status = ApprovalStatus.REJECTED
     approval.manager_id = current_user.id
@@ -380,13 +369,7 @@ async def create_override(
 ):
     """Create an emergency override for active focus time"""
     # Check if block exists
-    result = await db.execute(
-        select(FocusTimeBlock).where(FocusTimeBlock.id == focus_block_id)
-    )
-    block = result.scalar_one_or_none()
-
-    if not block:
-        raise HTTPException(status_code=404, detail="Focus block not found")
+    block = await get_or_404(db, FocusTimeBlock, focus_block_id, "Focus block not found")
 
     # Create override
     override = FocusTimeOverride(
@@ -433,13 +416,7 @@ async def resolve_override(
     current_user: User = Depends(require_staff),
 ):
     """Mark an override as resolved"""
-    result = await db.execute(
-        select(FocusTimeOverride).where(FocusTimeOverride.id == override_id)
-    )
-    override = result.scalar_one_or_none()
-
-    if not override:
-        raise HTTPException(status_code=404, detail="Override not found")
+    override = await get_or_404(db, FocusTimeOverride, override_id, "Override not found")
 
     override.is_resolved = True
     override.resolved_at = datetime.utcnow()
