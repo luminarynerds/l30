@@ -267,6 +267,17 @@ class Settings(BaseSettings):
     sip2_connection_timeout: int = Field(default=300, alias="SIP2_CONNECTION_TIMEOUT")
     sip2_max_connections: int = Field(default=100, alias="SIP2_MAX_CONNECTIONS")
 
+    # Search Engine Configuration
+    # Postgres full-text search is the default. Elasticsearch is fully optional.
+    search_engine: str = Field(
+        default="postgres", alias="SEARCH_ENGINE"
+    )  # "postgres" (default) or "elasticsearch"
+    elasticsearch_url: str = Field(default="", alias="ELASTICSEARCH_URL")
+    elasticsearch_index_prefix: str = Field(
+        default="lsc_", alias="ELASTICSEARCH_INDEX_PREFIX"
+    )
+    elasticsearch_enabled: bool = Field(default=False, alias="ELASTICSEARCH_ENABLED")
+
     # AI / Embedding Services (Semantic Search)
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
     embedding_model: str = Field(default="text-embedding-3-small", alias="EMBEDDING_MODEL")
