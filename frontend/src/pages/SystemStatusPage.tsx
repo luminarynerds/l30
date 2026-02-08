@@ -29,6 +29,8 @@ import {
   Server,
   Shield,
   WifiOff,
+  Users,
+  Wifi,
   Wrench,
   Zap,
 } from 'lucide-react'
@@ -129,6 +131,7 @@ export default function SystemStatusPage() {
         <>
           <StaffNotificationsSection token={token} />
           <HealthMetricsSection token={token} />
+          <WebSocketHealthSection />
           <OfflineModeSection token={token} offlineStatus={offlineStatus} />
           <PaperBackupsSection token={token} />
           <ReportIssueSection token={token} />
@@ -490,6 +493,79 @@ function MetricCard({
         {value}
       </p>
     </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// WebSocket Health (Staff)
+// ---------------------------------------------------------------------------
+
+function WebSocketHealthSection() {
+  const { data } = useQuery({
+    queryKey: ['ws-health'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/ws/patron/health')
+      if (!res.ok) throw new Error('Failed to fetch WebSocket health')
+      return res.json() as Promise<{
+        active_connections: number
+        unique_users: number
+        disconnected_sessions: number
+        total_queued_messages: number
+        total_messages_sent: number
+        total_connections_accepted: number
+        channel_subscriptions: Record<string, number>
+      }>
+    },
+    refetchInterval: 10_000,
+  })
+
+  if (!data) return null
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+        <Wifi className="w-5 h-5" aria-hidden="true" /> WebSocket Connections
+      </h2>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <MetricCard
+          label="Active Connections"
+          value={String(data.active_connections)}
+          icon={<Wifi className="w-4 h-4" />}
+          status={data.active_connections > 900 ? 'warning' : 'ok'}
+        />
+        <MetricCard
+          label="Unique Users"
+          value={String(data.unique_users)}
+          icon={<Users className="w-4 h-4" />}
+          status="ok"
+        />
+        <MetricCard
+          label="Disconnected Sessions"
+          value={String(data.disconnected_sessions)}
+          icon={<WifiOff className="w-4 h-4" />}
+          status={data.disconnected_sessions > 50 ? 'warning' : 'ok'}
+        />
+        <MetricCard
+          label="Queued Messages"
+          value={String(data.total_queued_messages)}
+          icon={<Bell className="w-4 h-4" />}
+          status={data.total_queued_messages > 500 ? 'warning' : 'ok'}
+        />
+      </div>
+      {Object.keys(data.channel_subscriptions).length > 0 && (
+        <div className="mt-3 text-xs text-gray-500 flex flex-wrap gap-2">
+          {Object.entries(data.channel_subscriptions).map(([ch, count]) => (
+            <span key={ch} className="rounded bg-gray-100 px-2 py-0.5 dark:bg-gray-700 dark:text-gray-300">
+              {ch}: {count}
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="text-xs text-gray-400 mt-2">
+        Total messages sent: {data.total_messages_sent.toLocaleString()} |
+        Total connections accepted: {data.total_connections_accepted.toLocaleString()}
+      </p>
+    </section>
   )
 }
 
