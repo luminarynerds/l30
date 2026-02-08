@@ -1275,8 +1275,10 @@ async def get_certification_types(
     current_user: User = Depends(get_current_user),
 ):
     """Get /certification-types information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: retrieve list of certification types"
+    )
 
 
 
@@ -1287,8 +1289,10 @@ async def get_certification_types__type_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /certification-types/{type_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: retrieve certification type by ID"
+    )
 
 
 
@@ -1299,8 +1303,10 @@ async def get_certifications__certification_id__reinstate(
     current_user: User = Depends(get_current_user),
 ):
     """Get /certifications/{certification_id}/reinstate information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: reinstate a suspended certification"
+    )
 
 
 
@@ -1311,8 +1317,10 @@ async def get_certifications__certification_id__suspend(
     current_user: User = Depends(get_current_user),
 ):
     """Get /certifications/{certification_id}/suspend information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: suspend a certification"
+    )
 
 
 
@@ -1323,8 +1331,10 @@ async def get_certifications__user_id__certify(
     current_user: User = Depends(get_current_user),
 ):
     """Get /certifications/{user_id}/certify information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: certify a user"
+    )
 
 
 
@@ -1335,8 +1345,10 @@ async def get_consumables__consumable_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /consumables/{consumable_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: retrieve consumable by ID"
+    )
 
 
 
@@ -1347,8 +1359,10 @@ async def get_consumables__consumable_id__adjust_stock(
     current_user: User = Depends(get_current_user),
 ):
     """Get /consumables/{consumable_id}/adjust-stock information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: adjust consumable stock level"
+    )
 
 
 
@@ -1359,8 +1373,10 @@ async def get_incidents__incident_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /incidents/{incident_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: retrieve incident by ID"
+    )
 
 
 
@@ -1371,8 +1387,10 @@ async def get_incidents__incident_id__resolve(
     current_user: User = Depends(get_current_user),
 ):
     """Get /incidents/{incident_id}/resolve information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: resolve an incident"
+    )
 
 
 
@@ -1382,8 +1400,10 @@ async def get_jobs_reorder(
     current_user: User = Depends(get_current_user),
 ):
     """Get /jobs/reorder information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: reorder jobs queue"
+    )
 
 
 
@@ -1394,8 +1414,10 @@ async def get_jobs__job_id__complete(
     current_user: User = Depends(get_current_user),
 ):
     """Get /jobs/{job_id}/complete information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: mark job as complete"
+    )
 
 
 
@@ -1406,8 +1428,10 @@ async def get_jobs__job_id__fail(
     current_user: User = Depends(get_current_user),
 ):
     """Get /jobs/{job_id}/fail information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: mark job as failed"
+    )
 
 
 
@@ -1418,8 +1442,10 @@ async def get_jobs__job_id__pickup(
     current_user: User = Depends(get_current_user),
 ):
     """Get /jobs/{job_id}/pickup information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: record job pickup"
+    )
 
 
 
@@ -1430,8 +1456,10 @@ async def get_jobs__job_id__ready_pickup(
     current_user: User = Depends(get_current_user),
 ):
     """Get /jobs/{job_id}/ready-pickup information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: mark job as ready for pickup"
+    )
 
 
 
@@ -1442,8 +1470,10 @@ async def get_jobs__job_id__review_status(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /jobs/{job_id}/review action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: check job review eligibility"
+    )
 
 
 
@@ -1454,8 +1484,10 @@ async def get_jobs__job_id__start_status(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /jobs/{job_id}/start action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: check job start eligibility"
+    )
 
 
 
@@ -1466,8 +1498,10 @@ async def get_maintenance__maintenance_id__complete(
     current_user: User = Depends(get_current_user),
 ):
     """Get /maintenance/{maintenance_id}/complete information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: mark maintenance task as complete"
+    )
 
 
 
@@ -1478,6 +1512,8 @@ async def get_maintenance__maintenance_id__start_status(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /maintenance/{maintenance_id}/start action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    raise HTTPException(
+        status_code=501,
+        detail="Not implemented: check maintenance start eligibility"
+    )
 
