@@ -1,344 +1,59 @@
-"""
-End-of-Day (EOD) Automation Models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
+"""End of Day models for Little Schitt Creek Library.
 
-This module provides models for:
-- EOD closing checklists and task templates
-- EOD sessions tracking
-- EOD task status and completion
-- EOD statistics and summaries
-- Backup confirmations and security checks
+Daily close-out procedures, financial reconciliation, and reporting.
 """
 
 import enum
-from datetime import datetime
+from datetime import datetime, date
 from decimal import Decimal
-from typing import Optional
-
-from sqlalchemy import (
-    Boolean, Column, Date, DateTime, Enum as SQLEnum, Float, ForeignKey,
-    Integer, Numeric, String, Text, Time, UniqueConstraint, Index, JSON
-)
+from sqlalchemy import Column, Integer, String, Text, DateTime, Date, Boolean, Numeric, Enum as SQLEnum, ForeignKey, JSON
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from app.models.mixins import TimestampMixin
 
 
-class EODTaskType(str, enum.Enum):
-    """Types of end-of-day tasks"""
-    CLOSE_REGISTERS = "close_registers"
-    PROCESS_HOLDS = "process_holds"
-    SEND_OVERDUE_NOTICES = "send_overdue_notices"
-    BACKUP_CONFIRMATION = "backup_confirmation"
-    SECURITY_CHECK = "security_check"
-    STATISTICS_SUMMARY = "statistics_summary"
-    TOMORROW_EVENTS = "tomorrow_events"
-    HOLDS_PULL_LIST = "holds_pull_list"
-
-
-class EODTaskStatus(str, enum.Enum):
-    """Status of an EOD task"""
+class EODStatus(str, enum.Enum):
+    """End of day closure status."""
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
     FAILED = "failed"
-    SKIPPED = "skipped"
 
 
-class EODSessionStatus(str, enum.Enum):
-    """Status of an EOD closing session"""
-    STARTED = "started"
-    IN_PROGRESS = "in_progress"
-    COMPLETED = "completed"
-    CANCELLED = "cancelled"
-    FAILED = "failed"
-
-
-class SecurityCheckType(str, enum.Enum):
-    """Types of security checks during EOD"""
-    DOOR_LOCKS = "door_locks"
-    ALARM_SYSTEM = "alarm_system"
-    SAFE_LOCKED = "safe_locked"
-    WINDOWS_LOCKED = "windows_locked"
-    LIGHTS_OFF = "lights_off"
-    COMPUTERS_SHUT_DOWN = "computers_shut_down"
-    VALVES_CLOSED = "valves_closed"
-
-
-class EODTemplate(Base):
-    """
-    End-of-Day closing checklist template.
-
-    Defines the standard checklist of tasks that should be completed
-    during end-of-day closing procedures.
-    """
-    __tablename__ = "eod_templates"
+class EndOfDayLog(Base, TimestampMixin):
+    """Daily financial and operational close-out."""
+    __tablename__ = "end_of_day_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-
-    # Identification
-    name = Column(String(100), nullable=False)
-    description = Column(Text)
-    branch_location = Column(String(100), nullable=False, index=True)
-
-    # Configuration
-    is_active = Column(Boolean, default=True, nullable=False)
-    estimated_duration_minutes = Column(Integer, default=20, nullable=False)
-
-    # Task configuration (JSON array of task configs)
-    # e.g., [
-    #   {"task_type": "close_registers", "required": True, "skip_reason": null},
-    #   {"task_type": "process_holds", "required": False, "skip_reason": "Manual processing"}
-    # ]
-    task_configs = Column(JSON, default=[])
-
-    # Audit, server_default=func.now(), nullable=False), onupdate=func.now())
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-
-    # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    sessions = relationship("EODSession", back_populates="template")
-
-    __table_args__ = (
-        UniqueConstraint("name", "branch_location", name="uq_eod_templates_name_branch"),
-    )
-
-
-class EODSession(Base):
-    """
-    End-of-Day closing session.
-
-    Tracks a complete end-of-day closing procedure with all associated tasks,
-    completions, and outcomes.
-    """
-    __tablename__ = "eod_sessions"
-
-    id = Column(Integer, primary_key=True, index=True)
-
-    # Identification
-    session_code = Column(String(50), nullable=False, index=True)
-
-    # Context
-    template_id = Column(Integer, ForeignKey("eod_templates.id"), nullable=False)
-    branch_location = Column(String(100), nullable=False, index=True)
-    closing_date = Column(Date, nullable=False, index=True)
-
-    # Staff
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    assisted_by_ids = Column(JSON, default=[])  # Additional staff helping with closing
-
-    # Status
-    status = Column(
-        SQLEnum(EODSessionStatus, name="eod_session_status_enum", native_enum=False),
-        default=EODSessionStatus.STARTED,
-        nullable=False,
-        index=True
-    )
 
     # Timing
-    started_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    completed_at = Column(DateTime(timezone=True))
-    total_duration_seconds = Column(Integer, default=0)
-
-    # Statistics (denormalized for quick access)
-    total_tasks = Column(Integer, default=0)
-    completed_tasks = Column(Integer, default=0)
-    failed_tasks = Column(Integer, default=0)
-    skipped_tasks = Column(Integer, default=0)
-
-    # Backup and security info
-    backup_status = Column(String(50))  # "pending", "in_progress", "success", "failed"
-    backup_completed_at = Column(DateTime(timezone=True))
-    backup_error_message = Column(Text)
-
-    # Security checks (JSON array of check results)
-    security_checks = Column(JSON, default=[])
-
-    # Statistics summary (denormalized)
-    statistics_summary = Column(JSON)  # e.g., {"total_checkouts": 150, "total_fines": 45.50}
-
-    # Issues encountered (JSON array of issues)
-    issues = Column(JSON, default=[])
-
-    # Notes from closing staff
-    notes = Column(Text)
-
-    # Auto-logout info
-    auto_logout_at = Column(DateTime(timezone=True))  # When auto-logout will trigger
-    auto_logout_performed = Column(Boolean, default=False)
-
-    # Relationships
-    template = relationship("EODTemplate", back_populates="sessions")
-    staff = relationship("User", foreign_keys=[staff_id])
-    tasks = relationship("EODTask", back_populates="session", cascade="all, delete-orphan")
-
-    __table_args__ = (
-        UniqueConstraint("session_code", name="uq_eod_sessions_session_code"),
-        Index("ix_eod_sessions_date_branch", "closing_date", "branch_location"),
-    )
-
-
-class EODTask(Base):
-    """
-    Individual end-of-day task.
-
-    Represents a single task within an EOD closing session.
-    """
-    __tablename__ = "eod_tasks"
-
-    id = Column(Integer, primary_key=True, index=True)
-
-    # Session
-    session_id = Column(
-        Integer,
-        ForeignKey("eod_sessions.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
-    )
-
-    # Task identification
-    task_type = Column(
-        SQLEnum(EODTaskType, name="eod_task_type_enum", native_enum=False),
-        nullable=False,
-        index=True
-    )
-    display_name = Column(String(100), nullable=False)
-
-    # Status
+    business_date = Column(Date, nullable=False, unique=True, index=True)
+    closed_at = Column(DateTime(timezone=True), nullable=True)
     status = Column(
-        SQLEnum(EODTaskStatus, name="eod_task_status_enum", native_enum=False),
-        default=EODTaskStatus.PENDING,
-        nullable=False,
-        index=True
+        SQLEnum(EODStatus, name='eod_status_enum', native_enum=False),
+        default=EODStatus.PENDING,
+        nullable=False
     )
 
-    # Task-specific data (JSON)
-    # Different task types can store different data:
-    # - close_registers: {"drawer_count": 5, "total_cash": 1234.50}
-    # - process_holds: {"pulls_generated": 45, "hold_count": 120}
-    # - send_overdue_notices: {"notices_sent": 23, "failed_sends": 2}
-    # - backup_confirmation: {"backup_size_mb": 512, "backup_location": "..."}
-    # - security_check: {"checks_passed": 6, "checks_failed": 0, "checks": [...]}
-    # - statistics_summary: {"checkouts": 150, "checkins": 148, "holds_placed": 12}
-    # - tomorrow_events: {"event_count": 3, "events": [...]}
-    # - holds_pull_list: {"pdf_generated": true, "pull_list_url": "..."}
-    task_data = Column(JSON, default={})
+    # Financial reconciliation
+    total_transactions = Column(Integer, default=0)
+    total_revenue = Column(Numeric(12, 2), default=Decimal('0.00'))
+    total_fines_collected = Column(Numeric(12, 2), default=Decimal('0.00'))
+    total_refunds = Column(Numeric(12, 2), default=Decimal('0.00'))
+    discrepancies = Column(Numeric(12, 2), default=Decimal('0.00'))
 
-    # Timing
-    started_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    completed_at = Column(DateTime(timezone=True))
-    duration_seconds = Column(Integer, default=0)
+    # Operational counts
+    items_checked_out = Column(Integer, default=0)
+    items_returned = Column(Integer, default=0)
+    holds_placed = Column(Integer, default=0)
+    new_patrons = Column(Integer, default=0)
 
-    # Assigned to
-    assigned_to_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-
-    # Completion info
+    # Status tracking
     completed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    skip_reason = Column(String(255))
-    error_message = Column(Text)
-
-    # Audit, server_default=func.now(), nullable=False), onupdate=func.now())
-
-    # Relationships
-    session = relationship("EODSession", back_populates="tasks")
-    assigned_to = relationship("User", foreign_keys=[assigned_to_id])
-    completed_by = relationship("User", foreign_keys=[completed_by_id])
-
-    __table_args__ = (
-        Index("ix_eod_tasks_session_type", "session_id", "task_type"),
-    )
-
-
-class EODSecurityCheck(Base):
-    """
-    Security check result during EOD closing.
-
-    Tracks individual security checks performed during end-of-day.
-    """
-    __tablename__ = "eod_security_checks"
-
-    id = Column(Integer, primary_key=True, index=True)
-
-    # Session
-    session_id = Column(
-        Integer,
-        ForeignKey("eod_sessions.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
-    )
-
-    # Check type
-    check_type = Column(
-        SQLEnum(SecurityCheckType, name="security_check_type_enum", native_enum=False),
-        nullable=False,
-        index=True
-    )
-    display_name = Column(String(100), nullable=False)
-
-    # Result
-    passed = Column(Boolean, nullable=False)
     notes = Column(Text)
-
-    # Location (for location-specific checks)
-    location = Column(String(100))
-
-    # Checked by
-    checked_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-
-    # Timing
-    checked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    discrepancy_notes = Column(Text)
 
     # Relationships
-    session = relationship("EODSession")
-    checked_by = relationship("User", foreign_keys=[checked_by_id])
-
-
-class EODStatistics(Base):
-    """
-    Daily end-of-day statistics and summaries.
-
-    Aggregates performance metrics from EOD sessions.
-    """
-    __tablename__ = "eod_statistics"
-
-    id = Column(Integer, primary_key=True, index=True)
-
-    # Date and location
-    closing_date = Column(Date, nullable=False, index=True)
-    branch_location = Column(String(100), nullable=False, index=True)
-
-    # Circulation metrics (denormalized from CheckInStatistic for the day)
-    total_checkouts = Column(Integer, default=0)
-    total_checkins = Column(Integer, default=0)
-    total_holds_placed = Column(Integer, default=0)
-    total_holds_ready = Column(Integer, default=0)
-    overdue_items_count = Column(Integer, default=0)
-
-    # Fine metrics
-    total_fines_amount = Column(Numeric(10, 2), default=0)
-    total_fines_paid = Column(Numeric(10, 2), default=0)
-    total_fines_waived = Column(Numeric(10, 2), default=0)
-
-    # Staff metrics
-    total_sessions = Column(Integer, default=0)
-    avg_closing_time_minutes = Column(Float, default=0)
-    total_staff_involved = Column(Integer, default=0)
-
-    # Issues and exceptions
-    total_exceptions = Column(Integer, default=0)
-    total_security_failures = Column(Integer, default=0)
-    total_backup_failures = Column(Integer, default=0)
-
-    # Tomorrow's planning
-    tomorrow_events_count = Column(Integer, default=0)
-    tomorrow_holds_to_process = Column(Integer, default=0)
-
-    # Audit, server_default=func.now(), nullable=False)
-
-    __table_args__ = (
-        UniqueConstraint(
-            "closing_date", "branch_location",
-            name="uq_eod_statistics_date_branch"
-        Index("ix_eod_statistics_date", "closing_date"),
-    )
+    completed_by = relationship("User", foreign_keys=[completed_by_id])
