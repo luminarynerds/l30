@@ -443,3 +443,14 @@ from .professional_judgment import (
     PolicyFeedback, StaffExpertise, ExpertiseRecognition,
     ProfessionalDevelopmentPlan, ProfessionalDevelopmentActivity
 )
+from .genealogy_research import (
+    GenealogyResearchProject, ProjectCollaborator, ProjectRole,
+    GenealogyPerson, PersonGender, FamilyRelationship, RelationshipType,
+    GenealogyDocument, DocumentType, DocumentStatus, PersonDocumentLink,
+    TimelineEvent, TimelineEventType,
+    ResearchNote, ResearchNoteType,
+    RecordLink, RecordLinkStatus,
+    DNAProfile, DNATestType, DNAMatch, DNAMatchStatus,
+    ResearchGuidanceSuggestion, ResearchGuidanceType,
+    ExternalRecordReference, ExternalDatabaseSource,
+)
