@@ -15,6 +15,7 @@ from .streaming_base import (
     StreamingContent,
     StreamingPatronInfo,
 )
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -155,7 +156,7 @@ class HooplaClient(BaseStreamingClient):
             elif "kind" in response:
                 content_type = self._map_content_type(response["kind"])
                 duration = self.CHECKOUT_DURATIONS.get(content_type, 21)
-                expires_at = datetime.utcnow() + timedelta(days=duration)
+                expires_at = utc_now() + timedelta(days=duration)
 
             return StreamingCheckoutResult(
                 success=True,

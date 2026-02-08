@@ -10,7 +10,7 @@ import logging
 import random
 import secrets
 import string
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Optional
 
 from sqlalchemy import select
@@ -28,13 +28,9 @@ from .rfid_websocket import (
     create_reader_status_event,
 )
 from . import rfid_service
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 def generate_tag_id() -> str:

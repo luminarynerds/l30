@@ -1,7 +1,7 @@
 """Service layer for checkout and renewal operations."""
 
 import logging
-from datetime import timedelta, datetime, timezone
+from datetime import timedelta, datetime
 from typing import Optional
 
 from sqlalchemy import select
@@ -24,16 +24,12 @@ from .fine_service import check_and_create_overdue_fine
 from .collection_alert_service import check_last_copy_alert, check_low_inventory_alerts
 from ..core.exceptions import ResourceNotFoundError, BusinessLogicError, ConflictError
 from ..core.error_codes import ErrorCode
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
 # Configuration constants (From circulation_config -> time_config.circulation)
 # LOAN_PERIOD_DAYS imported from circulation_config
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 async def get_user_loan_period(user: User, db: AsyncSession) -> int:

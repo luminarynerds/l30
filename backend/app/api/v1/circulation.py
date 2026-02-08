@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -69,11 +70,6 @@ router = APIRouter(prefix="/circulation", tags=["circulation"])
 
 # Re-export utility functions from services for backward compatibility
 HOLD_EXPIRY_DAYS = 7
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 async def get_user_hold_expiry(user, db):
@@ -1418,7 +1414,6 @@ async def check_checkin(
     return {"status": "ok"}
 
 
-
 @router.get("/checkout")
 async def check_checkout(
     db: AsyncSession = Depends(get_db),
@@ -1426,7 +1421,6 @@ async def check_checkout(
 ):
     """Check status for /checkout."""
     return {"status": "ok"}
-
 
 
 @router.get("/holds/process-expired")
@@ -1439,7 +1433,6 @@ async def get_holds_process_expired(
         status_code=501,
         detail="Not implemented: process expired holds"
     )
-
 
 
 @router.get("/holds/{hold_id}")
@@ -1455,7 +1448,6 @@ async def get_holds__hold_id_(
     )
 
 
-
 @router.get("/jobs/process-expired-holds")
 async def get_jobs_process_expired_holds(
     db: AsyncSession = Depends(get_db),
@@ -1466,7 +1458,6 @@ async def get_jobs_process_expired_holds(
         status_code=501,
         detail="Not implemented: process expired holds job"
     )
-
 
 
 @router.get("/jobs/process-overdue-fines")

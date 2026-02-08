@@ -1,13 +1,14 @@
 """API endpoints for book club support."""
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -53,11 +54,6 @@ from .dependencies import require_staff
 
 
 router = APIRouter(prefix="/book-clubs", tags=["book-clubs"])
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 # ======================== BOOK CLUB ENDPOINTS ========================

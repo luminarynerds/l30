@@ -53,6 +53,7 @@ from ...services.onboarding_service import (
 )
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
+from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/onboarding", tags=["onboarding"])
 
@@ -148,7 +149,7 @@ async def update_onboarding(
         onboarding.manager_id = request.manager_id
     if request.buddy_mentor_id:
         onboarding.buddy_mentor_id = request.buddy_mentor_id
-        onboarding.buddy_mentor_assigned_at = datetime.utcnow()
+        onboarding.buddy_mentor_assigned_at = utc_now()
     if request.probation_status:
         onboarding.probation_status = request.probation_status
     if request.notes:

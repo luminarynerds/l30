@@ -36,6 +36,7 @@ from ...models.system_status import (
     SystemStatusLog,
 )
 from ...models.user import User
+from app.core.datetime_utils import utc_now
 
 router = APIRouter()
 
@@ -241,7 +242,7 @@ async def get_recent_recoveries(
     Shows patrons and staff what was fixed recently so they know
     things are working again.
     """
-    cutoff = datetime.utcnow()
+    cutoff = utc_now()
     from datetime import timedelta
     cutoff = cutoff - timedelta(hours=hours)
 
@@ -315,7 +316,7 @@ async def report_issue(
         offline_alternatives=request.offline_alternatives,
         reported_by_id=current_user.id,
         notified_staff=True,
-        staff_notified_at=datetime.utcnow(),
+        staff_notified_at=utc_now(),
     )
 
     db.add(issue)
@@ -332,7 +333,7 @@ async def report_issue(
         patron_talking_points=_generate_talking_points(request.status, request.component, request.title),
         workaround_instructions=_generate_workaround(request.status, request.component),
         channels=["dashboard"],
-        sent_at=datetime.utcnow(),
+        sent_at=utc_now(),
     )
     db.add(notification)
     await db.commit()
@@ -385,7 +386,7 @@ async def update_issue(
         title=f"Updated: {issue.title}",
         message=f"Issue updated by {current_user.first_name}. {request.description or ''}",
         channels=["dashboard"],
-        sent_at=datetime.utcnow(),
+        sent_at=utc_now(),
     )
     db.add(notification)
     await db.commit()
@@ -408,18 +409,18 @@ async def resolve_issue(
     """
     issue = await get_or_404(db, SystemStatusLog, issue_id, "Issue not found")
 
-    issue.resolved_at = datetime.utcnow()
+    issue.resolved_at = utc_now()
     issue.resolution_notes = request.resolution_notes
     issue.resolved_by_id = current_user.id
 
     if request.send_recovery_alert:
         issue.recovery_alert_sent = True
-        issue.recovery_alert_sent_at = datetime.utcnow()
+        issue.recovery_alert_sent_at = utc_now()
 
         # Create "we're back" notification
         duration = ""
         if issue.started_at:
-            minutes = int((datetime.utcnow() - issue.started_at).total_seconds() / 60)
+            minutes = int((utc_now() - issue.started_at).total_seconds() / 60)
             if minutes < 60:
                 duration = f" (resolved in {minutes} minutes)"
             else:
@@ -435,7 +436,7 @@ async def resolve_issue(
             patron_talking_points="Good news - the system is back up and running normally. "
                                  "We apologize for any inconvenience.",
             channels=["dashboard"],
-            sent_at=datetime.utcnow(),
+            sent_at=utc_now(),
         )
         db.add(notification)
 
@@ -688,7 +689,7 @@ async def create_paper_backup(
         trigger_conditions=request.trigger_conditions,
         applicable_components=request.applicable_components,
         reviewed_by_id=current_user.id,
-        last_reviewed_at=datetime.utcnow(),
+        last_reviewed_at=utc_now(),
     )
     db.add(procedure)
     await db.commit()
@@ -724,7 +725,7 @@ async def get_printable_form(
         "form_template": procedure.form_template,
         "backup_type": procedure.backup_type,
         "version": procedure.version,
-        "print_date": datetime.utcnow().isoformat(),
+        "print_date": utc_now().isoformat(),
     }
 
 
@@ -767,7 +768,7 @@ async def start_offline_mode(
         workaround_instructions="Use paper backup forms from the front desk. "
                                "Record all transactions for later entry.",
         channels=["dashboard"],
-        sent_at=datetime.utcnow(),
+        sent_at=utc_now(),
     )
     db.add(notification)
 
@@ -790,7 +791,7 @@ async def end_offline_mode(
     """End an offline mode session and begin sync (staff only)."""
     session = await get_or_404(db, OfflineModeSession, session_id, "Offline session not found")
 
-    session.ended_at = datetime.utcnow()
+    session.ended_at = utc_now()
 
     # Create notification
     notification = StaffStatusNotification(
@@ -800,7 +801,7 @@ async def end_offline_mode(
         message="Connectivity restored. Please enter any paper transactions into the system. "
                 "Auto-saved data will sync automatically.",
         channels=["dashboard"],
-        sent_at=datetime.utcnow(),
+        sent_at=utc_now(),
     )
     db.add(notification)
 
@@ -872,7 +873,7 @@ async def auto_save(
 
     if existing:
         existing.saved_data = request.saved_data
-        existing.saved_at = datetime.utcnow()
+        existing.saved_at = utc_now()
     else:
         entry = AutoSaveEntry(
             user_id=current_user.id,
@@ -946,7 +947,7 @@ async def mark_auto_save_recovered(
         raise HTTPException(status_code=404, detail="Auto-save entry not found")
 
     entry.recovered = True
-    entry.recovered_at = datetime.utcnow()
+    entry.recovered_at = utc_now()
     await db.commit()
 
     return {"message": "Auto-save marked as recovered", "entry_id": entry_id}

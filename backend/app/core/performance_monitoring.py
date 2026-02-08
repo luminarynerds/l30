@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 from threading import Lock
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger("app")
 
@@ -206,7 +207,7 @@ class PerformanceMonitor:
         self._endpoint_memory_deltas: Dict[str, List[int]] = defaultdict(list)
 
         # Startup time for uptime calculation
-        self._start_time = datetime.utcnow()
+        self._start_time = utc_now()
 
     def record_query(
         self,
@@ -231,7 +232,7 @@ class PerformanceMonitor:
         metrics = QueryMetrics(
             query=query,
             duration_ms=duration_ms,
-            timestamp=datetime.utcnow(),
+            timestamp=utc_now(),
             rows_affected=rows_affected,
             is_slow=is_slow,
             indices_used=indices_used or [],
@@ -421,7 +422,7 @@ class PerformanceMonitor:
             queries = self._slow_queries.copy()
 
         if hours:
-            cutoff = datetime.utcnow() - timedelta(hours=hours)
+            cutoff = utc_now() - timedelta(hours=hours)
             queries = [q for q in queries if q.timestamp >= cutoff]
 
         # Sort by duration descending
@@ -493,7 +494,7 @@ class PerformanceMonitor:
             'total_requests': sum(m['count'] for m in endpoints.values()),
             'avg_error_rate': sum(m['error_rate'] for m in endpoints.values()) / len(endpoints) if endpoints else 0.0,
             'problematic_endpoints': sorted(problematic, key=lambda x: x['error_rate'], reverse=True),
-            'uptime_hours': (datetime.utcnow() - self._start_time).total_seconds() / 3600,
+            'uptime_hours': (utc_now() - self._start_time).total_seconds() / 3600,
         }
 
     def get_performance_report(self) -> Dict[str, Any]:
@@ -520,7 +521,7 @@ class PerformanceMonitor:
         )[:5]
 
         return {
-            'timestamp': datetime.utcnow().isoformat(),
+            'timestamp': utc_now().isoformat(),
             'queries': {
                 'total': total_query_count,
                 'slow': slow_query_count,
@@ -597,7 +598,7 @@ class PerformanceMonitor:
         if len(self._queries) < 10000:  # Only cleanup if we have many queries
             return
 
-        cutoff = datetime.utcnow() - timedelta(hours=self.history_retention_hours)
+        cutoff = utc_now() - timedelta(hours=self.history_retention_hours)
 
         # Keep only recent queries
         self._queries = [q for q in self._queries if q.timestamp >= cutoff]

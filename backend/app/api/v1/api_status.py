@@ -11,6 +11,7 @@ import asyncio
 
 from ...core.database import get_db
 from ...core.logging import get_logger
+from app.core.datetime_utils import utc_now
 
 logger = get_logger(__name__)
 
@@ -120,12 +121,12 @@ async def check_endpoint_health(
         # In a real implementation, you'd make actual HTTP requests
         status_obj.status = "online"
         status_obj.response_time_ms = None  # Would be calculated from HTTP request
-        status_obj.last_checked = datetime.utcnow()
+        status_obj.last_checked = utc_now()
 
     except Exception as e:
         status_obj.status = "offline"
         status_obj.error = str(e)
-        status_obj.last_checked = datetime.utcnow()
+        status_obj.last_checked = utc_now()
 
     return {
         "name": status_obj.name,
@@ -176,7 +177,7 @@ async def get_api_endpoints_status(db: AsyncSession = Depends(get_db)):
     unknown_count = total_endpoints - online_count - offline_count
 
     return {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": utc_now().isoformat(),
         "summary": {
             "total_endpoints": total_endpoints,
             "online": online_count,
@@ -1099,6 +1100,6 @@ async def get_status_summary(db: AsyncSession = Depends(get_db)):
     return {
         "status": "operational" if db_status == "healthy" else "degraded",
         "database": db_status,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": utc_now().isoformat(),
         "monitored_endpoints": len(MONITORED_ENDPOINTS),
     }

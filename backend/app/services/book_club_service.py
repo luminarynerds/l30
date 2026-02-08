@@ -1,7 +1,7 @@
 """Service layer for book club operations, kits, and group holds."""
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import List, Optional
 
 from sqlalchemy import select, func
@@ -28,13 +28,9 @@ from ..models.user import User
 from ..core.exceptions import ResourceNotFoundError, BusinessLogicError, ForbiddenError
 from ..core.error_codes import ErrorCode
 from ..core.circulation_config import LOAN_PERIOD_DAYS
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 # ======================== BOOK CLUB MANAGEMENT ========================

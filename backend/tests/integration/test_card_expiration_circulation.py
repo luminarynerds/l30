@@ -10,7 +10,7 @@ Tests for:
 - Consortium patron expiration
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -20,11 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.user import User, UserRole
-
-
-def utc_now() -> datetime:
-    """Get current UTC time."""
-    return datetime.now(timezone.utc)
+from app.core.datetime_utils import utc_now
 
 
 @pytest.mark.integration

@@ -24,6 +24,7 @@ from app.models.indie_reading_list import IndieReadingList, IndieReadingListItem
 from app.models.user import User, UserRole
 from app.models.review_response import IndieEbookReviewResponse
 from app.core.security import hash_password
+from app.core.datetime_utils import utc_now
 
 
 @pytest.mark.integration
@@ -107,7 +108,7 @@ class TestIndieAuthorRegistrationAndProfile:
         # Staff verifies author
         author.verification_status = AuthorVerificationStatus.VERIFIED
         author.verified_by = test_staff.id
-        author.verified_at = datetime.utcnow()
+        author.verified_at = utc_now()
         author.trust_level = 1
         await test_db.commit()
         await test_db.refresh(author)
@@ -420,8 +421,8 @@ class TestReaderReviewsAndResponses:
         borrow = IndieEbookBorrow(
             ebook_id=ebook.id,
             user_id=reader.id,
-            borrowed_at=datetime.utcnow(),
-            due_at=datetime.utcnow() + timedelta(days=14),
+            borrowed_at=utc_now(),
+            due_at=utc_now() + timedelta(days=14),
             access_token="test_token_123",
         )
         test_db.add(borrow)
@@ -431,7 +432,7 @@ class TestReaderReviewsAndResponses:
         # Reader leaves review
         borrow.rating = 5
         borrow.review_text = "Amazing book! I loved every page."
-        borrow.review_created_at = datetime.utcnow()
+        borrow.review_created_at = utc_now()
         await test_db.commit()
         await test_db.refresh(borrow)
 
@@ -448,12 +449,12 @@ class TestReaderReviewsAndResponses:
             borrow = IndieEbookBorrow(
                 ebook_id=ebook.id,
                 user_id=reader.id,
-                borrowed_at=datetime.utcnow(),
-                due_at=datetime.utcnow() + timedelta(days=14),
+                borrowed_at=utc_now(),
+                due_at=utc_now() + timedelta(days=14),
                 access_token=f"token_{rating}",
                 rating=rating,
                 review_text=f"Rating: {rating} stars",
-                review_created_at=datetime.utcnow(),
+                review_created_at=utc_now(),
             )
             test_db.add(borrow)
 
@@ -476,12 +477,12 @@ class TestReaderReviewsAndResponses:
         borrow = IndieEbookBorrow(
             ebook_id=ebook.id,
             user_id=reader.id,
-            borrowed_at=datetime.utcnow(),
-            due_at=datetime.utcnow() + timedelta(days=14),
+            borrowed_at=utc_now(),
+            due_at=utc_now() + timedelta(days=14),
             access_token="test_token",
             rating=5,
             review_text="Loved this book!",
-            review_created_at=datetime.utcnow(),
+            review_created_at=utc_now(),
         )
         test_db.add(borrow)
         await test_db.commit()
@@ -507,12 +508,12 @@ class TestReaderReviewsAndResponses:
         borrow = IndieEbookBorrow(
             ebook_id=ebook.id,
             user_id=reader.id,
-            borrowed_at=datetime.utcnow(),
-            due_at=datetime.utcnow() + timedelta(days=14),
+            borrowed_at=utc_now(),
+            due_at=utc_now() + timedelta(days=14),
             access_token="test_token",
             rating=5,
             review_text="Great book",
-            review_created_at=datetime.utcnow(),
+            review_created_at=utc_now(),
         )
         test_db.add(borrow)
         await test_db.commit()
@@ -520,7 +521,7 @@ class TestReaderReviewsAndResponses:
 
         # Soft delete review
         borrow.is_review_deleted = True
-        borrow.review_deleted_at = datetime.utcnow()
+        borrow.review_deleted_at = utc_now()
         borrow.review_deleted_by_id = test_staff.id
         borrow.deletion_reason = "Inappropriate content"
         await test_db.commit()
@@ -808,7 +809,7 @@ class TestAuthorDashboardAnalytics:
             follow = IndieAuthorFollow(
                 author_id=author.id,
                 user_id=reader.id,
-                followed_at=datetime.utcnow(),
+                followed_at=utc_now(),
             )
             test_db.add(follow)
 
@@ -996,8 +997,8 @@ class TestIndieAuthorIntegrationWorkflow:
         borrow = IndieEbookBorrow(
             ebook_id=ebook.id,
             user_id=reader.id,
-            borrowed_at=datetime.utcnow(),
-            due_at=datetime.utcnow() + timedelta(days=14),
+            borrowed_at=utc_now(),
+            due_at=utc_now() + timedelta(days=14),
             access_token="e2e_token",
         )
         test_db.add(borrow)
@@ -1008,7 +1009,7 @@ class TestIndieAuthorIntegrationWorkflow:
         # 7. Reader leaves review
         borrow.rating = 5
         borrow.review_text = "Excellent book!"
-        borrow.review_created_at = datetime.utcnow()
+        borrow.review_created_at = utc_now()
         await test_db.commit()
         await test_db.refresh(borrow)
         assert borrow.rating == 5

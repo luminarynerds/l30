@@ -33,6 +33,7 @@ from ...models.event import Event
 from ...services.content_flagging_service import ContentFlaggingService
 from .auth import get_current_user
 from .auth import get_current_user
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -412,7 +413,7 @@ async def get_flag_statistics(
         from datetime import datetime, timedelta
         from sqlalchemy import and_
 
-        cutoff_date = datetime.utcnow() - timedelta(days=days)
+        cutoff_date = utc_now() - timedelta(days=days)
 
         # Total flags
         total_result = await db.execute(
@@ -504,7 +505,7 @@ async def get_statistics_by_type(
         from datetime import datetime, timedelta
         from sqlalchemy import and_
 
-        cutoff_date = datetime.utcnow() - timedelta(days=days)
+        cutoff_date = utc_now() - timedelta(days=days)
 
         query = select(
             ContentFlag.flag_type,
@@ -545,7 +546,7 @@ async def get_statistics_by_review_type(
     try:
         from datetime import datetime, timedelta
 
-        cutoff_date = datetime.utcnow() - timedelta(days=days)
+        cutoff_date = utc_now() - timedelta(days=days)
 
         query = select(
             ContentFlag.review_type,

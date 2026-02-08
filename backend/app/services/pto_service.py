@@ -18,6 +18,7 @@ from app.models.pto import (
     PTORequest, PTORequestStatus, PTOType, PTOBalance, PTOApproval, PTOReminder, PTOVacationCelebration
 )
 from app.models.user import User
+from app.core.datetime_utils import utc_now
 
 
 class PTOService:
@@ -75,7 +76,7 @@ class PTOService:
 
         request.status = PTORequestStatus.APPROVED
         request.approved_by = approver_id
-        request.approval_date = datetime.utcnow()
+        request.approval_date = utc_now()
 
         # Create approval record
         approval = PTOApproval(
@@ -110,7 +111,7 @@ class PTOService:
         request.status = PTORequestStatus.DENIED
         request.approved_by = approver_id
         request.denial_reason = denial_reason
-        request.approval_date = datetime.utcnow()
+        request.approval_date = utc_now()
 
         # Create denial record
         approval = PTOApproval(

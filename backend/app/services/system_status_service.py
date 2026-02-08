@@ -26,6 +26,7 @@ from ..models.system_status import (
     SystemStatus,
     SystemStatusLog,
 )
+from app.core.datetime_utils import utc_now
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -54,7 +55,7 @@ class SystemStatusService:
         """
         metrics = SystemHealthMetrics(
             organization_id=1,
-            recorded_at=datetime.utcnow(),
+            recorded_at=utc_now(),
         )
 
         # Measure database latency
@@ -172,7 +173,7 @@ class SystemStatusService:
                              f"Cache latency: {metrics.cache_latency_ms}ms",
             is_public=True,
             notified_staff=True,
-            staff_notified_at=datetime.utcnow(),
+            staff_notified_at=utc_now(),
         )
         db.add(issue)
         await db.commit()
@@ -196,7 +197,7 @@ class SystemStatusService:
                 "If the system becomes completely unresponsive, switch to paper backup procedures."
             ),
             channels=["dashboard"],
-            sent_at=datetime.utcnow(),
+            sent_at=utc_now(),
         )
         db.add(notification)
         await db.commit()
@@ -229,13 +230,13 @@ class SystemStatusService:
             return False
 
         for issue in auto_issues:
-            issue.resolved_at = datetime.utcnow()
+            issue.resolved_at = utc_now()
             issue.resolution_notes = "Automatically resolved - system performance returned to normal."
             issue.recovery_alert_sent = True
-            issue.recovery_alert_sent_at = datetime.utcnow()
+            issue.recovery_alert_sent_at = utc_now()
 
             # Send recovery notification
-            duration_minutes = int((datetime.utcnow() - issue.started_at).total_seconds() / 60)
+            duration_minutes = int((utc_now() - issue.started_at).total_seconds() / 60)
             notification = StaffStatusNotification(
                 organization_id=1,
                 issue_id=issue.id,
@@ -248,7 +249,7 @@ class SystemStatusService:
                     "Thank you for your patience."
                 ),
                 channels=["dashboard"],
-                sent_at=datetime.utcnow(),
+                sent_at=utc_now(),
             )
             db.add(notification)
 

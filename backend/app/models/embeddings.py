@@ -34,6 +34,7 @@ from sqlalchemy.orm import relationship
 from pgvector.sqlalchemy import Vector
 
 from ..core.database import Base
+from app.core.datetime_utils import utc_now
 
 
 class EntityType(str, Enum, TimestampMixin):
@@ -328,7 +329,7 @@ class SemanticSearchCache(Base):
 
     def is_expired(self) -> bool:
         """Check if cache entry has expired."""
-        return datetime.utcnow() > self.expires_at
+        return utc_now() > self.expires_at
 
     def to_dict(self):
         return {

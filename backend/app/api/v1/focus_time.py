@@ -25,6 +25,7 @@ from ...models.focus_time import (
     OverrideReason,
 )
 from ...models.user import User
+from app.core.datetime_utils import utc_now
 
 router = APIRouter()
 
@@ -80,7 +81,7 @@ async def create_focus_block(
         approval = FocusTimeApproval(
             focus_block_id=focus_block.id,
             status=ApprovalStatus.PENDING,
-            requested_at=datetime.utcnow(),
+            requested_at=utc_now(),
         )
         db.add(approval)
         await db.commit()
@@ -249,7 +250,7 @@ async def cancel_focus_block(
         raise HTTPException(status_code=404, detail="Focus block not found")
 
     block.status = FocusTimeStatus.CANCELLED
-    block.cancelled_at = datetime.utcnow()
+    block.cancelled_at = utc_now()
 
     await db.commit()
 
@@ -306,7 +307,7 @@ async def approve_focus_time(
 
     approval.status = ApprovalStatus.APPROVED
     approval.manager_id = current_user.id
-    approval.decided_at = datetime.utcnow()
+    approval.decided_at = utc_now()
     approval.decision_comment = decision_comment
     approval.conditions = conditions
 
@@ -338,7 +339,7 @@ async def reject_focus_time(
 
     approval.status = ApprovalStatus.REJECTED
     approval.manager_id = current_user.id
-    approval.decided_at = datetime.utcnow()
+    approval.decided_at = utc_now()
     approval.decision_comment = decision_comment
 
     # Update focus block status
@@ -419,7 +420,7 @@ async def resolve_override(
     override = await get_or_404(db, FocusTimeOverride, override_id, "Override not found")
 
     override.is_resolved = True
-    override.resolved_at = datetime.utcnow()
+    override.resolved_at = utc_now()
     override.resolution_notes = resolution_notes
 
     await db.commit()
@@ -520,7 +521,7 @@ async def get_user_focus_status(
 
     High rate limit for real-time status displays (door signs, status lights).
     """
-    now = datetime.utcnow()
+    now = utc_now()
 
     result = await db.execute(
         select(FocusTimeBlock).where(

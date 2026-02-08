@@ -19,6 +19,7 @@ from ..models import (
     User, UserRole
 )
 from ..core.config import get_settings
+from app.core.datetime_utils import utc_now
 
 settings = get_settings()
 
@@ -39,7 +40,7 @@ class OfflineModeService:
         """Activate offline mode for library operations"""
         offline_mode = OfflineMode(
             status=OfflineModeStatus.OFFLINE,
-            activated_at=datetime.utcnow(),
+            activated_at=utc_now(),
             reason=reason,
             affected_services=affected_services,
             affected_branches=affected_branches,
@@ -68,7 +69,7 @@ class OfflineModeService:
             raise ValueError(f"Offline mode {offline_mode_id} not found")
 
         offline_mode.status = OfflineModeStatus.RECOVERY
-        offline_mode.deactivated_at = datetime.utcnow()
+        offline_mode.deactivated_at = utc_now()
         offline_mode.deactivated_by_id = deactivated_by_id
 
         await db.flush()
@@ -233,7 +234,7 @@ class PaperBackupService:
             raise ValueError(f"Submission {submission_id} not found")
 
         submission.synced = True
-        submission.synced_at = datetime.utcnow()
+        submission.synced_at = utc_now()
         submission.sync_resolution = sync_resolution
 
         await db.flush()
@@ -306,7 +307,7 @@ class DataSyncService:
             raise ValueError(f"Sync item {sync_item_id} not found")
 
         sync_item.status = "synced"
-        sync_item.processed_at = datetime.utcnow()
+        sync_item.processed_at = utc_now()
         sync_item.processed_by_id = processed_by_id
 
         await db.flush()
@@ -329,7 +330,7 @@ class DataSyncService:
             raise ValueError(f"Sync item {sync_item_id} not found")
 
         sync_item.last_error = error_message
-        sync_item.last_error_at = datetime.utcnow()
+        sync_item.last_error_at = utc_now()
         sync_item.retry_count += 1
 
         if sync_item.retry_count >= sync_item.max_retries:
@@ -584,7 +585,7 @@ class BuildingClosureService:
             raise ValueError(f"Closure {closure_id} not found")
 
         closure.is_active = False
-        closure.actual_reopening = datetime.utcnow()
+        closure.actual_reopening = utc_now()
         closure.updated_by_id = updated_by_id
 
         await db.flush()
@@ -747,7 +748,7 @@ class CollectionRecoveryService:
         item.estimated_repair_cost = estimated_repair_cost
         item.replacement_cost = replacement_cost
         item.assessed_by_id = assessed_by_id
-        item.date_assessed = datetime.utcnow()
+        item.date_assessed = utc_now()
 
         if is_salvageable:
             item.assessment_status = DamageAssessmentStatus.SALVAGEABLE
@@ -875,7 +876,7 @@ class CommunityResourceHubService:
             raise ValueError(f"Hub {hub_id} not found")
 
         hub.is_active = True
-        hub.activated_at = datetime.utcnow()
+        hub.activated_at = utc_now()
         hub.activation_reason = activation_reason
         hub.activation_message = activation_message
         hub.activated_by_id = activated_by_id
@@ -896,7 +897,7 @@ class CommunityResourceHubService:
             raise ValueError(f"Hub {hub_id} not found")
 
         hub.is_active = False
-        hub.deactivated_at = datetime.utcnow()
+        hub.deactivated_at = utc_now()
 
         await db.flush()
         await db.refresh(hub)

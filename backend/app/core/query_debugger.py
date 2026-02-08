@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import Selectable
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.sql.compiler import SQLCompiler
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger("app.query_debugger")
 
@@ -69,7 +70,7 @@ class QueryDebugger:
         compiled_sql = self._compile_sql_with_params(statement, parameters)
 
         query_info = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utc_now().isoformat(),
             "raw_statement": statement,
             "parameters": parameters,
             "compiled_sql": compiled_sql,
@@ -216,7 +217,7 @@ class QueryDebugger:
         """Export all captured queries to a SQL file."""
         with open(filename, "w") as f:
             f.write("-- Captured SQLAlchemy Queries\n")
-            f.write(f"-- Generated: {datetime.utcnow().isoformat()}\n")
+            f.write(f"-- Generated: {utc_now().isoformat()}\n")
             f.write(f"-- Total Queries: {len(self.captured_queries)}\n\n")
 
             for i, query in enumerate(self.captured_queries, 1):

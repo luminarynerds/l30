@@ -22,11 +22,7 @@ from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineStatus, FineType
 from app.models.user import User, UserRole
-
-
-def utc_now() -> datetime:
-    """Get current UTC time."""
-    return datetime.now(timezone.utc)
+from app.core.datetime_utils import utc_now
 
 
 @pytest.mark.integration

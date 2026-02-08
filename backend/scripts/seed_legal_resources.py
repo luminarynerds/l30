@@ -14,6 +14,7 @@ This script populates:
 import asyncio
 import sys
 from pathlib import Path
+from app.core.datetime_utils import utc_now
 
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -271,7 +272,7 @@ async def seed_la_county_providers(db: AsyncSession, topic_map: dict, admin_id: 
             provider = LegalServiceProvider(
                 **provider_data,
                 created_by_id=admin_id,
-                verified_at=datetime.utcnow()
+                verified_at=utc_now()
             )
             db.add(provider)
             print(f"  Created provider: {provider_data['name']}")
@@ -600,7 +601,7 @@ Contact a legal aid organization immediately. Free help is available for low-inc
             guide = LegalGuide(
                 **guide_data,
                 created_by_id=admin_id,
-                published_at=datetime.utcnow() if guide_data.get("is_published") else None,
+                published_at=utc_now() if guide_data.get("is_published") else None,
             )
             db.add(guide)
             print(f"  Created guide: {guide_data['title']}")

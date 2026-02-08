@@ -21,6 +21,7 @@ from ...models.indie_author import (
     IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
+from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/indie/public", tags=["indie-collections"])
 
@@ -315,7 +316,7 @@ async def get_rss_feed(
     ET.SubElement(channel, "link").text = "https://library.example.com/indie"
     ET.SubElement(channel, "description").text = "New indie ebooks from local authors"
     ET.SubElement(channel, "language").text = "en-us"
-    ET.SubElement(channel, "lastBuildDate").text = datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S GMT")
+    ET.SubElement(channel, "lastBuildDate").text = utc_now().strftime("%a, %d %b %Y %H:%M:%S GMT")
 
     for ebook in ebooks:
         item = ET.SubElement(channel, "item")
@@ -370,7 +371,7 @@ async def get_atom_feed(
     title_text = f"Indie Books - {genre}" if genre else "Indie Books - New Releases"
     ET.SubElement(feed, "title").text = title_text
     ET.SubElement(feed, "id").text = "tag:library.example.com,2024:indie-books"
-    ET.SubElement(feed, "updated").text = datetime.utcnow().isoformat() + "Z"
+    ET.SubElement(feed, "updated").text = utc_now().isoformat() + "Z"
 
     link = ET.SubElement(feed, "link")
     link.set("href", "https://library.example.com/indie")

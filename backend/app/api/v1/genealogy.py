@@ -42,6 +42,7 @@ from ...schemas.genealogy import (
 )
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import require_staff
+from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/genealogy", tags=["genealogy"])
 
@@ -122,7 +123,7 @@ async def update_genealogy_inquiry(
     if "response_from_genealogist" in update_data:
         inquiry.response_from_genealogist = update_data["response_from_genealogist"]
         inquiry.status = "responded"
-        inquiry.responded_at = datetime.utcnow()
+        inquiry.responded_at = utc_now()
         inquiry.responded_by = current_user.id
 
     if "status" in update_data:
@@ -399,10 +400,10 @@ async def update_archive_submission(
     if update_data.status:
         submission.status = update_data.status
         submission.reviewed_by = current_user.id
-        submission.reviewed_at = datetime.utcnow()
+        submission.reviewed_at = utc_now()
 
         if update_data.status == "published":
-            submission.published_at = datetime.utcnow()
+            submission.published_at = utc_now()
 
     if update_data.review_notes:
         submission.review_notes = update_data.review_notes

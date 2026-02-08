@@ -9,7 +9,7 @@ This service provides functionality for:
 """
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Optional, Tuple
 
@@ -25,6 +25,7 @@ from ..core.exceptions import ConflictError
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
 from ..models.user import PatronStatus, User
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -33,11 +34,6 @@ logger = logging.getLogger(__name__)
 _time_config = TimeConfig()
 OVERDUE_SUSPENSION_DAYS = _time_config.circulation.overdue_suspension_days  # From time_config.circulation
 FINE_SUSPENSION_THRESHOLD = Decimal(str(FinancialConfig.FINE_MAX_PER_USER))  # From financial_config
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 # =============================================================================

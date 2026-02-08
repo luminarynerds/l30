@@ -37,16 +37,12 @@ from ...services.overdrive_service import (
     get_overdrive_service,
 )
 from .auth import get_current_user
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
 router = APIRouter(prefix="/staff/overdrive", tags=["staff-overdrive"])
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 def require_staff(current_user: User = Depends(get_current_user)) -> User:

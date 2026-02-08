@@ -29,6 +29,7 @@ from ...schemas.rubric import (
     RubricWithCriteria,
 )
 from .auth import get_current_user, get_current_user_optional
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/rubrics", tags=["rubrics"])
@@ -606,7 +607,7 @@ async def update_assessment(
 
     # Handle completion
     if assessment_data.is_complete and not assessment.completed_at:
-        assessment.completed_at = datetime.utcnow()
+        assessment.completed_at = utc_now()
 
     await db.commit()
     await db.refresh(assessment)
