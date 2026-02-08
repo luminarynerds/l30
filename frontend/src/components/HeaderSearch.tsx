@@ -7,7 +7,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, X, ArrowLeft, Clock, Mic, MicOff, Trash2, Sparkles } from 'lucide-react'
+import { Search, X, ArrowLeft, Clock, Mic, MicOff, Trash2, Sparkles, BookOpen, User, Filter } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '../i18n/I18nContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -16,6 +16,7 @@ import { searchPatrons } from '../api/domains/staff/staff-api'
 import { searchCatalog } from '../api/catalog-api'
 import { getPurchaseOrders } from '../api/acquisition-po-api'
 import { getEvents } from '../api/events-api'
+import { getSearchSuggestions, type SearchSuggestion } from '../api/pg-search-api'
 import {
   type StaffSearchEntityType,
   type StaffSearchResult,
@@ -102,6 +103,9 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
   const [staffResults, setStaffResults] = useState<StaffSearchResult[]>([])
   const [isStaffSearching, setIsStaffSearching] = useState(false)
   const [staffFilter, setStaffFilter] = useState<'all' | StaffSearchEntityType>('all')
+  const [catalogSuggestions, setCatalogSuggestions] = useState<SearchSuggestion[]>([])
+  const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false)
+  const [catalogFacetFilter, setCatalogFacetFilter] = useState<string | null>(null)
   const speechSupported = checkSpeechSupport()
   const inputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -252,6 +256,31 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
     return () => window.clearTimeout(timer)
   }, [query, searchScope, runStaffSearch])
 
+  // Fetch catalog search suggestions (trigram similarity) as user types
+  useEffect(() => {
+    if (searchScope !== 'catalog' || query.trim().length < 2) {
+      setCatalogSuggestions([])
+      return
+    }
+
+    setIsFetchingSuggestions(true)
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await getSearchSuggestions(query.trim(), 8)
+        setCatalogSuggestions(response.suggestions)
+      } catch {
+        setCatalogSuggestions([])
+      } finally {
+        setIsFetchingSuggestions(false)
+      }
+    }, 200)
+
+    return () => {
+      window.clearTimeout(timer)
+      setIsFetchingSuggestions(false)
+    }
+  }, [query, searchScope])
+
   const filteredStaffResults = useMemo(() => {
     if (staffFilter === 'all') return staffResults
     return staffResults.filter((result) => result.type === staffFilter)
@@ -270,12 +299,16 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
         navigate(filteredStaffResults[0].route)
       }
     } else {
-      navigate(`/catalog?q=${encodeURIComponent(query.trim())}`)
+      const params = new URLSearchParams({ q: query.trim() })
+      if (catalogFacetFilter) params.set('item_type', catalogFacetFilter)
+      navigate(`/catalog?${params.toString()}`)
     }
 
     setQuery('')
+    setCatalogSuggestions([])
+    setCatalogFacetFilter(null)
     setIsExpanded(false)
-  }, [query, searchScope, isStaffUser, filteredStaffResults, navigate])
+  }, [query, searchScope, isStaffUser, filteredStaffResults, navigate, catalogFacetFilter])
 
   const handleRecentSearchClick = useCallback((searchQuery: string) => {
     saveRecentSearch(searchQuery)
@@ -300,15 +333,38 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
   const handleClear = () => {
     setQuery('')
     setStaffResults([])
+    setCatalogSuggestions([])
+    setCatalogFacetFilter(null)
     inputRef.current?.focus()
   }
 
   const handleClose = () => {
     setQuery('')
     setStaffResults([])
+    setCatalogSuggestions([])
+    setCatalogFacetFilter(null)
     setIsExpanded(false)
     stopListening()
   }
+
+  const handleSuggestionClick = useCallback((suggestion: SearchSuggestion) => {
+    const searchText = suggestion.suggestion_type === 'author'
+      ? suggestion.title ?? ''
+      : suggestion.title ?? ''
+    saveRecentSearch(searchText)
+
+    if (suggestion.suggestion_type === 'author') {
+      navigate(`/catalog?q=${encodeURIComponent(searchText)}`)
+    } else if (suggestion.id) {
+      navigate(`/catalog/${suggestion.id}`)
+    } else {
+      navigate(`/catalog?q=${encodeURIComponent(searchText)}`)
+    }
+
+    setQuery('')
+    setCatalogSuggestions([])
+    setIsExpanded(false)
+  }, [navigate])
 
   const startListening = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -534,13 +590,89 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                 )}
 
                 {searchScope === 'catalog' && query && (
-                  <button
-                    onClick={() => handleSubmit()}
-                    className="w-full flex items-center gap-3 px-4 py-3 bg-white/10 rounded-xl text-lsc-cream hover:bg-white/20 transition-colors"
-                  >
-                    <Search aria-hidden="true" className="w-5 h-5" />
-                    <span>Search catalog for "{query}"</span>
-                  </button>
+                  <div className="space-y-3">
+                    {/* Facet filter pills */}
+                    <div className="flex gap-2 flex-wrap">
+                      {[
+                        { value: null, label: 'All' },
+                        { value: 'book', label: 'Books' },
+                        { value: 'ebook', label: 'eBooks' },
+                        { value: 'audiobook', label: 'Audiobooks' },
+                        { value: 'dvd', label: 'DVDs' },
+                        { value: 'cd', label: 'CDs' },
+                        { value: 'magazine', label: 'Magazines' },
+                      ].map((facet) => (
+                        <button
+                          key={facet.value ?? 'all'}
+                          type="button"
+                          onClick={() => setCatalogFacetFilter(facet.value)}
+                          className={clsx(
+                            'px-2.5 py-1 rounded-lg text-xs flex items-center gap-1',
+                            catalogFacetFilter === facet.value
+                              ? 'bg-lsc-orange/80 text-white'
+                              : 'bg-white/5 text-lsc-cream/80 hover:bg-white/10'
+                          )}
+                        >
+                          <Filter aria-hidden="true" className="w-3 h-3" />
+                          {facet.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Search suggestions from trigram similarity */}
+                    {catalogSuggestions.length > 0 && (
+                      <ul className="space-y-1" role="listbox" aria-label="Search suggestions">
+                        {catalogSuggestions.map((suggestion, idx) => (
+                          <li key={suggestion.id ?? `sug-${idx}`} role="option">
+                            <button
+                              type="button"
+                              onClick={() => handleSuggestionClick(suggestion)}
+                              className="w-full text-left px-3 py-2 bg-white/5 hover:bg-white/10 rounded-xl flex items-center gap-3 transition-colors"
+                            >
+                              {suggestion.suggestion_type === 'author' ? (
+                                <User aria-hidden="true" className="w-4 h-4 text-lsc-orange shrink-0" />
+                              ) : (
+                                <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-cream/50 shrink-0" />
+                              )}
+                              <div className="flex-1 min-w-0">
+                                <p className="text-white font-medium truncate">{suggestion.title}</p>
+                                {suggestion.suggestion_type === 'title' && suggestion.author && (
+                                  <p className="text-xs text-lsc-cream/60 truncate">{suggestion.author}</p>
+                                )}
+                                {suggestion.suggestion_type === 'author' && suggestion.book_count && (
+                                  <p className="text-xs text-lsc-cream/60">{suggestion.book_count} items</p>
+                                )}
+                              </div>
+                              {suggestion.item_type && (
+                                <span className="text-[10px] uppercase tracking-wider text-lsc-cream/40 shrink-0">
+                                  {suggestion.item_type}
+                                </span>
+                              )}
+                              {suggestion.is_available && (
+                                <span className="w-2 h-2 rounded-full bg-green-400 shrink-0" title="Available" />
+                              )}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {/* Full search action button */}
+                    <button
+                      onClick={() => handleSubmit()}
+                      className="w-full flex items-center gap-3 px-4 py-3 bg-white/10 rounded-xl text-lsc-cream hover:bg-white/20 transition-colors"
+                    >
+                      <Search aria-hidden="true" className="w-5 h-5" />
+                      <span>
+                        Search catalog for &ldquo;{query}&rdquo;
+                        {catalogFacetFilter && <span className="text-lsc-orange ml-1">in {catalogFacetFilter}s</span>}
+                      </span>
+                    </button>
+
+                    {isFetchingSuggestions && (
+                      <p className="text-xs text-lsc-cream/50">Loading suggestions...</p>
+                    )}
+                  </div>
                 )}
 
                 {!query && recentSearches.length === 0 && (
