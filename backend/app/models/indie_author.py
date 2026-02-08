@@ -1,5 +1,6 @@
 """
 Indie Author Portal Models
+from app.models.mixins import TimestampMixin
 
 Models for indie ebook authors to upload and manage their content for library lending.
 """
@@ -17,7 +18,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class AuthorVerificationStatus(str, Enum):
+class AuthorVerificationStatus(str, Enum, TimestampMixin):
     """Status of author verification process"""
     PENDING = "pending"
     VERIFIED = "verified"
@@ -150,9 +151,7 @@ class IndieAuthor(Base):
     stripe_charges_enabled = Column(Boolean, default=False, nullable=False)  # Can receive transfers
     stripe_oauth_state = Column(String(255), nullable=True)  # Temporary state for OAuth (cleared after use)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="indie_author_profile")
@@ -259,9 +258,7 @@ class IndieEbook(Base):
     last_overlay_at = Column(DateTime(timezone=True), nullable=True)
     overlay_history = Column(JSON, default=list)  # List of all overlay operations
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     author = relationship("IndieAuthor", back_populates="ebooks")
@@ -314,8 +311,7 @@ class EbookSubmissionReview(Base):
     ai_analysis = Column(JSON, nullable=True)  # Structured AI analysis data
     flagged_content = Column(JSON, nullable=True)  # Specific content flagged
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     ebook = relationship("IndieEbook", back_populates="reviews")
@@ -355,7 +351,7 @@ class IndieEbookBorrow(Base):
     # Rating (optional, after return)
     rating = Column(Integer, nullable=True)  # 1-5 stars
     review_text = Column(Text, nullable=True)  # Optional review comments
-    review_created_at = Column(DateTime(timezone=True), nullable=True)
+    review_, nullable=True)
 
     # Deletion tracking (soft delete for reviews)
     is_review_deleted = Column(Boolean, default=False, index=True)
@@ -363,8 +359,7 @@ class IndieEbookBorrow(Base):
     review_deleted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     deletion_reason = Column(String(500), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     ebook = relationship("IndieEbook", back_populates="borrows")
@@ -410,8 +405,7 @@ class IndieEbookWaitlist(Base):
     notified_at = Column(DateTime(timezone=True), nullable=True)
     notification_expires_at = Column(DateTime(timezone=True), nullable=True)  # Time to claim
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     ebook = relationship("IndieEbook")
@@ -444,8 +438,7 @@ class IndieEbookVersion(Base):
     # Optional change description
     change_reason = Column(String(500), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     ebook = relationship("IndieEbook", back_populates="versions")
@@ -469,9 +462,7 @@ class PublicDomainHash(Base):
     file_hash = Column(String(64), unique=True, nullable=False, index=True)
     title = Column(String(500), nullable=False)
     author = Column(String(255), nullable=True)
-    source = Column(String(100), nullable=True)  # e.g., "Project Gutenberg"
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    source = Column(String(100), nullable=True)  # e.g., "Project Gutenberg", server_default=func.now())
 
 
 # ============================================================================
@@ -514,9 +505,7 @@ class RoyaltyTransaction(Base):
     # Notes (for audit trail)
     notes = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     author = relationship("IndieAuthor")
@@ -544,9 +533,7 @@ class AuthorBalance(Base):
     total_transactions = Column(Integer, default=0, nullable=False)
     total_checkouts = Column(Integer, default=0, nullable=False)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
     last_payout_date = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -579,9 +566,7 @@ class AuthorPayoutHistory(Base):
     transaction_count = Column(Integer, default=1)  # How many checkouts rolled up
     notes = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     author = relationship("IndieAuthor")
@@ -622,9 +607,7 @@ class AuthorPayoutSettings(Base):
     # Contact
     notification_email = Column(String(255), nullable=True)  # Override user email if different
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     author = relationship("IndieAuthor")

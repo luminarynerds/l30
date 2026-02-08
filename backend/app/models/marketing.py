@@ -1,5 +1,6 @@
 """
 Marketing Communication Models
+from app.models.mixins import TimestampMixin
 
 Handles:
 - Newsletter subscriptions with patron account integration
@@ -38,7 +39,7 @@ from ..core.database import Base
 # =============================================================================
 
 
-class NewsletterFrequency(str, Enum):
+class NewsletterFrequency(str, Enum, TimestampMixin):
     """Newsletter delivery frequency options"""
     WEEKLY = "weekly"
     BIWEEKLY = "biweekly"
@@ -158,9 +159,7 @@ class NewsletterSubscription(Base):
     mailchimp_last_synced = Column(DateTime(timezone=True), nullable=True)
     mailchimp_error = Column(Text, nullable=True)
 
-    # Tracking
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Tracking, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", back_populates="newsletter_subscription")
@@ -230,10 +229,7 @@ class InterestCategory(Base):
 
     # Status
     is_active = Column(Boolean, default=True, nullable=False, index=True)
-    display_order = Column(Integer, default=0, nullable=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    display_order = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     parent = relationship("InterestCategory", remote_side=[id])
@@ -325,10 +321,7 @@ class NewArrivalAlert(Base):
     items_alerted_ids = Column(JSON, nullable=True)  # Track which items already alerted
 
     # Unsubscribe token for this specific alert
-    unsubscribe_token = Column(String(64), nullable=False, unique=True, index=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    unsubscribe_token = Column(String(64), nullable=False, unique=True, index=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -380,8 +373,7 @@ class EmailUnsubscribeToken(Base):
     email_type = Column(String(50), nullable=False)  # newsletter, alert, notification
     email_category = Column(String(100), nullable=True)  # Specific category if applicable
 
-    # Tracking
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Tracking, server_default=func.now())
     used_at = Column(DateTime(timezone=True), nullable=True)
 
     # Expiry (optional - tokens can be long-lived for CAN-SPAM)
@@ -448,9 +440,7 @@ class MarketingCampaign(Base):
     bounces_count = Column(Integer, default=0)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User")
@@ -488,9 +478,7 @@ class CampaignRecipient(Base):
     clicked_at = Column(DateTime(timezone=True), nullable=True)
 
     # Unsubscribe token for this specific send
-    unsubscribe_token = Column(String(64), nullable=False, index=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    unsubscribe_token = Column(String(64), nullable=False, index=True), server_default=func.now())
 
     __table_args__ = (
         UniqueConstraint("campaign_id", "email", name="uq_campaign_recipient"),

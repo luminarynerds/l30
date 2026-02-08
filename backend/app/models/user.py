@@ -1,5 +1,6 @@
 from enum import Enum
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
@@ -13,7 +14,7 @@ from ..core.database import Base
 COPPA_AGE_THRESHOLD = 13
 
 
-class UserRole(str, Enum):
+class UserRole(str, Enum, TimestampMixin):
     SUPER_ADMIN = "SUPER_ADMIN"
     ADMIN = "ADMIN"
     DIRECTOR = "DIRECTOR"  # Library Director - access to sensitive operations
@@ -211,10 +212,7 @@ class User(Base):
     # For staff: which branch they primarily work at
     work_branch_id = Column(
         Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
-    )
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     # NOTE: Using lazy="select" on relationships that could form circular reference chains
@@ -436,8 +434,7 @@ class RefreshToken(Base):
     )
     token = Column(String(255), unique=True, nullable=False, index=True)
     device_info = Column(String(255), nullable=True)
-    ip_address = Column(String(45), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    ip_address = Column(String(45), nullable=True), server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=False)
     revoked_at = Column(DateTime(timezone=True), nullable=True)
     last_active_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -463,8 +460,7 @@ class PasswordHistory(Base):
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    password_hash = Column(String(255), nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    password_hash = Column(String(255), nullable=False), server_default=func.now())
 
     # Relationships
     user = relationship("User", back_populates="password_history")

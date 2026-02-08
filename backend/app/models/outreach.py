@@ -1,5 +1,6 @@
 """
 Outreach Program Tracking models for school/organization partnerships,
+from app.models.mixins import TimestampMixin
 classroom checkouts, deposits, visit scheduling, and institutional cards.
 """
 
@@ -20,7 +21,7 @@ from ..core.database import Base
 # Enums
 # =============================================================================
 
-class PartnerType(str, Enum):
+class PartnerType(str, Enum, TimestampMixin):
     """Type of outreach partner organization."""
     SCHOOL = "school"
     DAYCARE = "daycare"
@@ -184,9 +185,7 @@ class OutreachPartner(Base):
     custom_fields = Column(JSONB, default=dict)  # Organization-specific data
 
     # Audit fields
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -245,10 +244,7 @@ class OutreachPartnerContact(Base):
     receives_notifications = Column(Boolean, default=True)
     preferred_contact_method = Column(String(50))  # email, phone, text
 
-    notes = Column(Text)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="contacts")
@@ -305,9 +301,7 @@ class OutreachDeposit(Base):
 
     # Audit
     collected_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    refunded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    refunded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="deposits")
@@ -438,9 +432,7 @@ class OutreachVisit(Base):
     parent_visit_id = Column(Integer, ForeignKey("outreach_visits.id", ondelete="SET NULL"))
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="visits")
@@ -517,9 +509,7 @@ class InstitutionalCard(Base):
     notes = Column(Text)
 
     # Audit
-    issued_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    issued_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="institutional_cards")
@@ -575,9 +565,7 @@ class InstitutionalCheckout(Base):
     returned_at = Column(DateTime(timezone=True))
 
     # Status
-    status = Column(String(50), default="active")  # active, returned, lost, damaged
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    status = Column(String(50), default="active")  # active, returned, lost, damaged, server_default=func.now())
 
     # Relationships
     card = relationship("InstitutionalCard", back_populates="checkouts")
@@ -653,9 +641,7 @@ class BulkCheckout(Base):
     return_notes = Column(Text)
 
     # Audit
-    processed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    processed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="bulk_checkouts")
@@ -712,10 +698,7 @@ class BulkCheckoutItem(Base):
 
     # Fine/replacement
     replacement_cost = Column(Float)
-    fine_amount = Column(Float, default=0.0)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    fine_amount = Column(Float, default=0.0), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     bulk_checkout = relationship("BulkCheckout", back_populates="items")
@@ -865,9 +848,7 @@ class OutreachNotificationTemplate(Base):
 
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -933,8 +914,7 @@ class OutreachNotificationLog(Base):
 
     # Audit
     triggered_by = Column(String(50))  # scheduler, manual, api
-    triggered_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    triggered_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now())
 
     # Relationships
     template = relationship("OutreachNotificationTemplate")

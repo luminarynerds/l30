@@ -1,5 +1,6 @@
 """
 Vector Embedding Models for AI-Powered Semantic Search
+from app.models.mixins import TimestampMixin
 
 Supports:
 - Text embeddings with pgvector storage (real Vector columns)
@@ -35,7 +36,7 @@ from pgvector.sqlalchemy import Vector
 from ..core.database import Base
 
 
-class EntityType(str, Enum):
+class EntityType(str, Enum, TimestampMixin):
     """Types of entities that can have embeddings."""
     CATALOG_ITEM_TITLE = "catalog_item_title"
     CATALOG_ITEM_AUTHOR = "catalog_item_author"
@@ -105,9 +106,7 @@ class TextEmbedding(Base):
     error_message = Column(Text, nullable=True)
     retry_count = Column(Integer, nullable=False, default=0)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     __table_args__ = (
         UniqueConstraint("entity_type", "entity_id", "text_hash", name="unique_entity_embedding"),
@@ -168,9 +167,7 @@ class AuthorEmbedding(Base):
     is_generated = Column(Boolean, nullable=False, default=False, index=True)
     generated_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     __table_args__ = (
         Index(
@@ -223,8 +220,7 @@ class HiddenGemScore(Base):
     gem_score = Column(Float, nullable=False, default=0.0, index=True)  # higher = more hidden gem
 
     # Recalculation tracking
-    last_calculated_at = Column(DateTime(timezone=True), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    last_calculated_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now(), nullable=False)
 
     __table_args__ = (
         UniqueConstraint("entity_type", "entity_id", name="unique_gem_entity"),
@@ -276,9 +272,7 @@ class EmbeddingMetadata(Base):
     completed_at = Column(DateTime(timezone=True), nullable=True)
     error_message = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     @property
     def progress_percent(self) -> float:
@@ -326,8 +320,7 @@ class SemanticSearchCache(Base):
     expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
     hit_count = Column(Integer, nullable=False, default=0)
 
-    # Timestamp
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Timestamp, server_default=func.now())
 
     __table_args__ = (
         UniqueConstraint("query_hash", "search_type", name="unique_search_query_cache"),

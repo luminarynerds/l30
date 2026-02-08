@@ -1,5 +1,6 @@
 """
 Series Management Models
+from app.models.mixins import TimestampMixin
 
 Comprehensive series management features for LSC:
 - Explicit reading order for series books
@@ -39,7 +40,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class SeriesType(str, Enum):
+class SeriesType(str, Enum, TimestampMixin):
     """Type of book series."""
     main_series = "main_series"  # Primary book series
     subseries = "subseries"      # Part of a larger series
@@ -130,9 +131,7 @@ class SeriesReadingOrder(Base):
     verified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     verified_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     work = relationship("BibframeWork")
@@ -188,9 +187,7 @@ class PatronReadingHistory(Base):
     format_read = Column(String(50), nullable=True)  # print, ebook, audiobook
     source = Column(String(100), nullable=True)  # library, purchased, borrowed
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -246,8 +243,7 @@ class SeriesCompletion(Base):
 
     # Timestamps
     started_date = Column(DateTime(timezone=True), server_default=func.now())
-    completed_date = Column(DateTime(timezone=True), nullable=True)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    completed_date = Column(DateTime(timezone=True), nullable=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -307,9 +303,7 @@ class SeriesWaitlist(Base):
         nullable=True
     )
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -369,9 +363,7 @@ class SeriesRecommendation(Base):
     added_to_wishlist = Column(Boolean, default=False, nullable=False)
     started_series = Column(Boolean, default=False, nullable=False)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -426,9 +418,7 @@ class SeriesNotificationRule(Base):
     # Administrative
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])

@@ -1,5 +1,6 @@
 """Community features - staff bios, Ernie sightings, cookie of the week."""
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import (Boolean, Column, Date, DateTime, ForeignKey, Integer,
                         String, Text)
 from sqlalchemy.sql import func
@@ -7,7 +8,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class StaffBio(Base):
+class StaffBio(Base, TimestampMixin):
     """
     Staff Biography - introduce library staff to the community.
 
@@ -40,12 +41,8 @@ class StaffBio(Base):
     # Link to user account (optional)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
-    # Audit
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(
-        DateTime(timezone=True),
+    # Audit, server_default=func.now(), nullable=False
+    ),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
@@ -78,9 +75,7 @@ class ErnieSighting(Base):
     # Optional photo
     photo_url = Column(String(500), nullable=True)
 
-    # Metadata
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+    # Metadata, server_default=func.now(), nullable=False
     )
 
     def __repr__(self) -> str:
@@ -116,9 +111,7 @@ class CookieOfTheWeek(Base):
         Boolean, default=False, nullable=False
     )  # Grandma's recipe
 
-    # Metadata
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+    # Metadata, server_default=func.now(), nullable=False
     )
 
     def __repr__(self) -> str:

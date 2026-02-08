@@ -1,5 +1,6 @@
 """Room and RoomReservation models for the library room reservation system."""
 
+from app.models.mixins import TimestampMixin
 from datetime import datetime
 from enum import Enum
 
@@ -13,7 +14,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RoomType(str, Enum):
+class RoomType(str, Enum, TimestampMixin):
     """Type of room - determines approval workflow."""
     study_room = "study_room"  # Auto-approved
     meeting_room = "meeting_room"  # Requires staff approval
@@ -95,9 +96,7 @@ class Room(Base):
     # Status
     is_active = Column(Boolean, default=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     reservations = relationship("RoomReservation", back_populates="room", lazy="dynamic")
@@ -197,9 +196,7 @@ class RoomReservation(Base):
     queue_position = Column(Integer, nullable=True)  # Position in queue if waiting
     occupancy_sensor_active = Column(Boolean, default=False)  # Sensor detected occupancy
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     room = relationship("Room", back_populates="reservations")
@@ -256,9 +253,7 @@ class RoomEquipment(Base):
     requires_staff_setup = Column(Boolean, default=False)
     setup_instructions = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
 
 class RoomWaitlistStatus(str, Enum):
@@ -300,8 +295,7 @@ class RoomWaitlist(Base):
     # Notification tracking
     notified_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Timestamps, server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=False)  # Auto-expire after 7 days
 
     # Relationships
@@ -341,9 +335,7 @@ class RoomPrepNote(Base):
     completed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     reservation = relationship("RoomReservation", backref="prep_notes")

@@ -1,5 +1,6 @@
 """
 Weeding models for Little Schitt Creek Library.
+from app.models.mixins import TimestampMixin
 WeedingCandidate
 """
 
@@ -15,7 +16,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class WeedingStatus(str, enum.Enum):
+class WeedingStatus(str, enum.Enum, TimestampMixin):
     """Status of items in the weeding workflow"""
 
     CANDIDATE = "candidate"
@@ -111,11 +112,8 @@ class WeedingCandidate(Base):
     disposal_notes = Column(Text)
     disposal_recipient = Column(Text)  # Who received it (donation, sale, etc.)
 
-    # Metadata
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now(), nullable=False
+    ), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships

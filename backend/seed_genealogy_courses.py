@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 from app.core.config import get_settings
-from app.models.genealogy import GenealogyTrainingCourse, CourseLevel
+from app.models.genealogy import GenealogyTrainingCourse
 
 settings = get_settings()
 

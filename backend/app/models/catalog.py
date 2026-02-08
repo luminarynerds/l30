@@ -1,5 +1,6 @@
 from enum import Enum
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import Column, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
@@ -9,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ItemType(str, Enum):
+class ItemType(str, Enum, TimestampMixin):
     book = "book"
     audiobook = "audiobook"
     ebook = "ebook"
@@ -188,10 +189,7 @@ class CatalogItem(Base):
         SQLEnum(SensitivityLevel, name="sensitivitylevel", create_type=False),
         default=SensitivityLevel.PUBLIC,
         nullable=False,
-    )
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships with cascade delete for related records
     favorites = relationship(
