@@ -1,0 +1,37 @@
+{
+  "$comment": "Auto-generated from app.schemas.circulation.HoldAgingBracket. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "description": "Count of holds in a specific time bracket.",
+  "properties": {
+    "bracket_label": {
+      "title": "Bracket Label",
+      "type": "string"
+    },
+    "count": {
+      "title": "Count",
+      "type": "integer"
+    },
+    "max_days": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Max Days"
+    },
+    "min_days": {
+      "title": "Min Days",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "bracket_label",
+    "min_days",
+    "max_days",
+    "count"
+  ],
+  "title": "HoldAgingBracket",
+  "type": "object"
+}
