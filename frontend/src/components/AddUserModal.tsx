@@ -3,7 +3,7 @@ import { Loader2, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { createUser, type CreateUserData } from '../api/staff-api'
 import { useAuth } from '../contexts/AuthContext'
-import { AccessibleModal } from './training/AccessibleModal'
+import { Modal } from './ui/Modal'
 
 interface AddUserModalProps {
   isOpen: boolean
@@ -101,7 +101,7 @@ export default function AddUserModal({
   }
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="Add New User"
@@ -266,6 +266,6 @@ export default function AddUserModal({
               </button>
             </div>
           </form>
-    </AccessibleModal>
+    </Modal>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { X, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { Modal } from '../ui/Modal'
 
 interface GenerateReportModalProps {
   onClose: () => void
@@ -37,114 +38,106 @@ export default function GenerateReportModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg max-w-md w-full mx-4">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-bold text-gray-900">Generate Annual Report</h2>
-          <button
-            onClick={onClose}
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Generate Annual Report"
+      size="md"
+      dismissible={!isLoading}
+    >
+      {/* Form */}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Fiscal Year */}
+        <div>
+          <label htmlFor="fiscalYear" className="block text-sm font-medium text-gray-700 mb-2">
+            Fiscal Year *
+          </label>
+          <select
+            id="fiscalYear"
+            value={fiscalYear}
+            onChange={(e) => setFiscalYear(parseInt(e.target.value))}
             disabled={isLoading}
-            className="text-gray-500 hover:text-gray-700"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
           >
-            <X className="w-5 h-5" />
-          </button>
+            {fiscalYears.map((year) => (
+              <option key={year} value={year}>
+                FY{year}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-gray-500 mt-1">
+            Standard fiscal year runs July - June
+          </p>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {/* Fiscal Year */}
-          <div>
-            <label htmlFor="fiscalYear" className="block text-sm font-medium text-gray-700 mb-2">
-              Fiscal Year *
-            </label>
-            <select
-              id="fiscalYear"
-              value={fiscalYear}
-              onChange={(e) => setFiscalYear(parseInt(e.target.value))}
-              disabled={isLoading}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
-            >
-              {fiscalYears.map((year) => (
-                <option key={year} value={year}>
-                  FY{year}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-gray-500 mt-1">
-              Standard fiscal year runs July - June
-            </p>
-          </div>
+        {/* State Code */}
+        <div>
+          <label htmlFor="stateCode" className="block text-sm font-medium text-gray-700 mb-2">
+            State *
+          </label>
+          <select
+            id="stateCode"
+            value={stateCode}
+            onChange={(e) => setStateCode(e.target.value)}
+            disabled={isLoading}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+          >
+            {states.map((state) => (
+              <option key={state.code} value={state.code}>
+                {state.name}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          {/* State Code */}
-          <div>
-            <label htmlFor="stateCode" className="block text-sm font-medium text-gray-700 mb-2">
-              State *
-            </label>
-            <select
-              id="stateCode"
-              value={stateCode}
-              onChange={(e) => setStateCode(e.target.value)}
-              disabled={isLoading}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
-            >
-              {states.map((state) => (
-                <option key={state.code} value={state.code}>
-                  {state.name}
-                </option>
-              ))}
-            </select>
-          </div>
+        {/* Library Name */}
+        <div>
+          <label
+            htmlFor="libraryName"
+            className="block text-sm font-medium text-gray-700 mb-2"
+          >
+            Library Name *
+          </label>
+          <input
+            id="libraryName"
+            type="text"
+            value={libraryName}
+            onChange={(e) => setLibraryName(e.target.value)}
+            disabled={isLoading}
+            placeholder="Enter library name"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+          />
+        </div>
 
-          {/* Library Name */}
-          <div>
-            <label
-              htmlFor="libraryName"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
-              Library Name *
-            </label>
-            <input
-              id="libraryName"
-              type="text"
-              value={libraryName}
-              onChange={(e) => setLibraryName(e.target.value)}
-              disabled={isLoading}
-              placeholder="Enter library name"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
-            />
-          </div>
+        {/* Info Box */}
+        <div className="bg-blue-50 border border-blue-200 rounded p-3">
+          <p className="text-sm text-blue-800">
+            <strong>Auto-populated fields:</strong> The system will automatically aggregate:
+            circulation, patrons, collection, programs, finance, staff, facility, and technology
+            data.
+          </p>
+        </div>
 
-          {/* Info Box */}
-          <div className="bg-blue-50 border border-blue-200 rounded p-3">
-            <p className="text-sm text-blue-800">
-              <strong>Auto-populated fields:</strong> The system will automatically aggregate:
-              circulation, patrons, collection, programs, finance, staff, facility, and technology
-              data.
-            </p>
-          </div>
-
-          {/* Actions */}
-          <div className="flex gap-3 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isLoading}
-              className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {isLoading ? 'Generating...' : 'Generate Report'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        {/* Actions */}
+        <div className="flex gap-3 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isLoading}
+            className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+            {isLoading ? 'Generating...' : 'Generate Report'}
+          </button>
+        </div>
+      </form>
+    </Modal>
   )
 }

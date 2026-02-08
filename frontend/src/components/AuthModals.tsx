@@ -1,11 +1,11 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
-import { X, Eye, EyeOff, Loader2, CheckCircle, CreditCard, Mail } from 'lucide-react'
-import FocusTrap from 'focus-trap-react'
+import { useState, useCallback } from 'react'
+import { Eye, EyeOff, Loader2, CheckCircle, CreditCard, Mail } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { validateEmailLogin, validateCardLogin, validateRegistration } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
 import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnifiedAccessibility'
+import { Modal } from './ui/Modal'
 import ConfirmDialog from './ConfirmDialog'
 
 interface AuthModalsProps {
@@ -22,7 +22,6 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const [libraryCard, setLibraryCard] = useState('')
-  const previousActiveElement = useRef<HTMLElement | null>(null)
 
   const { login, register } = useAuth()
 
@@ -30,24 +29,6 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
   // Using unified hook that works with UnifiedAccessibilityProvider
   const { settings } = useUnifiedAccessibility()
   const reduceMotion = settings.sensory?.reduceMotion || false
-
-  // Store the previously focused element and restore on close
-  useEffect(() => {
-    if (isOpen) {
-      previousActiveElement.current = document.activeElement as HTMLElement
-    }
-  }, [isOpen])
-
-  // Restore focus when modal closes
-  const handleClose = useCallback(() => {
-    onClose()
-    // Restore focus after modal animation completes
-    setTimeout(() => {
-      if (previousActiveElement.current && typeof previousActiveElement.current.focus === 'function') {
-        previousActiveElement.current.focus()
-      }
-    }, 0)
-  }, [onClose])
 
   const [loginData, setLoginData] = useState({
     email: '',
@@ -66,8 +47,6 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
   })
 
   const [confirmClose, setConfirmClose] = useState(false)
-
-  if (!isOpen) return null
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -96,7 +75,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
       }
       setSuccess(true)
       setTimeout(() => {
-        handleClose()
+        onClose()
         setSuccess(false)
       }, AUTH_CONFIG.TIMEOUTS.MODAL_SUCCESS)
     } catch (_err) {
@@ -126,7 +105,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
       // Get library card from the registered user response
       setLibraryCard(newUser.library_card || '')
       setTimeout(() => {
-        handleClose()
+        onClose()
         setSuccess(false)
       }, AUTH_CONFIG.TIMEOUTS.MODAL_SUCCESS)
     } catch (_err) {
@@ -137,79 +116,39 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
     }
   }
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      // Only close if form is empty
-      const hasContent = mode === 'login'
-        ? loginData.email || loginData.password || loginData.card || loginData.pin
-        : Object.values(registerData).some(v => v)
+  const handleDismiss = useCallback(() => {
+    // Check for unsaved content before closing
+    const hasContent = mode === 'login'
+      ? loginData.email || loginData.password || loginData.card || loginData.pin
+      : Object.values(registerData).some(v => v)
 
-      if (!hasContent) {
-        handleClose()
-      } else {
-        setConfirmClose(true)
-      }
+    if (!hasContent) {
+      onClose()
+    } else {
+      setConfirmClose(true)
     }
-  }
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      // Check for unsaved content before closing
-      const hasContent = mode === 'login'
-        ? loginData.email || loginData.password || loginData.card || loginData.pin
-        : Object.values(registerData).some(v => v)
-
-      if (!hasContent) {
-        handleClose()
-      } else {
-        setConfirmClose(true)
-      }
-    }
-  }
+  }, [mode, loginData, registerData, onClose])
 
   const handleConfirmClose = () => {
     setConfirmClose(false)
-    handleClose()
+    onClose()
   }
 
   const handleCancelClose = () => {
     setConfirmClose(false)
   }
 
-  return (
-    <FocusTrap
-      active={isOpen}
-      focusTrapOptions={{
-        initialFocus: false,
-        allowOutsideClick: false,
-        escapeDeactivates: false, // We handle Escape manually
-      }}
-    >
-      <div
-        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-        onClick={handleBackdropClick}
-        onKeyDown={handleKeyDown}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="auth-modal-title"
-      >
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 id="auth-modal-title" className="text-2xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-            {success
-              ? (mode === 'login' ? 'Welcome Back!' : 'Welcome to Little Schitt Creek Library!')
-              : (mode === 'login' ? 'Sign In' : 'Create Your Account')}
-          </h2>
-          <button
-            onClick={handleClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
-            aria-label="Close"
-          >
-            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
-          </button>
-        </div>
+  const modalTitle = success
+    ? (mode === 'login' ? 'Welcome Back!' : 'Welcome to Little Schitt Creek Library!')
+    : (mode === 'login' ? 'Sign In' : 'Create Your Account')
 
+  return (
+    <>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleDismiss}
+      title={modalTitle}
+    >
         {/* Success State */}
         {success && (
           <div className="p-8 text-center">
@@ -242,7 +181,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
         {/* Forms */}
         {!success && (
-          <div className="p-6">
+          <div>
             {mode === 'login' ? (
               <form onSubmit={handleLoginSubmit} className="space-y-6">
                 {/* Login Method Tabs */}
@@ -605,19 +544,18 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
             )}
           </div>
         )}
-        </div>
+    </Modal>
 
-        <ConfirmDialog
-          isOpen={confirmClose}
-          title="Leave without saving?"
-          message="You've started entering some information. Are you sure you want to close? Your progress will be lost."
-          confirmText="Leave anyway"
-          cancelText="Stay and continue"
-          confirmVariant="warning"
-          onConfirm={handleConfirmClose}
-          onCancel={handleCancelClose}
-        />
-      </div>
-    </FocusTrap>
+    <ConfirmDialog
+      isOpen={confirmClose}
+      title="Leave without saving?"
+      message="You've started entering some information. Are you sure you want to close? Your progress will be lost."
+      confirmText="Leave anyway"
+      cancelText="Stay and continue"
+      confirmVariant="warning"
+      onConfirm={handleConfirmClose}
+      onCancel={handleCancelClose}
+    />
+    </>
   )
 }

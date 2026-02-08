@@ -10,7 +10,7 @@ import {
   FileX, HelpCircle, ClipboardList
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { Modal } from "../components/Modal"
+import { Modal } from "../components/ui/Modal"
 import {
   // Lost items
   listLostItems, processFoundItem, writeOffLostItem, autoConvertOverdueToLost,
@@ -1134,7 +1134,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Modals */}
           {/* Found Item Modal */}
           {showFoundModal && selectedLostItem && (
-            <Modal isOpen onClose={() => { setShowFoundModal(false); setSelectedLostItem(null) }} title="Mark Item as Found" size="sm">
+            <Modal isOpen onClose={() => { setShowFoundModal(false); setSelectedLostItem(null) }} title="Mark Item as Found" size="md">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Item: <strong>{selectedLostItem.item_title || `Item #${selectedLostItem.item_copy_id}`}</strong>
                 </p>
@@ -1188,7 +1188,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
 
           {/* Write Off Modal */}
           {showWriteOffModal && selectedLostItem && (
-            <Modal isOpen onClose={() => { setShowWriteOffModal(false); setSelectedLostItem(null) }} title="Write Off Lost Item" size="sm">
+            <Modal isOpen onClose={() => { setShowWriteOffModal(false); setSelectedLostItem(null) }} title="Write Off Lost Item" size="md">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Item: <strong>{selectedLostItem.item_title || `Item #${selectedLostItem.item_copy_id}`}</strong>
                 </p>
@@ -1230,7 +1230,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
 
           {/* Send to Mending Modal */}
           {showMendingModal && selectedDamagedItem && (
-            <Modal isOpen onClose={() => { setShowMendingModal(false); setSelectedDamagedItem(null) }} title="Send to Mending Queue" size="sm">
+            <Modal isOpen onClose={() => { setShowMendingModal(false); setSelectedDamagedItem(null) }} title="Send to Mending Queue" size="md">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Item: <strong>{selectedDamagedItem.item_title || `Item #${selectedDamagedItem.item_copy_id}`}</strong>
                 </p>
@@ -1273,7 +1273,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
 
           {/* Resolve Claim Modal */}
           {showResolveClaimModal && selectedClaim && (
-            <Modal isOpen onClose={() => { setShowResolveClaimModal(false); setSelectedClaim(null) }} title="Resolve Claim" size="sm">
+            <Modal isOpen onClose={() => { setShowResolveClaimModal(false); setSelectedClaim(null) }} title="Resolve Claim" size="md">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Item: <strong>{selectedClaim.item_title || `Item #${selectedClaim.item_copy_id}`}</strong><br />
                   Patron: <strong>{selectedClaim.patron_name}</strong>
@@ -1338,7 +1338,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
 
           {/* Auto-Convert Modal */}
           {showAutoConvertModal && (
-            <Modal isOpen onClose={() => setShowAutoConvertModal(false)} title="Auto-Convert Overdue Items" size="sm">
+            <Modal isOpen onClose={() => setShowAutoConvertModal(false)} title="Auto-Convert Overdue Items" size="md">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Automatically mark items as lost if they have been overdue for a specified number of days.
                 </p>
@@ -1394,7 +1394,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
 
           {/* Bulk Write-Off Modal */}
           {showBulkWriteOffModal && (
-            <Modal isOpen onClose={() => { setShowBulkWriteOffModal(false); setSelectedLostItems([]); setLastSelectedLostIndex(null) }} title="Bulk Write-Off Lost Items" size="md">
+            <Modal isOpen onClose={() => { setShowBulkWriteOffModal(false); setSelectedLostItems([]); setLastSelectedLostIndex(null) }} title="Bulk Write-Off Lost Items" size="lg">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Select items to write off from the lost items list, then use this modal to process them.
                 </p>
@@ -1473,7 +1473,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
 
           {/* Bulk Assign Modal */}
           {showBulkAssignModal && (
-            <Modal isOpen onClose={() => { setShowBulkAssignModal(false); setSelectedMendingItems([]); setLastSelectedMendingIndex(null) }} title="Bulk Assign Mending Queue" size="md">
+            <Modal isOpen onClose={() => { setShowBulkAssignModal(false); setSelectedMendingItems([]); setLastSelectedMendingIndex(null) }} title="Bulk Assign Mending Queue" size="lg">
                 {mendingData?.items && mendingData.items.filter(i => !i.is_completed).length > 0 ? (
                   <>
                     <div className="max-h-60 overflow-y-auto border border-lsc-border dark:border-earth-600 rounded-lg mb-4">

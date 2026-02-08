@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2, CheckCircle } from 'lucide-react'
 import { registerForProgram, type ReadingProgram, type ReadingRegistrationCreate } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
-import { AccessibleModal } from './training/AccessibleModal'
+import { Modal } from './ui/Modal'
 
 interface ProgramRegistrationModalProps {
   program: ReadingProgram
@@ -41,7 +41,7 @@ export default function ProgramRegistrationModal({
   }
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={true}
       onClose={onClose}
       title={success ? 'Welcome to the Program!' : 'Join Program'}
@@ -160,6 +160,6 @@ export default function ProgramRegistrationModal({
             </>
           )}
       </div>
-    </AccessibleModal>
+    </Modal>
   )
 }

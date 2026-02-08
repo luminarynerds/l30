@@ -9,7 +9,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { Bell, Loader2, Send, Mail, MessageSquare, AlertCircle } from 'lucide-react'
 import type { Patron } from '@/api/staff-api'
 import toast from 'react-hot-toast'
-import { AccessibleModal } from '../training/AccessibleModal'
+import { Modal } from '../ui/Modal'
 
 // ==================== Types ====================
 
@@ -181,7 +181,7 @@ export default function SendNotificationModal({
   const modalTitle = `Send Notification - ${patron.first_name} ${patron.last_name}`
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={modalTitle}
@@ -333,6 +333,6 @@ export default function SendNotificationModal({
                 )}
               </button>
       </form>
-    </AccessibleModal>
+    </Modal>
   )
 }

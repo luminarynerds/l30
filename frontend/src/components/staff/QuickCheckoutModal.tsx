@@ -10,7 +10,7 @@ import { ShoppingCart, Loader2, CheckCircle, AlertTriangle, Barcode } from 'luci
 import { staffCheckoutItem } from '@/api/staff-api'
 import type { Patron } from '@/api/staff-api'
 import toast from 'react-hot-toast'
-import { AccessibleModal } from '../training/AccessibleModal'
+import { Modal } from '../ui/Modal'
 
 // ==================== Types ====================
 
@@ -106,7 +106,7 @@ export default function QuickCheckoutModal({
   const modalTitle = `Quick Checkout - ${patron.first_name} ${patron.last_name}`
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={modalTitle}
@@ -216,6 +216,6 @@ export default function QuickCheckoutModal({
       <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
         <p>Tip: After checkout, focus returns to barcode input for continuous scanning</p>
       </div>
-    </AccessibleModal>
+    </Modal>
   )
 }

@@ -1,0 +1,134 @@
+import React, { useEffect, useRef, useCallback } from 'react'
+import FocusTrap from 'focus-trap-react'
+import { X } from 'lucide-react'
+
+export interface ModalProps {
+  isOpen: boolean
+  onClose: () => void
+  title?: string
+  children: React.ReactNode
+  footer?: React.ReactNode
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
+  dismissible?: boolean
+  className?: string
+}
+
+const sizeClasses: Record<string, string> = {
+  sm: 'max-w-sm',
+  md: 'max-w-md',
+  lg: 'max-w-lg',
+  xl: 'max-w-xl',
+  '2xl': 'max-w-2xl',
+}
+
+export function Modal({
+  isOpen,
+  onClose,
+  title,
+  children,
+  footer,
+  size = 'md',
+  dismissible = true,
+  className,
+}: ModalProps) {
+  const backdropRef = useRef<HTMLDivElement>(null)
+  const previousActiveElement = useRef<HTMLElement | null>(null)
+
+  // Store previous focus and restore on close
+  useEffect(() => {
+    if (isOpen) {
+      previousActiveElement.current = document.activeElement as HTMLElement
+    } else if (previousActiveElement.current) {
+      previousActiveElement.current.focus()
+      previousActiveElement.current = null
+    }
+  }, [isOpen])
+
+  // Lock body scroll
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
+
+  // Handle Escape key
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Escape' && dismissible) {
+        e.preventDefault()
+        onClose()
+      }
+    },
+    [dismissible, onClose]
+  )
+
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (dismissible && e.target === backdropRef.current) {
+      onClose()
+    }
+  }
+
+  if (!isOpen) return null
+
+  return (
+    <FocusTrap
+      active={isOpen}
+      focusTrapOptions={{
+        escapeDeactivates: false,
+        allowOutsideClick: true,
+        returnFocusOnDeactivate: true,
+        fallbackFocus: () => document.body,
+      }}
+    >
+      <div
+        ref={backdropRef}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+        onClick={handleBackdropClick}
+        onKeyDown={handleKeyDown}
+        role="presentation"
+      >
+        <div
+          className={`relative w-full bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-h-[90vh] overflow-y-auto ${sizeClasses[size] || sizeClasses.md} ${className || ''}`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={title ? 'modal-title' : undefined}
+        >
+          {title && (
+            <div className="flex items-center justify-between border-b border-lsc-border dark:border-earth-700 px-6 py-4 sticky top-0 bg-white dark:bg-earth-800 rounded-t-2xl z-10">
+              <h2
+                id="modal-title"
+                className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+              >
+                {title}
+              </h2>
+              {dismissible && (
+                <button
+                  onClick={onClose}
+                  className="p-2 rounded-full text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  aria-label="Close modal"
+                >
+                  <X aria-hidden="true" className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="p-6">{children}</div>
+
+          {footer && (
+            <div className="flex gap-3 p-6 border-t border-lsc-border dark:border-earth-700">
+              {footer}
+            </div>
+          )}
+        </div>
+      </div>
+    </FocusTrap>
+  )
+}
+
+export default Modal

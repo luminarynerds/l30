@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, GripVertical, Eye, Save, Loader2, ClipboardList } from 'lucide-react';
 import type { SkillAssessmentQuestion } from './types';
 import { skillsApi } from './api';
-import { AccessibleModal } from './AccessibleModal';
+import { Modal } from '../ui/Modal';
 import ConfirmDialog from '../ConfirmDialog';
 
 interface Props {
@@ -173,7 +173,7 @@ export const SkillAssessment: React.FC<Props> = ({
   if (!isOpen || !skillId) return null;
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="Assessment Builder"
@@ -429,6 +429,6 @@ export const SkillAssessment: React.FC<Props> = ({
         onConfirm={() => { if (deleteQuestionConfirm) handleDeleteQuestion(deleteQuestionConfirm.index) }}
         onCancel={() => setDeleteQuestionConfirm(null)}
       />
-    </AccessibleModal>
+    </Modal>
   );
 };

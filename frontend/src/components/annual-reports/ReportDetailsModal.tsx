@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Download, AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
+import { Download, AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   AnnualReport,
@@ -15,6 +15,7 @@ import {
   ValidationResponse,
 } from '../../api/annual-reports-api'
 import { useAuth } from '../../contexts/AuthContext'
+import { Modal } from '../ui/Modal'
 
 interface ReportDetailsModalProps {
   report: AnnualReport
@@ -99,307 +100,298 @@ export default function ReportDetailsModal({
     }
   }
 
+  const footerContent = (
+    <button
+      onClick={onClose}
+      className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+    >
+      Close
+    </button>
+  )
+
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg max-w-4xl w-full mx-4 max-h-96 overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-white">
-          <h2 className="text-2xl font-bold text-gray-900">
-            FY{report.fiscal_year} {report.state_code} Report
-          </h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex border-b sticky top-16 bg-white">
-          {(['overview', 'statistics', 'yoy', 'validation'] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-3 font-medium text-sm transition ${
-                activeTab === tab
-                  ? 'border-b-2 border-blue-600 text-blue-600'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
-            </button>
-          ))}
-        </div>
-
-        {/* Content */}
-        <div className="p-6">
-          {activeTab === 'overview' && (
-            <div className="space-y-6">
-              {/* Basic Info */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-600">Library Name</p>
-                  <p className="font-medium text-gray-900">{report.library_name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Library ID</p>
-                  <p className="font-medium text-gray-900">{report.library_id || 'N/A'}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Fiscal Year</p>
-                  <p className="font-medium text-gray-900">FY{report.fiscal_year}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">State</p>
-                  <p className="font-medium text-gray-900">{report.state_code}</p>
-                </div>
-              </div>
-
-              {/* Status */}
-              <div className="bg-blue-50 border border-blue-200 rounded p-4">
-                <div className="flex items-start gap-3">
-                  {report.is_validated ? (
-                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-                  )}
-                  <div>
-                    <p className="font-medium text-gray-900">
-                      Status: {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
-                    </p>
-                    <p className="text-sm text-gray-700 mt-1">
-                      {report.is_validated
-                        ? 'This report has been validated and is ready for submission.'
-                        : 'This report needs to be validated before submission.'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex gap-3">
-                {report.status !== 'submitted' && (
-                  <button
-                    onClick={handleValidate}
-                    disabled={isLoading}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center gap-2"
-                  >
-                    {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                    {report.is_validated ? 'Re-validate' : 'Validate Report'}
-                  </button>
-                )}
-                <button
-                  onClick={handleExportExcel}
-                  disabled={isExporting}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50 flex items-center gap-2"
-                >
-                  {isExporting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <Download className="w-4 h-4" />
-                  Export Excel
-                </button>
-                <button
-                  onClick={handleExportPdf}
-                  disabled={isExporting}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition disabled:opacity-50 flex items-center gap-2"
-                >
-                  {isExporting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <Download className="w-4 h-4" />
-                  Export PDF
-                </button>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'statistics' && (
-            <div className="space-y-6">
-              {/* Key Metrics */}
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-4">Key Performance Indicators</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <MetricCard
-                    label="Total Checkouts"
-                    value={formatNumber(report.total_checkouts)}
-                  />
-                  <MetricCard
-                    label="Total Patrons"
-                    value={formatNumber(report.total_registered_patrons)}
-                  />
-                  <MetricCard
-                    label="Active Patrons"
-                    value={formatNumber(report.active_patrons)}
-                  />
-                  <MetricCard
-                    label="Programs Offered"
-                    value={formatNumber(report.total_programs_offered)}
-                  />
-                  <MetricCard
-                    label="Program Attendance"
-                    value={formatNumber(report.total_program_attendance)}
-                  />
-                  <MetricCard label="Library Visits" value={formatNumber(report.total_library_visits)} />
-                  <MetricCard
-                    label="Items Owned"
-                    value={formatNumber(report.total_items_owned)}
-                  />
-                  <MetricCard
-                    label="Items Added"
-                    value={formatNumber(report.items_added_during_year)}
-                  />
-                </div>
-              </div>
-
-              {/* Financial */}
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-4">Financial Metrics</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <MetricCard
-                    label="Total Revenue"
-                    value={formatCurrency(report.total_operating_revenue)}
-                  />
-                  <MetricCard
-                    label="Total Expenditure"
-                    value={formatCurrency(report.total_operating_expenditure)}
-                  />
-                  <MetricCard
-                    label="Personnel Costs"
-                    value={formatCurrency(report.personnel_expenditure)}
-                  />
-                  <MetricCard
-                    label="Collection Costs"
-                    value={formatCurrency(report.collection_expenditure)}
-                  />
-                </div>
-              </div>
-
-              {/* Operational */}
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-4">Operational Metrics</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <MetricCard
-                    label="Total Staff FTE"
-                    value={report.total_staff_fte ? report.total_staff_fte.toFixed(2) : 'N/A'}
-                  />
-                  <MetricCard
-                    label="Hours Open/Year"
-                    value={formatNumber(report.total_hours_open_per_year)}
-                  />
-                  <MetricCard
-                    label="Building Sq Ft"
-                    value={formatNumber(report.building_square_footage)}
-                  />
-                  <MetricCard
-                    label="Public Computers"
-                    value={formatNumber(report.public_computer_stations)}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'yoy' && (
-            <div className="space-y-6">
-              {!yoyData ? (
-                <button
-                  onClick={handleLoadYoY}
-                  disabled={isLoading}
-                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Load Year-over-Year Comparison
-                </button>
-              ) : (
-                <>
-                  <h3 className="font-semibold text-gray-900">Growth Metrics</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <YoYCard
-                      label="Checkout Growth"
-                      value={formatPercent(yoyData.growth_percent.checkouts)}
-                      current={yoyData.current_year.total_checkouts}
-                      prior={yoyData.prior_year.total_checkouts}
-                    />
-                    <YoYCard
-                      label="Patron Growth"
-                      value={formatPercent(yoyData.growth_percent.patrons)}
-                      current={yoyData.current_year.total_patrons}
-                      prior={yoyData.prior_year.total_patrons}
-                    />
-                    <YoYCard
-                      label="Visit Growth"
-                      value={formatPercent(yoyData.growth_percent.visits)}
-                      current={yoyData.current_year.total_visits}
-                      prior={yoyData.prior_year.total_visits}
-                    />
-                    <YoYCard
-                      label="Program Growth"
-                      value={formatPercent(yoyData.growth_percent.programs)}
-                      current={yoyData.current_year.total_programs}
-                      prior={yoyData.prior_year.total_programs}
-                    />
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {activeTab === 'validation' && (
-            <div className="space-y-6">
-              {!validationData ? (
-                <button
-                  onClick={handleValidate}
-                  disabled={isLoading}
-                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Run Validation
-                </button>
-              ) : (
-                <>
-                  <div className="flex items-center gap-3 p-4 bg-blue-50 border border-blue-200 rounded">
-                    {validationData.is_valid ? (
-                      <>
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                        <p className="text-green-800">
-                          <strong>Valid:</strong> Report passes all validation rules
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <AlertCircle className="w-5 h-5 text-red-600" />
-                        <p className="text-red-800">
-                          <strong>Invalid:</strong> {validationData.error_count} error(s) found
-                        </p>
-                      </>
-                    )}
-                  </div>
-
-                  {validationData.errors.length > 0 && (
-                    <div>
-                      <h3 className="font-semibold text-gray-900 mb-3">Validation Errors</h3>
-                      <div className="space-y-2">
-                        {validationData.errors.map((error, idx) => (
-                          <div key={idx} className="bg-red-50 border border-red-200 rounded p-3">
-                            <p className="font-medium text-red-900">{error.field}</p>
-                            <p className="text-sm text-red-700 mt-1">{error.message}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="border-t p-4 flex justify-end gap-3">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={`FY${report.fiscal_year} ${report.state_code} Report`}
+      size="2xl"
+      footer={footerContent}
+    >
+      {/* Tabs */}
+      <div className="flex border-b -mx-6 px-6 -mt-2 mb-4">
+        {(['overview', 'statistics', 'yoy', 'validation'] as const).map((tab) => (
           <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`px-4 py-3 font-medium text-sm transition ${
+              activeTab === tab
+                ? 'border-b-2 border-blue-600 text-blue-600'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
           >
-            Close
+            {tab.charAt(0).toUpperCase() + tab.slice(1)}
           </button>
-        </div>
+        ))}
       </div>
-    </div>
+
+      {/* Content */}
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          {/* Basic Info */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <p className="text-sm text-gray-600">Library Name</p>
+              <p className="font-medium text-gray-900">{report.library_name}</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Library ID</p>
+              <p className="font-medium text-gray-900">{report.library_id || 'N/A'}</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Fiscal Year</p>
+              <p className="font-medium text-gray-900">FY{report.fiscal_year}</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">State</p>
+              <p className="font-medium text-gray-900">{report.state_code}</p>
+            </div>
+          </div>
+
+          {/* Status */}
+          <div className="bg-blue-50 border border-blue-200 rounded p-4">
+            <div className="flex items-start gap-3">
+              {report.is_validated ? (
+                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              )}
+              <div>
+                <p className="font-medium text-gray-900">
+                  Status: {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
+                </p>
+                <p className="text-sm text-gray-700 mt-1">
+                  {report.is_validated
+                    ? 'This report has been validated and is ready for submission.'
+                    : 'This report needs to be validated before submission.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-3">
+            {report.status !== 'submitted' && (
+              <button
+                onClick={handleValidate}
+                disabled={isLoading}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center gap-2"
+              >
+                {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                {report.is_validated ? 'Re-validate' : 'Validate Report'}
+              </button>
+            )}
+            <button
+              onClick={handleExportExcel}
+              disabled={isExporting}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50 flex items-center gap-2"
+            >
+              {isExporting && <Loader2 className="w-4 h-4 animate-spin" />}
+              <Download className="w-4 h-4" />
+              Export Excel
+            </button>
+            <button
+              onClick={handleExportPdf}
+              disabled={isExporting}
+              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition disabled:opacity-50 flex items-center gap-2"
+            >
+              {isExporting && <Loader2 className="w-4 h-4 animate-spin" />}
+              <Download className="w-4 h-4" />
+              Export PDF
+            </button>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'statistics' && (
+        <div className="space-y-6">
+          {/* Key Metrics */}
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-4">Key Performance Indicators</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <MetricCard
+                label="Total Checkouts"
+                value={formatNumber(report.total_checkouts)}
+              />
+              <MetricCard
+                label="Total Patrons"
+                value={formatNumber(report.total_registered_patrons)}
+              />
+              <MetricCard
+                label="Active Patrons"
+                value={formatNumber(report.active_patrons)}
+              />
+              <MetricCard
+                label="Programs Offered"
+                value={formatNumber(report.total_programs_offered)}
+              />
+              <MetricCard
+                label="Program Attendance"
+                value={formatNumber(report.total_program_attendance)}
+              />
+              <MetricCard label="Library Visits" value={formatNumber(report.total_library_visits)} />
+              <MetricCard
+                label="Items Owned"
+                value={formatNumber(report.total_items_owned)}
+              />
+              <MetricCard
+                label="Items Added"
+                value={formatNumber(report.items_added_during_year)}
+              />
+            </div>
+          </div>
+
+          {/* Financial */}
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-4">Financial Metrics</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <MetricCard
+                label="Total Revenue"
+                value={formatCurrency(report.total_operating_revenue)}
+              />
+              <MetricCard
+                label="Total Expenditure"
+                value={formatCurrency(report.total_operating_expenditure)}
+              />
+              <MetricCard
+                label="Personnel Costs"
+                value={formatCurrency(report.personnel_expenditure)}
+              />
+              <MetricCard
+                label="Collection Costs"
+                value={formatCurrency(report.collection_expenditure)}
+              />
+            </div>
+          </div>
+
+          {/* Operational */}
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-4">Operational Metrics</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <MetricCard
+                label="Total Staff FTE"
+                value={report.total_staff_fte ? report.total_staff_fte.toFixed(2) : 'N/A'}
+              />
+              <MetricCard
+                label="Hours Open/Year"
+                value={formatNumber(report.total_hours_open_per_year)}
+              />
+              <MetricCard
+                label="Building Sq Ft"
+                value={formatNumber(report.building_square_footage)}
+              />
+              <MetricCard
+                label="Public Computers"
+                value={formatNumber(report.public_computer_stations)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'yoy' && (
+        <div className="space-y-6">
+          {!yoyData ? (
+            <button
+              onClick={handleLoadYoY}
+              disabled={isLoading}
+              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              Load Year-over-Year Comparison
+            </button>
+          ) : (
+            <>
+              <h3 className="font-semibold text-gray-900">Growth Metrics</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <YoYCard
+                  label="Checkout Growth"
+                  value={formatPercent(yoyData.growth_percent.checkouts)}
+                  current={yoyData.current_year.total_checkouts}
+                  prior={yoyData.prior_year.total_checkouts}
+                />
+                <YoYCard
+                  label="Patron Growth"
+                  value={formatPercent(yoyData.growth_percent.patrons)}
+                  current={yoyData.current_year.total_patrons}
+                  prior={yoyData.prior_year.total_patrons}
+                />
+                <YoYCard
+                  label="Visit Growth"
+                  value={formatPercent(yoyData.growth_percent.visits)}
+                  current={yoyData.current_year.total_visits}
+                  prior={yoyData.prior_year.total_visits}
+                />
+                <YoYCard
+                  label="Program Growth"
+                  value={formatPercent(yoyData.growth_percent.programs)}
+                  current={yoyData.current_year.total_programs}
+                  prior={yoyData.prior_year.total_programs}
+                />
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'validation' && (
+        <div className="space-y-6">
+          {!validationData ? (
+            <button
+              onClick={handleValidate}
+              disabled={isLoading}
+              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              Run Validation
+            </button>
+          ) : (
+            <>
+              <div className="flex items-center gap-3 p-4 bg-blue-50 border border-blue-200 rounded">
+                {validationData.is_valid ? (
+                  <>
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <p className="text-green-800">
+                      <strong>Valid:</strong> Report passes all validation rules
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <AlertCircle className="w-5 h-5 text-red-600" />
+                    <p className="text-red-800">
+                      <strong>Invalid:</strong> {validationData.error_count} error(s) found
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {validationData.errors.length > 0 && (
+                <div>
+                  <h3 className="font-semibold text-gray-900 mb-3">Validation Errors</h3>
+                  <div className="space-y-2">
+                    {validationData.errors.map((error, idx) => (
+                      <div key={idx} className="bg-red-50 border border-red-200 rounded p-3">
+                        <p className="font-medium text-red-900">{error.field}</p>
+                        <p className="text-sm text-red-700 mt-1">{error.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </Modal>
   )
 }
 
