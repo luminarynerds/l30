@@ -63,8 +63,8 @@ export default defineConfig({
           if (id.includes('node_modules/date-fns')) {
             return 'vendor-date'
           }
-          // Small utility libs - clsx, tailwind-merge, dompurify
-          if (id.includes('node_modules/clsx') || id.includes('node_modules/tailwind-merge') || id.includes('node_modules/dompurify')) {
+          // Small utility libs - clsx, dompurify
+          if (id.includes('node_modules/clsx') || id.includes('node_modules/dompurify')) {
             return 'vendor-utils'
           }
           // Toast notifications
