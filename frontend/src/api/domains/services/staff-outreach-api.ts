@@ -10,7 +10,7 @@
  * - Reports, statistics, and audit functions
  * - Data export in CSV format
  */
-import api from './api';
+import api from '@/api/client';
 
 // ============================================================================
 // Types - Partner Related

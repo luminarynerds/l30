@@ -3,7 +3,7 @@
  * Handles all requests to the sharing analytics dashboard endpoints
  */
 
-import { API_BASE_URL } from '../constants/api';
+import { API_BASE_URL } from '../../../constants/api';
 
 export interface SharedResource {
   resource_id: number;

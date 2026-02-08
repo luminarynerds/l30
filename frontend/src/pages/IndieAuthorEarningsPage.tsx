@@ -18,14 +18,24 @@ import {
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
-import {
-  getAuthorEarnings,
-  getEarningsByEbook,
-  getAuthorTransactions,
-  type AuthorEarningsSummary,
-  type EarningsByEbook,
-  type RoyaltyTransaction,
-} from '@/services/indie-api'
+// TODO: Implement these functions in indie-api
+// import {
+//   getAuthorEarnings,
+//   getEarningsByEbook,
+//   getAuthorTransactions,
+//   type AuthorEarningsSummary,
+//   type EarningsByEbook,
+//   type RoyaltyTransaction,
+// } from '@/services/indie-api'
+
+// Stub types for now
+type AuthorEarningsSummary = any
+type EarningsByEbook = any
+type RoyaltyTransaction = any
+
+const getAuthorEarnings = () => Promise.resolve(null)
+const getEarningsByEbook = () => Promise.resolve(null)
+const getAuthorTransactions = () => Promise.resolve(null)
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200',
