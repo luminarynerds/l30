@@ -7,7 +7,7 @@ offline mode, data synchronization, emergency communications, and recovery proce
 from datetime import datetime
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from .auth import get_current_user
@@ -46,16 +46,16 @@ router = APIRouter(prefix="/emergency-operations", tags=["emergency-operations"]
 # ============ OFFLINE MODE ENDPOINTS ============
 
 @router.post("/offline-mode/activate", response_model=OfflineModeResponse)
-def activate_offline_mode(
+async def activate_offline_mode(
     data: OfflineModeCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Activate offline mode for library operations"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    offline_mode = OfflineModeService.activate_offline_mode(
+    offline_mode = await OfflineModeService.activate_offline_mode(
         db=db,
         reason=data.reason,
         affected_services=data.affected_services,
@@ -68,16 +68,16 @@ def activate_offline_mode(
 
 
 @router.post("/offline-mode/{mode_id}/deactivate", response_model=OfflineModeResponse)
-def deactivate_offline_mode(
+async def deactivate_offline_mode(
     mode_id: int,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Deactivate offline mode and prepare for synchronization"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    offline_mode = OfflineModeService.deactivate_offline_mode(
+    offline_mode = await OfflineModeService.deactivate_offline_mode(
         db=db,
         offline_mode_id=mode_id,
         deactivated_by_id=current_user.id
@@ -86,27 +86,27 @@ def deactivate_offline_mode(
 
 
 @router.get("/offline-mode/status", response_model=OfflineModeStatusResponse)
-def get_offline_status(
+async def get_offline_status(
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get current offline mode status"""
-    return OfflineModeService.get_offline_mode_status(db=db)
+    return await OfflineModeService.get_offline_mode_status(db=db)
 
 
 # ============ PAPER BACKUP ENDPOINTS ============
 
 @router.post("/paper-forms", response_model=dict)
-def create_paper_form(
+async def create_paper_form(
     data: PaperFormCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Create a paper backup form template"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    form = PaperBackupService.create_paper_form_template(
+    form = await PaperBackupService.create_paper_form_template(
         db=db,
         form_type=data.form_type,
         form_name=data.form_name,
@@ -119,13 +119,13 @@ def create_paper_form(
 
 
 @router.post("/paper-submissions", response_model=PaperSubmissionResponse)
-def submit_paper_form(
+async def submit_paper_form(
     data: PaperSubmissionCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Submit a completed paper form"""
-    submission = PaperBackupService.submit_paper_form(
+    submission = await PaperBackupService.submit_paper_form(
         db=db,
         form_id=data.form_id,
         transaction_date=data.transaction_date,
@@ -141,17 +141,17 @@ def submit_paper_form(
 
 
 @router.get("/paper-submissions/pending", response_model=List[PaperSubmissionResponse])
-def get_pending_submissions(
+async def get_pending_submissions(
     form_type: Optional[str] = None,
     limit: int = 50,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get paper submissions waiting for synchronization"""
     if current_user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    submissions = PaperBackupService.get_pending_paper_submissions(
+    submissions = await PaperBackupService.get_pending_paper_submissions(
         db=db,
         form_type=form_type,
         limit=limit
@@ -162,13 +162,13 @@ def get_pending_submissions(
 # ============ DATA SYNC ENDPOINTS ============
 
 @router.post("/sync-queue", response_model=DataSyncItemResponse)
-def queue_sync_item(
+async def queue_sync_item(
     data: DataSyncItemCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Queue an item for synchronization"""
-    sync_item = DataSyncService.queue_sync_item(
+    sync_item = await DataSyncService.queue_sync_item(
         db=db,
         sync_source=data.sync_source,
         entity_type=data.entity_type,
@@ -181,17 +181,17 @@ def queue_sync_item(
 
 
 @router.get("/sync-queue/pending", response_model=List[DataSyncItemResponse])
-def get_pending_sync_items(
+async def get_pending_sync_items(
     entity_type: Optional[str] = None,
     limit: int = 100,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get pending items for synchronization"""
     if current_user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    items = DataSyncService.get_pending_sync_items(
+    items = await DataSyncService.get_pending_sync_items(
         db=db,
         entity_type=entity_type,
         limit=limit
@@ -200,16 +200,16 @@ def get_pending_sync_items(
 
 
 @router.post("/sync-queue/{item_id}/complete", response_model=DataSyncItemResponse)
-def mark_sync_complete(
+async def mark_sync_complete(
     item_id: int,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Mark synchronization item as complete"""
     if current_user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    sync_item = DataSyncService.mark_sync_complete(
+    sync_item = await DataSyncService.mark_sync_complete(
         db=db,
         sync_item_id=item_id,
         processed_by_id=current_user.id
@@ -218,30 +218,30 @@ def mark_sync_complete(
 
 
 @router.get("/sync-statistics", response_model=SyncStatisticsResponse)
-def get_sync_statistics(
+async def get_sync_statistics(
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get synchronization statistics"""
     if current_user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    return DataSyncService.get_sync_statistics(db=db)
+    return await DataSyncService.get_sync_statistics(db=db)
 
 
 # ============ EMERGENCY CONTACT CASCADE ENDPOINTS ============
 
 @router.post("/cascades", response_model=CascadeResponse)
-def create_cascade(
+async def create_cascade(
     data: CascadeCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Create an emergency contact cascade"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    cascade = EmergencyContactService.create_cascade(
+    cascade = await EmergencyContactService.create_cascade(
         db=db,
         cascade_name=data.cascade_name,
         auto_trigger_events=data.auto_trigger_events,
@@ -253,17 +253,17 @@ def create_cascade(
 
 
 @router.post("/cascades/{cascade_id}/contacts", response_model=dict)
-def add_cascade_contact(
+async def add_cascade_contact(
     cascade_id: int,
     data: CascadeContactCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Add a contact to emergency cascade"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    contact = EmergencyContactService.add_contact_to_cascade(
+    contact = await EmergencyContactService.add_contact_to_cascade(
         db=db,
         cascade_id=cascade_id,
         level=data.level,
@@ -279,17 +279,17 @@ def add_cascade_contact(
 
 
 @router.post("/cascades/{cascade_id}/execute", response_model=CascadeExecutionResponse)
-def execute_cascade(
+async def execute_cascade(
     cascade_id: int,
     trigger_reason: str,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Execute emergency contact cascade"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    execution = EmergencyContactService.execute_cascade(
+    execution = await EmergencyContactService.execute_cascade(
         db=db,
         cascade_id=cascade_id,
         trigger_reason=trigger_reason,
@@ -299,28 +299,28 @@ def execute_cascade(
 
 
 @router.get("/cascades", response_model=List[CascadeResponse])
-def get_active_cascades(
+async def get_active_cascades(
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get active emergency contact cascades"""
-    cascades = EmergencyContactService.get_active_cascades(db=db)
+    cascades = await EmergencyContactService.get_active_cascades(db=db)
     return cascades
 
 
 # ============ BUILDING CLOSURE ENDPOINTS ============
 
 @router.post("/closures", response_model=ClosureResponse)
-def create_closure(
+async def create_closure(
     data: ClosureCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Create a building closure record"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    closure = BuildingClosureService.create_closure(
+    closure = await BuildingClosureService.create_closure(
         db=db,
         closure_reason=data.closure_reason,
         reason_details=data.reason_details,
@@ -335,17 +335,17 @@ def create_closure(
 
 
 @router.post("/closures/{closure_id}/notify", response_model=ClosureResponse)
-def notify_about_closure(
+async def notify_about_closure(
     closure_id: int,
     message: str,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Send patron notification about closure"""
     if current_user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    closure = BuildingClosureService.notify_patrons(
+    closure = await BuildingClosureService.notify_patrons(
         db=db,
         closure_id=closure_id,
         message=message
@@ -354,28 +354,28 @@ def notify_about_closure(
 
 
 @router.get("/closures/active", response_model=List[ClosureResponse])
-def get_active_closures(
+async def get_active_closures(
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get active building closures"""
-    closures = BuildingClosureService.get_active_closures(db=db)
+    closures = await BuildingClosureService.get_active_closures(db=db)
     return closures
 
 
 # ============ SERVICE CONTINUITY ENDPOINTS ============
 
 @router.post("/service-priorities", response_model=ServicePriorityResponse)
-def create_service_priority(
+async def create_service_priority(
     data: ServicePriorityCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Create service continuity priority"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    service = ServiceContinuityService.create_service_priority(
+    service = await ServiceContinuityService.create_service_priority(
         db=db,
         service_name=data.service_name,
         service_category=data.service_category,
@@ -391,13 +391,13 @@ def create_service_priority(
 
 
 @router.get("/service-priorities/{priority}", response_model=List[ServicePriorityResponse])
-def get_services_by_priority(
+async def get_services_by_priority(
     priority: str,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get services by priority level"""
-    services = ServiceContinuityService.get_priority_by_severity(
+    services = await ServiceContinuityService.get_priority_by_severity(
         db=db,
         priority=priority
     )
@@ -407,16 +407,16 @@ def get_services_by_priority(
 # ============ COLLECTION RECOVERY ENDPOINTS ============
 
 @router.post("/recovery-projects", response_model=ProjectResponse)
-def create_recovery_project(
+async def create_recovery_project(
     data: ProjectCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Create a collection recovery project"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    project = CollectionRecoveryService.create_recovery_project(
+    project = await CollectionRecoveryService.create_recovery_project(
         db=db,
         project_name=data.project_name,
         disaster_type=data.disaster_type,
@@ -429,14 +429,14 @@ def create_recovery_project(
 
 
 @router.post("/recovery-projects/{project_id}/damaged-items", response_model=dict)
-def add_damaged_item(
+async def add_damaged_item(
     project_id: int,
     data: DamagedItemCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Add a damaged item to recovery project"""
-    item = CollectionRecoveryService.add_damaged_item(
+    item = await CollectionRecoveryService.add_damaged_item(
         db=db,
         project_id=project_id,
         item_barcode=data.item_barcode,
@@ -450,13 +450,13 @@ def add_damaged_item(
 
 
 @router.get("/recovery-projects/{project_id}/statistics", response_model=RecoveryStatisticsResponse)
-def get_recovery_statistics(
+async def get_recovery_statistics(
     project_id: int,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get recovery statistics for a project"""
-    stats = CollectionRecoveryService.get_project_recovery_statistics(
+    stats = await CollectionRecoveryService.get_project_recovery_statistics(
         db=db,
         project_id=project_id
     )
@@ -466,16 +466,16 @@ def get_recovery_statistics(
 # ============ COMMUNITY RESOURCE HUB ENDPOINTS ============
 
 @router.post("/community-hubs", response_model=HubResponse)
-def create_hub(
+async def create_hub(
     data: HubCreate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Create a community resource hub"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    hub = CommunityResourceHubService.create_hub(
+    hub = await CommunityResourceHubService.create_hub(
         db=db,
         hub_name=data.hub_name,
         branch_id=data.branch_id,
@@ -489,17 +489,17 @@ def create_hub(
 
 
 @router.post("/community-hubs/{hub_id}/activate", response_model=HubResponse)
-def activate_hub(
+async def activate_hub(
     hub_id: int,
     data: HubActivationRequest,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Activate a community resource hub"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    hub = CommunityResourceHubService.activate_hub(
+    hub = await CommunityResourceHubService.activate_hub(
         db=db,
         hub_id=hub_id,
         activation_reason=data.activation_reason,
@@ -510,24 +510,24 @@ def activate_hub(
 
 
 @router.post("/community-hubs/{hub_id}/deactivate", response_model=HubResponse)
-def deactivate_hub(
+async def deactivate_hub(
     hub_id: int,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Deactivate a community resource hub"""
     if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    hub = CommunityResourceHubService.deactivate_hub(db=db, hub_id=hub_id)
+    hub = await CommunityResourceHubService.deactivate_hub(db=db, hub_id=hub_id)
     return hub
 
 
 @router.get("/community-hubs/active", response_model=List[HubResponse])
-def get_active_hubs(
+async def get_active_hubs(
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get active community resource hubs"""
-    hubs = CommunityResourceHubService.get_active_hubs(db=db)
+    hubs = await CommunityResourceHubService.get_active_hubs(db=db)
     return hubs

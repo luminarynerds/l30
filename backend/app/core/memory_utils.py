@@ -7,15 +7,16 @@ bidirectional relationships.
 """
 import gc
 import weakref
-from typing import Any, Callable, Optional, TypeVar
+from typing import Any, Callable, Optional, TypeVar, Union
 
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
 
 T = TypeVar('T')
 
 
-def detach_from_session(obj: Any, session: Session) -> None:
+def detach_from_session(obj: Any, session: Union[Session, AsyncSession]) -> None:
     """
     Detach an object from its SQLAlchemy session to break reference cycles.
 
@@ -50,7 +51,7 @@ def clear_relationship_cache(obj: Any, *relationship_names: str) -> None:
             del state.dict[name]
 
 
-def expire_relationships(session: Session, obj: Any, *relationship_names: str) -> None:
+def expire_relationships(session: Union[Session, AsyncSession], obj: Any, *relationship_names: str) -> None:
     """
     Expire specific relationships on an object, forcing re-query on next access.
 
@@ -235,7 +236,7 @@ class TreeNodeMixin:
         return len(self.get_ancestors())
 
 
-def cleanup_session_objects(session: Session) -> None:
+def cleanup_session_objects(session: Union[Session, AsyncSession]) -> None:
     """
     Clean up all tracked objects in a session to help garbage collection.
 
