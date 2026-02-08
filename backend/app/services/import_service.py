@@ -1,0 +1,1151 @@
+"""
+Bulk import service with a staged pipeline architecture.
+
+Pipeline stages:
+  1. Upload   → store file, create ImportJob
+  2. Validate → parse every row, check types/required fields/uniqueness
+  3. Preview  → return first N rows with validation status
+  4. Dry Run  → simulate import, report creates/updates/skips
+  5. Import   → create records in batches, track progress
+  6. Rollback → undo all changes from a given job
+"""
+
+import csv
+import io
+import logging
+import os
+import re
+import uuid
+from datetime import datetime, timezone
+from difflib import SequenceMatcher
+from typing import Any, Optional
+
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import get_settings
+from app.models.catalog import CatalogItem, ItemStatus, ItemType
+from app.models.circulation import Checkout, CheckoutStatus
+from app.models.import_job import (
+    DuplicateAction,
+    ImportFileFormat,
+    ImportJob,
+    ImportJobStatus,
+    ImportJobType,
+    ImportRecord,
+    ImportRecordStatus,
+)
+from app.models.inventory import ItemCopy
+from app.models.user import User, UserRole
+
+logger = logging.getLogger(__name__)
+settings = get_settings()
+
+# ── Field definitions per job type ────────────────────────────────────────
+
+PATRON_REQUIRED_FIELDS = {"name", "email"}
+PATRON_OPTIONAL_FIELDS = {
+    "barcode", "phone", "address", "patron_type", "home_branch",
+    "first_name", "last_name", "library_card",
+}
+PATRON_ALL_FIELDS = PATRON_REQUIRED_FIELDS | PATRON_OPTIONAL_FIELDS
+
+CATALOG_REQUIRED_FIELDS = {"title"}
+CATALOG_OPTIONAL_FIELDS = {
+    "author", "isbn", "publisher", "publication_year", "item_type",
+    "description", "call_number", "edition", "series_name", "series_number",
+    "dewey_decimal", "lc_classification", "subjects",
+}
+CATALOG_ALL_FIELDS = CATALOG_REQUIRED_FIELDS | CATALOG_OPTIONAL_FIELDS
+
+HOLDINGS_REQUIRED_FIELDS = {"item_barcode", "catalog_id"}
+HOLDINGS_OPTIONAL_FIELDS = {
+    "branch", "call_number", "condition", "status", "copy_number",
+    "location", "replacement_cost", "acquisition_source",
+}
+HOLDINGS_ALL_FIELDS = HOLDINGS_REQUIRED_FIELDS | HOLDINGS_OPTIONAL_FIELDS
+
+CIRC_REQUIRED_FIELDS = {"patron_barcode", "item_barcode", "checkout_date"}
+CIRC_OPTIONAL_FIELDS = {"return_date"}
+CIRC_ALL_FIELDS = CIRC_REQUIRED_FIELDS | CIRC_OPTIONAL_FIELDS
+
+TARGET_FIELDS = {
+    ImportJobType.PATRONS: PATRON_ALL_FIELDS,
+    ImportJobType.CATALOG_ITEMS: CATALOG_ALL_FIELDS,
+    ImportJobType.HOLDINGS: HOLDINGS_ALL_FIELDS,
+    ImportJobType.MARC_RECORDS: CATALOG_ALL_FIELDS,
+    ImportJobType.CIRCULATION_HISTORY: CIRC_ALL_FIELDS,
+}
+
+REQUIRED_FIELDS = {
+    ImportJobType.PATRONS: PATRON_REQUIRED_FIELDS,
+    ImportJobType.CATALOG_ITEMS: CATALOG_REQUIRED_FIELDS,
+    ImportJobType.HOLDINGS: HOLDINGS_REQUIRED_FIELDS,
+    ImportJobType.MARC_RECORDS: set(),  # MARC validation is structural
+    ImportJobType.CIRCULATION_HISTORY: CIRC_REQUIRED_FIELDS,
+}
+
+# Simple ISBN-10/13 pattern (digits, optional hyphens, optional X check digit)
+ISBN_PATTERN = re.compile(
+    r"^(?:\d[\d\-]{8,15}[\dXx]?)$"
+)
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+BARCODE_PATTERN = re.compile(r"^[A-Za-z0-9\-]{3,50}$")
+
+
+# ── CSV template definitions ─────────────────────────────────────────────
+
+TEMPLATES: dict[ImportJobType, dict[str, Any]] = {
+    ImportJobType.PATRONS: {
+        "filename": "patron_import_template.csv",
+        "description": "Import patron accounts with contact information",
+        "columns": [
+            "name", "email", "barcode", "phone", "address",
+            "patron_type", "home_branch",
+        ],
+        "sample_row": {
+            "name": "Jane Doe",
+            "email": "jane.doe@example.com",
+            "barcode": "LSC-1234-5678",
+            "phone": "555-0100",
+            "address": "123 Main St, Anytown, ST 12345",
+            "patron_type": "PATRON",
+            "home_branch": "MAIN",
+        },
+    },
+    ImportJobType.CATALOG_ITEMS: {
+        "filename": "catalog_import_template.csv",
+        "description": "Import catalog / bibliographic records",
+        "columns": [
+            "title", "author", "isbn", "publisher", "publication_year",
+            "item_type", "description", "call_number",
+        ],
+        "sample_row": {
+            "title": "The Great Gatsby",
+            "author": "F. Scott Fitzgerald",
+            "isbn": "978-0-7432-7356-5",
+            "publisher": "Scribner",
+            "publication_year": "1925",
+            "item_type": "book",
+            "description": "A novel set in the Jazz Age",
+            "call_number": "FIC FIT",
+        },
+    },
+    ImportJobType.HOLDINGS: {
+        "filename": "holdings_import_template.csv",
+        "description": "Import physical item copies / holdings",
+        "columns": [
+            "item_barcode", "catalog_id", "branch", "call_number",
+            "condition", "status", "copy_number", "location",
+        ],
+        "sample_row": {
+            "item_barcode": "COPY-0001",
+            "catalog_id": "1",
+            "branch": "MAIN",
+            "call_number": "FIC FIT",
+            "condition": "new",
+            "status": "available",
+            "copy_number": "1",
+            "location": "Fiction A-G",
+        },
+    },
+    ImportJobType.CIRCULATION_HISTORY: {
+        "filename": "circulation_history_template.csv",
+        "description": "Import historical checkout / return records",
+        "columns": [
+            "patron_barcode", "item_barcode", "checkout_date", "return_date",
+        ],
+        "sample_row": {
+            "patron_barcode": "LSC-1234-5678",
+            "item_barcode": "COPY-0001",
+            "checkout_date": "2024-01-15",
+            "return_date": "2024-02-05",
+        },
+    },
+}
+
+
+def _detect_file_format(filename: str) -> ImportFileFormat:
+    """Detect the file format from the filename extension."""
+    lower = filename.lower()
+    if lower.endswith(".csv"):
+        return ImportFileFormat.CSV
+    if lower.endswith(".mrc") or lower.endswith(".marc"):
+        return ImportFileFormat.MARC21
+    if lower.endswith(".xml") or lower.endswith(".marcxml"):
+        return ImportFileFormat.MARCXML
+    if lower.endswith(".json"):
+        return ImportFileFormat.JSON
+    return ImportFileFormat.CSV
+
+
+def _similarity(a: str, b: str) -> float:
+    """Return a 0-1 similarity score between two strings."""
+    return SequenceMatcher(None, a.lower().strip(), b.lower().strip()).ratio()
+
+
+def _parse_date(value: str) -> Optional[datetime]:
+    """Try common date formats."""
+    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y", "%Y-%m-%dT%H:%M:%S"):
+        try:
+            return datetime.strptime(value.strip(), fmt)
+        except ValueError:
+            continue
+    return None
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Import Service
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+class ImportService:
+    """Orchestrates the staged bulk-import pipeline."""
+
+    # ── Stage 1: Upload ───────────────────────────────────────────────────
+
+    @staticmethod
+    async def upload(
+        db: AsyncSession,
+        file_content: bytes,
+        filename: str,
+        job_type: ImportJobType,
+        duplicate_action: DuplicateAction,
+        error_threshold: float,
+        created_by_id: int,
+    ) -> ImportJob:
+        """Store the uploaded file and create an ImportJob record."""
+        file_format = _detect_file_format(filename)
+
+        # Persist file to local uploads directory
+        upload_dir = os.path.join(
+            settings.storage_local_path, "imports", str(uuid.uuid4())
+        )
+        os.makedirs(upload_dir, exist_ok=True)
+        file_path = os.path.join(upload_dir, filename)
+        with open(file_path, "wb") as f:
+            f.write(file_content)
+
+        job = ImportJob(
+            job_type=job_type,
+            file_format=file_format,
+            status=ImportJobStatus.PENDING,
+            source_filename=filename,
+            source_file_path=file_path,
+            file_size_bytes=len(file_content),
+            duplicate_action=duplicate_action,
+            error_threshold=error_threshold,
+            created_by_id=created_by_id,
+        )
+        db.add(job)
+        await db.flush()
+
+        logger.info(
+            "Import job created",
+            extra={"job_id": job.id, "job_type": job_type.value, "filename": filename},
+        )
+        return job
+
+    # ── Stage 2: Validate ─────────────────────────────────────────────────
+
+    @staticmethod
+    async def validate(db: AsyncSession, job: ImportJob) -> ImportJob:
+        """Parse every row, run type/uniqueness/format checks, store results."""
+        job.status = ImportJobStatus.VALIDATING
+        await db.flush()
+
+        rows = await ImportService._read_rows(job)
+        job.total_rows = len(rows)
+
+        errors: list[dict] = []
+        warnings: list[dict] = []
+        required = REQUIRED_FIELDS.get(job.job_type, set())
+
+        # Apply column mapping if set
+        if job.column_mapping:
+            rows = [
+                {job.column_mapping.get(k, k): v for k, v in row.items()}
+                for row in rows
+            ]
+
+        for idx, row in enumerate(rows, start=1):
+            row_errors: list[dict] = []
+            row_warnings: list[dict] = []
+
+            # Required fields
+            for field in required:
+                val = row.get(field, "").strip() if row.get(field) else ""
+                if not val:
+                    row_errors.append({"field": field, "message": f"Required field '{field}' is missing"})
+
+            # Type-specific validation
+            if job.job_type == ImportJobType.PATRONS:
+                row_errors, row_warnings = ImportService._validate_patron_row(
+                    row, idx, row_errors, row_warnings
+                )
+            elif job.job_type in (ImportJobType.CATALOG_ITEMS, ImportJobType.MARC_RECORDS):
+                row_errors, row_warnings = ImportService._validate_catalog_row(
+                    row, idx, row_errors, row_warnings
+                )
+            elif job.job_type == ImportJobType.HOLDINGS:
+                row_errors, row_warnings = ImportService._validate_holdings_row(
+                    row, idx, row_errors, row_warnings
+                )
+            elif job.job_type == ImportJobType.CIRCULATION_HISTORY:
+                row_errors, row_warnings = ImportService._validate_circ_row(
+                    row, idx, row_errors, row_warnings
+                )
+
+            status = ImportRecordStatus.VALID
+            if row_errors:
+                status = ImportRecordStatus.INVALID
+            elif row_warnings:
+                status = ImportRecordStatus.WARNING
+
+            record = ImportRecord(
+                import_job_id=job.id,
+                row_number=idx,
+                status=status,
+                source_data=row,
+                errors=row_errors or None,
+                warnings=row_warnings or None,
+            )
+            db.add(record)
+
+            for e in row_errors:
+                errors.append({"row": idx, **e, "severity": "error"})
+            for w in row_warnings:
+                warnings.append({"row": idx, **w, "severity": "warning"})
+
+        error_count = len({e["row"] for e in errors})
+        warning_count = len({w["row"] for w in warnings})
+
+        job.error_rows = error_count
+        job.validation_report = {"errors": errors, "warnings": warnings}
+        job.status = ImportJobStatus.VALIDATED
+        await db.flush()
+
+        logger.info(
+            "Import validation complete",
+            extra={
+                "job_id": job.id,
+                "total": job.total_rows,
+                "errors": error_count,
+                "warnings": warning_count,
+            },
+        )
+        return job
+
+    # ── Stage 3: Preview ──────────────────────────────────────────────────
+
+    @staticmethod
+    async def preview(
+        db: AsyncSession, job: ImportJob, limit: int = 20
+    ) -> list[ImportRecord]:
+        """Return the first N validated rows for preview."""
+        result = await db.execute(
+            select(ImportRecord)
+            .where(ImportRecord.import_job_id == job.id)
+            .order_by(ImportRecord.row_number)
+            .limit(limit)
+        )
+        return list(result.scalars().all())
+
+    # ── Stage 3b: Update column mapping ───────────────────────────────────
+
+    @staticmethod
+    async def set_column_mapping(
+        db: AsyncSession, job: ImportJob, mapping: dict[str, str]
+    ) -> ImportJob:
+        """Set or update the column mapping, then re-validate."""
+        job.column_mapping = mapping
+        # Remove old import records for re-validation
+        await db.execute(
+            delete(ImportRecord).where(ImportRecord.import_job_id == job.id)
+        )
+        await db.flush()
+        return await ImportService.validate(db, job)
+
+    # ── Stage 4: Dry Run ──────────────────────────────────────────────────
+
+    @staticmethod
+    async def dry_run(db: AsyncSession, job: ImportJob) -> dict[str, Any]:
+        """Simulate the import: count creates, updates, skips, detect dupes."""
+        job.status = ImportJobStatus.DRY_RUN
+        await db.flush()
+
+        result = await db.execute(
+            select(ImportRecord)
+            .where(
+                ImportRecord.import_job_id == job.id,
+                ImportRecord.status.in_([
+                    ImportRecordStatus.VALID,
+                    ImportRecordStatus.WARNING,
+                ]),
+            )
+            .order_by(ImportRecord.row_number)
+        )
+        records = list(result.scalars().all())
+
+        would_create = 0
+        would_update = 0
+        would_skip = 0
+        duplicate_candidates = 0
+        samples: list[dict] = []
+
+        for rec in records:
+            data = rec.source_data or {}
+            dup_id, dup_score = await ImportService._check_duplicate(
+                db, job.job_type, data
+            )
+            if dup_id is not None:
+                rec.is_duplicate = True
+                rec.duplicate_of_id = dup_id
+                rec.duplicate_score = dup_score
+                duplicate_candidates += 1
+
+                if job.duplicate_action == DuplicateAction.SKIP:
+                    would_skip += 1
+                elif job.duplicate_action == DuplicateAction.MERGE:
+                    would_update += 1
+                else:
+                    would_create += 1
+            else:
+                would_create += 1
+
+            if len(samples) < 5:
+                samples.append({
+                    "row": rec.row_number,
+                    "data": data,
+                    "is_duplicate": rec.is_duplicate,
+                    "duplicate_of_id": rec.duplicate_of_id,
+                    "duplicate_score": rec.duplicate_score,
+                })
+
+        await db.flush()
+
+        report = {
+            "would_create": would_create,
+            "would_update": would_update,
+            "would_skip": would_skip,
+            "duplicate_candidates": duplicate_candidates,
+            "sample_records": samples,
+        }
+        job.dry_run_report = report
+        job.status = ImportJobStatus.VALIDATED  # go back to validated
+        await db.flush()
+        return report
+
+    # ── Stage 5: Execute ──────────────────────────────────────────────────
+
+    @staticmethod
+    async def execute(
+        db: AsyncSession,
+        job: ImportJob,
+        batch_size: int = 100,
+    ) -> ImportJob:
+        """Run the real import in batches, creating/updating records."""
+        job.status = ImportJobStatus.IMPORTING
+        job.started_at = datetime.now(timezone.utc)
+        job.processed_rows = 0
+        job.created_rows = 0
+        job.updated_rows = 0
+        job.skipped_rows = 0
+        job.error_rows = 0
+        await db.flush()
+
+        # Process valid/warning rows in batches
+        offset = 0
+        while True:
+            result = await db.execute(
+                select(ImportRecord)
+                .where(
+                    ImportRecord.import_job_id == job.id,
+                    ImportRecord.status.in_([
+                        ImportRecordStatus.VALID,
+                        ImportRecordStatus.WARNING,
+                    ]),
+                )
+                .order_by(ImportRecord.row_number)
+                .offset(offset)
+                .limit(batch_size)
+            )
+            batch = list(result.scalars().all())
+            if not batch:
+                break
+
+            for rec in batch:
+                try:
+                    created = await ImportService._import_record(
+                        db, job, rec
+                    )
+                    if created == "created":
+                        rec.status = ImportRecordStatus.CREATED
+                        job.created_rows += 1
+                    elif created == "updated":
+                        rec.status = ImportRecordStatus.UPDATED
+                        job.updated_rows += 1
+                    else:
+                        rec.status = ImportRecordStatus.SKIPPED
+                        job.skipped_rows += 1
+                except Exception as exc:
+                    logger.warning(
+                        "Import record failed",
+                        extra={"job_id": job.id, "row": rec.row_number, "error": str(exc)},
+                    )
+                    rec.status = ImportRecordStatus.FAILED
+                    rec.errors = [{"field": "_row", "message": str(exc)}]
+                    job.error_rows += 1
+
+                job.processed_rows += 1
+
+            await db.flush()
+            offset += batch_size
+
+            # Check error threshold
+            if job.total_rows > 0 and job.error_percent > job.error_threshold:
+                logger.warning(
+                    "Error threshold exceeded, auto-rolling back",
+                    extra={"job_id": job.id, "error_pct": job.error_percent},
+                )
+                return await ImportService.rollback(
+                    db, job, reason="Error threshold exceeded during import"
+                )
+
+        job.status = ImportJobStatus.COMPLETED
+        job.completed_at = datetime.now(timezone.utc)
+        await db.flush()
+
+        logger.info(
+            "Import completed",
+            extra={
+                "job_id": job.id,
+                "created": job.created_rows,
+                "updated": job.updated_rows,
+                "skipped": job.skipped_rows,
+                "errors": job.error_rows,
+            },
+        )
+        return job
+
+    # ── Stage 6: Rollback ─────────────────────────────────────────────────
+
+    @staticmethod
+    async def rollback(
+        db: AsyncSession,
+        job: ImportJob,
+        rolled_back_by_id: Optional[int] = None,
+        reason: Optional[str] = None,
+    ) -> tuple[ImportJob, int]:
+        """Delete all records created by this import job."""
+        rolled_back_count = 0
+
+        result = await db.execute(
+            select(ImportRecord).where(
+                ImportRecord.import_job_id == job.id,
+                ImportRecord.status.in_([
+                    ImportRecordStatus.CREATED,
+                    ImportRecordStatus.UPDATED,
+                ]),
+                ImportRecord.target_table.is_not(None),
+                ImportRecord.target_id.is_not(None),
+            )
+        )
+        records = list(result.scalars().all())
+
+        # Group by table for batch deletion
+        table_map = {
+            "users": User,
+            "catalog_items": CatalogItem,
+            "item_copies": ItemCopy,
+            "checkouts": Checkout,
+        }
+
+        for rec in records:
+            model_class = table_map.get(rec.target_table)
+            if model_class and rec.status == ImportRecordStatus.CREATED:
+                await db.execute(
+                    delete(model_class).where(model_class.id == rec.target_id)
+                )
+                rec.status = ImportRecordStatus.ROLLED_BACK
+                rolled_back_count += 1
+            elif rec.status == ImportRecordStatus.UPDATED:
+                # For updated records we can only mark them; full field-level
+                # undo would require storing the old values (not implemented).
+                rec.status = ImportRecordStatus.ROLLED_BACK
+                rolled_back_count += 1
+
+        job.status = ImportJobStatus.ROLLED_BACK
+        job.rolled_back_at = datetime.now(timezone.utc)
+        job.rolled_back_by_id = rolled_back_by_id
+        job.rollback_reason = reason or "Manual rollback"
+        await db.flush()
+
+        logger.info(
+            "Import rolled back",
+            extra={"job_id": job.id, "rolled_back": rolled_back_count},
+        )
+        return job, rolled_back_count
+
+    # ── History ───────────────────────────────────────────────────────────
+
+    @staticmethod
+    async def list_jobs(
+        db: AsyncSession,
+        limit: int = 20,
+        offset: int = 0,
+        job_type: Optional[ImportJobType] = None,
+    ) -> tuple[list[ImportJob], int]:
+        """List import jobs with optional filtering."""
+        query = select(ImportJob).order_by(ImportJob.id.desc())
+        count_query = select(func.count(ImportJob.id))
+
+        if job_type:
+            query = query.where(ImportJob.job_type == job_type)
+            count_query = count_query.where(ImportJob.job_type == job_type)
+
+        total_result = await db.execute(count_query)
+        total = total_result.scalar() or 0
+
+        result = await db.execute(query.offset(offset).limit(limit))
+        jobs = list(result.scalars().all())
+        return jobs, total
+
+    @staticmethod
+    async def get_job(db: AsyncSession, job_id: int) -> Optional[ImportJob]:
+        result = await db.execute(
+            select(ImportJob).where(ImportJob.id == job_id)
+        )
+        return result.scalar_one_or_none()
+
+    # ═══════════════════════════════════════════════════════════════════════
+    # Private helpers
+    # ═══════════════════════════════════════════════════════════════════════
+
+    @staticmethod
+    async def _read_rows(job: ImportJob) -> list[dict[str, str]]:
+        """Read rows from the source file based on its format."""
+        if job.file_format == ImportFileFormat.CSV:
+            return ImportService._read_csv(job.source_file_path)
+        elif job.file_format in (ImportFileFormat.MARC21, ImportFileFormat.MARCXML):
+            return ImportService._read_marc(job.source_file_path, job.file_format)
+        elif job.file_format == ImportFileFormat.JSON:
+            return ImportService._read_json(job.source_file_path)
+        return []
+
+    @staticmethod
+    def _read_csv(path: str) -> list[dict[str, str]]:
+        """Read a CSV file, returning list of dicts keyed by header."""
+        rows: list[dict[str, str]] = []
+        with open(path, "r", encoding="utf-8-sig") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                # Strip whitespace from keys and values
+                cleaned = {
+                    k.strip().lower().replace(" ", "_"): (v.strip() if v else "")
+                    for k, v in row.items()
+                    if k is not None
+                }
+                rows.append(cleaned)
+        return rows
+
+    @staticmethod
+    def _read_marc(path: str, fmt: ImportFileFormat) -> list[dict[str, str]]:
+        """Read MARC21 binary or MARCXML into flat dicts."""
+        rows: list[dict[str, str]] = []
+        try:
+            import pymarc
+
+            if fmt == ImportFileFormat.MARC21:
+                with open(path, "rb") as f:
+                    reader = pymarc.MARCReader(f)
+                    for record in reader:
+                        if record is None:
+                            continue
+                        rows.append(ImportService._marc_to_dict(record))
+            else:
+                records = pymarc.parse_xml_to_array(path)
+                for record in records:
+                    rows.append(ImportService._marc_to_dict(record))
+        except ImportError:
+            logger.error("pymarc not installed — cannot parse MARC files")
+        except Exception as exc:
+            logger.error(f"MARC parse error: {exc}")
+        return rows
+
+    @staticmethod
+    def _marc_to_dict(record) -> dict[str, str]:
+        """Convert a pymarc Record to a flat dict for catalog import."""
+        data: dict[str, str] = {}
+
+        # 245 - Title
+        title_field = record.get("245")
+        if title_field:
+            parts = []
+            if title_field.get("a"):
+                parts.append(title_field["a"].rstrip(" /:;"))
+            if title_field.get("b"):
+                parts.append(title_field["b"].rstrip(" /:;"))
+            data["title"] = " ".join(parts)
+
+        # 100 - Author
+        author_field = record.get("100")
+        if author_field and author_field.get("a"):
+            data["author"] = author_field["a"].rstrip(",. ")
+
+        # 020 - ISBN
+        isbn_field = record.get("020")
+        if isbn_field and isbn_field.get("a"):
+            data["isbn"] = isbn_field["a"].split()[0]
+
+        # 260/264 - Publication
+        pub_field = record.get("264") or record.get("260")
+        if pub_field:
+            if pub_field.get("b"):
+                data["publisher"] = pub_field["b"].rstrip(",. ")
+            if pub_field.get("c"):
+                year_match = re.search(r"\d{4}", pub_field["c"])
+                if year_match:
+                    data["publication_year"] = year_match.group()
+
+        # 050/082 - Classification
+        lcc = record.get("050")
+        if lcc and lcc.get("a"):
+            data["lc_classification"] = lcc["a"]
+        dewey = record.get("082")
+        if dewey and dewey.get("a"):
+            data["dewey_decimal"] = dewey["a"]
+
+        # 520 - Description
+        desc_field = record.get("520")
+        if desc_field and desc_field.get("a"):
+            data["description"] = desc_field["a"]
+
+        # 650 - Subjects
+        subjects = []
+        for field in record.get_fields("650"):
+            if field.get("a"):
+                subjects.append(field["a"].rstrip(". "))
+        if subjects:
+            data["subjects"] = "; ".join(subjects)
+
+        data["item_type"] = "book"
+        return data
+
+    @staticmethod
+    def _read_json(path: str) -> list[dict[str, str]]:
+        """Read a JSON file (expects a list of objects)."""
+        import json
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, list):
+            return [
+                {k: str(v) if v is not None else "" for k, v in item.items()}
+                for item in data
+            ]
+        return []
+
+    # ── Row validators ────────────────────────────────────────────────────
+
+    @staticmethod
+    def _validate_patron_row(
+        row: dict, row_num: int,
+        errors: list[dict], warnings: list[dict],
+    ) -> tuple[list[dict], list[dict]]:
+        email = row.get("email", "").strip()
+        if email and not EMAIL_PATTERN.match(email):
+            errors.append({"field": "email", "message": f"Invalid email format: '{email}'"})
+
+        barcode = row.get("barcode", "").strip()
+        if barcode and not BARCODE_PATTERN.match(barcode):
+            errors.append({"field": "barcode", "message": f"Invalid barcode format: '{barcode}'"})
+
+        patron_type = row.get("patron_type", "").strip().upper()
+        if patron_type:
+            valid_types = {r.value for r in UserRole}
+            if patron_type not in valid_types:
+                warnings.append({
+                    "field": "patron_type",
+                    "message": f"Unknown patron type '{patron_type}', will default to PATRON",
+                })
+
+        return errors, warnings
+
+    @staticmethod
+    def _validate_catalog_row(
+        row: dict, row_num: int,
+        errors: list[dict], warnings: list[dict],
+    ) -> tuple[list[dict], list[dict]]:
+        isbn = row.get("isbn", "").strip()
+        if isbn and not ISBN_PATTERN.match(isbn.replace("-", "")):
+            warnings.append({"field": "isbn", "message": f"ISBN format may be invalid: '{isbn}'"})
+
+        pub_year = row.get("publication_year", "").strip()
+        if pub_year:
+            try:
+                y = int(pub_year)
+                if y < 1000 or y > datetime.now().year + 2:
+                    warnings.append({"field": "publication_year", "message": f"Unusual year: {y}"})
+            except ValueError:
+                errors.append({"field": "publication_year", "message": f"Not a valid year: '{pub_year}'"})
+
+        item_type = row.get("item_type", "").strip().lower()
+        if item_type:
+            valid = {t.value for t in ItemType}
+            if item_type not in valid:
+                warnings.append({"field": "item_type", "message": f"Unknown item type '{item_type}', will default to 'book'"})
+
+        return errors, warnings
+
+    @staticmethod
+    def _validate_holdings_row(
+        row: dict, row_num: int,
+        errors: list[dict], warnings: list[dict],
+    ) -> tuple[list[dict], list[dict]]:
+        barcode = row.get("item_barcode", "").strip()
+        if barcode and not BARCODE_PATTERN.match(barcode):
+            errors.append({"field": "item_barcode", "message": f"Invalid barcode: '{barcode}'"})
+
+        catalog_id = row.get("catalog_id", "").strip()
+        if catalog_id:
+            try:
+                int(catalog_id)
+            except ValueError:
+                errors.append({"field": "catalog_id", "message": f"catalog_id must be an integer: '{catalog_id}'"})
+
+        condition = row.get("condition", "").strip().lower()
+        if condition:
+            from app.models.inventory import ItemCondition
+            valid = {c.value for c in ItemCondition}
+            if condition not in valid:
+                warnings.append({"field": "condition", "message": f"Unknown condition '{condition}', will default to 'good'"})
+
+        return errors, warnings
+
+    @staticmethod
+    def _validate_circ_row(
+        row: dict, row_num: int,
+        errors: list[dict], warnings: list[dict],
+    ) -> tuple[list[dict], list[dict]]:
+        checkout_date = row.get("checkout_date", "").strip()
+        if checkout_date and _parse_date(checkout_date) is None:
+            errors.append({"field": "checkout_date", "message": f"Cannot parse date: '{checkout_date}'"})
+
+        return_date = row.get("return_date", "").strip()
+        if return_date and _parse_date(return_date) is None:
+            errors.append({"field": "return_date", "message": f"Cannot parse date: '{return_date}'"})
+
+        return errors, warnings
+
+    # ── Duplicate detection ───────────────────────────────────────────────
+
+    @staticmethod
+    async def _check_duplicate(
+        db: AsyncSession, job_type: ImportJobType, data: dict
+    ) -> tuple[Optional[int], Optional[float]]:
+        """Check for existing duplicates. Returns (existing_id, score) or (None, None)."""
+
+        if job_type == ImportJobType.PATRONS:
+            email = data.get("email", "").strip()
+            barcode = data.get("barcode", "").strip()
+
+            if email:
+                result = await db.execute(
+                    select(User.id).where(User.email == email)
+                )
+                existing = result.scalar_one_or_none()
+                if existing:
+                    return existing, 1.0
+
+            if barcode:
+                result = await db.execute(
+                    select(User.id).where(User.library_card == barcode)
+                )
+                existing = result.scalar_one_or_none()
+                if existing:
+                    return existing, 1.0
+
+        elif job_type in (ImportJobType.CATALOG_ITEMS, ImportJobType.MARC_RECORDS):
+            isbn = data.get("isbn", "").strip()
+            title = data.get("title", "").strip()
+            author = data.get("author", "").strip()
+
+            if isbn:
+                result = await db.execute(
+                    select(CatalogItem.id).where(CatalogItem.isbn == isbn)
+                )
+                existing = result.scalar_one_or_none()
+                if existing:
+                    return existing, 1.0
+
+            if title and author:
+                result = await db.execute(
+                    select(CatalogItem.id, CatalogItem.title, CatalogItem.author)
+                    .limit(50)
+                )
+                for row in result.all():
+                    title_sim = _similarity(title, row.title or "")
+                    author_sim = _similarity(author, row.author or "")
+                    combined = (title_sim * 0.6) + (author_sim * 0.4)
+                    if combined >= 0.85:
+                        return row.id, round(combined, 3)
+
+        elif job_type == ImportJobType.HOLDINGS:
+            barcode = data.get("item_barcode", "").strip()
+            if barcode:
+                result = await db.execute(
+                    select(ItemCopy.id).where(ItemCopy.barcode == barcode)
+                )
+                existing = result.scalar_one_or_none()
+                if existing:
+                    return existing, 1.0
+
+        return None, None
+
+    # ── Record creation ───────────────────────────────────────────────────
+
+    @staticmethod
+    async def _import_record(
+        db: AsyncSession, job: ImportJob, rec: ImportRecord
+    ) -> str:
+        """Create or update a single record. Returns 'created', 'updated', or 'skipped'."""
+        data = rec.source_data or {}
+
+        # Check for duplicates
+        dup_id, dup_score = await ImportService._check_duplicate(
+            db, job.job_type, data
+        )
+
+        if dup_id is not None:
+            if job.duplicate_action == DuplicateAction.SKIP:
+                rec.is_duplicate = True
+                rec.duplicate_of_id = dup_id
+                rec.duplicate_score = dup_score
+                return "skipped"
+            elif job.duplicate_action == DuplicateAction.MERGE:
+                await ImportService._merge_record(db, job.job_type, dup_id, data)
+                rec.target_table = ImportService._target_table(job.job_type)
+                rec.target_id = dup_id
+                rec.is_duplicate = True
+                rec.duplicate_of_id = dup_id
+                rec.duplicate_score = dup_score
+                return "updated"
+
+        # Create new record
+        obj_id, table = await ImportService._create_record(db, job.job_type, data)
+        rec.target_table = table
+        rec.target_id = obj_id
+        return "created"
+
+    @staticmethod
+    def _target_table(job_type: ImportJobType) -> str:
+        return {
+            ImportJobType.PATRONS: "users",
+            ImportJobType.CATALOG_ITEMS: "catalog_items",
+            ImportJobType.MARC_RECORDS: "catalog_items",
+            ImportJobType.HOLDINGS: "item_copies",
+            ImportJobType.CIRCULATION_HISTORY: "checkouts",
+        }[job_type]
+
+    @staticmethod
+    async def _create_record(
+        db: AsyncSession, job_type: ImportJobType, data: dict
+    ) -> tuple[int, str]:
+        """Create a new database record from imported data."""
+        if job_type == ImportJobType.PATRONS:
+            return await ImportService._create_patron(db, data)
+        elif job_type in (ImportJobType.CATALOG_ITEMS, ImportJobType.MARC_RECORDS):
+            return await ImportService._create_catalog_item(db, data)
+        elif job_type == ImportJobType.HOLDINGS:
+            return await ImportService._create_holding(db, data)
+        elif job_type == ImportJobType.CIRCULATION_HISTORY:
+            return await ImportService._create_circulation(db, data)
+        raise ValueError(f"Unsupported job type: {job_type}")
+
+    @staticmethod
+    async def _create_patron(db: AsyncSession, data: dict) -> tuple[int, str]:
+        from app.core.security import hash_password, generate_library_card
+        import secrets
+
+        name = data.get("name", "").strip()
+        first_name = data.get("first_name", "").strip()
+        last_name = data.get("last_name", "").strip()
+
+        if not first_name and not last_name and name:
+            parts = name.split(None, 1)
+            first_name = parts[0]
+            last_name = parts[1] if len(parts) > 1 else ""
+
+        # Generate a random temporary password for imported patrons
+        temp_password = secrets.token_urlsafe(16)
+
+        patron_type_str = data.get("patron_type", "").strip().upper()
+        try:
+            role = UserRole(patron_type_str) if patron_type_str else UserRole.PATRON
+        except ValueError:
+            role = UserRole.PATRON
+
+        user = User(
+            email=data.get("email", "").strip(),
+            password_hash=hash_password(temp_password),
+            first_name=first_name,
+            last_name=last_name,
+            role=role,
+            is_active=True,
+            library_card=data.get("barcode", "").strip() or generate_library_card(),
+            phone=data.get("phone", "").strip() or None,
+            address=data.get("address", "").strip() or None,
+        )
+        db.add(user)
+        await db.flush()
+        return user.id, "users"
+
+    @staticmethod
+    async def _create_catalog_item(db: AsyncSession, data: dict) -> tuple[int, str]:
+        item_type_str = data.get("item_type", "book").strip().lower()
+        try:
+            item_type = ItemType(item_type_str)
+        except ValueError:
+            item_type = ItemType.book
+
+        pub_year = None
+        if data.get("publication_year"):
+            try:
+                pub_year = int(data["publication_year"])
+            except ValueError:
+                pass
+
+        item = CatalogItem(
+            title=data.get("title", "").strip(),
+            author=data.get("author", "").strip() or None,
+            isbn=data.get("isbn", "").strip() or None,
+            publisher=data.get("publisher", "").strip() or None,
+            publication_year=pub_year,
+            item_type=item_type,
+            status=ItemStatus.available,
+            description=data.get("description", "").strip() or None,
+            call_number=data.get("call_number", "").strip() or None,
+            edition=data.get("edition", "").strip() or None,
+            series_name=data.get("series_name", "").strip() or None,
+        )
+        db.add(item)
+        await db.flush()
+        return item.id, "catalog_items"
+
+    @staticmethod
+    async def _create_holding(db: AsyncSession, data: dict) -> tuple[int, str]:
+        from app.models.inventory import ItemCondition
+
+        condition_str = data.get("condition", "good").strip().lower()
+        try:
+            condition = ItemCondition(condition_str)
+        except ValueError:
+            condition = ItemCondition.GOOD
+
+        copy_number = 1
+        if data.get("copy_number"):
+            try:
+                copy_number = int(data["copy_number"])
+            except ValueError:
+                pass
+
+        replacement_cost = None
+        if data.get("replacement_cost"):
+            try:
+                replacement_cost = float(data["replacement_cost"])
+            except ValueError:
+                pass
+
+        copy = ItemCopy(
+            catalog_item_id=int(data["catalog_id"]),
+            barcode=data.get("item_barcode", "").strip(),
+            condition=condition,
+            copy_number=copy_number,
+            location=data.get("location", "").strip() or None,
+            replacement_cost=replacement_cost,
+        )
+        db.add(copy)
+        await db.flush()
+        return copy.id, "item_copies"
+
+    @staticmethod
+    async def _create_circulation(db: AsyncSession, data: dict) -> tuple[int, str]:
+        """Create a historical checkout record from imported data."""
+        # Resolve patron by barcode
+        patron_barcode = data.get("patron_barcode", "").strip()
+        patron_result = await db.execute(
+            select(User.id).where(User.library_card == patron_barcode)
+        )
+        patron_id = patron_result.scalar_one_or_none()
+        if patron_id is None:
+            raise ValueError(f"Patron barcode '{patron_barcode}' not found")
+
+        # Resolve item by barcode
+        item_barcode = data.get("item_barcode", "").strip()
+        item_result = await db.execute(
+            select(ItemCopy.id, ItemCopy.catalog_item_id)
+            .where(ItemCopy.barcode == item_barcode)
+        )
+        item_row = item_result.one_or_none()
+        if item_row is None:
+            raise ValueError(f"Item barcode '{item_barcode}' not found")
+
+        checkout_date = _parse_date(data.get("checkout_date", ""))
+        if checkout_date is None:
+            raise ValueError("Invalid checkout_date")
+
+        return_date = None
+        return_date_str = data.get("return_date", "").strip()
+        if return_date_str:
+            return_date = _parse_date(return_date_str)
+
+        status = CheckoutStatus.returned if return_date else CheckoutStatus.active
+        due_date = checkout_date.replace(day=min(checkout_date.day + 21, 28))
+
+        checkout = Checkout(
+            user_id=patron_id,
+            item_id=item_row.catalog_item_id,
+            item_copy_id=item_row.id,
+            status=status,
+            checked_out_at=checkout_date,
+            due_date=due_date,
+            returned_at=return_date,
+        )
+        db.add(checkout)
+        await db.flush()
+        return checkout.id, "checkouts"
+
+    @staticmethod
+    async def _merge_record(
+        db: AsyncSession, job_type: ImportJobType, existing_id: int, data: dict
+    ) -> None:
+        """Merge imported data into an existing record (non-empty fields only)."""
+        if job_type == ImportJobType.PATRONS:
+            updates = {}
+            if data.get("phone", "").strip():
+                updates["phone"] = data["phone"].strip()
+            if data.get("address", "").strip():
+                updates["address"] = data["address"].strip()
+            if data.get("barcode", "").strip():
+                updates["library_card"] = data["barcode"].strip()
+            if updates:
+                await db.execute(
+                    update(User).where(User.id == existing_id).values(**updates)
+                )
+
+        elif job_type in (ImportJobType.CATALOG_ITEMS, ImportJobType.MARC_RECORDS):
+            updates = {}
+            if data.get("description", "").strip():
+                updates["description"] = data["description"].strip()
+            if data.get("call_number", "").strip():
+                updates["call_number"] = data["call_number"].strip()
+            if data.get("publisher", "").strip():
+                updates["publisher"] = data["publisher"].strip()
+            if updates:
+                await db.execute(
+                    update(CatalogItem)
+                    .where(CatalogItem.id == existing_id)
+                    .values(**updates)
+                )
+
+        await db.flush()
