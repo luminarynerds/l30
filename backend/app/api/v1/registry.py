@@ -17,7 +17,7 @@ from . import (
     edi, emergency_operations, emergency_routing, end_of_day, end_of_shift,
     equipment, events, faq_chatbot, fair_scheduling, favorites, financial_reports, focus_time,
     genealogy, genealogy_research, gutenberg, homebound_applications, homebound_deliveries,
-    homebound_reports, homebound_volunteers, indie_admin_advanced, indie_authors,
+    homebound_reports, homebound_volunteers, import_routes, indie_admin_advanced, indie_authors,
     indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
     indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties,
     indie_stripe_connect, intelligent_scheduling, inventory, joy_capture,
@@ -97,6 +97,7 @@ def register_staff_routers(app: FastAPI) -> None:
     app.include_router(shift_swap.router, prefix="/api/v1")
     app.include_router(fair_scheduling.router, prefix="/api/v1")
     app.include_router(staff_outreach.router, prefix="/api/v1")
+    app.include_router(import_routes.router, prefix="/api/v1")
 
 
 def register_indie_routers(app: FastAPI) -> None:

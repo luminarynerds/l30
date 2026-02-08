@@ -477,3 +477,7 @@ from .unified_compliance_audit import (
     ComplianceRequirement, ImmutableAuditEntry, ComplianceViolation,
     RetentionPolicyRule, ComplianceIncident, StaffAccessLog, ComplianceReport,
 )
+from .import_job import (
+    ImportJob, ImportRecord, ImportJobType, ImportJobStatus,
+    ImportFileFormat, DuplicateAction, ImportRecordStatus,
+)
