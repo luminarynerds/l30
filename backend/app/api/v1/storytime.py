@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from .dependencies import get_current_user
 from ...models import (
     User, StorytimeSeries, StorytimeSession, StorytimeAttendance, RepeatAttendee,

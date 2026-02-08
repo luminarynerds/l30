@@ -9,6 +9,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.room import (RecurrencePattern, ReservationStatus, Room,
                             RoomEquipment, RoomReservation, RoomType,
@@ -153,10 +154,7 @@ async def get_room_details(
     current_user: User = Depends(require_staff_role),
 ):
     """Get detailed information about a room."""
-    result = await db.execute(select(Room).where(Room.id == room_id))
-    room = result.scalar_one_or_none()
-    if not room:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+    room = await get_or_404(db, Room, room_id, "Room not found")
 
     return RoomResponse.model_validate(room)
 
@@ -171,10 +169,7 @@ async def update_room(
     current_user: User = Depends(require_staff_role),
 ):
     """Update a room."""
-    result = await db.execute(select(Room).where(Room.id == room_id))
-    room = result.scalar_one_or_none()
-    if not room:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+    room = await get_or_404(db, Room, room_id, "Room not found")
 
     update_data = room_in.model_dump(exclude_unset=True)
 
@@ -217,10 +212,7 @@ async def deactivate_room(
     current_user: User = Depends(require_staff_role),
 ):
     """Deactivate a room (soft delete)."""
-    result = await db.execute(select(Room).where(Room.id == room_id))
-    room = result.scalar_one_or_none()
-    if not room:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+    room = await get_or_404(db, Room, room_id, "Room not found")
 
     # Check for active reservations
     active_count = await db.execute(
@@ -264,10 +256,7 @@ async def activate_room(
     current_user: User = Depends(require_staff_role),
 ):
     """Reactivate a deactivated room."""
-    result = await db.execute(select(Room).where(Room.id == room_id))
-    room = result.scalar_one_or_none()
-    if not room:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+    room = await get_or_404(db, Room, room_id, "Room not found")
 
     room.is_active = True
     await db.commit()
@@ -445,12 +434,7 @@ async def get_reservation_details(
     current_user: User = Depends(require_staff_role),
 ):
     """Get detailed information about a reservation (staff view with internal notes)."""
-    result = await db.execute(
-        select(RoomReservation).where(RoomReservation.id == reservation_id)
-    )
-    reservation = result.scalar_one_or_none()
-    if not reservation:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
+    reservation = await get_or_404(db, RoomReservation, reservation_id, "Reservation not found")
 
     # Get room
     room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
@@ -682,10 +666,7 @@ async def create_override_booking(
     # Get patron if specified
     patron = None
     if override.patron_id:
-        patron_result = await db.execute(select(User).where(User.id == override.patron_id))
-        patron = patron_result.scalar_one_or_none()
-        if not patron:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+        patron = await get_or_404(db, User, override.patron_id, "Patron not found")
 
     # Find and cancel conflicting reservations
     conflicts = await room_service.get_conflicting_reservations(
@@ -867,12 +848,7 @@ async def update_equipment(
     current_user: User = Depends(require_staff_role),
 ):
     """Update an equipment item."""
-    result = await db.execute(
-        select(RoomEquipment).where(RoomEquipment.id == equipment_id)
-    )
-    equipment = result.scalar_one_or_none()
-    if not equipment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
+    equipment = await get_or_404(db, RoomEquipment, equipment_id, "Equipment not found")
 
     update_data = equipment_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -1100,12 +1076,7 @@ async def get_equipment_details(
     current_user: User = Depends(require_staff_role),
 ):
     """Get detailed information about a specific equipment item."""
-    result = await db.execute(
-        select(RoomEquipment).where(RoomEquipment.id == equipment_id)
-    )
-    equipment = result.scalar_one_or_none()
-    if not equipment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
+    equipment = await get_or_404(db, RoomEquipment, equipment_id, "Equipment not found")
 
     return EquipmentResponse.model_validate(equipment)
 
@@ -1123,12 +1094,7 @@ async def get_reservation_prep_notes(
     current_user: User = Depends(require_staff_role),
 ):
     """Get prep notes for a reservation."""
-    result = await db.execute(
-        select(RoomPrepNote).where(RoomPrepNote.reservation_id == reservation_id)
-    )
-    prep_note = result.scalar_one_or_none()
-    if not prep_note:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Prep notes not found")
+    prep_note = await get_or_404(db, RoomPrepNote, reservation_id, "Prep notes not found")
 
     return PrepNoteResponse.model_validate(prep_note)
 
@@ -1144,12 +1110,7 @@ async def create_reservation_prep_notes(
 ):
     """Create or update prep notes for a reservation."""
     # Check if reservation exists
-    result = await db.execute(
-        select(RoomReservation).where(RoomReservation.id == reservation_id)
-    )
-    reservation = result.scalar_one_or_none()
-    if not reservation:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
+    reservation = await get_or_404(db, RoomReservation, reservation_id, "Reservation not found")
 
     # Check if prep notes already exist
     existing = await db.execute(
@@ -1186,12 +1147,7 @@ async def update_prep_notes(
     current_user: User = Depends(require_staff_role),
 ):
     """Update prep notes."""
-    result = await db.execute(
-        select(RoomPrepNote).where(RoomPrepNote.id == prep_note_id)
-    )
-    prep_note = result.scalar_one_or_none()
-    if not prep_note:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Prep notes not found")
+    prep_note = await get_or_404(db, RoomPrepNote, prep_note_id, "Prep notes not found")
 
     if prep_note_data.setup_instructions is not None:
         prep_note.setup_instructions = prep_note_data.setup_instructions

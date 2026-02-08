@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....models.board import (
     BoardMotion, BoardResolution, BoardMeeting, BoardMember, BoardVote, Committee
 )
@@ -65,12 +66,7 @@ async def create_motion(
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
-    meeting_result = await db.execute(
-        select(BoardMeeting).where(BoardMeeting.id == meeting_id)
-    )
-    meeting = meeting_result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
     if meeting.is_cancelled:
         raise HTTPException(status_code=400, detail="Cannot add motions to a cancelled meeting")
 
@@ -123,12 +119,7 @@ async def second_motion(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(BoardMotion).where(BoardMotion.id == motion_id)
-    )
-    db_motion = result.scalar_one_or_none()
-    if not db_motion:
-        raise HTTPException(status_code=404, detail="Motion not found")
+    db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
 
     if db_motion.status != "pending":
         raise HTTPException(status_code=400, detail="Motion must be in pending status to be seconded")
@@ -164,12 +155,7 @@ async def open_motion_discussion(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(BoardMotion).where(BoardMotion.id == motion_id)
-    )
-    db_motion = result.scalar_one_or_none()
-    if not db_motion:
-        raise HTTPException(status_code=404, detail="Motion not found")
+    db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
 
     if db_motion.status != "seconded":
         raise HTTPException(status_code=400, detail="Motion must be seconded before discussion")
@@ -195,12 +181,7 @@ async def close_motion_discussion(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(BoardMotion).where(BoardMotion.id == motion_id)
-    )
-    db_motion = result.scalar_one_or_none()
-    if not db_motion:
-        raise HTTPException(status_code=404, detail="Motion not found")
+    db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
 
     if db_motion.status != "under_discussion":
         raise HTTPException(status_code=400, detail="Motion must be under discussion")
@@ -231,12 +212,7 @@ async def record_motion_outcome(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(BoardMotion).where(BoardMotion.id == motion_id)
-    )
-    db_motion = result.scalar_one_or_none()
-    if not db_motion:
-        raise HTTPException(status_code=404, detail="Motion not found")
+    db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
 
     if db_motion.status != "called_to_vote":
         raise HTTPException(status_code=400, detail="Motion must be called to vote")
@@ -265,12 +241,7 @@ async def table_motion(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(BoardMotion).where(BoardMotion.id == motion_id)
-    )
-    db_motion = result.scalar_one_or_none()
-    if not db_motion:
-        raise HTTPException(status_code=404, detail="Motion not found")
+    db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
 
     if db_motion.status in ["passed", "failed", "tabled", "withdrawn"]:
         raise HTTPException(status_code=400, detail="Motion is already resolved")
@@ -298,12 +269,7 @@ async def refer_motion(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(BoardMotion).where(BoardMotion.id == motion_id)
-    )
-    db_motion = result.scalar_one_or_none()
-    if not db_motion:
-        raise HTTPException(status_code=404, detail="Motion not found")
+    db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
 
     if db_motion.status in ["passed", "failed", "tabled", "withdrawn", "referred"]:
         raise HTTPException(status_code=400, detail="Motion is already resolved or referred")
@@ -338,12 +304,7 @@ async def withdraw_motion(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(BoardMotion).where(BoardMotion.id == motion_id)
-    )
-    db_motion = result.scalar_one_or_none()
-    if not db_motion:
-        raise HTTPException(status_code=404, detail="Motion not found")
+    db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
 
     if db_motion.status in ["passed", "failed", "withdrawn"]:
         raise HTTPException(status_code=400, detail="Motion is already resolved")
@@ -369,12 +330,7 @@ async def update_motion(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(BoardMotion).where(BoardMotion.id == motion_id)
-    )
-    db_motion = result.scalar_one_or_none()
-    if not db_motion:
-        raise HTTPException(status_code=404, detail="Motion not found")
+    db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
 
     if db_motion.status in ["called_to_vote", "passed", "failed"]:
         raise HTTPException(status_code=400, detail="Cannot update motion after vote is called")
@@ -399,12 +355,7 @@ async def delete_motion(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(BoardMotion).where(BoardMotion.id == motion_id)
-    )
-    db_motion = result.scalar_one_or_none()
-    if not db_motion:
-        raise HTTPException(status_code=404, detail="Motion not found")
+    db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
 
     if db_motion.status not in ["draft", "pending"]:
         raise HTTPException(
@@ -452,12 +403,7 @@ async def get_resolutions(
 @router.get("/resolutions/{resolution_id}", response_model=ResolutionResponse)
 async def get_resolution(resolution_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific resolution."""
-    result = await db.execute(
-        select(BoardResolution).where(BoardResolution.id == resolution_id)
-    )
-    resolution = result.scalar_one_or_none()
-    if not resolution:
-        raise HTTPException(status_code=404, detail="Resolution not found")
+    resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
 
     if not resolution.is_public:
         raise HTTPException(status_code=404, detail="Resolution not found")
@@ -506,12 +452,7 @@ async def update_resolution(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(BoardResolution).where(BoardResolution.id == resolution_id)
-    )
-    db_resolution = result.scalar_one_or_none()
-    if not db_resolution:
-        raise HTTPException(status_code=404, detail="Resolution not found")
+    db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
 
     if db_resolution.status in ["adopted", "superseded", "rescinded"]:
         raise HTTPException(status_code=400, detail="Cannot update adopted/resolved resolution")
@@ -537,12 +478,7 @@ async def propose_resolution(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(BoardResolution).where(BoardResolution.id == resolution_id)
-    )
-    db_resolution = result.scalar_one_or_none()
-    if not db_resolution:
-        raise HTTPException(status_code=404, detail="Resolution not found")
+    db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
 
     if db_resolution.status != "draft":
         raise HTTPException(status_code=400, detail="Resolution must be in draft status")
@@ -576,12 +512,7 @@ async def adopt_resolution(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(BoardResolution).where(BoardResolution.id == resolution_id)
-    )
-    db_resolution = result.scalar_one_or_none()
-    if not db_resolution:
-        raise HTTPException(status_code=404, detail="Resolution not found")
+    db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
 
     if db_resolution.status not in ["proposed", "under_review"]:
         raise HTTPException(status_code=400, detail="Resolution must be proposed or under review")
@@ -618,12 +549,7 @@ async def publish_resolution(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(BoardResolution).where(BoardResolution.id == resolution_id)
-    )
-    db_resolution = result.scalar_one_or_none()
-    if not db_resolution:
-        raise HTTPException(status_code=404, detail="Resolution not found")
+    db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
 
     if db_resolution.status != "adopted":
         raise HTTPException(status_code=400, detail="Resolution must be adopted before publishing")
@@ -651,12 +577,7 @@ async def supersede_resolution(
         raise HTTPException(status_code=403, detail="Admin access required")
 
     # Get the new resolution
-    result = await db.execute(
-        select(BoardResolution).where(BoardResolution.id == resolution_id)
-    )
-    new_resolution = result.scalar_one_or_none()
-    if not new_resolution:
-        raise HTTPException(status_code=404, detail="Resolution not found")
+    new_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
 
     if new_resolution.status != "adopted":
         raise HTTPException(status_code=400, detail="New resolution must be adopted")
@@ -698,12 +619,7 @@ async def rescind_resolution(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(BoardResolution).where(BoardResolution.id == resolution_id)
-    )
-    db_resolution = result.scalar_one_or_none()
-    if not db_resolution:
-        raise HTTPException(status_code=404, detail="Resolution not found")
+    db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
 
     if db_resolution.status != "adopted":
         raise HTTPException(status_code=400, detail="Can only rescind adopted resolutions")
@@ -739,12 +655,7 @@ async def delete_resolution(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(BoardResolution).where(BoardResolution.id == resolution_id)
-    )
-    db_resolution = result.scalar_one_or_none()
-    if not db_resolution:
-        raise HTTPException(status_code=404, detail="Resolution not found")
+    db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
 
     if db_resolution.status != "draft":
         raise HTTPException(

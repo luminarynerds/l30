@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.acquisition import PurchaseOrder, Vendor
 from ...models.edi import (
     EDIInvoice,
@@ -168,12 +169,7 @@ async def create_edi_profile(
     require_admin(current_user)
 
     # Check vendor exists
-    vendor_result = await db.execute(
-        select(Vendor).where(Vendor.id == profile_in.vendor_id)
-    )
-    vendor = vendor_result.scalar_one_or_none()
-    if not vendor:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
+    vendor = await get_or_404(db, Vendor, profile_in.vendor_id, "Vendor not found")
 
     # Check if profile already exists
     existing = await db.execute(
@@ -253,13 +249,7 @@ async def delete_edi_profile(
     """Delete a vendor EDI profile"""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(VendorEDIProfile).where(VendorEDIProfile.id == profile_id)
-    )
-    profile = result.scalar_one_or_none()
-
-    if not profile:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="EDI profile not found")
+    profile = await get_or_404(db, VendorEDIProfile, profile_id, "EDI profile not found")
 
     await db.delete(profile)
     await db.commit()

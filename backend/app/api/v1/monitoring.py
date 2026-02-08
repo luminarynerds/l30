@@ -21,6 +21,7 @@ from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.performance_monitoring import get_monitor
 from ...models.monitoring import (
     AlertSeverity, AlertThreshold, ModerationAlert, PrivacyAlert,
@@ -372,16 +373,7 @@ async def acknowledge_privacy_alert(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any]:
     """Acknowledge and mark a privacy alert as reviewed."""
-    result = await db.execute(
-        select(PrivacyAlert).where(PrivacyAlert.id == alert_id)
-    )
-    alert = result.scalar_one_or_none()
-
-    if not alert:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Alert not found"
-        )
+    alert = await get_or_404(db, PrivacyAlert, alert_id, "Alert not found")
 
     alert.is_acknowledged = True
     alert.acknowledged_by_id = current_user.id
@@ -463,16 +455,7 @@ async def resolve_moderation_alert(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any]:
     """Mark a moderation alert as resolved."""
-    result = await db.execute(
-        select(ModerationAlert).where(ModerationAlert.id == alert_id)
-    )
-    alert = result.scalar_one_or_none()
-
-    if not alert:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Alert not found"
-        )
+    alert = await get_or_404(db, ModerationAlert, alert_id, "Alert not found")
 
     alert.is_resolved = True
     alert.resolved_at = datetime.now(timezone.utc)
@@ -884,16 +867,7 @@ async def update_threshold(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any]:
     """Update alert threshold configuration."""
-    result = await db.execute(
-        select(AlertThreshold).where(AlertThreshold.id == threshold_id)
-    )
-    threshold = result.scalar_one_or_none()
-
-    if not threshold:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Threshold not found"
-        )
+    threshold = await get_or_404(db, AlertThreshold, threshold_id, "Threshold not found")
 
     threshold.warning_level = request.warning_level
     threshold.critical_level = request.critical_level

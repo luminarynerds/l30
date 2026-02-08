@@ -8,6 +8,7 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....models.board import PublicComment, PublicCommentPeriod, BoardMeeting, AgendaItem
 from ....models.user import User
 from ....schemas.board import (
@@ -64,12 +65,7 @@ async def submit_public_comment(
     Comments are submitted in 'pending' status and require moderation.
     """
     # Verify meeting exists and accepts comments
-    meeting_result = await db.execute(
-        select(BoardMeeting).where(BoardMeeting.id == meeting_id)
-    )
-    meeting = meeting_result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     if meeting.is_cancelled:
         raise HTTPException(status_code=400, detail="Cannot submit comments for a cancelled meeting")
@@ -215,12 +211,7 @@ async def moderate_comment(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(PublicComment).where(PublicComment.id == comment_id)
-    )
-    db_comment = result.scalar_one_or_none()
-    if not db_comment:
-        raise HTTPException(status_code=404, detail="Comment not found")
+    db_comment = await get_or_404(db, PublicComment, comment_id, "Comment not found")
 
     if db_comment.status != "pending":
         raise HTTPException(status_code=400, detail="Comment has already been moderated")
@@ -251,12 +242,7 @@ async def mark_comment_read_into_record(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(PublicComment).where(PublicComment.id == comment_id)
-    )
-    db_comment = result.scalar_one_or_none()
-    if not db_comment:
-        raise HTTPException(status_code=404, detail="Comment not found")
+    db_comment = await get_or_404(db, PublicComment, comment_id, "Comment not found")
 
     if db_comment.status != "approved":
         raise HTTPException(status_code=400, detail="Comment must be approved before reading into record")
@@ -285,12 +271,7 @@ async def add_staff_response(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(PublicComment).where(PublicComment.id == comment_id)
-    )
-    db_comment = result.scalar_one_or_none()
-    if not db_comment:
-        raise HTTPException(status_code=404, detail="Comment not found")
+    db_comment = await get_or_404(db, PublicComment, comment_id, "Comment not found")
 
     db_comment.staff_response = response_data.staff_response
     db_comment.staff_response_by_id = current_user.id
@@ -313,12 +294,7 @@ async def update_comment(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(PublicComment).where(PublicComment.id == comment_id)
-    )
-    db_comment = result.scalar_one_or_none()
-    if not db_comment:
-        raise HTTPException(status_code=404, detail="Comment not found")
+    db_comment = await get_or_404(db, PublicComment, comment_id, "Comment not found")
 
     for key, value in comment.model_dump(exclude_unset=True).items():
         setattr(db_comment, key, value)
@@ -340,12 +316,7 @@ async def delete_comment(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(PublicComment).where(PublicComment.id == comment_id)
-    )
-    db_comment = result.scalar_one_or_none()
-    if not db_comment:
-        raise HTTPException(status_code=404, detail="Comment not found")
+    db_comment = await get_or_404(db, PublicComment, comment_id, "Comment not found")
 
     await db.delete(db_comment)
     await db.commit()
@@ -372,12 +343,7 @@ async def register_speaker(
         raise HTTPException(status_code=400, detail="Invalid comment type")
 
     # Verify meeting exists
-    meeting_result = await db.execute(
-        select(BoardMeeting).where(BoardMeeting.id == meeting_id)
-    )
-    meeting = meeting_result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     # Get current speaker count to assign order
     count_result = await db.execute(
@@ -420,12 +386,7 @@ async def start_speaking(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(PublicComment).where(PublicComment.id == comment_id)
-    )
-    db_comment = result.scalar_one_or_none()
-    if not db_comment:
-        raise HTTPException(status_code=404, detail="Comment not found")
+    db_comment = await get_or_404(db, PublicComment, comment_id, "Comment not found")
 
     if db_comment.comment_type not in ["in_person", "virtual"]:
         raise HTTPException(status_code=400, detail="Only for in-person/virtual speakers")
@@ -448,12 +409,7 @@ async def stop_speaking(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(PublicComment).where(PublicComment.id == comment_id)
-    )
-    db_comment = result.scalar_one_or_none()
-    if not db_comment:
-        raise HTTPException(status_code=404, detail="Comment not found")
+    db_comment = await get_or_404(db, PublicComment, comment_id, "Comment not found")
 
     if db_comment.comment_type not in ["in_person", "virtual"]:
         raise HTTPException(status_code=400, detail="Only for in-person/virtual speakers")
@@ -525,12 +481,7 @@ async def update_comment_period(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(PublicCommentPeriod).where(PublicCommentPeriod.id == period_id)
-    )
-    db_period = result.scalar_one_or_none()
-    if not db_period:
-        raise HTTPException(status_code=404, detail="Comment period not found")
+    db_period = await get_or_404(db, PublicCommentPeriod, period_id, "Comment period not found")
 
     for key, value in period.model_dump(exclude_unset=True).items():
         setattr(db_period, key, value)
@@ -551,12 +502,7 @@ async def start_comment_period(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(PublicCommentPeriod).where(PublicCommentPeriod.id == period_id)
-    )
-    db_period = result.scalar_one_or_none()
-    if not db_period:
-        raise HTTPException(status_code=404, detail="Comment period not found")
+    db_period = await get_or_404(db, PublicCommentPeriod, period_id, "Comment period not found")
 
     db_period.actual_start_time = datetime.now(timezone.utc)
     db_period.updated_at = datetime.now(timezone.utc)
@@ -575,12 +521,7 @@ async def end_comment_period(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(PublicCommentPeriod).where(PublicCommentPeriod.id == period_id)
-    )
-    db_period = result.scalar_one_or_none()
-    if not db_period:
-        raise HTTPException(status_code=404, detail="Comment period not found")
+    db_period = await get_or_404(db, PublicCommentPeriod, period_id, "Comment period not found")
 
     db_period.actual_end_time = datetime.now(timezone.utc)
     db_period.updated_at = datetime.now(timezone.utc)
@@ -599,12 +540,7 @@ async def delete_comment_period(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(PublicCommentPeriod).where(PublicCommentPeriod.id == period_id)
-    )
-    db_period = result.scalar_one_or_none()
-    if not db_period:
-        raise HTTPException(status_code=404, detail="Comment period not found")
+    db_period = await get_or_404(db, PublicCommentPeriod, period_id, "Comment period not found")
 
     await db.delete(db_period)
     await db.commit()

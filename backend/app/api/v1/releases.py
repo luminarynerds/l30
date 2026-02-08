@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.acquisition import (PurchaseOrder, PurchaseOrderItem,
                                    PurchaseOrderStatus)
 from ...models.catalog import CatalogItem
@@ -160,13 +161,7 @@ async def follow_author(
 ):
     """Follow an author"""
     # Check if author exists
-    result = await db.execute(
-        select(TrackerAuthor).where(TrackerAuthor.id == author_id)
-    )
-    author = result.scalar_one_or_none()
-
-    if not author:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
+    author = await get_or_404(db, TrackerAuthor, author_id, "Author not found")
 
     # Check for existing follow
     existing = await db.execute(
@@ -885,13 +880,7 @@ async def get_librarian_refresh_author_info(
     require_staff(current_user)
 
     # Get author details
-    result = await db.execute(
-        select(TrackerAuthor).where(TrackerAuthor.id == author_id)
-    )
-    author = result.scalar_one_or_none()
-
-    if not author:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
+    author = await get_or_404(db, TrackerAuthor, author_id, "Author not found")
 
     return {
         "endpoint": f"POST /releases/librarian/refresh-author/{author_id}",

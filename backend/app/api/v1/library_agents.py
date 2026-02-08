@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from .auth import get_current_user, get_current_user_optional
 from ...models.ai_agents import (
     LibraryAgent,
@@ -113,13 +114,7 @@ async def get_available_agents(
 @router.get("/{agent_id}", response_model=AgentResponse)
 async def get_agent(agent_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific agent by ID."""
-    result = await db.execute(
-        select(LibraryAgent).where(LibraryAgent.id == agent_id)
-    )
-    agent = result.scalar_one_or_none()
-
-    if not agent:
-        raise HTTPException(status_code=404, detail="Agent not found")
+    agent = await get_or_404(db, LibraryAgent, agent_id, "Agent not found")
 
     return agent
 
@@ -223,13 +218,7 @@ async def submit_feedback(
     db: AsyncSession = Depends(get_db),
 ):
     """Submit feedback for an agent conversation."""
-    result = await db.execute(
-        select(AgentConversation).where(AgentConversation.id == feedback.conversation_id)
-    )
-    conversation = result.scalar_one_or_none()
-
-    if not conversation:
-        raise HTTPException(status_code=404, detail="Conversation not found")
+    conversation = await get_or_404(db, AgentConversation, feedback.conversation_id, "Conversation not found")
 
     conversation.helpful = feedback.helpful
     conversation.feedback_note = feedback.note
@@ -312,13 +301,7 @@ async def update_agent(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(LibraryAgent).where(LibraryAgent.id == agent_id)
-    )
-    agent = result.scalar_one_or_none()
-
-    if not agent:
-        raise HTTPException(status_code=404, detail="Agent not found")
+    agent = await get_or_404(db, LibraryAgent, agent_id, "Agent not found")
 
     for key, value in agent_data.model_dump().items():
         setattr(agent, key, value)

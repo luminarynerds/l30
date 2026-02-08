@@ -21,6 +21,7 @@ from sqlalchemy import and_, or_, select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from .dependencies import require_staff, require_admin, get_current_user, get_optional_user
 from ...models.system_status import (
     AutoSaveEntry,
@@ -357,12 +358,7 @@ async def update_issue(
     current_user: User = Depends(require_staff),
 ):
     """Update an existing issue with new information (staff only)."""
-    result = await db.execute(
-        select(SystemStatusLog).where(SystemStatusLog.id == issue_id)
-    )
-    issue = result.scalar_one_or_none()
-    if not issue:
-        raise HTTPException(status_code=404, detail="Issue not found")
+    issue = await get_or_404(db, SystemStatusLog, issue_id, "Issue not found")
 
     if request.status is not None:
         issue.status = request.status
@@ -410,12 +406,7 @@ async def resolve_issue(
     When send_recovery_alert is True, staff and patrons are notified
     that the issue is resolved and things are back to normal.
     """
-    result = await db.execute(
-        select(SystemStatusLog).where(SystemStatusLog.id == issue_id)
-    )
-    issue = result.scalar_one_or_none()
-    if not issue:
-        raise HTTPException(status_code=404, detail="Issue not found")
+    issue = await get_or_404(db, SystemStatusLog, issue_id, "Issue not found")
 
     issue.resolved_at = datetime.utcnow()
     issue.resolution_notes = request.resolution_notes
@@ -513,12 +504,7 @@ async def acknowledge_notification(
     current_user: User = Depends(require_staff),
 ):
     """Acknowledge a staff notification (staff only)."""
-    result = await db.execute(
-        select(StaffStatusNotification).where(StaffStatusNotification.id == notification_id)
-    )
-    notification = result.scalar_one_or_none()
-    if not notification:
-        raise HTTPException(status_code=404, detail="Notification not found")
+    notification = await get_or_404(db, StaffStatusNotification, notification_id, "Notification not found")
 
     acknowledged = notification.acknowledged_by or []
     if current_user.id not in acknowledged:
@@ -730,12 +716,7 @@ async def get_printable_form(
     Returns the form template ready for printing so staff can
     immediately switch to paper procedures during an outage.
     """
-    result = await db.execute(
-        select(PaperBackupProcedure).where(PaperBackupProcedure.id == procedure_id)
-    )
-    procedure = result.scalar_one_or_none()
-    if not procedure:
-        raise HTTPException(status_code=404, detail="Procedure not found")
+    procedure = await get_or_404(db, PaperBackupProcedure, procedure_id, "Procedure not found")
 
     return {
         "title": procedure.title,
@@ -807,12 +788,7 @@ async def end_offline_mode(
     current_user: User = Depends(require_staff),
 ):
     """End an offline mode session and begin sync (staff only)."""
-    result = await db.execute(
-        select(OfflineModeSession).where(OfflineModeSession.id == session_id)
-    )
-    session = result.scalar_one_or_none()
-    if not session:
-        raise HTTPException(status_code=404, detail="Offline session not found")
+    session = await get_or_404(db, OfflineModeSession, session_id, "Offline session not found")
 
     session.ended_at = datetime.utcnow()
 

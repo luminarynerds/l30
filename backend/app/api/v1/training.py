@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.learning import (Course, RoleRequiredSkill, Skill,
                                 SkillAssessmentQuestion, UserSkill)
 from ...models.user import User
@@ -139,11 +140,7 @@ async def get_skill(
     current_user: User = Depends(get_current_user),
 ):
     """Get skill details."""
-    result = await db.execute(select(Skill).where(Skill.id == skill_id))
-    skill = result.scalar_one_or_none()
-
-    if not skill:
-        raise HTTPException(status_code=404, detail="Skill not found")
+    skill = await get_or_404(db, Skill, skill_id, "Skill not found")
 
     return skill
 
@@ -183,11 +180,7 @@ async def update_skill(
     if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Only admins can update skills")
 
-    result = await db.execute(select(Skill).where(Skill.id == skill_id))
-    skill = result.scalar_one_or_none()
-
-    if not skill:
-        raise HTTPException(status_code=404, detail="Skill not found")
+    skill = await get_or_404(db, Skill, skill_id, "Skill not found")
 
     update_data = skill_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -209,11 +202,7 @@ async def delete_skill(
     if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Only admins can delete skills")
 
-    result = await db.execute(select(Skill).where(Skill.id == skill_id))
-    skill = result.scalar_one_or_none()
-
-    if not skill:
-        raise HTTPException(status_code=404, detail="Skill not found")
+    skill = await get_or_404(db, Skill, skill_id, "Skill not found")
 
     skill.is_active = False
     await db.commit()

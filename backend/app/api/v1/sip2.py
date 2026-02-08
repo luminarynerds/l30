@@ -16,6 +16,7 @@ from sqlalchemy import func, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.logging import get_logger
 from ...core.security import hash_password, verify_password
 from ...models.sip2 import SIP2CommandType, SIP2Terminal, SIP2Transaction
@@ -270,13 +271,7 @@ async def get_terminal(
 
     Requires staff or admin role.
     """
-    result = await db.execute(
-        select(SIP2Terminal).where(SIP2Terminal.terminal_id == terminal_id)
-    )
-    terminal = result.scalar_one_or_none()
-
-    if not terminal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Terminal not found")
+    terminal = await get_or_404(db, SIP2Terminal, terminal_id, "Terminal not found")
 
     return TerminalResponse.model_validate(terminal)
 
@@ -293,13 +288,7 @@ async def update_terminal(
 
     Requires admin role.
     """
-    result = await db.execute(
-        select(SIP2Terminal).where(SIP2Terminal.terminal_id == terminal_id)
-    )
-    terminal = result.scalar_one_or_none()
-
-    if not terminal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Terminal not found")
+    terminal = await get_or_404(db, SIP2Terminal, terminal_id, "Terminal not found")
 
     # Update fields
     update_data = updates.model_dump(exclude_unset=True)
@@ -341,13 +330,7 @@ async def delete_terminal(
 
     Requires admin role. This does not delete transaction history.
     """
-    result = await db.execute(
-        select(SIP2Terminal).where(SIP2Terminal.terminal_id == terminal_id)
-    )
-    terminal = result.scalar_one_or_none()
-
-    if not terminal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Terminal not found")
+    terminal = await get_or_404(db, SIP2Terminal, terminal_id, "Terminal not found")
 
     await db.delete(terminal)
     await db.commit()
@@ -462,13 +445,7 @@ async def get_transaction(
 
     Requires staff or admin role.
     """
-    result = await db.execute(
-        select(SIP2Transaction).where(SIP2Transaction.id == transaction_id)
-    )
-    transaction = result.scalar_one_or_none()
-
-    if not transaction:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Transaction not found")
+    transaction = await get_or_404(db, SIP2Transaction, transaction_id, "Transaction not found")
 
     return {
         "id": transaction.id,

@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.equipment import (
     Equipment,
     EquipmentCondition,
@@ -661,9 +662,7 @@ async def check_agreement_signable(
     current_user: User = Depends(get_current_user),
 ):
     """Check if an agreement can be signed."""
-    agreement = await db.get(EquipmentAgreement, agreement_id)
-    if not agreement:
-        raise HTTPException(status_code=404, detail="Agreement not found")
+    agreement = await get_or_404(db, EquipmentAgreement, agreement_id, "Agreement not found")
 
     patron = await db.get(User, agreement.user_id)
 
@@ -734,9 +733,7 @@ async def check_agreement_revocable(
     current_user: User = Depends(require_staff),
 ):
     """Check if an agreement can be revoked."""
-    agreement = await db.get(EquipmentAgreement, agreement_id)
-    if not agreement:
-        raise HTTPException(status_code=404, detail="Agreement not found")
+    agreement = await get_or_404(db, EquipmentAgreement, agreement_id, "Agreement not found")
 
     patron = await db.get(User, agreement.user_id)
 
@@ -1290,9 +1287,7 @@ async def check_alert_acknowledgeable(
     current_user: User = Depends(require_staff),
 ):
     """Check if an alert can be acknowledged."""
-    alert = await db.get(EquipmentAlert, alert_id)
-    if not alert:
-        raise HTTPException(status_code=404, detail="Alert not found")
+    alert = await get_or_404(db, EquipmentAlert, alert_id, "Alert not found")
 
     equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
     patron = await db.get(User, alert.user_id) if alert.user_id else None
@@ -1370,9 +1365,7 @@ async def check_alert_resolvable(
     current_user: User = Depends(require_staff),
 ):
     """Check if an alert can be resolved."""
-    alert = await db.get(EquipmentAlert, alert_id)
-    if not alert:
-        raise HTTPException(status_code=404, detail="Alert not found")
+    alert = await get_or_404(db, EquipmentAlert, alert_id, "Alert not found")
 
     equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
     patron = await db.get(User, alert.user_id) if alert.user_id else None

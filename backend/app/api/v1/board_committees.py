@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.board import Committee, CommitteeMember, BoardMember, BoardMeeting, BoardDocument
 from ...models.user import User
 from ...schemas.board import (
@@ -47,12 +48,7 @@ async def get_committees(
 @router.get("/{committee_id}", response_model=CommitteeResponse)
 async def get_committee(committee_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific committee."""
-    result = await db.execute(
-        select(Committee).where(Committee.id == committee_id)
-    )
-    committee = result.scalar_one_or_none()
-    if not committee:
-        raise HTTPException(status_code=404, detail="Committee not found")
+    committee = await get_or_404(db, Committee, committee_id, "Committee not found")
 
     # Only return if public or user is authenticated
     if not committee.is_public:
@@ -129,12 +125,7 @@ async def update_committee(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(Committee).where(Committee.id == committee_id)
-    )
-    db_committee = result.scalar_one_or_none()
-    if not db_committee:
-        raise HTTPException(status_code=404, detail="Committee not found")
+    db_committee = await get_or_404(db, Committee, committee_id, "Committee not found")
 
     for key, value in committee.model_dump(exclude_unset=True).items():
         setattr(db_committee, key, value)
@@ -157,12 +148,7 @@ async def dissolve_committee(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(Committee).where(Committee.id == committee_id)
-    )
-    db_committee = result.scalar_one_or_none()
-    if not db_committee:
-        raise HTTPException(status_code=404, detail="Committee not found")
+    db_committee = await get_or_404(db, Committee, committee_id, "Committee not found")
 
     if db_committee.status == "dissolved":
         raise HTTPException(status_code=400, detail="Committee is already dissolved")
@@ -199,12 +185,7 @@ async def delete_committee(
     if current_user.role != "SUPER_ADMIN":
         raise HTTPException(status_code=403, detail="Super admin access required")
 
-    result = await db.execute(
-        select(Committee).where(Committee.id == committee_id)
-    )
-    db_committee = result.scalar_one_or_none()
-    if not db_committee:
-        raise HTTPException(status_code=404, detail="Committee not found")
+    db_committee = await get_or_404(db, Committee, committee_id, "Committee not found")
 
     await db.delete(db_committee)
     await db.commit()
@@ -225,12 +206,7 @@ async def add_committee_member(
         raise HTTPException(status_code=403, detail="Admin access required")
 
     # Verify committee exists and is active
-    committee_result = await db.execute(
-        select(Committee).where(Committee.id == committee_id)
-    )
-    committee = committee_result.scalar_one_or_none()
-    if not committee:
-        raise HTTPException(status_code=404, detail="Committee not found")
+    committee = await get_or_404(db, Committee, committee_id, "Committee not found")
     if committee.status != "active":
         raise HTTPException(status_code=400, detail="Cannot add members to inactive/dissolved committee")
 
@@ -425,12 +401,7 @@ async def get_committee_documents(
 ):
     """Get documents for a specific committee."""
     # Verify committee exists and is public
-    committee_result = await db.execute(
-        select(Committee).where(Committee.id == committee_id)
-    )
-    committee = committee_result.scalar_one_or_none()
-    if not committee:
-        raise HTTPException(status_code=404, detail="Committee not found")
+    committee = await get_or_404(db, Committee, committee_id, "Committee not found")
 
     query = select(BoardDocument).where(
         BoardDocument.committee_id == committee_id,

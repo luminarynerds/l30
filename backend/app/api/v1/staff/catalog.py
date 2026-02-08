@@ -13,6 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....models.catalog import CatalogItem
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.user import User
@@ -155,10 +156,7 @@ async def staff_get_catalog_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a catalog item by ID (staff only)."""
-    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
-    item = result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
     return item
 
 
@@ -170,10 +168,7 @@ async def staff_update_catalog_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a catalog item (staff only)."""
-    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
-    item = result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
 
     update_data = item_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -191,10 +186,7 @@ async def staff_delete_catalog_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a catalog item (staff only)."""
-    result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
-    item = result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
 
     # Check for active checkouts
     checkout_result = await db.execute(

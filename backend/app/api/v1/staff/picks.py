@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....models.user import User
 from ....models.staff_picks import StaffPicksList, StaffPicksItem
 from ....models.catalog import CatalogItem
@@ -199,13 +200,7 @@ async def delete_staff_picks_list(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a staff picks list and all its items"""
-    result = await db.execute(
-        select(StaffPicksList).where(StaffPicksList.id == list_id)
-    )
-    lst = result.scalar_one_or_none()
-
-    if not lst:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
+    lst = await get_or_404(db, StaffPicksList, list_id, "List not found")
 
     await db.delete(lst)
     await db.commit()
@@ -222,20 +217,10 @@ async def add_item_to_staff_picks(
 ):
     """Add a catalog item to a staff picks list"""
     # Verify list exists
-    list_result = await db.execute(
-        select(StaffPicksList).where(StaffPicksList.id == list_id)
-    )
-    lst = list_result.scalar_one_or_none()
-    if not lst:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
+    lst = await get_or_404(db, StaffPicksList, list_id, "List not found")
 
     # Verify catalog item exists
-    item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == item_data.catalog_item_id)
-    )
-    catalog_item = item_result.scalar_one_or_none()
-    if not catalog_item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Catalog item not found")
+    catalog_item = await get_or_404(db, CatalogItem, item_data.catalog_item_id, "Catalog item not found")
 
     # Check if already in list
     existing = await db.execute(

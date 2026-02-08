@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...utils.range_response import create_range_response
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.usage_statistics import (
     CirculationStatistics, CollectionStatistics, ComputerUsageStatistics,
@@ -629,13 +630,7 @@ async def update_peer_library(
     current_user: User = Depends(require_admin),
 ):
     """Update a peer library."""
-    result = await db.execute(
-        select(PeerComparisonLibrary).where(PeerComparisonLibrary.id == peer_id)
-    )
-    library = result.scalar_one_or_none()
-
-    if not library:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Peer library not found")
+    library = await get_or_404(db, PeerComparisonLibrary, peer_id, "Peer library not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -654,13 +649,7 @@ async def delete_peer_library(
     current_user: User = Depends(require_admin),
 ):
     """Delete a peer library (soft delete - sets inactive)."""
-    result = await db.execute(
-        select(PeerComparisonLibrary).where(PeerComparisonLibrary.id == peer_id)
-    )
-    library = result.scalar_one_or_none()
-
-    if not library:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Peer library not found")
+    library = await get_or_404(db, PeerComparisonLibrary, peer_id, "Peer library not found")
 
     library.is_active = False
     await db.commit()
@@ -676,12 +665,7 @@ async def add_peer_comparison_data(
 ):
     """Add annual statistics data for a peer library."""
     # Verify library exists
-    lib_result = await db.execute(
-        select(PeerComparisonLibrary).where(PeerComparisonLibrary.id == peer_id)
-    )
-    library = lib_result.scalar_one_or_none()
-    if not library:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Peer library not found")
+    library = await get_or_404(db, PeerComparisonLibrary, peer_id, "Peer library not found")
 
     # Check for existing data for this year
     existing_result = await db.execute(
@@ -792,13 +776,7 @@ async def get_report(
     current_user: User = Depends(require_staff),
 ):
     """Get a specific statistical report."""
-    result = await db.execute(
-        select(StatisticalReport).where(StatisticalReport.id == report_id)
-    )
-    report = result.scalar_one_or_none()
-
-    if not report:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
+    report = await get_or_404(db, StatisticalReport, report_id, "Report not found")
 
     return report
 
@@ -824,13 +802,7 @@ async def download_report(
     - 304 Not Modified: If ETag matches (cache hit)
     - 416 Range Not Satisfiable: Invalid range requested
     """
-    result = await db.execute(
-        select(StatisticalReport).where(StatisticalReport.id == report_id)
-    )
-    report = result.scalar_one_or_none()
-
-    if not report:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
+    report = await get_or_404(db, StatisticalReport, report_id, "Report not found")
 
     if report.status != ReportStatus.COMPLETED:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Report status is {report.status}")
@@ -955,13 +927,7 @@ async def update_settings(
     current_user: User = Depends(require_admin),
 ):
     """Update usage statistics settings."""
-    result = await db.execute(
-        select(UsageStatisticsSettings).where(UsageStatisticsSettings.id == settings_id)
-    )
-    settings = result.scalar_one_or_none()
-
-    if not settings:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Settings not found")
+    settings = await get_or_404(db, UsageStatisticsSettings, settings_id, "Settings not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():

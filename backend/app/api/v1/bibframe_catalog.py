@@ -19,6 +19,7 @@ from ...core.cache import (
     set_cached,
 )
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.bibframe import BibframeWork, BibframeInstance, BibframeItem
 
@@ -210,13 +211,7 @@ async def get_bibframe_work(
         return cached_result
 
     # Get work
-    result = await db.execute(
-        select(BibframeWork).where(BibframeWork.id == work_id)
-    )
-    work = result.scalar_one_or_none()
-
-    if not work:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Work not found")
+    work = await get_or_404(db, BibframeWork, work_id, "Work not found")
 
     # Get instances
     instances_result = await db.execute(

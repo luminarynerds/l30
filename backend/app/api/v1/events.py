@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 logger = logging.getLogger(__name__)
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, RegistrationStatus
@@ -350,10 +351,7 @@ async def update_event(
     current_user: User = Depends(require_staff_role),
 ):
     """Update an event. Requires staff or admin role."""
-    result = await db.execute(select(Event).where(Event.id == event_id))
-    event = result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    event = await get_or_404(db, Event, event_id, "Event not found")
 
     # Check if reducing max_attendees below current confirmed count
     if event_in.max_attendees is not None:
@@ -384,10 +382,7 @@ async def delete_event(
     current_user: User = Depends(require_staff_role),
 ):
     """Delete an event. Requires staff or admin role."""
-    result = await db.execute(select(Event).where(Event.id == event_id))
-    event = result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    event = await get_or_404(db, Event, event_id, "Event not found")
 
     await db.delete(event)
     await db.commit()
@@ -499,10 +494,7 @@ async def get_event_registrations(
 ):
     """Get all registrations for an event. Requires staff or admin role."""
     # Check event exists
-    result = await db.execute(select(Event).where(Event.id == event_id))
-    event = result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    event = await get_or_404(db, Event, event_id, "Event not found")
 
     # Get confirmed registrations
     reg_result = await db.execute(
@@ -690,10 +682,7 @@ async def submit_event_review(
     Flagged reviews (score > 70) are queued for staff review.
     """
     # Check event exists
-    result = await db.execute(select(Event).where(Event.id == event_id))
-    event = result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    event = await get_or_404(db, Event, event_id, "Event not found")
 
     # Check event has ended
     now = datetime.now(timezone.utc)
@@ -789,10 +778,7 @@ async def get_event_reviews(
 ):
     """Get all approved reviews for an event. Only shows approved reviews to patrons."""
     # Check event exists
-    result = await db.execute(select(Event).where(Event.id == event_id))
-    event = result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    event = await get_or_404(db, Event, event_id, "Event not found")
 
     # Get only approved and non-removed reviews
     offset = (page - 1) * per_page
@@ -819,10 +805,7 @@ async def get_event_review_summary(
 ):
     """Get review summary (average rating, distribution) for an event. Only counts approved reviews."""
     # Check event exists
-    result = await db.execute(select(Event).where(Event.id == event_id))
-    event = result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    event = await get_or_404(db, Event, event_id, "Event not found")
 
     # Get average rating and total count (only approved, non-removed reviews)
     stats_result = await db.execute(
@@ -927,10 +910,7 @@ async def moderate_review(
     - remove: Remove inappropriate content (set is_removed flag)
     """
     # Get the review
-    result = await db.execute(select(EventReview).where(EventReview.id == review_id))
-    review = result.scalar_one_or_none()
-    if not review:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
+    review = await get_or_404(db, EventReview, review_id, "Review not found")
 
     now = datetime.now(timezone.utc)
     action_lower = action.action.lower()
@@ -980,10 +960,7 @@ async def edit_review_by_staff(
     Edit a review comment as part of moderation workflow.
     This action approves the review after edits unless removed separately.
     """
-    result = await db.execute(select(EventReview).where(EventReview.id == review_id))
-    review = result.scalar_one_or_none()
-    if not review:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
+    review = await get_or_404(db, EventReview, review_id, "Review not found")
 
     now = datetime.now(timezone.utc)
 
@@ -1021,10 +998,7 @@ async def delete_review_by_staff(
     Use moderate endpoint with 'remove' action to flag as removed instead.
     """
     # Get the review
-    result = await db.execute(select(EventReview).where(EventReview.id == review_id))
-    review = result.scalar_one_or_none()
-    if not review:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
+    review = await get_or_404(db, EventReview, review_id, "Review not found")
 
     await db.delete(review)
     await db.commit()
