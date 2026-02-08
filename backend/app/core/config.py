@@ -86,6 +86,9 @@ class Settings(BaseSettings):
     redis_ssl_cert_reqs: str = Field(default="required", alias="REDIS_SSL_CERT_REQS")
     redis_ssl_ca_certs: str = Field(default="", alias="REDIS_SSL_CA_CERTS")
 
+    # Rate Limiting (Redis-backed distributed tracking)
+    rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
+
     # Cache Warming (reduces cold-start latency)
     cache_warming_enabled: bool = Field(default=True, alias="CACHE_WARMING_ENABLED")
     cache_warming_include_recommendations: bool = Field(
