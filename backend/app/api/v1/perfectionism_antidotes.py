@@ -7,6 +7,7 @@ from ...core.database import get_db
 from .dependencies import require_staff, require_admin, get_current_user
 from ...models.perfectionism_antidotes import PerfectionismTask, TaskPriority, TaskReflection, TaskStatus
 from ...models.user import User
+from app.core.datetime_utils import utc_now
 
 router = APIRouter()
 
@@ -42,7 +43,7 @@ async def complete_task(
     task = result.scalar_one_or_none()
     if task:
         task.status = TaskStatus.COMPLETED
-        task.completed_at = datetime.utcnow()
+        task.completed_at = utc_now()
         await db.commit()
     return {"message": "Task completed! Celebrate what you accomplished!"}
 

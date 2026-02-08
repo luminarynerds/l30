@@ -24,6 +24,7 @@ from ..models.series_management import (
 from ..models.bibframe import BibframeWork
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.user import User
+from app.core.datetime_utils import utc_now
 
 
 class SeriesManagementService:
@@ -125,7 +126,7 @@ class SeriesManagementService:
 
         history.is_completed = is_completed
         if is_completed:
-            history.completed_date = datetime.utcnow()
+            history.completed_date = utc_now()
         if rating is not None:
             history.rating = max(0.0, min(5.0, rating))
         if review:
@@ -220,7 +221,7 @@ class SeriesManagementService:
             if work:
                 completion.last_book_read_number = work.series_number
                 completion.last_book_read_title = work.title
-                completion.last_read_date = last_read.completed_date or datetime.utcnow()
+                completion.last_read_date = last_read.completed_date or utc_now()
 
         # Check if series completed
         completion.is_completed = (
@@ -228,7 +229,7 @@ class SeriesManagementService:
             completion.books_read > 0
         )
         if completion.is_completed and not completion.completed_date:
-            completion.completed_date = datetime.utcnow()
+            completion.completed_date = utc_now()
 
         await self.db.flush()
         return completion
@@ -307,9 +308,9 @@ class SeriesManagementService:
         entry = await self.db.get(SeriesWaitlist, waitlist_id)
         if entry:
             entry.status = WaitlistStatus.fulfilled
-            entry.fulfilled_date = datetime.utcnow()
+            entry.fulfilled_date = utc_now()
             entry.fulfilled_by_bibframe_work_id = bibframe_work_id
-            entry.notified_at = datetime.utcnow()
+            entry.notified_at = utc_now()
             await self.db.flush()
         return entry
 
@@ -420,10 +421,10 @@ class SeriesManagementService:
         if rec:
             if viewed:
                 rec.viewed = True
-                rec.viewed_at = datetime.utcnow()
+                rec.viewed_at = utc_now()
             if clicked:
                 rec.clicked = True
-                rec.clicked_at = datetime.utcnow()
+                rec.clicked_at = utc_now()
             if added_to_wishlist:
                 rec.added_to_wishlist = True
             if started_series:
@@ -573,14 +574,14 @@ class SeriesManagementService:
         recent_activity = (await self.db.execute(
             select(func.count(SeriesCompletion.id)).where(
                 SeriesCompletion.series_title == series_title,
-                SeriesCompletion.started_date >= datetime.utcnow() - timedelta(days=30)
+                SeriesCompletion.started_date >= utc_now() - timedelta(days=30)
             )
         )).scalar()
 
         popularity.is_trending = recent_activity > 10
         popularity.trend_score = float(recent_activity)
 
-        popularity.last_updated = datetime.utcnow()
+        popularity.last_updated = utc_now()
         await self.db.flush()
         return popularity
 

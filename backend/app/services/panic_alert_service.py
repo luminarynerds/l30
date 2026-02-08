@@ -20,6 +20,7 @@ from ..schemas.panic_alert import (
     PanicAlertResponse,
     PanicAlertListResponse,
 )
+from app.core.datetime_utils import utc_now
 
 
 class PanicAlertService:
@@ -85,7 +86,7 @@ class PanicAlertService:
 
         alert.status = PanicAlertStatus.ACKNOWLEDGED
         alert.acknowledged_by_user_id = acknowledged_by_user_id
-        alert.acknowledged_at = datetime.utcnow()
+        alert.acknowledged_at = utc_now()
 
         await session.commit()
         return PanicAlertResponse.model_validate(alert)
@@ -115,7 +116,7 @@ class PanicAlertService:
 
         alert.status = PanicAlertStatus.RESOLVED
         alert.resolution_notes = resolution_notes
-        alert.resolved_at = datetime.utcnow()
+        alert.resolved_at = utc_now()
 
         await session.commit()
         return PanicAlertResponse.model_validate(alert)
@@ -182,7 +183,7 @@ class PanicAlertService:
         # Calculate timestamp for lookback
         from datetime import timedelta
 
-        cutoff_time = datetime.utcnow() - timedelta(hours=hours)
+        cutoff_time = utc_now() - timedelta(hours=hours)
 
         query = (
             select(PanicAlert)

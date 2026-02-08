@@ -7,6 +7,7 @@ from ...core.database import get_db
 from .dependencies import require_staff, require_admin, get_current_user
 from ...models.end_of_shift import DailyWin, ShiftChecklistSession
 from ...models.user import User
+from app.core.datetime_utils import utc_now
 
 router = APIRouter()
 
@@ -18,7 +19,7 @@ async def create_shift_session(
     session = ShiftChecklistSession(
         organization_id=current_user.organization_id,
         staff_id=current_user.id,
-        shift_date=datetime.utcnow(),
+        shift_date=utc_now(),
         total_items=5,
     )
     db.add(session)

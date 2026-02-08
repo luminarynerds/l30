@@ -12,6 +12,7 @@ from unittest.mock import MagicMock, patch
 import jwt
 from jwt.exceptions import PyJWTError as JWTError
 import pytest
+from app.core.datetime_utils import utc_now
 
 
 class TestPasswordHandlingAggressive:
@@ -197,7 +198,7 @@ class TestJWTTokenAggressive:
         WRONG_KEY = "completely_different_key"
 
         # Sign with wrong key
-        token = jwt.encode({"sub": "user123", "email": "test@test.com", "exp": datetime.utcnow() + timedelta(hours=1)}, WRONG_KEY, algorithm="HS256")
+        token = jwt.encode({"sub": "user123", "email": "test@test.com", "exp": utc_now() + timedelta(hours=1)}, WRONG_KEY, algorithm="HS256")
 
         # Verify with correct key should fail
         with pytest.raises(JWTError):
@@ -216,7 +217,7 @@ class TestJWTTokenAggressive:
             "sub": "user123",
             "email": "test@test.com",
             "type": "access",
-            "exp": datetime.utcnow() + timedelta(hours=1)
+            "exp": utc_now() + timedelta(hours=1)
         }, SECRET_KEY, algorithm="HS256")
 
         # Should succeed since app uses HS256
@@ -259,7 +260,7 @@ class TestJWTTokenAggressive:
                 "role": "patron",  # Real role
                 "email": "test@test.com",
                 "injected_admin": True,  # Attacker tries to inject
-                "exp": datetime.utcnow() + timedelta(hours=1)
+                "exp": utc_now() + timedelta(hours=1)
             },
             SECRET_KEY,
             algorithm="HS256",

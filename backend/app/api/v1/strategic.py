@@ -28,6 +28,7 @@ from ...services.strategic_service import (
     update_goal_status,
 )
 from .auth import get_current_user, get_current_user_optional
+from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/strategic", tags=["strategic-planning"])
 
@@ -729,7 +730,7 @@ async def reorder_goals(
         goal = result.scalar_one_or_none()
         if goal:
             goal.display_order = index
-            goal.updated_at = datetime.utcnow()
+            goal.updated_at = utc_now()
 
     await db.commit()
     return {"message": "Goals reordered successfully"}
@@ -1635,7 +1636,7 @@ async def update_comment(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the comment owner can update this comment")
 
     comment.content = comment_data.content
-    comment.updated_at = datetime.utcnow()
+    comment.updated_at = utc_now()
     await db.commit()
     await db.refresh(comment)
 
@@ -1977,7 +1978,7 @@ async def get_analytics(
     recent_updates = recent_updates[:10]
 
     # Upcoming deadlines (within next 30 days)
-    now = datetime.utcnow()
+    now = utc_now()
     upcoming_deadlines = []
     for g in goals:
         if g.target_date and g.status not in ["completed", GoalStatus.COMPLETED]:
@@ -2144,7 +2145,7 @@ async def get_board_report(
 
     # Areas of concern (at-risk and delayed goals)
     areas_of_concern = []
-    now = datetime.utcnow()
+    now = utc_now()
     for g in goals:
         if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]:
             areas_of_concern.append(f"At Risk: {g.title} - {g.progress}% complete")
@@ -2158,7 +2159,7 @@ async def get_board_report(
                 )
 
     return BoardReportResponse(
-        generated_at=datetime.utcnow(),
+        generated_at=utc_now(),
         plan_id=plan.id,
         plan_title=plan.title,
         plan_period=f"{plan.period_start.year}-{plan.period_end.year}",
@@ -2185,7 +2186,6 @@ async def get_comments__comment_id_(
     raise HTTPException(status_code=404, detail="Resource not found")
 
 
-
 @router.get("/goals/{goal_id}")
 async def get_goals__goal_id_(
     goal_id: int,
@@ -2197,7 +2197,6 @@ async def get_goals__goal_id_(
     raise HTTPException(status_code=404, detail="Resource not found")
 
 
-
 @router.get("/goals/{goal_id}/progress")
 async def get_goals__goal_id__progress(
     goal_id: int,
@@ -2207,7 +2206,6 @@ async def get_goals__goal_id__progress(
     """Get /goals/{goal_id}/progress information."""
     # TODO: Implement based on domain logic
     raise HTTPException(status_code=404, detail="Resource not found")
-
 
 
 @router.get("/import")

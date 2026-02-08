@@ -10,16 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.circulation_config import HOLD_EXPIRY_DAYS
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Hold, HoldStatus
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
 # Configuration constants (From circulation_config -> time_config.circulation)
 # HOLD_EXPIRY_DAYS imported from circulation_config
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 def get_effective_expiration(hold: Hold) -> datetime | None:

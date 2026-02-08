@@ -8,17 +8,13 @@ Tests for:
 - Edge cases (mid-checkout session expiration)
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from app.models.user import User, UserRole
-
-
-def utc_now() -> datetime:
-    """Get current UTC time."""
-    return datetime.now(timezone.utc)
+from app.core.datetime_utils import utc_now
 
 
 class TestUserCardExpirationMethods:

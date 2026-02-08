@@ -15,6 +15,7 @@ from ....models.indie_author import IndieAuthor, IndieEbook
 from ....models.indie_features import IndieAuthorFollow, IndieBorrowHistory
 from pydantic import BaseModel, Field
 from ..auth import get_current_user
+from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/api/v1/indie", tags=["indie-engagement"])
 
@@ -313,7 +314,7 @@ async def rate_book(
             user_id=current_user.id,
             ebook_id=ebook_id,
             author_id=book.author_id,
-            borrowed_at=datetime.utcnow(),
+            borrowed_at=utc_now(),
         )
         db.add(history)
 
@@ -333,7 +334,7 @@ async def rate_book(
         ebook_id=ebook_id,
         rating=rating_data.rating,
         review_text=rating_data.review_text,
-        rated_at=datetime.utcnow()
+        rated_at=utc_now()
     )
 
 

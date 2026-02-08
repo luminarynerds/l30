@@ -46,6 +46,7 @@ from ...services.streaming_service import (
     StreamingServiceManager,
 )
 from .auth import get_current_user
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -423,7 +424,7 @@ async def update_patron_limit(
 
     if limit_update.monthly_limit is not None:
         limit.monthly_limit = limit_update.monthly_limit
-        limit.updated_at = datetime.utcnow()
+        limit.updated_at = utc_now()
 
     await db.commit()
 
@@ -826,7 +827,7 @@ async def job_reset_monthly_limits(
     from sqlalchemy import select, update
     from ...models.streaming import PatronStreamingLimit
 
-    now = datetime.utcnow()
+    now = utc_now()
 
     # Reset limits where reset date has passed
     result = await db.execute(
@@ -865,7 +866,6 @@ async def get_config__config_id_(
     raise HTTPException(status_code=404, detail="Resource not found")
 
 
-
 @router.get("/jobs/aggregate-stats")
 async def get_jobs_aggregate_stats(
     db: AsyncSession = Depends(get_db),
@@ -876,7 +876,6 @@ async def get_jobs_aggregate_stats(
     return {"status": "ok"}
 
 
-
 @router.get("/jobs/expire-checkouts")
 async def check_jobs_expire_checkouts(
     db: AsyncSession = Depends(get_db),
@@ -884,7 +883,6 @@ async def check_jobs_expire_checkouts(
 ):
     """Check status for /jobs/expire-checkouts."""
     return {"status": "ok"}
-
 
 
 @router.get("/jobs/reset-monthly-limits")
@@ -897,7 +895,6 @@ async def get_jobs_reset_monthly_limits(
     return {"status": "ok"}
 
 
-
 @router.get("/limits/patron/{user_id}/{service_config_id}")
 async def get_limits_patron__user_id___service_config_id_(
     user_id: int,
@@ -907,7 +904,6 @@ async def get_limits_patron__user_id___service_config_id_(
     """Get /limits/patron/{user_id}/{service_config_id} information."""
     # TODO: Implement based on domain logic
     raise HTTPException(status_code=404, detail="Resource not found")
-
 
 
 @router.get("/link/{streaming_item_id}/catalog/{catalog_item_id}")

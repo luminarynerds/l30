@@ -23,6 +23,7 @@ from app.models import (
     Fine,
     Announcement,
 )
+from app.core.datetime_utils import utc_now
 
 
 @pytest.mark.asyncio
@@ -161,7 +162,7 @@ class TestSeedDataCompletenessCoverage:
         from datetime import datetime
 
         future_events = await test_db.execute(
-            select(func.count(Event.id)).where(Event.start_time > datetime.utcnow())
+            select(func.count(Event.id)).where(Event.start_time > utc_now())
         )
         count = future_events.scalar() or 0
         assert count >= 3, f"Expected at least 3 future events, got {count}"
@@ -246,7 +247,7 @@ class TestEdgeCaseDataLoading:
 
         overdue = await test_db.execute(
             select(func.count(Checkout.id)).where(
-                Checkout.due_date < datetime.utcnow(),
+                Checkout.due_date < utc_now(),
                 Checkout.status == "active"
             )
         )

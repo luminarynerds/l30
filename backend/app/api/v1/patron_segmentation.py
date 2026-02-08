@@ -26,6 +26,7 @@ from ...models.patron_segmentation import (
 )
 from ...models.user import User, UserRole
 from .dependencies import is_admin, require_admin, require_staff
+from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/staff", tags=["patron-segmentation"])
 
@@ -1090,7 +1091,7 @@ async def export_group_members(
 
     return GroupExportResponse(
         group_name=group.name,
-        exported_at=datetime.utcnow(),
+        exported_at=utc_now(),
         member_count=len(members),
         members=members,
     )

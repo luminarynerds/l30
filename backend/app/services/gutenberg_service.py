@@ -37,6 +37,7 @@ from ..schemas.gutenberg import (
     GutenbergStatsResponse,
     GutenbergSyncStatusResponse,
 )
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -401,7 +402,7 @@ class GutenbergService:
             user_id=user.id,
             book_id=book_id,
             format=format,
-            downloaded_at=datetime.utcnow(),
+            downloaded_at=utc_now(),
         )
         self.db.add(download)
         await self.db.flush()
@@ -478,7 +479,7 @@ class GutenbergService:
             user_id=user.id,
             book_id=book_id,
             notes=notes,
-            created_at=datetime.utcnow(),
+            created_at=utc_now(),
         )
         self.db.add(favorite)
         await self.db.flush()
@@ -645,8 +646,8 @@ class GutenbergService:
             existing.formats = json.dumps(book_data.formats) if book_data.formats else None
             existing.cover_url = book_data.cover_url
             existing.download_count = book_data.download_count
-            existing.last_synced_at = datetime.utcnow()
-            existing.updated_at = datetime.utcnow()
+            existing.last_synced_at = utc_now()
+            existing.updated_at = utc_now()
             return existing
         else:
             new_book = GutenbergBook(
@@ -661,9 +662,9 @@ class GutenbergService:
                 formats=json.dumps(book_data.formats) if book_data.formats else None,
                 cover_url=book_data.cover_url,
                 download_count=book_data.download_count,
-                last_synced_at=datetime.utcnow(),
-                created_at=datetime.utcnow(),
-                updated_at=datetime.utcnow(),
+                last_synced_at=utc_now(),
+                created_at=utc_now(),
+                updated_at=utc_now(),
             )
             self.db.add(new_book)
             return new_book
@@ -723,7 +724,7 @@ class GutenbergService:
 
         # Mark sync as started
         status.is_syncing = True
-        status.sync_started_at = datetime.utcnow()
+        status.sync_started_at = utc_now()
         status.sync_error = None
         await self.db.commit()
 
@@ -747,7 +748,7 @@ class GutenbergService:
                 # Update progress
                 status.last_synced_page = page
                 status.total_books_synced = synced_count
-                status.updated_at = datetime.utcnow()
+                status.updated_at = utc_now()
                 await self.db.commit()
 
                 page += 1
@@ -759,10 +760,10 @@ class GutenbergService:
             # Mark sync as complete
             status.is_syncing = False
             if full_sync:
-                status.last_full_sync_at = datetime.utcnow()
+                status.last_full_sync_at = utc_now()
             else:
-                status.last_incremental_sync_at = datetime.utcnow()
-            status.updated_at = datetime.utcnow()
+                status.last_incremental_sync_at = utc_now()
+            status.updated_at = utc_now()
             await self.db.commit()
 
             return {
@@ -775,7 +776,7 @@ class GutenbergService:
             logger.error(f"Gutenberg sync failed: {e}")
             status.is_syncing = False
             status.sync_error = str(e)
-            status.updated_at = datetime.utcnow()
+            status.updated_at = utc_now()
             await self.db.commit()
 
             raise GutenbergServiceError(f"Sync failed: {e}")

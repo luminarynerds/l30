@@ -30,6 +30,7 @@ from app.models.found_items import (
 )
 from app.models.lost_damaged import LostItemRecord
 from app.models.user import User
+from app.core.datetime_utils import utc_now
 
 
 class FoundItemService:
@@ -276,7 +277,7 @@ class FoundItemService:
             return None
 
         found_item.storage_location_id = storage_location_id
-        found_item.storage_moved_at = datetime.utcnow()
+        found_item.storage_moved_at = utc_now()
 
         await self.db.flush()
         await self.db.refresh(found_item)
@@ -326,7 +327,7 @@ class FoundItemService:
 
     async def get_checkin_items_for_retention(self) -> List[FoundItem]:
         """Get found items approaching or past retention end date."""
-        now = datetime.utcnow()
+        now = utc_now()
         result = await self.db.execute(
             select(FoundItem)
             .where(
@@ -352,7 +353,7 @@ class FoundItemService:
 
         found_item.disposal_method = disposal_method
         found_item.disposal_notes = disposal_notes
-        found_item.disposed_at = datetime.utcnow()
+        found_item.disposed_at = utc_now()
 
         if found_item.status == FoundItemStatus.WAITING_CLAIM:
             found_item.status = FoundItemStatus.DISPOSED
@@ -372,7 +373,7 @@ class FoundItemService:
             select(LostItemRecord).where(
                 and_(
                     LostItemRecord.status.in_(["reported", "confirmed"]),
-                    LostItemRecord.reported_at >= datetime.utcnow() - timedelta(days=90),
+                    LostItemRecord.reported_at >= utc_now() - timedelta(days=90),
                 )
             )
         )
@@ -627,7 +628,7 @@ class ClaimVerificationService:
 
         claim.identity_verified = True
         claim.verification_method = verification_method
-        claim.verification_timestamp = datetime.utcnow()
+        claim.verification_timestamp = utc_now()
 
         await self.db.flush()
         await self.db.refresh(claim)
@@ -665,7 +666,7 @@ class ClaimVerificationService:
 
         claim.approval_decision = approval_decision
         claim.reviewed_by_id = reviewer.id
-        claim.reviewed_at = datetime.utcnow()
+        claim.reviewed_at = utc_now()
 
         if approval_decision:
             claim.status = ClaimVerificationStatus.APPROVED
@@ -689,7 +690,7 @@ class ClaimVerificationService:
         if not claim or claim.status != ClaimVerificationStatus.APPROVED:
             return None
 
-        claim.picked_up_at = datetime.utcnow()
+        claim.picked_up_at = utc_now()
         claim.picked_up_by_id = picked_up_by.id
         claim.found_item.status = FoundItemStatus.VERIFIED
 

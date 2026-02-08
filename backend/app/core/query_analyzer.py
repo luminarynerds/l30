@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger("app.query_analyzer")
 
@@ -236,7 +237,7 @@ class QueryAnalyzer:
             tables_involved=tables,
             plan=plan,
             suggestions=suggestions,
-            timestamp=datetime.utcnow(),
+            timestamp=utc_now(),
             endpoint=endpoint,
         )
 
@@ -435,7 +436,7 @@ class QueryAnalyzer:
         limit: int = 20,
     ) -> Dict[str, Any]:
         """Generate a slow query report for analysis."""
-        cutoff = datetime.utcnow() - timedelta(hours=hours)
+        cutoff = utc_now() - timedelta(hours=hours)
 
         profiles = [p for p in self._profiles if p.timestamp >= cutoff]
         if category:

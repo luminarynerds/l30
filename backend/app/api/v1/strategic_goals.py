@@ -22,6 +22,7 @@ from ...services.strategic_service import (
     update_goal_progress as update_goal_progress_svc,
 )
 from .auth import get_current_user, get_current_user_optional
+from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/strategic", tags=["strategic-goals"])
 
@@ -299,7 +300,7 @@ async def reorder_goals(
         goal = result.scalar_one_or_none()
         if goal:
             goal.display_order = index
-            goal.updated_at = datetime.utcnow()
+            goal.updated_at = utc_now()
 
     await db.commit()
     return {"message": "Goals reordered successfully"}
@@ -314,7 +315,6 @@ async def get_goals__goal_id_(
     """Get /goals/{goal_id} information."""
     # TODO: Implement based on domain logic
     raise HTTPException(status_code=404, detail="Resource not found")
-
 
 
 @router.get("/goals/{goal_id}/progress")

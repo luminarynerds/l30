@@ -31,6 +31,7 @@ from .base_client import (
     ServerConfig,
     TimeoutError,
 )
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -251,7 +252,7 @@ class SRUClient(BaseSearchClient):
 
         await self.ensure_connected()
 
-        start_time = datetime.utcnow()
+        start_time = utc_now()
         self._log_request(query, max_results)
 
         try:
@@ -262,7 +263,7 @@ class SRUClient(BaseSearchClient):
                 max_retries=self.config.max_retries,
             )
 
-            elapsed = (datetime.utcnow() - start_time).total_seconds()
+            elapsed = (utc_now() - start_time).total_seconds()
             self._log_response(len(results), elapsed)
 
             return results

@@ -24,11 +24,7 @@ from app.models.equipment import (
     ReservationStatus,
 )
 from app.models.user import User
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
+from app.core.datetime_utils import utc_now
 
 
 # ============================================================================

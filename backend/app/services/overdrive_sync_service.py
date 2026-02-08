@@ -27,14 +27,10 @@ from ..models.overdrive import (
 )
 from ..models.user import User
 from .overdrive_service import OverDriveError, get_overdrive_service
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 async def sync_patron_overdrive_data(user_id: int, db: AsyncSession) -> dict[str, int]:
