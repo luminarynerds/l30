@@ -1,11 +1,15 @@
 """
 Semantic Search API Endpoints
 
-Provides AI-powered semantic search using vector embeddings:
-- Pure semantic search using embeddings
-- Hybrid search combining semantic and keyword
-- Finding similar items
-- Embedding management endpoints
+Provides AI-powered semantic search using pgvector embeddings:
+- Pure semantic search with cosine similarity
+- Hybrid search combining semantic + keyword (RRF fusion)
+- Cross-collection discovery (local + OverDrive + Gutenberg)
+- Intelligent autocomplete with typo tolerance (pg_trgm)
+- Find similar items / "more like this"
+- Hidden gem discovery (underrated books by subject similarity)
+- Author-to-author similarity
+- Embedding management (batch generation, progress, stats)
 """
 
 from typing import Optional
@@ -18,32 +22,24 @@ from ...core.database import get_db
 from ...schemas.embeddings import (
     SemanticSearchResponse,
     HybridSearchResponse,
+    CrossCollectionSearchResponse,
+    AutocompleteResponse,
     SemanticSuggestionsResponse,
     SimilarItemsResponse,
+    HiddenGemsResponse,
+    SimilarAuthorsResponse,
     EmbeddingProgress,
     EmbeddingStats,
     EmbeddingStatusResponse,
 )
 from ...services.semantic_search_service import get_semantic_search_service
+from ...services.autocomplete_service import get_autocomplete_service
+from ...services.discovery_service import get_discovery_service
 
 router = APIRouter(prefix="/search", tags=["semantic-search"])
 
 
-class SemanticSearchRequest(BaseModel):
-    """Request for semantic search."""
-    query: str
-    limit: int = 50
-    offset: int = 0
-    entity_types: Optional[list[str]] = None
-
-
-class HybridSearchRequest(BaseModel):
-    """Request for hybrid search."""
-    query: str
-    limit: int = 50
-    offset: int = 0
-    semantic_weight: float = 0.6
-    keyword_weight: float = 0.4
+# ==================== Request Models ====================
 
 
 class EmbeddingGenerationRequest(BaseModel):
@@ -51,6 +47,17 @@ class EmbeddingGenerationRequest(BaseModel):
     entity_types: list[str]
     batch_size: int = 100
     skip_existing: bool = True
+
+
+class GemScoreRecalcRequest(BaseModel):
+    """Request to recalculate hidden gem scores."""
+    source_collection: Optional[str] = None
+    batch_size: int = 500
+
+
+class AuthorEmbeddingRebuildRequest(BaseModel):
+    """Request to rebuild author embeddings."""
+    batch_size: int = 100
 
 
 # ==================== Semantic Search Endpoints ====================
@@ -62,33 +69,42 @@ async def semantic_search(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     entity_types: Optional[str] = Query(
-        None,
-        description="Comma-separated entity types to search"
+        None, description="Comma-separated entity types to search"
     ),
+    sources: Optional[str] = Query(
+        None, description="Comma-separated source collections (local,gutenberg,overdrive)"
+    ),
+    min_similarity: float = Query(0.3, ge=0.0, le=1.0, description="Minimum similarity threshold"),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Search using semantic/vector similarity.
+    Search using semantic/vector similarity with pgvector.
 
-    Uses Claude embeddings to find semantically similar items.
-    Great for natural language queries that don't require exact keyword matches.
+    Uses HNSW index for fast approximate nearest neighbor search.
+    Supports cross-collection search across local catalog, Gutenberg, and OverDrive.
 
     **Examples:**
-    - `/search/semantic?q=fantasy+adventure+books` - Natural language query
-    - `/search/semantic?q=sad+ending+novels&entity_types=catalog_item_title` - Specific entity type
+    - `/search/semantic?q=books about space exploration`
+    - `/search/semantic?q=cozy mystery novels&sources=local,gutenberg`
+    - `/search/semantic?q=coming of age stories&min_similarity=0.5`
     """
     service = get_semantic_search_service(db)
 
-    # Parse entity types
     entity_type_list = None
     if entity_types:
         entity_type_list = [e.strip() for e in entity_types.split(",")]
+
+    source_list = None
+    if sources:
+        source_list = [s.strip() for s in sources.split(",")]
 
     result = await service.search_semantic(
         query=q,
         limit=limit,
         offset=offset,
         entity_types=entity_type_list,
+        source_collections=source_list,
+        min_similarity=min_similarity,
     )
 
     return SemanticSearchResponse(
@@ -97,6 +113,7 @@ async def semantic_search(
         total_results=result.get("total_results", 0),
         results=result.get("results", []),
         search_time_ms=result.get("search_time_ms", 0),
+        embedding_time_ms=result.get("embedding_time_ms"),
         was_cached=result.get("was_cached", False),
         has_more=result.get("total_results", 0) > offset + limit,
     )
@@ -109,19 +126,21 @@ async def hybrid_search(
     offset: int = Query(0, ge=0),
     semantic_weight: float = Query(0.6, ge=0.0, le=1.0),
     keyword_weight: float = Query(0.4, ge=0.0, le=1.0),
+    sources: Optional[str] = Query(None, description="Comma-separated source collections"),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Hybrid search combining semantic and keyword approaches.
+    Hybrid search combining semantic + keyword with reciprocal rank fusion.
 
-    Uses reciprocal rank fusion to intelligently merge results from
-    both semantic and traditional keyword search for best of both worlds.
-
-    **Query Weights:**
-    - `semantic_weight`: How much to favor semantic results (default 0.6)
-    - `keyword_weight`: How much to favor keyword results (default 0.4)
+    Best for queries that benefit from both exact keyword matching and
+    conceptual similarity. RRF ensures top results from either method
+    surface appropriately.
     """
     service = get_semantic_search_service(db)
+
+    source_list = None
+    if sources:
+        source_list = [s.strip() for s in sources.split(",")]
 
     result = await service.search_hybrid(
         query=q,
@@ -129,13 +148,12 @@ async def hybrid_search(
         offset=offset,
         semantic_weight=semantic_weight,
         keyword_weight=keyword_weight,
+        source_collections=source_list,
     )
 
     return HybridSearchResponse(
         query=q,
         total_results=result.get("total_results", 0),
-        semantic_results=result.get("semantic_results", []),
-        keyword_results=result.get("keyword_results", []),
         merged_results=result.get("results", []),
         search_time_ms=result.get("search_time_ms", 0),
         semantic_time_ms=result.get("semantic_time_ms", 0),
@@ -145,52 +163,78 @@ async def hybrid_search(
     )
 
 
-@router.get("/similar/{source}/{source_id}", response_model=SimilarItemsResponse)
-async def find_similar_items(
-    source: str,
-    source_id: str,
-    limit: int = Query(10, ge=1, le=50),
+@router.get("/cross-collection")
+async def cross_collection_search(
+    q: str = Query(..., min_length=1, max_length=500),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Find items similar to a given item using semantic search.
+    Search across all collections using semantic similarity.
 
-    Uses the item's title, author, and description to find semantically
-    similar items in the catalog.
-
-    **Example:**
-    - `/search/similar/local/123?limit=10` - Find 10 items similar to item 123
+    Searches local catalog, Gutenberg public domain books, and OverDrive
+    digital content in a single query with unified relevance scoring.
     """
     service = get_semantic_search_service(db)
 
-    try:
-        item_id = int(source_id)
-    except ValueError:
-        return SimilarItemsResponse(
-            item_id=source_id,
-            item_title="",
-            similar_items=[],
-            similarity_metric="cosine_similarity",
-            search_time_ms=0,
-        )
+    result = await service.search_cross_collection(
+        query=q, limit=limit, offset=offset
+    )
 
-    result = await service.find_similar_items(item_id=item_id, limit=limit)
+    # Compute source breakdown
+    source_counts: dict[str, int] = {}
+    for r in result.get("results", []):
+        source = r.get("source", "unknown")
+        source_counts[source] = source_counts.get(source, 0) + 1
 
-    if "error" in result:
-        return SimilarItemsResponse(
-            item_id=source_id,
-            item_title="",
-            similar_items=[],
-            similarity_metric="cosine_similarity",
-            search_time_ms=0,
-        )
+    return {
+        "query": q,
+        "total_results": result.get("total_results", 0),
+        "results": result.get("results", []),
+        "source_breakdown": source_counts,
+        "search_time_ms": result.get("search_time_ms", 0),
+        "was_cached": result.get("was_cached", False),
+    }
 
-    return SimilarItemsResponse(
-        item_id=source_id,
-        item_title=result.get("item_title", ""),
-        similar_items=result.get("similar_items", []),
-        similarity_metric="cosine_similarity",
-        search_time_ms=0,
+
+# ==================== Autocomplete Endpoints ====================
+
+
+@router.get("/autocomplete", response_model=AutocompleteResponse)
+async def autocomplete(
+    q: str = Query(..., min_length=2, max_length=100, description="Autocomplete query"),
+    limit: int = Query(10, ge=1, le=30),
+    include_authors: bool = Query(True, description="Include author name matches"),
+    include_gutenberg: bool = Query(True, description="Include Gutenberg results"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Intelligent autocomplete with typo tolerance.
+
+    Uses pg_trgm trigram similarity for fuzzy matching. Handles:
+    - Exact prefix matches (highest priority)
+    - Typo-tolerant title matches ("hary poter" → "Harry Potter")
+    - Author name matches ("tolk" → "J.R.R. Tolkien")
+    - Cross-collection matches from Gutenberg
+
+    **Performance:** ~5-20ms with GIN trigram indexes.
+    """
+    service = get_autocomplete_service(db)
+
+    result = await service.autocomplete(
+        query=q,
+        limit=limit,
+        include_authors=include_authors,
+        include_gutenberg=include_gutenberg,
+    )
+
+    return AutocompleteResponse(
+        query=q,
+        suggestions=result.get("suggestions", []),
+        search_time_ms=result.get("search_time_ms", 0),
+        total_suggestions=result.get("total_suggestions", 0),
+        strategy=result.get("strategy", "trigram+prefix"),
     )
 
 
@@ -201,20 +245,16 @@ async def semantic_suggestions(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Get semantic search suggestions (autocomplete).
+    Get semantic search suggestions (concept-aware autocomplete).
 
-    Returns lightweight suggestions for search-as-you-type interfaces
-    using semantic similarity.
+    Unlike trigram autocomplete which matches character patterns, this
+    uses embeddings to find conceptually related suggestions.
+    Slower (~100-300ms) but better for natural language queries.
     """
     service = get_semantic_search_service(db)
 
-    result = await service.search_semantic(
-        query=q,
-        limit=limit,
-        offset=0,
-    )
+    result = await service.search_semantic(query=q, limit=limit, offset=0)
 
-    # Convert to suggestions format
     suggestions = [
         {
             "id": r.get("id"),
@@ -236,7 +276,174 @@ async def semantic_suggestions(
     )
 
 
-# ==================== Embedding Management Endpoints ====================
+# ==================== Similar Items ====================
+
+
+@router.get("/similar/{source}/{source_id}", response_model=SimilarItemsResponse)
+async def find_similar_items(
+    source: str,
+    source_id: str,
+    limit: int = Query(10, ge=1, le=50),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Find items similar to a given item using pgvector similarity.
+
+    Returns items from across all collections that are semantically
+    similar to the specified item.
+
+    **Example:** `/search/similar/local/123` — find books like item 123
+    """
+    service = get_semantic_search_service(db)
+
+    try:
+        item_id = int(source_id)
+    except ValueError:
+        return SimilarItemsResponse(
+            item_id=source_id, item_title="", similar_items=[],
+            similarity_metric="cosine_similarity", search_time_ms=0,
+        )
+
+    result = await service.find_similar_items(
+        item_id=item_id, source=source, limit=limit
+    )
+
+    return SimilarItemsResponse(
+        item_id=source_id,
+        item_title=result.get("item_title", ""),
+        similar_items=result.get("similar_items", []),
+        similarity_metric="cosine_similarity",
+        search_time_ms=result.get("search_time_ms", 0),
+    )
+
+
+# ==================== Hidden Gem Discovery ====================
+
+
+@router.get("/hidden-gems", response_model=HiddenGemsResponse)
+async def get_hidden_gems(
+    subject: Optional[str] = Query(None, description="Filter by subject"),
+    source: Optional[str] = Query(None, description="Filter by source (local, gutenberg)"),
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    min_score: float = Query(0.3, ge=0.0, description="Minimum gem score"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Discover hidden gem books — underrated titles with high subject similarity.
+
+    A hidden gem has high semantic similarity to popular books but low
+    circulation counts. These are books patrons would probably love but
+    haven't discovered yet.
+
+    **Scoring:** gem_score = avg_similarity_to_popular / (1 + log(circulation + 1))
+
+    **Examples:**
+    - `/search/hidden-gems?subject=science+fiction` — sci-fi hidden gems
+    - `/search/hidden-gems?source=gutenberg` — overlooked public domain books
+    """
+    service = get_discovery_service(db)
+
+    result = await service.get_hidden_gems(
+        subject=subject,
+        source_collection=source,
+        limit=limit,
+        offset=offset,
+        min_gem_score=min_score,
+    )
+
+    return HiddenGemsResponse(
+        gems=result.get("gems", []),
+        total=result.get("total", 0),
+        filters=result.get("filters", {}),
+        search_time_ms=result.get("search_time_ms", 0),
+    )
+
+
+@router.post("/hidden-gems/recalculate")
+async def recalculate_gem_scores(
+    request: GemScoreRecalcRequest,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Trigger recalculation of hidden gem scores (background task).
+
+    Should be run periodically (e.g., weekly) after new items are added
+    or embeddings are regenerated.
+    """
+    service = get_discovery_service(db)
+
+    background_tasks.add_task(
+        service.recalculate_gem_scores,
+        source_collection=request.source_collection,
+        batch_size=request.batch_size,
+    )
+
+    return {
+        "message": "Hidden gem score recalculation started",
+        "source_collection": request.source_collection or "all",
+        "status": "pending",
+    }
+
+
+# ==================== Author Similarity ====================
+
+
+@router.get("/similar-authors", response_model=SimilarAuthorsResponse)
+async def find_similar_authors(
+    author: str = Query(..., min_length=1, max_length=255, description="Author name"),
+    limit: int = Query(10, ge=1, le=50),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Find authors similar to a given author.
+
+    Uses aggregated book embeddings (centroid approach) to compare
+    authors thematically. Shows shared subjects and genres.
+
+    **Example:** `/search/similar-authors?author=Isaac+Asimov`
+    """
+    service = get_discovery_service(db)
+
+    result = await service.find_similar_authors(
+        author_name=author, limit=limit
+    )
+
+    return SimilarAuthorsResponse(
+        author=author,
+        author_book_count=result.get("author_book_count", 0),
+        author_genres=result.get("author_genres", []),
+        similar_authors=result.get("similar_authors", []),
+        search_time_ms=result.get("search_time_ms", 0),
+    )
+
+
+@router.post("/author-embeddings/rebuild")
+async def rebuild_author_embeddings(
+    request: AuthorEmbeddingRebuildRequest,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Rebuild all author embeddings from book embeddings (background task).
+
+    Should be run after batch embedding generation completes.
+    """
+    service = get_discovery_service(db)
+
+    background_tasks.add_task(
+        service.rebuild_author_embeddings,
+        batch_size=request.batch_size,
+    )
+
+    return {
+        "message": "Author embedding rebuild started",
+        "status": "pending",
+    }
+
+
+# ==================== Embedding Management ====================
 
 
 @router.post("/embeddings/generate")
@@ -249,21 +456,17 @@ async def generate_embeddings(
     Trigger embedding generation for catalog items.
 
     Generates vector embeddings in the background for semantic search.
-    Can be run periodically or on demand.
+    Uses batch API calls for efficiency (~100 embeddings per API call).
 
     **Entity Types:**
-    - `catalog_item_title` - Embed catalog item titles
-    - `catalog_item_description` - Embed catalog item descriptions
-    - `catalog_item_combined` - Embed title + author + description
+    - `catalog_item_combined` — Title + author + description + subjects
+    - `catalog_item_title` — Title only
+    - `gutenberg_combined` — Gutenberg book metadata
 
-    **Response:**
-    - `request_id`: Unique ID for this generation request
-    - `status`: Current status (pending, in_progress, completed, failed)
-    - `progress`: Progress details including percentage complete
+    **Cost:** ~$0.02 per 1M tokens with text-embedding-3-small
     """
     service = get_semantic_search_service(db)
 
-    # Start embedding generation in background
     for entity_type in request.entity_types:
         background_tasks.add_task(
             service.generate_embeddings_batch,
@@ -284,13 +487,7 @@ async def embedding_progress(
     entity_type: str,
     db: AsyncSession = Depends(get_db),
 ):
-    """
-    Get progress of embedding generation for an entity type.
-
-    Returns detailed progress information including counts and percentages.
-    """
-    service = get_semantic_search_service(db)
-
+    """Get progress of embedding generation for an entity type."""
     from ...models.embeddings import EmbeddingMetadata
     from sqlalchemy import select
 
@@ -299,11 +496,7 @@ async def embedding_progress(
     metadata = result.scalar_one_or_none()
 
     if not metadata:
-        return {
-            "entity_type": entity_type,
-            "status": "not_started",
-            "progress": None,
-        }
+        return {"entity_type": entity_type, "status": "not_started", "progress": None}
 
     return {
         "entity_type": entity_type,
@@ -320,75 +513,71 @@ async def embedding_progress(
 
 
 @router.get("/embeddings/stats")
-async def embedding_stats(
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Get overall embedding statistics.
-
-    Returns aggregate information about embeddings across the catalog.
-    """
+async def embedding_stats(db: AsyncSession = Depends(get_db)):
+    """Get overall embedding statistics across all entity types."""
     from sqlalchemy import select, func
-    from ...models.embeddings import TextEmbedding
+    from ...models.embeddings import TextEmbedding, AuthorEmbedding
 
-    # Count embeddings
     total_stmt = select(func.count(TextEmbedding.id))
-    total_result = await db.execute(total_stmt)
-    total = total_result.scalar() or 0
+    total = (await db.execute(total_stmt)).scalar() or 0
 
     embedded_stmt = select(func.count(TextEmbedding.id)).where(TextEmbedding.is_generated == True)
-    embedded_result = await db.execute(embedded_stmt)
-    embedded = embedded_result.scalar() or 0
+    embedded = (await db.execute(embedded_stmt)).scalar() or 0
 
-    failed_stmt = select(func.count(TextEmbedding.id)).where(TextEmbedding.error_message != None)
-    failed_result = await db.execute(failed_stmt)
-    failed = failed_result.scalar() or 0
+    failed_stmt = select(func.count(TextEmbedding.id)).where(TextEmbedding.error_message.isnot(None))
+    failed = (await db.execute(failed_stmt)).scalar() or 0
 
-    # Latest embedding
-    latest_stmt = select(TextEmbedding).where(
-        TextEmbedding.is_generated == True
-    ).order_by(TextEmbedding.generated_at.desc()).limit(1)
-    latest_result = await db.execute(latest_stmt)
-    latest = latest_result.scalar_one_or_none()
+    author_stmt = select(func.count(AuthorEmbedding.id)).where(AuthorEmbedding.is_generated == True)
+    author_count = (await db.execute(author_stmt)).scalar() or 0
+
+    latest_stmt = (
+        select(TextEmbedding)
+        .where(TextEmbedding.is_generated == True)
+        .order_by(TextEmbedding.generated_at.desc())
+        .limit(1)
+    )
+    latest = (await db.execute(latest_stmt)).scalar_one_or_none()
 
     return {
         "total_embeddings": total,
         "embedded_count": embedded,
         "failed_count": failed,
         "pending_count": total - embedded - failed,
-        "embedding_coverage_percent": (embedded / total * 100) if total > 0 else 0,
-        "average_embedding_dimension": 1536,  # Claude default
-        "embedding_model": "claude-3-small",
+        "author_embeddings_count": author_count,
+        "embedding_coverage_percent": round(embedded / total * 100, 1) if total > 0 else 0,
+        "average_embedding_dimension": 1536,
+        "embedding_model": "text-embedding-3-small",
         "last_embedding_generated_at": latest.generated_at if latest else None,
     }
 
 
 @router.get("/embeddings/health")
-async def embedding_health(
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Health check for semantic search system.
-
-    Returns status of embeddings and ability to perform semantic search.
-    """
+async def embedding_health(db: AsyncSession = Depends(get_db)):
+    """Health check for semantic search system."""
     from sqlalchemy import select, func
     from ...models.embeddings import TextEmbedding
 
-    # Check if embeddings exist
     stmt = select(func.count(TextEmbedding.id)).where(TextEmbedding.is_generated == True)
-    result = await db.execute(stmt)
-    embedding_count = result.scalar() or 0
+    embedding_count = (await db.execute(stmt)).scalar() or 0
 
-    ready = embedding_count > 100  # Need reasonable coverage
+    ready = embedding_count > 100
 
     return {
         "status": "healthy" if ready else "initializing",
         "semantic_search_ready": ready,
         "embeddings_available": embedding_count,
         "minimum_embeddings_required": 100,
+        "features": {
+            "semantic_search": ready,
+            "hybrid_search": ready,
+            "autocomplete": True,  # Trigram works without embeddings
+            "similar_items": ready,
+            "hidden_gems": ready,
+            "author_similarity": ready,
+            "cross_collection": ready,
+        },
         "message": (
-            "Semantic search is ready" if ready
-            else f"Semantic search initializing ({embedding_count}/100 embeddings generated)"
+            "All semantic search features operational" if ready
+            else f"Semantic search initializing ({embedding_count}/100 embeddings)"
         ),
     }
