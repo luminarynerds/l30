@@ -1240,3 +1240,213 @@ textarea,
   direction: ltr;
   text-align: left;
 }
+
+/* ===============================================
+   DYSLEXIC-FRIENDLY DESIGN SYSTEM
+   Beyond WCAG 2.1 AA - Research-backed patterns
+   British Dyslexia Association (BDA) recommended
+   =============================================== */
+
+/* Dyslexic text container - optimal line length */
+.dyslexic-text {
+  max-width: var(--dyslexic-max-width, 66ch);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Enhanced word spacing (BDA: 35% wider than default) */
+.dyslexic-word-spacing p,
+.dyslexic-word-spacing li,
+.dyslexic-word-spacing td,
+.dyslexic-word-spacing label,
+.dyslexic-word-spacing span:not([aria-hidden]) {
+  word-spacing: var(--dyslexic-word-spacing, 0.16em);
+}
+
+/* Reduced contrast background tint - reduces visual stress */
+.dyslexic-reduced-contrast {
+  background-color: var(--dyslexic-bg-tint, #FDF8F0) !important;
+}
+
+.dyslexic-reduced-contrast .bg-lsc-white,
+.dyslexic-reduced-contrast .bg-white {
+  background-color: var(--dyslexic-bg-tint, #FDF8F0) !important;
+}
+
+/* Alternating line tinting for line tracking */
+.dyslexic-line-tint p {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--dyslexic-line-tint-odd, transparent) 0,
+    var(--dyslexic-line-tint-odd, transparent) 1.8em,
+    var(--dyslexic-line-tint-even, rgba(0, 0, 0, 0.02)) 1.8em,
+    var(--dyslexic-line-tint-even, rgba(0, 0, 0, 0.02)) 3.6em
+  );
+  line-height: 1.8;
+  padding: 0.2em 0.5em;
+  border-radius: 4px;
+}
+
+/* Reading ruler - follows mouse position via JS */
+.dyslexic-reading-ruler body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: var(--dyslexic-ruler-height, 40px);
+  top: var(--ruler-y, 50%);
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 9999;
+  box-shadow:
+    0 calc(var(--dyslexic-ruler-height, 40px) / 2 * -1 - 2000px) 0 2000px rgba(0, 0, 0, 0.15),
+    0 calc(var(--dyslexic-ruler-height, 40px) / 2 + 2000px) 0 2000px rgba(0, 0, 0, 0.15);
+}
+
+.dark .dyslexic-reading-ruler body::after {
+  box-shadow:
+    0 calc(var(--dyslexic-ruler-height, 40px) / 2 * -1 - 2000px) 0 2000px rgba(0, 0, 0, 0.4),
+    0 calc(var(--dyslexic-ruler-height, 40px) / 2 + 2000px) 0 2000px rgba(0, 0, 0, 0.4);
+}
+
+/* Paragraph numbering for place-keeping */
+.dyslexic-paragraph-numbers main p {
+  counter-increment: paragraph;
+  position: relative;
+  padding-left: 2.5em;
+}
+
+.dyslexic-paragraph-numbers main p::before {
+  content: counter(paragraph);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.8em;
+  text-align: right;
+  color: var(--accent-orange);
+  opacity: 0.4;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dyslexic-paragraph-numbers main {
+  counter-reset: paragraph;
+}
+
+/* Syllable highlight on hover (applied via JS) */
+.syllable-highlight [data-syllable]:hover {
+  background: rgba(158, 90, 45, 0.12);
+  border-radius: 2px;
+  transition: background 0.15s ease;
+}
+
+/* OpenDyslexic specific enhancements */
+.dyslexia-font p,
+.dyslexia-font li,
+[data-dyslexia-font="true"] p,
+[data-dyslexia-font="true"] li {
+  /* BDA recommended: wider spacing with OpenDyslexic */
+  letter-spacing: 0.07em;
+  word-spacing: 0.2em;
+  line-height: 2.0;
+}
+
+/* Left-aligned text only for dyslexic mode (no justification) */
+.dyslexia-font *,
+[data-dyslexia-font="true"] * {
+  text-align: left !important;
+  hyphens: none !important;
+}
+
+/* Ensure adequate spacing between paragraphs */
+.dyslexia-font p + p,
+[data-dyslexia-font="true"] p + p {
+  margin-top: 1.5em;
+}
+
+/* Enhanced link visibility for dyslexic users */
+.dyslexia-font a,
+[data-dyslexia-font="true"] a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--accent-orange);
+}
+
+/* Bold first few words of paragraphs for scanning (bionic-like) */
+.dyslexic-scan-assist p::first-line {
+  font-weight: 600;
+}
+
+/* Clear heading hierarchy with visual weight */
+.dyslexia-font h1,
+.dyslexia-font h2,
+.dyslexia-font h3,
+[data-dyslexia-font="true"] h1,
+[data-dyslexia-font="true"] h2,
+[data-dyslexia-font="true"] h3 {
+  border-bottom: 2px solid var(--accent-orange);
+  padding-bottom: 0.3em;
+  margin-bottom: 0.8em;
+}
+
+/* Background tint variants */
+.dyslexic-bg-tint-cream { background-color: #FDF8F0 !important; }
+.dyslexic-bg-tint-blue { background-color: #F0F4FA !important; }
+.dyslexic-bg-tint-yellow { background-color: #FEFCE8 !important; }
+.dyslexic-bg-tint-green { background-color: #F0FDF4 !important; }
+.dyslexic-bg-tint-rose { background-color: #FFF1F2 !important; }
+
+.dark .dyslexic-bg-tint-cream { background-color: #2C2520 !important; }
+.dark .dyslexic-bg-tint-blue { background-color: #1E293B !important; }
+.dark .dyslexic-bg-tint-yellow { background-color: #2A2520 !important; }
+.dark .dyslexic-bg-tint-green { background-color: #1A2E1F !important; }
+.dark .dyslexic-bg-tint-rose { background-color: #2A1F20 !important; }
+
+/* ===============================================
+   ACCESSIBILITY SCORE IMPROVEMENT UTILITIES
+   Target: WCAG 2.1 AA -> WCAG 2.2 AAA where feasible
+   =============================================== */
+
+/* Enhanced skip navigation link */
+.skip-to-main {
+  position: absolute;
+  top: -100%;
+  left: 16px;
+  z-index: 10000;
+  padding: 12px 24px;
+  background: var(--accent-orange);
+  color: white;
+  font-weight: 600;
+  border-radius: 0 0 8px 8px;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+
+.skip-to-main:focus {
+  top: 0;
+}
+
+/* Visible focus order indicator */
+[data-focus-order]::after {
+  content: attr(data-focus-order);
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--accent-orange);
+  color: white;
+  font-size: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Show focus order in debug mode */
+.a11y-debug [data-focus-order]::after {
+  opacity: 1;
+}
