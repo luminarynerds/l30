@@ -264,6 +264,11 @@ class Settings(BaseSettings):
     sip2_connection_timeout: int = Field(default=300, alias="SIP2_CONNECTION_TIMEOUT")
     sip2_max_connections: int = Field(default=100, alias="SIP2_MAX_CONNECTIONS")
 
+    # AI / Embedding Services (Semantic Search)
+    openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
+    embedding_model: str = Field(default="text-embedding-3-small", alias="EMBEDDING_MODEL")
+    embedding_dimension: int = Field(default=1536, alias="EMBEDDING_DIMENSION")
+
     # Mapping API (Route Optimization for Homebound Deliveries)
     mapping_provider: str = Field(default="none", alias="MAPPING_PROVIDER")  # none, google_maps, osrm, mapbox
     google_maps_api_key: str = Field(default="", alias="GOOGLE_MAPS_API_KEY")
