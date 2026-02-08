@@ -1,6 +1,6 @@
 import React from 'react'
 import { Keyboard } from 'lucide-react'
-import { AccessibleModal } from './training/AccessibleModal'
+import { Modal } from './ui/Modal'
 
 export interface ShortcutGroup {
   title: string
@@ -28,7 +28,7 @@ export default function KeyboardShortcutsHelpModal({
   if (!isOpen) return null
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="Keyboard Shortcuts"
@@ -82,6 +82,6 @@ export default function KeyboardShortcutsHelpModal({
       <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
         <p>Press <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">Esc</kbd> to close</p>
       </div>
-    </AccessibleModal>
+    </Modal>
   )
 }

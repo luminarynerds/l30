@@ -1,9 +1,9 @@
 import React, { useState, useRef } from 'react'
-import { Loader2, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { createRole } from '../services/staff-api'
 import { useAuth } from '../contexts/AuthContext'
-import { AccessibleModal } from './training/AccessibleModal'
+import { Modal } from './ui/Modal'
 
 interface AddRoleModalProps {
   isOpen: boolean
@@ -96,106 +96,87 @@ export default function AddRoleModal({
   }
 
   return (
-    <AccessibleModal isOpen={isOpen} onClose={handleClose} title="Create New Role">
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-          {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-lsc-200 dark:border-lsc-700 sticky top-0 bg-white dark:bg-earth-800">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
-              Create New Role
-            </h2>
-            <button
-              onClick={handleClose}
-              className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
-              aria-label="Close modal"
-            >
-              <X className="w-5 h-5" />
-            </button>
+    <Modal isOpen={isOpen} onClose={handleClose} title="Create New Role" size="md">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Submit Error */}
+        {errors.submit && (
+          <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+            <p className="text-sm text-red-800 dark:text-red-300">{errors.submit}</p>
           </div>
+        )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
-            {/* Submit Error */}
-            {errors.submit && (
-              <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                <p className="text-sm text-red-800 dark:text-red-300">{errors.submit}</p>
-              </div>
-            )}
-
-            {/* Role Name */}
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Role Name <span className="text-red-600">*</span>
-              </label>
-              <input
-                ref={nameInputRef}
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="e.g., Catalog Manager"
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:bg-earth-700 dark:text-lsc-cream ${
-                  errors.name
-                    ? 'border-red-500 dark:border-red-500'
-                    : 'border-lsc-200 dark:border-lsc-700'
-                }`}
-                disabled={loading}
-                maxLength={100}
-              />
-              {errors.name && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
-              )}
-            </div>
-
-            {/* Description */}
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Description
-              </label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                placeholder="Describe the purpose of this role..."
-                rows={4}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:bg-earth-700 dark:text-lsc-cream resize-none ${
-                  errors.description
-                    ? 'border-red-500 dark:border-red-500'
-                    : 'border-lsc-200 dark:border-lsc-700'
-                }`}
-                disabled={loading}
-                maxLength={500}
-              />
-              <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                {formData.description.length}/500
-              </p>
-              {errors.description && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.description}</p>
-              )}
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-3 pt-4">
-              <button
-                type="button"
-                onClick={handleClose}
-                disabled={loading}
-                className="flex-1 px-4 py-2 border border-lsc-200 dark:border-lsc-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
-              >
-                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                Create Role
-              </button>
-            </div>
-          </form>
+        {/* Role Name */}
+        <div>
+          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            Role Name <span className="text-red-600">*</span>
+          </label>
+          <input
+            ref={nameInputRef}
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            placeholder="e.g., Catalog Manager"
+            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:bg-earth-700 dark:text-lsc-cream ${
+              errors.name
+                ? 'border-red-500 dark:border-red-500'
+                : 'border-lsc-200 dark:border-lsc-700'
+            }`}
+            disabled={loading}
+            maxLength={100}
+          />
+          {errors.name && (
+            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
+          )}
         </div>
-      </div>
-    </AccessibleModal>
+
+        {/* Description */}
+        <div>
+          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            Description
+          </label>
+          <textarea
+            name="description"
+            value={formData.description}
+            onChange={handleChange}
+            placeholder="Describe the purpose of this role..."
+            rows={4}
+            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:bg-earth-700 dark:text-lsc-cream resize-none ${
+              errors.description
+                ? 'border-red-500 dark:border-red-500'
+                : 'border-lsc-200 dark:border-lsc-700'
+            }`}
+            disabled={loading}
+            maxLength={500}
+          />
+          <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            {formData.description.length}/500
+          </p>
+          {errors.description && (
+            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.description}</p>
+          )}
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <button
+            type="button"
+            onClick={handleClose}
+            disabled={loading}
+            className="flex-1 px-4 py-2 border border-lsc-200 dark:border-lsc-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
+          >
+            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+            Create Role
+          </button>
+        </div>
+      </form>
+    </Modal>
   )
 }

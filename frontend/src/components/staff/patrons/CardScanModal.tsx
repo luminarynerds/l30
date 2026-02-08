@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react"
-import { X, Barcode, Loader2, AlertCircle } from "lucide-react"
+import { Barcode, Loader2, AlertCircle } from "lucide-react"
 import { PatronContextCard } from "./PatronContextCard"
+import { Modal } from "../../ui/Modal"
 
 interface CardScanModalProps {
   isOpen: boolean
@@ -20,17 +21,6 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
       inputRef.current.focus()
     }
   }, [isOpen])
-
-  // Handle escape key
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose()
-      }
-    }
-    document.addEventListener("keydown", handleEscape)
-    return () => document.removeEventListener("keydown", handleEscape)
-  }, [isOpen, onClose])
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -74,108 +64,87 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
     }
   }
 
-  if (!isOpen) {
-    return null
-  }
-
   return (
-    <div className="fixed inset-0 bg-black/50 dark:bg-black/70 z-50 flex items-center justify-center p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-        {/* Header */}
-        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Barcode className="w-6 h-6 text-lsc-orange" />
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
-              Patron Card Scan
-            </h2>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Patron Card Scan"
+      size="2xl"
+    >
+      {!foundPatronId ? (
+        <form onSubmit={handleSearch} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Library Card Number or Patron Name
+            </label>
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value)
+                setError(null)
+              }}
+              placeholder="Scan card or enter patron info..."
+              className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              disabled={loading}
+            />
           </div>
-          <button
-            onClick={onClose}
-            className="p-1 hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors"
-            aria-label="Close"
-          >
-            <X className="w-6 h-6" />
-          </button>
-        </div>
 
-        {/* Content */}
-        <div className="p-6">
-          {!foundPatronId ? (
-            <form onSubmit={handleSearch} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Library Card Number or Patron Name
-                </label>
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={input}
-                  onChange={(e) => {
-                    setInput(e.target.value)
-                    setError(null)
-                  }}
-                  placeholder="Scan card or enter patron info..."
-                  className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                  disabled={loading}
-                />
-              </div>
-
-              {error && (
-                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 flex items-start gap-2">
-                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
-                  <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={loading || !input.trim()}
-                className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                    Searching...
-                  </>
-                ) : (
-                  <>
-                    <Barcode className="w-4 h-4" />
-                    Lookup Patron
-                  </>
-                )}
-              </button>
-
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center pt-2">
-                💡 Tip: Most barcode scanners automatically submit when done scanning.
-              </p>
-            </form>
-          ) : (
-            <div className="space-y-4">
-              <PatronContextCard patronId={foundPatronId} />
-
-              <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <button
-                  onClick={() => {
-                    setFoundPatronId(null)
-                    setInput("")
-                    setError(null)
-                    inputRef.current?.focus()
-                  }}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors"
-                >
-                  Scan Another Card
-                </button>
-                <button
-                  onClick={onClose}
-                  className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange transition-colors"
-                >
-                  Close
-                </button>
-              </div>
+          {error && (
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 flex items-start gap-2">
+              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
+              <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
             </div>
           )}
+
+          <button
+            type="submit"
+            disabled={loading || !input.trim()}
+            className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                Searching...
+              </>
+            ) : (
+              <>
+                <Barcode className="w-4 h-4" />
+                Lookup Patron
+              </>
+            )}
+          </button>
+
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center pt-2">
+            💡 Tip: Most barcode scanners automatically submit when done scanning.
+          </p>
+        </form>
+      ) : (
+        <div className="space-y-4">
+          <PatronContextCard patronId={foundPatronId} />
+
+          <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+            <button
+              onClick={() => {
+                setFoundPatronId(null)
+                setInput("")
+                setError(null)
+                inputRef.current?.focus()
+              }}
+              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors"
+            >
+              Scan Another Card
+            </button>
+            <button
+              onClick={onClose}
+              className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange transition-colors"
+            >
+              Close
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+    </Modal>
   )
 }
