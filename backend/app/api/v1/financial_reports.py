@@ -284,14 +284,14 @@ async def get_budget_vs_actual(
 async def export_report(
     request: Request,
     report_type: str = Path(..., description="Type of report to export"),
-    format: str = Query("csv", pattern="^(csv|json)$", description="Export format"),
+    format: str = Query("csv", pattern="^(csv|json|pdf|excel)$", description="Export format (csv, json, pdf, excel)"),
     start_date: Optional[str] = Query(None, description="Start date (ISO format)"),
     end_date: Optional[str] = Query(None, description="End date (ISO format)"),
     staff_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Export financial report to CSV or JSON format.
+    Export financial report in CSV, JSON, PDF, or Excel format.
 
     Supported report types:
     - revenue_summary
@@ -324,6 +324,30 @@ async def export_report(
         if end_date:
             end = datetime.fromisoformat(end_date.replace('Z', '+00:00'))
 
+        # For PDF and Excel, delegate to the unified ReportFactory
+        if format in ("pdf", "excel"):
+            from ...services.reports.base import OutputFormat, ReportFilters
+            from ...services.reports.factory import ReportFactory, ReportType
+
+            output_fmt = OutputFormat.PDF if format == "pdf" else OutputFormat.EXCEL
+            filters = ReportFilters(start_date=start, end_date=end)
+            factory = ReportFactory(db)
+            result_bytes = await factory.generate(
+                ReportType.FINANCIAL, filters, output_fmt, use_cache=False,
+            )
+
+            ext = "pdf" if format == "pdf" else "xlsx"
+            media = "application/pdf" if format == "pdf" else (
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            )
+            filename = f"financial_{report_type}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.{ext}"
+            return StreamingResponse(
+                iter([result_bytes]),
+                media_type=media,
+                headers={"Content-Disposition": f"attachment; filename={filename}"},
+            )
+
+        # Legacy CSV/JSON paths preserved for backwards compatibility
         service = FinancialReportsService(db)
 
         if format == "csv":
