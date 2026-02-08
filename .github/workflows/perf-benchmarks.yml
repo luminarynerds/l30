@@ -1,0 +1,137 @@
+name: Performance Benchmarks
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/perf-benchmarks.yml'
+
+jobs:
+  benchmark:
+    name: Endpoint Performance Regression Check
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: lsc
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: lsc_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    env:
+      DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY: test-secret-key-do-not-use
+      ENVIRONMENT: test
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Need full history to fetch baseline from base branch
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        cd backend
+        pip install -e ".[dev]"
+
+    - name: Initialize database schema
+      run: |
+        cd backend
+        python scripts/init_db.py
+
+    - name: Load seed data
+      run: |
+        cd backend
+        python scripts/seed_comprehensive.py
+        python scripts/seed_test_accounts.py
+
+    # -------------------------------------------------------------------
+    # Fetch the baseline from the PR's base branch
+    # -------------------------------------------------------------------
+    - name: Fetch baseline from base branch
+      id: baseline
+      run: |
+        BASE_REF="${{ github.event.pull_request.base.ref }}"
+        echo "Base branch: $BASE_REF"
+
+        # Try to get baseline from the base branch
+        git fetch origin "$BASE_REF" -- backend/benchmarks/baseline.json 2>/dev/null || true
+
+        if git show "origin/$BASE_REF:backend/benchmarks/baseline.json" > /tmp/baseline.json 2>/dev/null; then
+          echo "baseline_found=true" >> "$GITHUB_OUTPUT"
+          echo "Baseline loaded from $BASE_REF"
+        else
+          # Fall back to the baseline committed in this branch
+          if [ -f backend/benchmarks/baseline.json ]; then
+            cp backend/benchmarks/baseline.json /tmp/baseline.json
+            echo "baseline_found=true" >> "$GITHUB_OUTPUT"
+            echo "Baseline loaded from current branch"
+          else
+            echo "baseline_found=false" >> "$GITHUB_OUTPUT"
+            echo "No baseline found -- benchmark will run but comparison will be skipped"
+          fi
+        fi
+
+    # -------------------------------------------------------------------
+    # Run the benchmark suite
+    # -------------------------------------------------------------------
+    - name: Run endpoint benchmarks
+      run: |
+        cd backend
+        python -m pytest tests/test_benchmark_endpoints.py \
+          -v -s \
+          --timeout=300 \
+          --no-header \
+          -p no:cacheprovider \
+          --override-ini="addopts=" \
+          2>&1 | tee benchmark_output.txt
+
+    # -------------------------------------------------------------------
+    # Compare against baseline and fail on regression
+    # -------------------------------------------------------------------
+    - name: Check for performance regressions
+      if: steps.baseline.outputs.baseline_found == 'true'
+      run: |
+        cd backend
+        python scripts/compare_benchmarks.py \
+          --baseline /tmp/baseline.json \
+          --current  benchmarks/results.json \
+          --threshold 20 \
+          --metric p95_ms
+
+    # -------------------------------------------------------------------
+    # Upload results as artifact for inspection
+    # -------------------------------------------------------------------
+    - name: Upload benchmark results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: benchmark-results
+        path: |
+          backend/benchmarks/results.json
+          backend/benchmark_output.txt
+        retention-days: 30
