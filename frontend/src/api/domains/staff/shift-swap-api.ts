@@ -4,103 +4,99 @@
  * Handles all API calls related to shift swapping
  */
 
-import { apiClient } from './api-client'
+import { api } from '@/api/client'
+
+const buildQueryString = (params?: any): string => {
+  if (!params) return ''
+  const searchParams = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      searchParams.set(key, String(value))
+    }
+  })
+  const qs = searchParams.toString()
+  return qs ? `?${qs}` : ''
+}
 
 export const shiftSwapApi = {
   // Listings
   async getListings(params?: any) {
-    const response = await apiClient.get('/shift-swap/listings', { params })
-    return response.data
+    return await api.get(`/api/v1/shift-swap/listings${buildQueryString(params)}`)
   },
 
   async getListing(listingId: number) {
-    const response = await apiClient.get(`/shift-swap/listings/${listingId}`)
-    return response.data
+    return await api.get(`/api/v1/shift-swap/listings/${listingId}`)
   },
 
   async createListing(data: any) {
-    const response = await apiClient.post('/shift-swap/listings', data)
-    return response.data
+    return await api.post(`/api/v1/shift-swap/listings`, data)
   },
 
   async updateListing(listingId: number, data: any) {
-    const response = await apiClient.put(`/shift-swap/listings/${listingId}`, data)
-    return response.data
+    return await api.put(`/api/v1/shift-swap/listings/${listingId}`, data)
   },
 
   async withdrawListing(listingId: number) {
-    const response = await apiClient.post(`/shift-swap/listings/${listingId}/withdraw`)
-    return response.data
+    return await api.post(`/api/v1/shift-swap/listings/${listingId}/withdraw`)
   },
 
   // Claims
   async claimShift(listingId: number, data: any) {
-    const response = await apiClient.post('/shift-swap/claims', {
+    return await api.post('/api/v1/shift-swap/claims', {
       listing_id: listingId,
       ...data,
     })
-    return response.data
   },
 
   async getListingClaims(listingId: number) {
-    const response = await apiClient.get(`/shift-swap/listings/${listingId}/claims`)
-    return response.data
+    return await api.get(`/api/v1/shift-swap/listings/${listingId}/claims`)
   },
 
   async approveClaim(claimId: number, data?: any) {
-    const response = await apiClient.post(
-      `/shift-swap/claims/${claimId}/approve`,
+    return await api.post(
+      `/api/v1/shift-swap/claims/${claimId}/approve`,
       data || {}
     )
-    return response.data
   },
 
   async rejectClaim(claimId: number, reason: string) {
-    const response = await apiClient.post(`/shift-swap/claims/${claimId}/reject`, {
+    return await api.post(`/api/v1/shift-swap/claims/${claimId}/reject`, {
       rejection_reason: reason,
     })
-    return response.data
   },
 
   // Preferences
   async getPreferences() {
-    const response = await apiClient.get('/shift-swap/preferences')
-    return response.data
+    return await api.get('/api/v1/shift-swap/preferences')
   },
 
   async createPreferences(data: any) {
-    const response = await apiClient.post('/shift-swap/preferences', data)
-    return response.data
+    return await api.post('/api/v1/shift-swap/preferences', data)
   },
 
   async updatePreferences(data: any) {
-    const response = await apiClient.put('/shift-swap/preferences', data)
-    return response.data
+    return await api.put('/api/v1/shift-swap/preferences', data)
   },
 
   // Reliability Score
   async getReliability(userId?: number) {
-    const endpoint = userId ? `/shift-swap/reliability/${userId}` : '/shift-swap/reliability'
-    const response = await apiClient.get(endpoint)
-    return response.data
+    const endpoint = userId ? `/api/v1/shift-swap/reliability/${userId}` : '/api/v1/shift-swap/reliability'
+    return await api.get(endpoint)
   },
 
   // Notifications
   async getNotifications(params?: any) {
-    const response = await apiClient.get('/shift-swap/notifications', { params })
-    return response.data
+    return await api.get(`/api/v1/shift-swap/notifications${buildQueryString(params)}`)
   },
 
   async markNotificationRead(notificationId: number) {
-    const response = await apiClient.put(`/shift-swap/notifications/${notificationId}`, {
+    return await api.put(`/api/v1/shift-swap/notifications/${notificationId}`, {
       is_read: true,
     })
-    return response.data
   },
 
   // Dashboard
   async getDashboard() {
-    const response = await apiClient.get('/shift-swap/dashboard')
-    return response.data
+    return await api.get('/api/v1/shift-swap/dashboard')
   },
 }

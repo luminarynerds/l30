@@ -7,7 +7,7 @@
  * - Quiz operations (start, submit, attempt)
  */
 import { API_BASE } from './types'
-import { getAccessToken } from '../utils/tokenStore'
+import { getAccessToken } from '@/utils/tokenStore'
 
 // ============ TYPES ============
 

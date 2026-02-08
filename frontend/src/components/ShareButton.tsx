@@ -14,7 +14,7 @@ import {
   type ShareableResourceType,
   type ShareStats,
   type SharePlatform,
-} from '@/api/share-service'
+} from '@/services/share-service'
 
 interface ShareButtonProps {
   /**

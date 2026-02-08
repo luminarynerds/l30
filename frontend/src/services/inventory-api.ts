@@ -1,5 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
-import { getAccessToken } from '../utils/tokenStore'
+import { getAccessToken } from '@/utils/tokenStore'
 
 // Types
 export interface ItemCopy {

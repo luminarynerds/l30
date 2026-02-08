@@ -1,6 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
-import type { Checkout, Hold } from './circulation-api'
-import type { CatalogItem } from './catalog-api'
+import type { Checkout, Hold } from '../circulation'
+import type { CatalogItem } from '../catalog'
 
 // ==================== Staff Types ====================
 
@@ -846,7 +846,7 @@ export async function exportUsersCSV(
   token: string,
   options: ExportUsersOptions = {}
 ): Promise<void> {
-  const { API_BASE } = await import('./types')
+  const API_BASE = '/api/v1'
 
   const params = new URLSearchParams()
   if (options.search) params.set('search', options.search)
