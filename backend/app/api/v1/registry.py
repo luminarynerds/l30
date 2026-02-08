@@ -37,7 +37,8 @@ from . import (
     storytime, strategic, streaming, support, system_status, task_batching,
     tech_booking, threat_response, training, unified_compliance_audit,
     unified_search, users,
-    walk_in_rooms, z3950_cataloging
+    walk_in_rooms, z3950_cataloging,
+    patron_ws,
 )
 
 
@@ -189,6 +190,11 @@ def register_admin_routers(app: FastAPI) -> None:
     app.include_router(public_records.router, prefix="/api/v1")
 
 
+def register_realtime_routers(app: FastAPI) -> None:
+    """Register real-time WebSocket routers."""
+    app.include_router(patron_ws.router, prefix="/api/v1")
+
+
 def register_integrations_routers(app: FastAPI) -> None:
     """Register external integrations routers."""
     app.include_router(notifications.router, prefix="/api/v1")
@@ -265,6 +271,7 @@ def register_all_routers(app: FastAPI) -> None:
     maintainability of the router registry.
     """
     register_auth_routers(app)
+    register_realtime_routers(app)
     register_catalog_routers(app)
     register_circulation_routers(app)
     register_board_routers(app)
