@@ -1,16 +1,20 @@
+import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { searchCatalog } from '@/api/catalog-api'
+import api from '@/api/client'
 import {
   BookOpen, Calendar, Monitor, Briefcase,
-  CreditCard, ArrowRight,
+  CreditCard, ArrowRight, Target,
   Cpu, Building2, Scale, Users, Laptop, MessageCircle
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n/I18nContext'
+import { useAuth } from '@/contexts/AuthContext'
+import { useOnboarding } from '@/contexts/OnboardingContext'
 
 // Check if library is currently open based on hours
 function isLibraryOpen(): boolean {
@@ -30,9 +34,38 @@ function isLibraryOpen(): boolean {
   return hour >= 9 && hour < 20
 }
 
+interface OnboardingStatus {
+  preferred_genres?: string[]
+  reading_goal?: string
+  home_branch_name?: string
+}
+
+const GENRE_LABELS: Record<string, string> = {
+  fiction: 'Fiction', mystery: 'Mystery & Thriller', 'sci-fi': 'Sci-Fi & Fantasy',
+  romance: 'Romance', biography: 'Biography & Memoir', history: 'History',
+  children: "Children's", art: 'Art & Design', travel: 'Travel & Culture',
+  science: 'Science & Nature', adventure: 'Action & Adventure', music: 'Music & Film',
+}
+
 export default function HomePage(): React.ReactElement {
   const navigate = useNavigate()
   const { t } = useTranslation()
+  const { user, isAuthenticated } = useAuth()
+  const { shouldShowPatronOnboarding } = useOnboarding()
+
+  // Redirect to onboarding if first login / never completed
+  useEffect(() => {
+    if (shouldShowPatronOnboarding) {
+      navigate('/onboarding/welcome', { replace: true })
+    }
+  }, [shouldShowPatronOnboarding, navigate])
+
+  // Fetch personalized onboarding status for authenticated patrons
+  const { data: onboardingStatus } = useQuery<OnboardingStatus>({
+    queryKey: ['onboarding-status'],
+    queryFn: () => api.get('/api/v1/patrons/me/onboarding-status'),
+    enabled: isAuthenticated && !!user?.onboarding_completed_at,
+  })
 
   const quickLinks = [
     {
@@ -138,6 +171,46 @@ export default function HomePage(): React.ReactElement {
           navigate(`/catalog?q=${encodeURIComponent(query)}`)
         }}
       />
+
+      {/* Personalized welcome for onboarded patrons */}
+      {isAuthenticated && user?.onboarding_completed_at && (
+        <section className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
+            Welcome back, {user.first_name}
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {onboardingStatus?.preferred_genres?.slice(0, 3).map((genre) => (
+              <Link
+                key={genre}
+                to={`/catalog?genre=${encodeURIComponent(genre)}`}
+                className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/10 transition-colors"
+              >
+                <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  {GENRE_LABELS[genre] || genre}
+                </span>
+              </Link>
+            ))}
+            {onboardingStatus?.reading_goal && (
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown">
+                <Target className="w-4 h-4 text-sage-600" aria-hidden="true" />
+                <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  Goal: {onboardingStatus.reading_goal === 'casual' ? '1-2' : onboardingStatus.reading_goal === 'regular' ? '3-4' : '5+'}/month
+                </span>
+              </div>
+            )}
+            {onboardingStatus?.home_branch_name && (
+              <Link
+                to="/branches"
+                className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/10 transition-colors"
+              >
+                <Building2 className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                <span className="text-sm text-lsc-dark dark:text-lsc-cream">{onboardingStatus.home_branch_name}</span>
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Hours & Location - Modern Heritage Cards */}
       <section className="grid md:grid-cols-2 gap-6">

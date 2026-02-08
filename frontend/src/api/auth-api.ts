@@ -16,6 +16,9 @@ export interface User {
   email_verified: boolean
   track_reading_history: boolean
   created_at: string
+  onboarding_completed_at: string | null
+  onboarding_skipped: boolean
+  home_branch_id: number | null
 }
 
 export interface RegisterData {
