@@ -63,7 +63,7 @@ export function Button({
   return (
     <button
       className={clsx(
-        'inline-flex items-center justify-center gap-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation',
+        'inline-flex items-center justify-center gap-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation interactive-press',
         variantStyles[variant],
         sizeStyles[size],
         fullWidth && 'w-full',
