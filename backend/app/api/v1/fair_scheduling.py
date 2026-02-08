@@ -1,0 +1,669 @@
+"""
+Fair Scheduling System API Endpoints
+
+Provides REST API for:
+- Constraint-based schedule generation
+- Schedule transparency and explanations
+- Preference learning
+- Call-out coverage management
+- Exhaustion/fatigue monitoring
+- Payroll integration
+- Staff scheduling profiles
+- Fair scheduling dashboard
+"""
+
+from datetime import date, datetime
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...core.database import get_db
+from .dependencies import require_staff
+from ...models import User
+from ...schemas.fair_scheduling import (
+    # Schedule Generation
+    ScheduleGenerationCreate, ScheduleGenerationResponse, SchedulePublishRequest,
+    # Explanations
+    ScheduleExplanationResponse, StaffScheduleExplanation,
+    # Preferences
+    LearnedPreferenceResponse, PreferenceLearningRequest,
+    PreferenceConfirmRequest, StaffPreferenceSummary,
+    # Callout
+    CalloutCreateRequest, CalloutCoverageResponse, CoverageCandidate,
+    CoverageAssignRequest, CoverageResponseRecord,
+    # Fatigue
+    FatigueRecordResponse, TeamFatigueResponse,
+    # Payroll
+    PayrollExportRequest, PayrollExportResponse, PayrollSummaryResponse,
+    PayrollApproveRequest, PayrollRecordResponse,
+    # Profiles
+    StaffSchedulingProfileCreate, StaffSchedulingProfileUpdate,
+    StaffSchedulingProfileResponse,
+    # Dashboard
+    FairSchedulingDashboardResponse,
+)
+
+router = APIRouter(prefix="/fair-scheduling", tags=["fair-scheduling"])
+
+
+# ============================================================================
+# Schedule Generation (Constraint Solver)
+# ============================================================================
+
+@router.post("/generate", response_model=ScheduleGenerationResponse, dependencies=[Depends(require_staff)])
+async def generate_schedule(
+    request: ScheduleGenerationCreate,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Generate an optimized fair schedule using the constraint solver."""
+    try:
+        from ...services.constraint_schedule_solver import ConstraintScheduleSolver
+        solver = ConstraintScheduleSolver(db)
+        generation, result = await solver.generate_schedule(
+            branch_id=request.branch_id,
+            period_start=request.period_start,
+            period_end=request.period_end,
+            generated_by_id=current_user.id,
+            config=request.solver_config,
+        )
+        return ScheduleGenerationResponse.from_orm(generation)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/generations", response_model=list, dependencies=[Depends(require_staff)])
+async def list_generations(
+    branch_id: Optional[int] = Query(None),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List recent schedule generation runs."""
+    from ...models.fair_scheduling import ScheduleGeneration
+    query = db.query(ScheduleGeneration)
+    if branch_id:
+        query = query.filter(ScheduleGeneration.branch_id == branch_id)
+    generations = query.order_by(ScheduleGeneration.created_at.desc()).limit(limit).all()
+    return [ScheduleGenerationResponse.from_orm(g) for g in generations]
+
+
+@router.get("/generations/{generation_id}", response_model=ScheduleGenerationResponse, dependencies=[Depends(require_staff)])
+async def get_generation(
+    generation_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get details of a schedule generation run."""
+    from ...models.fair_scheduling import ScheduleGeneration
+    gen = db.query(ScheduleGeneration).filter(ScheduleGeneration.id == generation_id).first()
+    if not gen:
+        raise HTTPException(status_code=404, detail="Generation not found")
+    return ScheduleGenerationResponse.from_orm(gen)
+
+
+@router.post("/generations/{generation_id}/publish", response_model=ScheduleGenerationResponse, dependencies=[Depends(require_staff)])
+async def publish_schedule(
+    generation_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Publish a generated schedule, making it the active schedule."""
+    from ...models.fair_scheduling import ScheduleGeneration, ScheduleGenerationStatus
+    gen = db.query(ScheduleGeneration).filter(ScheduleGeneration.id == generation_id).first()
+    if not gen:
+        raise HTTPException(status_code=404, detail="Generation not found")
+    if gen.status not in (ScheduleGenerationStatus.OPTIMAL, ScheduleGenerationStatus.FEASIBLE):
+        raise HTTPException(status_code=400, detail="Can only publish optimal or feasible schedules")
+
+    gen.is_published = True
+    gen.published_at = datetime.now()
+    gen.published_by_id = current_user.id
+    await db.commit()
+    return ScheduleGenerationResponse.from_orm(gen)
+
+
+# ============================================================================
+# Schedule Explanations (Transparency)
+# ============================================================================
+
+@router.get("/explanations/{generation_id}", response_model=list, dependencies=[Depends(require_staff)])
+async def get_schedule_explanations(
+    generation_id: int,
+    staff_id: Optional[int] = Query(None),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get explanations for why shifts were assigned in a generation."""
+    from ...models.fair_scheduling import ScheduleExplanation
+    query = db.query(ScheduleExplanation).filter(
+        ScheduleExplanation.generation_id == generation_id
+    )
+    if staff_id:
+        query = query.filter(ScheduleExplanation.staff_id == staff_id)
+    explanations = query.all()
+    return [ScheduleExplanationResponse.from_orm(e) for e in explanations]
+
+
+@router.get("/explanations/staff/{staff_id}", response_model=StaffScheduleExplanation, dependencies=[Depends(require_staff)])
+async def get_staff_schedule_explanation(
+    staff_id: int,
+    generation_id: Optional[int] = Query(None),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get comprehensive explanation for a staff member's schedule."""
+    from ...models.fair_scheduling import ScheduleExplanation, ScheduleGeneration
+    from ...models.staff_schedule_fairness import ScheduleBalanceMetrics
+
+    # Get latest generation if not specified
+    if not generation_id:
+        gen = db.query(ScheduleGeneration).order_by(
+            ScheduleGeneration.created_at.desc()
+        ).first()
+        if gen:
+            generation_id = gen.id
+
+    explanations = db.query(ScheduleExplanation).filter(
+        ScheduleExplanation.staff_id == staff_id,
+        ScheduleExplanation.generation_id == generation_id,
+    ).all()
+
+    user = db.query(User).filter(User.id == staff_id).first()
+    name = f"{user.first_name} {user.last_name}" if user and hasattr(user, 'first_name') else f"#{staff_id}"
+
+    total_hours = sum(e.fairness_impact for e in explanations)
+    metrics = db.query(ScheduleBalanceMetrics).filter(
+        ScheduleBalanceMetrics.staff_id == staff_id
+    ).order_by(ScheduleBalanceMetrics.period_end.desc()).first()
+
+    # Count preference matches
+    pref_honored = sum(1 for e in explanations if "preference" in e.explanation_type.value.lower())
+
+    # Get top factors
+    factor_counts = {}
+    for e in explanations:
+        for f in (e.contributing_factors or []):
+            fname = f.get("factor", "")
+            if fname not in factor_counts:
+                factor_counts[fname] = 0
+            factor_counts[fname] += 1
+    top_factors = sorted(factor_counts.keys(), key=lambda k: factor_counts[k], reverse=True)[:5]
+
+    return StaffScheduleExplanation(
+        staff_id=staff_id,
+        staff_name=name,
+        total_shifts=len(explanations),
+        total_hours=round(total_hours, 1),
+        fairness_score=metrics.overall_fairness_score if metrics else 0,
+        explanations=[ScheduleExplanationResponse.from_orm(e) for e in explanations],
+        preference_honor_rate=round(pref_honored / max(len(explanations), 1), 2),
+        top_factors=top_factors,
+    )
+
+
+# ============================================================================
+# Preference Learning
+# ============================================================================
+
+@router.post("/preferences/learn", response_model=list, dependencies=[Depends(require_staff)])
+async def learn_staff_preferences(
+    request: PreferenceLearningRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Run preference learning for a staff member."""
+    try:
+        from ...services.preference_learning_service import PreferenceLearningService
+        service = PreferenceLearningService(db)
+        prefs = await service.learn_preferences(
+            staff_id=request.staff_id,
+            lookback_days=request.lookback_days,
+        )
+        return [LearnedPreferenceResponse.from_orm(p) for p in prefs]
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/preferences/learned/{staff_id}", response_model=list, dependencies=[Depends(require_staff)])
+async def get_learned_preferences(
+    staff_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all learned preferences for a staff member."""
+    from ...services.preference_learning_service import PreferenceLearningService
+    service = PreferenceLearningService(db)
+    prefs = await service.get_staff_preferences(staff_id)
+    return [LearnedPreferenceResponse.from_orm(p) for p in prefs]
+
+
+@router.post("/preferences/{preference_id}/confirm", response_model=LearnedPreferenceResponse, dependencies=[Depends(require_staff)])
+async def confirm_learned_preference(
+    preference_id: int,
+    request: PreferenceConfirmRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff confirms or rejects a learned preference."""
+    from ...services.preference_learning_service import PreferenceLearningService
+    service = PreferenceLearningService(db)
+    pref = await service.confirm_preference(
+        staff_id=current_user.id,
+        preference_id=preference_id,
+        confirmed=request.confirmed,
+    )
+    if not pref:
+        raise HTTPException(status_code=404, detail="Preference not found or not yours")
+    return LearnedPreferenceResponse.from_orm(pref)
+
+
+# ============================================================================
+# Call-Out Coverage
+# ============================================================================
+
+@router.post("/callout", response_model=CalloutCoverageResponse, dependencies=[Depends(require_staff)])
+async def create_callout(
+    request: CalloutCreateRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Record a staff call-out and begin coverage search."""
+    try:
+        from ...services.callout_coverage_service import CalloutCoverageService
+        service = CalloutCoverageService(db)
+        result = await service.create_callout(
+            branch_id=request.branch_id,
+            shift_id=request.shift_id,
+            callout_staff_id=request.callout_staff_id,
+            callout_reason=request.callout_reason,
+            handled_by_id=current_user.id,
+        )
+        return CalloutCoverageResponse.from_orm(result)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/callout/open", response_model=list, dependencies=[Depends(require_staff)])
+async def get_open_callouts(
+    branch_id: Optional[int] = Query(None),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all open call-out coverage requests."""
+    from ...services.callout_coverage_service import CalloutCoverageService
+    service = CalloutCoverageService(db)
+    requests = await service.get_open_requests(branch_id)
+    return [CalloutCoverageResponse.from_orm(r) for r in requests]
+
+
+@router.get("/callout/{request_id}/candidates", response_model=list, dependencies=[Depends(require_staff)])
+async def get_coverage_candidates(
+    request_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get ranked candidates for covering a call-out."""
+    try:
+        from ...services.callout_coverage_service import CalloutCoverageService
+        service = CalloutCoverageService(db)
+        candidates = await service.get_coverage_candidates(request_id)
+        return [CoverageCandidate(**c) for c in candidates]
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.post("/callout/{request_id}/assign", response_model=CalloutCoverageResponse, dependencies=[Depends(require_staff)])
+async def assign_callout_coverage(
+    request_id: int,
+    request: CoverageAssignRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Assign a staff member to cover a call-out."""
+    try:
+        from ...services.callout_coverage_service import CalloutCoverageService
+        service = CalloutCoverageService(db)
+        result = await service.assign_coverage(
+            request_id=request_id,
+            covering_staff_id=request.covering_staff_id,
+            notes=request.notes,
+        )
+        return CalloutCoverageResponse.from_orm(result)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/callout/{request_id}/respond", response_model=CalloutCoverageResponse, dependencies=[Depends(require_staff)])
+async def respond_to_callout(
+    request_id: int,
+    response: CoverageResponseRecord,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Record a staff member's response to a coverage request."""
+    try:
+        from ...services.callout_coverage_service import CalloutCoverageService
+        service = CalloutCoverageService(db)
+        result = await service.record_staff_response(
+            request_id=request_id,
+            staff_id=response.staff_id,
+            response=response.response,
+            reason=response.reason,
+        )
+        return CalloutCoverageResponse.from_orm(result)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ============================================================================
+# Exhaustion / Fatigue Tracking
+# ============================================================================
+
+@router.get("/fatigue/{staff_id}", response_model=FatigueRecordResponse, dependencies=[Depends(require_staff)])
+async def get_staff_fatigue(
+    staff_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get current fatigue level for a staff member."""
+    try:
+        from ...services.exhaustion_tracking_service import ExhaustionTrackingService
+        service = ExhaustionTrackingService(db)
+        record = await service.calculate_fatigue(staff_id)
+        return FatigueRecordResponse.from_orm(record)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/fatigue/{staff_id}/history", response_model=list, dependencies=[Depends(require_staff)])
+async def get_fatigue_history(
+    staff_id: int,
+    days: int = Query(30, ge=7, le=90),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get fatigue history for a staff member."""
+    from ...services.exhaustion_tracking_service import ExhaustionTrackingService
+    service = ExhaustionTrackingService(db)
+    records = await service.get_fatigue_history(staff_id, days)
+    return [FatigueRecordResponse.from_orm(r) for r in records]
+
+
+@router.get("/fatigue/team/{branch_id}", response_model=TeamFatigueResponse, dependencies=[Depends(require_staff)])
+async def get_team_fatigue(
+    branch_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get fatigue summary for all staff at a branch."""
+    from ...services.exhaustion_tracking_service import ExhaustionTrackingService
+    service = ExhaustionTrackingService(db)
+    results = await service.get_team_fatigue(branch_id)
+
+    fatigue_levels = {"critical": 0, "high": 0, "moderate": 0, "low": 0}
+    for r in results:
+        level = r.get("fatigue_level", "low")
+        fatigue_levels[level] = fatigue_levels.get(level, 0) + 1
+
+    avg_score = sum(r["fatigue_score"] for r in results) / max(len(results), 1)
+
+    return TeamFatigueResponse(
+        branch_id=branch_id,
+        as_of_date=date.today(),
+        staff_fatigue=results,
+        critical_count=fatigue_levels["critical"],
+        high_count=fatigue_levels["high"],
+        moderate_count=fatigue_levels["moderate"],
+        low_count=fatigue_levels["low"],
+        average_score=round(avg_score, 1),
+    )
+
+
+# ============================================================================
+# Payroll Integration
+# ============================================================================
+
+@router.post("/payroll/generate", response_model=list, dependencies=[Depends(require_staff)])
+async def generate_payroll(
+    pay_period_start: date = Query(...),
+    pay_period_end: date = Query(...),
+    branch_id: Optional[int] = Query(None),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Generate payroll records for a pay period."""
+    try:
+        from ...services.payroll_integration_service import PayrollIntegrationService
+        service = PayrollIntegrationService(db)
+        records = await service.generate_payroll_records(branch_id, pay_period_start, pay_period_end)
+        return [PayrollRecordResponse.from_orm(r) for r in records]
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/payroll/export", response_model=PayrollExportResponse, dependencies=[Depends(require_staff)])
+async def export_payroll(
+    request: PayrollExportRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Export payroll data in specified format."""
+    try:
+        from ...services.payroll_integration_service import PayrollIntegrationService
+        service = PayrollIntegrationService(db)
+        batch, data = await service.export_payroll(
+            branch_id=request.branch_id,
+            pay_period_start=request.pay_period_start,
+            pay_period_end=request.pay_period_end,
+            export_format=request.export_format,
+            exported_by_id=current_user.id,
+        )
+        return PayrollExportResponse(
+            batch_id=batch.batch_id,
+            export_status=batch.export_status.value,
+            total_records=batch.total_records,
+            total_regular_hours=batch.total_regular_hours,
+            total_overtime_hours=batch.total_overtime_hours,
+            total_holiday_hours=batch.total_holiday_hours,
+            export_format=batch.export_format,
+            exported_at=batch.exported_at,
+            error_message=batch.error_message,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/payroll/summary", response_model=PayrollSummaryResponse, dependencies=[Depends(require_staff)])
+async def get_payroll_summary(
+    pay_period_start: date = Query(...),
+    pay_period_end: date = Query(...),
+    branch_id: Optional[int] = Query(None),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get payroll summary for a pay period."""
+    from ...services.payroll_integration_service import PayrollIntegrationService
+    service = PayrollIntegrationService(db)
+    summary = await service.get_payroll_summary(branch_id, pay_period_start, pay_period_end)
+    return PayrollSummaryResponse(**summary)
+
+
+@router.post("/payroll/approve", dependencies=[Depends(require_staff)])
+async def approve_payroll(
+    request: PayrollApproveRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Approve payroll records for a pay period."""
+    from ...services.payroll_integration_service import PayrollIntegrationService
+    service = PayrollIntegrationService(db)
+    count = await service.approve_payroll(
+        pay_period_start=request.pay_period_start,
+        pay_period_end=request.pay_period_end,
+        approved_by_id=current_user.id,
+        staff_id=request.staff_id,
+    )
+    return {"approved_count": count}
+
+
+# ============================================================================
+# Staff Scheduling Profiles
+# ============================================================================
+
+@router.post("/profiles", response_model=StaffSchedulingProfileResponse, dependencies=[Depends(require_staff)])
+async def create_scheduling_profile(
+    profile: StaffSchedulingProfileCreate,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a scheduling profile for a staff member."""
+    from ...models.fair_scheduling import StaffSchedulingProfile
+    new_profile = StaffSchedulingProfile(**profile.dict())
+    db.add(new_profile)
+    await db.commit()
+    return StaffSchedulingProfileResponse.from_orm(new_profile)
+
+
+@router.get("/profiles/{staff_id}", response_model=StaffSchedulingProfileResponse, dependencies=[Depends(require_staff)])
+async def get_scheduling_profile(
+    staff_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get scheduling profile for a staff member."""
+    from ...models.fair_scheduling import StaffSchedulingProfile
+    profile = db.query(StaffSchedulingProfile).filter(
+        StaffSchedulingProfile.staff_id == staff_id
+    ).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Profile not found")
+    return StaffSchedulingProfileResponse.from_orm(profile)
+
+
+@router.put("/profiles/{staff_id}", response_model=StaffSchedulingProfileResponse, dependencies=[Depends(require_staff)])
+async def update_scheduling_profile(
+    staff_id: int,
+    update: StaffSchedulingProfileUpdate,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update scheduling profile for a staff member."""
+    from ...models.fair_scheduling import StaffSchedulingProfile
+    profile = db.query(StaffSchedulingProfile).filter(
+        StaffSchedulingProfile.staff_id == staff_id
+    ).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Profile not found")
+
+    for key, value in update.dict(exclude_unset=True).items():
+        if value is not None:
+            setattr(profile, key, value)
+
+    await db.commit()
+    return StaffSchedulingProfileResponse.from_orm(profile)
+
+
+# ============================================================================
+# Dashboard
+# ============================================================================
+
+@router.get("/dashboard", response_model=FairSchedulingDashboardResponse, dependencies=[Depends(require_staff)])
+async def get_fair_scheduling_dashboard(
+    branch_id: int = Query(...),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get comprehensive fair scheduling dashboard."""
+    from ...models.fair_scheduling import (
+        ScheduleGeneration, CalloutCoverageRequest, CalloutStatus,
+        StaffSchedulingProfile,
+    )
+    from ...models.staff_schedule_fairness import ScheduleBalanceMetrics
+    from ...services.exhaustion_tracking_service import ExhaustionTrackingService
+
+    # Latest generation
+    latest_gen = db.query(ScheduleGeneration).filter(
+        ScheduleGeneration.branch_id == branch_id,
+    ).order_by(ScheduleGeneration.created_at.desc()).first()
+
+    # Staff fairness scores
+    metrics = db.query(ScheduleBalanceMetrics).filter(
+        ScheduleBalanceMetrics.branch_id == branch_id,
+    ).all()
+
+    staff_fairness = []
+    for m in metrics:
+        user = db.query(User).filter(User.id == m.staff_id).first()
+        name = f"{user.first_name} {user.last_name}" if user and hasattr(user, 'first_name') else f"#{m.staff_id}"
+        staff_fairness.append({
+            "staff_id": m.staff_id,
+            "name": name,
+            "overall_score": m.overall_fairness_score,
+            "hours_score": m.hours_fairness_score,
+            "weekend_score": m.weekend_fairness_score,
+            "shift_type_score": m.shift_type_fairness_score,
+            "total_hours": m.total_hours_scheduled,
+        })
+
+    overall_fairness = (
+        sum(m.overall_fairness_score for m in metrics) / max(len(metrics), 1)
+        if metrics else 0
+    )
+
+    # Fatigue summary
+    try:
+        fatigue_service = ExhaustionTrackingService(db)
+        fatigue_results = await fatigue_service.get_team_fatigue(branch_id)
+        fatigue_levels = {"critical": 0, "high": 0, "moderate": 0, "low": 0}
+        for r in fatigue_results:
+            level = r.get("fatigue_level", "low")
+            fatigue_levels[level] = fatigue_levels.get(level, 0) + 1
+        fatigue_summary = {
+            "total_staff": len(fatigue_results),
+            "levels": fatigue_levels,
+            "average_score": round(
+                sum(r["fatigue_score"] for r in fatigue_results) / max(len(fatigue_results), 1), 1
+            ),
+            "alerts": [r for r in fatigue_results if r.get("alert")],
+        }
+    except Exception:
+        fatigue_summary = {"total_staff": 0, "levels": {}, "average_score": 0, "alerts": []}
+
+    # Open callouts
+    open_callouts = db.query(CalloutCoverageRequest).filter(
+        CalloutCoverageRequest.branch_id == branch_id,
+        CalloutCoverageRequest.status.in_([CalloutStatus.OPEN, CalloutStatus.SEARCHING]),
+    ).all()
+
+    # Preference insights
+    from ...models.fair_scheduling import LearnedPreference
+    prefs = db.query(LearnedPreference).all()
+    preference_insights = {
+        "total_learned": len(prefs),
+        "confirmed": sum(1 for p in prefs if p.is_confirmed),
+        "high_confidence": sum(1 for p in prefs if p.confidence >= 0.7),
+    }
+
+    # Payroll status
+    from ...models.fair_scheduling import PayrollExportBatch
+    latest_batch = db.query(PayrollExportBatch).order_by(
+        PayrollExportBatch.created_at.desc()
+    ).first()
+    payroll_status = {
+        "latest_batch": latest_batch.batch_id if latest_batch else None,
+        "latest_status": latest_batch.export_status.value if latest_batch else "none",
+        "latest_period": str(latest_batch.pay_period_start) if latest_batch else None,
+    }
+
+    return FairSchedulingDashboardResponse(
+        current_generation=ScheduleGenerationResponse.from_orm(latest_gen) if latest_gen else None,
+        overall_fairness_score=round(overall_fairness, 1),
+        staff_fairness=staff_fairness,
+        fatigue_summary=fatigue_summary,
+        open_callouts=[CalloutCoverageResponse.from_orm(c) for c in open_callouts],
+        preference_insights=preference_insights,
+        payroll_status=payroll_status,
+        upcoming_highlights=[],
+    )
