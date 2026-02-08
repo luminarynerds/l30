@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
+from app.core.datetime_utils import utc_now
 
 # Database connection
 DATABASE_URL = "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library"
@@ -36,7 +37,7 @@ async def seed_checkouts(session: AsyncSession):
         print("  Not enough users or catalog items, skipping...")
         return
 
-    now = datetime.utcnow()
+    now = utc_now()
     checkout_count = 0
 
     for i, user_id in enumerate(user_ids):
@@ -85,7 +86,7 @@ async def seed_holds(session: AsyncSession):
         print("  Not enough users or catalog items, skipping...")
         return
 
-    now = datetime.utcnow()
+    now = utc_now()
     holds_count = 0
 
     for i, user_id in enumerate(user_ids):
@@ -130,7 +131,7 @@ async def seed_fines(session: AsyncSession):
         print("  Not enough users, skipping...")
         return
 
-    now = datetime.utcnow()
+    now = utc_now()
     fines_count = 0
 
     for i, user_id in enumerate(user_ids):
@@ -186,7 +187,7 @@ async def seed_staff_picks(session: AsyncSession):
         print("  Not enough catalog items, skipping...")
         return
 
-    now = datetime.utcnow()
+    now = utc_now()
 
     # Create staff picks lists
     picks_lists = [

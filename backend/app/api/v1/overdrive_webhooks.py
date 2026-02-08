@@ -12,7 +12,7 @@ OverDrive webhooks documentation: https://developer.overdrive.com/apis/webhooks
 import hashlib
 import hmac
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
@@ -32,16 +32,12 @@ from ...models.overdrive import (
 from ...models.user import User
 from ...services.notification_service import notification_service
 from ...models.notification import NotificationType
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
 router = APIRouter(prefix="/webhooks/overdrive", tags=["overdrive-webhooks"])
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 class WebhookPayload(BaseModel):

@@ -23,6 +23,7 @@ from app.models.indie_author import (
     IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
+from app.core.datetime_utils import utc_now
 
 
 class TestBasicKeywordSearchRelevance:
@@ -494,7 +495,7 @@ class TestNewReleasesDiscovery:
         await test_db.flush()
 
         # Create books with different creation dates
-        now = datetime.utcnow()
+        now = utc_now()
         books = []
         for i in range(3):
             created = now - timedelta(days=i*7)  # 0, 7, 14 days ago

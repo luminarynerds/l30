@@ -2,7 +2,7 @@
 Unit tests for authentication module.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import jwt
@@ -14,6 +14,7 @@ from app.core.security import (PasswordValidationError, blacklist_token,
                                decode_token, hash_password,
                                is_token_blacklisted, validate_password,
                                verify_password, verify_token)
+from app.core.datetime_utils import utc_now
 
 
 @pytest.mark.unit
@@ -100,8 +101,8 @@ class TestTokenGeneration:
         payload = verify_token(token)
 
         # Check that expiry is set approximately to the configured duration
-        exp_time = datetime.fromtimestamp(payload["exp"])
-        now = datetime.utcnow()
+        exp_time = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
+        now = utc_now()
         duration = (exp_time - now).total_seconds() / 60
 
         # Should be approximately the configured duration (allow 5 minute variance)

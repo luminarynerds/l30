@@ -9,15 +9,15 @@ Tests the payment plan system for fines:
 - Plan cancellation and defaulting
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from decimal import Decimal
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from app.core.circulation_config import utc_now
 from app.models.fine import Fine, FineStatus, PaymentPlan, PaymentPlanStatus, PaymentPlanFrequency
 from app.models.user import User, UserRole
+from app.core.datetime_utils import utc_now
 
 
 @pytest.mark.unit

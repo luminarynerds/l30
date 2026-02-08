@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -113,7 +114,7 @@ class NormalizedSearchResult:
         if self.subjects is None:
             self.subjects = []
         if self.retrieved_at is None:
-            self.retrieved_at = datetime.utcnow()
+            self.retrieved_at = utc_now()
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary representation."""

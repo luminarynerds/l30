@@ -24,6 +24,7 @@ from app.models.user import User
 from app.models.fine import Fine, FineStatus
 from app.models.catalog import CatalogItem
 from app.core.error_codes import ErrorCode
+from app.core.datetime_utils import utc_now
 
 
 @dataclass
@@ -324,8 +325,8 @@ class CheckoutProblemResolver:
                         "checkout_id": co.id,
                         "item_title": co.item.title,
                         "due_date": co.due_date.isoformat(),
-                        "days_until_due": (co.due_date - datetime.utcnow()).days,
-                        "is_overdue": co.due_date < datetime.utcnow(),
+                        "days_until_due": (co.due_date - utc_now()).days,
+                        "is_overdue": co.due_date < utc_now(),
                     }
                 )
 
@@ -437,7 +438,7 @@ class CheckoutProblemResolver:
 
         days_until_due = None
         if due_date:
-            days_until_due = (due_date - datetime.utcnow()).days
+            days_until_due = (due_date - utc_now()).days
 
         return ProblemDetails(
             problem_type="item_checked_out",
@@ -530,7 +531,7 @@ class CheckoutProblemResolver:
 
         days_remaining = None
         if suspended_until:
-            days_remaining = (suspended_until - datetime.utcnow()).days
+            days_remaining = (suspended_until - utc_now()).days
 
         return ProblemDetails(
             problem_type="patron_suspended",

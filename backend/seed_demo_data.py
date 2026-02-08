@@ -15,6 +15,7 @@ from app.models.fine import Fine
 from app.models.room import Room, RoomEquipment
 from app.models.staff_picks import StaffPicksList, StaffPicksItem
 from app.models.user import User
+from app.core.datetime_utils import utc_now
 
 # Database connection
 DATABASE_URL = "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library"
@@ -119,7 +120,7 @@ async def seed_checkouts(session: AsyncSession):
         print("  Not enough users or catalog items, skipping...")
         return
 
-    now = datetime.utcnow()
+    now = utc_now()
     checkouts_data = []
 
     for i, user in enumerate(users):
@@ -160,7 +161,7 @@ async def seed_holds(session: AsyncSession):
         print("  Not enough users or catalog items, skipping...")
         return
 
-    now = datetime.utcnow()
+    now = utc_now()
     holds_data = []
 
     for i, user in enumerate(users):
@@ -197,7 +198,7 @@ async def seed_fines(session: AsyncSession):
         print("  Not enough users, skipping...")
         return
 
-    now = datetime.utcnow()
+    now = utc_now()
     fines_data = []
 
     for i, user in enumerate(users):
@@ -243,7 +244,7 @@ async def seed_staff_picks(session: AsyncSession):
         print("  Not enough catalog items, skipping...")
         return
 
-    now = datetime.utcnow()
+    now = utc_now()
 
     # Create staff picks lists
     picks_lists = [

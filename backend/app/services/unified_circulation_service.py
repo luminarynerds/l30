@@ -12,7 +12,7 @@ Key Design:
 """
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import Optional, Tuple
 
 from sqlalchemy import func, select
@@ -38,15 +38,11 @@ from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.user import User
 from ..schemas.circulation import CheckoutResponse, HoldResponse
 from .checkout_problem_resolution import CheckoutProblemResolver, problem_details_to_dict
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
 HOLD_EXPIRY_DAYS = 7
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 # =============================================================================

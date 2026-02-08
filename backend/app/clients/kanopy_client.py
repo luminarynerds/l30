@@ -15,6 +15,7 @@ from .streaming_base import (
     StreamingContent,
     StreamingPatronInfo,
 )
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -143,7 +144,7 @@ class KanopyClient(BaseStreamingClient):
             )
 
             # Kanopy plays typically expire after 72 hours of first access
-            expires_at = datetime.utcnow() + timedelta(hours=72)
+            expires_at = utc_now() + timedelta(hours=72)
             if "expiresAt" in response:
                 try:
                     expires_at = datetime.fromisoformat(response["expiresAt"].replace("Z", "+00:00"))

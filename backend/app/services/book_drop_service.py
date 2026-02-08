@@ -11,7 +11,7 @@ This module provides:
 
 import logging
 import uuid
-from datetime import datetime, time, timedelta, timezone, date
+from datetime import datetime, time, timedelta, date
 from decimal import Decimal
 from typing import Optional
 
@@ -36,13 +36,9 @@ from ..models.user import User
 from ..models.fine import Fine, FineType, FineStatus
 from ..models.lifecycle import ItemLifecycleEvent, LifecycleEventType
 from ..models.patron_communication import PatronNote, NoteCategory
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 class BookDropService:

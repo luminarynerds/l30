@@ -15,7 +15,7 @@ import asyncio
 import logging
 import secrets
 import socket
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import Optional
 
 from sqlalchemy import and_, func, or_, select
@@ -40,13 +40,9 @@ from ..models.rfid import (
 )
 from ..models.user import User, UserRole
 from .checkout_service import create_checkout, return_checkout
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 # ============ SIP2 Protocol Implementation ============

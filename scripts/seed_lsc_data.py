@@ -20,6 +20,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from decimal import Decimal
+from app.core.datetime_utils import utc_now
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -120,8 +121,8 @@ class LSCDataSeeder:
             checkout = Checkout(
                 item_id=item.id,
                 patron_id=patron.id,
-                checkout_date=datetime.utcnow() - timedelta(days=fake.random_int(1, 10)),
-                due_date=datetime.utcnow() + timedelta(days=14),
+                checkout_date=utc_now() - timedelta(days=fake.random_int(1, 10)),
+                due_date=utc_now() + timedelta(days=14),
                 renewal_count=0
             )
             self.db.add(checkout)
@@ -174,8 +175,8 @@ class LSCDataSeeder:
             hold = Hold(
                 item_id=item.id,
                 patron_id=patron.id,
-                placed_date=datetime.utcnow(),
-                expiration_date=datetime.utcnow() + timedelta(days=7),
+                placed_date=utc_now(),
+                expiration_date=utc_now() + timedelta(days=7),
                 status="active",
                 queue_position=i + 1
             )
