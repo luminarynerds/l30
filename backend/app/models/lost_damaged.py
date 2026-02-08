@@ -1,6 +1,5 @@
 """
 Lost and Damaged Item Workflow Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive models for managing lost and damaged items including:
 - Item status tracking (LOST_BY_PATRON, LOST_IN_TRANSIT, DAMAGED_REPAIRABLE, etc.)
@@ -87,19 +86,16 @@ class LostItemRecord(Base):
     item_copy_id = Column(
         Integer,
         ForeignKey("item_copies.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
     checkout_id = Column(
         Integer,
         ForeignKey("checkouts.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
     catalog_item_id = Column(
         Integer,
         ForeignKey("catalog_items.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
 
@@ -107,7 +103,6 @@ class LostItemRecord(Base):
     patron_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
     )
 
     # Status tracking
@@ -118,7 +113,6 @@ class LostItemRecord(Base):
     )
     lost_type = Column(
         SQLEnum(LostItemType, name="lost_item_type_enum", native_enum=False),
-        nullable=False,
     )
 
     # Financial tracking
@@ -128,7 +122,6 @@ class LostItemRecord(Base):
     fine_id = Column(
         Integer,
         ForeignKey("fines.id", ondelete="SET NULL"),
-        nullable=True,
     )
 
     # Credit for found items
@@ -136,7 +129,6 @@ class LostItemRecord(Base):
     credit_fine_id = Column(
         Integer,
         ForeignKey("fines.id", ondelete="SET NULL"),
-        nullable=True,
     )  # Reference to credit/adjustment fine
 
     # Days overdue when marked lost (for automatic conversion)
@@ -162,7 +154,9 @@ class LostItemRecord(Base):
     last_known_location = Column(String(100))
     search_notes = Column(Text)  # Notes from search efforts
 
-    # Metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
@@ -198,19 +192,16 @@ class DamagedItemRecord(Base):
     item_copy_id = Column(
         Integer,
         ForeignKey("item_copies.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
     checkout_id = Column(
         Integer,
         ForeignKey("checkouts.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
     catalog_item_id = Column(
         Integer,
         ForeignKey("catalog_items.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
 
@@ -218,7 +209,6 @@ class DamagedItemRecord(Base):
     patron_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
     )
 
     # Status tracking
@@ -229,7 +219,6 @@ class DamagedItemRecord(Base):
     )
     severity = Column(
         SQLEnum(DamageSeverity, name="damage_severity_enum", native_enum=False),
-        nullable=False,
     )
 
     # Damage details (can have multiple types)
@@ -250,7 +239,6 @@ class DamagedItemRecord(Base):
     fine_id = Column(
         Integer,
         ForeignKey("fines.id", ondelete="SET NULL"),
-        nullable=True,
     )
 
     # Repair tracking
@@ -273,7 +261,9 @@ class DamagedItemRecord(Base):
     assessed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     repaired_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
-    # Metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
@@ -308,24 +298,20 @@ class ClaimsReturnedDispute(Base):
     lost_item_record_id = Column(
         Integer,
         ForeignKey("lost_item_records.id", ondelete="CASCADE"),
-        nullable=False,
     )
     item_copy_id = Column(
         Integer,
         ForeignKey("item_copies.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
     checkout_id = Column(
         Integer,
         ForeignKey("checkouts.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
     patron_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
     )
 
     # Status
@@ -354,7 +340,6 @@ class ClaimsReturnedDispute(Base):
     credit_fine_id = Column(
         Integer,
         ForeignKey("fines.id", ondelete="SET NULL"),
-        nullable=True,
     )
 
     # Patron history (for context)
@@ -371,7 +356,9 @@ class ClaimsReturnedDispute(Base):
     reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
-    # Metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     lost_item_record = relationship("LostItemRecord", backref="disputes")
@@ -404,12 +391,10 @@ class MendingQueue(Base):
     damaged_item_record_id = Column(
         Integer,
         ForeignKey("damaged_item_records.id", ondelete="CASCADE"),
-        nullable=False,
     )
     item_copy_id = Column(
         Integer,
         ForeignKey("item_copies.id", ondelete="SET NULL"),
-        nullable=True,
     )
 
     # Queue position and priority
@@ -444,7 +429,9 @@ class MendingQueue(Base):
     notes = Column(Text)
     completion_notes = Column(Text)
 
-    # Metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     damaged_item_record = relationship("DamagedItemRecord", backref="mending_entries")
@@ -501,7 +488,9 @@ class LostDamagedSettings(Base):
     notify_staff_on_claims = Column(Boolean, default=True, nullable=False)
 
     # Tracking
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now(), nullable=False), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships

@@ -1,6 +1,5 @@
 """
 Patron Notification Models
-from app.models.mixins import TimestampMixin
 
 Manages patron notification preferences, templates, queue, and history.
 Supports email notifications for circulation events.
@@ -50,26 +49,6 @@ class NotificationType(str, Enum):
     # Board governance notifications
     BOARD_MEETING_SCHEDULED = "board_meeting_scheduled"
     BOARD_AGENDA_PUBLISHED = "board_agenda_published"
-    BOARD_VOTE_REMINDER = "board_vote_reminder"
-    BOARD_VOTE_DEADLINE = "board_vote_deadline"
-    BOARD_MOTION_SUBMITTED = "board_motion_submitted"
-    BOARD_MOTION_SECONDED = "board_motion_seconded"
-    BOARD_MOTION_OUTCOME = "board_motion_outcome"
-    BOARD_RESOLUTION_ADOPTED = "board_resolution_adopted"
-    BOARD_ACTION_ITEM_DUE = "board_action_item_due"
-    BOARD_ACTION_ITEM_ASSIGNED = "board_action_item_assigned"
-    BOARD_DOCUMENT_PUBLISHED = "board_document_published"
-    BOARD_PUBLIC_COMMENT_RECEIVED = "board_public_comment_received"
-    BOARD_COMMENT_PERIOD_OPENING = "board_comment_period_opening"
-    BOARD_COMMENT_PERIOD_CLOSING = "board_comment_period_closing"
-    BOARD_COMMITTEE_APPOINTMENT = "board_committee_appointment"
-    BOARD_COMMITTEE_MEETING = "board_committee_meeting"
-
-    # Review response notifications
-    REVIEW_RESPONSE = "review_response"  # When author/staff responds to a review
-
-    # Staff daily alerts
-    STAFF_DAILY_ALERT = "staff_daily_alert"  # Morning dashboard with operational alerts
 
 
 class NotificationStatus(str, Enum):
@@ -134,7 +113,6 @@ class NotificationPreferences(Base):
     sms_overdue_notice = Column(Boolean, default=True, nullable=False)
     sms_hold_ready = Column(Boolean, default=True, nullable=False)
     sms_hold_expiring = Column(Boolean, default=False, nullable=False)
-    sms_hold_expired = Column(Boolean, default=True, nullable=False)
     sms_hold_cancelled = Column(Boolean, default=False, nullable=False)
     sms_fine_notice = Column(Boolean, default=False, nullable=False)
     sms_event_reminder = Column(Boolean, default=True, nullable=False)
@@ -143,32 +121,8 @@ class NotificationPreferences(Base):
     sms_due_date_reminder_days = Column(Integer, default=1, nullable=False)  # Days before due
     sms_event_reminder_hours = Column(Integer, default=24, nullable=False)   # Hours before event
 
-    # Review response notification preferences
-    email_review_response = Column(Boolean, default=True, nullable=False)
-
-    # Board governance notification preferences
-    email_board_meeting_scheduled = Column(Boolean, default=True, nullable=False)
-    email_board_agenda_published = Column(Boolean, default=True, nullable=False)
-    email_board_vote_reminder = Column(Boolean, default=True, nullable=False)
-    email_board_motion_updates = Column(Boolean, default=True, nullable=False)
-    email_board_resolution_adopted = Column(Boolean, default=True, nullable=False)
-    email_board_action_item_due = Column(Boolean, default=True, nullable=False)
-    email_board_action_item_assigned = Column(Boolean, default=True, nullable=False)
-    email_board_document_published = Column(Boolean, default=True, nullable=False)
-    email_board_public_comment_received = Column(Boolean, default=False, nullable=False)  # Admin only
-    email_board_comment_period_alerts = Column(Boolean, default=True, nullable=False)
-    email_board_committee_appointment = Column(Boolean, default=True, nullable=False)
-    email_board_committee_meeting = Column(Boolean, default=True, nullable=False)
-
-    # Board notification timing
-    board_meeting_reminder_days = Column(Integer, default=7, nullable=False)  # Days before meeting
-    board_vote_reminder_hours = Column(Integer, default=24, nullable=False)  # Hours before vote deadline
-    board_action_item_reminder_days = Column(Integer, default=3, nullable=False)  # Days before due
-
-    # Staff daily alert preferences (for morning dashboard notifications)
-    email_staff_daily_alert = Column(Boolean, default=True, nullable=False)
-    staff_daily_alert_time = Column(String(5), default="07:00", nullable=False)  # HH:MM format, default 7 AM
-    staff_daily_alert_days = Column(JSON, default=["monday", "tuesday", "wednesday", "thursday", "friday"], nullable=False)  # Days of week to send, server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -186,7 +140,6 @@ class NotificationQueue(Base):
 
     notification_type = Column(
         SQLEnum(NotificationType, name="notificationtype", create_type=False),
-        nullable=False,
         index=True,
     )
 
@@ -212,7 +165,9 @@ class NotificationQueue(Base):
     sent_at = Column(DateTime(timezone=True), nullable=True)
     failed_at = Column(DateTime(timezone=True), nullable=True)
     failure_reason = Column(Text, nullable=True)
-    retry_count = Column(Integer, default=0, nullable=False), server_default=func.now())
+    retry_count = Column(Integer, default=0, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     user = relationship("User")
@@ -230,7 +185,6 @@ class NotificationHistory(Base):
 
     notification_type = Column(
         SQLEnum(NotificationType, name="notificationtype", create_type=False),
-        nullable=False,
         index=True,
     )
 
@@ -239,7 +193,9 @@ class NotificationHistory(Base):
     context_data = Column(JSON, nullable=True)
 
     sent_at = Column(DateTime(timezone=True), nullable=False, index=True)
-    success = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    success = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     user = relationship("User")
@@ -267,7 +223,6 @@ class TrainingAnnouncement(Base):
     announcement_type = Column(
         String(50),
         default="announcement",
-        nullable=False,
         index=True,
     )
 
@@ -289,7 +244,10 @@ class TrainingAnnouncement(Base):
     end_date = Column(DateTime(timezone=True), nullable=True)
 
     # Priority for ordering (higher = more important)
-    priority = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
+    priority = Column(Integer, default=0, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 class TrainingAnnouncementDismissal(Base):
@@ -309,66 +267,3 @@ class TrainingAnnouncementDismissal(Base):
     # Relationships
     user = relationship("User")
     announcement = relationship("TrainingAnnouncement")
-
-
-class PatronNotificationCategory(str, Enum):
-    """Categories for patron-facing live notifications"""
-
-    HOLD_AVAILABLE = "hold_available"
-    HOLD_EXPIRING = "hold_expiring"
-    DUE_DATE_REMINDER = "due_date_reminder"
-    OVERDUE_NOTICE = "overdue_notice"
-    FINE_ASSESSED = "fine_assessed"
-    FINE_PAID = "fine_paid"
-    ACCOUNT_BLOCKED = "account_blocked"
-    ACCOUNT_UNBLOCKED = "account_unblocked"
-    CHECKOUT_RECEIPT = "checkout_receipt"
-
-
-class PatronNotification(Base):
-    """
-    In-app live notifications for patrons.
-
-    These are generated from domain events (HoldReady, LoanBecameOverdue,
-    FineAssessed, etc.) via the event sourcing message bus. Patrons see
-    these in their notification feed and can dismiss them.
-    """
-
-    __tablename__ = "patron_notifications"
-
-    id = Column(Integer, primary_key=True, index=True)
-    patron_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
-    )
-    category = Column(
-        SQLEnum(PatronNotificationCategory, name="patronnotificationcategory", create_type=False),
-        nullable=False,
-        index=True,
-    )
-    title = Column(String(255), nullable=False)
-    message = Column(Text, nullable=False)
-
-    # Link back to the domain event that triggered this notification
-    source_event_type = Column(String(100), nullable=False, index=True)
-    source_event_id = Column(String(36), nullable=False, unique=True, index=True)
-
-    # Optional references to related domain objects
-    related_loan_id = Column(String(36), nullable=True)
-    related_hold_id = Column(String(36), nullable=True)
-    related_fine_id = Column(String(36), nullable=True)
-    related_item_title = Column(String(500), nullable=True)
-
-    # Read/dismiss tracking
-    is_read = Column(Boolean, default=False, nullable=False, index=True)
-    read_at = Column(DateTime(timezone=True), nullable=True)
-    is_dismissed = Column(Boolean, default=False, nullable=False)
-    dismissed_at = Column(DateTime(timezone=True), nullable=True)
-
-    # Actionable link (e.g., "View your holds", "Pay your fine")
-    action_url = Column(String(500), nullable=True)
-    action_label = Column(String(100), nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
-
-    # Relationships
-    patron = relationship("User")

@@ -1,6 +1,5 @@
 """
 Book Drop and Automated Check-in Models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 
 This module provides models for:
 - Book drop locations and configurations
@@ -155,7 +154,9 @@ class BookDrop(Base):
     # SIP2 integration
     sip2_device_id = Column(Integer, ForeignKey("sip2_devices.id", ondelete="SET NULL"), nullable=True)
 
-    # Audit (SET NULL: preserve book drop creation history), server_default=func.now(), nullable=False), onupdate=func.now())
+    # Audit (SET NULL: preserve book drop creation history)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -213,7 +214,9 @@ class SIP2Device(Base):
     # e.g., {"hold": "bin_1", "transit": "bin_2", "reshelve": "bin_3"}
     sort_bin_mapping = Column(JSONB, default={})
 
-    # Audit, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     book_drops = relationship("BookDrop", back_populates="sip2_device")
@@ -316,7 +319,6 @@ class CheckInResult(Base):
     session_id = Column(
         Integer,
         ForeignKey("check_in_sessions.id", ondelete="CASCADE"),
-        nullable=False
     )
 
     # Item identification
@@ -327,13 +329,11 @@ class CheckInResult(Base):
     # Result
     status = Column(
         SQLEnum(CheckInResultStatus, name="check_in_result_status_enum", native_enum=False),
-        nullable=False
     )
 
     # Sort destination (for AMH systems)
     sort_destination = Column(
         SQLEnum(SortDestination, name="sort_destination_enum", native_enum=False),
-        nullable=True
     )
     sort_bin = Column(String(50))  # Physical bin identifier
 
@@ -362,7 +362,6 @@ class CheckInResult(Base):
     # Exception details
     exception_type = Column(
         SQLEnum(ExceptionType, name="exception_type_enum", native_enum=False),
-        nullable=True
     )
     exception_message = Column(Text)
     exception_resolved = Column(Boolean, default=False)
@@ -394,6 +393,7 @@ class CheckInStatistic(Base):
         UniqueConstraint(
             "date", "hour", "branch_location", "book_drop_id",
             name="uq_checkin_stats_date_hour_location"
+        ),
         Index("ix_checkin_stats_date_branch", "date", "branch_location"),
     )
 
@@ -456,7 +456,9 @@ class CheckInStatistic(Base):
             kwargs['avg_processing_time'] = 0
         super().__init__(**kwargs)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     book_drop = relationship("BookDrop", back_populates="statistics")
@@ -477,14 +479,12 @@ class CheckInException(Base):
     check_in_result_id = Column(
         Integer,
         ForeignKey("check_in_results.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
     # Exception details
     exception_type = Column(
         SQLEnum(ExceptionType, name="checkin_exception_type_enum", native_enum=False),
-        nullable=False,
         index=True
     )
     severity = Column(String(20), default="normal")  # low, normal, high, critical
@@ -508,7 +508,8 @@ class CheckInException(Base):
     resolved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     resolved_at = Column(DateTime(timezone=True))
 
-    # Audit, server_default=func.now(), nullable=False)
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     check_in_result = relationship("CheckInResult")

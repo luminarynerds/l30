@@ -244,7 +244,7 @@ class PublicRecordsRequest(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     assigned_to = relationship("User", foreign_keys=[assigned_to_id])
@@ -325,7 +325,6 @@ class PublicRecordsAuditLog(Base):
 
     ip_address = Column(String(45), nullable=True)
     user_agent = Column(String(500), nullable=True),
-        server_default=func.now(),
         nullable=False
     )
 
@@ -375,7 +374,7 @@ class PublicRecordsRedaction(Base):
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
-    redacted_at = Column(DateTime(timezone=True), server_default=func.now())
+    redacted_at = Column(DateTime(timezone=True))
 
     # Review tracking
     reviewed_by_id = Column(
