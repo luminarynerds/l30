@@ -1133,6 +1133,71 @@ export function getAtomFeedUrl(genre?: string): string {
   return genre ? `/api/v1/indie/public/feed.atom?genre=${encodeURIComponent(genre)}` : '/api/v1/indie/public/feed.atom'
 }
 
+// ==================== Author Earnings API ====================
+
+export interface AuthorEarningsSummary {
+  available_balance: number
+  paid_balance: number
+  pending_payout_amount: number
+  total_transactions: number
+  total_checkouts: number
+  last_updated: string
+}
+
+export interface EarningsByEbook {
+  ebook_id: number
+  title: string
+  total_earnings: number
+  total_transactions: number
+  total_borrows: number
+}
+
+export interface RoyaltyTransaction {
+  id: number
+  ebook_title: string
+  amount: number
+  royalty_rate: number
+  status: string
+  transaction_date: string
+  paid_date: string | null
+}
+
+export async function getAuthorEarnings(): Promise<AuthorEarningsSummary> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<AuthorEarningsSummary>('/indie/authors/me/earnings', { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch earnings')
+    }
+    throw error
+  }
+}
+
+export async function getEarningsByEbook(): Promise<EarningsByEbook[]> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<EarningsByEbook[]>('/indie/authors/me/earnings/by-ebook', { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch earnings by ebook')
+    }
+    throw error
+  }
+}
+
+export async function getAuthorTransactions(limit: number = 20, offset: number = 0): Promise<{ items: RoyaltyTransaction[]; total: number }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ items: RoyaltyTransaction[]; total: number }>(`/indie/authors/me/transactions?limit=${limit}&offset=${offset}`, { ...(token ? { token } : {}) })
+  } catch (error) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch transactions')
+    }
+    throw error
+  }
+}
+
 // Helper to generate slug from title and id
 export function generateSlug(title: string, id: number): string {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50)
