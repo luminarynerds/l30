@@ -117,7 +117,7 @@ class PanicAlertNotificationPreferences(Base):
 
     # Sound/vibration on alert notification
     sound_enabled = Column(Boolean, default=False, nullable=False)
-    vibration_enabled = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    vibration_enabled = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     user = relationship("User")

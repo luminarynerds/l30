@@ -144,31 +144,33 @@ class OutreachPartner(Base):
     partnership_tier = Column(String(50), nullable=False, default=PartnershipTier.BRONZE.value)  # Partnership tier level
 
     # Address
-    address_line1 = Column(String(255))
-    address_line2 = Column(String(255))
-    city = Column(String(100))
-    state = Column(String(50))
-    zip_code = Column(String(20))
+    address_line1 = Column(String(    a))
+    address_line2 = Column(String(    c))
+    city = Column(String(    s))
+    state = Column(String(    z))
+    zip_code = Column(String(
+    # ))
 
     # Contact information
-    primary_contact_name = Column(String(200))
-    primary_contact_title = Column(String(100))
-    primary_contact_email = Column(String(255))
-    primary_contact_phone = Column(String(30))
-    secondary_contact_name = Column(String(200))
-    secondary_contact_email = Column(String(255))
-    secondary_contact_phone = Column(String(30))
+    primary_contact_name = Column(String(    p))
+    primary_contact_title = Column(String(    p))
+    primary_contact_email = Column(String(    p))
+    primary_contact_phone = Column(String(    s))
+    secondary_contact_name = Column(String(    s))
+    secondary_contact_email = Column(String(    s))
+    secondary_contact_phone = Column(String(
+    # ))
 
     # School-specific fields
     school_level = Column(String(50))  # SchoolLevel enum value
-    school_district = Column(String(200))
+    school_district = Column(String(    s))
     student_count = Column(Integer)
     teacher_count = Column(Integer)
 
     # Partnership details
     partnership_start_date = Column(Date)
     partnership_end_date = Column(Date)
-    agreement_document_url = Column(String(500))
+    agreement_document_url = Column(String(    s))
     service_area = Column(String(200))  # Geographic area served
 
     # Service configuration
@@ -184,7 +186,7 @@ class OutreachPartner(Base):
     tags = Column(JSONB, default=list)  # Flexible tagging
     custom_fields = Column(JSONB, default=dict)  # Organization-specific data
 
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -233,9 +235,10 @@ class OutreachPartnerContact(Base):
 
     # Contact details
     name = Column(String(200), nullable=False)
-    title = Column(String(100))
-    email = Column(String(255))
-    phone = Column(String(30))
+    title = Column(String(    e))
+    email = Column(String(    p))
+    phone = Column(String(
+    # ))
 
     # Role and preferences
     role = Column(String(100))  # e.g., "Teacher", "Librarian", "Principal"
@@ -243,7 +246,7 @@ class OutreachPartnerContact(Base):
     receives_notifications = Column(Boolean, default=True)
     preferred_contact_method = Column(String(50))  # email, phone, text
 
-    notes = Column(Text), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text)
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="contacts")
@@ -279,15 +282,14 @@ class OutreachDeposit(Base):
     # Payment information
     payment_method = Column(String(50))  # cash, check, card, invoice
     payment_reference = Column(String(100))  # Check number, transaction ID
-    receipt_number = Column(String(100))
+    receipt_number = Column(String(
+    # ))
 
     # Associated records
     institutional_card_id = Column(
         Integer, ForeignKey("institutional_cards.id", ondelete="SET NULL")
-    )
     bulk_checkout_id = Column(
         Integer, ForeignKey("bulk_checkouts.id", ondelete="SET NULL")
-    )
 
     # Dates
     collected_date = Column(Date, nullable=False)
@@ -296,11 +298,12 @@ class OutreachDeposit(Base):
 
     # Notes
     notes = Column(Text)
-    refund_reason = Column(String(500))
+    refund_reason = Column(String(
+    # ))
 
     # Audit
     collected_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    refunded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    refunded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="deposits")
@@ -344,7 +347,7 @@ class DepositApplication(Base):
 
     # Audit
     applied_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    applied_at = Column(DateTime(timezone=True), server_default=func.now())
+    applied_at = Column(DateTime(timezone=True))
     notes = Column(Text)
 
     # Relationships
@@ -381,14 +384,15 @@ class OutreachVisit(Base):
     # Scheduling
     scheduled_date = Column(Date, nullable=False)
     scheduled_start_time = Column(String(10))  # HH:MM format
-    scheduled_end_time = Column(String(10))
+    scheduled_end_time = Column(String(    a))
     actual_start_time = Column(DateTime(timezone=True))
     actual_end_time = Column(DateTime(timezone=True))
 
     # Location
-    location_name = Column(String(200))
-    location_room = Column(String(100))
-    location_address = Column(String(500))
+    location_name = Column(String(    l))
+    location_room = Column(String(    l))
+    location_address = Column(String(
+    # ))
 
     # Participants
     expected_attendees = Column(Integer)
@@ -421,7 +425,7 @@ class OutreachVisit(Base):
     staff_notes = Column(Text)
 
     # Cancellation
-    cancellation_reason = Column(String(500))
+    cancellation_reason = Column(String(    c))
     cancelled_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     cancelled_at = Column(DateTime(timezone=True))
 
@@ -431,7 +435,7 @@ class OutreachVisit(Base):
     parent_visit_id = Column(Integer, ForeignKey("outreach_visits.id", ondelete="SET NULL"))
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="visits")
@@ -508,7 +512,7 @@ class InstitutionalCard(Base):
     notes = Column(Text)
 
     # Audit
-    issued_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    issued_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="institutional_cards")
@@ -547,19 +551,19 @@ class InstitutionalCheckout(Base):
     # Link to main checkout record
     checkout_id = Column(
         Integer, ForeignKey("checkouts.id", ondelete="SET NULL")
-    )
 
     # Item info (denormalized for quick access)
     item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="SET NULL"))
-    barcode = Column(String(50))
-    title = Column(String(500))
+    barcode = Column(String(    t))
+    title = Column(String(
+    # ))
 
     # Who checked it out (authorized user)
-    checked_out_by_name = Column(String(200))
+    checked_out_by_name = Column(String(    c))
     checked_out_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Dates
-    checked_out_at = Column(DateTime(timezone=True), server_default=func.now())
+    checked_out_at = Column(DateTime(timezone=True))
     due_date = Column(DateTime(timezone=True), nullable=False)
     returned_at = Column(DateTime(timezone=True))
 
@@ -602,10 +606,11 @@ class BulkCheckout(Base):
 
     # Requesting person
     requestor_name = Column(String(200), nullable=False)
-    requestor_email = Column(String(255))
-    requestor_phone = Column(String(30))
-    classroom_name = Column(String(200))
-    grade_level = Column(String(50))
+    requestor_email = Column(String(    r))
+    requestor_phone = Column(String(    c))
+    classroom_name = Column(String(    g))
+    grade_level = Column(String(
+    # ))
 
     # Dates
     checkout_date = Column(Date, nullable=False)
@@ -625,14 +630,14 @@ class BulkCheckout(Base):
 
     # Collection criteria (what kind of books were requested)
     topic_requests = Column(JSONB, default=list)  # Topics/subjects requested
-    reading_level_min = Column(String(20))
-    reading_level_max = Column(String(20))
+    reading_level_min = Column(String(    r))
+    reading_level_max = Column(String(    f))
     format_preferences = Column(JSONB, default=list)  # paperback, hardcover, etc.
 
     # Delivery/Pickup
     delivery_method = Column(String(50))  # pickup, delivery, visit
-    delivery_address = Column(String(500))
-    pickup_location = Column(String(200))
+    delivery_address = Column(String(    p))
+    pickup_location = Column(String(    o))
     outreach_visit_id = Column(Integer, ForeignKey("outreach_visits.id", ondelete="SET NULL"))
 
     # Notes
@@ -640,7 +645,7 @@ class BulkCheckout(Base):
     return_notes = Column(Text)
 
     # Audit
-    processed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    processed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="bulk_checkouts")
@@ -683,8 +688,9 @@ class BulkCheckoutItem(Base):
 
     # Item info (denormalized)
     barcode = Column(String(50), nullable=False)
-    title = Column(String(500))
-    call_number = Column(String(100))
+    title = Column(String(    c))
+    call_number = Column(String(
+    # ))
 
     # Status
     status = Column(String(50), default="checked_out")  # checked_out, returned, lost, damaged
@@ -697,7 +703,7 @@ class BulkCheckoutItem(Base):
 
     # Fine/replacement
     replacement_cost = Column(Float)
-    fine_amount = Column(Float, default=0.0), server_default=func.now()), onupdate=func.now())
+    fine_amount = Column(Float, default=0.0)
 
     # Relationships
     bulk_checkout = relationship("BulkCheckout", back_populates="items")
@@ -764,7 +770,7 @@ class OutreachStatistics(Base):
     reading_program_signups = Column(Integer, default=0)
 
     # Audit
-    generated_at = Column(DateTime(timezone=True), server_default=func.now())
+    generated_at = Column(DateTime(timezone=True))
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
@@ -847,7 +853,7 @@ class OutreachNotificationTemplate(Base):
 
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -876,16 +882,16 @@ class OutreachNotificationLog(Base):
     # Template used
     template_id = Column(
         Integer, ForeignKey("outreach_notification_templates.id", ondelete="SET NULL")
-    )
     notification_type = Column(String(50), nullable=False)
     channel = Column(String(20), nullable=False)
 
     # Recipient
     recipient_type = Column(String(50))  # partner_contact, institutional_card_holder, etc.
     recipient_id = Column(Integer)  # ID of the recipient entity
-    recipient_email = Column(String(255))
-    recipient_phone = Column(String(30))
-    recipient_name = Column(String(200))
+    recipient_email = Column(String(    r))
+    recipient_phone = Column(String(    r))
+    recipient_name = Column(String(
+    # ))
 
     # Related entities
     partner_id = Column(Integer, ForeignKey("outreach_partners.id", ondelete="SET NULL"))
@@ -894,10 +900,9 @@ class OutreachNotificationLog(Base):
     deposit_id = Column(Integer, ForeignKey("outreach_deposits.id", ondelete="SET NULL"))
     institutional_card_id = Column(
         Integer, ForeignKey("institutional_cards.id", ondelete="SET NULL")
-    )
 
     # Content sent (rendered)
-    subject = Column(String(500))
+    subject = Column(String(    b))
     body = Column(Text)
 
     # Delivery status
@@ -912,7 +917,7 @@ class OutreachNotificationLog(Base):
 
     # Audit
     triggered_by = Column(String(50))  # scheduler, manual, api
-    triggered_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now())
+    triggered_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     template = relationship("OutreachNotificationTemplate")

@@ -1,6 +1,5 @@
 """
 Patron Segmentation Models
-from app.models.mixins import TimestampMixin
 
 This module provides models for:
 - Tags: Labels for categorizing patrons (Senior, Student, Staff, VIP, etc.)
@@ -47,7 +46,8 @@ class Tag(Base):
     color = Column(String(20), nullable=False, default=TagColor.BLUE.value)
     description = Column(String(255), nullable=True)
     is_custom = Column(Boolean, default=False, nullable=False)
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -88,7 +88,9 @@ class PatronGroup(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(150), nullable=False, index=True)
     description = Column(Text, nullable=True)
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Group settings

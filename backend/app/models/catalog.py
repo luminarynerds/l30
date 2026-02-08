@@ -1,12 +1,6 @@
-from enum import Enum
-
-from app.models.mixins import TimestampMixin
-from sqlalchemy import Column, DateTime
-from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, String, Text
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, Integer, String, Text, Enum as SQLEnum, DateTime, ForeignKey
 from sqlalchemy.sql import func
-
+from enum import Enum
 from ..core.database import Base
 
 
@@ -15,56 +9,10 @@ class ItemType(str, Enum):
     audiobook = "audiobook"
     ebook = "ebook"
     dvd = "dvd"
-    bluray = "bluray"
     cd = "cd"
-    vinyl = "vinyl"
     magazine = "magazine"
     game = "game"
-    equipment = "equipment"
-    kit = "kit"
     other = "other"
-
-
-class SensitivityLevel(str, Enum):
-    """Sensitivity level for items - determines privacy handling in receipts/notices"""
-    PUBLIC = "public"  # Normal - full details in all receipts
-    SENSITIVE = "sensitive"  # Medical, legal, adult content - omit from printed receipts
-    CONFIDENTIAL = "confidential"  # Extremely sensitive - patron ID only on slips
-
-
-class MediaFormat(str, Enum):
-    """Physical format for audio/video media"""
-    dvd = "dvd"
-    bluray = "bluray"
-    cd = "cd"
-    vinyl_lp = "vinyl_lp"
-    vinyl_45 = "vinyl_45"
-    cassette = "cassette"
-    vhs = "vhs"
-    laserdisc = "laserdisc"
-    other = "other"
-
-
-class ContentRating(str, Enum):
-    """Content rating for movies, games, music"""
-    # MPAA film ratings
-    g = "G"
-    pg = "PG"
-    pg13 = "PG-13"
-    r = "R"
-    nc17 = "NC-17"
-    # ESRB game ratings
-    e = "E"
-    e10 = "E10+"
-    t = "T"
-    m = "M"
-    ao = "AO"
-    # Music
-    explicit = "Explicit"
-    clean = "Clean"
-    # General
-    unrated = "Unrated"
-    not_rated = "Not Rated"
 
 
 class ItemStatus(str, Enum):
@@ -72,26 +20,12 @@ class ItemStatus(str, Enum):
     checked_out = "checked_out"
     on_hold = "on_hold"
     in_transit = "in_transit"
-    on_order = "on_order"
-    in_processing = "in_processing"
-    missing = "missing"
     lost = "lost"
     damaged = "damaged"
-    withdrawn = "withdrawn"
-    reference = "reference"
-    restricted = "restricted"
-    # Extended statuses for lost/damaged workflows
-    lost_by_patron = "lost_by_patron"
-    lost_in_transit = "lost_in_transit"
-    claims_returned = "claims_returned"
-    damaged_repairable = "damaged_repairable"
-    damaged_withdrawn = "damaged_withdrawn"
-    in_mending = "in_mending"
 
 
 class CatalogingStatus(str, Enum):
     """Status of the cataloging process for an item"""
-
     UNCATALOGED = "uncataloged"
     IN_PROGRESS = "in_progress"
     CATALOGED = "cataloged"
@@ -104,99 +38,35 @@ class CatalogItem(Base):
     title = Column(String(500), nullable=False, index=True)
     author = Column(String(255), nullable=True, index=True)
 
-    item_type = Column(
-        SQLEnum(ItemType, name="itemtype", create_type=False),
-        default=ItemType.book,
-        nullable=False,
-    )
-    status = Column(
-        SQLEnum(ItemStatus, name="itemstatus", create_type=False),
-        default=ItemStatus.available,
-        nullable=False,
-    )
+    item_type = Column(SQLEnum(ItemType, name="itemtype", create_type=False), default=ItemType.book, nullable=False)
+    status = Column(SQLEnum(ItemStatus, name="itemstatus", create_type=False), default=ItemStatus.available, nullable=False)
 
     isbn = Column(String(20), nullable=True, index=True)
     publisher = Column(String(255), nullable=True)
     publication_year = Column(Integer, nullable=True)
-    edition = Column(String(255), nullable=True)  # MARC 250 - Edition statement
 
     description = Column(Text, nullable=True)
-    subjects = Column(String(500), nullable=True, index=True)
-
-    # Series information - MARC 490
-    series_name = Column(String(255), nullable=True, index=True)
-    series_number = Column(String(50), nullable=True)  # e.g., "Book 1", "Vol. 3"
+    subjects = Column(String(500), nullable=True)
 
     cover_url = Column(String(500), nullable=True)
     page_count = Column(Integer, nullable=True)
 
-    # Multimedia fields - DVD/Blu-ray/Video
-    director = Column(String(255), nullable=True)
-    actors = Column(String(1000), nullable=True)  # Comma-separated list
-    runtime_minutes = Column(Integer, nullable=True)  # Duration in minutes
-    media_format = Column(
-        SQLEnum(MediaFormat, name="mediaformat", create_type=False),
-        nullable=True,
-    )
-    content_rating = Column(
-        SQLEnum(ContentRating, name="contentrating", create_type=False),
-        nullable=True,
-    )
-    disc_count = Column(Integer, nullable=True)
-    studio = Column(String(255), nullable=True)  # Film/recording studio
-
-    # Multimedia fields - CD/Vinyl/Audio
-    artist = Column(String(255), nullable=True, index=True)
-    track_count = Column(Integer, nullable=True)
-    music_genre = Column(String(100), nullable=True)
-
-    # Multimedia fields - Games
-    platform = Column(String(100), nullable=True)  # e.g., "PlayStation 5", "Nintendo Switch"
-    player_count = Column(String(50), nullable=True)  # e.g., "1-4 players"
-    game_genre = Column(String(100), nullable=True)
-
-    # Multimedia fields - Equipment/Kits (cake pans, tools, etc.)
-    brand = Column(String(100), nullable=True)
-    model_number = Column(String(100), nullable=True)
-    dimensions = Column(String(100), nullable=True)  # e.g., "9 inch round", "12x9x3 inches"
-    material = Column(String(100), nullable=True)  # e.g., "Aluminum", "Silicone"
-    kit_contents = Column(Text, nullable=True)  # List of items in a kit
-
-    location = Column(String(100), nullable=True, index=True)
+    location = Column(String(100), nullable=True)
     barcode = Column(String(50), unique=True, nullable=True)
 
     # Enhanced cataloging fields
     call_number = Column(String(100), nullable=True)  # e.g., "813.54 SMI" or "F SMI"
     dewey_decimal = Column(String(50), nullable=True)  # DDC classification
-    lc_classification = Column(
-        String(50), nullable=True
-    )  # Library of Congress classification
+    lc_classification = Column(String(50), nullable=True)  # Library of Congress classification
 
     cataloging_status = Column(
         SQLEnum(CatalogingStatus, name="catalogingstatus", create_type=False),
         default=CatalogingStatus.UNCATALOGED,
         nullable=False,
-        index=True,
+        index=True
     )
     cataloged_at = Column(DateTime(timezone=True), nullable=True)
-    cataloged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    cataloged_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
-    # Social sharing metrics
-    share_count = Column(Integer, default=0, nullable=False)
-
-    # Privacy settings
-    sensitivity_level = Column(
-        SQLEnum(SensitivityLevel, name="sensitivitylevel", create_type=False),
-        default=SensitivityLevel.PUBLIC,
-        nullable=False,
-    ), server_default=func.now()), onupdate=func.now())
-
-    # Relationships with cascade delete for related records
-    favorites = relationship(
-        "Favorite", back_populates="catalog_item", cascade="all, delete-orphan"
-    )
-    list_items = relationship(
-        "ListItem", back_populates="catalog_item", cascade="all, delete-orphan"
-    )
-    checkouts = relationship("Checkout", back_populates="item")
-    holds = relationship("Hold", back_populates="item")
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())

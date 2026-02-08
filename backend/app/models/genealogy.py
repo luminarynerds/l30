@@ -79,8 +79,8 @@ class GenealogyInquiry(Base):
     response_from_genealogist = Column(Text, nullable=True)
     responded_by = Column(Integer, ForeignKey("users.id"), nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True)
-    responded_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps
+    responded_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])
@@ -150,7 +150,7 @@ class CourseEnrollment(Base):
     completion_percentage = Column(Integer, default=0)
 
     # Timestamps
-    enrolled_at = Column(DateTime(timezone=True), server_default=func.now())
+    enrolled_at = Column(DateTime(timezone=True))
     attended_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
 

@@ -1,6 +1,5 @@
 """
 RFID models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 RFIDTag, RFIDReader, RFIDSession, SecurityAlert
 """
 
@@ -78,7 +77,6 @@ class RFIDReader(Base):
     # Type and protocol
     reader_type = Column(
         SQLEnum(RFIDReaderType, name="rfid_reader_type_enum", native_enum=False),
-        nullable=False,
     )
     protocol = Column(
         SQLEnum(RFIDProtocol, name="rfid_protocol_enum", native_enum=False),
@@ -111,8 +109,11 @@ class RFIDReader(Base):
     config_metadata = Column(JSONB, default={})
 
     # Audit
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     tags = relationship("RFIDTag", back_populates="programmed_by_reader")
@@ -139,7 +140,6 @@ class RFIDTag(Base):
     item_barcode = Column(
         String(50),
         ForeignKey("item_copies.barcode"),
-        nullable=False,
     )
 
     # Security
@@ -167,8 +167,11 @@ class RFIDTag(Base):
     deactivated_at = Column(DateTime(timezone=True))
     deactivation_reason = Column(String(255))
 
-    # Audit, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Audit
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     item_copy = relationship("ItemCopy", foreign_keys=[item_barcode], primaryjoin="RFIDTag.item_barcode == ItemCopy.barcode")
@@ -190,7 +193,6 @@ class RFIDSession(Base):
     # Session identification
     session_type = Column(
         SQLEnum(RFIDSessionType, name="rfid_session_type_enum", native_enum=False),
-        nullable=False,
     )
 
     # Reader and operator
@@ -242,7 +244,6 @@ class RFIDScan(Base):
     session_id = Column(
         Integer,
         ForeignKey("rfid_sessions.id", ondelete="CASCADE"),
-        nullable=False,
     )
 
     # Tag identification
@@ -295,7 +296,6 @@ class SecurityAlert(Base):
     # Alert type
     alert_type = Column(
         SQLEnum(SecurityAlertType, name="security_alert_type_enum", native_enum=False),
-        nullable=False,
     )
 
     # Tag/Item info
@@ -316,7 +316,9 @@ class SecurityAlert(Base):
     resolved_by_id = Column(Integer, ForeignKey("users.id"))
     resolution_notes = Column(Text)
 
-    # Timing, server_default=func.now(), nullable=False
+    # Timing
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
     # Relationships

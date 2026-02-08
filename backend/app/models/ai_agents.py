@@ -1,6 +1,5 @@
 """AI Agent models for Little Schitt Creek Library staff personas."""
 
-from app.models.mixins import TimestampMixin
 import enum
 from datetime import datetime
 from typing import Optional
@@ -72,7 +71,9 @@ class LibraryAgent(Base):
     available_hours = Column(JSONB)  # {"start": "09:00", "end": "17:00", "timezone": "America/Toronto"}
 
     # Metadata
-    email = Column(String(255)), server_default=func.now()), onupdate=func.now())
+    email = Column(String(255))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     conversations = relationship("AgentConversation", back_populates="agent", cascade="all, delete-orphan")
@@ -103,7 +104,8 @@ class AgentConversation(Base):
     feedback_note = Column(Text)
 
     # Metadata
-    response_time_ms = Column(Integer)  # How long did it take to respond, server_default=func.now())
+    response_time_ms = Column(Integer)  # How long did it take to respond
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     agent = relationship("LibraryAgent", back_populates="conversations")
@@ -135,7 +137,9 @@ class AgentKnowledgeBase(Base):
     source_url = Column(String(500))
     last_verified = Column(DateTime(timezone=True))
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"))
 
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -161,6 +165,8 @@ class AgentAnalytics(Base):
     avg_response_time_ms = Column(Integer)
 
     # Popular intents
-    top_intents = Column(JSONB, default=dict)  # {"book_rec": 15, "hours": 10, etc.}, server_default=func.now())
+    top_intents = Column(JSONB, default=dict)  # {"book_rec": 15, "hours": 10, etc.}
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     agent = relationship("LibraryAgent", foreign_keys=[agent_id])

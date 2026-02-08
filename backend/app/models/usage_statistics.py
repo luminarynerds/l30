@@ -1,6 +1,5 @@
 """
 Usage Statistics Models for IMLS/PLA Reporting
-from app.models.mixins import TimestampMixin
 
 Comprehensive models for tracking library usage statistics including:
 - Circulation statistics (checkouts, renewals, holds)
@@ -126,7 +125,9 @@ class CirculationStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -187,7 +188,9 @@ class CollectionStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -240,7 +243,9 @@ class PatronStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -303,7 +308,9 @@ class ProgramStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -356,7 +363,9 @@ class ComputerUsageStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -384,13 +393,11 @@ class ReferenceQuestion(Base):
     # Question type (READ scale)
     question_type = Column(
         SQLEnum(QuestionType, name="question_type_enum", native_enum=False),
-        nullable=False,
     )
 
     # Contact method
     contact_method = Column(
         SQLEnum(ContactMethod, name="contact_method_enum", native_enum=False),
-        nullable=False,
     )
 
     # Duration (optional)
@@ -412,7 +419,9 @@ class ReferenceQuestion(Base):
     # Notes (no PII)
     notes = Column(Text)
 
-    # Metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     answered_by = relationship("User", foreign_keys=[answered_by_id])
@@ -458,7 +467,9 @@ class ReferenceStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -489,7 +500,6 @@ class VisitCount(Base):
     # Source
     count_source = Column(
         SQLEnum(CountSource, name="count_source_enum", native_enum=False),
-        nullable=False,
     )
 
     # Hourly breakdown (if available)
@@ -506,7 +516,9 @@ class VisitCount(Base):
     # Who recorded it
     recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
-    # Metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     recorded_by = relationship("User", foreign_keys=[recorded_by_id])
@@ -552,7 +564,9 @@ class VisitStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -594,7 +608,9 @@ class PeerComparisonLibrary(Base):
 
     # Metadata
     added_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     added_by = relationship("User", foreign_keys=[added_by_id])
@@ -616,7 +632,6 @@ class PeerComparisonData(Base):
     peer_library_id = Column(
         Integer,
         ForeignKey("peer_comparison_libraries.id", ondelete="CASCADE"),
-        nullable=False,
     )
     data_year = Column(Integer, nullable=False)
     data_source = Column(String(50))  # IMLS, state library, manual
@@ -657,7 +672,9 @@ class PeerComparisonData(Base):
     # Metadata
     imported_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     imported_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     peer_library = relationship("PeerComparisonLibrary", back_populates="comparison_data")
@@ -683,7 +700,6 @@ class StatisticalReport(Base):
     report_name = Column(String(200), nullable=False)
     report_type = Column(
         SQLEnum(ReportType, name="report_type_enum", native_enum=False),
-        nullable=False,
         index=True,
     )
 
@@ -708,7 +724,6 @@ class StatisticalReport(Base):
     # Status
     status = Column(
         SQLEnum(ReportStatus, name="report_status_enum", native_enum=False),
-        nullable=False,
         default=ReportStatus.PENDING,
     )
     error_message = Column(Text)
@@ -722,7 +737,9 @@ class StatisticalReport(Base):
     last_downloaded_at = Column(DateTime(timezone=True))
 
     # Metadata
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -774,7 +791,9 @@ class UsageStatisticsSettings(Base):
     is_active = Column(Boolean, nullable=False, default=True)
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now(), nullable=False), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

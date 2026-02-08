@@ -24,7 +24,7 @@ from sqlalchemy import and_, func, or_, select, extract
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from ..models.fine import Fine, FineStatus, FineType, FinePaymentHistory, PaymentMethod, PaymentPlan
+from ..models.fine import Fine, FineStatus, FineType, FinePaymentHistory
 from ..models.user import User
 from ..models.circulation import Checkout
 

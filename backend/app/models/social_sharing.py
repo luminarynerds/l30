@@ -91,4 +91,4 @@ class ShareStatistics(Base):
     telegram_shares = Column(Integer, default=0)
 
     # Timestamps
-    last_shared_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    last_shared_at = Column(DateTime(timezone=True), nullable=True)

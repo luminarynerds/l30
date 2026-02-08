@@ -204,7 +204,7 @@ class StateConfidentialityException(Base):
     # Legal reference
     statute_reference = Column(String(255), nullable=True)
 
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
 
 
 class StateReportTemplate(Base):
@@ -246,7 +246,7 @@ class StateReportTemplate(Base):
     # Version tracking
     version = Column(String(20), nullable=True)  # e.g., "2025-2026"
     valid_from = Column(Date, nullable=True)
-    valid_until = Column(Date, nullable=True), server_default=func.now()), onupdate=func.now())
+    valid_until = Column(Date, nullable=True)
 
 
 # Default configurations for common states
@@ -397,7 +397,7 @@ class LocalComplianceConfig(Base):
     effective_date = Column(Date, nullable=True)
 
     last_reviewed_at = Column(DateTime(timezone=True), nullable=True)
-    last_reviewed_by_id = Column(Integer, nullable=True), server_default=func.now()), onupdate=func.now())
+    last_reviewed_by_id = Column(Integer, nullable=True)
 
 
 class RegulationMonitoringSource(str, Enum):
@@ -485,7 +485,7 @@ class RegulationMonitor(Base):
     config_changes_required = Column(JSON, nullable=True)
     # e.g., {"state_compliance_configs": {"CA": {"field": "value"}}}
 
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
 
 
 class RegulationAlert(Base):
@@ -583,7 +583,7 @@ class VPATReport(Base):
 
     # Status
     is_current = Column(Boolean, default=True, nullable=False)
-    superseded_by_id = Column(Integer, nullable=True), server_default=func.now()), onupdate=func.now())
+    superseded_by_id = Column(Integer, nullable=True)
     created_by_id = Column(Integer, nullable=True)
 
 
@@ -653,7 +653,7 @@ class ComplianceDashboardConfig(Base):
 
     # View preferences
     default_state_filter = Column(String(2), nullable=True)  # Default state to show
-    default_date_range_days = Column(Integer, default=90, nullable=False), server_default=func.now()), onupdate=func.now())
+    default_date_range_days = Column(Integer, default=90, nullable=False)
 
 
 # Default VPAT criteria for WCAG 2.1 AA

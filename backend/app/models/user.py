@@ -1,62 +1,18 @@
-from enum import Enum
-
-from app.models.mixins import TimestampMixin
-from sqlalchemy import Boolean, Column, Date, DateTime
-from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Enum as SQLEnum, Text, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-
+from enum import Enum
 from ..core.database import Base
-
-
-# COPPA age threshold - users under this age require parental consent
-COPPA_AGE_THRESHOLD = 13
 
 
 class UserRole(str, Enum):
     SUPER_ADMIN = "SUPER_ADMIN"
     ADMIN = "ADMIN"
-    DIRECTOR = "DIRECTOR"  # Library Director - access to sensitive operations
-    LEGAL = "LEGAL"  # Legal counsel - access to law enforcement requests
     STAFF = "STAFF"
     PATRON = "PATRON"
     CHILD = "CHILD"
     BOOKMOBILE = "BOOKMOBILE"
     HOMEBOND = "HOMEBOND"
-
-
-class NoticePreference(str, Enum):
-    """Patron notice delivery preference"""
-    EMAIL = "email"
-    SMS = "sms"
-    PRINT = "print"
-    NONE = "none"
-
-
-class AddressStatus(str, Enum):
-    """Status of patron's mailing address"""
-    VALID = "valid"
-    UNVERIFIED = "unverified"
-    RETURNED_MAIL = "returned_mail"
-    INVALID = "invalid"
-
-
-class PatronStatus(str, Enum):
-    """
-    Patron account status for lifecycle management.
-
-    - active: Normal patron in good standing
-    - suspended: Temporary restriction, usually automatic (e.g., overdue items, fines).
-                 Can be auto-lifted when conditions are met (items returned, fines paid,
-                 suspended_until date passes).
-    - blocked: Administrative action by staff. Requires staff intervention to unblock.
-    - deceased: Patron has passed away - all circulation blocked
-    """
-    ACTIVE = "active"
-    SUSPENDED = "suspended"
-    BLOCKED = "blocked"
-    DECEASED = "deceased"
 
 
 class User(Base):
@@ -65,361 +21,59 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String(255), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
-
+    
     first_name = Column(String(100), nullable=False)
     last_name = Column(String(100), nullable=False)
-
+    
     role = Column(SQLEnum(UserRole), default=UserRole.PATRON, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
-
-    # Patron status for lifecycle management (keeps is_active for backwards compatibility)
-    patron_status = Column(
-        SQLEnum(PatronStatus, name="patronstatus", create_type=False),
-        default=PatronStatus.ACTIVE,
-        nullable=False
-    )
-
-    # Suspension tracking (for temporary automatic suspensions)
-    suspension_reason = Column(String(500), nullable=True)  # Why the patron was suspended
-    suspended_until = Column(DateTime(timezone=True), nullable=True)  # Auto-lift date
-    suspended_at = Column(DateTime(timezone=True), nullable=True)  # When suspension started
-    suspended_by_id = Column(Integer, nullable=True)  # Staff ID who suspended (null for auto)
-
-    # Block tracking (for administrative blocks)
-    block_reason = Column(String(500), nullable=True)  # Why the patron was blocked
-    blocked_at = Column(DateTime(timezone=True), nullable=True)  # When block was applied
-    blocked_by_id = Column(Integer, nullable=True)  # Staff ID who blocked
-
-    # Deceased patron handling
-    date_of_death = Column(Date, nullable=True)
-    deceased_marked_at = Column(DateTime(timezone=True), nullable=True)
-    deceased_marked_by_id = Column(Integer, nullable=True)  # Staff ID who marked deceased
-
-    # Estate contact information for deceased patrons
-    estate_contact_name = Column(String(200), nullable=True)
-    estate_contact_email = Column(String(255), nullable=True)
-    estate_contact_phone = Column(String(20), nullable=True)
-
-    # Flag for estate follow-up on outstanding items/fines
-    estate_followup_required = Column(Boolean, default=False, nullable=False)
-    estate_followup_notes = Column(Text, nullable=True)
-
+    
     # Library card for patrons
     library_card = Column(String(50), unique=True, index=True, nullable=True)
-
+    
     # Patron contact info
     phone = Column(String(20), nullable=True)
     address = Column(Text, nullable=True)
-
-    # Notice delivery preference
-    notice_preference = Column(
-        SQLEnum(NoticePreference, name="noticepreference", create_type=False),
-        default=NoticePreference.EMAIL,
-        nullable=False
-    )
-
-    # Structured mailing address (USPS standards)
-    address_line1 = Column(String(100), nullable=True)  # Street address
-    address_line2 = Column(String(100), nullable=True)  # Apt, Suite, Unit, etc.
-    city = Column(String(100), nullable=True)
-    state = Column(String(2), nullable=True)  # 2-letter state code
-    zip_code = Column(String(10), nullable=True)  # ZIP or ZIP+4
-    country = Column(String(50), default="USA", nullable=True)
-
-    # Address verification status
-    address_status = Column(
-        SQLEnum(AddressStatus, name="addressstatus", create_type=False),
-        default=AddressStatus.UNVERIFIED,
-        nullable=False
-    )
-    address_verified_at = Column(DateTime(timezone=True), nullable=True)
-    address_returned_mail_count = Column(Integer, default=0, nullable=False)
-    address_last_returned_at = Column(DateTime(timezone=True), nullable=True)
-
-    # Enhanced patron fields
-    emergency_contact_name = Column(String(200), nullable=True)
-    emergency_contact_phone = Column(String(20), nullable=True)
-    preferred_contact_method = Column(String(20), nullable=True)  # email, phone, mail
-    language_preference = Column(String(50), nullable=True)
-    accessibility_needs = Column(Text, nullable=True)
-    patron_type = Column(String(20), nullable=True)  # adult, teen, child
-    custom_fields = Column(Text, nullable=True)  # JSON string for key-value pairs
-    photo_url = Column(Text, nullable=True)  # Base64 or URL to photo
-
-    # COPPA Compliance - Age verification and parental consent
-    date_of_birth = Column(Date, nullable=True)
-    parent_guardian_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
-    )
-    parental_consent_given = Column(Boolean, default=False, nullable=False)
-    parental_consent_date = Column(DateTime(timezone=True), nullable=True)
-    parental_consent_email = Column(String(255), nullable=True)
-    parental_consent_token = Column(String(255), nullable=True, index=True)
-    parental_consent_token_expires = Column(DateTime(timezone=True), nullable=True)
-
-    # GDPR - Data deletion request tracking
-    deletion_requested_at = Column(DateTime(timezone=True), nullable=True)
-    deletion_scheduled_for = Column(DateTime(timezone=True), nullable=True)
-
+    
     # Reading minutes (for children)
     reading_minutes_owed = Column(Integer, default=0, nullable=False)
     reading_minutes_logged = Column(Integer, default=0, nullable=False)
-
+    
     # Account lockout (added in 009)
     failed_login_attempts = Column(Integer, default=0, nullable=False)
     locked_until = Column(DateTime(timezone=True), nullable=True)
-
+    
     # Password reset (added in 009)
     reset_token = Column(String(255), nullable=True, index=True)
     reset_token_expires = Column(DateTime(timezone=True), nullable=True)
-
+    
     # Email verification (added in 009)
     email_verified = Column(Boolean, default=False, nullable=False)
     verification_token = Column(String(255), nullable=True)
-    verification_token_expires = Column(DateTime(timezone=True), nullable=True)
 
     # Privacy settings
     track_reading_history = Column(Boolean, default=False, nullable=False)
-    # Receipt privacy: if True, printed receipts/notices omit item titles for sensitive privacy
-    discreet_receipts = Column(Boolean, default=True, nullable=False)
-    # Staff access: if False, patron opts out of staff viewing checkout history
-    allow_staff_access_to_history = Column(Boolean, default=False, nullable=False)
-    # Notification frequency: 'instant', 'daily', 'weekly', 'never'
-    notification_frequency = Column(String(20), default='instant', nullable=False)
 
-    # Onboarding tracking
-    onboarding_completed_at = Column(DateTime(timezone=True), nullable=True)
-    onboarding_version = Column(String(20), nullable=True, default='1.0')
-    onboarding_skipped = Column(Boolean, default=False, nullable=False)
-    show_tooltips = Column(Boolean, default=True, nullable=False)
-    show_feature_highlights = Column(Boolean, default=True, nullable=False)
-    first_login_at = Column(DateTime(timezone=True), nullable=True)
-    getting_started_progress = Column(Text, nullable=True)  # JSON for checklist state
-
-    # Login tracking
-    last_login = Column(DateTime(timezone=True), nullable=True)
-
-    # Library card expiration
-    card_expires_at = Column(DateTime(timezone=True), nullable=True)
-
-    # Multi-branch support
-    home_branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
-    )
-    home_library_system_id = Column(
-        Integer, ForeignKey("library_systems.id", ondelete="SET NULL"), nullable=True, index=True
-    )
-    # For staff: which branch they primarily work at
-    work_branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
-    ), server_default=func.now()), onupdate=func.now())
-
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
     # Relationships
-    # NOTE: Using lazy="select" on relationships that could form circular reference chains
-    # to prevent garbage collection issues. This ensures related objects are only loaded
-    # when explicitly accessed, rather than eagerly loaded.
-    refresh_tokens = relationship(
-        "RefreshToken",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
-    favorites = relationship(
-        "Favorite",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
-    reading_lists = relationship(
-        "ReadingList",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
-    password_history = relationship(
-        "PasswordHistory",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
-    # COPPA - Parent/guardian relationship (self-referential with lazy loading)
-    parent_guardian = relationship(
-        "User",
-        remote_side="User.id",
-        foreign_keys=[parent_guardian_id],
-        back_populates="children",
-        lazy="select"
-    )
-    children = relationship(
-        "User",
-        foreign_keys="User.parent_guardian_id",
-        back_populates="parent_guardian",
-        lazy="select"
-    )
-    # Multi-branch relationships
-    home_branch = relationship("Branch", foreign_keys=[home_branch_id])
-    home_library_system = relationship("LibrarySystem", foreign_keys=[home_library_system_id])
-    work_branch = relationship("Branch", foreign_keys=[work_branch_id])
-    # Circulation relationships
-    checkouts = relationship("Checkout", back_populates="user", lazy="select")
-    holds = relationship("Hold", back_populates="user", lazy="select")
-    # Marketing/Newsletter relationship
-    newsletter_subscription = relationship(
-        "NewsletterSubscription",
-        back_populates="user",
-        uselist=False,
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
-    # Privacy monitoring alerts
-    privacy_alerts = relationship(
-        "PrivacyAlert",
-        back_populates="user",
-        foreign_keys="PrivacyAlert.user_id",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
-    # Threat response relationships
-    threat_alerts_created = relationship(
-        "ThreatAlert",
-        back_populates="created_by",
-        foreign_keys="ThreatAlert.created_by_id",
-        lazy="select"
-    )
-    threat_checkins = relationship(
-        "StaffCheckIn",
-        back_populates="user",
-        foreign_keys="StaffCheckIn.user_id",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
+    refresh_tokens = relationship("RefreshToken", back_populates="user", cascade="all, delete-orphan")
+    favorites = relationship("Favorite", back_populates="user", cascade="all, delete-orphan")
+    reading_lists = relationship("ReadingList", back_populates="user", cascade="all, delete-orphan")
 
     @property
     def full_name(self) -> str:
         return f"{self.first_name} {self.last_name}"
-
+    
     @property
     def reading_minutes_balance(self) -> int:
         """How many minutes the user still owes (owed - logged)."""
         return max(0, self.reading_minutes_owed - self.reading_minutes_logged)
-
-    @property
-    def age(self) -> int | None:
-        """Calculate user's current age from date_of_birth."""
-        if self.date_of_birth is None:
-            return None
-        from datetime import date
-        today = date.today()
-        return today.year - self.date_of_birth.year - (
-            (today.month, today.day) < (self.date_of_birth.month, self.date_of_birth.day)
-        )
-
-    @property
-    def is_minor(self) -> bool:
-        """Check if user is under COPPA age threshold."""
-        age = self.age
-        if age is None:
-            return False  # If no DOB, assume not a minor
-        return age < COPPA_AGE_THRESHOLD
-
-    @property
-    def requires_parental_consent(self) -> bool:
-        """Check if user requires parental consent (minor without consent)."""
-        return self.is_minor and not self.parental_consent_given
-
-    def is_card_expired(self, grace_period_days: int = 0) -> bool:
-        """
-        Check if patron's library card has expired.
-
-        Args:
-            grace_period_days: Number of days after expiration during which
-                               the card is still considered valid.
-
-        Returns:
-            True if the card is expired (past expiration + grace period),
-            False if still valid or no expiration date set.
-        """
-        if self.card_expires_at is None:
-            return False
-        from datetime import datetime, timedelta, timezone
-        now = datetime.now(timezone.utc)
-        grace_period = timedelta(days=grace_period_days)
-        return now > (self.card_expires_at + grace_period)
-
-    def days_until_card_expires(self) -> int | None:
-        """
-        Calculate days until card expires.
-
-        Returns:
-            Number of days until expiration (negative if already expired),
-            or None if no expiration date set.
-        """
-        if self.card_expires_at is None:
-            return None
-        from datetime import datetime, timezone
-        now = datetime.now(timezone.utc)
-        delta = self.card_expires_at - now
-        return delta.days
-
-    @property
-    def is_deceased(self) -> bool:
-        """Check if patron is marked as deceased."""
-        return self.patron_status == PatronStatus.DECEASED
-
-    @property
-    def is_suspended(self) -> bool:
-        """Check if patron is currently suspended."""
-        return self.patron_status == PatronStatus.SUSPENDED
-
-    @property
-    def is_blocked(self) -> bool:
-        """Check if patron is administratively blocked."""
-        return self.patron_status == PatronStatus.BLOCKED
-
-    def should_lift_suspension(self) -> bool:
-        """
-        Check if suspension should be automatically lifted based on suspended_until date.
-
-        Returns:
-            True if suspended_until date has passed, False otherwise.
-            Always returns False if patron is not suspended or no date is set.
-        """
-        if self.patron_status != PatronStatus.SUSPENDED:
-            return False
-        if self.suspended_until is None:
-            return False
-        from datetime import datetime, timezone
-        now = datetime.now(timezone.utc)
-        return now >= self.suspended_until
-
-    @property
-    def can_access_account(self) -> bool:
-        """Check if user can access their account (active, not locked, not deceased, consent if required)."""
-        if not self.is_active:
-            return False
-        if self.is_deceased:
-            return False
-        if self.is_locked():
-            return False
-        if self.requires_parental_consent:
-            return False
-        return True
-
-    @property
-    def can_circulate(self) -> bool:
-        """Check if patron can perform circulation operations (checkout, hold, renew)."""
-        if not self.is_active:
-            return False
-        if self.is_deceased:
-            return False
-        if self.patron_status in [PatronStatus.BLOCKED, PatronStatus.SUSPENDED]:
-            return False
-        return True
-
+    
     def is_locked(self) -> bool:
         """Check if account is currently locked."""
         from datetime import datetime, timezone
-
         if self.locked_until is None:
             return False
         return datetime.now(timezone.utc) < self.locked_until
@@ -427,69 +81,22 @@ class User(Base):
 
 class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
-
+    
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     token = Column(String(255), unique=True, nullable=False, index=True)
     device_info = Column(String(255), nullable=True)
-    ip_address = Column(String(45), nullable=True), server_default=func.now())
+    ip_address = Column(String(45), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=False)
     revoked_at = Column(DateTime(timezone=True), nullable=True)
-    last_active_at = Column(DateTime(timezone=True), server_default=func.now())
-
+    
     # Relationships
     user = relationship("User", back_populates="refresh_tokens")
-
+    
     def is_valid(self) -> bool:
         """Check if token is valid (not expired and not revoked)."""
         from datetime import datetime, timezone
-
         if self.revoked_at is not None:
             return False
         return datetime.now(timezone.utc) < self.expires_at
-
-
-class PasswordHistory(Base):
-    """Stores password history to prevent password reuse."""
-
-    __tablename__ = "password_history"
-
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
-    )
-    password_hash = Column(String(255), nullable=False), server_default=func.now())
-
-    # Relationships
-    user = relationship("User", back_populates="password_history")
-
-
-class DeletedEmail(Base):
-    """
-    Tracks emails of deleted accounts to prevent fraud via re-registration.
-
-    GDPR Compliance Note:
-    - Email is hashed for privacy (we don't store the actual email)
-    - Records are automatically purged after the blocking period expires
-    - This is a fraud prevention measure, not a personal data retention
-    """
-    __tablename__ = "deleted_emails"
-
-    id = Column(Integer, primary_key=True, index=True)
-
-    # Hashed email for privacy - we only need to check if an email matches
-    email_hash = Column(String(255), unique=True, nullable=False, index=True)
-
-    # When the account was deleted
-    deleted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-
-    # When the re-registration block expires (90 days after deletion)
-    block_expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
-
-    # Deletion type for audit purposes
-    deletion_type = Column(String(50), nullable=False)  # 'self_service', 'staff_initiated', 'scheduled'
-
-    # Optional: Staff member who processed the deletion (null for self-service)
-    processed_by_staff_id = Column(Integer, nullable=True)

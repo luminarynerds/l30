@@ -1,6 +1,5 @@
 """
 Print Notice Models
-from app.models.mixins import TimestampMixin
 
 Manages print notice queue, batches, costs, and history for patrons
 who prefer or require physical mail notices.
@@ -27,12 +26,6 @@ class PrintNoticeType(str, Enum):
     ACCOUNT_BLOCKED = "account_blocked"
     WELCOME = "welcome"
     CUSTOM = "custom"
-    # CIPA compliance notice types
-    INTERNET_SAFETY_POLICY = "internet_safety_policy"
-    COMPUTER_USE_RULES = "computer_use_rules"
-    MINOR_SUPERVISION_NOTICE = "minor_supervision_notice"
-    FILTERING_DISCLOSURE = "filtering_disclosure"
-    AUP_VIOLATION = "aup_violation"
 
 
 class PrintNoticeStatus(str, Enum):
@@ -66,13 +59,11 @@ class PrintNotice(Base):
     # Patron who receives the notice
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, index=True
     )
 
     # Notice type and status
     notice_type = Column(
         SQLEnum(PrintNoticeType, name="printnoticetype", create_type=False),
-        nullable=False, index=True
     )
     status = Column(
         SQLEnum(PrintNoticeStatus, name="printnoticestatus", create_type=False),
@@ -83,7 +74,6 @@ class PrintNotice(Base):
     # Batch reference (set when notice is batched)
     batch_id = Column(
         Integer, ForeignKey("print_notice_batches.id", ondelete="SET NULL"),
-        nullable=True, index=True
     )
 
     # Merge group: notices with same merge_key get combined into one mailing
@@ -108,15 +98,12 @@ class PrintNotice(Base):
     # Related records (for linking to specific items/fines/holds)
     checkout_id = Column(
         Integer, ForeignKey("checkouts.id", ondelete="SET NULL"),
-        nullable=True
     )
     hold_id = Column(
         Integer, ForeignKey("holds.id", ondelete="SET NULL"),
-        nullable=True
     )
     fine_id = Column(
         Integer, ForeignKey("fines.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # PDF storage (generated when batch is printed)
@@ -142,16 +129,16 @@ class PrintNotice(Base):
     # Staff who processed
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     printed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     mailed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id])
@@ -220,23 +207,22 @@ class PrintNoticeBatch(Base):
     # Staff tracking
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     closed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     printed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     mailed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # Notes
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     notices = relationship("PrintNotice", back_populates="batch")
@@ -276,11 +262,13 @@ class PrintNoticeCostConfig(Base):
     effective_from = Column(DateTime(timezone=True), server_default=func.now())
     effective_to = Column(DateTime(timezone=True), nullable=True)
 
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     created_by = relationship("User")
@@ -300,7 +288,6 @@ class PrintNoticeHistory(Base):
     # Patron (preserved even if user deleted)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True, index=True
     )
     patron_name = Column(String(200), nullable=False)
     patron_library_card = Column(String(50), nullable=True)
@@ -308,7 +295,6 @@ class PrintNoticeHistory(Base):
     # Notice details
     notice_type = Column(
         SQLEnum(PrintNoticeType, name="printnoticetype", create_type=False),
-        nullable=False, index=True
     )
     subject = Column(String(255), nullable=False)
 
@@ -325,7 +311,9 @@ class PrintNoticeHistory(Base):
     total_cost = Column(Numeric(10, 2), nullable=False)
 
     # Context for record keeping
-    context_summary = Column(Text, nullable=True), server_default=func.now())
+    context_summary = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     patron = relationship("User")
