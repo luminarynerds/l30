@@ -1,3 +1,14 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Validation-Sync Report
+# Frontend files that consume this schema's constraints:
+#   - frontend/src/utils/inputLimits.ts        (FIRST_NAME_MAX, LAST_NAME_MAX, EMAIL_MAX, PASSWORD_MIN, PASSWORD_MAX, PHONE_MAX, ADDRESS_MAX)
+#   - frontend/src/utils/authValidation.ts     (email regex, password min_length, phone regex/max)
+#   - frontend/src/pages/RegisterPage.tsx       (first_name, last_name, email, password maxLength/minLength)
+#   - frontend/src/pages/LoginPage.tsx          (email maxLength)
+#   - frontend/src/components/AuthModals.tsx    (email, first_name, last_name, password maxLength)
+#   - frontend/src/components/AddUserModal.tsx  (email, password maxLength)
+#   - frontend/src/components/EditUserModal.tsx (user field constraints)
+# ──────────────────────────────────────────────────────────────────────────────
 from datetime import date, datetime
 from typing import Annotated
 

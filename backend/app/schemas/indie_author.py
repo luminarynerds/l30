@@ -1,6 +1,12 @@
 """
 Pydantic schemas for the Indie Author Portal API.
 """
+# ──────────────────────────────────────────────────────────────────────────────
+# Validation-Sync Report
+# Frontend files that consume this schema's constraints:
+#   - frontend/src/pages/IndieBookFormPage.tsx                    (title, description min/maxLength, isbn regex, publication_year ge/le, totalCopies max, borrowDays min/max)
+#   - frontend/src/components/indie/IndieBookRatingModal.tsx      (review_text maxLength)
+# ──────────────────────────────────────────────────────────────────────────────
 import re
 from pydantic import BaseModel, Field, HttpUrl, field_validator
 from datetime import datetime
