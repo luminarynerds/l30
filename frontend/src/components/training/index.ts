@@ -6,7 +6,6 @@ export { SkillCreate } from './SkillCreate';
 export { SkillEdit } from './SkillEdit';
 export { SkillAssessment } from './SkillAssessment';
 export { SkillUserProgress } from './SkillUserProgress';
-export { AccessibleModal } from './AccessibleModal';
 
 // Learning Dashboard
 export { ContinueLearningCard } from './ContinueLearningCard';

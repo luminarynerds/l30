@@ -1,7 +1,7 @@
 import React from 'react'
 import { Download, Printer } from 'lucide-react'
 import type { MeetingMinutes } from './MinutesSection'
-import { AccessibleModal } from '../training/AccessibleModal'
+import { Modal } from '../ui/Modal'
 
 interface MinutesDetailModalProps {
   minutes: MeetingMinutes
@@ -44,7 +44,7 @@ Generated on: ${new Date().toLocaleDateString()}
   const modalTitle = minutes.meeting_title || `Meeting #${minutes.meeting_id} Minutes`
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={true}
       onClose={onClose}
       title={modalTitle}
@@ -159,7 +159,7 @@ Generated on: ${new Date().toLocaleDateString()}
             </button>
           </div>
       </div>
-    </AccessibleModal>
+    </Modal>
   )
 }
 

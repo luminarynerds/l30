@@ -8,7 +8,7 @@
 import { useCallback } from 'react'
 import { Keyboard, Navigation, Zap, Settings } from 'lucide-react'
 import { PATRON_SHORTCUTS, type KeyboardShortcut } from '@/hooks/usePatronKeyboardShortcuts'
-import { AccessibleModal } from '../training/AccessibleModal'
+import { Modal } from '../ui/Modal'
 
 // ==================== Types ====================
 
@@ -45,7 +45,7 @@ export default function KeyboardShortcutsHelpModal({
   )
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="Keyboard Shortcuts"
@@ -106,6 +106,6 @@ export default function KeyboardShortcutsHelpModal({
                 </p>
               </div>
       </div>
-    </AccessibleModal>
+    </Modal>
   )
 }

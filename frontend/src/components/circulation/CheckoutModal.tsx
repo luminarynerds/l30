@@ -30,7 +30,7 @@ import { placeHold } from '@/api/circulation-api'
 import type { Patron, PatronCheckout } from '@/api/staff-api'
 import type { Fine, HoldResponse } from '@/api/circulation-api'
 import toast from 'react-hot-toast'
-import { AccessibleModal } from '../training/AccessibleModal'
+import { Modal } from '../ui/Modal'
 import ProblemResolutionAlert from './ProblemResolutionAlert'
 import type { CheckoutProblem } from './ProblemResolutionAlert'
 
@@ -309,7 +309,7 @@ export default function CheckoutModal({
   if (!isOpen) return null
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="Circulation - Checkout"
@@ -704,6 +704,6 @@ export default function CheckoutModal({
             : 'Scan items to add to checkout'}
         </p>
       </div>
-    </AccessibleModal>
+    </Modal>
   )
 }

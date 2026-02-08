@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Search, Filter, Loader2, Users } from 'lucide-react';
 import type { UserSkillProgress, ProficiencyLevel } from './types';
 import { skillsApi } from './api';
-import { AccessibleModal } from './AccessibleModal';
+import { Modal } from '../ui/Modal';
 
 interface Props {
   isOpen: boolean;
@@ -103,7 +103,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
   if (!isOpen || !skillId) return null;
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="Staff Progress"
@@ -288,6 +288,6 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
           Close
         </button>
       </div>
-    </AccessibleModal>
+    </Modal>
   );
 };

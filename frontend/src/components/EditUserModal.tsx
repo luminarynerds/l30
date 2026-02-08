@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { updateUser, type AdminUser, type UpdateUserData } from '../api/staff-api'
 import { useAuth } from '../contexts/AuthContext'
-import { AccessibleModal } from './training/AccessibleModal'
+import { Modal } from './ui/Modal'
 
 interface EditUserModalProps {
   user: AdminUser
@@ -98,7 +98,7 @@ export default function EditUserModal({
     formData.is_active !== user.is_active
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={true}
       onClose={onClose}
       title="Edit User"
@@ -252,6 +252,6 @@ export default function EditUserModal({
               </button>
             </div>
           </form>
-    </AccessibleModal>
+    </Modal>
   )
 }

@@ -5,9 +5,9 @@
 
 import React, { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { X, Send, Loader2, AlertCircle } from 'lucide-react'
-import FocusTrap from 'focus-trap-react'
+import { Send, Loader2, AlertCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { Modal } from './ui/Modal'
 import {
   eventReviewResponseAPI,
   strainReviewResponseAPI,
@@ -71,8 +71,6 @@ export default function ResponseComposerDialog({
     },
   })
 
-  if (!isOpen) return null
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
@@ -99,118 +97,87 @@ export default function ResponseComposerDialog({
     'text-lsc-dark/70 dark:text-lsc-cream/70'
 
   return (
-    <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div
-        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-        role="presentation"
-        onClick={(e) => e.target === e.currentTarget && onClose()}
-      >
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="composer-title"
-          className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800">
-            <h2
-              id="composer-title"
-              className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
-            >
-              Respond to Review
-            </h2>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label="Close dialog"
-            >
-              <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
-            </button>
-          </div>
-
-          {/* Content */}
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
-            {/* Info */}
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-              <p className="text-sm text-blue-800 dark:text-blue-200">
-                Your response will be reviewed by library staff before being published.
-                Keep your response professional and constructive.
-              </p>
-            </div>
-
-            {/* Text Area */}
-            <div>
-              <label
-                htmlFor="response-content"
-                className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
-              >
-                Your Response
-              </label>
-              <textarea
-                id="response-content"
-                value={content}
-                onChange={(e) => {
-                  setContent(e.target.value)
-                  setError(null)
-                }}
-                placeholder="Share your perspective on this review..."
-                className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
-                rows={6}
-                maxLength={MAX_CONTENT_LENGTH}
-                disabled={createMutation.isPending}
-              />
-              <div className="flex items-center justify-between mt-2">
-                <span className={clsx(charCountColor, 'text-xs font-medium')}>
-                  {contentLength} / {MAX_CONTENT_LENGTH}
-                </span>
-                {contentLength < MIN_CONTENT_LENGTH && (
-                  <span className="text-xs text-red-600">
-                    {MIN_CONTENT_LENGTH - contentLength} more characters needed
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
-              </div>
-            )}
-
-            {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={createMutation.isPending}
-                className="px-6 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/30 dark:hover:bg-earth-700 rounded-lg transition-colors font-medium disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={!isValid || createMutation.isPending}
-                className="flex items-center gap-2 px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-lg transition-colors font-medium disabled:cursor-not-allowed"
-              >
-                {createMutation.isPending ? (
-                  <>
-                    <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                    Submitting...
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    Submit Response
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
+    <Modal isOpen={isOpen} onClose={onClose} title="Respond to Review" size="2xl">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Info */}
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+          <p className="text-sm text-blue-800 dark:text-blue-200">
+            Your response will be reviewed by library staff before being published.
+            Keep your response professional and constructive.
+          </p>
         </div>
-      </div>
-    </FocusTrap>
+
+        {/* Text Area */}
+        <div>
+          <label
+            htmlFor="response-content"
+            className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+          >
+            Your Response
+          </label>
+          <textarea
+            id="response-content"
+            value={content}
+            onChange={(e) => {
+              setContent(e.target.value)
+              setError(null)
+            }}
+            placeholder="Share your perspective on this review..."
+            className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+            rows={6}
+            maxLength={MAX_CONTENT_LENGTH}
+            disabled={createMutation.isPending}
+          />
+          <div className="flex items-center justify-between mt-2">
+            <span className={clsx(charCountColor, 'text-xs font-medium')}>
+              {contentLength} / {MAX_CONTENT_LENGTH}
+            </span>
+            {contentLength < MIN_CONTENT_LENGTH && (
+              <span className="text-xs text-red-600">
+                {MIN_CONTENT_LENGTH - contentLength} more characters needed
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+          </div>
+        )}
+
+        {/* Actions - inside form so buttons stay in children */}
+        <div className="flex items-center justify-end gap-3 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={createMutation.isPending}
+            className="px-6 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/30 dark:hover:bg-earth-700 rounded-lg transition-colors font-medium disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={!isValid || createMutation.isPending}
+            className="flex items-center gap-2 px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-lg transition-colors font-medium disabled:cursor-not-allowed"
+          >
+            {createMutation.isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                Submitting...
+              </>
+            ) : (
+              <>
+                <Send className="w-4 h-4" />
+                Submit Response
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </Modal>
   )
 }
 
