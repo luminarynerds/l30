@@ -25,6 +25,8 @@ import {
   HardDrive,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { StatCard } from '@/components/ui/StatCard';
+import { StatGrid } from '@/components/ui/StatGrid';
 
 interface ConfigCard {
   id: string;
@@ -47,13 +49,6 @@ interface AuditLogEntry {
   reason?: string;
   created_at: string;
   target_user_id?: number;
-}
-
-interface QuickStat {
-  label: string;
-  value: string | number;
-  icon: React.ReactNode;
-  color: string;
 }
 
 interface SystemHealthStatus {
@@ -176,30 +171,30 @@ export default function AdminDashboardPage() {
     (features?.enabled_fonts?.length || 0) +
     (features?.enabled_focus_modes?.length || 0);
 
-  const quickStats: QuickStat[] = [
+  const quickStats = [
     {
       label: 'Total Configurations',
       value: Object.keys(features || {}).length,
-      icon: <Settings className="w-5 h-5" />,
-      color: 'text-blue-600 dark:text-blue-400',
+      icon: Settings,
+      color: 'blue' as const,
     },
     {
       label: 'Recently Modified (24h)',
       value: recentLogs.filter((log) => isWithinLast24Hours(log.created_at)).length,
-      icon: <Clock className="w-5 h-5" />,
-      color: 'text-green-600 dark:text-green-400',
+      icon: Clock,
+      color: 'green' as const,
     },
     {
       label: 'Admin Users',
       value: '1+',
-      icon: <Users className="w-5 h-5" />,
-      color: 'text-purple-600 dark:text-purple-400',
+      icon: Users,
+      color: 'purple' as const,
     },
     {
       label: 'System Status',
       value: 'Healthy',
-      icon: <Activity className="w-5 h-5" />,
-      color: 'text-green-600 dark:text-green-400',
+      icon: Activity,
+      color: 'green' as const,
     },
   ];
 
@@ -315,22 +310,17 @@ export default function AdminDashboardPage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
           {/* Quick Stats Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatGrid columns={4}>
             {quickStats.map((stat) => (
-              <div
+              <StatCard
                 key={stat.label}
-                className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:shadow-md dark:hover:shadow-earth-700/50 transition-shadow"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stat.label}</p>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{stat.value}</p>
-                  </div>
-                  <div className={`${stat.color}`}>{stat.icon}</div>
-                </div>
-              </div>
+                title={stat.label}
+                value={stat.value}
+                icon={stat.icon}
+                color={stat.color}
+              />
             ))}
-          </div>
+          </StatGrid>
 
           {/* Configuration Overview Cards (3 columns, responsive) */}
           <div>

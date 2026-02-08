@@ -7,3 +7,15 @@ export { Button } from './Button'
 export type { ButtonVariant, ButtonSize } from './Button'
 
 export { TouchTarget, touchTargetClass } from './TouchTarget'
+
+export { StatCard } from './StatCard'
+export type { StatCardProps, StatCardColor } from './StatCard'
+
+export { StatGrid } from './StatGrid'
+export type { StatGridProps } from './StatGrid'
+
+export { MetricChart } from './MetricChart'
+export type { MetricChartProps } from './MetricChart'
+
+export { QuickActionCard } from './QuickActionCard'
+export type { QuickActionCardProps } from './QuickActionCard'
