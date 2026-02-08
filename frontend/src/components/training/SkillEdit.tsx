@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import type { Skill, ProficiencyLevel } from './types';
 import { skillsApi } from './api';
-import { AccessibleModal } from './AccessibleModal';
+import { Modal } from '../ui/Modal';
 
 interface Props {
   isOpen: boolean;
@@ -120,7 +120,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
   if (!isOpen || !skill) return null;
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="Edit Skill"
@@ -258,6 +258,6 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
           </div>
         </form>
       )}
-    </AccessibleModal>
+    </Modal>
   );
 };

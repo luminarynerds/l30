@@ -1,7 +1,7 @@
 import { useId, useState, useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import FocusTrap from 'focus-trap-react'
 import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown } from 'lucide-react'
+import { Modal } from './ui/Modal'
 import { getRelatedEvents, type Event } from '@/api/api'
 import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'
@@ -500,25 +500,12 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
 
   const canRegister = event.registration_required
 
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
-      onClose()
-    }
-  }
-
   const headerGradient = getCategoryHeaderGradient(event.category)
 
   return (
     <>
-    <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        onClick={handleBackdropClick}
-      >
-        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <Modal isOpen={true} onClose={onClose} size="2xl" className="!bg-lsc-cream dark:!bg-lsc-dark">
+      <div className="-m-6">
           {/* Event Image Banner */}
           {event.image_url && !imageError ? (
             <div className="relative h-48 sm:h-64 rounded-t-2xl overflow-hidden">
@@ -855,11 +842,10 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               <ShareButtons event={event} />
             </div>
           </div>
-        </div>
       </div>
-    </FocusTrap>
+    </Modal>
 
-    {/* Review Form Modal (outside FocusTrap to avoid multiple children error) */}
+    {/* Review Form Modal */}
     {showReviewForm && (
       <EventReviewForm
         event={event}

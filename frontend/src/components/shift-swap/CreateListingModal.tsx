@@ -5,6 +5,7 @@
  */
 
 import React, { useState } from 'react'
+import { Modal } from '../ui/Modal'
 
 interface Props {
   onClose: () => void
@@ -58,148 +59,145 @@ export const CreateListingModal: React.FC<Props> = ({ onClose, onSubmit }) => {
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <header className="modal-header">
-          <h2>Post a Shift Swap</h2>
-          <button className="close-btn" onClick={onClose}>×</button>
-        </header>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Post a Shift Swap"
+    >
+      <form onSubmit={handleSubmit} className="form">
+        {error && <div className="alert alert-error">{error}</div>}
 
-        <form onSubmit={handleSubmit} className="form">
-          {error && <div className="alert alert-error">{error}</div>}
+        <div className="form-group">
+          <label htmlFor="listing_type">I want to...</label>
+          <select
+            id="listing_type"
+            name="listing_type"
+            value={formData.listing_type}
+            onChange={handleChange}
+            required
+          >
+            <option value="giving_away">Give Away a Shift</option>
+            <option value="looking_for">Find Someone's Shift</option>
+          </select>
+        </div>
 
+        <div className="form-group">
+          <label htmlFor="branch_id">Location *</label>
+          <select
+            id="branch_id"
+            name="branch_id"
+            value={formData.branch_id}
+            onChange={handleChange}
+            required
+          >
+            <option value="">Select a branch</option>
+            <option value="1">Main Branch</option>
+            <option value="2">Downtown Branch</option>
+            <option value="3">Westside Branch</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="shift_date">Shift Date *</label>
+          <input
+            id="shift_date"
+            type="date"
+            name="shift_date"
+            value={formData.shift_date}
+            onChange={handleChange}
+            required
+          />
+        </div>
+
+        <div className="form-row">
           <div className="form-group">
-            <label htmlFor="listing_type">I want to...</label>
-            <select
-              id="listing_type"
-              name="listing_type"
-              value={formData.listing_type}
-              onChange={handleChange}
-              required
-            >
-              <option value="giving_away">Give Away a Shift</option>
-              <option value="looking_for">Find Someone's Shift</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="branch_id">Location *</label>
-            <select
-              id="branch_id"
-              name="branch_id"
-              value={formData.branch_id}
-              onChange={handleChange}
-              required
-            >
-              <option value="">Select a branch</option>
-              <option value="1">Main Branch</option>
-              <option value="2">Downtown Branch</option>
-              <option value="3">Westside Branch</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="shift_date">Shift Date *</label>
+            <label htmlFor="shift_start_time">Start Time *</label>
             <input
-              id="shift_date"
-              type="date"
-              name="shift_date"
-              value={formData.shift_date}
+              id="shift_start_time"
+              type="time"
+              name="shift_start_time"
+              value={formData.shift_start_time}
               onChange={handleChange}
               required
             />
           </div>
-
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="shift_start_time">Start Time *</label>
-              <input
-                id="shift_start_time"
-                type="time"
-                name="shift_start_time"
-                value={formData.shift_start_time}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="shift_end_time">End Time *</label>
-              <input
-                id="shift_end_time"
-                type="time"
-                name="shift_end_time"
-                value={formData.shift_end_time}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          </div>
-
           <div className="form-group">
-            <label htmlFor="shift_type">Shift Type *</label>
-            <select
-              id="shift_type"
-              name="shift_type"
-              value={formData.shift_type}
-              onChange={handleChange}
-              required
-            >
-              <option value="opening">Opening Shift</option>
-              <option value="closing">Closing Shift</option>
-              <option value="mid_day">Mid-Day Shift</option>
-              <option value="full_day">Full Day</option>
-              <option value="partial">Partial Coverage</option>
-            </select>
-          </div>
-
-          <div className="form-group checkbox">
+            <label htmlFor="shift_end_time">End Time *</label>
             <input
-              id="is_partial"
-              type="checkbox"
-              name="is_partial"
-              checked={formData.is_partial}
+              id="shift_end_time"
+              type="time"
+              name="shift_end_time"
+              value={formData.shift_end_time}
               onChange={handleChange}
+              required
             />
-            <label htmlFor="is_partial">This is partial coverage</label>
           </div>
+        </div>
 
-          {formData.is_partial && (
-            <div className="form-group">
-              <label htmlFor="partial_description">Coverage Details (e.g., "2-5pm of 12-5pm shift")</label>
-              <input
-                id="partial_description"
-                type="text"
-                name="partial_description"
-                value={formData.partial_description}
-                onChange={handleChange}
-                placeholder="e.g., Cover 2-5pm, I'll take 12-2pm"
-              />
-            </div>
-          )}
+        <div className="form-group">
+          <label htmlFor="shift_type">Shift Type *</label>
+          <select
+            id="shift_type"
+            name="shift_type"
+            value={formData.shift_type}
+            onChange={handleChange}
+            required
+          >
+            <option value="opening">Opening Shift</option>
+            <option value="closing">Closing Shift</option>
+            <option value="mid_day">Mid-Day Shift</option>
+            <option value="full_day">Full Day</option>
+            <option value="partial">Partial Coverage</option>
+          </select>
+        </div>
 
+        <div className="form-group checkbox">
+          <input
+            id="is_partial"
+            type="checkbox"
+            name="is_partial"
+            checked={formData.is_partial}
+            onChange={handleChange}
+          />
+          <label htmlFor="is_partial">This is partial coverage</label>
+        </div>
+
+        {formData.is_partial && (
           <div className="form-group">
-            <label htmlFor="description">Additional Notes</label>
-            <textarea
-              id="description"
-              name="description"
-              value={formData.description}
+            <label htmlFor="partial_description">Coverage Details (e.g., "2-5pm of 12-5pm shift")</label>
+            <input
+              id="partial_description"
+              type="text"
+              name="partial_description"
+              value={formData.partial_description}
               onChange={handleChange}
-              placeholder="Any special notes or preferences?"
-              rows={3}
+              placeholder="e.g., Cover 2-5pm, I'll take 12-2pm"
             />
           </div>
+        )}
 
-          <div className="modal-actions">
-            <button type="button" className="btn btn-secondary" onClick={onClose} disabled={loading}>
-              Cancel
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? 'Posting...' : 'Post Shift'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="form-group">
+          <label htmlFor="description">Additional Notes</label>
+          <textarea
+            id="description"
+            name="description"
+            value={formData.description}
+            onChange={handleChange}
+            placeholder="Any special notes or preferences?"
+            rows={3}
+          />
+        </div>
+
+        <div className="modal-actions">
+          <button type="button" className="btn btn-secondary" onClick={onClose} disabled={loading}>
+            Cancel
+          </button>
+          <button type="submit" className="btn btn-primary" disabled={loading}>
+            {loading ? 'Posting...' : 'Post Shift'}
+          </button>
+        </div>
+      </form>
+    </Modal>
   )
 }
 

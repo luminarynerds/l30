@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AccessibleModal } from '../training/AccessibleModal';
+import { Modal } from '../ui/Modal';
 import { Button } from '@/components/ui/Button';
 import api from '@/api/api';
 import { Star, AlertCircle, CheckCircle } from 'lucide-react';
@@ -66,7 +66,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
   };
 
   return (
-    <AccessibleModal isOpen={isOpen} onClose={onClose} title="Rate This Book" size="md">
+    <Modal isOpen={isOpen} onClose={onClose} title="Rate This Book" size="md">
       <div className="space-y-6">
         <div>
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{bookTitle}</h3>
@@ -163,7 +163,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
           </Button>
         </div>
       </div>
-    </AccessibleModal>
+    </Modal>
   );
 };
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AccessibleModal } from '../training/AccessibleModal';
+import { Modal } from '../ui/Modal';
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext';
 import api from '@/api/api';
 import { AlertCircle, CheckCircle, Loader } from 'lucide-react';
@@ -115,19 +115,19 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
 
   if (featuresLoading) {
     return (
-      <AccessibleModal isOpen={isOpen} onClose={onClose} title="Feature Flags" size="lg">
+      <Modal isOpen={isOpen} onClose={onClose} title="Feature Flags" size="lg">
         <div className="flex items-center justify-center py-12">
           <Loader className="w-6 h-6 text-lsc-orange animate-spin" />
           <span className="ml-3 text-lsc-dark dark:text-lsc-cream">
             Loading feature flags...
           </span>
         </div>
-      </AccessibleModal>
+      </Modal>
     );
   }
 
   return (
-    <AccessibleModal isOpen={isOpen} onClose={onClose} title="Feature Flags" size="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title="Feature Flags" size="lg">
       <div className="space-y-6">
         {/* Alert Messages */}
         {error && (
@@ -239,7 +239,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
           </p>
         </div>
       </div>
-    </AccessibleModal>
+    </Modal>
   );
 };
 

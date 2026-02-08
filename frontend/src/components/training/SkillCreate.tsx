@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { ProficiencyLevel, SkillCreatePayload } from './types';
 import { skillsApi } from './api';
-import { AccessibleModal } from './AccessibleModal';
+import { Modal } from '../ui/Modal';
 
 interface Props {
   isOpen: boolean;
@@ -101,7 +101,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
   };
 
   return (
-    <AccessibleModal
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="Create New Skill"
@@ -244,6 +244,6 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
           </button>
         </div>
       </form>
-    </AccessibleModal>
+    </Modal>
   );
 };
