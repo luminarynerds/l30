@@ -36,7 +36,7 @@ from . import (
     staff_picks, staff_reports, staff_rooms, staff_tech_booking, state_compliance,
     storytime, strategic, streaming, support, system_status, task_batching,
     tech_booking, threat_response, training, unified_compliance_audit,
-    unified_search, users,
+    unified_reports, unified_search, users,
     walk_in_rooms, z3950_cataloging,
     patron_ws,
 )
@@ -261,6 +261,7 @@ def register_content_routers(app: FastAPI) -> None:
     app.include_router(support.router, prefix="/api/v1")
     app.include_router(system_status.router, prefix="/api/v1")
     app.include_router(training.router, prefix="/api/v1")
+    app.include_router(unified_reports.router, prefix="/api/v1")
     app.include_router(unified_search.router, prefix="/api/v1")
 
 
