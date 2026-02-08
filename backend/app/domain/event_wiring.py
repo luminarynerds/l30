@@ -25,12 +25,25 @@ from app.domain.circulation.events import (
     LoanMarkedLost,
     LoanMarkedDamaged,
     HoldExpired,
+    HoldReady,
 )
 from app.domain.finance.events import (
+    FineAssessed,
     PatronAccountBlocked,
     PatronAccountUnblocked,
 )
 from app.domain.publishing.events.publishing_events import EbookPublished
+
+# Import patron notification handlers
+from app.domain.circulation.handlers import (
+    handle_hold_ready_notification,
+    handle_overdue_notification,
+    handle_fine_assessed_notification,
+    handle_checkout_notification,
+    handle_hold_expired_notification,
+    handle_account_blocked_notification,
+    handle_account_unblocked_notification,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +90,19 @@ def wire_domain_events(bus: MessageBus) -> None:
     # ───────────────────────────────────────────────────────────
 
     bus.register_event_handler(EbookPublished, _handle_ebook_published_for_catalog)
+
+    # ───────────────────────────────────────────────────────────
+    # Patron Live Notifications
+    # Domain events → in-app notifications for the patron's feed
+    # ───────────────────────────────────────────────────────────
+
+    bus.register_event_handler(HoldReady, handle_hold_ready_notification)
+    bus.register_event_handler(HoldExpired, handle_hold_expired_notification)
+    bus.register_event_handler(LoanBecameOverdue, handle_overdue_notification)
+    bus.register_event_handler(FineAssessed, handle_fine_assessed_notification)
+    bus.register_event_handler(ItemCheckedOut, handle_checkout_notification)
+    bus.register_event_handler(PatronAccountBlocked, handle_account_blocked_notification)
+    bus.register_event_handler(PatronAccountUnblocked, handle_account_unblocked_notification)
 
     logger.info("Domain event wiring complete: all cross-context handlers registered")
 
