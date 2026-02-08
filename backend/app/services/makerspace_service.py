@@ -550,7 +550,8 @@ class ReservationService:
             if not is_certified:
                 raise ValueError("User is not certified to use this equipment")
 
-        # Check for overlapping reservations
+        # Check for overlapping reservations with row-level lock to prevent
+        # double-booking race conditions between concurrent transactions
         existing = await db.execute(
             select(MakerspaceReservation)
             .where(MakerspaceReservation.resource_id == resource_id)
@@ -561,9 +562,10 @@ class ReservationService:
             ]))
             .where(MakerspaceReservation.start_time < end_time)
             .where(MakerspaceReservation.end_time > start_time)
+            .with_for_update()
         )
-        if existing.scalar_one_or_none():
-            raise ValueError("Time slot is not available")
+        if existing.scalars().first():
+            raise ValueError("Time slot conflict: resource already booked for this period")
 
         # Calculate estimated cost
         duration_hours = Decimal((end_time - start_time).total_seconds()) / Decimal(3600)
