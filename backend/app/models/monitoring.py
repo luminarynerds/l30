@@ -1,5 +1,6 @@
 """
 Monitoring and Alerting Models for Privacy Changes and Moderation Issues.
+from app.models.mixins import TimestampMixin
 
 Provides:
 - Alert definitions for privacy anomalies
@@ -22,7 +23,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class AlertSeverity(str, Enum):
+class AlertSeverity(str, Enum, TimestampMixin):
     """Alert severity levels."""
     LOW = "low"              # Yellow - monitor but not urgent
     MEDIUM = "medium"        # Orange - needs attention soon
@@ -83,10 +84,7 @@ class PrivacyAlert(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    )
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(
-        DateTime(timezone=True),
+    ), server_default=func.now()),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -138,10 +136,7 @@ class ModerationAlert(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    )
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(
-        DateTime(timezone=True),
+    ), server_default=func.now()),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -173,10 +168,7 @@ class AlertThreshold(Base):
     time_window_minutes = Column(Integer, default=60)  # Period for counting
     enabled = Column(Boolean, default=True)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(
-        DateTime(timezone=True),
+    # Metadata, server_default=func.now()),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -221,8 +213,7 @@ class SystemHealth(Base):
     # Cache metrics
     cache_hit_rate_percent = Column(Float, default=0.0)
 
-    # Timestamp
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Timestamp, server_default=func.now())
 
     def __repr__(self) -> str:
         return f"<SystemHealth(status={self.status}, created_at={self.created_at})>"

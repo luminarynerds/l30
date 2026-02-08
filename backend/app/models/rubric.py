@@ -1,5 +1,6 @@
 """
 Rubric models for reusable assessment rubrics.
+from app.models.mixins import TimestampMixin
 
 A rubric consists of:
 - Rubric: The top-level container with metadata
@@ -21,7 +22,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class Rubric(Base):
+class Rubric(Base, TimestampMixin):
     """
     A reusable assessment rubric.
 
@@ -64,9 +65,7 @@ class Rubric(Base):
     lesson_id = Column(Integer, ForeignKey("lessons.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     criteria = relationship(
@@ -163,9 +162,7 @@ class RubricAssessment(Base):
     is_complete = Column(Boolean, default=False)
     completed_at = Column(DateTime(timezone=True))
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     rubric = relationship("Rubric", back_populates="assessments")

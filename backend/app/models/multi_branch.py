@@ -1,5 +1,6 @@
 """
 Multi-branch and consortium architecture models for library systems.
+from app.models.mixins import TimestampMixin
 
 This module provides:
 - Branch hierarchy: System > Region > Branch
@@ -31,7 +32,7 @@ from app.core.database import Base
 # ENUMS
 # =============================================================================
 
-class BranchType(str, enum.Enum):
+class BranchType(str, enum.Enum, TimestampMixin):
     """Type of branch location"""
     MAIN = "main"
     BRANCH = "branch"
@@ -199,9 +200,7 @@ class LibrarySystem(Base):
     # Timezone for the system
     timezone = Column(String(50), default="America/New_York")
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     regions = relationship("Region", back_populates="library_system", cascade="all, delete-orphan")
@@ -261,8 +260,7 @@ class SystemSettings(Base):
     enable_reciprocal_borrowing = Column(Boolean, default=False)
     enable_self_checkout = Column(Boolean, default=True)
 
-    # Metadata
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, onupdate=func.now())
 
     # Relationships
     library_system = relationship("LibrarySystem", back_populates="system_settings")
@@ -292,9 +290,7 @@ class Region(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     library_system = relationship("LibrarySystem", back_populates="regions")
@@ -381,9 +377,7 @@ class Branch(Base):
     opened_date = Column(Date)
     closed_date = Column(Date)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     library_system = relationship("LibrarySystem", back_populates="branches")
@@ -442,9 +436,7 @@ class BranchHours(Base):
     # Notes
     notes = Column(String(255))
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     branch = relationship("Branch", back_populates="hours")
@@ -505,9 +497,7 @@ class BranchClosure(Base):
 
     # Metadata (SET NULL: preserve audit trail)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     branch = relationship("Branch", back_populates="closures")
@@ -564,8 +554,7 @@ class BranchSettings(Base):
     print_receipt_header = Column(Text)
     print_receipt_footer = Column(Text)
 
-    # Metadata
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, onupdate=func.now())
 
     # Relationships
     branch = relationship("Branch", back_populates="settings")
@@ -606,8 +595,7 @@ class BranchItemCopy(Base):
     shelving_location = Column(String(100))  # e.g., "Adult Fiction A-3"
 
     # Metadata
-    assigned_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    assigned_at = Column(DateTime(timezone=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     item_copy = relationship("ItemCopy")
@@ -682,8 +670,7 @@ class TransitRequest(Base):
     # Notes
     notes = Column(Text)
 
-    # Metadata
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, onupdate=func.now())
 
     # Relationships
     item_copy = relationship("ItemCopy")
@@ -719,8 +706,7 @@ class TransitShipment(Base):
     item_count = Column(Integer, default=0)
     container_count = Column(Integer, default=1)  # Number of bins/bags
 
-    # Tracking (SET NULL: preserve audit trail)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Tracking (SET NULL: preserve audit trail), server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     shipped_at = Column(DateTime(timezone=True))
@@ -807,9 +793,7 @@ class Consortium(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     members = relationship("ConsortiumMember", back_populates="consortium", cascade="all, delete-orphan")
@@ -854,9 +838,7 @@ class ConsortiumMember(Base):
     # Contact for consortium matters (SET NULL: preserve liaison history)
     liaison_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     consortium = relationship("Consortium", back_populates="members")
@@ -914,8 +896,7 @@ class ConsortiumSettings(Base):
     # Floating collections
     enable_consortium_float = Column(Boolean, default=False)
 
-    # Metadata
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, onupdate=func.now())
 
     # Relationships
     consortium = relationship("Consortium", back_populates="settings")
@@ -944,8 +925,7 @@ class ReciprocalBorrowingSettings(Base):
     blocked_item_types = Column(JSON)  # e.g., ["new_releases", "dvd", "equipment"]
     restricted_collections = Column(JSON)  # Collection codes that can't be borrowed
 
-    # Metadata
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, onupdate=func.now())
 
     # Relationships
     member = relationship("ConsortiumMember", back_populates="reciprocal_settings")
@@ -1003,9 +983,7 @@ class ConsortiumBilling(Base):
     description = Column(Text)
     reference_ids = Column(JSON)  # IDs of related transactions (ILL, transit, etc.)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     consortium = relationship("Consortium", back_populates="billing_records")
@@ -1096,9 +1074,7 @@ class ConsortiumPatronLink(Base):
     last_used_at = Column(DateTime(timezone=True))
     total_checkouts = Column(Integer, default=0)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     home_user = relationship("User")
@@ -1161,8 +1137,7 @@ class ConsortiumWhiteLabel(Base):
     show_member_list = Column(Boolean, default=True)
     show_consortium_events = Column(Boolean, default=True)
 
-    # Metadata
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, onupdate=func.now())
 
     # Relationships
     member = relationship("ConsortiumMember", back_populates="white_label")
@@ -1205,8 +1180,7 @@ class SettingDefinition(Base):
     # Is this setting currently active
     is_active = Column(Boolean, default=True)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Metadata, server_default=func.now())
 
 
 class SettingOverride(Base):

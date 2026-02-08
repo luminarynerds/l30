@@ -1,5 +1,6 @@
 import enum
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, Column, DateTime, Enum, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -7,7 +8,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RegistrationStatus(str, enum.Enum):
+class RegistrationStatus(str, enum.Enum, TimestampMixin):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
     WAITLISTED = "waitlisted"
@@ -27,8 +28,6 @@ class EventRegistration(Base):
     status = Column(String(20), default=RegistrationStatus.CONFIRMED.value, index=True)
     reminder_requested = Column(Boolean, default=False)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     event = relationship("Event", backref="registrations")

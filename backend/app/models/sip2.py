@@ -1,5 +1,6 @@
 """
 SIP2 Transaction Log Model
+from app.models.mixins import TimestampMixin
 
 Records all SIP2 protocol transactions for auditing and troubleshooting.
 """
@@ -15,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SIP2CommandType(str, Enum):
+class SIP2CommandType(str, Enum, TimestampMixin):
     """SIP2 command types for transaction logging."""
 
     # Requests (odd numbers, SC -> ACS)
@@ -113,9 +114,7 @@ class SIP2Transaction(Base):
     client_ip = Column(String(45), nullable=True)
     client_port = Column(Integer, nullable=True)
 
-    # Timestamps
-    created_at = Column(
-        DateTime(timezone=True),
+    # Timestamps,
         server_default=func.now(),
         nullable=False,
     )
@@ -187,9 +186,7 @@ class SIP2Terminal(Base):
     last_seen_at = Column(DateTime(timezone=True), nullable=True)
     last_ip = Column(String(45), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     def __repr__(self) -> str:
         return f"<SIP2Terminal(id={self.id}, terminal_id={self.terminal_id}, active={self.is_active})>"
