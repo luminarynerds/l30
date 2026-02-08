@@ -18,6 +18,7 @@ import HeaderSearch from './HeaderSearch'
 import LibraryStatusBanner from './LibraryStatusBanner'
 import SystemStatusBanner from './SystemStatusBanner'
 import NavigationProgress from './NavigationProgress'
+import PageTransition from './PageTransition'
 import { PanicAlertSystem } from './PanicAlertSystem'
 import { clsx } from '../utils/helpers'
 
@@ -37,7 +38,7 @@ const NavLink = memo(function NavLink({
     <Link
       to={to}
       className={clsx(
-        'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-colors',
+        'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-colors interactive-press',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
           ? 'bg-lsc-orange text-white'
@@ -548,7 +549,9 @@ export default function Layout(): React.ReactElement {
         tabIndex={-1}
       >
         {!isAdminRoute && <Breadcrumbs />}
-        <Outlet />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </main>
 
       {!isAdminRoute && <Footer />}

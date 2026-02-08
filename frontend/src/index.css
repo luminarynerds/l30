@@ -471,8 +471,8 @@ input:-webkit-autofill:active {
 /* Primary CTA Button - Pill shape with rounded curves */
 .btn-primary {
   @apply rounded-[2.5rem] px-8 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed;
-  /* Only animate when motion is safe */
-  @apply motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.02] motion-safe:active:scale-95;
+  /* Only animate when motion is safe — interactive press feedback */
+  @apply motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.97];
 }
 
 .btn-primary:focus-visible {
@@ -506,6 +506,20 @@ input:-webkit-autofill:active {
 
 .card:hover {
   @apply shadow-xl;
+}
+
+/* Card hover lift — subtle elevation on hover (motion-safe only) */
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: transform var(--transition-fast) var(--ease-out),
+                box-shadow var(--transition-fast) var(--ease-out);
+  }
+  .card:hover {
+    transform: translateY(-2px);
+  }
+  .card:active {
+    transform: translateY(0);
+  }
 }
 
 /* No hover scale effect when motion is reduced */
@@ -1018,6 +1032,173 @@ textarea,
 .dropdown,
 [role="menu"] {
   transition-duration: var(--transition-slow);
+}
+
+/* ===============================================
+   PAGE TRANSITION ANIMATIONS
+   Fade + slide-up entrance for route changes.
+   Motion-safe only — no animation when reduced.
+   =============================================== */
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: none; /* Default: no animation (reduced motion safe) */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-fade-in var(--transition-normal) var(--ease-out) both;
+  }
+}
+
+/* Respect app-level reduce-motion class */
+.reduce-motion .page-enter {
+  animation: none !important;
+}
+
+/* ===============================================
+   INTERACTIVE FEEDBACK ANIMATIONS
+   Micro-interactions for buttons, cards, and links.
+   All gated behind motion-safe / prefers-reduced-motion.
+   =============================================== */
+
+/* Button press feedback — subtle scale-down on active */
+@media (prefers-reduced-motion: no-preference) {
+  .interactive-press {
+    transition: transform var(--transition-fast) var(--ease-standard);
+  }
+  .interactive-press:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Card hover lift — subtle elevation on hover */
+@media (prefers-reduced-motion: no-preference) {
+  .hover-lift {
+    transition: transform var(--transition-fast) var(--ease-out),
+                box-shadow var(--transition-fast) var(--ease-out);
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 10px -5px rgba(0, 0, 0, 0.05);
+  }
+  .hover-lift:active {
+    transform: translateY(0);
+  }
+}
+
+/* Focus ring glow — animated ring expansion on focus */
+@keyframes focus-ring-appear {
+  from {
+    box-shadow: 0 0 0 0px rgba(158, 90, 45, 0.4);
+  }
+  to {
+    box-shadow: 0 0 0 3px rgba(158, 90, 45, 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .focus-glow:focus-visible {
+    animation: focus-ring-appear var(--transition-fast) var(--ease-out) forwards;
+  }
+}
+
+/* Staggered fade-in for lists/grids of items */
+@keyframes stagger-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stagger-children > * {
+    animation: stagger-fade-in var(--transition-normal) var(--ease-out) both;
+  }
+  .stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+  .stagger-children > *:nth-child(2) { animation-delay: 50ms; }
+  .stagger-children > *:nth-child(3) { animation-delay: 100ms; }
+  .stagger-children > *:nth-child(4) { animation-delay: 150ms; }
+  .stagger-children > *:nth-child(5) { animation-delay: 200ms; }
+  .stagger-children > *:nth-child(6) { animation-delay: 250ms; }
+  .stagger-children > *:nth-child(n+7) { animation-delay: 300ms; }
+}
+
+/* Reduce-motion class override for interactive feedback */
+.reduce-motion .interactive-press,
+.reduce-motion .hover-lift,
+.reduce-motion .focus-glow,
+.reduce-motion .stagger-children > * {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+/* Skeleton shimmer — directional loading animation (replaces plain pulse) */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      rgb(234 228 219 / 0.6) 0%,
+      rgb(234 228 219 / 0.9) 40%,
+      rgb(234 228 219 / 0.6) 80%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s var(--ease-standard) infinite;
+  }
+
+  .dark .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      rgb(74 63 53 / 0.6) 0%,
+      rgb(74 63 53 / 0.9) 40%,
+      rgb(74 63 53 / 0.6) 80%
+    );
+    background-size: 200% 100%;
+  }
+}
+
+/* Fallback for reduced motion — static skeleton */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    background: rgb(234 228 219 / 0.7);
+    animation: none;
+  }
+  .dark .skeleton-shimmer {
+    background: rgb(74 63 53 / 0.7);
+  }
+}
+
+.reduce-motion .skeleton-shimmer {
+  animation: none !important;
+  background: rgb(234 228 219 / 0.7);
+}
+
+.dark .reduce-motion .skeleton-shimmer {
+  background: rgb(74 63 53 / 0.7);
 }
 
 /* ===============================================

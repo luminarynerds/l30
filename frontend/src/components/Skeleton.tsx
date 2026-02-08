@@ -29,6 +29,8 @@ interface SkeletonProps {
   variant?: 'text' | 'card' | 'avatar' | 'button' | 'image'
   /** Size for avatar and button variants */
   size?: 'sm' | 'md' | 'lg'
+  /** Animation style: 'pulse' (default) or 'shimmer' (directional sweep) */
+  animation?: 'pulse' | 'shimmer'
 }
 
 const variantClasses = {
@@ -62,15 +64,18 @@ export default function Skeleton({
   className,
   variant = 'text',
   size = 'md',
+  animation = 'pulse',
 }: SkeletonProps): React.ReactElement {
   const { t } = useTranslation()
   const baseClasses = clsx(
-    // Base styling
-    'bg-lsc-border dark:bg-earth-700',
-    // Only animate when motion is safe
-    'motion-safe:animate-pulse',
-    // Static when motion is reduced
-    'motion-reduce:animate-none',
+    // Animation style
+    animation === 'shimmer'
+      ? 'skeleton-shimmer'
+      : [
+          'bg-lsc-border dark:bg-earth-700',
+          'motion-safe:animate-pulse',
+          'motion-reduce:animate-none',
+        ],
     // Variant-specific classes
     variantClasses[variant],
     // Size classes for specific variants
