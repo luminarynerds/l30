@@ -47,5 +47,4 @@ class OrganizationFeatures(Base, TimestampMixin):
     # Extensible configuration JSON
     configuration = Column(JSONB, nullable=True, default=dict)
 
-    # Audit fields, server_default=func.now()), onupdate=func.now(), nullable=True)
     updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)

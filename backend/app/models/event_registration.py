@@ -8,7 +8,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RegistrationStatus(str, enum.Enum, TimestampMixin):
+class RegistrationStatus(str, enum.Enum):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
     WAITLISTED = "waitlisted"
@@ -28,6 +28,5 @@ class EventRegistration(Base):
     status = Column(String(20), default=RegistrationStatus.CONFIRMED.value, index=True)
     reminder_requested = Column(Boolean, default=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     event = relationship("Event", backref="registrations")

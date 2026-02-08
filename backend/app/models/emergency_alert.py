@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class EmergencyAlertType(str, Enum, TimestampMixin):
+class EmergencyAlertType(str, Enum):
     """Types of medical emergency alerts"""
     MEDICAL_EMERGENCY = "medical_emergency"  # General medical emergency
     CARDIAC_EVENT = "cardiac_event"  # Suspected heart attack, arrhythmia
@@ -56,7 +56,6 @@ class MedicalEmergencyAlert(Base):
     # Who needs help
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=True, index=True  # Nullable for non-patron emergencies (staff, visitor)
     )
 
     # Where is the emergency
@@ -66,7 +65,6 @@ class MedicalEmergencyAlert(Base):
     # Emergency classification
     emergency_type = Column(
         SQLEnum(EmergencyAlertType, name="emergency_type_enum", native_enum=False),
-        nullable=False, index=True
     )
     severity = Column(
         SQLEnum(EmergencyAlertSeverity, name="emergency_severity_enum", native_enum=False),
@@ -100,7 +98,6 @@ class MedicalEmergencyAlert(Base):
     aed_location_id = Column(Integer, ForeignKey("aed_locations.id", ondelete="SET NULL"), nullable=True)
     first_aid_kit_location_id = Column(Integer, ForeignKey("first_aid_kit_locations.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False, index=True)
     emergency_services_called_at = Column(DateTime(timezone=True), nullable=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -126,7 +123,6 @@ class StaffMedicalTraining(Base):
 
     staff_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, index=True, unique=True
     )
 
     # Training certifications
@@ -143,7 +139,6 @@ class StaffMedicalTraining(Base):
     available_for_emergency_response = Column(Boolean, default=True)
     medical_response_notes = Column(Text, nullable=True)  # e.g., "Available evenings/weekends only"
 
-    # Timestamps, server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     staff = relationship("User", backref="medical_training")
@@ -157,7 +152,6 @@ class PatronMedicalInfo(Base):
 
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, index=True, unique=True
     )
 
     # Critical medical information
@@ -195,7 +189,6 @@ class AEDLocation(Base):
 
     branch_id = Column(
         Integer, ForeignKey("branches.id", ondelete="CASCADE"),
-        nullable=False, index=True
     )
 
     location_description = Column(String(200), nullable=False)  # e.g., "Main entrance, left wall"
@@ -229,7 +222,6 @@ class FirstAidKitLocation(Base):
 
     branch_id = Column(
         Integer, ForeignKey("branches.id", ondelete="CASCADE"),
-        nullable=False, index=True
     )
 
     location_description = Column(String(200), nullable=False)  # e.g., "Behind front desk"

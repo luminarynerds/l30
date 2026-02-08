@@ -94,7 +94,6 @@ class Workflow(Base, TimestampMixin):
     created_by_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
     )
 
     # Trigger configuration
@@ -146,7 +145,6 @@ class WorkflowStep(Base, TimestampMixin):
     workflow_id = Column(
         Integer,
         ForeignKey("workflows.id", ondelete="CASCADE"),
-        nullable=False,
         index=True,
     )
     order = Column(Integer, nullable=False, default=0)
@@ -196,19 +194,16 @@ class WorkflowExecution(Base):
     workflow_id = Column(
         Integer,
         ForeignKey("workflows.id", ondelete="CASCADE"),
-        nullable=False,
         index=True,
     )
     triggered_by_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
     )
 
     # Timing
     triggered_at = Column(
         DateTime(timezone=True),
-        nullable=False,
         default=lambda: datetime.now(timezone.utc),
     )
     completed_at = Column(DateTime(timezone=True), nullable=True)
@@ -216,7 +211,6 @@ class WorkflowExecution(Base):
     # Status tracking
     status = Column(
         SQLEnum(ExecutionStatus),
-        nullable=False,
         default=ExecutionStatus.running,
     )
     current_step = Column(Integer, nullable=True)

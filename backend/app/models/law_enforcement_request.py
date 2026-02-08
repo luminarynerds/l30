@@ -31,7 +31,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RequestType(str, Enum, TimestampMixin):
+class RequestType(str, Enum):
     """Types of law enforcement requests for patron data."""
     SUBPOENA = "subpoena"
     WARRANT = "warrant"

@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ReviewModerationStatus(str, Enum, TimestampMixin):
+class ReviewModerationStatus(str, Enum):
     """Status of event review moderation."""
     PENDING = "PENDING"
     APPROVED = "APPROVED"
@@ -36,7 +36,6 @@ class EventReview(Base):
     moderation_status = Column(
         SQLEnum(ReviewModerationStatus, name="reviewmoderationstatus", create_type=False),
         default=ReviewModerationStatus.PENDING,
-        nullable=False,
         index=True
     )
     moderated_by = Column(String(255), nullable=True)  # Email of staff member who moderated

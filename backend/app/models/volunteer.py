@@ -33,7 +33,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class VolunteerApplicationStatus(str, Enum, TimestampMixin):
+class VolunteerApplicationStatus(str, Enum):
     """Status of volunteer application."""
     draft = "draft"
     submitted = "submitted"

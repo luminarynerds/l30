@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class FundStatus(str, enum.Enum, TimestampMixin):
+class FundStatus(str, enum.Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
     CLOSED = "closed"
@@ -156,7 +156,6 @@ class PurchaseOrder(Base, TimestampMixin):
     status = Column(
         SQLEnum(
             PurchaseOrderStatus, name="purchase_order_status_enum", native_enum=False
-        ),
         default=PurchaseOrderStatus.DRAFT,
         nullable=False,
         index=True,

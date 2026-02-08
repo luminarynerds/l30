@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PolicyType(str, Enum, TimestampMixin):
+class PolicyType(str, Enum):
     """Types of policies that can be acknowledged."""
     INTERNET_USE = "internet_use"
     COMPUTER_LAB = "computer_lab"
@@ -66,7 +66,6 @@ class InternetPolicyAcceptance(Base):
     # Patron who accepted (nullable for guest users)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True, index=True
     )
 
     # Session identifier for guest/anonymous tracking
@@ -75,7 +74,6 @@ class InternetPolicyAcceptance(Base):
     # Policy details
     policy_type = Column(
         SQLEnum(PolicyType, name="policytype", create_type=False),
-        nullable=False, index=True
     )
     policy_version = Column(String(50), nullable=False)
 
@@ -128,19 +126,16 @@ class FilterBypassRequest(Base):
     # Patron requesting bypass (must be adult)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, index=True
     )
 
     # Staff member who approved
     approved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=False, index=True
     )
 
     # Bypass details
     reason = Column(
         SQLEnum(BypassReason, name="bypassreason", create_type=False),
-        nullable=False
     )
     reason_details = Column(String(500), nullable=True)  # Additional context
 
@@ -148,7 +143,6 @@ class FilterBypassRequest(Base):
     status = Column(
         SQLEnum(BypassStatus, name="bypassstatus", create_type=False),
         default=BypassStatus.ACTIVE,
-        nullable=False, index=True
     )
 
     # Location
@@ -167,11 +161,9 @@ class FilterBypassRequest(Base):
     revoked_at = Column(DateTime(timezone=True), nullable=True)
     revoked_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     revocation_reason = Column(String(255), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="bypass_requests")
@@ -215,7 +207,6 @@ class ComputerSession(Base):
     # Patron (nullable for guest sessions)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True, index=True
     )
 
     # Session identification
@@ -225,7 +216,6 @@ class ComputerSession(Base):
     status = Column(
         SQLEnum(ComputerSessionStatus, name="computersessionstatus", create_type=False),
         default=ComputerSessionStatus.ACTIVE,
-        nullable=False, index=True
     )
 
     # Patron classification
@@ -239,13 +229,11 @@ class ComputerSession(Base):
     # Policy acceptance reference
     policy_acceptance_id = Column(
         Integer, ForeignKey("internet_policy_acceptances.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # Filter bypass reference (if applicable)
     active_bypass_id = Column(
         Integer, ForeignKey("filter_bypass_requests.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # Filtering status
@@ -264,14 +252,12 @@ class ComputerSession(Base):
     # Termination details
     terminated_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     termination_reason = Column(String(255), nullable=True)
 
     # Network info (hashed for privacy)
     ip_address = Column(String(45), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="computer_sessions")
@@ -338,7 +324,6 @@ class CIPAComplianceReport(Base):
     generated_at = Column(DateTime(timezone=True), server_default=func.now())
     generated_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # File storage

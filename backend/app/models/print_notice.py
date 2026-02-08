@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PrintNoticeType(str, Enum, TimestampMixin):
+class PrintNoticeType(str, Enum):
     """Types of print notices"""
     OVERDUE = "overdue"
     FINE = "fine"

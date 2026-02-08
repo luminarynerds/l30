@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class NotificationType(str, Enum, TimestampMixin):
+class NotificationType(str, Enum):
     """Types of notifications sent to patrons"""
 
     # Circulation notifications

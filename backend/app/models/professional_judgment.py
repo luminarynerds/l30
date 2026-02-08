@@ -32,7 +32,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class OverrideCategory(str, Enum, TimestampMixin):
+class OverrideCategory(str, Enum):
     """Categories of policy overrides."""
     immediate = "immediate"          # Safety, accommodation, de-escalation
     documented = "documented"        # Fine adjustments, circulation exceptions
@@ -181,7 +181,6 @@ class PolicyOverride(Base):
     # Classification
     category = Column(
         SQLEnum(OverrideCategory, name="override_category", create_type=False),
-        nullable=False, index=True
     )
     status = Column(
         SQLEnum(OverrideStatus, name="override_status", create_type=False),
@@ -191,7 +190,6 @@ class PolicyOverride(Base):
     # Outcome tracking
     outcome = Column(
         SQLEnum(ExceptionOutcome, name="exception_outcome", create_type=False),
-        nullable=True
     )
     outcome_notes = Column(Text, nullable=True)
 
@@ -207,7 +205,6 @@ class PolicyOverride(Base):
     # Financial impact (if applicable)
     financial_impact = Column(Float, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -256,7 +253,6 @@ class Committee(Base):
     focus_areas = Column(JSONB, default=list)  # Array of focus area strings
     expected_outcomes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     proposed_by = relationship("User", foreign_keys=[proposed_by_id])
@@ -299,7 +295,6 @@ class CommitteeMember(Base):
     # Contributions
     contributions_summary = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     committee = relationship("Committee", back_populates="members")
@@ -367,7 +362,6 @@ class StaffProject(Base):
     # Tags for categorization
     tags = Column(JSONB, default=list)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     lead = relationship("User", foreign_keys=[lead_id])
@@ -407,7 +401,6 @@ class PolicyFeedback(Base):
     # Feedback details
     feedback_type = Column(
         SQLEnum(PolicyFeedbackType, name="policy_feedback_type", create_type=False),
-        nullable=False, index=True
     )
     title = Column(String(300), nullable=False)
     content = Column(Text, nullable=False)
@@ -429,7 +422,6 @@ class PolicyFeedback(Base):
     led_to_change = Column(Boolean, default=False)
     change_description = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     submitted_by = relationship("User", foreign_keys=[submitted_by_id])
@@ -479,7 +471,6 @@ class StaffExpertise(Base):
     # Visibility
     is_public = Column(Boolean, default=True)  # Visible in staff directory
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -510,7 +501,6 @@ class ExpertiseRecognition(Base):
     # Recognition details
     recognition_type = Column(
         SQLEnum(RecognitionType, name="recognition_type", create_type=False),
-        nullable=False, index=True
     )
     title = Column(String(300), nullable=False)
     description = Column(Text, nullable=True)
@@ -526,7 +516,6 @@ class ExpertiseRecognition(Base):
     event_date = Column(DateTime(timezone=True), nullable=True)
     external_url = Column(String(500), nullable=True)  # Link to publication, presentation, etc.
 
-    # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -574,7 +563,6 @@ class ProfessionalDevelopmentPlan(Base):
     last_review_date = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)  # Staff's own notes from review
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -605,11 +593,9 @@ class ProfessionalDevelopmentActivity(Base):
     description = Column(Text, nullable=True)
     activity_type = Column(
         SQLEnum(DevelopmentActivityType, name="dev_activity_type", create_type=False),
-        nullable=False, index=True
     )
     category = Column(
         SQLEnum(DevelopmentCategory, name="dev_category", create_type=False),
-        nullable=False
     )
 
     # Scheduling
@@ -631,7 +617,6 @@ class ProfessionalDevelopmentActivity(Base):
     external_url = Column(String(500), nullable=True)
     certificate_earned = Column(Boolean, default=False)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     plan = relationship("ProfessionalDevelopmentPlan", back_populates="activities")

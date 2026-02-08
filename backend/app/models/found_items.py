@@ -24,7 +24,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class FoundItemStatus(str, enum.Enum, TimestampMixin):
+class FoundItemStatus(str, enum.Enum):
     """Status of a found item record."""
     LOGGED = "logged"  # Staff logged the found item
     WAITING_CLAIM = "waiting_claim"  # Waiting for patron to claim
@@ -91,7 +91,6 @@ class FoundItem(Base):
     storage_location_id = Column(
         Integer,
         ForeignKey("found_item_storage_locations.id", ondelete="SET NULL"),
-        nullable=True,
     )
     secure_storage_flag = Column(Boolean, default=False)  # For valuable items
     estimated_value = Column(Numeric(10, 2), nullable=True)
@@ -100,7 +99,6 @@ class FoundItem(Base):
     status = Column(
         SQLEnum(FoundItemStatus, name="found_item_status_enum", native_enum=False),
         default=FoundItemStatus.LOGGED,
-        nullable=False,
     )
 
     # Retention and disposition
@@ -108,7 +106,6 @@ class FoundItem(Base):
     retention_end_date = Column(DateTime(timezone=True), nullable=False)
     disposal_method = Column(
         SQLEnum(DisposalMethod, name="disposal_method_enum", native_enum=False),
-        nullable=True,
     )
     disposed_at = Column(DateTime(timezone=True), nullable=True)
     disposal_notes = Column(Text, nullable=True)
@@ -118,7 +115,6 @@ class FoundItem(Base):
     staff_notes = Column(Text, nullable=True)
     logged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
     storage_moved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -159,7 +155,6 @@ class FoundItemPhoto(Base):
     found_item_id = Column(
         Integer,
         ForeignKey("found_items.id", ondelete="CASCADE"),
-        nullable=False,
         index=True,
     )
 
@@ -172,7 +167,6 @@ class FoundItemPhoto(Base):
     # Metadata
     photo_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
     uploaded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
@@ -213,7 +207,6 @@ class FoundItemStorageLocation(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     items = relationship("FoundItem", back_populates="storage_location")
@@ -240,13 +233,11 @@ class FoundItemMatch(Base):
     found_item_id = Column(
         Integer,
         ForeignKey("found_items.id", ondelete="CASCADE"),
-        nullable=False,
         index=True,
     )
     lost_item_record_id = Column(
         Integer,
         ForeignKey("lost_item_records.id", ondelete="CASCADE"),
-        nullable=False,
         index=True,
     )
 
@@ -254,7 +245,6 @@ class FoundItemMatch(Base):
     confidence_level = Column(
         SQLEnum(MatchConfidenceLevel, name="match_confidence_level_enum", native_enum=False),
         default=MatchConfidenceLevel.MEDIUM,
-        nullable=False,
     )
     match_score = Column(Numeric(5, 2), nullable=False)  # 0-100 percentage
 
@@ -270,7 +260,6 @@ class FoundItemMatch(Base):
     patron_notified = Column(Boolean, default=False)
     patron_notified_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Who confirmed/rejected the match
     confirmed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
@@ -303,14 +292,12 @@ class FoundItemClaimVerification(Base):
     found_item_id = Column(
         Integer,
         ForeignKey("found_items.id", ondelete="CASCADE"),
-        nullable=False,
         unique=True,
         index=True,
     )
     patron_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True,
     )
 
@@ -322,7 +309,6 @@ class FoundItemClaimVerification(Base):
     status = Column(
         SQLEnum(ClaimVerificationStatus, name="claim_verification_status_enum", native_enum=False),
         default=ClaimVerificationStatus.PENDING,
-        nullable=False,
     )
 
     # Identity verification
@@ -345,7 +331,6 @@ class FoundItemClaimVerification(Base):
     picked_up_at = Column(DateTime(timezone=True), nullable=True)
     picked_up_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     found_item = relationship("FoundItem", back_populates="claim")
