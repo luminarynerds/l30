@@ -14,12 +14,14 @@ import logging
 import secrets
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime
+
 from typing import Optional
 from collections import defaultdict, deque
 
 from fastapi import WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -626,7 +628,7 @@ rfid_ws_manager = RFIDWebSocketManager()
 
 def utc_now_iso() -> str:
     """Get current UTC time as ISO string."""
-    return datetime.now(timezone.utc).isoformat()
+    return utc_now().isoformat()
 
 
 # Helper functions for creating events

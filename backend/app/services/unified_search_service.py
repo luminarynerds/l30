@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.catalog import CatalogItem
 from ..models.overdrive import OverDriveCatalogLink
 from ..services.overdrive_service import OverDriveService, get_overdrive_service
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -194,7 +195,7 @@ class UnifiedSearchService:
         Returns:
             UnifiedSearchResponse with merged results
         """
-        start_time = datetime.utcnow()
+        start_time = utc_now()
 
         # Default to all sources
         if sources is None:
@@ -241,7 +242,7 @@ class UnifiedSearchService:
         total = len(all_results)
         paginated = all_results[offset : offset + limit]
 
-        elapsed_ms = (datetime.utcnow() - start_time).total_seconds() * 1000
+        elapsed_ms = (utc_now() - start_time).total_seconds() * 1000
 
         return UnifiedSearchResponse(
             query=query,

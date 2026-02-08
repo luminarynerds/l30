@@ -16,6 +16,7 @@ from app.models.task_batching import (
     TaskBatchSuggestion,
     TaskBatchType,
 )
+from app.core.datetime_utils import utc_now
 
 
 class TaskBatchingService:
@@ -80,7 +81,7 @@ class TaskBatchingService:
                 timing_hint="Before shift starts or during quiet period",
                 prerequisites={"printer_access": True, "hold_list_updated": True},
                 created_by_id=staff_id,
-                expires_at=datetime.utcnow() + timedelta(hours=4),
+                expires_at=utc_now() + timedelta(hours=4),
             )
             db.add(suggestion)
             suggestions.append(suggestion)
@@ -102,7 +103,7 @@ class TaskBatchingService:
                 timing_hint="After morning rush",
                 prerequisites={"returns_sorted": True},
                 created_by_id=staff_id,
-                expires_at=datetime.utcnow() + timedelta(hours=3),
+                expires_at=utc_now() + timedelta(hours=3),
             )
             db.add(suggestion)
             suggestions.append(suggestion)
@@ -124,7 +125,7 @@ class TaskBatchingService:
                 timing_hint="During administrative time",
                 prerequisites={"id_scanner_available": True, "card_stock_sufficient": True},
                 created_by_id=staff_id,
-                expires_at=datetime.utcnow() + timedelta(hours=6),
+                expires_at=utc_now() + timedelta(hours=6),
             )
             db.add(suggestion)
             suggestions.append(suggestion)
@@ -148,7 +149,7 @@ class TaskBatchingService:
             raise ValueError("Suggestion not found")
 
         suggestion.is_accepted = True
-        suggestion.accepted_at = datetime.utcnow()
+        suggestion.accepted_at = utc_now()
         suggestion.accepted_by_id = staff_id
 
         await db.commit()
@@ -172,7 +173,7 @@ class TaskBatchingService:
 
         suggestion.is_active = False
         suggestion.is_dismissed = True
-        suggestion.dismissed_at = datetime.utcnow()
+        suggestion.dismissed_at = utc_now()
         suggestion.dismissed_reason = reason
 
         await db.commit()
@@ -201,7 +202,7 @@ class TaskBatchingService:
             suggestion_id=suggestion.id,
             staff_id=staff_id,
             batch_type=suggestion.batch_type,
-            started_at=datetime.utcnow(),
+            started_at=utc_now(),
             estimated_time_minutes=suggestion.estimated_time_minutes,
             tasks_attempted=suggestion.task_count,
         )
@@ -232,7 +233,7 @@ class TaskBatchingService:
             raise ValueError("Session not found")
 
         # Calculate metrics
-        session.completed_at = datetime.utcnow()
+        session.completed_at = utc_now()
         session.is_complete = True
         session.tasks_completed = tasks_completed
 

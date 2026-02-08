@@ -6,7 +6,7 @@ with equipment-specific rules (shorter loan periods, higher fines).
 """
 
 import logging
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Optional, Tuple
 
@@ -33,13 +33,9 @@ from app.models.equipment import (
 )
 from app.models.fine import Fine, FineStatus, FineType
 from app.models.user import User
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 # ============================================================================

@@ -22,6 +22,7 @@ from sqlalchemy import and_, select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.content_flag import ContentFlag, FlagType, FlagStatus, FlagAnalysisResult
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -317,7 +318,7 @@ class ContentFlaggingService:
         score = 0
 
         # Look for reviews from same user in last 30 days
-        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+        thirty_days_ago = utc_now() - timedelta(days=30)
 
         try:
             result = await db.execute(
@@ -416,7 +417,7 @@ class ContentFlaggingService:
                     }
                     for f in flags
                 },
-                "analysis_timestamp": datetime.utcnow().isoformat(),
+                "analysis_timestamp": utc_now().isoformat(),
                 "text_length": len(text),
                 "word_count": len(text.split())
             }
@@ -555,7 +556,7 @@ class ContentFlaggingService:
 
             flag.status = FlagStatus(status)
             flag.resolved_by = resolved_by
-            flag.resolved_at = datetime.utcnow()
+            flag.resolved_at = utc_now()
             flag.resolution_notes = resolution_notes
             flag.is_correct_flag = is_correct_flag
             flag.staff_feedback = staff_feedback
@@ -580,7 +581,7 @@ class ContentFlaggingService:
         days: int = 30
     ) -> float:
         """Calculate false positive rate for recent flags."""
-        cutoff_date = datetime.utcnow() - timedelta(days=days)
+        cutoff_date = utc_now() - timedelta(days=days)
 
         # Get total resolved flags
         total_result = await db.execute(

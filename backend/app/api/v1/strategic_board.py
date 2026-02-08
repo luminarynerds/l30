@@ -5,7 +5,7 @@ Handles board reports, analytics dashboards, and strategic plan metrics.
 Provides comprehensive views for board meetings and leadership review.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -18,6 +18,7 @@ from ...core.database import get_db
 from ...models.strategic import GoalStatus, PlanStatus, StrategicGoal, StrategicPlan
 from ...models.user import User
 from .auth import get_current_user, get_current_user_optional
+from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/strategic", tags=["strategic-board"])
 
@@ -327,7 +328,7 @@ async def get_analytics(
     recent_updates = recent_updates[:10]
 
     # Upcoming deadlines (within next 30 days)
-    now = datetime.utcnow()
+    now = utc_now()
     upcoming_deadlines = []
     for g in goals:
         if g.target_date and g.status not in ["completed", GoalStatus.COMPLETED]:
@@ -495,7 +496,7 @@ async def get_board_report(
 
     # Areas of concern (at-risk and delayed goals)
     areas_of_concern = []
-    now = datetime.utcnow()
+    now = utc_now()
     for g in goals:
         if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]:
             areas_of_concern.append(f"At Risk: {g.title} - {g.progress}% complete")
@@ -509,7 +510,7 @@ async def get_board_report(
                 )
 
     return BoardReportResponse(
-        generated_at=datetime.utcnow(),
+        generated_at=utc_now(),
         plan_id=plan.id,
         plan_title=plan.title,
         plan_period=f"{plan.period_start.year}-{plan.period_end.year}",

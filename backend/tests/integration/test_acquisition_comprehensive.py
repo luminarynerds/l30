@@ -56,6 +56,7 @@ from app.schemas.edi import (
     VendorEDIProfileCreate,
     EDIInvoiceLineItem,
 )
+from app.core.datetime_utils import utc_now
 
 
 # ============================================================================
@@ -510,7 +511,7 @@ async def test_po_submission_workflow(test_db, test_staff, test_director, acquis
     # Approve
     po.status = PurchaseOrderStatus.APPROVED
     po.approved_by_id = test_director.id
-    po.approved_at = datetime.utcnow()
+    po.approved_at = utc_now()
     await test_db.commit()
     await test_db.refresh(po)
 
@@ -703,7 +704,7 @@ async def test_po_partial_receipt(test_db, test_staff, test_director, acquisitio
         status=PurchaseOrderStatus.APPROVED,
         created_by_id=test_staff.id,
         approved_by_id=test_director.id,
-        approved_at=datetime.utcnow(),
+        approved_at=utc_now(),
     )
     test_db.add(po)
     await test_db.flush()
@@ -738,7 +739,7 @@ async def test_po_full_receipt(test_db, test_staff, test_director, acquisition_f
         status=PurchaseOrderStatus.APPROVED,
         created_by_id=test_staff.id,
         approved_by_id=test_director.id,
-        approved_at=datetime.utcnow(),
+        approved_at=utc_now(),
     )
     test_db.add(po)
     await test_db.flush()
@@ -895,19 +896,19 @@ async def test_edi_transaction_status_flow(test_db, test_staff, vendor_edi_enabl
 
     # Transition: PENDING -> SENT
     transaction.status = EDITransactionStatus.SENT
-    transaction.sent_at = datetime.utcnow()
+    transaction.sent_at = utc_now()
     await test_db.commit()
     assert transaction.status == EDITransactionStatus.SENT
 
     # Transition: SENT -> ACKNOWLEDGED
     transaction.status = EDITransactionStatus.ACKNOWLEDGED
-    transaction.received_at = datetime.utcnow()
+    transaction.received_at = utc_now()
     await test_db.commit()
     assert transaction.status == EDITransactionStatus.ACKNOWLEDGED
 
     # Transition: ACKNOWLEDGED -> PROCESSED
     transaction.status = EDITransactionStatus.PROCESSED
-    transaction.processed_at = datetime.utcnow()
+    transaction.processed_at = utc_now()
     await test_db.commit()
     assert transaction.status == EDITransactionStatus.PROCESSED
 
@@ -932,8 +933,8 @@ async def test_edi_order_response_processing(test_db, vendor_edi_enabled, acquis
         interchange_control_number="V000000001",
         message_reference_number="1",
         status=EDITransactionStatus.PROCESSED,
-        received_at=datetime.utcnow(),
-        processed_at=datetime.utcnow(),
+        received_at=utc_now(),
+        processed_at=utc_now(),
     )
     test_db.add(transaction)
     await test_db.flush()
@@ -986,8 +987,8 @@ async def test_edi_invoice_creation(test_db, vendor_edi_enabled, acquisition_fun
         interchange_control_number="INV000001",
         message_reference_number="1",
         status=EDITransactionStatus.PROCESSED,
-        received_at=datetime.utcnow(),
-        processed_at=datetime.utcnow(),
+        received_at=utc_now(),
+        processed_at=utc_now(),
     )
     test_db.add(transaction)
     await test_db.flush()
@@ -1040,8 +1041,8 @@ async def test_edi_invoice_price_variance_detection(test_db, vendor_edi_enabled,
         interchange_control_number="INV000002",
         message_reference_number="1",
         status=EDITransactionStatus.PROCESSED,
-        received_at=datetime.utcnow(),
-        processed_at=datetime.utcnow(),
+        received_at=utc_now(),
+        processed_at=utc_now(),
     )
     test_db.add(transaction)
     await test_db.flush()
@@ -1095,8 +1096,8 @@ async def test_edi_invoice_variance_within_tolerance(test_db, vendor_edi_enabled
         interchange_control_number="INV000003",
         message_reference_number="1",
         status=EDITransactionStatus.PROCESSED,
-        received_at=datetime.utcnow(),
-        processed_at=datetime.utcnow(),
+        received_at=utc_now(),
+        processed_at=utc_now(),
     )
     test_db.add(transaction)
     await test_db.flush()
@@ -1152,8 +1153,8 @@ async def test_edi_invoice_variance_exceeds_tolerance(test_db, vendor_edi_enable
         interchange_control_number="INV000004",
         message_reference_number="1",
         status=EDITransactionStatus.PROCESSED,
-        received_at=datetime.utcnow(),
-        processed_at=datetime.utcnow(),
+        received_at=utc_now(),
+        processed_at=utc_now(),
     )
     test_db.add(transaction)
     await test_db.flush()
@@ -1209,8 +1210,8 @@ async def test_edi_invoice_dispute(test_db, vendor_edi_enabled, acquisition_fund
         interchange_control_number="INV000005",
         message_reference_number="1",
         status=EDITransactionStatus.PROCESSED,
-        received_at=datetime.utcnow(),
-        processed_at=datetime.utcnow(),
+        received_at=utc_now(),
+        processed_at=utc_now(),
     )
     test_db.add(transaction)
     await test_db.flush()
@@ -1332,8 +1333,8 @@ async def test_financial_accuracy_invoice_reconciliation(test_db, vendor_edi_ena
         interchange_control_number="INV000006",
         message_reference_number="1",
         status=EDITransactionStatus.PROCESSED,
-        received_at=datetime.utcnow(),
-        processed_at=datetime.utcnow(),
+        received_at=utc_now(),
+        processed_at=utc_now(),
     )
     test_db.add(transaction)
     await test_db.flush()
@@ -1389,8 +1390,8 @@ async def test_financial_accuracy_multiple_line_items_variance(test_db, vendor_e
         interchange_control_number="INV000007",
         message_reference_number="1",
         status=EDITransactionStatus.PROCESSED,
-        received_at=datetime.utcnow(),
-        processed_at=datetime.utcnow(),
+        received_at=utc_now(),
+        processed_at=utc_now(),
     )
     test_db.add(transaction)
     await test_db.flush()
@@ -1450,8 +1451,8 @@ async def test_financial_accuracy_tax_and_shipping_calculation(test_db, vendor_e
         interchange_control_number="INV000008",
         message_reference_number="1",
         status=EDITransactionStatus.PROCESSED,
-        received_at=datetime.utcnow(),
-        processed_at=datetime.utcnow(),
+        received_at=utc_now(),
+        processed_at=utc_now(),
     )
     test_db.add(transaction)
     await test_db.flush()
@@ -1628,7 +1629,7 @@ async def test_complete_acquisition_workflow(
     # 3. Approve PO
     po.status = PurchaseOrderStatus.APPROVED
     po.approved_by_id = test_director.id
-    po.approved_at = datetime.utcnow()
+    po.approved_at = utc_now()
     await test_db.commit()
 
     # 4. Create EDI transaction for order
@@ -1640,7 +1641,7 @@ async def test_complete_acquisition_workflow(
         interchange_control_number="000000100",
         message_reference_number="1",
         status=EDITransactionStatus.SENT,
-        sent_at=datetime.utcnow(),
+        sent_at=utc_now(),
     )
     test_db.add(transaction)
     await test_db.commit()
@@ -1685,8 +1686,8 @@ async def test_complete_acquisition_workflow(
         interchange_control_number="INV000100",
         message_reference_number="1",
         status=EDITransactionStatus.PROCESSED,
-        received_at=datetime.utcnow(),
-        processed_at=datetime.utcnow(),
+        received_at=utc_now(),
+        processed_at=utc_now(),
     )
     test_db.add(invoice_transaction)
     await test_db.flush()

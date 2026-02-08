@@ -29,6 +29,7 @@ from ..models.embeddings import (
 from ..models.catalog import CatalogItem
 from ..models.gutenberg import GutenbergBook
 from ..core.config import get_settings
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -394,7 +395,7 @@ class SemanticSearchService:
 
         metadata = await self._get_or_create_metadata(entity_type)
         metadata.status = "in_progress"
-        metadata.started_at = datetime.utcnow()
+        metadata.started_at = utc_now()
         await self.db.commit()
 
         try:
@@ -403,7 +404,7 @@ class SemanticSearchService:
 
             if total_items == 0:
                 metadata.status = "completed"
-                metadata.completed_at = datetime.utcnow()
+                metadata.completed_at = utc_now()
                 await self.db.commit()
                 return {
                     "entity_type": entity_type,
@@ -499,7 +500,7 @@ class SemanticSearchService:
                 await asyncio.sleep(0.2)
 
             metadata.status = "completed"
-            metadata.completed_at = datetime.utcnow()
+            metadata.completed_at = utc_now()
             await self.db.commit()
 
             return {
@@ -572,7 +573,7 @@ class SemanticSearchService:
         if existing:
             existing.embedding = embedding
             existing.is_generated = True
-            existing.generated_at = datetime.utcnow()
+            existing.generated_at = utc_now()
         else:
             new_emb = TextEmbedding(
                 entity_type=entity_type,
@@ -583,7 +584,7 @@ class SemanticSearchService:
                 embedding_model=self.embedding_model,
                 embedding_dimension=self.embedding_dimension,
                 is_generated=True,
-                generated_at=datetime.utcnow(),
+                generated_at=utc_now(),
                 source_collection=source_collection,
             )
             self.db.add(new_emb)
@@ -741,7 +742,7 @@ class SemanticSearchService:
             and_(
                 SemanticSearchCache.query_hash == query_hash,
                 SemanticSearchCache.search_type == search_type,
-                SemanticSearchCache.expires_at > datetime.utcnow(),
+                SemanticSearchCache.expires_at > utc_now(),
             )
         )
         result = await self.db.execute(stmt)
@@ -764,7 +765,7 @@ class SemanticSearchService:
             results_count=len(results.get("results", [])),
             results_json=results,
             search_time_ms=results.get("search_time_ms", 0),
-            expires_at=datetime.utcnow() + timedelta(hours=self.cache_ttl_hours),
+            expires_at=utc_now() + timedelta(hours=self.cache_ttl_hours),
         )
         self.db.add(cache)
         try:

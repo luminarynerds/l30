@@ -28,6 +28,7 @@ from app.services.found_item_service import (
     StorageLocationService,
     ClaimVerificationService,
 )
+from app.core.datetime_utils import utc_now
 
 
 class TestFoundItemService:
@@ -42,7 +43,7 @@ class TestFoundItemService:
             description="Blue denim jacket",
             category="jacket",
             location_found="circulation desk",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
             color="blue",
@@ -68,7 +69,7 @@ class TestFoundItemService:
             description="Red glasses",
             category="glasses",
             location_found="study room 3",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -90,7 +91,7 @@ class TestFoundItemService:
             description="Brown leather bag",
             category="bag",
             location_found="entrance",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -117,7 +118,7 @@ class TestFoundItemService:
                 description=f"Item {i}",
                 category="general",
                 location_found=f"location {i}",
-                date_found=datetime.utcnow(),
+                date_found=utc_now(),
                 found_by=test_user,
                 logged_by=test_user,
             )
@@ -139,7 +140,7 @@ class TestFoundItemService:
             category="jacket",
             color="blue",
             location_found="desk",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -149,7 +150,7 @@ class TestFoundItemService:
             category="scarf",
             color="red",
             location_found="shelf",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -174,7 +175,7 @@ class TestFoundItemService:
             description="Item with photo",
             category="general",
             location_found="desk",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -209,7 +210,7 @@ class TestFoundItemService:
             description="Item to move",
             category="general",
             location_found="desk",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -231,7 +232,7 @@ class TestFoundItemService:
             description="Item to dispose",
             category="general",
             location_found="desk",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -252,7 +253,7 @@ class TestFoundItemService:
         """Test that retention period is correctly calculated."""
         service = FoundItemService(test_db)
 
-        now = datetime.utcnow()
+        now = utc_now()
         found_item = await service.create_found_item(
             description="Item with retention",
             category="general",
@@ -342,7 +343,7 @@ class TestClaimVerificationService:
             description="Blue jacket",
             category="jacket",
             location_found="desk",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -370,7 +371,7 @@ class TestClaimVerificationService:
             description="Glasses",
             category="glasses",
             location_found="desk",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -401,7 +402,7 @@ class TestClaimVerificationService:
             description="Keys",
             category="keys",
             location_found="desk",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -437,7 +438,7 @@ class TestClaimVerificationService:
             description="Wallet",
             category="wallet",
             location_found="desk",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -477,7 +478,7 @@ class TestAutoMatching:
             reported_by_id=test_user.id,
             report_notes="Blue denim jacket with Levi's tag, size medium",
             last_known_location="circulation desk",
-            reported_at=datetime.utcnow(),
+            reported_at=utc_now(),
         )
         test_db.add(lost_item)
         await test_db.flush()
@@ -490,7 +491,7 @@ class TestAutoMatching:
             brand_or_label="Levi's",
             size="medium",
             location_found="circulation desk",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by=test_user,
             logged_by=test_user,
         )
@@ -518,7 +519,7 @@ class TestAutoMatching:
             patron_id=test_user.id,
             reported_by_id=test_user.id,
             report_notes="Red backpack, small size, leather, near front entrance",
-            reported_at=datetime.utcnow(),
+            reported_at=utc_now(),
         )
 
         # Create a matching found item
@@ -528,11 +529,11 @@ class TestAutoMatching:
             color="red",
             size="small",
             location_found="entrance",
-            date_found=datetime.utcnow(),
+            date_found=utc_now(),
             found_by_id=test_user.id,
             logged_by_id=test_user.id,
             retention_period_days=30,
-            retention_end_date=datetime.utcnow() + timedelta(days=30),
+            retention_end_date=utc_now() + timedelta(days=30),
         )
 
         # Calculate match score

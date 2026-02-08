@@ -28,6 +28,7 @@ from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
 from ..models.permission import RoleSettings
 from ..models.user import User
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -58,11 +59,6 @@ OVERDUE_FINE_PER_DAY = Decimal("0.00")  # No late fees - we're fine-free!
 # This is a soft block (not monetary) - returns item and privileges are restored
 # From time_config.circulation
 OVERDUE_CHECKOUT_PAUSE_DAYS = _time_config.circulation.overdue_suspension_days
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 def ensure_utc(dt: datetime) -> datetime:

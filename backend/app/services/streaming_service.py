@@ -42,6 +42,7 @@ from ..schemas.streaming import (
     StreamingUsageStatsResponse,
     UnifiedSearchResponse,
 )
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -167,7 +168,7 @@ class StreamingServiceManager:
             if value is not None and hasattr(config, key):
                 setattr(config, key, value)
 
-        config.updated_at = datetime.utcnow()
+        config.updated_at = utc_now()
         await self.db.flush()
         return config
 
@@ -200,7 +201,7 @@ class StreamingServiceManager:
         service_config_id: int,
     ) -> StreamingBudget | None:
         """Get the current active budget for a service."""
-        now = datetime.utcnow()
+        now = utc_now()
         current_year = now.year
         current_month = now.month
 
@@ -305,7 +306,7 @@ class StreamingServiceManager:
         if budget:
             budget.spent_amount += cost
             budget.current_checkouts += 1
-            budget.updated_at = datetime.utcnow()
+            budget.updated_at = utc_now()
 
     # =========================================================================
     # Patron Limit Management
@@ -337,10 +338,10 @@ class StreamingServiceManager:
 
         if limit:
             # Check if reset is needed
-            if limit.limit_reset_date <= datetime.utcnow():
+            if limit.limit_reset_date <= utc_now():
                 limit.current_month_checkouts = 0
                 limit.limit_reset_date = self._get_next_reset_date()
-                limit.updated_at = datetime.utcnow()
+                limit.updated_at = utc_now()
             return limit
 
         # Get default limit for user's role
@@ -376,7 +377,7 @@ class StreamingServiceManager:
 
     def _get_next_reset_date(self) -> datetime:
         """Calculate the next monthly reset date."""
-        now = datetime.utcnow()
+        now = utc_now()
         # Reset on the 1st of next month
         if now.month == 12:
             return datetime(now.year + 1, 1, 1)
@@ -405,7 +406,7 @@ class StreamingServiceManager:
         limit = await self.get_patron_limit(user_id, service_config_id)
         if limit:
             limit.current_month_checkouts += 1
-            limit.updated_at = datetime.utcnow()
+            limit.updated_at = utc_now()
 
     async def set_default_patron_limit(
         self,
@@ -426,7 +427,7 @@ class StreamingServiceManager:
 
         if default:
             default.monthly_limit = monthly_limit
-            default.updated_at = datetime.utcnow()
+            default.updated_at = utc_now()
         else:
             default = DefaultPatronStreamingLimit(
                 service_config_id=service_config_id,
@@ -533,8 +534,8 @@ class StreamingServiceManager:
             db_item.rating = content.rating
             db_item.is_available = content.is_available
             db_item.available_until = content.available_until
-            db_item.last_synced_at = datetime.utcnow()
-            db_item.updated_at = datetime.utcnow()
+            db_item.last_synced_at = utc_now()
+            db_item.updated_at = utc_now()
         else:
             # Create new
             db_item = StreamingCatalogItem(
@@ -722,8 +723,8 @@ class StreamingServiceManager:
 
         # Update checkout status regardless of external result
         checkout.status = StreamingCheckoutStatus.RETURNED
-        checkout.returned_at = datetime.utcnow()
-        checkout.updated_at = datetime.utcnow()
+        checkout.returned_at = utc_now()
+        checkout.updated_at = utc_now()
 
         await self.db.flush()
         return success
@@ -836,7 +837,7 @@ class StreamingServiceManager:
             .where(
                 and_(
                     StreamingCheckout.user_id == user.id,
-                    StreamingCheckout.checked_out_at >= datetime.utcnow() - timedelta(days=30),
+                    StreamingCheckout.checked_out_at >= utc_now() - timedelta(days=30),
                 )
             )
             .order_by(StreamingCheckout.checked_out_at.desc())
@@ -955,7 +956,7 @@ class StreamingServiceManager:
             raise StreamingServiceError("Streaming item not found")
 
         item.catalog_item_id = catalog_item_id
-        item.updated_at = datetime.utcnow()
+        item.updated_at = utc_now()
         await self.db.flush()
         return item
 
@@ -1025,9 +1026,9 @@ class StreamingServiceManager:
     ) -> StreamingDashboardStats:
         """Get dashboard statistics for staff."""
         if not start_date:
-            start_date = datetime.utcnow().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+            start_date = utc_now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         if not end_date:
-            end_date = datetime.utcnow()
+            end_date = utc_now()
 
         # Get checkouts in period
         result = await self.db.execute(
@@ -1329,7 +1330,7 @@ class StreamingServiceManager:
 
     async def expire_checkouts(self) -> int:
         """Mark expired checkouts as expired. Returns count of expired checkouts."""
-        now = datetime.utcnow()
+        now = utc_now()
 
         result = await self.db.execute(
             select(StreamingCheckout).where(

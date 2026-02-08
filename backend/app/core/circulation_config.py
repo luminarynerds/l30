@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from .time_config import TimeConfig
 # From financial_config - fine rate values
 from .financial_config import FinancialConfig
+from app.core.datetime_utils import utc_now
 
 
 # Loan period configuration (From time_config.circulation)
@@ -29,15 +30,6 @@ OVERDUE_FINE_PER_DAY = Decimal(str(FinancialConfig.FINE_BASE_DAILY_RATE))
 # Grace period (From time_config.circulation)
 OVERDUE_GRACE_HOURS = _time_config.circulation.overdue_grace_hours
 """Grace period in hours before overdue fines start accruing. From time_config configuration."""
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime.
-
-    Returns:
-        Timezone-aware datetime object representing current UTC time.
-    """
-    return datetime.now(timezone.utc)
 
 
 def ensure_utc(dt: datetime) -> datetime:

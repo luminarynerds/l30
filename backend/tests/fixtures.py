@@ -14,6 +14,7 @@ from app.core.security import hash_password
 from app.models.user import User, UserRole
 from app.models.catalog import CatalogItem, ItemStatus, ItemType
 from app.models.circulation import Checkout, Hold
+from app.core.datetime_utils import utc_now
 
 
 # ==================== Factory Fixtures ====================
@@ -243,14 +244,14 @@ class CirculationFactory:
     ) -> Checkout:
         """Create a checkout record."""
         if due_date is None:
-            due_date = datetime.utcnow() + timedelta(days=14)
+            due_date = utc_now() + timedelta(days=14)
 
         checkout = Checkout(
             user_id=user.id,
             catalog_item_id=item.id,
             status=status,
             due_date=due_date,
-            checked_out_at=datetime.utcnow(),
+            checked_out_at=utc_now(),
             **kwargs
         )
         db.add(checkout)
@@ -272,7 +273,7 @@ class CirculationFactory:
         **kwargs
     ) -> Checkout:
         """Create an overdue checkout."""
-        due_date = datetime.utcnow() - timedelta(days=days_overdue)
+        due_date = utc_now() - timedelta(days=days_overdue)
         return await CirculationFactory.create_checkout(
             db,
             user,
@@ -294,14 +295,13 @@ class CirculationFactory:
             user_id=user.id,
             catalog_item_id=item.id,
             position=position,
-            placed_at=datetime.utcnow(),
+            placed_at=utc_now(),
             **kwargs
         )
         db.add(hold)
         await db.commit()
         await db.refresh(hold)
         return hold
-
 
 
 # ==================== Composite Fixtures ====================

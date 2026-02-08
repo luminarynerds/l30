@@ -10,7 +10,7 @@ Provides endpoints for:
 - Unified patron account view
 """
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -53,16 +53,12 @@ from ...services.overdrive_service import (
     get_overdrive_service,
 )
 from .auth import get_current_user
+from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
 router = APIRouter(prefix="/overdrive", tags=["overdrive"])
-
-
-def utc_now() -> datetime:
-    """Get current UTC time as timezone-aware datetime."""
-    return datetime.now(timezone.utc)
 
 
 async def get_patron_token(
@@ -1251,7 +1247,6 @@ async def get_checkouts__checkout_id__return_status(
     return {"eligible": True, "reason": None}
 
 
-
 @router.get("/holds/{hold_id}")
 async def get_holds__hold_id_(
     hold_id: int,
@@ -1261,7 +1256,6 @@ async def get_holds__hold_id_(
     """Get /holds/{hold_id} information."""
     # TODO: Implement based on domain logic
     raise HTTPException(status_code=404, detail="Resource not found")
-
 
 
 @router.get("/holds/{hold_id}/suspend")
