@@ -153,6 +153,10 @@ class UserResponse(BaseModel):
     patron_type: str | None = None
     custom_fields: str | None = None
     photo_url: str | None = None
+    # Onboarding fields
+    onboarding_completed_at: datetime | None = None
+    onboarding_skipped: bool = False
+    home_branch_id: int | None = None
 
     class Config:
         from_attributes = True

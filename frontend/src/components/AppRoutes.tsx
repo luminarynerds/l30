@@ -253,6 +253,12 @@ const BoardPublicCommentsAdminPage = lazy(() => import('../pages/board/BoardPubl
 const PublicCommentsPage = lazy(() => import('../pages/board/PublicCommentsPage'))
 // Shift Swap Board
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
+// Patron Onboarding pages
+const OnboardingWelcomePage = lazy(() => import('../pages/onboarding/WelcomePage'))
+const OnboardingPreferencesPage = lazy(() => import('../pages/onboarding/PreferencesPage'))
+const OnboardingBranchPage = lazy(() => import('../pages/onboarding/BranchPage'))
+const OnboardingTourPage = lazy(() => import('../pages/onboarding/TourPage'))
+const OnboardingCompletePage = lazy(() => import('../pages/onboarding/CompletePage'))
 
 // Skeleton-based loading fallback for code-split routes
 // Uses a stable layout to minimize CLS (Cumulative Layout Shift)
@@ -292,6 +298,13 @@ export default function AppRoutes(): React.ReactElement {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
+
+            {/* Patron onboarding flow (no layout — full-screen wizard) */}
+            <Route path="/onboarding/welcome" element={<RequireAuth><OnboardingWelcomePage /></RequireAuth>} />
+            <Route path="/onboarding/preferences" element={<RequireAuth><OnboardingPreferencesPage /></RequireAuth>} />
+            <Route path="/onboarding/branch" element={<RequireAuth><OnboardingBranchPage /></RequireAuth>} />
+            <Route path="/onboarding/tour" element={<RequireAuth><OnboardingTourPage /></RequireAuth>} />
+            <Route path="/onboarding/complete" element={<RequireAuth><OnboardingCompletePage /></RequireAuth>} />
 
             {/* Main routes with layout */}
             <Route element={<Layout />}>
