@@ -22,6 +22,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...models.volunteer import (
     AppreciationRecord, AvailabilityPreference, BackgroundCheck,
@@ -446,12 +447,7 @@ async def signup_for_shift(
     """Sign up for a volunteer shift."""
     try:
         # Get volunteer profile
-        volunteer_result = await db.execute(
-            select(Volunteer).where(Volunteer.user_id == current_user.id)
-        )
-        volunteer = volunteer_result.scalar_one_or_none()
-        if not volunteer:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer profile not found")
+        volunteer = await get_or_404(db, Volunteer, current_user.id, "Volunteer profile not found")
 
         signup = await ShiftService.signup_for_shift(
             db=db,

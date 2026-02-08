@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.strategic import GoalStatus, StrategicGoal, StrategicPlan
 from ...models.user import User
 from ...services.strategic_service import (
@@ -198,10 +199,7 @@ async def update_goal(
     """Update a strategic goal (staff/admin)."""
     require_staff(current_user)
 
-    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
-    goal = result.scalar_one_or_none()
-    if not goal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
+    goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
 
     update_data = goal_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -229,10 +227,7 @@ async def update_goal_progress_endpoint(
     """Record a progress update for a goal (staff/admin)."""
     require_staff(current_user)
 
-    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
-    goal = result.scalar_one_or_none()
-    if not goal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
+    goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
 
     # Update progress
     goal.progress = progress_data.progress
@@ -273,10 +268,7 @@ async def delete_goal(
     """Delete a strategic goal (admin only)."""
     require_admin(current_user)
 
-    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
-    goal = result.scalar_one_or_none()
-    if not goal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
+    goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
 
     await db.delete(goal)
     await db.commit()
@@ -295,10 +287,7 @@ async def reorder_goals(
     require_admin(current_user)
 
     # Verify plan exists
-    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
-    plan = result.scalar_one_or_none()
-    if not plan:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
+    plan = await get_or_404(db, StrategicPlan, plan_id, "Plan not found")
 
     # Update display_order for each goal
     for index, goal_id in enumerate(reorder_data.goal_ids):

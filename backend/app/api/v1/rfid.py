@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.rfid import (
     RFIDReader, RFIDReaderStatus, RFIDReaderType,
     RFIDTag, RFIDSession, RFIDSessionType, RFIDScan,
@@ -139,12 +140,7 @@ async def get_reader(
     """Get RFID reader details."""
     require_staff(current_user)
 
-    result = await db.execute(
-        select(RFIDReader).where(RFIDReader.id == reader_id)
-    )
-    reader = result.scalar_one_or_none()
-    if not reader:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reader not found")
+    reader = await get_or_404(db, RFIDReader, reader_id, "Reader not found")
     return reader
 
 
@@ -158,12 +154,7 @@ async def update_reader(
     """Update RFID reader configuration."""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(RFIDReader).where(RFIDReader.id == reader_id)
-    )
-    reader = result.scalar_one_or_none()
-    if not reader:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reader not found")
+    reader = await get_or_404(db, RFIDReader, reader_id, "Reader not found")
 
     update_data = reader_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -205,12 +196,7 @@ async def delete_reader(
     """Deactivate an RFID reader."""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(RFIDReader).where(RFIDReader.id == reader_id)
-    )
-    reader = result.scalar_one_or_none()
-    if not reader:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reader not found")
+    reader = await get_or_404(db, RFIDReader, reader_id, "Reader not found")
 
     reader.is_active = False
     await db.commit()

@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...services.tax_compliance_service import TaxComplianceService
 from ...services.indie_royalty_service_enhanced import EnhancedRoyaltyCalculationService
@@ -51,16 +52,7 @@ async def verify_tax_id(
     from ...models.indie_author import IndieAuthor
 
     # Check if user is an indie author
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
-    )
-    author = result.scalar_one_or_none()
-
-    if not author:
-        raise HTTPException(
-            status_code=404,
-            detail="You are not registered as an indie author"
-        )
+    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
 
     if tax_id_type not in ['ssn', 'ein', 'itin', 'foreign']:
         raise HTTPException(
@@ -100,16 +92,7 @@ async def sign_w9_form(
     """
     from ...models.indie_author import IndieAuthor
 
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
-    )
-    author = result.scalar_one_or_none()
-
-    if not author:
-        raise HTTPException(
-            status_code=404,
-            detail="You are not registered as an indie author"
-        )
+    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
 
     if not author.tax_id_verified_at:
         raise HTTPException(
@@ -157,16 +140,7 @@ async def get_compliance_status(
     """
     from ...models.indie_author import IndieAuthor
 
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
-    )
-    author = result.scalar_one_or_none()
-
-    if not author:
-        raise HTTPException(
-            status_code=404,
-            detail="You are not registered as an indie author"
-        )
+    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
 
     # Check backup withholding
     withholding_required, withholding_reason = await TaxComplianceService.check_backup_withholding_required(
@@ -224,16 +198,7 @@ async def get_1099_status(
     if tax_year is None:
         tax_year = datetime.now().year
 
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
-    )
-    author = result.scalar_one_or_none()
-
-    if not author:
-        raise HTTPException(
-            status_code=404,
-            detail="You are not registered as an indie author"
-        )
+    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
 
     should_file, total = await TaxComplianceService.check_1099_threshold(
         author.id, tax_year, db
@@ -307,9 +272,7 @@ async def enable_backup_withholding(
 
     from ...models.indie_author import IndieAuthor
 
-    author = await db.get(IndieAuthor, author_id)
-    if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+    author = await get_or_404(db, IndieAuthor, author_id, "Author not found")
 
     author.is_backup_withholding_applicable = True
     await db.commit()
@@ -343,9 +306,7 @@ async def disable_backup_withholding(
 
     from ...models.indie_author import IndieAuthor
 
-    author = await db.get(IndieAuthor, author_id)
-    if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+    author = await get_or_404(db, IndieAuthor, author_id, "Author not found")
 
     author.is_backup_withholding_applicable = False
     await db.commit()

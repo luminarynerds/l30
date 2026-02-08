@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models import CatalogItem, Favorite, ListItem, ReadingList, User
 from ...schemas.favorites import (FavoriteCreate, FavoriteResponse,
                                   ListItemCreate, ListItemResponse,
@@ -49,9 +50,7 @@ async def add_favorite(
 ):
     """Add a catalog item to favorites."""
     # Check if catalog item exists
-    item = await db.get(CatalogItem, data.catalog_item_id)
-    if not item:
-        raise HTTPException(status_code=404, detail="Catalog item not found")
+    item = await get_or_404(db, CatalogItem, data.catalog_item_id, "Catalog item not found")
 
     # Check if already favorited
     existing = await db.execute(
@@ -353,9 +352,7 @@ async def add_to_list(
         raise HTTPException(status_code=404, detail="List not found")
 
     # Check catalog item exists
-    item = await db.get(CatalogItem, data.catalog_item_id)
-    if not item:
-        raise HTTPException(status_code=404, detail="Catalog item not found")
+    item = await get_or_404(db, CatalogItem, data.catalog_item_id, "Catalog item not found")
 
     # Check if already in list
     existing = await db.execute(

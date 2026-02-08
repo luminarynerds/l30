@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 from ...core.authorization import check_fine_block, get_user_role_settings
 from ...core.cache import invalidate_catalog_cache
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus, FineType
@@ -1128,13 +1129,7 @@ async def get_hold_shelf_capacity(
     from ...models.multi_branch import Branch, BranchSettings
 
     # Get branch and its settings
-    result = await db.execute(
-        select(Branch).where(Branch.id == branch_id)
-    )
-    branch = result.scalar_one_or_none()
-
-    if not branch:
-        raise HTTPException(status_code=404, detail="Branch not found")
+    branch = await get_or_404(db, Branch, branch_id, "Branch not found")
 
     # Get branch settings or use defaults
     settings_result = await db.execute(

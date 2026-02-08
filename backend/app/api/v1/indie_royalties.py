@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...services.indie_royalty_service import RoyaltyCalculationService
 from .auth import get_current_user
@@ -40,16 +41,7 @@ async def get_author_earnings(
     from ...models.indie_author import IndieAuthor
     from sqlalchemy import select
 
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
-    )
-    author = result.scalar_one_or_none()
-
-    if not author:
-        raise HTTPException(
-            status_code=404,
-            detail="You are not registered as an indie author"
-        )
+    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
 
     earnings_data = await RoyaltyCalculationService.get_author_earnings_summary(
         author.id, db
@@ -70,16 +62,7 @@ async def get_earnings_by_ebook(
     from ...models.indie_author import IndieAuthor
     from sqlalchemy import select
 
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
-    )
-    author = result.scalar_one_or_none()
-
-    if not author:
-        raise HTTPException(
-            status_code=404,
-            detail="You are not registered as an indie author"
-        )
+    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
 
     earnings_by_ebook = await RoyaltyCalculationService.get_earnings_by_ebook(
         author.id, db
@@ -102,16 +85,7 @@ async def get_author_transactions(
     from ...models.indie_author import IndieAuthor, RoyaltyTransaction
     from sqlalchemy import select
 
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
-    )
-    author = result.scalar_one_or_none()
-
-    if not author:
-        raise HTTPException(
-            status_code=404,
-            detail="You are not registered as an indie author"
-        )
+    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
 
     transactions = await RoyaltyCalculationService.get_author_transactions(
         author.id, db, limit=limit, offset=offset

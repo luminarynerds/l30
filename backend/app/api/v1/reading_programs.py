@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.reading import (ReadingAchievement, ReadingLogEntry,
                                ReadingProgram, ReadingProgramType,
@@ -265,13 +266,7 @@ async def get_reading_program(
 ):
     """Get a specific reading program (public endpoint)."""
 
-    result = await db.execute(
-        select(ReadingProgram).where(ReadingProgram.id == program_id)
-    )
-    program = result.scalar_one_or_none()
-
-    if not program:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
+    program = await get_or_404(db, ReadingProgram, program_id, "Program not found")
 
     # Get stats
     reg_result = await db.execute(
@@ -311,13 +306,7 @@ async def update_reading_program(
     """Update a reading program (staff only)."""
     require_staff(current_user)
 
-    result = await db.execute(
-        select(ReadingProgram).where(ReadingProgram.id == program_id)
-    )
-    program = result.scalar_one_or_none()
-
-    if not program:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
+    program = await get_or_404(db, ReadingProgram, program_id, "Program not found")
 
     # Validate dates
     if program_update.end_date <= program_update.start_date:
@@ -367,13 +356,7 @@ async def delete_reading_program(
     """Delete a reading program (staff only)."""
     require_staff(current_user)
 
-    result = await db.execute(
-        select(ReadingProgram).where(ReadingProgram.id == program_id)
-    )
-    program = result.scalar_one_or_none()
-
-    if not program:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
+    program = await get_or_404(db, ReadingProgram, program_id, "Program not found")
 
     # Check if program has registrations
     reg_count_result = await db.execute(
@@ -516,13 +499,7 @@ async def register_for_program(
     """Register current user for a reading program."""
 
     # Check if program exists
-    program_result = await db.execute(
-        select(ReadingProgram).where(ReadingProgram.id == registration.program_id)
-    )
-    program = program_result.scalar_one_or_none()
-
-    if not program:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
+    program = await get_or_404(db, ReadingProgram, registration.program_id, "Program not found")
 
     if not program.is_active:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Program is not active")
@@ -683,13 +660,7 @@ async def create_log_entry(
         )
 
     # Get the program and validate it's still accepting entries
-    program_result = await db.execute(
-        select(ReadingProgram).where(ReadingProgram.id == registration.program_id)
-    )
-    program = program_result.scalar_one_or_none()
-
-    if not program:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
+    program = await get_or_404(db, ReadingProgram, registration.program_id, "Program not found")
 
     if not program.is_active:
         raise HTTPException(
@@ -763,13 +734,7 @@ async def get_program_progress(
     """Get detailed progress for a program registration."""
 
     # Get registration
-    reg_result = await db.execute(
-        select(ReadingRegistration).where(ReadingRegistration.id == registration_id)
-    )
-    registration = reg_result.scalar_one_or_none()
-
-    if not registration:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
+    registration = await get_or_404(db, ReadingRegistration, registration_id, "Registration not found")
 
     # Check access
     is_staff = current_user.role in [
@@ -880,13 +845,7 @@ async def get_program_leaderboard(
     Shows top participants ranked by reading activity.
     """
     # Get program
-    program_result = await db.execute(
-        select(ReadingProgram).where(ReadingProgram.id == program_id)
-    )
-    program = program_result.scalar_one_or_none()
-
-    if not program:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
+    program = await get_or_404(db, ReadingProgram, program_id, "Program not found")
 
     # Validate sort_by
     valid_sort = ["minutes", "books", "pages", "achievements"]
@@ -1047,13 +1006,7 @@ async def get_registration_streak(
     Tracks consecutive days of reading activity.
     """
     # Get registration
-    reg_result = await db.execute(
-        select(ReadingRegistration).where(ReadingRegistration.id == registration_id)
-    )
-    registration = reg_result.scalar_one_or_none()
-
-    if not registration:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
+    registration = await get_or_404(db, ReadingRegistration, registration_id, "Registration not found")
 
     # Check access
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -1155,13 +1108,7 @@ async def get_badge_progress(
     from ...services.reading_achievement_service import ReadingAchievementService
 
     # Get registration
-    reg_result = await db.execute(
-        select(ReadingRegistration).where(ReadingRegistration.id == registration_id)
-    )
-    registration = reg_result.scalar_one_or_none()
-
-    if not registration:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
+    registration = await get_or_404(db, ReadingRegistration, registration_id, "Registration not found")
 
     # Check access
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -1212,13 +1159,7 @@ async def create_log_entry_with_achievements(
         )
 
     # Get the program and validate it's still accepting entries
-    program_result = await db.execute(
-        select(ReadingProgram).where(ReadingProgram.id == registration.program_id)
-    )
-    program = program_result.scalar_one_or_none()
-
-    if not program:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
+    program = await get_or_404(db, ReadingProgram, registration.program_id, "Program not found")
 
     if not program.is_active:
         raise HTTPException(
@@ -1301,13 +1242,7 @@ async def join_reading_program(
     Takes only program_id and joins the authenticated user.
     """
     # Check if program exists
-    program_result = await db.execute(
-        select(ReadingProgram).where(ReadingProgram.id == request.program_id)
-    )
-    program = program_result.scalar_one_or_none()
-
-    if not program:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
+    program = await get_or_404(db, ReadingProgram, request.program_id, "Program not found")
 
     if not program.is_active:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Program is not active")
@@ -1566,13 +1501,7 @@ async def log_reading(
         )
 
     # Get the program and validate it's still accepting entries
-    program_result = await db.execute(
-        select(ReadingProgram).where(ReadingProgram.id == request.program_id)
-    )
-    program = program_result.scalar_one_or_none()
-
-    if not program:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Program not found")
+    program = await get_or_404(db, ReadingProgram, request.program_id, "Program not found")
 
     if not program.is_active:
         raise HTTPException(

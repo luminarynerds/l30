@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.sms import (
     normalize_phone_number,
     validate_phone_number,
@@ -957,13 +958,7 @@ async def get_sms_template(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid notification type")
 
-    result = await db.execute(
-        select(SMSTemplate).where(SMSTemplate.notification_type == type_enum)
-    )
-    t = result.scalar_one_or_none()
-
-    if not t:
-        raise HTTPException(status_code=404, detail="SMS template not found")
+    t = await get_or_404(db, SMSTemplate, type_enum, "SMS template not found")
 
     return {
         "notification_type": t.notification_type.value,

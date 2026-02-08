@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.board import (AgendaItem, BoardDocument, BoardMeeting,
                              BoardMember, BoardMinutes, BoardVote,
                              BoardVoteCast, MeetingActionItem,
@@ -76,10 +77,7 @@ async def get_board_members(
 @router.get("/members/{member_id}", response_model=BoardMemberResponse)
 async def get_board_member(member_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific board member."""
-    result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
-    member = result.scalar_one_or_none()
-    if not member:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Board member not found")
+    member = await get_or_404(db, BoardMember, member_id, "Board member not found")
     return member
 
 
@@ -102,10 +100,7 @@ async def get_public_meetings(
 @router.get("/meetings/{meeting_id}", response_model=BoardMeetingResponse)
 async def get_public_meeting(meeting_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific meeting."""
-    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
-    meeting = result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
     return meeting
 
 
@@ -198,10 +193,7 @@ async def delete_board_member_endpoint(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
-    result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
-    db_member = result.scalar_one_or_none()
-    if not db_member:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Board member not found")
+    db_member = await get_or_404(db, BoardMember, member_id, "Board member not found")
 
     await db.delete(db_member)
     await db.commit()
@@ -235,10 +227,7 @@ async def update_meeting(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
-    db_meeting = result.scalar_one_or_none()
-    if not db_meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     for key, value in meeting.model_dump(exclude_unset=True).items():
         setattr(db_meeting, key, value)
@@ -259,10 +248,7 @@ async def cancel_meeting(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
-    db_meeting = result.scalar_one_or_none()
-    if not db_meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     db_meeting.is_cancelled = True
     db_meeting.cancellation_reason = reason
@@ -281,10 +267,7 @@ async def delete_meeting(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
-    db_meeting = result.scalar_one_or_none()
-    if not db_meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     await db.delete(db_meeting)
     await db.commit()
@@ -303,12 +286,7 @@ async def add_agenda_item(
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
-    meeting_result = await db.execute(
-        select(BoardMeeting).where(BoardMeeting.id == meeting_id)
-    )
-    meeting = meeting_result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
     if meeting.is_cancelled:
         raise HTTPException(
             status_code=400, detail="Cannot add agenda items to a cancelled meeting"
@@ -335,12 +313,7 @@ async def create_minutes(
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
-    meeting_result = await db.execute(
-        select(BoardMeeting).where(BoardMeeting.id == meeting_id)
-    )
-    meeting = meeting_result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
     if meeting.is_cancelled:
         raise HTTPException(
             status_code=400, detail="Cannot create minutes for a cancelled meeting"
@@ -391,12 +364,7 @@ async def approve_minutes(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
-    )
-    db_minutes = result.scalar_one_or_none()
-    if not db_minutes:
-        raise HTTPException(status_code=404, detail="Minutes not found")
+    db_minutes = await get_or_404(db, BoardMinutes, meeting_id, "Minutes not found")
 
     # Prevent re-approval
     if db_minutes.approved:
@@ -483,10 +451,7 @@ async def cast_vote(
         )
 
     # Check vote exists and is open
-    result = await db.execute(select(BoardVote).where(BoardVote.id == vote_id))
-    db_vote = result.scalar_one_or_none()
-    if not db_vote:
-        raise HTTPException(status_code=404, detail="Vote not found")
+    db_vote = await get_or_404(db, BoardVote, vote_id, "Vote not found")
     if db_vote.status != "open":
         raise HTTPException(status_code=400, detail="Vote is not open")
 
@@ -525,10 +490,7 @@ async def open_vote(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(select(BoardVote).where(BoardVote.id == vote_id))
-    db_vote = result.scalar_one_or_none()
-    if not db_vote:
-        raise HTTPException(status_code=404, detail="Vote not found")
+    db_vote = await get_or_404(db, BoardVote, vote_id, "Vote not found")
 
     # Validate vote state - can only open from upcoming
     if db_vote.status != "upcoming":
@@ -564,10 +526,7 @@ async def close_vote(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(select(BoardVote).where(BoardVote.id == vote_id))
-    db_vote = result.scalar_one_or_none()
-    if not db_vote:
-        raise HTTPException(status_code=404, detail="Vote not found")
+    db_vote = await get_or_404(db, BoardVote, vote_id, "Vote not found")
 
     # Validate vote state - must be open to close
     if db_vote.status != "open":
@@ -638,10 +597,7 @@ async def delete_vote(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(select(BoardVote).where(BoardVote.id == vote_id))
-    db_vote = result.scalar_one_or_none()
-    if not db_vote:
-        raise HTTPException(status_code=404, detail="Vote not found")
+    db_vote = await get_or_404(db, BoardVote, vote_id, "Vote not found")
 
     if db_vote.status == "closed":
         raise HTTPException(
@@ -685,12 +641,7 @@ async def publish_document(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(BoardDocument).where(BoardDocument.id == document_id)
-    )
-    db_doc = result.scalar_one_or_none()
-    if not db_doc:
-        raise HTTPException(status_code=404, detail="Document not found")
+    db_doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
 
     db_doc.status = "published"
     db_doc.published_date = datetime.now(timezone.utc)
@@ -710,12 +661,7 @@ async def archive_document(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(BoardDocument).where(BoardDocument.id == document_id)
-    )
-    db_doc = result.scalar_one_or_none()
-    if not db_doc:
-        raise HTTPException(status_code=404, detail="Document not found")
+    db_doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
 
     db_doc.status = "archived"
     db_doc.updated_at = datetime.now(timezone.utc)
@@ -733,12 +679,7 @@ async def delete_document(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(BoardDocument).where(BoardDocument.id == document_id)
-    )
-    db_doc = result.scalar_one_or_none()
-    if not db_doc:
-        raise HTTPException(status_code=404, detail="Document not found")
+    db_doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
 
     await db.delete(db_doc)
     await db.commit()
@@ -768,10 +709,7 @@ async def generate_meeting_brief(
             )
 
     # Verify meeting exists
-    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
-    meeting = result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     # Check for existing brief
     result = await db.execute(
@@ -846,12 +784,7 @@ async def delete_meeting_brief(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(BoardMeetingBrief).where(BoardMeetingBrief.meeting_id == meeting_id)
-    )
-    brief = result.scalar_one_or_none()
-    if not brief:
-        raise HTTPException(status_code=404, detail="Brief not found")
+    brief = await get_or_404(db, BoardMeetingBrief, meeting_id, "Brief not found")
 
     await db.delete(brief)
     await db.commit()
@@ -900,12 +833,7 @@ async def add_attendance_record(
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
-    meeting_result = await db.execute(
-        select(BoardMeeting).where(BoardMeeting.id == meeting_id)
-    )
-    meeting = meeting_result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
     if meeting.is_cancelled:
         raise HTTPException(
             status_code=400, detail="Cannot add attendance to a cancelled meeting"
@@ -1173,12 +1101,7 @@ async def create_action_item(
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
-    meeting_result = await db.execute(
-        select(BoardMeeting).where(BoardMeeting.id == meeting_id)
-    )
-    meeting = meeting_result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
     if meeting.is_cancelled:
         raise HTTPException(
             status_code=400, detail="Cannot add action items to a cancelled meeting"
@@ -1204,12 +1127,7 @@ async def get_action_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a specific action item details."""
-    result = await db.execute(
-        select(MeetingActionItem).where(MeetingActionItem.id == action_item_id)
-    )
-    db_action = result.scalar_one_or_none()
-    if not db_action:
-        raise HTTPException(status_code=404, detail="Action item not found")
+    db_action = await get_or_404(db, MeetingActionItem, action_item_id, "Action item not found")
     return db_action
 
 
@@ -1224,12 +1142,7 @@ async def update_action_item(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(
-        select(MeetingActionItem).where(MeetingActionItem.id == action_item_id)
-    )
-    db_action = result.scalar_one_or_none()
-    if not db_action:
-        raise HTTPException(status_code=404, detail="Action item not found")
+    db_action = await get_or_404(db, MeetingActionItem, action_item_id, "Action item not found")
 
     for key, value in action_item.model_dump(exclude_unset=True).items():
         setattr(db_action, key, value)
@@ -1256,12 +1169,7 @@ async def get_action_item_status(
     db: AsyncSession = Depends(get_db),
 ):
     """Get the current status of an action item."""
-    result = await db.execute(
-        select(MeetingActionItem).where(MeetingActionItem.id == action_item_id)
-    )
-    db_action = result.scalar_one_or_none()
-    if not db_action:
-        raise HTTPException(status_code=404, detail="Action item not found")
+    db_action = await get_or_404(db, MeetingActionItem, action_item_id, "Action item not found")
     return db_action
 
 
@@ -1273,12 +1181,7 @@ async def update_action_item_status(
     db: AsyncSession = Depends(get_db),
 ):
     """Update action item status with validation (staff/admin/assignee)."""
-    result = await db.execute(
-        select(MeetingActionItem).where(MeetingActionItem.id == action_item_id)
-    )
-    db_action = result.scalar_one_or_none()
-    if not db_action:
-        raise HTTPException(status_code=404, detail="Action item not found")
+    db_action = await get_or_404(db, MeetingActionItem, action_item_id, "Action item not found")
 
     # Check permissions - staff/admin or assignee can update status
     is_assignee = db_action.assigned_to_id == current_user.id
@@ -1324,12 +1227,7 @@ async def delete_action_item(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(
-        select(MeetingActionItem).where(MeetingActionItem.id == action_item_id)
-    )
-    db_action = result.scalar_one_or_none()
-    if not db_action:
-        raise HTTPException(status_code=404, detail="Action item not found")
+    db_action = await get_or_404(db, MeetingActionItem, action_item_id, "Action item not found")
 
     await db.delete(db_action)
     await db.commit()
@@ -1486,10 +1384,7 @@ async def post_meeting_notice(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
-    meeting = result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     if meeting.is_cancelled:
         raise HTTPException(
@@ -1543,10 +1438,7 @@ async def check_notice_compliance(
                 status_code=403, detail="Board member or staff access required"
             )
 
-    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
-    meeting = result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     compliance_issues = []
     is_compliant = True
@@ -1706,10 +1598,7 @@ async def publish_meeting_notice(
     if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
-    meeting = result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     if meeting.is_cancelled:
         raise HTTPException(
@@ -1749,10 +1638,7 @@ async def remove_posting_location(
     if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
-    meeting = result.scalar_one_or_none()
-    if not meeting:
-        raise HTTPException(status_code=404, detail="Meeting not found")
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     if meeting.notice_status == "published":
         raise HTTPException(

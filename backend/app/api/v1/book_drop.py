@@ -23,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.book_drop import (
     BookDrop, BookDropStatus, CheckInSession, CheckInSessionStatus,
     CheckInResult, CheckInResultStatus, CheckInStatistic,
@@ -1152,16 +1153,7 @@ async def resolve_claims_returned(
 
     try:
         # Get the check-in result
-        result_query = await db.execute(
-            select(CheckInResult).where(CheckInResult.id == result_id)
-        )
-        result = result_query.scalar_one_or_none()
-
-        if not result:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Check-in result not found"
-            )
+        result = await get_or_404(db, CheckInResult, result_id, "Check-in result not found")
 
         # Mark as resolved
         await service.mark_claims_returned_resolved(

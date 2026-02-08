@@ -33,6 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from .auth import get_current_user
 from ...core.rate_limit import limiter
 from ...models.bibframe import (
@@ -425,11 +426,7 @@ async def update_work(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a BIBFRAME Work."""
-    result = await db.execute(select(BibframeWork).where(BibframeWork.id == work_id))
-    work = result.scalar_one_or_none()
-
-    if not work:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Work not found")
+    work = await get_or_404(db, BibframeWork, work_id, "Work not found")
 
     update_data = work_data.model_dump(exclude_unset=True)
 
@@ -458,11 +455,7 @@ async def delete_work(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a BIBFRAME Work and all related data."""
-    result = await db.execute(select(BibframeWork).where(BibframeWork.id == work_id))
-    work = result.scalar_one_or_none()
-
-    if not work:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Work not found")
+    work = await get_or_404(db, BibframeWork, work_id, "Work not found")
 
     await db.delete(work)
     await db.commit()
@@ -949,13 +942,7 @@ async def get_subject(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a Subject with content negotiation."""
-    result = await db.execute(
-        select(BibframeSubject).where(BibframeSubject.id == subject_id)
-    )
-    subject = result.scalar_one_or_none()
-
-    if not subject:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subject not found")
+    subject = await get_or_404(db, BibframeSubject, subject_id, "Subject not found")
 
     return {
         "id": subject.id,
@@ -1030,12 +1017,7 @@ async def convert_marc_to_bibframe(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="MARC JSON not yet supported. Use MARC XML.")
     elif data.catalog_item_id:
         # Convert from existing catalog item
-        item_result = await db.execute(
-            select(CatalogItem).where(CatalogItem.id == data.catalog_item_id)
-        )
-        catalog_item = item_result.scalar_one_or_none()
-        if not catalog_item:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Catalog item not found")
+        catalog_item = await get_or_404(db, CatalogItem, data.catalog_item_id, "Catalog item not found")
         result = marc_to_bibframe_service.convert_catalog_item(catalog_item)
     else:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Provide marc_xml or catalog_item_id")
@@ -1280,13 +1262,7 @@ async def get_catalog_item_schema_org(
 
     Provides backward compatibility for the existing catalog system.
     """
-    result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == catalog_item_id)
-    )
-    item = result.scalar_one_or_none()
-
-    if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Catalog item not found")
+    item = await get_or_404(db, CatalogItem, catalog_item_id, "Catalog item not found")
 
     schema = schema_org_service.catalog_item_to_schema_org(item)
 

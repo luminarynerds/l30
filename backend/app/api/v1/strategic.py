@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.strategic import (GoalStatus, PlanStatus, StrategicAttachment,
                                  StrategicComment, StrategicGoal,
                                  StrategicGoalTemplate, StrategicMilestone,
@@ -515,10 +516,7 @@ async def activate_plan(
         active_plan.status = PlanStatus.ARCHIVED
 
     # Activate new plan
-    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
-    plan = result.scalar_one_or_none()
-    if not plan:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
+    plan = await get_or_404(db, StrategicPlan, plan_id, "Plan not found")
 
     plan.status = PlanStatus.ACTIVE
     plan.updated_at = datetime.now(timezone.utc)
@@ -536,10 +534,7 @@ async def delete_plan(
     """Delete a strategic plan (admin only, cannot delete active plans)."""
     require_admin(current_user)
 
-    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
-    plan = result.scalar_one_or_none()
-    if not plan:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
+    plan = await get_or_404(db, StrategicPlan, plan_id, "Plan not found")
 
     if plan.status == PlanStatus.ACTIVE:
         raise HTTPException(
@@ -630,10 +625,7 @@ async def update_goal(
     """Update a strategic goal (staff/admin)."""
     require_staff(current_user)
 
-    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
-    goal = result.scalar_one_or_none()
-    if not goal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
+    goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
 
     update_data = goal_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -661,10 +653,7 @@ async def update_goal_progress(
     """Record a progress update for a goal (staff/admin)."""
     require_staff(current_user)
 
-    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
-    goal = result.scalar_one_or_none()
-    if not goal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
+    goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
 
     # Update progress
     goal.progress = progress_data.progress
@@ -705,10 +694,7 @@ async def delete_goal(
     """Delete a strategic goal (admin only)."""
     require_admin(current_user)
 
-    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
-    goal = result.scalar_one_or_none()
-    if not goal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
+    goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
 
     await db.delete(goal)
     await db.commit()
@@ -731,10 +717,7 @@ async def reorder_goals(
     require_admin(current_user)
 
     # Verify plan exists
-    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
-    plan = result.scalar_one_or_none()
-    if not plan:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
+    plan = await get_or_404(db, StrategicPlan, plan_id, "Plan not found")
 
     # Update display_order for each goal
     for index, goal_id in enumerate(reorder_data.goal_ids):
@@ -999,12 +982,7 @@ async def update_milestone(
     """Update a milestone (staff/admin)."""
     require_staff(current_user)
 
-    result = await db.execute(
-        select(StrategicMilestone).where(StrategicMilestone.id == milestone_id)
-    )
-    milestone = result.scalar_one_or_none()
-    if not milestone:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Milestone not found")
+    milestone = await get_or_404(db, StrategicMilestone, milestone_id, "Milestone not found")
 
     update_data = milestone_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -1026,12 +1004,7 @@ async def delete_milestone(
     """Delete a milestone (admin only)."""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(StrategicMilestone).where(StrategicMilestone.id == milestone_id)
-    )
-    milestone = result.scalar_one_or_none()
-    if not milestone:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Milestone not found")
+    milestone = await get_or_404(db, StrategicMilestone, milestone_id, "Milestone not found")
 
     await db.delete(milestone)
     await db.commit()
@@ -1394,12 +1367,7 @@ async def list_templates(
 @router.get("/templates/{template_id}", response_model=TemplateResponse)
 async def get_template(template_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific goal template."""
-    result = await db.execute(
-        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
-    )
-    template = result.scalar_one_or_none()
-    if not template:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Template not found")
+    template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
     return template
 
 
@@ -1429,12 +1397,7 @@ async def update_template(
     """Update a goal template (admin only)."""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
-    )
-    template = result.scalar_one_or_none()
-    if not template:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Template not found")
+    template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
 
     update_data = template_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -1454,12 +1417,7 @@ async def delete_template(
     """Delete a goal template (admin only)."""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
-    )
-    template = result.scalar_one_or_none()
-    if not template:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Template not found")
+    template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
 
     await db.delete(template)
     await db.commit()
@@ -1573,10 +1531,7 @@ async def create_comment(
 ):
     """Create a comment on a goal (authenticated users)."""
     # Verify goal exists
-    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
-    goal = result.scalar_one_or_none()
-    if not goal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
+    goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
 
     # If parent_id is provided, verify parent comment exists and belongs to the same goal
     if comment_data.parent_id:
@@ -1704,12 +1659,7 @@ async def delete_comment(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a comment (owner or admin)."""
-    result = await db.execute(
-        select(StrategicComment).where(StrategicComment.id == comment_id)
-    )
-    comment = result.scalar_one_or_none()
-    if not comment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Comment not found")
+    comment = await get_or_404(db, StrategicComment, comment_id, "Comment not found")
 
     # Only owner or admin can delete
     if comment.user_id != current_user.id and current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
@@ -1894,12 +1844,7 @@ async def get_attachment(
     """Get an attachment (staff/admin)."""
     require_staff(current_user)
 
-    result = await db.execute(
-        select(StrategicAttachment).where(StrategicAttachment.id == attachment_id)
-    )
-    attachment = result.scalar_one_or_none()
-    if not attachment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Attachment not found")
+    attachment = await get_or_404(db, StrategicAttachment, attachment_id, "Attachment not found")
 
     return attachment
 
@@ -1913,12 +1858,7 @@ async def delete_attachment(
     """Delete an attachment (staff/admin)."""
     require_staff(current_user)
 
-    result = await db.execute(
-        select(StrategicAttachment).where(StrategicAttachment.id == attachment_id)
-    )
-    attachment = result.scalar_one_or_none()
-    if not attachment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Attachment not found")
+    attachment = await get_or_404(db, StrategicAttachment, attachment_id, "Attachment not found")
 
     # Try to delete the file from disk
     try:

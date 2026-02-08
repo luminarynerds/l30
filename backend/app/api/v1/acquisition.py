@@ -19,6 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -123,10 +124,7 @@ async def get_fund(
     """Get fund details"""
     require_staff(current_user)
 
-    result = await db.execute(select(Fund).where(Fund.id == fund_id))
-    fund = result.scalar_one_or_none()
-    if not fund:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fund not found")
+    fund = await get_or_404(db, Fund, fund_id, "Fund not found")
     return fund
 
 
@@ -140,10 +138,7 @@ async def update_fund(
     """Update a fund"""
     require_director(current_user)
 
-    result = await db.execute(select(Fund).where(Fund.id == fund_id))
-    fund = result.scalar_one_or_none()
-    if not fund:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fund not found")
+    fund = await get_or_404(db, Fund, fund_id, "Fund not found")
 
     # Prevent modifications to closed funds (except reopening by explicitly setting status)
     if fund.status == FundStatus.CLOSED:

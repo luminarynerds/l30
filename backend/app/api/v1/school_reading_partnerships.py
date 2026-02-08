@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.outreach import OutreachPartner, BulkCheckout, PartnershipTier
 from ...models.reading import (
@@ -96,10 +97,7 @@ async def create_shared_reading_list(
     require_staff(current_user)
 
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Create reading list
     reading_list = SharedReadingList(
@@ -132,10 +130,7 @@ async def list_school_reading_lists(
 ):
     """List all reading lists for a school."""
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Fetch reading lists
     conditions = [SharedReadingList.partner_id == school_id]
@@ -187,10 +182,7 @@ async def add_item_to_reading_list(
     require_teacher_or_staff(current_user)
 
     # Verify reading list exists
-    list_result = await db.execute(select(SharedReadingList).where(SharedReadingList.id == list_id))
-    reading_list = list_result.scalar_one_or_none()
-    if not reading_list:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading list not found")
+    reading_list = await get_or_404(db, SharedReadingList, list_id, "Reading list not found")
 
     # Create list item
     list_item = SharedReadingListItem(
@@ -260,10 +252,7 @@ async def create_school_badge(
     require_staff(current_user)
 
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Create badge
     badge = SchoolBadge(
@@ -293,10 +282,7 @@ async def list_school_badges(
 ):
     """List all badges for a school."""
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Fetch badges
     conditions = [SchoolBadge.partner_id == school_id]
@@ -339,10 +325,7 @@ async def get_teacher_dashboard(
     require_teacher_or_staff(current_user)
 
     # Get school
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Get reading programs for this school
     programs_result = await db.execute(
@@ -410,10 +393,7 @@ async def create_school_reading_program(
     require_staff(current_user)
 
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Create reading program tied to school
     program = ReadingProgram(
@@ -450,10 +430,7 @@ async def list_school_programs(
 ):
     """List all reading programs for a school."""
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Fetch programs
     conditions = [ReadingProgram.partner_id == school_id]
@@ -501,10 +478,7 @@ async def get_school_program_impact_report(
     require_staff(current_user)
 
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Get all programs for the school
     programs_result = await db.execute(
@@ -712,10 +686,7 @@ async def create_bulk_checkout_request_for_reading_program(
     require_teacher_or_staff(current_user)
 
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # If reading program specified, verify it exists
     program_id = checkout_data.get("program_id")
@@ -769,10 +740,7 @@ async def list_school_bulk_checkouts(
 ):
     """List all bulk checkout requests for a school."""
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Fetch bulk checkouts
     conditions = [BulkCheckout.partner_id == school_id]
@@ -813,12 +781,7 @@ async def get_program_book_recommendations(
     Integrates reading program info with shared reading lists.
     """
     # Get the bulk checkout
-    checkout_result = await db.execute(
-        select(BulkCheckout).where(BulkCheckout.id == checkout_id)
-    )
-    checkout = checkout_result.scalar_one_or_none()
-    if not checkout:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bulk checkout not found")
+    checkout = await get_or_404(db, BulkCheckout, checkout_id, "Bulk checkout not found")
 
     # Extract program ID from notes (if present)
     # In real implementation, you might want a foreign key relationship
@@ -966,10 +929,7 @@ async def get_school_partnership_tier(
 ):
     """Get partnership tier info for a school."""
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     tier = school.partnership_tier
     tier_details = TIER_BENEFITS.get(tier, TIER_BENEFITS["bronze"])
@@ -1003,10 +963,7 @@ async def upgrade_partnership_tier(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid tier")
 
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Update tier
     school.partnership_tier = new_tier
@@ -1032,10 +989,7 @@ async def get_school_tier_benefits(
 ):
     """Get details on benefits available at school's current tier."""
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
-    school = school_result.scalar_one_or_none()
-    if not school:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
+    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     tier = school.partnership_tier
     tier_details = TIER_BENEFITS.get(tier, TIER_BENEFITS["bronze"])
@@ -1119,11 +1073,7 @@ async def get_family_challenge(
     db: AsyncSession = Depends(get_db),
 ):
     """Get family reading challenge details."""
-    result = await db.execute(select(FamilyReadingChallenge).where(FamilyReadingChallenge.id == challenge_id))
-    challenge = result.scalar_one_or_none()
-
-    if not challenge:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Challenge not found")
+    challenge = await get_or_404(db, FamilyReadingChallenge, challenge_id, "Challenge not found")
 
     return challenge
 
@@ -1212,10 +1162,7 @@ async def distribute_take_home_bundle(
     require_staff(current_user)
 
     # Verify bundle exists
-    bundle_result = await db.execute(select(TakeHomeReadingBundle).where(TakeHomeReadingBundle.id == bundle_id))
-    bundle = bundle_result.scalar_one_or_none()
-    if not bundle:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bundle not found")
+    bundle = await get_or_404(db, TakeHomeReadingBundle, bundle_id, "Bundle not found")
 
     if bundle.copies_distributed >= bundle.copies_available:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No copies available for distribution")
@@ -1437,10 +1384,7 @@ async def register_for_consultation(
 ):
     """Register for a librarian consultation slot. Teacher enrollment."""
     # Verify slot exists
-    slot_result = await db.execute(select(LibrarianConsultationSlot).where(LibrarianConsultationSlot.id == slot_id))
-    slot = slot_result.scalar_one_or_none()
-    if not slot:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Slot not found")
+    slot = await get_or_404(db, LibrarianConsultationSlot, slot_id, "Slot not found")
 
     if slot.current_participants >= slot.max_participants:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Slot is full")

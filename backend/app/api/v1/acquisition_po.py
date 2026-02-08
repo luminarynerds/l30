@@ -20,6 +20,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.email import send_email
 from ...models.user import User, UserRole
 from ...schemas.acquisition import (
@@ -369,11 +370,7 @@ async def check_fund_budget(
     try:
         require_staff(current_user)
 
-        result = await db.execute(select(Fund).where(Fund.id == fund_id))
-        fund = result.scalar_one_or_none()
-
-        if not fund:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fund not found")
+        fund = await get_or_404(db, Fund, fund_id, "Fund not found")
 
         available = fund.available_amount
         order_total_decimal = Decimal(str(order_total))

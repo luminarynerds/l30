@@ -22,6 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.end_of_day import (
     EODTemplate, EODSession, EODTask, EODSecurityCheck, EODStatistics,
     EODTaskType, EODTaskStatus, EODSessionStatus, SecurityCheckType
@@ -231,13 +232,7 @@ async def get_session(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a specific EOD session with all tasks and status"""
-    session = await db.get(EODSession, session_id)
-
-    if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="EOD session not found"
-        )
+    session = await get_or_404(db, EODSession, session_id, "EOD session not found")
 
     # Reload with tasks
     await db.refresh(session, ["tasks"])
@@ -282,13 +277,7 @@ async def complete_session(
 
     Finalizes the session, calculates totals, and prepares for auto-logout.
     """
-    session = await db.get(EODSession, session_id)
-
-    if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="EOD session not found"
-        )
+    session = await get_or_404(db, EODSession, session_id, "EOD session not found")
 
     try:
         completed_session = await EndOfDayService.complete_session(db, session_id)
@@ -321,13 +310,7 @@ async def execute_task(
     Runs the task (e.g., generates holds pull list, sends notices, etc.)
     and updates its status. Most tasks complete automatically in seconds.
     """
-    task = await db.get(EODTask, task_id)
-
-    if not task:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Task not found"
-        )
+    task = await get_or_404(db, EODTask, task_id, "Task not found")
 
     try:
         await EndOfDayService.execute_task(db, task, current_user.id)
@@ -351,13 +334,7 @@ async def get_task(
     db: AsyncSession = Depends(get_db),
 ):
     """Get details of a specific task"""
-    task = await db.get(EODTask, task_id)
-
-    if not task:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Task not found"
-        )
+    task = await get_or_404(db, EODTask, task_id, "Task not found")
 
     return task
 
@@ -370,13 +347,7 @@ async def skip_task(
     db: AsyncSession = Depends(get_db),
 ):
     """Skip a task if not applicable"""
-    task = await db.get(EODTask, task_id)
-
-    if not task:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Task not found"
-        )
+    task = await get_or_404(db, EODTask, task_id, "Task not found")
 
     task.status = EODTaskStatus.SKIPPED
     task.skip_reason = reason
@@ -444,13 +415,7 @@ async def schedule_auto_logout(
     After all tasks complete, staff can set auto-logout to happen in
     N minutes, giving them time to review everything before being logged out.
     """
-    session = await db.get(EODSession, session_id)
-
-    if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="EOD session not found"
-        )
+    session = await get_or_404(db, EODSession, session_id, "EOD session not found")
 
     try:
         await EndOfDayService.schedule_auto_logout(db, session_id, logout_delay_minutes)

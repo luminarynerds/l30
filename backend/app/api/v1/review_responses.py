@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...models.review_response import (
     EventReviewResponse, StrainReviewResponse, IndieEbookReviewResponse,
@@ -67,12 +68,7 @@ async def create_event_review_response(
     Only the event author or library staff can create responses.
     """
     # Verify review exists
-    result = await db.execute(
-        select(EventReview).where(EventReview.id == review_id)
-    )
-    review = result.scalar_one_or_none()
-    if not review:
-        raise HTTPException(status_code=404, detail="Review not found")
+    review = await get_or_404(db, EventReview, review_id, "Review not found")
 
     # Check authorization - only staff or event organizer can respond
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -139,12 +135,7 @@ async def update_event_review_response(
 
     Only the response author or staff can update.
     """
-    result = await db.execute(
-        select(EventReviewResponse).where(EventReviewResponse.id == response_id)
-    )
-    response = result.scalar_one_or_none()
-    if not response:
-        raise HTTPException(status_code=404, detail="Response not found")
+    response = await get_or_404(db, EventReviewResponse, response_id, "Response not found")
 
     # Check authorization
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -172,12 +163,7 @@ async def delete_event_review_response(
 
     Only the response author or staff can delete.
     """
-    result = await db.execute(
-        select(EventReviewResponse).where(EventReviewResponse.id == response_id)
-    )
-    response = result.scalar_one_or_none()
-    if not response:
-        raise HTTPException(status_code=404, detail="Response not found")
+    response = await get_or_404(db, EventReviewResponse, response_id, "Response not found")
 
     # Check authorization
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -200,12 +186,7 @@ async def approve_event_review_response(
     db: AsyncSession = Depends(get_db)
 ):
     """Approve or reject a pending event review response."""
-    result = await db.execute(
-        select(EventReviewResponse).where(EventReviewResponse.id == response_id)
-    )
-    response = result.scalar_one_or_none()
-    if not response:
-        raise HTTPException(status_code=404, detail="Response not found")
+    response = await get_or_404(db, EventReviewResponse, response_id, "Response not found")
 
     response.moderation_status = (
         ResponseModerationStatus.APPROVED if approval_data.approved
@@ -242,12 +223,7 @@ async def create_strain_review_response(
     Only library staff can create responses.
     """
     # Verify review exists
-    result = await db.execute(
-        select(StrainReview).where(StrainReview.id == review_id)
-    )
-    review = result.scalar_one_or_none()
-    if not review:
-        raise HTTPException(status_code=404, detail="Review not found")
+    review = await get_or_404(db, StrainReview, review_id, "Review not found")
 
     # Check authorization - only staff can respond
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -314,12 +290,7 @@ async def update_strain_review_response(
 
     Only the response author or staff can update.
     """
-    result = await db.execute(
-        select(StrainReviewResponse).where(StrainReviewResponse.id == response_id)
-    )
-    response = result.scalar_one_or_none()
-    if not response:
-        raise HTTPException(status_code=404, detail="Response not found")
+    response = await get_or_404(db, StrainReviewResponse, response_id, "Response not found")
 
     # Check authorization
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -348,12 +319,7 @@ async def delete_strain_review_response(
 
     Only the response author or staff can delete.
     """
-    result = await db.execute(
-        select(StrainReviewResponse).where(StrainReviewResponse.id == response_id)
-    )
-    response = result.scalar_one_or_none()
-    if not response:
-        raise HTTPException(status_code=404, detail="Response not found")
+    response = await get_or_404(db, StrainReviewResponse, response_id, "Response not found")
 
     # Check authorization
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -377,12 +343,7 @@ async def approve_strain_review_response(
     db: AsyncSession = Depends(get_db)
 ):
     """Approve or reject a pending strain review response."""
-    result = await db.execute(
-        select(StrainReviewResponse).where(StrainReviewResponse.id == response_id)
-    )
-    response = result.scalar_one_or_none()
-    if not response:
-        raise HTTPException(status_code=404, detail="Response not found")
+    response = await get_or_404(db, StrainReviewResponse, response_id, "Response not found")
 
     response.moderation_status = (
         ResponseModerationStatus.APPROVED if approval_data.approved
@@ -495,12 +456,7 @@ async def update_indie_ebook_review_response(
 
     Only the response author or staff can update.
     """
-    result = await db.execute(
-        select(IndieEbookReviewResponse).where(IndieEbookReviewResponse.id == response_id)
-    )
-    response = result.scalar_one_or_none()
-    if not response:
-        raise HTTPException(status_code=404, detail="Response not found")
+    response = await get_or_404(db, IndieEbookReviewResponse, response_id, "Response not found")
 
     # Check authorization
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -528,12 +484,7 @@ async def delete_indie_ebook_review_response(
 
     Only the response author or staff can delete.
     """
-    result = await db.execute(
-        select(IndieEbookReviewResponse).where(IndieEbookReviewResponse.id == response_id)
-    )
-    response = result.scalar_one_or_none()
-    if not response:
-        raise HTTPException(status_code=404, detail="Response not found")
+    response = await get_or_404(db, IndieEbookReviewResponse, response_id, "Response not found")
 
     # Check authorization
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -556,12 +507,7 @@ async def approve_indie_ebook_review_response(
     db: AsyncSession = Depends(get_db)
 ):
     """Approve or reject a pending indie ebook review response."""
-    result = await db.execute(
-        select(IndieEbookReviewResponse).where(IndieEbookReviewResponse.id == response_id)
-    )
-    response = result.scalar_one_or_none()
-    if not response:
-        raise HTTPException(status_code=404, detail="Response not found")
+    response = await get_or_404(db, IndieEbookReviewResponse, response_id, "Response not found")
 
     response.moderation_status = (
         ResponseModerationStatus.APPROVED if approval_data.approved

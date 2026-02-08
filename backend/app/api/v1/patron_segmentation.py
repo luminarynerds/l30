@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.circulation import Checkout, CheckoutStatus
 from ...models.fine import Fine, FineStatus
@@ -312,11 +313,7 @@ async def update_tag(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a tag (admin only)."""
-    result = await db.execute(select(Tag).where(Tag.id == tag_id))
-    tag = result.scalar_one_or_none()
-
-    if not tag:
-        raise HTTPException(status_code=404, detail="Tag not found")
+    tag = await get_or_404(db, Tag, tag_id, "Tag not found")
 
     # Check for duplicate name if changing
     if tag_data.name and tag_data.name != tag.name:
@@ -363,11 +360,7 @@ async def delete_tag(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a custom tag (admin only). System tags cannot be deleted."""
-    result = await db.execute(select(Tag).where(Tag.id == tag_id))
-    tag = result.scalar_one_or_none()
-
-    if not tag:
-        raise HTTPException(status_code=404, detail="Tag not found")
+    tag = await get_or_404(db, Tag, tag_id, "Tag not found")
 
     if not tag.is_custom:
         raise HTTPException(
@@ -749,11 +742,7 @@ async def update_group(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a patron group."""
-    result = await db.execute(select(PatronGroup).where(PatronGroup.id == group_id))
-    group = result.scalar_one_or_none()
-
-    if not group:
-        raise HTTPException(status_code=404, detail="Group not found")
+    group = await get_or_404(db, PatronGroup, group_id, "Group not found")
 
     update_data = group_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -790,11 +779,7 @@ async def delete_group(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a patron group (admin only)."""
-    result = await db.execute(select(PatronGroup).where(PatronGroup.id == group_id))
-    group = result.scalar_one_or_none()
-
-    if not group:
-        raise HTTPException(status_code=404, detail="Group not found")
+    group = await get_or_404(db, PatronGroup, group_id, "Group not found")
 
     await db.delete(group)
     await db.commit()
@@ -835,10 +820,7 @@ async def add_group_member(
             )
 
     # Verify patron exists
-    patron_result = await db.execute(select(User).where(User.id == member_data.patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+    patron = await get_or_404(db, User, member_data.patron_id, "Patron not found")
 
     # Check if already a member
     existing = await db.execute(
@@ -983,10 +965,7 @@ async def get_group_stats(
 ):
     """Get statistics for a patron group."""
     # Verify group exists
-    group_result = await db.execute(select(PatronGroup).where(PatronGroup.id == group_id))
-    group = group_result.scalar_one_or_none()
-    if not group:
-        raise HTTPException(status_code=404, detail="Group not found")
+    group = await get_or_404(db, PatronGroup, group_id, "Group not found")
 
     # Get member IDs
     members_result = await db.execute(
@@ -1056,10 +1035,7 @@ async def send_group_message(
 ):
     """Send a message to all members of a group (placeholder for notification system)."""
     # Verify group exists
-    group_result = await db.execute(select(PatronGroup).where(PatronGroup.id == group_id))
-    group = group_result.scalar_one_or_none()
-    if not group:
-        raise HTTPException(status_code=404, detail="Group not found")
+    group = await get_or_404(db, PatronGroup, group_id, "Group not found")
 
     # Get member emails
     members_result = await db.execute(
@@ -1089,10 +1065,7 @@ async def export_group_members(
 ):
     """Export group member list with patron details."""
     # Verify group exists
-    group_result = await db.execute(select(PatronGroup).where(PatronGroup.id == group_id))
-    group = group_result.scalar_one_or_none()
-    if not group:
-        raise HTTPException(status_code=404, detail="Group not found")
+    group = await get_or_404(db, PatronGroup, group_id, "Group not found")
 
     # Get members with full patron info
     members_result = await db.execute(
@@ -1138,10 +1111,7 @@ async def get_patrons_by_tag(
 ):
     """Get all patrons with a specific tag."""
     # Verify tag exists
-    tag_result = await db.execute(select(Tag).where(Tag.id == tag_id))
-    tag = tag_result.scalar_one_or_none()
-    if not tag:
-        raise HTTPException(status_code=404, detail="Tag not found")
+    tag = await get_or_404(db, Tag, tag_id, "Tag not found")
 
     # Count total
     count_result = await db.execute(
@@ -1187,10 +1157,7 @@ async def get_patrons_by_group(
 ):
     """Get all patrons in a specific group."""
     # Verify group exists
-    group_result = await db.execute(select(PatronGroup).where(PatronGroup.id == group_id))
-    group = group_result.scalar_one_or_none()
-    if not group:
-        raise HTTPException(status_code=404, detail="Group not found")
+    group = await get_or_404(db, PatronGroup, group_id, "Group not found")
 
     # Count total
     count_result = await db.execute(

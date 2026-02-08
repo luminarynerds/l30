@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem
 from ...models.inventory import (AcquisitionSource, AuditScan, ConditionChange,
                                  DamageType, InventoryAudit, ItemCondition,
@@ -253,10 +254,7 @@ async def update_copy(
     """Update an item copy"""
     await require_staff(current_user)
 
-    result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
-    copy = result.scalar_one_or_none()
-    if not copy:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
+    copy = await get_or_404(db, ItemCopy, copy_id, "Copy not found")
 
     # Track if condition is being changed for audit trail
     update_data = copy_in.model_dump(exclude_unset=True)
@@ -319,10 +317,7 @@ async def withdraw_copy(
     """Withdraw an item copy from circulation"""
     await require_staff(current_user)
 
-    result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
-    copy = result.scalar_one_or_none()
-    if not copy:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
+    copy = await get_or_404(db, ItemCopy, copy_id, "Copy not found")
 
     # Capture previous condition before modifying
     previous_condition = copy.condition
@@ -373,10 +368,7 @@ async def repair_copy(
     """
     await require_staff(current_user)
 
-    result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
-    copy = result.scalar_one_or_none()
-    if not copy:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
+    copy = await get_or_404(db, ItemCopy, copy_id, "Copy not found")
 
     # Capture previous condition
     previous_condition = copy.condition
@@ -471,10 +463,7 @@ async def log_condition_change(
     """Log a condition change for an item copy"""
     await require_staff(current_user)
 
-    result = await db.execute(select(ItemCopy).where(ItemCopy.id == copy_id))
-    copy = result.scalar_one_or_none()
-    if not copy:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Copy not found")
+    copy = await get_or_404(db, ItemCopy, copy_id, "Copy not found")
 
     # Capture previous condition before modifying
     previous_condition = copy.condition

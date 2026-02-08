@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.gamification import Achievement, UserAchievement
 from ...models.reading import (ReadingExport, ReadingLog, ReadingLogStatus,
                                ReadingStats)
@@ -664,11 +665,7 @@ async def review_reading_log(
     """Approve or reject a reading log. Awards XP and checks badges on approval."""
     require_staff(current_user)
 
-    result = await db.execute(select(ReadingLog).where(ReadingLog.id == log_id))
-    log = result.scalar_one_or_none()
-
-    if not log:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading log not found")
+    log = await get_or_404(db, ReadingLog, log_id, "Reading log not found")
 
     if log.status != ReadingLogStatus.pending:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Log has already been reviewed")

@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.learning import Course, Enrollment, Lesson, LessonProgress, Module, ExternalResource, ExternalResourceEnrollment
 from ...models.user import User, UserRole
 from ...schemas.learning import (
@@ -276,11 +277,7 @@ async def get_course_prerequisites(
     - all_met: True if all prerequisites are completed
     - missing_count: Number of incomplete prerequisites
     """
-    result = await db.execute(select(Course).where(Course.id == course_id))
-    course = result.scalar_one_or_none()
-
-    if not course:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+    course = await get_or_404(db, Course, course_id, "Course not found")
 
     # Check if course is published or user is admin
     if not course.is_published and not (current_user and is_admin(current_user)):
@@ -363,11 +360,7 @@ async def update_course(
     if not is_admin(current_user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update courses")
 
-    result = await db.execute(select(Course).where(Course.id == course_id))
-    course = result.scalar_one_or_none()
-
-    if not course:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+    course = await get_or_404(db, Course, course_id, "Course not found")
 
     update_data = course_update.model_dump(exclude_unset=True)
 
@@ -415,11 +408,7 @@ async def delete_course(
     if not is_admin(current_user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete courses")
 
-    result = await db.execute(select(Course).where(Course.id == course_id))
-    course = result.scalar_one_or_none()
-
-    if not course:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+    course = await get_or_404(db, Course, course_id, "Course not found")
 
     await db.delete(course)
     await db.commit()
@@ -546,11 +535,7 @@ async def delete_module(
     if not is_admin(current_user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete modules")
 
-    result = await db.execute(select(Module).where(Module.id == module_id))
-    module = result.scalar_one_or_none()
-
-    if not module:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
+    module = await get_or_404(db, Module, module_id, "Module not found")
 
     await db.delete(module)
     await db.commit()
@@ -623,11 +608,7 @@ async def delete_lesson(
     if not is_admin(current_user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete lessons")
 
-    result = await db.execute(select(Lesson).where(Lesson.id == lesson_id))
-    lesson = result.scalar_one_or_none()
-
-    if not lesson:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found")
+    lesson = await get_or_404(db, Lesson, lesson_id, "Lesson not found")
 
     await db.delete(lesson)
     await db.commit()
@@ -811,13 +792,7 @@ async def get_external_resource(
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """Get a specific external resource."""
-    result = await db.execute(
-        select(ExternalResource).where(ExternalResource.id == resource_id)
-    )
-    resource = result.scalar_one_or_none()
-
-    if not resource:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
+    resource = await get_or_404(db, ExternalResource, resource_id, "Resource not found")
 
     # Check access level
     if current_user is None:
@@ -874,13 +849,7 @@ async def update_external_resource(
     if current_user.role != UserRole.ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update resources")
 
-    result = await db.execute(
-        select(ExternalResource).where(ExternalResource.id == resource_id)
-    )
-    resource = result.scalar_one_or_none()
-
-    if not resource:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
+    resource = await get_or_404(db, ExternalResource, resource_id, "Resource not found")
 
     update_data = resource_in.dict(exclude_unset=True)
     for field, value in update_data.items():
@@ -902,13 +871,7 @@ async def delete_external_resource(
     if current_user.role != UserRole.ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete resources")
 
-    result = await db.execute(
-        select(ExternalResource).where(ExternalResource.id == resource_id)
-    )
-    resource = result.scalar_one_or_none()
-
-    if not resource:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
+    resource = await get_or_404(db, ExternalResource, resource_id, "Resource not found")
 
     await db.delete(resource)
     await db.commit()

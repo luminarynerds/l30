@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.inventory import ItemCondition, DamageType
 from ...models.lost_damaged import (
     LostItemStatus, LostItemType,
@@ -1988,13 +1989,7 @@ async def get_lost_items_write_off_info(
     from ...models.lost_damaged import LostItemRecord
 
     # Get the lost item record
-    result = await db.execute(
-        select(LostItemRecord).where(LostItemRecord.id == record_id)
-    )
-    lost_record = result.scalar_one_or_none()
-
-    if not lost_record:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lost item record not found")
+    lost_record = await get_or_404(db, LostItemRecord, record_id, "Lost item record not found")
 
     can_write_off = lost_record.status.value in ["reported", "charged"]
 
