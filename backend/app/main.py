@@ -22,6 +22,7 @@ from .middleware.rate_limit_middleware import CategoryRateLimitMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
 from .services.sip2.server import init_sip2_server, shutdown_sip2_server
 from .services.rfid_websocket import rfid_ws_manager
+from .core.websocket import patron_ws_manager
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.exceptions import RequestValidationError
 
@@ -272,10 +273,33 @@ async def startup_event():
     await rfid_ws_manager.start_cleanup_task()
     logger.info("RFID WebSocket cleanup task started")
 
+    # Start patron notification WebSocket manager
+    await patron_ws_manager.start()
+    logger.info("Patron WebSocket manager started")
+
+    # Register event store notification subscribers for real-time WebSocket delivery
+    try:
+        from .infrastructure.event_store.store import EventStore
+        from .infrastructure.event_store.notification_subscriber import (
+            register_notification_subscribers,
+        )
+
+        event_store = EventStore()
+        register_notification_subscribers(event_store)
+        # Store on app state so services can access the same instance
+        app.state.event_store = event_store
+        logger.info("Event store notification subscribers registered")
+    except Exception as e:
+        logger.warning(f"Event store notification subscriber setup failed (non-fatal): {e}")
+
 
 @app.on_event("shutdown")
 async def shutdown_event():
     """Log application shutdown, stop scheduler, and dispose database connections."""
+    # Stop patron notification WebSocket manager
+    await patron_ws_manager.stop()
+    logger.info("Patron WebSocket manager stopped")
+
     # Stop RFID WebSocket cleanup task
     await rfid_ws_manager.stop_cleanup_task()
     logger.info("RFID WebSocket cleanup task stopped")
