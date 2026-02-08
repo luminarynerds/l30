@@ -6,8 +6,8 @@ Handles offline mode, data synchronization, emergency communications, and recove
 """
 from datetime import datetime, timedelta
 from typing import List, Optional, Dict, Any, Tuple
-from sqlalchemy.orm import Session
-from sqlalchemy import and_, or_, desc, func
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import and_, or_, desc, func, select
 
 from ..models import (
     OfflineMode, OfflineModeStatus, PaperBackupForm, PaperBackupSubmission,
@@ -27,8 +27,8 @@ class OfflineModeService:
     """Service for managing offline mode operations"""
 
     @staticmethod
-    def activate_offline_mode(
-        db: Session,
+    async def activate_offline_mode(
+        db: AsyncSession,
         reason: str,
         affected_services: List[str],
         affected_branches: Optional[List[int]],
@@ -48,20 +48,21 @@ class OfflineModeService:
             estimated_restoration_time=estimated_restoration
         )
         db.add(offline_mode)
-        db.commit()
-        db.refresh(offline_mode)
+        await db.flush()
+        await db.refresh(offline_mode)
         return offline_mode
 
     @staticmethod
-    def deactivate_offline_mode(
-        db: Session,
+    async def deactivate_offline_mode(
+        db: AsyncSession,
         offline_mode_id: int,
         deactivated_by_id: int
     ) -> OfflineMode:
         """Deactivate offline mode and prepare for sync"""
-        offline_mode = db.query(OfflineMode).filter(
-            OfflineMode.id == offline_mode_id
-        ).first()
+        result = await db.execute(
+            select(OfflineMode).where(OfflineMode.id == offline_mode_id)
+        )
+        offline_mode = result.scalars().first()
 
         if not offline_mode:
             raise ValueError(f"Offline mode {offline_mode_id} not found")
@@ -70,21 +71,24 @@ class OfflineModeService:
         offline_mode.deactivated_at = datetime.utcnow()
         offline_mode.deactivated_by_id = deactivated_by_id
 
-        db.commit()
-        db.refresh(offline_mode)
+        await db.flush()
+        await db.refresh(offline_mode)
         return offline_mode
 
     @staticmethod
-    def get_current_offline_mode(db: Session) -> Optional[OfflineMode]:
+    async def get_current_offline_mode(db: AsyncSession) -> Optional[OfflineMode]:
         """Get currently active offline mode"""
-        return db.query(OfflineMode).filter(
-            OfflineMode.status.in_([OfflineModeStatus.OFFLINE, OfflineModeStatus.DEGRADED])
-        ).order_by(desc(OfflineMode.activated_at)).first()
+        result = await db.execute(
+            select(OfflineMode)
+            .where(OfflineMode.status.in_([OfflineModeStatus.OFFLINE, OfflineModeStatus.DEGRADED]))
+            .order_by(desc(OfflineMode.activated_at))
+        )
+        return result.scalars().first()
 
     @staticmethod
-    def get_offline_mode_status(db: Session) -> Dict[str, Any]:
+    async def get_offline_mode_status(db: AsyncSession) -> Dict[str, Any]:
         """Get detailed offline mode status"""
-        current_mode = OfflineModeService.get_current_offline_mode(db)
+        current_mode = await OfflineModeService.get_current_offline_mode(db)
 
         if not current_mode:
             return {
@@ -94,17 +98,21 @@ class OfflineModeService:
             }
 
         # Count pending sync items
-        pending_sync_count = db.query(func.count(DataSyncQueue.id)).filter(
-            DataSyncQueue.status == "pending"
-        ).scalar()
+        pending_sync_count = (await db.execute(
+            select(func.count(DataSyncQueue.id)).where(
+                DataSyncQueue.status == "pending"
+            )
+        )).scalar()
 
         # Count paper submissions waiting for sync
-        paper_submissions_pending = db.query(func.count(PaperBackupSubmission.id)).filter(
-            and_(
-                PaperBackupSubmission.synced == False,
-                PaperBackupSubmission.created_at >= current_mode.activated_at
+        paper_submissions_pending = (await db.execute(
+            select(func.count(PaperBackupSubmission.id)).where(
+                and_(
+                    PaperBackupSubmission.synced == False,
+                    PaperBackupSubmission.created_at >= current_mode.activated_at
+                )
             )
-        ).scalar()
+        )).scalar()
 
         return {
             "is_offline": True,
@@ -124,8 +132,8 @@ class PaperBackupService:
     """Service for managing paper backup forms and submissions"""
 
     @staticmethod
-    def create_paper_form_template(
-        db: Session,
+    async def create_paper_form_template(
+        db: AsyncSession,
         form_type: str,
         form_name: str,
         form_template: str,
@@ -143,13 +151,13 @@ class PaperBackupService:
             signature_required=signature_required
         )
         db.add(form)
-        db.commit()
-        db.refresh(form)
+        await db.flush()
+        await db.refresh(form)
         return form
 
     @staticmethod
-    def submit_paper_form(
-        db: Session,
+    async def submit_paper_form(
+        db: AsyncSession,
         form_id: int,
         transaction_date: datetime,
         staff_initials: str,
@@ -161,7 +169,10 @@ class PaperBackupService:
         created_by_id: Optional[int] = None
     ) -> PaperBackupSubmission:
         """Submit a completed paper form"""
-        form = db.query(PaperBackupForm).filter(PaperBackupForm.id == form_id).first()
+        result = await db.execute(
+            select(PaperBackupForm).where(PaperBackupForm.id == form_id)
+        )
+        form = result.scalars().first()
 
         if not form:
             raise ValueError(f"Form template {form_id} not found")
@@ -179,38 +190,44 @@ class PaperBackupService:
             created_by_id=created_by_id
         )
         db.add(submission)
-        db.commit()
-        db.refresh(submission)
+        await db.flush()
+        await db.refresh(submission)
         return submission
 
     @staticmethod
-    def get_pending_paper_submissions(
-        db: Session,
+    async def get_pending_paper_submissions(
+        db: AsyncSession,
         form_type: Optional[str] = None,
         limit: int = 50
     ) -> List[PaperBackupSubmission]:
         """Get paper submissions waiting for sync"""
-        query = db.query(PaperBackupSubmission).filter(
+        stmt = select(PaperBackupSubmission).where(
             PaperBackupSubmission.synced == False
         )
 
         if form_type:
-            query = query.filter(PaperBackupSubmission.form_type == form_type)
+            stmt = stmt.where(PaperBackupSubmission.form_type == form_type)
 
-        return query.order_by(
+        stmt = stmt.order_by(
             PaperBackupSubmission.created_at
-        ).limit(limit).all()
+        ).limit(limit)
+
+        result = await db.execute(stmt)
+        return result.scalars().all()
 
     @staticmethod
-    def mark_submission_synced(
-        db: Session,
+    async def mark_submission_synced(
+        db: AsyncSession,
         submission_id: int,
         sync_resolution: str = "auto_accepted"
     ) -> PaperBackupSubmission:
         """Mark paper submission as synced"""
-        submission = db.query(PaperBackupSubmission).filter(
-            PaperBackupSubmission.id == submission_id
-        ).first()
+        result = await db.execute(
+            select(PaperBackupSubmission).where(
+                PaperBackupSubmission.id == submission_id
+            )
+        )
+        submission = result.scalars().first()
 
         if not submission:
             raise ValueError(f"Submission {submission_id} not found")
@@ -219,8 +236,8 @@ class PaperBackupService:
         submission.synced_at = datetime.utcnow()
         submission.sync_resolution = sync_resolution
 
-        db.commit()
-        db.refresh(submission)
+        await db.flush()
+        await db.refresh(submission)
         return submission
 
 
@@ -228,8 +245,8 @@ class DataSyncService:
     """Service for managing data synchronization"""
 
     @staticmethod
-    def queue_sync_item(
-        db: Session,
+    async def queue_sync_item(
+        db: AsyncSession,
         sync_source: str,
         entity_type: str,
         entity_data: Dict[str, Any],
@@ -247,39 +264,43 @@ class DataSyncService:
             created_by_id=created_by_id
         )
         db.add(sync_item)
-        db.commit()
-        db.refresh(sync_item)
+        await db.flush()
+        await db.refresh(sync_item)
         return sync_item
 
     @staticmethod
-    def get_pending_sync_items(
-        db: Session,
+    async def get_pending_sync_items(
+        db: AsyncSession,
         entity_type: Optional[str] = None,
         limit: int = 100
     ) -> List[DataSyncQueue]:
         """Get pending items for sync, ordered by priority"""
-        query = db.query(DataSyncQueue).filter(
+        stmt = select(DataSyncQueue).where(
             DataSyncQueue.status == "pending"
         )
 
         if entity_type:
-            query = query.filter(DataSyncQueue.entity_type == entity_type)
+            stmt = stmt.where(DataSyncQueue.entity_type == entity_type)
 
-        return query.order_by(
+        stmt = stmt.order_by(
             desc(DataSyncQueue.priority),
             DataSyncQueue.created_at
-        ).limit(limit).all()
+        ).limit(limit)
+
+        result = await db.execute(stmt)
+        return result.scalars().all()
 
     @staticmethod
-    def mark_sync_complete(
-        db: Session,
+    async def mark_sync_complete(
+        db: AsyncSession,
         sync_item_id: int,
         processed_by_id: Optional[int] = None
     ) -> DataSyncQueue:
         """Mark sync item as complete"""
-        sync_item = db.query(DataSyncQueue).filter(
-            DataSyncQueue.id == sync_item_id
-        ).first()
+        result = await db.execute(
+            select(DataSyncQueue).where(DataSyncQueue.id == sync_item_id)
+        )
+        sync_item = result.scalars().first()
 
         if not sync_item:
             raise ValueError(f"Sync item {sync_item_id} not found")
@@ -288,20 +309,21 @@ class DataSyncService:
         sync_item.processed_at = datetime.utcnow()
         sync_item.processed_by_id = processed_by_id
 
-        db.commit()
-        db.refresh(sync_item)
+        await db.flush()
+        await db.refresh(sync_item)
         return sync_item
 
     @staticmethod
-    def mark_sync_failed(
-        db: Session,
+    async def mark_sync_failed(
+        db: AsyncSession,
         sync_item_id: int,
         error_message: str
     ) -> DataSyncQueue:
         """Mark sync item as failed with retry logic"""
-        sync_item = db.query(DataSyncQueue).filter(
-            DataSyncQueue.id == sync_item_id
-        ).first()
+        result = await db.execute(
+            select(DataSyncQueue).where(DataSyncQueue.id == sync_item_id)
+        )
+        sync_item = result.scalars().first()
 
         if not sync_item:
             raise ValueError(f"Sync item {sync_item_id} not found")
@@ -313,23 +335,34 @@ class DataSyncService:
         if sync_item.retry_count >= sync_item.max_retries:
             sync_item.status = "failed"
 
-        db.commit()
-        db.refresh(sync_item)
+        await db.flush()
+        await db.refresh(sync_item)
         return sync_item
 
     @staticmethod
-    def get_sync_statistics(db: Session) -> Dict[str, Any]:
+    async def get_sync_statistics(db: AsyncSession) -> Dict[str, Any]:
         """Get synchronization statistics"""
-        total = db.query(func.count(DataSyncQueue.id)).scalar()
-        pending = db.query(func.count(DataSyncQueue.id)).filter(
-            DataSyncQueue.status == "pending"
-        ).scalar()
-        synced = db.query(func.count(DataSyncQueue.id)).filter(
-            DataSyncQueue.status == "synced"
-        ).scalar()
-        failed = db.query(func.count(DataSyncQueue.id)).filter(
-            DataSyncQueue.status == "failed"
-        ).scalar()
+        total = (await db.execute(
+            select(func.count(DataSyncQueue.id))
+        )).scalar()
+
+        pending = (await db.execute(
+            select(func.count(DataSyncQueue.id)).where(
+                DataSyncQueue.status == "pending"
+            )
+        )).scalar()
+
+        synced = (await db.execute(
+            select(func.count(DataSyncQueue.id)).where(
+                DataSyncQueue.status == "synced"
+            )
+        )).scalar()
+
+        failed = (await db.execute(
+            select(func.count(DataSyncQueue.id)).where(
+                DataSyncQueue.status == "failed"
+            )
+        )).scalar()
 
         return {
             "total_items": total,
@@ -344,8 +377,8 @@ class EmergencyContactService:
     """Service for managing emergency contact cascades"""
 
     @staticmethod
-    def create_cascade(
-        db: Session,
+    async def create_cascade(
+        db: AsyncSession,
         cascade_name: str,
         auto_trigger_events: List[str],
         message_template: str,
@@ -361,13 +394,13 @@ class EmergencyContactService:
             max_contact_levels=max_contact_levels
         )
         db.add(cascade)
-        db.commit()
-        db.refresh(cascade)
+        await db.flush()
+        await db.refresh(cascade)
         return cascade
 
     @staticmethod
-    def add_contact_to_cascade(
-        db: Session,
+    async def add_contact_to_cascade(
+        db: AsyncSession,
         cascade_id: int,
         level: int,
         contact_role: str,
@@ -379,9 +412,12 @@ class EmergencyContactService:
         retry_attempts: int = 2
     ) -> OperationContactCascade:
         """Add a contact to cascade"""
-        cascade = db.query(EmergencyContactCascade).filter(
-            EmergencyContactCascade.id == cascade_id
-        ).first()
+        result = await db.execute(
+            select(EmergencyContactCascade).where(
+                EmergencyContactCascade.id == cascade_id
+            )
+        )
+        cascade = result.scalars().first()
 
         if not cascade:
             raise ValueError(f"Cascade {cascade_id} not found")
@@ -399,21 +435,24 @@ class EmergencyContactService:
             order_index=level
         )
         db.add(contact)
-        db.commit()
-        db.refresh(contact)
+        await db.flush()
+        await db.refresh(contact)
         return contact
 
     @staticmethod
-    def execute_cascade(
-        db: Session,
+    async def execute_cascade(
+        db: AsyncSession,
         cascade_id: int,
         trigger_reason: str,
         initiated_by_id: int
     ) -> CascadeExecutionLog:
         """Execute emergency contact cascade"""
-        cascade = db.query(EmergencyContactCascade).filter(
-            EmergencyContactCascade.id == cascade_id
-        ).first()
+        result = await db.execute(
+            select(EmergencyContactCascade).where(
+                EmergencyContactCascade.id == cascade_id
+            )
+        )
+        cascade = result.scalars().first()
 
         if not cascade:
             raise ValueError(f"Cascade {cascade_id} not found")
@@ -426,8 +465,8 @@ class EmergencyContactService:
             total_contacts_to_reach=len(cascade.contacts)
         )
         db.add(execution_log)
-        db.commit()
-        db.refresh(execution_log)
+        await db.flush()
+        await db.refresh(execution_log)
 
         # Create notification records for each contact
         for contact in sorted(cascade.contacts, key=lambda c: c.level):
@@ -437,23 +476,26 @@ class EmergencyContactService:
             )
             db.add(notification)
 
-        db.commit()
+        await db.flush()
         return execution_log
 
     @staticmethod
-    def get_active_cascades(db: Session) -> List[EmergencyContactCascade]:
+    async def get_active_cascades(db: AsyncSession) -> List[EmergencyContactCascade]:
         """Get active cascades"""
-        return db.query(EmergencyContactCascade).filter(
-            EmergencyContactCascade.is_active == True
-        ).order_by(EmergencyContactCascade.cascade_name).all()
+        result = await db.execute(
+            select(EmergencyContactCascade)
+            .where(EmergencyContactCascade.is_active == True)
+            .order_by(EmergencyContactCascade.cascade_name)
+        )
+        return result.scalars().all()
 
 
 class BuildingClosureService:
     """Service for managing building closures"""
 
     @staticmethod
-    def create_closure(
-        db: Session,
+    async def create_closure(
+        db: AsyncSession,
         closure_reason: BuildingClosureReason,
         reason_details: str,
         closure_start: datetime,
@@ -475,20 +517,21 @@ class BuildingClosureService:
             created_by_id=created_by_id
         )
         db.add(closure)
-        db.commit()
-        db.refresh(closure)
+        await db.flush()
+        await db.refresh(closure)
         return closure
 
     @staticmethod
-    def notify_patrons(
-        db: Session,
+    async def notify_patrons(
+        db: AsyncSession,
         closure_id: int,
         message: str
     ) -> BuildingClosure:
         """Send patron notification about closure"""
-        closure = db.query(BuildingClosure).filter(
-            BuildingClosure.id == closure_id
-        ).first()
+        result = await db.execute(
+            select(BuildingClosure).where(BuildingClosure.id == closure_id)
+        )
+        closure = result.scalars().first()
 
         if not closure:
             raise ValueError(f"Closure {closure_id} not found")
@@ -499,20 +542,21 @@ class BuildingClosureService:
 
         # In production, this would integrate with notification service
 
-        db.commit()
-        db.refresh(closure)
+        await db.flush()
+        await db.refresh(closure)
         return closure
 
     @staticmethod
-    def close_building(
-        db: Session,
+    async def close_building(
+        db: AsyncSession,
         closure_id: int,
         updated_by_id: int
     ) -> BuildingClosure:
         """Mark building as closed"""
-        closure = db.query(BuildingClosure).filter(
-            BuildingClosure.id == closure_id
-        ).first()
+        result = await db.execute(
+            select(BuildingClosure).where(BuildingClosure.id == closure_id)
+        )
+        closure = result.scalars().first()
 
         if not closure:
             raise ValueError(f"Closure {closure_id} not found")
@@ -520,20 +564,21 @@ class BuildingClosureService:
         closure.is_active = True
         closure.updated_by_id = updated_by_id
 
-        db.commit()
-        db.refresh(closure)
+        await db.flush()
+        await db.refresh(closure)
         return closure
 
     @staticmethod
-    def reopen_building(
-        db: Session,
+    async def reopen_building(
+        db: AsyncSession,
         closure_id: int,
         updated_by_id: int
     ) -> BuildingClosure:
         """Mark building as reopened"""
-        closure = db.query(BuildingClosure).filter(
-            BuildingClosure.id == closure_id
-        ).first()
+        result = await db.execute(
+            select(BuildingClosure).where(BuildingClosure.id == closure_id)
+        )
+        closure = result.scalars().first()
 
         if not closure:
             raise ValueError(f"Closure {closure_id} not found")
@@ -542,24 +587,27 @@ class BuildingClosureService:
         closure.actual_reopening = datetime.utcnow()
         closure.updated_by_id = updated_by_id
 
-        db.commit()
-        db.refresh(closure)
+        await db.flush()
+        await db.refresh(closure)
         return closure
 
     @staticmethod
-    def get_active_closures(db: Session) -> List[BuildingClosure]:
+    async def get_active_closures(db: AsyncSession) -> List[BuildingClosure]:
         """Get active building closures"""
-        return db.query(BuildingClosure).filter(
-            BuildingClosure.is_active == True
-        ).order_by(desc(BuildingClosure.closure_start)).all()
+        result = await db.execute(
+            select(BuildingClosure)
+            .where(BuildingClosure.is_active == True)
+            .order_by(desc(BuildingClosure.closure_start))
+        )
+        return result.scalars().all()
 
 
 class ServiceContinuityService:
     """Service for managing service continuity priorities"""
 
     @staticmethod
-    def create_service_priority(
-        db: Session,
+    async def create_service_priority(
+        db: AsyncSession,
         service_name: str,
         service_category: str,
         priority: str,
@@ -583,36 +631,40 @@ class ServiceContinuityService:
             critical_forms=critical_forms
         )
         db.add(service)
-        db.commit()
-        db.refresh(service)
+        await db.flush()
+        await db.refresh(service)
         return service
 
     @staticmethod
-    def get_priority_by_severity(db: Session, priority: str) -> List[ServiceContinuityPriority]:
+    async def get_priority_by_severity(db: AsyncSession, priority: str) -> List[ServiceContinuityPriority]:
         """Get services by priority level"""
-        return db.query(ServiceContinuityPriority).filter(
-            ServiceContinuityPriority.priority == priority
-        ).order_by(ServiceContinuityPriority.service_name).all()
+        result = await db.execute(
+            select(ServiceContinuityPriority)
+            .where(ServiceContinuityPriority.priority == priority)
+            .order_by(ServiceContinuityPriority.service_name)
+        )
+        return result.scalars().all()
 
     @staticmethod
-    def get_services_requiring_recovery(
-        db: Session,
+    async def get_services_requiring_recovery(
+        db: AsyncSession,
         max_downtime_minutes: int
     ) -> List[ServiceContinuityPriority]:
         """Get services that should be recovered based on RTO"""
-        return db.query(ServiceContinuityPriority).filter(
-            ServiceContinuityPriority.rto_minutes <= max_downtime_minutes
-        ).order_by(
-            ServiceContinuityPriority.priority
-        ).all()
+        result = await db.execute(
+            select(ServiceContinuityPriority)
+            .where(ServiceContinuityPriority.rto_minutes <= max_downtime_minutes)
+            .order_by(ServiceContinuityPriority.priority)
+        )
+        return result.scalars().all()
 
 
 class CollectionRecoveryService:
     """Service for managing collection recovery"""
 
     @staticmethod
-    def create_recovery_project(
-        db: Session,
+    async def create_recovery_project(
+        db: AsyncSession,
         project_name: str,
         disaster_type: str,
         disaster_date: datetime,
@@ -630,13 +682,13 @@ class CollectionRecoveryService:
             lead_staff_id=lead_staff_id
         )
         db.add(project)
-        db.commit()
-        db.refresh(project)
+        await db.flush()
+        await db.refresh(project)
         return project
 
     @staticmethod
-    def add_damaged_item(
-        db: Session,
+    async def add_damaged_item(
+        db: AsyncSession,
         project_id: int,
         item_barcode: str,
         damage_type: str,
@@ -646,9 +698,12 @@ class CollectionRecoveryService:
         author: Optional[str] = None
     ) -> DamagedItem:
         """Add a damaged item to recovery project"""
-        project = db.query(CollectionRecoveryProject).filter(
-            CollectionRecoveryProject.id == project_id
-        ).first()
+        result = await db.execute(
+            select(CollectionRecoveryProject).where(
+                CollectionRecoveryProject.id == project_id
+            )
+        )
+        project = result.scalars().first()
 
         if not project:
             raise ValueError(f"Project {project_id} not found")
@@ -664,13 +719,13 @@ class CollectionRecoveryService:
             assessment_status=DamageAssessmentStatus.NOT_ASSESSED
         )
         db.add(item)
-        db.commit()
-        db.refresh(item)
+        await db.flush()
+        await db.refresh(item)
         return item
 
     @staticmethod
-    def assess_damaged_item(
-        db: Session,
+    async def assess_damaged_item(
+        db: AsyncSession,
         item_id: int,
         is_salvageable: bool,
         salvage_method: Optional[str] = None,
@@ -679,9 +734,10 @@ class CollectionRecoveryService:
         assessed_by_id: Optional[int] = None
     ) -> DamagedItem:
         """Assess a damaged item"""
-        item = db.query(DamagedItem).filter(
-            DamagedItem.id == item_id
-        ).first()
+        result = await db.execute(
+            select(DamagedItem).where(DamagedItem.id == item_id)
+        )
+        item = result.scalars().first()
 
         if not item:
             raise ValueError(f"Item {item_id} not found")
@@ -700,54 +756,67 @@ class CollectionRecoveryService:
             item.assessment_status = DamageAssessmentStatus.UNSALVAGEABLE
             item.recovery_status = "disposed"
 
-        db.commit()
-        db.refresh(item)
+        await db.flush()
+        await db.refresh(item)
         return item
 
     @staticmethod
-    def get_project_recovery_statistics(
-        db: Session,
+    async def get_project_recovery_statistics(
+        db: AsyncSession,
         project_id: int
     ) -> Dict[str, Any]:
         """Get recovery statistics for a project"""
-        project = db.query(CollectionRecoveryProject).filter(
-            CollectionRecoveryProject.id == project_id
-        ).first()
+        result = await db.execute(
+            select(CollectionRecoveryProject).where(
+                CollectionRecoveryProject.id == project_id
+            )
+        )
+        project = result.scalars().first()
 
         if not project:
             raise ValueError(f"Project {project_id} not found")
 
-        total_items = db.query(func.count(DamagedItem.id)).filter(
-            DamagedItem.project_id == project_id
-        ).scalar()
-
-        salvageable = db.query(func.count(DamagedItem.id)).filter(
-            and_(
-                DamagedItem.project_id == project_id,
-                DamagedItem.is_salvageable == True
+        total_items = (await db.execute(
+            select(func.count(DamagedItem.id)).where(
+                DamagedItem.project_id == project_id
             )
-        ).scalar()
+        )).scalar()
 
-        unsalvageable = db.query(func.count(DamagedItem.id)).filter(
-            and_(
-                DamagedItem.project_id == project_id,
-                DamagedItem.is_salvageable == False
+        salvageable = (await db.execute(
+            select(func.count(DamagedItem.id)).where(
+                and_(
+                    DamagedItem.project_id == project_id,
+                    DamagedItem.is_salvageable == True
+                )
             )
-        ).scalar()
+        )).scalar()
 
-        total_repair_cost = db.query(func.sum(DamagedItem.estimated_repair_cost)).filter(
-            and_(
-                DamagedItem.project_id == project_id,
-                DamagedItem.is_salvageable == True
+        unsalvageable = (await db.execute(
+            select(func.count(DamagedItem.id)).where(
+                and_(
+                    DamagedItem.project_id == project_id,
+                    DamagedItem.is_salvageable == False
+                )
             )
-        ).scalar()
+        )).scalar()
 
-        total_replacement_cost = db.query(func.sum(DamagedItem.replacement_cost)).filter(
-            and_(
-                DamagedItem.project_id == project_id,
-                DamagedItem.is_salvageable == False
+        total_repair_cost = (await db.execute(
+            select(func.sum(DamagedItem.estimated_repair_cost)).where(
+                and_(
+                    DamagedItem.project_id == project_id,
+                    DamagedItem.is_salvageable == True
+                )
             )
-        ).scalar()
+        )).scalar()
+
+        total_replacement_cost = (await db.execute(
+            select(func.sum(DamagedItem.replacement_cost)).where(
+                and_(
+                    DamagedItem.project_id == project_id,
+                    DamagedItem.is_salvageable == False
+                )
+            )
+        )).scalar()
 
         return {
             "total_items": total_items,
@@ -763,8 +832,8 @@ class CommunityResourceHubService:
     """Service for managing community resource hubs"""
 
     @staticmethod
-    def create_hub(
-        db: Session,
+    async def create_hub(
+        db: AsyncSession,
         hub_name: str,
         branch_id: int,
         location_description: str,
@@ -784,22 +853,23 @@ class CommunityResourceHubService:
             volunteer_coordinator_id=volunteer_coordinator_id
         )
         db.add(hub)
-        db.commit()
-        db.refresh(hub)
+        await db.flush()
+        await db.refresh(hub)
         return hub
 
     @staticmethod
-    def activate_hub(
-        db: Session,
+    async def activate_hub(
+        db: AsyncSession,
         hub_id: int,
         activation_reason: str,
         activation_message: str,
         activated_by_id: int
     ) -> CommunityResourceHub:
         """Activate a community resource hub"""
-        hub = db.query(CommunityResourceHub).filter(
-            CommunityResourceHub.id == hub_id
-        ).first()
+        result = await db.execute(
+            select(CommunityResourceHub).where(CommunityResourceHub.id == hub_id)
+        )
+        hub = result.scalars().first()
 
         if not hub:
             raise ValueError(f"Hub {hub_id} not found")
@@ -810,16 +880,17 @@ class CommunityResourceHubService:
         hub.activation_message = activation_message
         hub.activated_by_id = activated_by_id
 
-        db.commit()
-        db.refresh(hub)
+        await db.flush()
+        await db.refresh(hub)
         return hub
 
     @staticmethod
-    def deactivate_hub(db: Session, hub_id: int) -> CommunityResourceHub:
+    async def deactivate_hub(db: AsyncSession, hub_id: int) -> CommunityResourceHub:
         """Deactivate a community resource hub"""
-        hub = db.query(CommunityResourceHub).filter(
-            CommunityResourceHub.id == hub_id
-        ).first()
+        result = await db.execute(
+            select(CommunityResourceHub).where(CommunityResourceHub.id == hub_id)
+        )
+        hub = result.scalars().first()
 
         if not hub:
             raise ValueError(f"Hub {hub_id} not found")
@@ -827,33 +898,37 @@ class CommunityResourceHubService:
         hub.is_active = False
         hub.deactivated_at = datetime.utcnow()
 
-        db.commit()
-        db.refresh(hub)
+        await db.flush()
+        await db.refresh(hub)
         return hub
 
     @staticmethod
-    def get_active_hubs(db: Session) -> List[CommunityResourceHub]:
+    async def get_active_hubs(db: AsyncSession) -> List[CommunityResourceHub]:
         """Get active community resource hubs"""
-        return db.query(CommunityResourceHub).filter(
-            CommunityResourceHub.is_active == True
-        ).all()
+        result = await db.execute(
+            select(CommunityResourceHub).where(
+                CommunityResourceHub.is_active == True
+            )
+        )
+        return result.scalars().all()
 
     @staticmethod
-    def update_hub_visitor_count(
-        db: Session,
+    async def update_hub_visitor_count(
+        db: AsyncSession,
         hub_id: int,
         count_increment: int
     ) -> CommunityResourceHub:
         """Update visitor count for a hub"""
-        hub = db.query(CommunityResourceHub).filter(
-            CommunityResourceHub.id == hub_id
-        ).first()
+        result = await db.execute(
+            select(CommunityResourceHub).where(CommunityResourceHub.id == hub_id)
+        )
+        hub = result.scalars().first()
 
         if not hub:
             raise ValueError(f"Hub {hub_id} not found")
 
         hub.visitors_served_count += count_increment
 
-        db.commit()
-        db.refresh(hub)
+        await db.flush()
+        await db.refresh(hub)
         return hub

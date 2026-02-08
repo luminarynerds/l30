@@ -12,11 +12,12 @@ Provides endpoints for:
 - Annual planning
 """
 
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from .dependencies import get_current_user
@@ -54,56 +55,64 @@ router = APIRouter(prefix="/storytime", tags=["storytime"])
 # ============================================================================
 
 @router.post("/series", response_model=StorytimeSeriesResponse)
-def create_storytime_series(
+async def create_storytime_series(
     series: StorytimeSeriesCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new storytime series."""
     db_series = StorytimeSeries(**series.dict())
     db.add(db_series)
-    db.commit()
-    db.refresh(db_series)
+    await db.flush()
+    await db.refresh(db_series)
     return db_series
 
 
 @router.get("/series", response_model=List[StorytimeSeriesResponse])
-def list_storytime_series(
+async def list_storytime_series(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     is_active: Optional[bool] = None,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List storytime series with optional filtering."""
-    query = db.query(StorytimeSeries)
+    stmt = select(StorytimeSeries)
     if is_active is not None:
-        query = query.filter(StorytimeSeries.is_active == is_active)
-    return query.offset(skip).limit(limit).all()
+        stmt = stmt.where(StorytimeSeries.is_active == is_active)
+    stmt = stmt.offset(skip).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 
 @router.get("/series/{series_id}", response_model=StorytimeSeriesResponse)
-def get_storytime_series(
+async def get_storytime_series(
     series_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get a specific storytime series."""
-    series = db.query(StorytimeSeries).filter(StorytimeSeries.id == series_id).first()
+    result = await db.execute(
+        select(StorytimeSeries).where(StorytimeSeries.id == series_id)
+    )
+    series = result.scalars().first()
     if not series:
         raise HTTPException(status_code=404, detail="Series not found")
     return series
 
 
 @router.patch("/series/{series_id}", response_model=StorytimeSeriesResponse)
-def update_storytime_series(
+async def update_storytime_series(
     series_id: int,
     series_update: StorytimeSeriesUpdate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Update a storytime series."""
-    series = db.query(StorytimeSeries).filter(StorytimeSeries.id == series_id).first()
+    result = await db.execute(
+        select(StorytimeSeries).where(StorytimeSeries.id == series_id)
+    )
+    series = result.scalars().first()
     if not series:
         raise HTTPException(status_code=404, detail="Series not found")
 
@@ -111,24 +120,27 @@ def update_storytime_series(
     for field, value in update_data.items():
         setattr(series, field, value)
 
-    db.commit()
-    db.refresh(series)
+    await db.flush()
+    await db.refresh(series)
     return series
 
 
 @router.delete("/series/{series_id}")
-def delete_storytime_series(
+async def delete_storytime_series(
     series_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Delete a storytime series."""
-    series = db.query(StorytimeSeries).filter(StorytimeSeries.id == series_id).first()
+    result = await db.execute(
+        select(StorytimeSeries).where(StorytimeSeries.id == series_id)
+    )
+    series = result.scalars().first()
     if not series:
         raise HTTPException(status_code=404, detail="Series not found")
 
-    db.delete(series)
-    db.commit()
+    await db.delete(series)
+    await db.flush()
     return {"deleted": True}
 
 
@@ -137,59 +149,67 @@ def delete_storytime_series(
 # ============================================================================
 
 @router.post("/sessions", response_model=StorytimeSessionResponse)
-def create_storytime_session(
+async def create_storytime_session(
     session: StorytimeSessionCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new storytime session."""
     db_session = StorytimeSession(**session.dict())
     db.add(db_session)
-    db.commit()
-    db.refresh(db_session)
+    await db.flush()
+    await db.refresh(db_session)
     return db_session
 
 
 @router.get("/sessions", response_model=List[StorytimeSessionResponse])
-def list_storytime_sessions(
+async def list_storytime_sessions(
     series_id: Optional[int] = None,
     session_date: Optional[date] = None,
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List storytime sessions with optional filtering."""
-    query = db.query(StorytimeSession)
+    stmt = select(StorytimeSession)
     if series_id:
-        query = query.filter(StorytimeSession.series_id == series_id)
+        stmt = stmt.where(StorytimeSession.series_id == series_id)
     if session_date:
-        query = query.filter(StorytimeSession.session_date == session_date)
-    return query.offset(skip).limit(limit).all()
+        stmt = stmt.where(StorytimeSession.session_date == session_date)
+    stmt = stmt.offset(skip).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 
 @router.get("/sessions/{session_id}", response_model=StorytimeSessionResponse)
-def get_storytime_session(
+async def get_storytime_session(
     session_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get a specific storytime session."""
-    session = db.query(StorytimeSession).filter(StorytimeSession.id == session_id).first()
+    result = await db.execute(
+        select(StorytimeSession).where(StorytimeSession.id == session_id)
+    )
+    session = result.scalars().first()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
     return session
 
 
 @router.patch("/sessions/{session_id}", response_model=StorytimeSessionResponse)
-def update_storytime_session(
+async def update_storytime_session(
     session_id: int,
     session_update: StorytimeSessionUpdate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Update a storytime session."""
-    session = db.query(StorytimeSession).filter(StorytimeSession.id == session_id).first()
+    result = await db.execute(
+        select(StorytimeSession).where(StorytimeSession.id == session_id)
+    )
+    session = result.scalars().first()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 
@@ -197,8 +217,8 @@ def update_storytime_session(
     for field, value in update_data.items():
         setattr(session, field, value)
 
-    db.commit()
-    db.refresh(session)
+    await db.flush()
+    await db.refresh(session)
     return session
 
 
@@ -207,9 +227,9 @@ def update_storytime_session(
 # ============================================================================
 
 @router.post("/attendance", response_model=StorytimeAttendanceResponse)
-def record_attendance(
+async def record_attendance(
     attendance: StorytimeAttendanceCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Record attendance for a storytime session (walk-in)."""
@@ -217,29 +237,35 @@ def record_attendance(
     db.add(db_attendance)
 
     # Update session actual attendance
-    session = db.query(StorytimeSession).filter(
-        StorytimeSession.id == attendance.session_id
-    ).first()
+    result = await db.execute(
+        select(StorytimeSession).where(
+            StorytimeSession.id == attendance.session_id
+        )
+    )
+    session = result.scalars().first()
     if session:
         session.actual_attendance = (session.actual_attendance or 0) + 1
 
-    db.commit()
-    db.refresh(db_attendance)
+    await db.flush()
+    await db.refresh(db_attendance)
     return db_attendance
 
 
 @router.get("/attendance/{session_id}", response_model=List[StorytimeAttendanceResponse])
-def get_session_attendance(
+async def get_session_attendance(
     session_id: int,
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get attendance records for a session."""
-    return db.query(StorytimeAttendance).filter(
-        StorytimeAttendance.session_id == session_id
-    ).offset(skip).limit(limit).all()
+    result = await db.execute(
+        select(StorytimeAttendance)
+        .where(StorytimeAttendance.session_id == session_id)
+        .offset(skip).limit(limit)
+    )
+    return result.scalars().all()
 
 
 # ============================================================================
@@ -247,56 +273,64 @@ def get_session_attendance(
 # ============================================================================
 
 @router.post("/themes", response_model=StorytimeThemeResponse)
-def create_theme(
+async def create_theme(
     theme: StorytimeThemeCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new storytime theme."""
     db_theme = StorytimeTheme(**theme.dict())
     db.add(db_theme)
-    db.commit()
-    db.refresh(db_theme)
+    await db.flush()
+    await db.refresh(db_theme)
     return db_theme
 
 
 @router.get("/themes", response_model=List[StorytimeThemeResponse])
-def list_themes(
+async def list_themes(
     series_id: Optional[int] = None,
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List storytime themes."""
-    query = db.query(StorytimeTheme)
+    stmt = select(StorytimeTheme)
     if series_id:
-        query = query.filter(StorytimeTheme.series_id == series_id)
-    return query.offset(skip).limit(limit).all()
+        stmt = stmt.where(StorytimeTheme.series_id == series_id)
+    stmt = stmt.offset(skip).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 
 @router.get("/themes/{theme_id}", response_model=StorytimeThemeResponse)
-def get_theme(
+async def get_theme(
     theme_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get a specific storytime theme."""
-    theme = db.query(StorytimeTheme).filter(StorytimeTheme.id == theme_id).first()
+    result = await db.execute(
+        select(StorytimeTheme).where(StorytimeTheme.id == theme_id)
+    )
+    theme = result.scalars().first()
     if not theme:
         raise HTTPException(status_code=404, detail="Theme not found")
     return theme
 
 
 @router.patch("/themes/{theme_id}", response_model=StorytimeThemeResponse)
-def update_theme(
+async def update_theme(
     theme_id: int,
     theme_update: StorytimeThemeUpdate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Update a storytime theme."""
-    theme = db.query(StorytimeTheme).filter(StorytimeTheme.id == theme_id).first()
+    result = await db.execute(
+        select(StorytimeTheme).where(StorytimeTheme.id == theme_id)
+    )
+    theme = result.scalars().first()
     if not theme:
         raise HTTPException(status_code=404, detail="Theme not found")
 
@@ -304,8 +338,8 @@ def update_theme(
     for field, value in update_data.items():
         setattr(theme, field, value)
 
-    db.commit()
-    db.refresh(theme)
+    await db.flush()
+    await db.refresh(theme)
     return theme
 
 
@@ -314,40 +348,44 @@ def update_theme(
 # ============================================================================
 
 @router.post("/books", response_model=StorytimeBookResponse)
-def create_book(
+async def create_book(
     book: StorytimeBookCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new storytime book."""
     db_book = StorytimeBook(**book.dict())
     db.add(db_book)
-    db.commit()
-    db.refresh(db_book)
+    await db.flush()
+    await db.refresh(db_book)
     return db_book
 
 
 @router.get("/books", response_model=List[StorytimeBookResponse])
-def list_books(
+async def list_books(
     age_group: Optional[str] = None,
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List storytime books."""
-    query = db.query(StorytimeBook)
-    return query.offset(skip).limit(limit).all()
+    stmt = select(StorytimeBook).offset(skip).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 
 @router.get("/books/{book_id}", response_model=StorytimeBookResponse)
-def get_book(
+async def get_book(
     book_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get a specific storytime book."""
-    book = db.query(StorytimeBook).filter(StorytimeBook.id == book_id).first()
+    result = await db.execute(
+        select(StorytimeBook).where(StorytimeBook.id == book_id)
+    )
+    book = result.scalars().first()
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
     return book
@@ -358,53 +396,59 @@ def get_book(
 # ============================================================================
 
 @router.post("/songs", response_model=StorytimeSongResponse)
-def create_song(
+async def create_song(
     song: StorytimeSongCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new storytime song."""
     db_song = StorytimeSong(**song.dict())
     db.add(db_song)
-    db.commit()
-    db.refresh(db_song)
+    await db.flush()
+    await db.refresh(db_song)
     return db_song
 
 
 @router.get("/songs", response_model=List[StorytimeSongResponse])
-def list_songs(
+async def list_songs(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List storytime songs."""
-    return db.query(StorytimeSong).offset(skip).limit(limit).all()
+    result = await db.execute(
+        select(StorytimeSong).offset(skip).limit(limit)
+    )
+    return result.scalars().all()
 
 
 @router.post("/rhymes", response_model=StorytimeRhymeResponse)
-def create_rhyme(
+async def create_rhyme(
     rhyme: StorytimeRhymeCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new storytime rhyme."""
     db_rhyme = StorytimeRhyme(**rhyme.dict())
     db.add(db_rhyme)
-    db.commit()
-    db.refresh(db_rhyme)
+    await db.flush()
+    await db.refresh(db_rhyme)
     return db_rhyme
 
 
 @router.get("/rhymes", response_model=List[StorytimeRhymeResponse])
-def list_rhymes(
+async def list_rhymes(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List storytime rhymes."""
-    return db.query(StorytimeRhyme).offset(skip).limit(limit).all()
+    result = await db.execute(
+        select(StorytimeRhyme).offset(skip).limit(limit)
+    )
+    return result.scalars().all()
 
 
 # ============================================================================
@@ -412,66 +456,73 @@ def list_rhymes(
 # ============================================================================
 
 @router.post("/crafts", response_model=StorytimeCraftResponse)
-def create_craft(
+async def create_craft(
     craft: StorytimeCraftCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new storytime craft."""
     db_craft = StorytimeCraft(**craft.dict())
     db.add(db_craft)
-    db.commit()
-    db.refresh(db_craft)
+    await db.flush()
+    await db.refresh(db_craft)
     return db_craft
 
 
 @router.get("/crafts", response_model=List[StorytimeCraftResponse])
-def list_crafts(
+async def list_crafts(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List storytime crafts."""
-    return db.query(StorytimeCraft).offset(skip).limit(limit).all()
+    result = await db.execute(
+        select(StorytimeCraft).offset(skip).limit(limit)
+    )
+    return result.scalars().all()
 
 
 @router.post("/craft-supplies", response_model=CraftSupplyInventoryResponse)
-def create_craft_supply(
+async def create_craft_supply(
     supply: CraftSupplyInventoryCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new craft supply inventory item."""
     db_supply = CraftSupplyInventory(**supply.dict())
     db.add(db_supply)
-    db.commit()
-    db.refresh(db_supply)
+    await db.flush()
+    await db.refresh(db_supply)
     return db_supply
 
 
 @router.get("/craft-supplies", response_model=List[CraftSupplyInventoryResponse])
-def list_craft_supplies(
+async def list_craft_supplies(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List craft supply inventory."""
-    query = db.query(CraftSupplyInventory)
-    # Show items that need restocking
-    return query.offset(skip).limit(limit).all()
+    result = await db.execute(
+        select(CraftSupplyInventory).offset(skip).limit(limit)
+    )
+    return result.scalars().all()
 
 
 @router.get("/craft-supplies/low-stock")
-def get_low_stock_supplies(
-    db: Session = Depends(get_db),
+async def get_low_stock_supplies(
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get craft supplies that are low in stock."""
-    return db.query(CraftSupplyInventory).filter(
-        CraftSupplyInventory.quantity_on_hand <= CraftSupplyInventory.reorder_level
-    ).all()
+    result = await db.execute(
+        select(CraftSupplyInventory).where(
+            CraftSupplyInventory.quantity_on_hand <= CraftSupplyInventory.reorder_level
+        )
+    )
+    return result.scalars().all()
 
 
 # ============================================================================
@@ -479,39 +530,45 @@ def get_low_stock_supplies(
 # ============================================================================
 
 @router.post("/caregiver-contacts", response_model=CaregiverContactResponse)
-def create_caregiver_contact(
+async def create_caregiver_contact(
     contact: CaregiverContactCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new caregiver contact."""
     db_contact = CaregiverContact(**contact.dict())
     db.add(db_contact)
-    db.commit()
-    db.refresh(db_contact)
+    await db.flush()
+    await db.refresh(db_contact)
     return db_contact
 
 
 @router.get("/caregiver-contacts", response_model=List[CaregiverContactResponse])
-def list_caregiver_contacts(
+async def list_caregiver_contacts(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List caregiver contacts."""
-    return db.query(CaregiverContact).offset(skip).limit(limit).all()
+    result = await db.execute(
+        select(CaregiverContact).offset(skip).limit(limit)
+    )
+    return result.scalars().all()
 
 
 @router.patch("/caregiver-contacts/{contact_id}", response_model=CaregiverContactResponse)
-def update_caregiver_contact(
+async def update_caregiver_contact(
     contact_id: int,
     contact_update: CaregiverContactUpdate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Update a caregiver contact."""
-    contact = db.query(CaregiverContact).filter(CaregiverContact.id == contact_id).first()
+    result = await db.execute(
+        select(CaregiverContact).where(CaregiverContact.id == contact_id)
+    )
+    contact = result.scalars().first()
     if not contact:
         raise HTTPException(status_code=404, detail="Contact not found")
 
@@ -519,38 +576,40 @@ def update_caregiver_contact(
     for field, value in update_data.items():
         setattr(contact, field, value)
 
-    db.commit()
-    db.refresh(contact)
+    await db.flush()
+    await db.refresh(contact)
     return contact
 
 
 @router.post("/caregiver-communications", response_model=CaregiverCommunicationResponse)
-def create_communication(
+async def create_communication(
     communication: CaregiverCommunicationCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new caregiver communication."""
     db_comm = CaregiverCommunication(**communication.dict())
     db.add(db_comm)
-    db.commit()
-    db.refresh(db_comm)
+    await db.flush()
+    await db.refresh(db_comm)
     return db_comm
 
 
 @router.get("/caregiver-communications", response_model=List[CaregiverCommunicationResponse])
-def list_communications(
+async def list_communications(
     caregiver_contact_id: Optional[int] = None,
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List caregiver communications."""
-    query = db.query(CaregiverCommunication)
+    stmt = select(CaregiverCommunication)
     if caregiver_contact_id:
-        query = query.filter(CaregiverCommunication.caregiver_contact_id == caregiver_contact_id)
-    return query.offset(skip).limit(limit).all()
+        stmt = stmt.where(CaregiverCommunication.caregiver_contact_id == caregiver_contact_id)
+    stmt = stmt.offset(skip).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 
 # ============================================================================
@@ -558,43 +617,48 @@ def list_communications(
 # ============================================================================
 
 @router.post("/sub-leaders", response_model=StorytimeSubLeaderResponse)
-def create_sub_leader(
+async def create_sub_leader(
     leader: StorytimeSubLeaderCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new sub storytime leader."""
     db_leader = StorytimeSubLeader(**leader.dict())
     db.add(db_leader)
-    db.commit()
-    db.refresh(db_leader)
+    await db.flush()
+    await db.refresh(db_leader)
     return db_leader
 
 
 @router.get("/sub-leaders", response_model=List[StorytimeSubLeaderResponse])
-def list_sub_leaders(
+async def list_sub_leaders(
     status: Optional[str] = None,
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List sub storytime leaders."""
-    query = db.query(StorytimeSubLeader)
+    stmt = select(StorytimeSubLeader)
     if status:
-        query = query.filter(StorytimeSubLeader.status == status)
-    return query.offset(skip).limit(limit).all()
+        stmt = stmt.where(StorytimeSubLeader.status == status)
+    stmt = stmt.offset(skip).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 
 @router.patch("/sub-leaders/{leader_id}", response_model=StorytimeSubLeaderResponse)
-def update_sub_leader(
+async def update_sub_leader(
     leader_id: int,
     leader_update: StorytimeSubLeaderUpdate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Update a sub storytime leader."""
-    leader = db.query(StorytimeSubLeader).filter(StorytimeSubLeader.id == leader_id).first()
+    result = await db.execute(
+        select(StorytimeSubLeader).where(StorytimeSubLeader.id == leader_id)
+    )
+    leader = result.scalars().first()
     if not leader:
         raise HTTPException(status_code=404, detail="Sub leader not found")
 
@@ -602,35 +666,38 @@ def update_sub_leader(
     for field, value in update_data.items():
         setattr(leader, field, value)
 
-    db.commit()
-    db.refresh(leader)
+    await db.flush()
+    await db.refresh(leader)
     return leader
 
 
 @router.post("/sub-leader-assignments", response_model=SubLeaderAssignmentResponse)
-def create_assignment(
+async def create_assignment(
     assignment: SubLeaderAssignmentCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a sub leader assignment."""
     db_assignment = SubLeaderAssignment(**assignment.dict())
     db.add(db_assignment)
-    db.commit()
-    db.refresh(db_assignment)
+    await db.flush()
+    await db.refresh(db_assignment)
     return db_assignment
 
 
 @router.get("/sub-leader-assignments/{session_id}", response_model=List[SubLeaderAssignmentResponse])
-def get_session_assignments(
+async def get_session_assignments(
     session_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get sub leader assignments for a session."""
-    return db.query(SubLeaderAssignment).filter(
-        SubLeaderAssignment.session_id == session_id
-    ).all()
+    result = await db.execute(
+        select(SubLeaderAssignment).where(
+            SubLeaderAssignment.session_id == session_id
+        )
+    )
+    return result.scalars().all()
 
 
 # ============================================================================
@@ -638,62 +705,67 @@ def get_session_assignments(
 # ============================================================================
 
 @router.post("/annual-plans", response_model=StorytimeAnnualPlanResponse)
-def create_annual_plan(
+async def create_annual_plan(
     plan: StorytimeAnnualPlanCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create an annual storytime plan."""
     db_plan = StorytimeAnnualPlan(**plan.dict())
     db.add(db_plan)
-    db.commit()
-    db.refresh(db_plan)
+    await db.flush()
+    await db.refresh(db_plan)
     return db_plan
 
 
 @router.get("/annual-plans/{year}", response_model=StorytimeAnnualPlanResponse)
-def get_annual_plan(
+async def get_annual_plan(
     year: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get annual plan for a specific year."""
-    plan = db.query(StorytimeAnnualPlan).filter(StorytimeAnnualPlan.year == year).first()
+    result = await db.execute(
+        select(StorytimeAnnualPlan).where(StorytimeAnnualPlan.year == year)
+    )
+    plan = result.scalars().first()
     if not plan:
         raise HTTPException(status_code=404, detail="Annual plan not found")
     return plan
 
 
 @router.post("/monthly-plans", response_model=StorytimeMonthlyPlanResponse)
-def create_monthly_plan(
+async def create_monthly_plan(
     plan: StorytimeMonthlyPlanCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a monthly storytime plan."""
     db_plan = StorytimeMonthlyPlan(**plan.dict())
     db.add(db_plan)
-    db.commit()
-    db.refresh(db_plan)
+    await db.flush()
+    await db.refresh(db_plan)
     return db_plan
 
 
 @router.get("/monthly-plans")
-def list_monthly_plans(
+async def list_monthly_plans(
     year: Optional[int] = None,
     month: Optional[int] = None,
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List monthly plans."""
-    query = db.query(StorytimeMonthlyPlan)
+    stmt = select(StorytimeMonthlyPlan)
     if year:
-        query = query.filter(StorytimeMonthlyPlan.year == year)
+        stmt = stmt.where(StorytimeMonthlyPlan.year == year)
     if month:
-        query = query.filter(StorytimeMonthlyPlan.month == month)
-    return query.offset(skip).limit(limit).all()
+        stmt = stmt.where(StorytimeMonthlyPlan.month == month)
+    stmt = stmt.offset(skip).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 
 # ============================================================================
@@ -701,37 +773,39 @@ def list_monthly_plans(
 # ============================================================================
 
 @router.post("/weather-alerts", response_model=WeatherAlertResponse)
-def create_weather_alert(
+async def create_weather_alert(
     alert: WeatherAlertCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a weather alert."""
     db_alert = WeatherAlert(**alert.dict())
     db.add(db_alert)
-    db.commit()
-    db.refresh(db_alert)
+    await db.flush()
+    await db.refresh(db_alert)
     return db_alert
 
 
 @router.get("/weather-alerts", response_model=List[WeatherAlertResponse])
-def list_weather_alerts(
+async def list_weather_alerts(
     active_only: bool = True,
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List weather alerts."""
-    query = db.query(WeatherAlert)
+    stmt = select(WeatherAlert)
     if active_only:
-        now = datetime.now(datetime.timezone.utc)
-        query = query.filter(WeatherAlert.effective_from <= now)
-        query = query.filter(
+        now = datetime.now(timezone.utc)
+        stmt = stmt.where(WeatherAlert.effective_from <= now)
+        stmt = stmt.where(
             (WeatherAlert.effective_until.is_(None)) |
             (WeatherAlert.effective_until >= now)
         )
-    return query.offset(skip).limit(limit).all()
+    stmt = stmt.offset(skip).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 
 # ============================================================================
@@ -739,28 +813,51 @@ def list_weather_alerts(
 # ============================================================================
 
 @router.get("/dashboard/summary")
-def get_storytime_dashboard(
-    db: Session = Depends(get_db),
+async def get_storytime_dashboard(
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get storytime program dashboard summary."""
-    total_series = db.query(StorytimeSeries).count()
-    active_series = db.query(StorytimeSeries).filter(StorytimeSeries.is_active).count()
+    from sqlalchemy import func
+
+    total_series = (await db.execute(
+        select(func.count()).select_from(StorytimeSeries)
+    )).scalar() or 0
+
+    active_series = (await db.execute(
+        select(func.count()).select_from(StorytimeSeries).where(StorytimeSeries.is_active == True)
+    )).scalar() or 0
 
     today = date.today()
-    sessions_this_week = db.query(StorytimeSession).filter(
-        StorytimeSession.session_date >= today
-    ).count()
+    sessions_this_week = (await db.execute(
+        select(func.count()).select_from(StorytimeSession).where(
+            StorytimeSession.session_date >= today
+        )
+    )).scalar() or 0
 
-    total_attendees = db.query(StorytimeAttendance).count()
-    repeat_attendees = db.query(RepeatAttendee).count()
+    total_attendees = (await db.execute(
+        select(func.count()).select_from(StorytimeAttendance)
+    )).scalar() or 0
 
-    books_in_library = db.query(StorytimeBook).filter(StorytimeBook.is_in_collection).count()
-    crafts_available = db.query(StorytimeCraft).count()
+    repeat_attendees = (await db.execute(
+        select(func.count()).select_from(RepeatAttendee)
+    )).scalar() or 0
 
-    low_stock_supplies = db.query(CraftSupplyInventory).filter(
-        CraftSupplyInventory.quantity_on_hand <= CraftSupplyInventory.reorder_level
-    ).count()
+    books_in_library = (await db.execute(
+        select(func.count()).select_from(StorytimeBook).where(
+            StorytimeBook.is_in_collection == True
+        )
+    )).scalar() or 0
+
+    crafts_available = (await db.execute(
+        select(func.count()).select_from(StorytimeCraft)
+    )).scalar() or 0
+
+    low_stock_supplies = (await db.execute(
+        select(func.count()).select_from(CraftSupplyInventory).where(
+            CraftSupplyInventory.quantity_on_hand <= CraftSupplyInventory.reorder_level
+        )
+    )).scalar() or 0
 
     return {
         "total_series": total_series,

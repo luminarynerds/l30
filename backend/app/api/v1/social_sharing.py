@@ -3,8 +3,8 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models import (
@@ -24,7 +24,7 @@ async def track_share(
     resource_type: ShareableResourceType = Query(..., description="Type of resource being shared"),
     resource_id: int = Query(..., description="ID of the resource being shared"),
     platform: SharePlatform = Query(..., description="Platform being shared to"),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """
@@ -39,19 +39,19 @@ async def track_share(
         is_public = True
 
         if resource_type == ShareableResourceType.book:
-            item = db.query(CatalogItem).filter(CatalogItem.id == resource_id).first()
+            item = (await db.execute(select(CatalogItem).where(CatalogItem.id == resource_id))).scalars().first()
             if not item:
                 raise HTTPException(status_code=404, detail="Book not found")
             is_public = True  # Books are always public in library context
 
         elif resource_type == ShareableResourceType.event:
-            event = db.query(Event).filter(Event.id == resource_id).first()
+            event = (await db.execute(select(Event).where(Event.id == resource_id))).scalars().first()
             if not event:
                 raise HTTPException(status_code=404, detail="Event not found")
             is_public = event.is_published
 
         elif resource_type == ShareableResourceType.reading_list:
-            reading_list = db.query(ReadingList).filter(ReadingList.id == resource_id).first()
+            reading_list = (await db.execute(select(ReadingList).where(ReadingList.id == resource_id))).scalars().first()
             if not reading_list:
                 raise HTTPException(status_code=404, detail="Reading list not found")
             is_public = reading_list.is_public
@@ -71,10 +71,10 @@ async def track_share(
         db.add(share_event)
 
         # Update or create share statistics
-        stats = db.query(ShareStatistics).filter(
+        stats = (await db.execute(select(ShareStatistics).where(
             ShareStatistics.resource_type == resource_type,
             ShareStatistics.resource_id == resource_id
-        ).first()
+        ))).scalars().first()
 
         if not stats:
             stats = ShareStatistics(
@@ -108,21 +108,21 @@ async def track_share(
 
         # Update share_count on the resource itself
         if resource_type == ShareableResourceType.book:
-            item = db.query(CatalogItem).filter(CatalogItem.id == resource_id).first()
+            item = (await db.execute(select(CatalogItem).where(CatalogItem.id == resource_id))).scalars().first()
             if item:
                 item.share_count += 1
 
         elif resource_type == ShareableResourceType.event:
-            event = db.query(Event).filter(Event.id == resource_id).first()
+            event = (await db.execute(select(Event).where(Event.id == resource_id))).scalars().first()
             if event:
                 event.share_count += 1
 
         elif resource_type == ShareableResourceType.reading_list:
-            reading_list = db.query(ReadingList).filter(ReadingList.id == resource_id).first()
+            reading_list = (await db.execute(select(ReadingList).where(ReadingList.id == resource_id))).scalars().first()
             if reading_list:
                 reading_list.share_count += 1
 
-        db.commit()
+        await db.flush()
 
         return {
             "success": True,
@@ -135,7 +135,7 @@ async def track_share(
     except HTTPException:
         raise
     except Exception as e:
-        db.rollback()
+        await db.rollback()
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -143,7 +143,7 @@ async def track_share(
 async def get_share_stats(
     resource_type: ShareableResourceType,
     resource_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ) -> dict:
     """
     Get share statistics for a resource.
@@ -151,10 +151,10 @@ async def get_share_stats(
     - **resource_type**: Type of resource (book, event, reading_list, etc.)
     - **resource_id**: ID of the resource
     """
-    stats = db.query(ShareStatistics).filter(
+    stats = (await db.execute(select(ShareStatistics).where(
         ShareStatistics.resource_type == resource_type,
         ShareStatistics.resource_id == resource_id
-    ).first()
+    ))).scalars().first()
 
     if not stats:
         # Return default stats if none exist
@@ -193,7 +193,7 @@ async def get_share_stats(
 async def get_top_shared_resources(
     resource_type: Optional[ShareableResourceType] = Query(None),
     limit: int = Query(10, ge=1, le=100),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ) -> dict:
     """
     Get the most shared resources.
@@ -201,12 +201,12 @@ async def get_top_shared_resources(
     - **resource_type**: Filter by resource type (optional)
     - **limit**: Maximum number of results (default: 10, max: 100)
     """
-    query = db.query(ShareStatistics).order_by(ShareStatistics.total_shares.desc())
+    stmt = select(ShareStatistics).order_by(ShareStatistics.total_shares.desc())
 
     if resource_type:
-        query = query.filter(ShareStatistics.resource_type == resource_type)
+        stmt = stmt.where(ShareStatistics.resource_type == resource_type)
 
-    stats = query.limit(limit).all()
+    stats = (await db.execute(stmt.limit(limit))).scalars().all()
 
     return {
         "count": len(stats),
@@ -225,19 +225,19 @@ async def get_top_shared_resources(
 @router.get("/analytics/platform-breakdown")
 async def get_platform_breakdown(
     resource_type: Optional[ShareableResourceType] = Query(None),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ) -> dict:
     """
     Get breakdown of shares by platform.
 
     - **resource_type**: Filter by resource type (optional)
     """
-    query = db.query(ShareStatistics)
+    stmt = select(ShareStatistics)
 
     if resource_type:
-        query = query.filter(ShareStatistics.resource_type == resource_type)
+        stmt = stmt.where(ShareStatistics.resource_type == resource_type)
 
-    stats = query.all()
+    stats = (await db.execute(stmt)).scalars().all()
 
     breakdown = {
         "facebook": sum(s.facebook_shares for s in stats),
@@ -265,7 +265,7 @@ async def get_platform_breakdown(
 async def get_user_share_history(
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """
@@ -274,11 +274,17 @@ async def get_user_share_history(
     - **limit**: Number of records to return (default: 50)
     - **offset**: Number of records to skip for pagination (default: 0)
     """
-    query = db.query(ShareEvent).filter(ShareEvent.user_id == current_user.id)
+    total_count = (await db.execute(
+        select(func.count()).select_from(ShareEvent).where(ShareEvent.user_id == current_user.id)
+    )).scalar()
 
-    total_count = query.count()
-
-    shares = query.order_by(ShareEvent.created_at.desc()).offset(offset).limit(limit).all()
+    shares = (await db.execute(
+        select(ShareEvent)
+        .where(ShareEvent.user_id == current_user.id)
+        .order_by(ShareEvent.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )).scalars().all()
 
     return {
         "total_count": total_count,
