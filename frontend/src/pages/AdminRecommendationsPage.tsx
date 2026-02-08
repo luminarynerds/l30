@@ -263,17 +263,17 @@ export default function AdminRecommendationsPage(): React.ReactElement {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
+        <h1 className="text-3xl font-bold text-earth-900 dark:text-white flex items-center gap-3">
           <Sparkles className="h-8 w-8 text-lsc-orange" />
           Recommendations Management
         </h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-300">
+        <p className="mt-2 text-earth-600 dark:text-earth-300">
           Configure similarity algorithms, recommendation settings, and view performance metrics.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200 dark:border-gray-700 mb-6">
+      <div className="border-b border-earth-200 dark:border-earth-700 mb-6">
         <nav className="flex gap-4">
           {tabs.map((tab) => (
             <button
@@ -282,7 +282,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? 'border-lsc-orange text-lsc-orange'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                  : 'border-transparent text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200'
               }`}
             >
               <tab.icon className="h-4 w-4" />
@@ -397,38 +397,38 @@ function SettingsTab({
       )}
 
       {/* General Settings Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
         <button
           onClick={() => onToggleSection('general')}
           className="w-full px-6 py-4 flex items-center justify-between text-left"
         >
           <div className="flex items-center gap-3">
-            <Settings className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-            <span className="font-semibold text-gray-900 dark:text-white">General Settings</span>
+            <Settings className="h-5 w-5 text-earth-500 dark:text-earth-400" />
+            <span className="font-semibold text-earth-900 dark:text-white">General Settings</span>
           </div>
           {expandedSections.includes('general') ? (
-            <ChevronUp className="h-5 w-5 text-gray-500" />
+            <ChevronUp className="h-5 w-5 text-earth-500" />
           ) : (
-            <ChevronDown className="h-5 w-5 text-gray-500" />
+            <ChevronDown className="h-5 w-5 text-earth-500" />
           )}
         </button>
 
         {expandedSections.includes('general') && (
-          <div className="px-6 pb-6 border-t border-gray-200 dark:border-gray-700 pt-4 space-y-4">
+          <div className="px-6 pb-6 border-t border-earth-200 dark:border-earth-700 pt-4 space-y-4">
             {/* Enable Recommendations */}
             <div className="flex items-center justify-between">
               <div>
-                <label className="font-medium text-gray-900 dark:text-white">
+                <label className="font-medium text-earth-900 dark:text-white">
                   Enable Recommendations
                 </label>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-earth-500 dark:text-earth-400">
                   Show similar items and personalized suggestions throughout the site
                 </p>
               </div>
               <button
                 onClick={() => onSettingChange('enabled', !settings.enabled)}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  settings.enabled ? 'bg-lsc-orange' : 'bg-gray-300 dark:bg-gray-600'
+                  settings.enabled ? 'bg-lsc-orange' : 'bg-earth-300 dark:bg-earth-600'
                 }`}
               >
                 <span
@@ -441,13 +441,13 @@ function SettingsTab({
 
             {/* Default Strategy */}
             <div>
-              <label className="block font-medium text-gray-900 dark:text-white mb-1">
+              <label className="block font-medium text-earth-900 dark:text-white mb-1">
                 Default Strategy
               </label>
               <select
                 value={settings.default_strategy}
                 onChange={(e) => onSettingChange('default_strategy', e.target.value as SimilarityStrategy)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               >
                 {strategies.map((strategy) => (
                   <option key={strategy} value={strategy}>
@@ -455,7 +455,7 @@ function SettingsTab({
                   </option>
                 ))}
               </select>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
                 {getStrategyDescription(settings.default_strategy)}
               </p>
             </div>
@@ -463,7 +463,7 @@ function SettingsTab({
             {/* Default Count */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block font-medium text-gray-900 dark:text-white mb-1">
+                <label className="block font-medium text-earth-900 dark:text-white mb-1">
                   Default Count
                 </label>
                 <input
@@ -472,11 +472,11 @@ function SettingsTab({
                   max={settings.max_count}
                   value={settings.default_count}
                   onChange={(e) => onSettingChange('default_count', parseInt(e.target.value) || 6)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block font-medium text-gray-900 dark:text-white mb-1">
+                <label className="block font-medium text-earth-900 dark:text-white mb-1">
                   Maximum Count
                 </label>
                 <input
@@ -485,14 +485,14 @@ function SettingsTab({
                   max={50}
                   value={settings.max_count}
                   onChange={(e) => onSettingChange('max_count', parseInt(e.target.value) || 12)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
               </div>
             </div>
 
             {/* Cache TTL */}
             <div>
-              <label className="block font-medium text-gray-900 dark:text-white mb-1">
+              <label className="block font-medium text-earth-900 dark:text-white mb-1">
                 Cache Duration (minutes)
               </label>
               <input
@@ -501,9 +501,9 @@ function SettingsTab({
                 max={1440}
                 value={settings.cache_ttl_minutes}
                 onChange={(e) => onSettingChange('cache_ttl_minutes', parseInt(e.target.value) || 60)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
                 How long to cache recommendation results before recalculating
               </p>
             </div>
@@ -516,9 +516,9 @@ function SettingsTab({
                   id="include-indie"
                   checked={settings.include_indie_books}
                   onChange={(e) => onSettingChange('include_indie_books', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-gray-300 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-orange border-earth-300 rounded focus:ring-lsc-orange"
                 />
-                <label htmlFor="include-indie" className="text-gray-900 dark:text-white">
+                <label htmlFor="include-indie" className="text-earth-900 dark:text-white">
                   Include Indie Author books in recommendations
                 </label>
               </div>
@@ -528,9 +528,9 @@ function SettingsTab({
                   id="include-events"
                   checked={settings.include_events}
                   onChange={(e) => onSettingChange('include_events', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-gray-300 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-orange border-earth-300 rounded focus:ring-lsc-orange"
                 />
-                <label htmlFor="include-events" className="text-gray-900 dark:text-white">
+                <label htmlFor="include-events" className="text-earth-900 dark:text-white">
                   Include related events in recommendations
                 </label>
               </div>
@@ -540,9 +540,9 @@ function SettingsTab({
                   id="personalization"
                   checked={settings.personalization_enabled}
                   onChange={(e) => onSettingChange('personalization_enabled', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-gray-300 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-orange border-earth-300 rounded focus:ring-lsc-orange"
                 />
-                <label htmlFor="personalization" className="text-gray-900 dark:text-white">
+                <label htmlFor="personalization" className="text-earth-900 dark:text-white">
                   Enable personalization based on user history
                 </label>
               </div>
@@ -552,9 +552,9 @@ function SettingsTab({
                   id="exclude-mature"
                   checked={settings.exclude_mature_content}
                   onChange={(e) => onSettingChange('exclude_mature_content', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-gray-300 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-orange border-earth-300 rounded focus:ring-lsc-orange"
                 />
-                <label htmlFor="exclude-mature" className="text-gray-900 dark:text-white">
+                <label htmlFor="exclude-mature" className="text-earth-900 dark:text-white">
                   Exclude mature content by default
                 </label>
               </div>
@@ -564,25 +564,25 @@ function SettingsTab({
       </div>
 
       {/* Algorithm Weights Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
         <button
           onClick={() => onToggleSection('weights')}
           className="w-full px-6 py-4 flex items-center justify-between text-left"
         >
           <div className="flex items-center gap-3">
-            <Sliders className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-            <span className="font-semibold text-gray-900 dark:text-white">Algorithm Weights</span>
+            <Sliders className="h-5 w-5 text-earth-500 dark:text-earth-400" />
+            <span className="font-semibold text-earth-900 dark:text-white">Algorithm Weights</span>
           </div>
           {expandedSections.includes('weights') ? (
-            <ChevronUp className="h-5 w-5 text-gray-500" />
+            <ChevronUp className="h-5 w-5 text-earth-500" />
           ) : (
-            <ChevronDown className="h-5 w-5 text-gray-500" />
+            <ChevronDown className="h-5 w-5 text-earth-500" />
           )}
         </button>
 
         {expandedSections.includes('weights') && (
-          <div className="px-6 pb-6 border-t border-gray-200 dark:border-gray-700 pt-4 space-y-4">
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <div className="px-6 pb-6 border-t border-earth-200 dark:border-earth-700 pt-4 space-y-4">
+            <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
               Adjust how much each factor contributes to similarity scoring. Weights should sum to 1.0.
             </p>
 
@@ -612,9 +612,9 @@ function SettingsTab({
               onChange={(v) => onSettingChange('weight_recency', v)}
             />
 
-            <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+            <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
               <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Total Weight:</span>
+                <span className="text-sm font-medium text-earth-700 dark:text-earth-300">Total Weight:</span>
                 <span
                   className={`text-sm font-bold ${
                     Math.abs(
@@ -642,7 +642,7 @@ function SettingsTab({
 
             {/* Minimum Similarity Score */}
             <div className="pt-4">
-              <label className="block font-medium text-gray-900 dark:text-white mb-1">
+              <label className="block font-medium text-earth-900 dark:text-white mb-1">
                 Minimum Similarity Score: {settings.min_similarity_score.toFixed(2)}
               </label>
               <input
@@ -654,7 +654,7 @@ function SettingsTab({
                 onChange={(e) => onSettingChange('min_similarity_score', parseFloat(e.target.value))}
                 className="w-full"
               />
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
                 Items below this threshold won't be shown as recommendations
               </p>
             </div>
@@ -663,28 +663,28 @@ function SettingsTab({
       </div>
 
       {/* Actions Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
         <button
           onClick={() => onToggleSection('actions')}
           className="w-full px-6 py-4 flex items-center justify-between text-left"
         >
           <div className="flex items-center gap-3">
-            <Database className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-            <span className="font-semibold text-gray-900 dark:text-white">Cache & Index Management</span>
+            <Database className="h-5 w-5 text-earth-500 dark:text-earth-400" />
+            <span className="font-semibold text-earth-900 dark:text-white">Cache & Index Management</span>
           </div>
           {expandedSections.includes('actions') ? (
-            <ChevronUp className="h-5 w-5 text-gray-500" />
+            <ChevronUp className="h-5 w-5 text-earth-500" />
           ) : (
-            <ChevronDown className="h-5 w-5 text-gray-500" />
+            <ChevronDown className="h-5 w-5 text-earth-500" />
           )}
         </button>
 
         {expandedSections.includes('actions') && (
-          <div className="px-6 pb-6 border-t border-gray-200 dark:border-gray-700 pt-4">
+          <div className="px-6 pb-6 border-t border-earth-200 dark:border-earth-700 pt-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
-                <h4 className="font-medium text-gray-900 dark:text-white mb-2">Clear Cache</h4>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4">
+                <h4 className="font-medium text-earth-900 dark:text-white mb-2">Clear Cache</h4>
+                <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
                   Remove all cached recommendations. New requests will be recalculated.
                 </p>
                 <button
@@ -701,9 +701,9 @@ function SettingsTab({
                 </button>
               </div>
 
-              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
-                <h4 className="font-medium text-gray-900 dark:text-white mb-2">Rebuild Index</h4>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4">
+                <h4 className="font-medium text-earth-900 dark:text-white mb-2">Rebuild Index</h4>
+                <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
                   Rebuild the similarity index. This may take several minutes.
                 </p>
                 <button
@@ -757,8 +757,8 @@ function WeightSlider({ label, value, onChange }: WeightSliderProps): React.Reac
   return (
     <div>
       <div className="flex justify-between items-center mb-1">
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</label>
-        <span className="text-sm text-gray-500 dark:text-gray-400">{(value * 100).toFixed(0)}%</span>
+        <label className="text-sm font-medium text-earth-700 dark:text-earth-300">{label}</label>
+        <span className="text-sm text-earth-500 dark:text-earth-400">{(value * 100).toFixed(0)}%</span>
       </div>
       <input
         type="range"
@@ -818,7 +818,7 @@ function AlgorithmsTab({
         {algorithms.map((algorithm) => (
           <div
             key={algorithm.id}
-            className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6"
+            className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
           >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -826,26 +826,26 @@ function AlgorithmsTab({
                   className={`p-2 rounded-lg ${
                     algorithm.enabled
                       ? 'bg-green-100 dark:bg-green-900/30'
-                      : 'bg-gray-100 dark:bg-gray-700'
+                      : 'bg-earth-100 dark:bg-earth-700'
                   }`}
                 >
                   <Sliders
                     className={`h-5 w-5 ${
                       algorithm.enabled
                         ? 'text-green-600 dark:text-green-400'
-                        : 'text-gray-400 dark:text-gray-500'
+                        : 'text-earth-400 dark:text-earth-500'
                     }`}
                   />
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900 dark:text-white">{algorithm.name}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">{algorithm.description}</p>
+                  <h3 className="font-medium text-earth-900 dark:text-white">{algorithm.name}</h3>
+                  <p className="text-sm text-earth-500 dark:text-earth-400">{algorithm.description}</p>
                 </div>
               </div>
               <button
                 onClick={() => onAlgorithmChange(algorithm.id, { enabled: !algorithm.enabled })}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  algorithm.enabled ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                  algorithm.enabled ? 'bg-green-500' : 'bg-earth-300 dark:bg-earth-600'
                 }`}
               >
                 <span
@@ -857,13 +857,13 @@ function AlgorithmsTab({
             </div>
 
             {algorithm.enabled && (
-              <div className="space-y-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+              <div className="space-y-3 pt-4 border-t border-earth-200 dark:border-earth-700">
                 <div>
                   <div className="flex justify-between items-center mb-1">
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label className="text-sm font-medium text-earth-700 dark:text-earth-300">
                       Weight
                     </label>
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                    <span className="text-sm text-earth-500 dark:text-earth-400">
                       {(algorithm.weight * 100).toFixed(0)}%
                     </span>
                   </div>
@@ -921,9 +921,9 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
   if (hasError) {
     return (
       <div className="text-center py-12">
-        <AlertCircle className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white">Statistics Not Available</h3>
-        <p className="mt-2 text-gray-500 dark:text-gray-400">
+        <AlertCircle className="h-12 w-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+        <h3 className="text-lg font-medium text-earth-900 dark:text-white">Statistics Not Available</h3>
+        <p className="mt-2 text-earth-500 dark:text-earth-400">
           The statistics API endpoint is not available. Statistics will be shown when the recommendation
           system is fully configured.
         </p>
@@ -963,25 +963,25 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
 
       {/* Algorithm Performance */}
       {stats.algorithm_performance.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+          <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-lsc-orange" />
             Algorithm Performance
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-200 dark:border-gray-700">
-                  <th className="text-left py-2 text-sm font-medium text-gray-500 dark:text-gray-400">
+                <tr className="border-b border-earth-200 dark:border-earth-700">
+                  <th className="text-left py-2 text-sm font-medium text-earth-500 dark:text-earth-400">
                     Algorithm
                   </th>
-                  <th className="text-right py-2 text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <th className="text-right py-2 text-sm font-medium text-earth-500 dark:text-earth-400">
                     Recommendations
                   </th>
-                  <th className="text-right py-2 text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <th className="text-right py-2 text-sm font-medium text-earth-500 dark:text-earth-400">
                     CTR
                   </th>
-                  <th className="text-right py-2 text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <th className="text-right py-2 text-sm font-medium text-earth-500 dark:text-earth-400">
                     Avg Position
                   </th>
                 </tr>
@@ -990,16 +990,16 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
                 {stats.algorithm_performance.map((perf) => (
                   <tr
                     key={perf.algorithm}
-                    className="border-b border-gray-100 dark:border-gray-700/50"
+                    className="border-b border-earth-100 dark:border-earth-700/50"
                   >
-                    <td className="py-3 text-gray-900 dark:text-white">{perf.algorithm}</td>
-                    <td className="py-3 text-right text-gray-600 dark:text-gray-300">
+                    <td className="py-3 text-earth-900 dark:text-white">{perf.algorithm}</td>
+                    <td className="py-3 text-right text-earth-600 dark:text-earth-300">
                       {perf.recommendations_count.toLocaleString()}
                     </td>
-                    <td className="py-3 text-right text-gray-600 dark:text-gray-300">
+                    <td className="py-3 text-right text-earth-600 dark:text-earth-300">
                       {(perf.click_through_rate * 100).toFixed(1)}%
                     </td>
-                    <td className="py-3 text-right text-gray-600 dark:text-gray-300">
+                    <td className="py-3 text-right text-earth-600 dark:text-earth-300">
                       {perf.avg_position.toFixed(1)}
                     </td>
                   </tr>
@@ -1012,8 +1012,8 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
 
       {/* Most Recommended Items */}
       {stats.most_recommended_items.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+          <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-lsc-orange" />
             Most Recommended Items
           </h3>
@@ -1021,19 +1021,19 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
             {stats.most_recommended_items.slice(0, 10).map((item, index) => (
               <div
                 key={item.item_id}
-                className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg"
+                className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg"
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-lg font-bold text-gray-400 dark:text-gray-500 w-6">
+                  <span className="text-lg font-bold text-earth-400 dark:text-earth-500 w-6">
                     {index + 1}
                   </span>
-                  <span className="font-medium text-gray-900 dark:text-white">{item.title}</span>
+                  <span className="font-medium text-earth-900 dark:text-white">{item.title}</span>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                  <p className="text-sm text-earth-600 dark:text-earth-300">
                     {item.times_recommended} recs
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-earth-500 dark:text-earth-400">
                     {(item.ctr * 100).toFixed(1)}% CTR
                   </p>
                 </div>
@@ -1046,9 +1046,9 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
       {/* Empty State */}
       {stats.total_recommendations_served === 0 && (
         <div className="text-center py-12">
-          <BarChart3 className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 dark:text-white">No Statistics Yet</h3>
-          <p className="mt-2 text-gray-500 dark:text-gray-400">
+          <BarChart3 className="h-12 w-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+          <h3 className="text-lg font-medium text-earth-900 dark:text-white">No Statistics Yet</h3>
+          <p className="mt-2 text-earth-500 dark:text-earth-400">
             Statistics will appear here once the recommendation system starts serving recommendations.
           </p>
         </div>
@@ -1075,14 +1075,14 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
       <div className="flex items-center gap-4">
         <div className={`p-3 rounded-lg ${colorClasses[color]}`}>
           <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
+          <p className="text-sm text-earth-500 dark:text-earth-400">{title}</p>
+          <p className="text-2xl font-bold text-earth-900 dark:text-white">{value}</p>
         </div>
       </div>
     </div>

@@ -28,11 +28,11 @@ export default function UpcomingEventCard(): React.ReactElement | null {
       to="/events"
       className="block max-w-7xl mx-auto px-4 mb-8 group"
     >
-      <div className="bg-lsc-cream dark:bg-earth-800 rounded-2xl p-4 sm:p-6 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.01]">
+      <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 sm:p-6 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.01]">
         <div className="flex items-center gap-4 sm:gap-6">
           {/* Date Badge */}
           <div className="flex-shrink-0">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-lsc-orange dark:bg-lsc-orange-light rounded-2xl flex flex-col items-center justify-center text-white">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-lsc-orange dark:bg-lsc-orange-light rounded-xl flex flex-col items-center justify-center text-white">
               <span className="text-xs font-medium uppercase">{month}</span>
               <span className="text-2xl sm:text-3xl font-bold leading-none">{day}</span>
             </div>

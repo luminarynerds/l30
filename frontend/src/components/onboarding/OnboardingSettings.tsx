@@ -47,7 +47,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
   return (
     <div className={clsx('space-y-6', className)}>
       {/* Tooltips Section */}
-      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+      <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <div className="flex items-start gap-4">
           <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
             <Lightbulb className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
@@ -87,7 +87,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       </div>
 
       {/* Feature Highlights Section */}
-      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+      <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <div className="flex items-start gap-4">
           <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
             <Sparkles className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
@@ -115,7 +115,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       </div>
 
       {/* Welcome Tour Section */}
-      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+      <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <div className="flex items-start gap-4">
           <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
             <HelpCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
@@ -160,7 +160,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       </div>
 
       {/* Getting Started Checklist Section */}
-      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+      <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <div className="flex items-start gap-4">
           <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
             <CheckCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
@@ -207,7 +207,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       </div>
 
       {/* Reset All Section */}
-      <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl">
+      <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
         <div className="flex items-start gap-4">
           <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
             <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />

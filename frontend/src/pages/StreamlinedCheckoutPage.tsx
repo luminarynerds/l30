@@ -410,10 +410,10 @@ export const StreamlinedCheckoutPage: React.FC = () => {
           </button>
 
           <div className="bg-white rounded-lg shadow-lg p-8">
-            <h1 className="text-4xl font-bold text-center mb-2 text-gray-800">
+            <h1 className="text-4xl font-bold text-center mb-2 text-earth-800">
               Fast Checkout
             </h1>
-            <p className="text-center text-gray-600 mb-8">
+            <p className="text-center text-earth-600 mb-8">
               Scan patron card to begin
             </p>
 
@@ -426,7 +426,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                 onKeyDown={handleBarcodeKeyDown}
                 placeholder="Scan patron card..."
                 disabled={isProcessing}
-                className="w-full px-6 py-4 text-xl border-2 border-indigo-300 rounded-lg focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:bg-gray-100"
+                className="w-full px-6 py-4 text-xl border-2 border-indigo-300 rounded-lg focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:bg-earth-100"
                 autoFocus
               />
             </div>
@@ -458,7 +458,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
             )}
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
-              <p className="text-gray-700">
+              <p className="text-earth-700">
                 📱 Position scanner or barcode reader to receive scan
               </p>
             </div>
@@ -480,14 +480,14 @@ export const StreamlinedCheckoutPage: React.FC = () => {
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h1 className="text-4xl font-bold text-gray-800">Fast Checkout</h1>
-              <p className="text-lg text-gray-600">{patronInfo.name}</p>
+              <h1 className="text-4xl font-bold text-earth-800">Fast Checkout</h1>
+              <p className="text-lg text-earth-600">{patronInfo.name}</p>
             </div>
             <div className="flex gap-3">
               <button
                 onClick={handleUndoLastScan}
                 disabled={checkedOutItems.length === 0}
-                className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:bg-earth-400 disabled:cursor-not-allowed transition-colors"
               >
                 <RotateCcw size={20} />
                 Undo Last
@@ -506,7 +506,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
             {/* Main scanning area */}
             <div className="lg:col-span-2">
               <div className="bg-white rounded-lg shadow-lg p-8">
-                <p className="text-center text-gray-600 mb-6 text-lg">
+                <p className="text-center text-earth-600 mb-6 text-lg">
                   Scan items or patron card again to finish
                 </p>
 
@@ -518,14 +518,14 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                   onKeyDown={handleBarcodeKeyDown}
                   placeholder="Scan item barcode..."
                   disabled={isProcessing}
-                  className="w-full px-6 py-6 text-2xl font-bold text-center border-2 border-green-300 rounded-lg focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
+                  className="w-full px-6 py-6 text-2xl font-bold text-center border-2 border-green-300 rounded-lg focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-200 disabled:bg-earth-100"
                   autoFocus
                 />
 
                 {/* Items list */}
                 <div className="mt-8">
                   {checkedOutItems.length === 0 ? (
-                    <p className="text-center text-gray-500 py-8">No items scanned yet</p>
+                    <p className="text-center text-earth-500 py-8">No items scanned yet</p>
                   ) : (
                     <div className="space-y-2">
                       {checkedOutItems.map((item, idx) => (
@@ -534,13 +534,13 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                           className="bg-green-50 border border-green-200 rounded-lg p-4 flex justify-between items-start"
                         >
                           <div>
-                            <p className="font-bold text-gray-800">
+                            <p className="font-bold text-earth-800">
                               {idx + 1}. {item.title}
                             </p>
-                            <p className="text-sm text-gray-600">{item.author}</p>
+                            <p className="text-sm text-earth-600">{item.author}</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-xs text-gray-500">Due:</p>
+                            <p className="text-xs text-earth-500">Due:</p>
                             <p className="font-bold text-green-700">
                               {format(new Date(item.dueDate), 'MMM dd')}
                             </p>
@@ -582,7 +582,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
             {/* Sidebar stats */}
             <div className="space-y-4">
               <div className="bg-white rounded-lg shadow-lg p-6">
-                <p className="text-gray-600 text-sm mb-2">ITEMS CHECKED OUT</p>
+                <p className="text-earth-600 text-sm mb-2">ITEMS CHECKED OUT</p>
                 <p className="text-5xl font-bold text-green-600">
                   {checkedOutItems.length}
                 </p>
@@ -590,11 +590,11 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
               {earliestDueDate && (
                 <div className="bg-white rounded-lg shadow-lg p-6">
-                  <p className="text-gray-600 text-sm mb-2">EARLIEST DUE DATE</p>
+                  <p className="text-earth-600 text-sm mb-2">EARLIEST DUE DATE</p>
                   <p className="text-2xl font-bold text-indigo-600">
                     {format(earliestDueDate, 'MMM dd')}
                   </p>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-earth-500 mt-1">
                     {Math.ceil((earliestDueDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days away
                   </p>
                 </div>
@@ -602,7 +602,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
               {totalFines > 0 && (
                 <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-6">
-                  <p className="text-gray-600 text-sm mb-2">OUTSTANDING FINES</p>
+                  <p className="text-earth-600 text-sm mb-2">OUTSTANDING FINES</p>
                   <p className="text-3xl font-bold text-yellow-600">
                     ${totalFines.toFixed(2)}
                   </p>
@@ -632,20 +632,20 @@ export const StreamlinedCheckoutPage: React.FC = () => {
               </div>
             </div>
 
-            <h1 className="text-4xl font-bold mb-2 text-gray-800">
+            <h1 className="text-4xl font-bold mb-2 text-earth-800">
               Checkout Complete!
             </h1>
-            <p className="text-xl text-gray-600 mb-8">
+            <p className="text-xl text-earth-600 mb-8">
               {checkedOutItems.length} item{checkedOutItems.length !== 1 ? 's' : ''} checked out for {patronInfo?.name}
             </p>
 
-            <div className="bg-gray-50 rounded-lg p-6 mb-6 text-left">
+            <div className="bg-earth-50 rounded-lg p-6 mb-6 text-left">
               <h2 className="font-bold text-lg mb-4">Checked Out Items:</h2>
               <div className="space-y-2">
                 {checkedOutItems.map((item, idx) => (
                   <div key={item.id} className="border-b pb-3 last:border-b-0">
                     <p className="font-semibold">{idx + 1}. {item.title}</p>
-                    <p className="text-sm text-gray-600">{item.author}</p>
+                    <p className="text-sm text-earth-600">{item.author}</p>
                     <p className="text-sm font-bold text-green-700">
                       Due: {format(new Date(item.dueDate), 'EEEE, MMMM d, yyyy')}
                     </p>
@@ -666,7 +666,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
               <button
                 onClick={() => printReceipt()}
                 disabled={printInProgress}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-blue-500 text-white font-bold rounded-lg hover:bg-blue-600 disabled:bg-gray-400 transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-blue-500 text-white font-bold rounded-lg hover:bg-blue-600 disabled:bg-earth-400 transition-colors"
               >
                 <Printer size={20} />
                 Print Receipt
@@ -679,7 +679,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
               </button>
               <button
                 onClick={() => navigate('/')}
-                className="flex-1 px-6 py-3 bg-gray-500 text-white font-bold rounded-lg hover:bg-gray-600 transition-colors"
+                className="flex-1 px-6 py-3 bg-earth-500 text-white font-bold rounded-lg hover:bg-earth-600 transition-colors"
               >
                 Exit
               </button>

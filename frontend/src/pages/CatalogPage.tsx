@@ -227,7 +227,7 @@ function ItemCard({
   return (
     <Link
       to={`/catalog/${item.id}`}
-      className="block bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+      className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
       aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}, ${item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}`}
     >
       <div className="flex gap-4">
@@ -284,7 +284,7 @@ function ItemCard({
                 : item.status === 'on_order' || item.status === 'in_processing' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
                 : item.status === 'lost' || item.status === 'missing' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
                 : item.status === 'reference' || item.status === 'restricted' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200'
-                : item.status === 'withdrawn' || item.status === 'damaged' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200'
+                : item.status === 'withdrawn' || item.status === 'damaged' ? 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200'
                 : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'
             )}>
               {
@@ -755,7 +755,7 @@ export default function CatalogPage(): React.ReactElement {
               maxLength={1000}
               placeholder={t('catalog.searchPlaceholderShort')}
               aria-label={t('catalog.searchButton')}
-              className="w-full pl-10 pr-10 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {searchQuery && (
               <button
@@ -772,7 +772,7 @@ export default function CatalogPage(): React.ReactElement {
             type="submit"
             disabled={isLoading}
             className={clsx(
-              'px-6 py-3 min-h-[48px] rounded-2xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
+              'px-6 py-3 min-h-[48px] rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
               reduceMotion && 'transition-none'
             )}
           >
@@ -887,7 +887,7 @@ export default function CatalogPage(): React.ReactElement {
         <div
           id="filter-panel"
           className={clsx(
-            'max-w-4xl mx-auto bg-lsc-cream dark:bg-lsc-dark/50 rounded-2xl p-6 space-y-4',
+            'max-w-4xl mx-auto bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-6 space-y-4',
             focusMode && 'opacity-90 hover:opacity-100 focus-within:opacity-100'
           )}
           role="region"

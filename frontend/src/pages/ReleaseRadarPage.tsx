@@ -192,7 +192,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
         <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Release Radar</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">Track upcoming book releases from your favorite authors</p>
-        <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium">
+        <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-medium">
           Sign in to get started
         </a>
       </div>
@@ -209,7 +209,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
       {/* Profile Toggle */}
       <div className="flex items-center justify-between mb-6">
-        <div className="inline-flex rounded-2xl bg-lsc-cream dark:bg-lsc-brown p-1">
+        <div className="inline-flex rounded-xl bg-lsc-cream dark:bg-lsc-brown p-1">
           <button
             onClick={() => setProfileFilter("parent")}
             className={"px-4 py-2 rounded-xl text-sm font-medium transition-colors " + (profileFilter === "parent" ? "bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm" : "text-lsc-dark/70 dark:text-lsc-cream/80")}
@@ -224,7 +224,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
           </button>
         </div>
 
-        <div className="inline-flex rounded-2xl border border-lsc-border dark:border-earth-700">
+        <div className="inline-flex rounded-xl border border-lsc-border dark:border-earth-700">
           <button
             onClick={() => setActiveTab("timeline")}
             className={"px-4 py-2 text-sm font-medium border-r border-lsc-border dark:border-earth-700 " + (activeTab === "timeline" ? "bg-lsc-orange text-white" : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown")}
@@ -271,9 +271,9 @@ export default function ReleaseRadarPage(): React.ReactElement {
                     <div className="p-4 flex gap-4">
                       {/* Cover */}
                       {item.book.cover_url ? (
-                        <img src={item.book.cover_url} alt={`Cover of ${item.book.title}`} className="w-20 h-28 object-cover rounded-2xl shadow-sm flex-shrink-0" />
+                        <img src={item.book.cover_url} alt={`Cover of ${item.book.title}`} className="w-20 h-28 object-cover rounded-xl shadow-sm flex-shrink-0" />
                       ) : (
-                        <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center flex-shrink-0">
+                        <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center flex-shrink-0">
                           <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/70" />
                         </div>
                       )}
@@ -322,12 +322,12 @@ export default function ReleaseRadarPage(): React.ReactElement {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearchAuthors()}
                 placeholder="Search by author name..."
-                className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
               />
               <button
                 onClick={handleSearchAuthors}
                 disabled={isSearching}
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2"
+                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-xl font-medium flex items-center gap-2"
               >
                 {isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}
                 Search
@@ -336,7 +336,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
             {/* Search Results */}
             {searchResults.length > 0 && (
-              <div className="mt-4 border border-lsc-border dark:border-earth-700 rounded-2xl divide-y divide-lsc-border dark:divide-earth-700">
+              <div className="mt-4 border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border dark:divide-earth-700">
                 {searchResults.map((author) => (
                   <div key={author.name + author.source} className="p-3 flex items-center justify-between hover:bg-lsc-cream dark:hover:bg-lsc-brown/30">
                     <div className="flex items-center gap-3">
@@ -354,7 +354,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                     </div>
                     <button
                       onClick={() => handleFollowAuthor(author)}
-                      className="px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange text-white text-sm rounded-2xl flex items-center gap-1"
+                      className="px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange text-white text-sm rounded-xl flex items-center gap-1"
                     >
                       <Plus aria-hidden="true" className="w-3 h-3" />Follow
                     </button>
@@ -395,7 +395,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                       </div>
                       <button
                         onClick={() => handleUnfollowAuthor(follow.author.id)}
-                        className="p-2 text-lsc-dark/70 hover:text-red-600 rounded-2xl"
+                        className="p-2 text-lsc-dark/70 hover:text-red-600 rounded-xl"
                         title="Unfollow"
                       >
                         <X aria-hidden="true" className="w-4 h-4" />

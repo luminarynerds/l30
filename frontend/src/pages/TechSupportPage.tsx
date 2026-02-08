@@ -135,7 +135,7 @@ export default function TechSupportPage(): React.ReactElement {
           <>
         {/* Interactive Guides CTA */}
         <Link to="/tech-support" className="block mb-8">
-          <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/40 dark:border-lsc-orange/30 rounded-2xl p-6 hover:border-lsc-orange/60 dark:hover:border-lsc-orange/50 transition-colors">
+          <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/40 dark:border-lsc-orange/30 rounded-xl p-6 hover:border-lsc-orange/60 dark:hover:border-lsc-orange/50 transition-colors">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">
@@ -157,7 +157,7 @@ export default function TechSupportPage(): React.ReactElement {
         </Link>
 
         {/* Quick Access */}
-        <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
+        <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
             <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
@@ -231,7 +231,7 @@ export default function TechSupportPage(): React.ReactElement {
                     placeholder="Search tech resources..." aria-label="Search tech resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
@@ -328,7 +328,7 @@ export default function TechSupportPage(): React.ReactElement {
                       </span>
                     </div>
                   </div>
-                  <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl text-sm font-medium transition-colors whitespace-nowrap">
+                  <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap">
                     Register
                   </button>
                 </div>
@@ -367,7 +367,7 @@ export default function TechSupportPage(): React.ReactElement {
                     </p>
                   )}
                 </div>
-                <button className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl text-sm font-medium transition-colors">
+                <button className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl text-sm font-medium transition-colors">
                   {option.title === 'Tech Appointments' ? 'Book Appointment' : 'Learn More'}
                 </button>
               </div>

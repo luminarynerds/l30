@@ -119,7 +119,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
               setEditingProgram(null)
               setShowForm(true)
             }}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2 transition-colors font-medium"
+            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 transition-colors font-medium"
           >
             <Plus className="w-5 h-5" />
             Create Program
@@ -132,7 +132,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
             <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : error ? (
-          <div className="p-4 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-2xl flex gap-3">
+          <div className="p-4 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-xl flex gap-3">
             <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <p>Failed to load programs. Please try again.</p>
           </div>
@@ -190,7 +190,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         {/* Delete confirmation */}
         {deleteConfirm && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Delete Program?</h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                 This action cannot be undone. All associated data will be permanently deleted.
@@ -199,14 +199,14 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
                 <button
                   onClick={() => setDeleteConfirm(null)}
                   disabled={deleteMutation.isPending}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={() => handleDeleteProgram(deleteConfirm)}
                   disabled={deleteMutation.isPending}
-                  className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
                 >
                   {deleteMutation.isPending ? (
                     <>
@@ -243,7 +243,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         </button>
       </div>
 
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <AdminProgramForm
           program={editingProgram}
           onSubmit={editingProgram ? handleUpdateProgram : handleCreateProgram}
@@ -268,7 +268,7 @@ function ProgramsTable({
   onDelete: (id: number) => void
 }): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl overflow-hidden border border-lsc-border dark:border-earth-700">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead className="bg-lsc-cream dark:bg-lsc-brown">

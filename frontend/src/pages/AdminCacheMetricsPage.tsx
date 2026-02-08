@@ -274,7 +274,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                 type="checkbox"
                 checked={resetMetrics}
                 onChange={(e) => setResetMetrics(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-earth-300 text-lsc-orange focus:ring-lsc-orange"
               />
               <div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -589,13 +589,13 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                           </div>
                         </div>
                       ) : (
-                        <div className="flex items-start gap-3 p-3 bg-gray-50 dark:bg-gray-900/20 rounded-lg">
-                          <Database className="w-5 h-5 text-gray-600 dark:text-gray-400 mt-0.5" />
+                        <div className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-900/20 rounded-lg">
+                          <Database className="w-5 h-5 text-earth-600 dark:text-earth-400 mt-0.5" />
                           <div>
-                            <p className="font-medium text-gray-800 dark:text-gray-300">
+                            <p className="font-medium text-earth-800 dark:text-earth-300">
                               No data yet
                             </p>
-                            <p className="text-sm text-gray-700 dark:text-gray-400">
+                            <p className="text-sm text-earth-700 dark:text-earth-400">
                               Cache metrics will appear after catalog requests are made.
                             </p>
                           </div>

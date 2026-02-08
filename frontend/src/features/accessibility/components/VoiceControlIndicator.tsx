@@ -87,7 +87,7 @@ export function VoiceControlIndicator() {
           {isListening ? (
             <Mic className="w-4 h-4 text-green-500" aria-hidden="true" />
           ) : (
-            <MicOff className="w-4 h-4 text-gray-400" aria-hidden="true" />
+            <MicOff className="w-4 h-4 text-earth-400" aria-hidden="true" />
           )}
           <span className="text-sm">
             {isListening ? 'Listening...' : 'Paused'}
@@ -135,19 +135,19 @@ export function VoiceControlIndicator() {
           aria-modal="true"
         >
           <div
-            className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-lg w-full max-h-[80vh] overflow-hidden"
+            className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[80vh] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700">
               <h2
                 id="voice-help-title"
-                className="text-lg font-semibold text-gray-900 dark:text-gray-100"
+                className="text-lg font-semibold text-earth-900 dark:text-earth-100"
               >
                 Voice Commands
               </h2>
               <button
                 onClick={() => setShowHelp(false)}
-                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                className="p-2 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                 aria-label="Close help"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -157,7 +157,7 @@ export function VoiceControlIndicator() {
             <div className="p-4 overflow-y-auto max-h-[60vh]">
               {Object.entries(groupedCommands).map(([category, cmds]) => (
                 <div key={category} className="mb-6 last:mb-0">
-                  <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                  <h3 className="text-sm font-medium text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-2">
                     {category}
                   </h3>
                   <ul className="space-y-2">
@@ -166,10 +166,10 @@ export function VoiceControlIndicator() {
                         key={index}
                         className="flex items-start gap-3 text-sm"
                       >
-                        <span className="flex-shrink-0 px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-gray-700 dark:text-gray-300 font-mono text-xs">
+                        <span className="flex-shrink-0 px-2 py-1 bg-earth-100 dark:bg-earth-700 rounded text-earth-700 dark:text-earth-300 font-mono text-xs">
                           "{cmd.phrases[0]}"
                         </span>
-                        <span className="text-gray-600 dark:text-gray-400">
+                        <span className="text-earth-600 dark:text-earth-400">
                           {cmd.description}
                         </span>
                       </li>
@@ -179,8 +179,8 @@ export function VoiceControlIndicator() {
               ))}
             </div>
 
-            <div className="p-4 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
-              <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+            <div className="p-4 bg-earth-50 dark:bg-earth-900 border-t border-earth-200 dark:border-earth-700">
+              <p className="text-xs text-earth-500 dark:text-earth-400 text-center">
                 Tip: Speak clearly and wait for the "Listening..." indicator
               </p>
             </div>

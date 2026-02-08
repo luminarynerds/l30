@@ -128,7 +128,7 @@ export default function WhoWroteThisLab() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 shadow-lg">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-teal-500 mb-4" />
             <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               {percentage >= 80 ? 'Sharp Eye!' : percentage >= 50 ? 'Not Bad!' : 'Tricky, Right?'}
@@ -151,10 +151,10 @@ export default function WhoWroteThisLab() {
               </ul>
             </div>
             <div className="flex gap-4 justify-center">
-              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90">
+              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90">
                 <RotateCcw aria-hidden="true" className="w-5 h-5" /> Play Again
               </button>
-              <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-teal-600 text-white rounded-2xl hover:bg-teal-700">
+              <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-teal-600 text-white rounded-xl hover:bg-teal-700">
                 More Labs <ArrowRight aria-hidden="true" className="w-5 h-5" />
               </Link>
             </div>
@@ -171,7 +171,7 @@ export default function WhoWroteThisLab() {
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="text-xl font-bold">Who Wrote This?</h1>
@@ -235,14 +235,14 @@ export default function WhoWroteThisLab() {
                   onClick={handleReveal}
                   disabled={selected === null}
                   className={clsx(
-                    'px-8 py-3 rounded-2xl font-medium transition-colors',
+                    'px-8 py-3 rounded-xl font-medium transition-colors',
                     selected !== null ? 'bg-teal-600 text-white hover:bg-teal-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 cursor-not-allowed'
                   )}
                 >
                   Check My Answer
                 </button>
               ) : (
-                <button onClick={handleNext} className="flex items-center gap-2 px-8 py-3 bg-teal-600 text-white rounded-2xl hover:bg-teal-700">
+                <button onClick={handleNext} className="flex items-center gap-2 px-8 py-3 bg-teal-600 text-white rounded-xl hover:bg-teal-700">
                   {currentRound < ROUNDS.length - 1 ? 'Next Round' : 'See Results'} <ArrowRight aria-hidden="true" className="w-5 h-5" />
                 </button>
               )}

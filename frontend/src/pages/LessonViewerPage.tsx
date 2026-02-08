@@ -118,7 +118,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
   if (!content) {
     return (
       <div className="p-6 md:p-8">
-        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-2xl p-6 text-center">
+        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-xl p-6 text-center">
           <Puzzle aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             No sandbox content available.
@@ -326,13 +326,13 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
       <div className="mt-6 flex gap-3">
         <button
           onClick={checkAnswer}
-          className="flex-1 py-3 bg-lsc-orange text-white rounded-2xl font-medium hover:brightness-90 transition-colors"
+          className="flex-1 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:brightness-90 transition-colors"
         >
           Check Answer
         </button>
         <button
           onClick={resetSandbox}
-          className="px-4 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
+          className="px-4 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
         >
           Reset
         </button>
@@ -554,7 +554,7 @@ export default function LessonViewerPage() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 px-4 py-3 rounded-2xl">
+          <div className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl">
             {error || 'Lesson not found'}
           </div>
         </div>
@@ -614,7 +614,7 @@ export default function LessonViewerPage() {
             ) : (
               <button
                 onClick={handleComplete}
-                className="inline-flex items-center gap-2 bg-lsc-orange hover:brightness-90 text-white px-4 py-2 rounded-2xl text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-2 bg-lsc-orange hover:brightness-90 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors"
                 title="Mark complete (M)"
               >
                 <CheckCircle aria-hidden="true" className="w-4 h-4" />
@@ -628,7 +628,7 @@ export default function LessonViewerPage() {
       {/* Keyboard Shortcuts Modal */}
       {showKeyboardHelp && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowKeyboardHelp(false)}>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
             <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Keyboard className="w-5 h-5" />
               Keyboard Shortcuts
@@ -665,7 +665,7 @@ export default function LessonViewerPage() {
             </div>
             <button
               onClick={() => setShowKeyboardHelp(false)}
-              className="mt-6 w-full py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
+              className="mt-6 w-full py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
             >
               Close
             </button>
@@ -691,7 +691,7 @@ export default function LessonViewerPage() {
 
         {/* Sensory warning */}
         {lesson.sensory_notes && (
-          <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-2xl mb-6">
+          <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-xl mb-6">
             <AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5 flex-shrink-0" />
             <div>
               <strong className="font-medium">Sensory Note:</strong> {lesson.sensory_notes}
@@ -708,7 +708,7 @@ export default function LessonViewerPage() {
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setActiveVariant('default')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   activeVariant === 'default'
                     ? 'bg-lsc-orange text-white'
                     : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-border hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
@@ -723,7 +723,7 @@ export default function LessonViewerPage() {
                   <button
                     key={variant.id}
                     onClick={() => setActiveVariant(variant.variant_type)}
-                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                       activeVariant === variant.variant_type
                         ? 'bg-lsc-orange text-white'
                         : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-border hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
@@ -739,7 +739,7 @@ export default function LessonViewerPage() {
         )}
 
         {/* Lesson Content */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           {/* Article content */}
           {lesson.lesson_type === 'article' && (
             <div className="p-6 md:p-8 prose dark:prose-invert max-w-none">
@@ -757,7 +757,7 @@ export default function LessonViewerPage() {
           {lesson.lesson_type === 'video' && (
             <div className="p-6 md:p-8">
               {content?.video_url ? (
-                <div className="aspect-video bg-black rounded-2xl overflow-hidden">
+                <div className="aspect-video bg-black rounded-xl overflow-hidden">
                   <iframe
                     src={content.video_url}
                     className="w-full h-full"
@@ -774,7 +774,7 @@ export default function LessonViewerPage() {
                   <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium">
                     View Transcript
                   </summary>
-                  <div className="mt-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-2xl text-sm whitespace-pre-wrap">
+                  <div className="mt-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl text-sm whitespace-pre-wrap">
                     {content.transcript}
                   </div>
                 </details>
@@ -805,7 +805,7 @@ export default function LessonViewerPage() {
                               key={oIndex}
                               onClick={() => handleQuizAnswer(question.id, oIndex)}
                               disabled={quizSubmitted}
-                              className={`w-full text-left px-4 py-3 rounded-2xl border-2 transition-colors ${
+                              className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-colors ${
                                 showCorrect
                                   ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
                                   : showWrong
@@ -829,7 +829,7 @@ export default function LessonViewerPage() {
                         })}
                       </div>
                       {quizSubmitted && feedback && question.explanation && (
-                        <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-2xl text-sm text-blue-700 dark:text-blue-300">
+                        <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl text-sm text-blue-700 dark:text-blue-300">
                           <strong>Explanation:</strong> {question.explanation}
                         </div>
                       )}
@@ -844,12 +844,12 @@ export default function LessonViewerPage() {
                   <button
                     onClick={handleQuizSubmit}
                     disabled={Object.keys(quizAnswers).length < lesson.quiz_questions.length}
-                    className="w-full md:w-auto bg-lsc-orange hover:bg-lsc-orange disabled:bg-earth-400 text-white px-8 py-3 rounded-2xl font-medium transition-colors"
+                    className="w-full md:w-auto bg-lsc-orange hover:bg-lsc-orange disabled:bg-earth-400 text-white px-8 py-3 rounded-xl font-medium transition-colors"
                   >
                     Submit Answers
                   </button>
                 ) : quizResult && (
-                  <div className={`p-4 rounded-2xl ${quizResult.passed ? 'bg-green-50 dark:bg-green-900/20' : 'bg-lsc-cream dark:bg-lsc-dark/20'}`}>
+                  <div className={`p-4 rounded-xl ${quizResult.passed ? 'bg-green-50 dark:bg-green-900/20' : 'bg-lsc-cream dark:bg-lsc-dark/20'}`}>
                     <p className={`font-medium ${quizResult.passed ? 'text-green-700 dark:text-green-300' : 'text-lsc-orange dark:text-lsc-orange-light'}`}>
                       {quizResult.passed ? 'Congratulations! You passed!' : 'Keep practicing!'}
                     </p>

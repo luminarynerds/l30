@@ -124,19 +124,19 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         <ChevronRight className="w-5 h-5 opacity-50" />
       </div>
       <div className="text-3xl font-bold mb-1">{value}</div>
-      <div className="text-sm text-gray-600">{title}</div>
+      <div className="text-sm text-earth-600">{title}</div>
     </button>
   )
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-earth-50">
       <StaffSidebar />
 
       <div className="flex-1 p-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Emergency Operations</h1>
-          <p className="text-gray-600">Crisis management and continuity planning dashboard</p>
+          <h1 className="text-4xl font-bold text-earth-900 mb-2">Emergency Operations</h1>
+          <p className="text-earth-600">Crisis management and continuity planning dashboard</p>
         </div>
 
         {/* Offline Status Alert */}
@@ -262,7 +262,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         {/* Management Sections */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Critical Actions */}
-          <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+          <div className="bg-white rounded-lg border-2 border-earth-200 p-6">
             <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-red-600" />
               Critical Actions
@@ -293,7 +293,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
           </div>
 
           {/* Recovery & Assessment */}
-          <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+          <div className="bg-white rounded-lg border-2 border-earth-200 p-6">
             <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
               <RefreshCw className="w-5 h-5 text-blue-600" />
               Recovery & Assessment

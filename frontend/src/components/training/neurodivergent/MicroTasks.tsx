@@ -45,7 +45,7 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
         {tasks.map((task) => (
           <li
             key={task.id}
-            className={`flex items-start gap-3 p-2 rounded-2xl ${
+            className={`flex items-start gap-3 p-2 rounded-xl ${
               task.completed ? 'bg-lsc-cream dark:bg-lsc-brown/30' : 'bg-white dark:bg-lsc-brown'
             }`}
           >
@@ -68,7 +68,7 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
       </ul>
 
       {completedCount === totalCount && totalCount > 0 && (
-        <div className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/40 border border-lsc-300 dark:border-lsc-700 rounded-2xl text-lsc-dark dark:text-lsc-border text-sm">
+        <div className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/40 border border-lsc-300 dark:border-lsc-700 rounded-xl text-lsc-dark dark:text-lsc-border text-sm">
           Great job! You've completed all the steps!
         </div>
       )}

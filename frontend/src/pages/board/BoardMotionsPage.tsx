@@ -60,7 +60,7 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
+  draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
   seconded: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
   under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
@@ -69,7 +69,7 @@ const statusColors: Record<string, string> = {
   failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
   tabled: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
   referred: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
-  withdrawn: "bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300",
+  withdrawn: "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300",
 };
 
 const motionTypeLabels: Record<string, string> = {
@@ -260,7 +260,7 @@ export default function BoardMotionsPage() {
       </div>
 
       {error ? (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-2xl p-6 mb-6">
+        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-6 mb-6">
           <div className="flex items-center gap-2 text-yellow-700 dark:text-yellow-300">
             <AlertCircle className="h-5 w-5" />
             <span>{error}</span>
@@ -302,7 +302,7 @@ export default function BoardMotionsPage() {
           </div>
 
           {/* Filters */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-4 mb-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-4 mb-6">
             <div className="flex flex-wrap gap-4">
               {/* Search */}
               <div className="flex-1 min-w-[200px]">
@@ -378,7 +378,7 @@ export default function BoardMotionsPage() {
 
           {/* Motions List */}
           {filteredMotions.length === 0 ? (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-12 text-center">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-12 text-center">
               <Gavel className="h-12 w-12 text-lsc-border mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Motions Found</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -393,7 +393,7 @@ export default function BoardMotionsPage() {
                 <Link
                   key={motion.id}
                   to={`/board/motions/${motion.id}`}
-                  className="block bg-lsc-white dark:bg-earth-800 rounded-2xl shadow hover:shadow-md transition-shadow"
+                  className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow hover:shadow-md transition-shadow"
                 >
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-4">
@@ -438,7 +438,7 @@ export default function BoardMotionsPage() {
       )}
 
       {/* Info Section */}
-      <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-2xl p-6">
+      <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
         <h2 className="text-xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About Board Motions</h2>
         <div className="grid md:grid-cols-2 gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
           <div>

@@ -88,7 +88,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
       case 'low':
         return 'bg-green-100 text-green-800'
       default:
-        return 'bg-gray-100 text-gray-800'
+        return 'bg-earth-100 text-earth-800'
     }
   }
 
@@ -145,27 +145,27 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
       </div>
 
       {/* Search & Filters */}
-      <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-4">
+      <div className="bg-white border border-earth-200 rounded-lg p-4 space-y-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-earth-400" />
           <input
             type="text"
             placeholder="Search closure reasons..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2 border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-earth-700 mb-2">
               Impact Filter
             </label>
             <select
               value={impactFilter}
               onChange={(e) => setImpactFilter(e.target.value as ImpactFilter)}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full px-3 py-2 border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
             >
               <option value="all">All</option>
               <option value="low">Low</option>
@@ -175,13 +175,13 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-earth-700 mb-2">
               Sort By
             </label>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortBy)}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full px-3 py-2 border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
             >
               <option value="date">Date (Recent)</option>
               <option value="impact">Impact (High)</option>
@@ -195,10 +195,10 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
       {/* Closure History List */}
       <div className="space-y-3">
         {filteredClosures.length === 0 ? (
-          <div className="text-center py-12 bg-gray-50 border border-gray-200 rounded-lg">
-            <History className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-            <p className="text-gray-600 font-medium">No closures found</p>
-            <p className="text-gray-500 text-sm mt-1">
+          <div className="text-center py-12 bg-earth-50 border border-earth-200 rounded-lg">
+            <History className="w-12 h-12 text-earth-400 mx-auto mb-3" />
+            <p className="text-earth-600 font-medium">No closures found</p>
+            <p className="text-earth-500 text-sm mt-1">
               Try adjusting your filters or search terms
             </p>
           </div>
@@ -206,7 +206,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
           filteredClosures.map((closure) => (
             <div
               key={closure.id}
-              className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition"
+              className="bg-white border border-earth-200 rounded-lg overflow-hidden hover:shadow-md transition"
             >
               <button
                 onClick={() =>
@@ -217,7 +217,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h4 className="font-bold text-gray-900">
+                      <h4 className="font-bold text-earth-900">
                         {closure.reason}
                       </h4>
                       <span
@@ -231,7 +231,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-4 text-sm text-gray-600">
+                    <div className="flex flex-wrap gap-4 text-sm text-earth-600">
                       <div className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
                         {new Date(closure.startDate).toLocaleDateString()} -{' '}
@@ -270,32 +270,32 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
               </button>
 
               {expandedId === closure.id && closure.notes && (
-                <div className="bg-gray-50 border-t border-gray-200 p-4 text-sm">
-                  <p className="font-medium text-gray-700 mb-2">Notes:</p>
-                  <p className="text-gray-700">{closure.notes}</p>
+                <div className="bg-earth-50 border-t border-earth-200 p-4 text-sm">
+                  <p className="font-medium text-earth-700 mb-2">Notes:</p>
+                  <p className="text-earth-700">{closure.notes}</p>
 
-                  <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-3 gap-4 text-xs">
+                  <div className="mt-4 pt-4 border-t border-earth-200 grid grid-cols-3 gap-4 text-xs">
                     <div>
-                      <p className="font-medium text-gray-600">
+                      <p className="font-medium text-earth-600">
                         Patrons Notified
                       </p>
-                      <p className="text-gray-900 font-bold">
+                      <p className="text-earth-900 font-bold">
                         ✓ {closure.patronsAffected}
                       </p>
                     </div>
                     <div>
-                      <p className="font-medium text-gray-600">
+                      <p className="font-medium text-earth-600">
                         Events Canceled
                       </p>
-                      <p className="text-gray-900 font-bold">
+                      <p className="text-earth-900 font-bold">
                         ✓ {closure.eventsAffected}
                       </p>
                     </div>
                     <div>
-                      <p className="font-medium text-gray-600">
+                      <p className="font-medium text-earth-600">
                         Success Rating
                       </p>
-                      <p className="text-gray-900 font-bold">
+                      <p className="text-earth-900 font-bold">
                         ⭐ {closure.successRating}/5
                       </p>
                     </div>

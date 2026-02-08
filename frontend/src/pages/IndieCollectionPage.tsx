@@ -32,13 +32,13 @@ const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: strin
 }
 
 function BookCard({ book }: { book: BookCardType }): React.ReactElement {
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' }
+  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
   const isAvailable = book.available_copies > 0
 
   return (
     <Link
       to={`/indie/book/${book.slug}`}
-      className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 hover:shadow-md transition-shadow block"
+      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow block"
     >
       <div className="flex gap-4">
         <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
@@ -171,7 +171,7 @@ export default function IndieCollectionPage(): React.ReactElement {
         </nav>
 
         {/* Header */}
-        <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-2xl p-6 md:p-8">
+        <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
           <div className="flex items-center gap-3 mb-3">
             <BookMarked className="w-8 h-8 text-lsc-orange" />
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -203,7 +203,7 @@ export default function IndieCollectionPage(): React.ReactElement {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-lsc-cream/50 dark:bg-earth-800 rounded-2xl">
+          <div className="text-center py-12 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl">
             <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
               This collection is empty.
@@ -236,7 +236,7 @@ export default function IndieCollectionPage(): React.ReactElement {
 
         {/* Other Collections */}
         {collections && collections.length > 1 && (
-          <section className="bg-lsc-cream/50 dark:bg-earth-800 rounded-2xl p-6">
+          <section className="bg-lsc-cream/50 dark:bg-earth-800 rounded-xl p-6">
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               More Collections
             </h2>

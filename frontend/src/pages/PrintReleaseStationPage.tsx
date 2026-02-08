@@ -55,10 +55,10 @@ export default function PrintReleaseStationPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-2xl max-w-md w-full p-8">
+      <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Print Release Station</h1>
-          <p className="text-gray-600">Retrieve your print jobs</p>
+          <h1 className="text-3xl font-bold text-earth-800 mb-2">Print Release Station</h1>
+          <p className="text-earth-600">Retrieve your print jobs</p>
         </div>
 
         {error && (
@@ -75,7 +75,7 @@ export default function PrintReleaseStationPage() {
 
         <form onSubmit={handleReleasePrint} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-earth-700 mb-2">
               Release Code
             </label>
             <input
@@ -84,14 +84,14 @@ export default function PrintReleaseStationPage() {
               onChange={(e) => setReleaseCode(e.target.value.toUpperCase())}
               placeholder="Enter 4-6 digit code"
               maxLength={6}
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-center text-2xl font-mono tracking-widest"
+              className="w-full px-4 py-3 border-2 border-earth-300 rounded-lg focus:outline-none focus:border-blue-500 text-center text-2xl font-mono tracking-widest"
             />
           </div>
 
-          <div className="text-center text-gray-500">OR</div>
+          <div className="text-center text-earth-500">OR</div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-earth-700 mb-2">
               Scan Library Card
             </label>
             <input
@@ -99,12 +99,12 @@ export default function PrintReleaseStationPage() {
               value={cardNumber}
               onChange={(e) => setCardNumber(e.target.value)}
               placeholder="Scan card here..."
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+              className="w-full px-4 py-3 border-2 border-earth-300 rounded-lg focus:outline-none focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-earth-700 mb-2">
               Payment Method
             </label>
             <div className="space-y-2">
@@ -134,14 +134,14 @@ export default function PrintReleaseStationPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 font-semibold text-lg"
+            className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-earth-400 font-semibold text-lg"
           >
             {loading ? 'Processing...' : 'Release Prints'}
           </button>
         </form>
 
         <div className="mt-8 pt-6 border-t">
-          <p className="text-sm text-gray-600 text-center">
+          <p className="text-sm text-earth-600 text-center">
             💡 Tip: Your release code was provided via email or displayed when you submitted your print job.
           </p>
         </div>

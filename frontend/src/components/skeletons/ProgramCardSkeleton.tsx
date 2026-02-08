@@ -7,11 +7,11 @@ import React from 'react'
 
 export function ProgramCardSkeleton(): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-5 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading program">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading program">
       <div className="space-y-4">
         {/* Header with icon and title */}
         <div className="flex items-start gap-3">
-          <div className="w-12 h-12 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex-shrink-0" />
+          <div className="w-12 h-12 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex-shrink-0" />
           <div className="flex-1 space-y-2">
             <div className="h-6 bg-lsc-cream dark:bg-lsc-brown rounded w-4/5" />
             <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded w-2/3" />
@@ -38,7 +38,7 @@ export function ProgramCardSkeleton(): React.ReactElement {
         </div>
 
         {/* Button */}
-        <div className="h-12 bg-lsc-cream dark:bg-lsc-brown rounded-2xl w-full" />
+        <div className="h-12 bg-lsc-cream dark:bg-lsc-brown rounded-xl w-full" />
       </div>
       <span className="sr-only">Loading...</span>
     </div>

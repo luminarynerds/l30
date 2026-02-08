@@ -52,8 +52,8 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
       <div className="flex items-center gap-3 mb-6">
         <Mail className="w-6 h-6 text-indigo-600" />
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Gradual Inbox Return</h2>
-          <p className="text-sm text-gray-600">Ease back in without being buried</p>
+          <h2 className="text-2xl font-bold text-earth-900">Gradual Inbox Return</h2>
+          <p className="text-sm text-earth-600">Ease back in without being buried</p>
         </div>
       </div>
 
@@ -74,12 +74,12 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
             className={`p-4 rounded-lg border-2 transition-all ${
               selectedPhase === phase.phase
                 ? 'border-indigo-600 bg-indigo-50'
-                : 'border-gray-200 bg-white hover:border-indigo-300'
+                : 'border-earth-200 bg-white hover:border-indigo-300'
             }`}
           >
             <p className="text-2xl mb-1">{phase.emoji}</p>
-            <p className="text-xs font-semibold text-gray-900">Day {phase.phase}</p>
-            <p className="text-xs text-gray-600 mt-1">{phase.date}</p>
+            <p className="text-xs font-semibold text-earth-900">Day {phase.phase}</p>
+            <p className="text-xs text-earth-600 mt-1">{phase.date}</p>
             <p className="text-xs font-medium text-indigo-600 mt-2">{phase.percentage}%</p>
           </button>
         ))}
@@ -90,18 +90,18 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
         <div className="flex items-start gap-4 mb-4">
           <div className="text-3xl">{currentPhase.emoji}</div>
           <div className="flex-1">
-            <h3 className="text-lg font-bold text-gray-900 mb-1">Day {currentPhase.phase}: {currentPhase.focus}</h3>
-            <p className="text-gray-700">{currentPhase.description}</p>
+            <h3 className="text-lg font-bold text-earth-900 mb-1">Day {currentPhase.phase}: {currentPhase.focus}</h3>
+            <p className="text-earth-700">{currentPhase.description}</p>
           </div>
         </div>
 
         {/* Progress Bar */}
         <div className="mt-4">
           <div className="flex justify-between mb-2">
-            <span className="text-xs font-medium text-gray-700">Inbox Visibility</span>
+            <span className="text-xs font-medium text-earth-700">Inbox Visibility</span>
             <span className="text-xs font-bold text-indigo-600">{currentPhase.percentage}%</span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-3">
+          <div className="w-full bg-earth-200 rounded-full h-3">
             <div
               className="bg-gradient-to-r from-indigo-500 to-blue-500 h-3 rounded-full transition-all"
               style={{ width: `${currentPhase.percentage}%` }}
@@ -112,7 +112,7 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
 
       {/* What You'll See */}
       <div className="space-y-4 mb-8">
-        <h3 className="font-semibold text-gray-900">What You'll See on Day {currentPhase.phase}</h3>
+        <h3 className="font-semibold text-earth-900">What You'll See on Day {currentPhase.phase}</h3>
 
         {selectedPhase === 1 && (
           <div className="space-y-3">
@@ -180,8 +180,8 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
 
       {/* Tips */}
       <div className="p-6 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border border-purple-200">
-        <h3 className="font-semibold text-gray-900 mb-3">Return Tips</h3>
-        <ul className="space-y-2 text-sm text-gray-700">
+        <h3 className="font-semibold text-earth-900 mb-3">Return Tips</h3>
+        <ul className="space-y-2 text-sm text-earth-700">
           <li className="flex gap-2">
             <span className="text-purple-600">✓</span>
             <span>Start your day with a quick team sync to get context</span>

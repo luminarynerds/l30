@@ -547,7 +547,7 @@ describe('ReviewResponseModal', () => {
       )
 
       const modal = screen.getByRole('dialog')
-      expect(modal).toHaveClass('dark:bg-gray-800')
+      expect(modal).toHaveClass('dark:bg-earth-800')
 
       html.classList.remove('dark')
     })

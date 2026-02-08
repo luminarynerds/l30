@@ -96,7 +96,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
   return (
     <div className="space-y-6">
       {/* Hero section */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-orange/5 dark:from-lsc-brown/50 dark:via-earth-800 dark:to-lsc-brown/30 rounded-3xl p-6 md:p-8">
+      <div className="relative overflow-hidden bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-orange/5 dark:from-lsc-brown/50 dark:via-earth-800 dark:to-lsc-brown/30 rounded-xl p-6 md:p-8">
         <div className="relative z-10">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="flex-1">
@@ -138,7 +138,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
       </div>
 
       {/* Info banner - Neurodivergent friendly */}
-      <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-2xl p-4 flex gap-3">
+      <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-xl p-4 flex gap-3">
         <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
           <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
@@ -196,7 +196,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Sidebar filters - Desktop */}
         <aside className="hidden lg:block lg:col-span-1" aria-label="Program filters">
-          <div className="sticky top-4 bg-lsc-white dark:bg-earth-800 rounded-2xl p-4 border border-lsc-border dark:border-earth-700">
+          <div className="sticky top-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <ProgramFilters
               filters={filters}
               onChange={setFilters}
@@ -312,7 +312,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
             onClick={() => setShowMobileFilters(false)}
             aria-hidden="true"
           />
-          <div className="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-lsc-white dark:bg-earth-800 shadow-xl overflow-y-auto">
+          <div className="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-lsc-white dark:bg-earth-800 shadow-lg overflow-y-auto">
             <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 Filters & Search
@@ -403,7 +403,7 @@ function ProgramDetailModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between">
           <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {program.name}

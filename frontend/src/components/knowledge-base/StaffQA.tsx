@@ -93,7 +93,7 @@ export default function StaffQA() {
             className={`px-4 py-2 rounded-lg font-medium transition ${
               !filterAnswered
                 ? 'bg-blue-100 text-blue-700 border border-blue-200'
-                : 'bg-gray-100 text-gray-700 border border-gray-200'
+                : 'bg-earth-100 text-earth-700 border border-earth-200'
             }`}
           >
             All Questions
@@ -103,7 +103,7 @@ export default function StaffQA() {
             className={`px-4 py-2 rounded-lg font-medium transition ${
               filterAnswered
                 ? 'bg-green-100 text-green-700 border border-green-200'
-                : 'bg-gray-100 text-gray-700 border border-gray-200'
+                : 'bg-earth-100 text-earth-700 border border-earth-200'
             }`}
           >
             Answered
@@ -115,10 +115,10 @@ export default function StaffQA() {
       {showNewQuestion && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Ask a Question</h3>
+            <h3 className="text-lg font-semibold text-earth-900">Ask a Question</h3>
             <button
               onClick={() => setShowNewQuestion(false)}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-earth-400 hover:text-earth-600"
             >
               <X className="w-5 h-5" />
             </button>
@@ -126,13 +126,13 @@ export default function StaffQA() {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-earth-700 mb-1">
                 Category
               </label>
               <select
                 value={newCategory}
                 onChange={e => setNewCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {categories.map(cat => (
                   <option key={cat} value={cat}>{cat}</option>
@@ -140,7 +140,7 @@ export default function StaffQA() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-earth-700 mb-1">
                 Question
               </label>
               <textarea
@@ -148,20 +148,20 @@ export default function StaffQA() {
                 onChange={e => setNewQuestion(e.target.value)}
                 placeholder="Ask your question here..."
                 rows={4}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div className="flex gap-3">
               <button
                 onClick={() => createMutation.mutate()}
                 disabled={!newQuestion.trim() || createMutation.isPending}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white rounded-lg font-medium transition"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
               >
                 Post Question
               </button>
               <button
                 onClick={() => setShowNewQuestion(false)}
-                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition"
+                className="px-4 py-2 bg-earth-200 hover:bg-earth-300 text-earth-700 rounded-lg font-medium transition"
               >
                 Cancel
               </button>
@@ -173,9 +173,9 @@ export default function StaffQA() {
       {/* Questions List */}
       <div className="space-y-4">
         {!questions || questions.length === 0 ? (
-          <div className="text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
-            <MessageSquare className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-            <p className="text-gray-600">
+          <div className="text-center py-12 bg-earth-50 rounded-lg border border-earth-200">
+            <MessageSquare className="w-12 h-12 text-earth-400 mx-auto mb-3" />
+            <p className="text-earth-600">
               {filterAnswered ? 'No answered questions yet.' : 'No questions yet. Be the first to ask!'}
             </p>
           </div>
@@ -186,12 +186,12 @@ export default function StaffQA() {
               className={`border rounded-lg p-6 ${
                 q.is_answered
                   ? 'bg-green-50 border-green-200'
-                  : 'bg-white border-gray-200'
+                  : 'bg-white border-earth-200'
               }`}
             >
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-lg font-semibold text-gray-900">
+                  <h4 className="text-lg font-semibold text-earth-900">
                     {q.question}
                   </h4>
                   {q.is_answered && (
@@ -200,8 +200,8 @@ export default function StaffQA() {
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <span className="bg-gray-100 px-2 py-1 rounded">
+                <div className="flex items-center gap-3 text-sm text-earth-600">
+                  <span className="bg-earth-100 px-2 py-1 rounded">
                     {q.category}
                   </span>
                   <span>
@@ -212,8 +212,8 @@ export default function StaffQA() {
 
               {q.is_answered && q.answer && (
                 <div className="bg-white border border-green-200 rounded-lg p-4 mb-4">
-                  <h5 className="font-semibold text-gray-900 mb-2">Answer:</h5>
-                  <p className="text-gray-700 mb-3">{q.answer}</p>
+                  <h5 className="font-semibold text-earth-900 mb-2">Answer:</h5>
+                  <p className="text-earth-700 mb-3">{q.answer}</p>
                   <button
                     onClick={() => upvoteMutation.mutate(q.id)}
                     className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium text-sm"

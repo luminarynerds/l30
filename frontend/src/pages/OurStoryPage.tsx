@@ -88,7 +88,7 @@ export default function OurStoryPage() {
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto py-16 px-4">
           <div className="motion-safe:animate-pulse space-y-8">
-            <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-2xl"></div>
+            <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
             <div className="h-32 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
           </div>
         </div>
@@ -243,7 +243,7 @@ export default function OurStoryPage() {
                           <img
                             src={event.image_url}
                             alt={event.title}
-                            className="mt-4 rounded-2xl w-full h-48 object-cover"
+                            className="mt-4 rounded-xl w-full h-48 object-cover"
                           />
                         )}
                       </div>
@@ -339,7 +339,7 @@ export default function OurStoryPage() {
                     <img
                       src={milestone.photo_url}
                       alt={milestone.title}
-                      className="w-full h-40 object-cover rounded-2xl mb-4"
+                      className="w-full h-40 object-cover rounded-xl mb-4"
                     />
                   )}
 

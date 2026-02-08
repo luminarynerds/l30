@@ -253,7 +253,7 @@ export default function AccountPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-cream py-12 px-4">
         <div className="max-w-md mx-auto">
-          <div className="bg-white rounded-2xl shadow-md p-8">
+          <div className="bg-white rounded-xl shadow-md p-8">
             <div className="flex items-center justify-center mb-6">
               <User className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </div>
@@ -270,7 +270,7 @@ export default function AccountPage(): React.ReactElement {
                     placeholder="Your name"
                     value={formData.first_name}
                     onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-2xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     required
                   />
                 </div>
@@ -283,7 +283,7 @@ export default function AccountPage(): React.ReactElement {
                   placeholder="your@email.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-2 bg-white border border-lsc-border rounded-2xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-white border border-lsc-border rounded-xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   required
                 />
               </div>
@@ -296,7 +296,7 @@ export default function AccountPage(): React.ReactElement {
                     placeholder="••••••••"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-2xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     required
                   />
                   <button
@@ -313,7 +313,7 @@ export default function AccountPage(): React.ReactElement {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-lsc-orange text-white py-2 rounded-2xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -421,7 +421,7 @@ export default function AccountPage(): React.ReactElement {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Navigation Sidebar */}
           <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md p-4">
               <nav
                 className="space-y-1"
                 role="tablist"
@@ -441,7 +441,7 @@ export default function AccountPage(): React.ReactElement {
                       onClick={() => setActiveTab(tab.id)}
                       onKeyDown={(e) => handleKeyDown(e, index)}
                       className={`
-                        w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors
+                        w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors
                         focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
                         ${isActive
                           ? 'bg-lsc-orange text-white'
@@ -491,7 +491,7 @@ export default function AccountPage(): React.ReactElement {
           </div>
 
           <div className="lg:col-span-3">
-            <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-6">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md p-6">
               {activeTab === 'overview' && (
                 <OverviewSection
                   checkouts={checkouts.checkouts}
@@ -532,7 +532,7 @@ export default function AccountPage(): React.ReactElement {
                   </p>
 
                   {/* Barcode Input Section */}
-                  <div className="bg-cream dark:bg-earth-800 rounded-2xl p-6 mb-6">
+                  <div className="bg-cream dark:bg-earth-800 rounded-xl p-6 mb-6">
                     <div className="flex items-center gap-3 mb-4">
                       <ScanBarcode className="w-6 h-6 text-lsc-orange" />
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">Scan Item</h3>
@@ -560,13 +560,13 @@ export default function AccountPage(): React.ReactElement {
                         value={barcodeInput}
                         onChange={(e) => setBarcodeInput(e.target.value)}
                         placeholder="Enter or scan item barcode"
-                        className="flex-1 px-4 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-lg"
+                        className="flex-1 px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-lg"
                         autoFocus
                       />
                       <button
                         type="submit"
                         disabled={isLookingUp || !barcodeInput.trim()}
-                        className="px-6 py-3 bg-lsc-orange text-white rounded-2xl font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+                        className="px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                       >
                         {isLookingUp ? (
                           <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -579,7 +579,7 @@ export default function AccountPage(): React.ReactElement {
                       </button>
                     </form>
                     {lookupError && (
-                      <div className="mt-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl flex items-start gap-3">
+                      <div className="mt-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3">
                         <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
                         <div>
                           <p className="font-medium text-red-800 dark:text-red-200">{lookupError}</p>
@@ -593,7 +593,7 @@ export default function AccountPage(): React.ReactElement {
 
                   {/* Scanned Item Preview */}
                   {scannedItem && (
-                    <div className="bg-white dark:bg-earth-700 border-2 border-lsc-orange/30 rounded-2xl p-6 mb-6">
+                    <div className="bg-white dark:bg-earth-700 border-2 border-lsc-orange/30 rounded-xl p-6 mb-6">
                       <div className="flex items-start gap-4">
                         <div className="w-16 h-20 bg-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0">
                           <BookOpen className="w-8 h-8 text-lsc-orange" />
@@ -621,7 +621,7 @@ export default function AccountPage(): React.ReactElement {
                                 ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
                                 : scannedItem.status === 'on_hold'
                                 ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
-                                : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'
+                                : 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'
                             }`}>
                               {scannedItem.status === 'available' && <CheckCircle className="w-4 h-4" />}
                               {scannedItem.status === 'checked_out' && <Clock className="w-4 h-4" />}
@@ -660,7 +660,7 @@ export default function AccountPage(): React.ReactElement {
                                 }
                               }}
                               disabled={isCheckingOut}
-                              className="px-6 py-3 bg-green-600 text-white rounded-2xl font-medium hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                              className="px-6 py-3 bg-green-600 text-white rounded-xl font-medium hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                             >
                               {isCheckingOut ? (
                                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -689,11 +689,11 @@ export default function AccountPage(): React.ReactElement {
                             </p>
                           </div>
                         ) : (
-                          <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                            <p className="text-gray-800 dark:text-gray-200 font-medium">
+                          <div className="p-4 bg-earth-50 dark:bg-earth-800 rounded-xl">
+                            <p className="text-earth-800 dark:text-earth-200 font-medium">
                               This item is not available for checkout.
                             </p>
-                            <p className="text-gray-700 dark:text-gray-300 text-sm mt-1">
+                            <p className="text-earth-700 dark:text-earth-300 text-sm mt-1">
                               Current status: {scannedItem.status.replace('_', ' ')}. Please ask a staff member for assistance.
                             </p>
                           </div>
@@ -724,7 +724,7 @@ export default function AccountPage(): React.ReactElement {
                       </h3>
                       <div className="space-y-3">
                         {recentSelfCheckouts.map((checkout) => (
-                          <div key={checkout.id} className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-2xl">
+                          <div key={checkout.id} className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
                             <div className="flex items-center justify-between">
                               <div>
                                 <p className="font-medium text-green-900 dark:text-green-100">{checkout.item_title}</p>
@@ -745,7 +745,7 @@ export default function AccountPage(): React.ReactElement {
                   )}
 
                   {/* Help Section */}
-                  <div className="mt-8 p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+                  <div className="mt-8 p-4 bg-cream dark:bg-earth-800 rounded-xl">
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Need Help?</h4>
                     <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
                       <li>- The barcode is usually found on the back of the item or inside the front cover</li>
@@ -784,7 +784,7 @@ export default function AccountPage(): React.ReactElement {
                       {checkouts.checkouts.map(checkout => (
                         <div
                           key={checkout.id}
-                          className={`p-4 rounded-2xl border-2 ${
+                          className={`p-4 rounded-xl border-2 ${
                             isOverdue(checkout.due_date) ? 'border-red-300 bg-red-50' : 'border-sage/20 bg-cream dark:bg-earth-800'
                           }`}
                         >
@@ -811,7 +811,7 @@ export default function AccountPage(): React.ReactElement {
                             <button
                               onClick={() => handleRenew(checkout.id)}
                               disabled={renewingId === checkout.id}
-                              className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
+                              className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
                             >
                               {renewingId === checkout.id ? (
                                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -858,7 +858,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : (
                     <div className="space-y-4">
                       {holds.holds.map(hold => (
-                        <div key={hold.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
+                        <div key={hold.id} className="p-4 rounded-xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
                               <div className="flex items-start gap-3">
@@ -866,7 +866,7 @@ export default function AccountPage(): React.ReactElement {
                                 <span className={`px-3 py-1 text-xs rounded-full font-medium ${
                                   hold.status === 'ready' ? 'bg-green-100 text-green-800' :
                                   hold.status === 'pending' ? 'bg-amber/20 text-amber' :
-                                  'bg-gray-100 text-gray-600'
+                                  'bg-earth-100 text-earth-600'
                                 }`}>
                                   {hold.status}
                                 </span>
@@ -896,7 +896,7 @@ export default function AccountPage(): React.ReactElement {
                               <button
                                 onClick={() => handleCancelHold(hold.id)}
                                 disabled={cancellingId === hold.id}
-                                className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                                className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                               >
                                 {cancellingId === hold.id ? (
                                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -939,7 +939,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : (
                     <div className="space-y-4">
                       {favorites.favorites.map(favorite => (
-                        <div key={favorite.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
+                        <div key={favorite.id} className="p-4 rounded-xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
                               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{favorite.catalog_item.title}</h3>
@@ -957,7 +957,7 @@ export default function AccountPage(): React.ReactElement {
                             <button
                               onClick={() => handleRemoveFavorite(favorite.catalog_item_id)}
                               disabled={removingFavId === favorite.catalog_item_id}
-                              className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                              className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                             >
                               {removingFavId === favorite.catalog_item_id ? (
                                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -1020,7 +1020,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : (
                     <div className="space-y-3">
                       {history.history.map(item => (
-                        <div key={item.id} className="p-4 rounded-2xl bg-cream dark:bg-earth-800">
+                        <div key={item.id} className="p-4 rounded-xl bg-cream dark:bg-earth-800">
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.item_title}</h3>
                           {item.item_author && (
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream mt-1">by {item.item_author}</p>
@@ -1040,7 +1040,7 @@ export default function AccountPage(): React.ReactElement {
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Settings</h2>
                   <div className="space-y-4">
-                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Profile Information</h3>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Update your account details and preferences.</p>
                       <div className="space-y-3">
@@ -1050,7 +1050,7 @@ export default function AccountPage(): React.ReactElement {
                             type="text"
                             value={user?.first_name || ''}
                             disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50"
+                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white/50"
                           />
                         </div>
                         <div>
@@ -1059,12 +1059,12 @@ export default function AccountPage(): React.ReactElement {
                             type="email"
                             value={user?.email || ''}
                             disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50"
+                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white/50"
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Control your reading history and privacy settings.</p>
                       <label className="flex items-center space-x-3 cursor-pointer">
@@ -1115,7 +1115,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : (
                     <div className="space-y-4">
                       {/* Email Notifications Section */}
-                      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+                      <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
                         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Email Notifications</h3>
                         <div className="space-y-4">
                           <label className="flex items-center space-x-3 cursor-pointer">
@@ -1219,7 +1219,7 @@ export default function AccountPage(): React.ReactElement {
                       </div>
 
                       {/* Reminder Timing Section */}
-                      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+                      <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
                         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Reminder Timing</h3>
                         <div className="space-y-4">
                           <div>
@@ -1233,7 +1233,7 @@ export default function AccountPage(): React.ReactElement {
                               value={notificationPrefs.preferences.due_date_reminder_days}
                               onChange={(e) => handleUpdateNotificationPreference('due_date_reminder_days', parseInt(e.target.value) || 0)}
                               disabled={notificationPrefs.saving}
-                              className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                             />
                             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                               How many days before the due date should we remind you?
@@ -1251,7 +1251,7 @@ export default function AccountPage(): React.ReactElement {
                               value={notificationPrefs.preferences.hold_expiring_reminder_days}
                               onChange={(e) => handleUpdateNotificationPreference('hold_expiring_reminder_days', parseInt(e.target.value) || 0)}
                               disabled={notificationPrefs.saving}
-                              className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                             />
                             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                               How many days before a hold expires should we remind you to pick it up?
@@ -1278,7 +1278,7 @@ export default function AccountPage(): React.ReactElement {
 
                   <div className="space-y-6">
                     {/* Change Password Section */}
-                    <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+                    <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                         <Key className="w-5 h-5" />
                         Change Password
@@ -1293,7 +1293,7 @@ export default function AccountPage(): React.ReactElement {
                               type={showCurrentPassword ? 'text' : 'password'}
                               value={passwordFormData.currentPassword}
                               onChange={(e) => setPasswordFormData({ ...passwordFormData, currentPassword: e.target.value })}
-                              className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                               required
                             />
                             <button
@@ -1316,7 +1316,7 @@ export default function AccountPage(): React.ReactElement {
                               type={showNewPassword ? 'text' : 'password'}
                               value={passwordFormData.newPassword}
                               onChange={(e) => setPasswordFormData({ ...passwordFormData, newPassword: e.target.value })}
-                              className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                               required
                             />
                             <button
@@ -1342,7 +1342,7 @@ export default function AccountPage(): React.ReactElement {
                               type={showConfirmPassword ? 'text' : 'password'}
                               value={passwordFormData.confirmPassword}
                               onChange={(e) => setPasswordFormData({ ...passwordFormData, confirmPassword: e.target.value })}
-                              className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                               required
                             />
                             <button
@@ -1359,7 +1359,7 @@ export default function AccountPage(): React.ReactElement {
                         <button
                           type="submit"
                           disabled={isChangingPassword}
-                          className="w-full bg-lsc-orange text-white py-2 rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                          className="w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                         >
                           {isChangingPassword ? (
                             <>
@@ -1377,7 +1377,7 @@ export default function AccountPage(): React.ReactElement {
                     </div>
 
                     {/* Active Sessions Section */}
-                    <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+                    <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                           <Smartphone className="w-5 h-5" />
@@ -1436,7 +1436,7 @@ export default function AccountPage(): React.ReactElement {
                           {sessions.sessions.map(session => (
                             <div
                               key={session.id}
-                              className={`p-4 rounded-2xl border-2 ${
+                              className={`p-4 rounded-xl border-2 ${
                                 session.is_current ? 'border-lsc-orange/30 bg-lsc-orange/5' : 'border-sage/20 bg-white dark:bg-lsc-brown'
                               }`}
                             >
@@ -1465,7 +1465,7 @@ export default function AccountPage(): React.ReactElement {
                                   <button
                                     onClick={() => sessions.revoke(session.id)}
                                     disabled={sessions.revokingId === session.id}
-                                    className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 text-sm"
+                                    className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 text-sm"
                                   >
                                     {sessions.revokingId === session.id ? (
                                       <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

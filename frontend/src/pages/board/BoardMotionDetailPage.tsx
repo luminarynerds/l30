@@ -78,7 +78,7 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
+  draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
   seconded: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
   under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
@@ -87,7 +87,7 @@ const statusColors: Record<string, string> = {
   failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
   tabled: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
   referred: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
-  withdrawn: "bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300",
+  withdrawn: "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300",
 };
 
 const motionTypeLabels: Record<string, string> = {
@@ -314,7 +314,7 @@ export default function BoardMotionDetailPage() {
         <Link to="/board/motions" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
           <ChevronLeft className="h-4 w-4" /> Back to Motions
         </Link>
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-6">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
           <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
             <AlertCircle className="h-5 w-5" />
             <span>{error || "Motion not found"}</span>
@@ -336,7 +336,7 @@ export default function BoardMotionDetailPage() {
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-6">
           {/* Motion Header */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-start justify-between gap-4 mb-4 flex-wrap">
               <div>
                 <div className="flex items-center gap-3 mb-2 flex-wrap">
@@ -371,7 +371,7 @@ export default function BoardMotionDetailPage() {
           </div>
 
           {/* Motion Text */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Motion Text</h2>
             <div className="prose dark:prose-invert max-w-none">
               <p className="text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap">
@@ -400,7 +400,7 @@ export default function BoardMotionDetailPage() {
 
           {/* Discussion Notes */}
           {motion.discussion_notes && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <MessageSquare className="h-5 w-5" />
                 Discussion Notes
@@ -413,7 +413,7 @@ export default function BoardMotionDetailPage() {
 
           {/* Outcome Notes */}
           {motion.outcome_notes && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                 <FileText className="h-5 w-5" />
                 Outcome Notes
@@ -426,7 +426,7 @@ export default function BoardMotionDetailPage() {
 
           {/* Special Status Details */}
           {motion.status === "tabled" && (
-            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-6">
+            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-6">
               <h2 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-4 flex items-center gap-2">
                 <Pause className="h-5 w-5" />
                 Motion Tabled
@@ -445,7 +445,7 @@ export default function BoardMotionDetailPage() {
           )}
 
           {motion.status === "referred" && (
-            <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-2xl p-6">
+            <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-xl p-6">
               <h2 className="text-lg font-semibold text-indigo-700 dark:text-indigo-300 mb-4 flex items-center gap-2">
                 <Building2 className="h-5 w-5" />
                 Referred to Committee
@@ -464,13 +464,13 @@ export default function BoardMotionDetailPage() {
           )}
 
           {motion.status === "withdrawn" && (
-            <div className="bg-gray-100 dark:bg-gray-800 rounded-2xl p-6">
-              <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+            <div className="bg-earth-100 dark:bg-earth-800 rounded-xl p-6">
+              <h2 className="text-lg font-semibold text-earth-700 dark:text-earth-300 mb-4 flex items-center gap-2">
                 <Ban className="h-5 w-5" />
                 Motion Withdrawn
               </h2>
               {motion.withdrawn_reason && (
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-earth-600 dark:text-earth-400">
                   <strong>Reason:</strong> {motion.withdrawn_reason}
                 </p>
               )}
@@ -481,7 +481,7 @@ export default function BoardMotionDetailPage() {
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Participants */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Participants</h2>
             <div className="space-y-4">
               <div className="flex items-center gap-3">
@@ -512,7 +512,7 @@ export default function BoardMotionDetailPage() {
           </div>
 
           {/* Timeline */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <History className="h-5 w-5" />
               Timeline
@@ -527,7 +527,7 @@ export default function BoardMotionDetailPage() {
                           ? step.active
                             ? "bg-lsc-orange text-white"
                             : "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400"
-                          : "bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500"
+                          : "bg-earth-100 text-earth-400 dark:bg-earth-700 dark:text-earth-500"
                       }`}
                     >
                       {step.icon}
@@ -535,7 +535,7 @@ export default function BoardMotionDetailPage() {
                     {index < timeline.length - 1 && (
                       <div
                         className={`absolute left-1/2 top-8 w-0.5 h-8 -translate-x-1/2 ${
-                          step.completed ? "bg-green-200 dark:bg-green-800" : "bg-gray-200 dark:bg-gray-700"
+                          step.completed ? "bg-green-200 dark:bg-green-800" : "bg-earth-200 dark:bg-earth-700"
                         }`}
                       />
                     )}
@@ -557,7 +557,7 @@ export default function BoardMotionDetailPage() {
           </div>
 
           {/* Quick Links */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Related</h2>
             <div className="space-y-2">
               {meeting && (

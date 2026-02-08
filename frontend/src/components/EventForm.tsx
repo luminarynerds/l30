@@ -75,8 +75,8 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
   const validateField = (name: string, value: string | boolean): string | undefined => {
     switch (name) {
       case 'title':
-        if (typeof value === 'string' && value.trim().length < 1) {
-          return 'Title is required'
+        if (typeof value === 'string' && value.trim().length < 3) {
+          return 'Title must be at least 3 characters'
         }
         break
       case 'start_time':
@@ -211,8 +211,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
           onBlur={handleBlur}
           aria-invalid={touched.title && !!errors.title}
           aria-describedby={touched.title && errors.title ? 'title-error' : undefined}
-          maxLength={500}
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           placeholder="Story Time for Kids"
         />
         {touched.title && errors.title && (
@@ -235,8 +234,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
           rows={4}
           value={formData.description}
           onChange={handleChange}
-          maxLength={10000}
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           placeholder="Event details and what to expect..."
         />
       </div>
@@ -254,7 +252,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
             name="category"
             value={formData.category}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           >
             <option value="">Select a category...</option>
             <option value="Business">Business</option>
@@ -281,7 +279,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
             name="audience"
             value={formData.audience}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           >
             <option value="">Select an audience...</option>
             <option value="Children">Children</option>
@@ -309,8 +307,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
           name="location"
           value={formData.location}
           onChange={handleChange}
-          maxLength={500}
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           placeholder="Main Reading Room"
         />
       </div>
@@ -333,7 +330,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
             onBlur={handleBlur}
             aria-invalid={touched.start_time && !!errors.start_time}
             aria-describedby={touched.start_time && errors.start_time ? 'start-time-error' : undefined}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
           {touched.start_time && errors.start_time && (
             <p id="start-time-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
@@ -358,7 +355,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
             onBlur={handleBlur}
             aria-invalid={touched.end_time && !!errors.end_time}
             aria-describedby={touched.end_time && errors.end_time ? 'end-time-error' : undefined}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
           {touched.end_time && errors.end_time && (
             <p id="end-time-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
@@ -403,7 +400,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
             onBlur={handleBlur}
             aria-invalid={touched.max_attendees && !!errors.max_attendees}
             aria-describedby={touched.max_attendees && errors.max_attendees ? 'max-attendees-error' : undefined}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             placeholder="25"
           />
           {touched.max_attendees && errors.max_attendees && (
@@ -419,14 +416,14 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+          className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl transition-colors flex items-center justify-center gap-2"
         >
           {isSubmitting ? (
             <>

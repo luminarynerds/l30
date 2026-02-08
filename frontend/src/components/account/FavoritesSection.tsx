@@ -68,7 +68,7 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
           {favorites.map((favorite) => (
             <div
               key={favorite.id}
-              className="p-4 rounded-2xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
+              className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
@@ -93,7 +93,7 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
                 <button
                   onClick={() => onRemove(favorite.catalog_item_id)}
                   disabled={removingId === favorite.catalog_item_id}
-                  className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                  className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {removingId === favorite.catalog_item_id ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

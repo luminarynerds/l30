@@ -80,7 +80,7 @@ export default function AchievementsPage() {
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Sign in to see your achievements
           </h1>
-          <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange text-white px-6 py-3 rounded-2xl">
+          <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange text-white px-6 py-3 rounded-xl">
             Sign In
           </Link>
         </div>

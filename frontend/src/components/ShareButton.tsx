@@ -116,12 +116,12 @@ const PLATFORM_CONFIG: Record<
   email: {
     label: 'Email',
     icon: <Mail className="w-4 h-4" />,
-    color: 'bg-gray-600 hover:bg-gray-700',
+    color: 'bg-earth-600 hover:bg-earth-700',
   },
   copy_link: {
     label: 'Copy Link',
     icon: <Copy className="w-4 h-4" />,
-    color: 'bg-gray-700 hover:bg-gray-800',
+    color: 'bg-earth-700 hover:bg-earth-800',
   },
   whatsapp: {
     label: 'WhatsApp',
@@ -219,18 +219,18 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       <div className={`flex items-center gap-1 ${className}`}>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+          className="p-2 rounded-lg hover:bg-earth-100 transition-colors"
           title="Share this item"
           disabled={isLoading}
         >
-          <Share2 className="w-5 h-5 text-gray-600" />
+          <Share2 className="w-5 h-5 text-earth-600" />
         </button>
         {showCount && totalShares > 0 && (
-          <span className="text-xs font-medium text-gray-600">{totalShares}</span>
+          <span className="text-xs font-medium text-earth-600">{totalShares}</span>
         )}
 
         {isOpen && (
-          <div className="absolute right-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 p-2 z-50 flex gap-1">
+          <div className="absolute right-0 mt-2 bg-white rounded-lg shadow-lg border border-earth-200 p-2 z-50 flex gap-1">
             {platforms.map(platform => (
               <button
                 key={platform}

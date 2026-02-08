@@ -213,7 +213,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
       <>
         <button
           onClick={() => onToggle(true)}
-          className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl shadow-lg hover:bg-lsc-orange transition-colors"
+          className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl shadow-lg hover:bg-lsc-orange transition-colors"
           aria-label="Enable focus mode"
         >
           <FocusIcon aria-hidden="true" className="w-4 h-4" />
@@ -287,7 +287,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
 
       <button
         onClick={() => onToggle(false)}
-        className="focus-exit flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream rounded-2xl transition-colors"
+        className="focus-exit flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream rounded-xl transition-colors"
         aria-label="Exit focus mode"
       >
         <X aria-hidden="true" className="w-4 h-4" />

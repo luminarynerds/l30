@@ -33,7 +33,7 @@ export function ContinueLearningCard() {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Start learning something new!</p>
           <Link
             to="/learn/catalog"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
           >
             Browse Courses <ChevronRight aria-hidden="true" className="w-4 h-4" />
           </Link>
@@ -57,7 +57,7 @@ export function ContinueLearningCard() {
             <Link
               key={cp.course.id}
               to={`/learn/course/${cp.course.id}`}
-              className="block p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+              className="block p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
@@ -98,7 +98,7 @@ export function ContinueLearningCard() {
               <Link
                 key={cp.course.id}
                 to={`/learn/course/${cp.course.id}`}
-                className="block p-3 bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl text-lsc-orange dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30"
+                className="block p-3 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl text-lsc-orange dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30"
               >
                 {cp.course.title}
               </Link>

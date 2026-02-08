@@ -156,7 +156,7 @@ export const EquipmentCheckoutsSection: React.FC<EquipmentCheckoutsSectionProps>
             return (
               <div
                 key={checkout.id}
-                className={`rounded-2xl border-2 overflow-hidden ${
+                className={`rounded-xl border-2 overflow-hidden ${
                   isOverdue
                     ? 'border-red-300 bg-red-50'
                     : 'border-sage/20 bg-cream dark:bg-earth-800'
@@ -219,7 +219,7 @@ export const EquipmentCheckoutsSection: React.FC<EquipmentCheckoutsSectionProps>
                       <button
                         onClick={() => handleRenew(checkout.id)}
                         disabled={renewingId === checkout.id || checkout.renewal_count >= 1}
-                        className="px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+                        className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                         title={
                           checkout.renewal_count >= 1
                             ? 'Maximum renewals reached'

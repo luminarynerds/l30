@@ -118,7 +118,7 @@ export default function LoginPage(): React.ReactElement {
         )}
 
         {/* Card */}
-        <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8">
+        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Login Method Tabs */}
             <div className="flex gap-2 p-1 bg-lsc-cream dark:bg-lsc-dark rounded-lg" role="tablist">
@@ -127,7 +127,7 @@ export default function LoginPage(): React.ReactElement {
                 role="tab"
                 aria-selected={loginMethod === 'email'}
                 onClick={() => setLoginMethod('email')}
-                className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-md font-medium transition-all ${
+                className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                   loginMethod === 'email'
                     ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
                     : 'text-lsc-dark/70 dark:text-lsc-border hover:text-lsc-dark dark:hover:text-lsc-cream'
@@ -141,7 +141,7 @@ export default function LoginPage(): React.ReactElement {
                 role="tab"
                 aria-selected={loginMethod === 'card'}
                 onClick={() => setLoginMethod('card')}
-                className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-md font-medium transition-all ${
+                className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                   loginMethod === 'card'
                     ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
                     : 'text-lsc-dark/70 dark:text-lsc-border hover:text-lsc-dark dark:hover:text-lsc-cream'
@@ -197,7 +197,7 @@ export default function LoginPage(): React.ReactElement {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-md focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
                       aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -252,7 +252,7 @@ export default function LoginPage(): React.ReactElement {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-md focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
                       aria-label={showPassword ? t('auth.hidePin') : t('auth.showPin')}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}

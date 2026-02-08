@@ -210,7 +210,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
         aria-expanded={expanded}
         aria-controls={`resource-details-${resource.name}`}
       >
-        <div className="w-12 h-12 rounded-2xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
+        <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
           <resource.icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
         </div>
         <div className="flex-1 min-w-0">
@@ -526,7 +526,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
       {/* Build Your Own AI Tools - Promotional Section */}
       {/* This section highlights an alternative to subscription-based tools */}
-      <section className="rounded-2xl bg-gradient-to-br from-lsc-orange/5 to-lsc-orange/10 dark:from-lsc-orange/10 dark:to-lsc-orange/20 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30 p-6 sm:p-8">
+      <section className="rounded-xl bg-gradient-to-br from-lsc-orange/5 to-lsc-orange/10 dark:from-lsc-orange/10 dark:to-lsc-orange/20 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30 p-6 sm:p-8">
         <div className="max-w-3xl">
           <div className="flex items-start gap-4 mb-4">
             <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -540,14 +540,14 @@ export default function DigitalResourcesPage(): React.ReactElement {
               <div className="flex flex-col sm:flex-row gap-3">
                 <a
                   href="/events/ai-tools-class"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-2xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
                 >
                   Explore AI Tools Class
                   <ChevronDown className="w-5 h-5 rotate-270" aria-hidden="true" />
                 </a>
                 <a
                   href="/events"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream font-semibold rounded-2xl transition-colors border border-lsc-border dark:border-lsc-brown focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl transition-colors border border-lsc-border dark:border-lsc-brown focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
                 >
                   See All Events
                 </a>

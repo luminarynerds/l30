@@ -4,7 +4,7 @@ export default function AccessibilityPage(): JSX.Element {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-2xl p-8 text-white">
+      <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
           <div className="w-16 h-16 bg-white/10 rounded-xl flex items-center justify-center">
             <PersonStanding aria-hidden="true" className="w-8 h-8" />
@@ -37,7 +37,7 @@ export default function AccessibilityPage(): JSX.Element {
         {/* Visual Accessibility */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Eye aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -71,7 +71,7 @@ export default function AccessibilityPage(): JSX.Element {
         {/* Hearing Accessibility */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Ear aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -105,7 +105,7 @@ export default function AccessibilityPage(): JSX.Element {
         {/* Physical Accessibility */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Hand aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -139,7 +139,7 @@ export default function AccessibilityPage(): JSX.Element {
         {/* Digital Accessibility */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Monitor aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -177,19 +177,19 @@ export default function AccessibilityPage(): JSX.Element {
           Assistive Technology Available
         </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-4 text-center">
+          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Screen Readers</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">JAWS, NVDA</p>
           </div>
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-4 text-center">
+          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Magnification</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">ZoomText, Built-in</p>
           </div>
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-4 text-center">
+          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Voice Control</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Dragon, Voice Access</p>
           </div>
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-4 text-center">
+          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Alternative Input</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Switch access, Eye tracking</p>
           </div>
@@ -199,7 +199,7 @@ export default function AccessibilityPage(): JSX.Element {
       {/* Feedback Section */}
       <section className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800 rounded-2xl flex items-center justify-center">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800 rounded-xl flex items-center justify-center">
             <MessageCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">

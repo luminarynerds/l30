@@ -238,7 +238,7 @@ LIMIT 10`)
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Enter your SPARQL query here..."
-              className="w-full h-64 p-4 font-mono text-sm bg-gray-50 dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border-0 focus:outline-none resize-none"
+              className="w-full h-64 p-4 font-mono text-sm bg-earth-50 dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border-0 focus:outline-none resize-none"
               spellCheck={false}
             />
           </div>

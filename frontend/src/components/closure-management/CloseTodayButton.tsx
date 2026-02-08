@@ -79,7 +79,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
             {/* Content */}
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-earth-700 mb-2">
                   Reason for Closure *
                 </label>
                 <input
@@ -87,13 +87,13 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="e.g., Emergency, Equipment failure, Weather"
-                  className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="w-full px-3 py-2 border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
                   disabled={isLoading}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-earth-700 mb-2">
                   Additional Documentation
                 </label>
                 <textarea
@@ -101,7 +101,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   onChange={(e) => setDocumentation(e.target.value)}
                   placeholder="Detailed explanation of the closure..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="w-full px-3 py-2 border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
                   disabled={isLoading}
                 />
               </div>
@@ -113,9 +113,9 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={sendNotifications}
                     onChange={(e) => setSendNotifications(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-gray-300"
+                    className="w-4 h-4 rounded border-earth-300"
                   />
-                  <span className="text-sm text-gray-700">
+                  <span className="text-sm text-earth-700">
                     Send notifications to patrons and staff
                   </span>
                 </label>
@@ -126,9 +126,9 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={cancelEvents}
                     onChange={(e) => setCancelEvents(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-gray-300"
+                    className="w-4 h-4 rounded border-earth-300"
                   />
-                  <span className="text-sm text-gray-700">
+                  <span className="text-sm text-earth-700">
                     Cancel today's events
                   </span>
                 </label>
@@ -139,9 +139,9 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={updateServices}
                     onChange={(e) => setUpdateServices(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-gray-300"
+                    className="w-4 h-4 rounded border-earth-300"
                   />
-                  <span className="text-sm text-gray-700">
+                  <span className="text-sm text-earth-700">
                     Update external services (website, maps, etc.)
                   </span>
                 </label>
@@ -149,11 +149,11 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="bg-gray-50 border-t border-gray-200 p-6 flex justify-end gap-4">
+            <div className="bg-earth-50 border-t border-earth-200 p-6 flex justify-end gap-4">
               <button
                 onClick={() => setIsOpen(false)}
                 disabled={isLoading}
-                className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded font-medium transition disabled:opacity-50"
+                className="px-4 py-2 text-earth-700 bg-earth-100 hover:bg-earth-200 rounded font-medium transition disabled:opacity-50"
               >
                 Cancel
               </button>

@@ -64,7 +64,7 @@ const SEVERITY_COLORS: Record<string, string> = {
   medium: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200',
   minor: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200',
   low: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200',
-  near_miss: 'bg-gray-100 dark:bg-gray-900/30 text-gray-800 dark:text-gray-200',
+  near_miss: 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-200',
 };
 
 function ScoreRing({ score }: { score: number }): React.ReactElement {
@@ -321,7 +321,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                         key={sev}
                         className={clsx(
                           'px-1.5 py-0.5 rounded font-medium',
-                          SEVERITY_COLORS[sev] ?? 'bg-gray-100 text-gray-600'
+                          SEVERITY_COLORS[sev] ?? 'bg-earth-100 text-earth-600'
                         )}
                       >
                         {count} {sev}

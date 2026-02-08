@@ -33,7 +33,7 @@ function getClaimStatusColor(status: ClaimDisputeStatus): string {
     case "approved": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
     case "denied": return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
     case "item_found": return "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
-    default: return "bg-gray-100 text-gray-800"
+    default: return "bg-earth-100 text-earth-800"
   }
 }
 

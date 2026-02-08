@@ -32,14 +32,14 @@ import {
 } from '@/api/indie-api'
 
 const STATUS_LABELS: Record<EbookSubmissionStatus, { label: string; color: string; icon: React.ReactNode }> = {
-  draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300', icon: <Edit className="w-3 h-3" /> },
+  draft: { label: 'Draft', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Edit className="w-3 h-3" /> },
   submitted: { label: 'Submitted', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200', icon: <Clock className="w-3 h-3" /> },
   ai_review: { label: 'AI Review', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200', icon: <Loader2 className="w-3 h-3 motion-safe:animate-spin" /> },
   staff_review: { label: 'Staff Review', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200', icon: <Eye className="w-3 h-3" /> },
   revision_requested: { label: 'Needs Work', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200', icon: <AlertCircle className="w-3 h-3" /> },
   approved: { label: 'Published', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200', icon: <CheckCircle className="w-3 h-3" /> },
   rejected: { label: 'Rejected', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200', icon: <AlertCircle className="w-3 h-3" /> },
-  unpublished: { label: 'Unpublished', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300', icon: <Eye className="w-3 h-3" /> },
+  unpublished: { label: 'Unpublished', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Eye className="w-3 h-3" /> },
 }
 
 const TRUST_LABELS = ['New Author', 'Established', 'Trusted Author']
@@ -69,7 +69,7 @@ function StatCard({ icon, label, value, subtext }: {
 }
 
 function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
-  const statusInfo = STATUS_LABELS[ebook.submission_status] ?? { label: 'Unknown', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300', icon: null }
+  const statusInfo = STATUS_LABELS[ebook.submission_status] ?? { label: 'Unknown', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: null }
 
   return (
     <Link

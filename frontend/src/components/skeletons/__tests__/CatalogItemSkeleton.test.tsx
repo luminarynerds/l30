@@ -19,11 +19,11 @@ const CatalogItemSkeleton = ({ count = 1 }: { count?: number }) => {
           className="catalog-item-skeleton animate-pulse"
           data-testid={`skeleton-item-${index}`}
         >
-          <div className="skeleton-image h-48 bg-gray-200 dark:bg-gray-700 rounded-lg" />
+          <div className="skeleton-image h-48 bg-earth-200 dark:bg-earth-700 rounded-lg" />
           <div className="skeleton-content mt-3 space-y-2">
-            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4" />
-            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2" />
-            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full" />
+            <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-3/4" />
+            <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-1/2" />
+            <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-full" />
           </div>
         </div>
       ))}
@@ -172,7 +172,7 @@ describe('CatalogItemSkeleton Component', () => {
       render(<CatalogItemSkeleton />)
 
       const image = document.querySelector('.skeleton-image')
-      expect(image?.className).toContain('dark:bg-gray-700')
+      expect(image?.className).toContain('dark:bg-earth-700')
     })
 
     it('content lines have dark mode support', () => {
@@ -180,7 +180,7 @@ describe('CatalogItemSkeleton Component', () => {
 
       const lines = document.querySelectorAll('.skeleton-content > *')
       lines.forEach(line => {
-        expect(line.className).toContain('dark:bg-gray-700')
+        expect(line.className).toContain('dark:bg-earth-700')
       })
     })
   })

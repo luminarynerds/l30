@@ -31,10 +31,10 @@ interface StatusConfig {
 const STATUS_CONFIG: Record<POStatus, StatusConfig> = {
   draft: {
     label: 'Draft',
-    bgColor: 'bg-gray-100',
-    textColor: 'text-gray-700',
-    darkBgColor: 'dark:bg-gray-800',
-    darkTextColor: 'dark:text-gray-300',
+    bgColor: 'bg-earth-100',
+    textColor: 'text-earth-700',
+    darkBgColor: 'dark:bg-earth-800',
+    darkTextColor: 'dark:text-earth-300',
     icon: FileText
   },
   pending_approval: {

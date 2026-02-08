@@ -83,15 +83,15 @@ export function DeduplicationIndicator({
           {/* Expanded Details */}
           <div
             className={clsx(
-              'absolute z-10 mt-1 bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-3 min-w-max'
+              'absolute z-10 mt-1 bg-white dark:bg-earth-900 rounded-lg shadow-lg border border-earth-200 dark:border-earth-700 p-3 min-w-max'
             )}
             role="region"
             aria-label="Deduplication details"
           >
             {/* Confidence Score */}
-            <div className="mb-3 pb-3 border-b border-gray-200 dark:border-gray-700">
+            <div className="mb-3 pb-3 border-b border-earth-200 dark:border-earth-700">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                <span className="text-xs font-semibold text-earth-700 dark:text-earth-300">
                   Match Confidence
                 </span>
                 <span className={clsx('text-sm font-bold', confidenceColor.text)}>
@@ -100,7 +100,7 @@ export function DeduplicationIndicator({
               </div>
 
               {/* Confidence Bar */}
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+              <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2 overflow-hidden">
                 <div
                   className={clsx('h-full transition-all', confidenceColor.bg)}
                   style={{ width: `${dedup.confidence}%` }}
@@ -113,21 +113,21 @@ export function DeduplicationIndicator({
               </div>
 
               {/* Interpretation */}
-              <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                 {getConfidenceMessage(dedup.confidence)}
               </p>
             </div>
 
             {/* Sources List */}
             <div>
-              <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">
+              <p className="text-xs font-semibold text-earth-700 dark:text-earth-300 mb-2">
                 Found in {dedup.matchCount} sources:
               </p>
               <ul className="space-y-1">
                 {dedup.matchedSources.map(source => (
                   <li
                     key={source}
-                    className="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-2"
+                    className="text-xs text-earth-600 dark:text-earth-400 flex items-center gap-2"
                   >
                     <span className="w-1.5 h-1.5 bg-blue-500 rounded-full" aria-hidden="true" />
                     {formatSourceName(source)}
@@ -138,8 +138,8 @@ export function DeduplicationIndicator({
 
             {/* Merge Reason */}
             {dedup.mergeReason && (
-              <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-                <p className="text-xs text-gray-600 dark:text-gray-400">
+              <div className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
+                <p className="text-xs text-earth-600 dark:text-earth-400">
                   <strong>Reason:</strong> {dedup.mergeReason}
                 </p>
               </div>

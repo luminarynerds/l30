@@ -319,7 +319,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         case 'unavailable':
           return 'bg-red-100 text-red-800'
         default:
-          return 'bg-gray-100 text-gray-800'
+          return 'bg-earth-100 text-earth-800'
       }
     }
 

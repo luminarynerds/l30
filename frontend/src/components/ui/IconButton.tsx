@@ -67,7 +67,7 @@ export function IconButton({
   return (
     <button
       className={clsx(
-        'inline-flex items-center justify-center rounded-2xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation',
+        'inline-flex items-center justify-center rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation',
         sizeStyles[size],
         variantStyles[variant],
         showBackground && backgroundStyles[variant],

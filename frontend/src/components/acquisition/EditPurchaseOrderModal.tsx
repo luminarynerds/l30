@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Plus, Edit2, Trash2, Save } from 'lucide-react'
+import { X, Plus, Edit2, Trash2, Save } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
-import { Modal } from '../ui/Modal'
 
 interface PurchaseOrderItem {
   id: number
@@ -73,7 +72,7 @@ export default function EditPurchaseOrderModal({
     fund_id: purchaseOrder.fund_id || 0,
     notes: purchaseOrder.notes || ''
   })
-
+  
   const [editingItemId, setEditingItemId] = useState<number | null>(null)
   const [showAddItem, setShowAddItem] = useState(false)
   const [itemFormData, setItemFormData] = useState<LineItemFormData>({
@@ -84,18 +83,18 @@ export default function EditPurchaseOrderModal({
     unit_price: 0,
     notes: ''
   })
-
+  
   const [loading, setLoading] = useState(false)
   const [deleteLineItemConfirm, setDeleteLineItemConfirm] = useState<{ id: number; title: string } | null>(null)
 
   const isEditable = purchaseOrder.status === 'draft'
-
+  
   useEffect(() => {
     if (!isEditable) {
       toast.error('Only purchase orders in draft status can be edited')
     }
   }, [isEditable])
-
+  
   const resetItemForm = () => {
     setItemFormData({
       title: '',
@@ -106,7 +105,7 @@ export default function EditPurchaseOrderModal({
       notes: ''
     })
   }
-
+  
   const handleSavePOMetadata = async () => {
     setLoading(true)
     try {
@@ -118,12 +117,12 @@ export default function EditPurchaseOrderModal({
         },
         body: JSON.stringify(poData)
       })
-
+      
       if (!res.ok) {
         const err = await res.json()
         throw new Error(err.detail || 'Failed to update')
       }
-
+      
       toast.success('Purchase order updated successfully')
       onUpdate()
     } catch (error) {
@@ -132,7 +131,7 @@ export default function EditPurchaseOrderModal({
       setLoading(false)
     }
   }
-
+  
   const handleAddLineItem = async () => {
     if (!itemFormData.title.trim()) {
       toast.error('Title is required')
@@ -165,7 +164,7 @@ export default function EditPurchaseOrderModal({
       setLoading(false)
     }
   }
-
+  
   const handleUpdateLineItem = async (itemId: number) => {
     setLoading(true)
     try {
@@ -177,7 +176,7 @@ export default function EditPurchaseOrderModal({
         },
         body: JSON.stringify(itemFormData)
       })
-
+      
       if (!res.ok) {
         const err = await res.json()
         throw new Error(err.detail || 'Unable to update item. Please try again.')
@@ -193,7 +192,7 @@ export default function EditPurchaseOrderModal({
       setLoading(false)
     }
   }
-
+  
   const handleDeleteLineItem = async (itemId: number) => {
     setLoading(true)
     try {
@@ -218,7 +217,7 @@ export default function EditPurchaseOrderModal({
       setLoading(false)
     }
   }
-
+  
   const startEditingItem = (item: PurchaseOrderItem) => {
     setEditingItemId(item.id)
     setItemFormData({
@@ -230,37 +229,38 @@ export default function EditPurchaseOrderModal({
       notes: item.notes || ''
     })
   }
-
+  
   const cancelEditingItem = () => {
     setEditingItemId(null)
     resetItemForm()
   }
-
-  const footerContent = (
-    <button
-      onClick={onClose}
-      className="px-6 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium"
-    >
-      Close
-    </button>
-  )
-
+  
+  if (!isOpen) return null
+  
   return (
-    <>
-      <Modal
-        isOpen={isOpen}
-        onClose={onClose}
-        title={`Edit Purchase Order ${purchaseOrder.po_number}`}
-        size="2xl"
-        footer={footerContent}
-      >
-        {!isEditable && (
-          <p className="text-sm text-red-600 dark:text-red-400 -mt-2 mb-4">
-            This PO cannot be edited (Status: {purchaseOrder.status.replace('_', ' ').toUpperCase()})
-          </p>
-        )}
-
-        <div className="space-y-6">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-5xl w-full max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
+          <div>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              Edit Purchase Order {purchaseOrder.po_number}
+            </h2>
+            {!isEditable && (
+              <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                This PO cannot be edited (Status: {purchaseOrder.status.replace('_', ' ').toUpperCase()})
+              </p>
+            )}
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+          >
+            <X className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/80" />
+          </button>
+        </div>
+        
+        <div className="p-6 space-y-6">
           {/* PO Metadata Section */}
           <div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Purchase Order Information</h3>
@@ -274,7 +274,7 @@ export default function EditPurchaseOrderModal({
                   value={poData.vendor_id}
                   onChange={(e) => setPoData({ ...poData, vendor_id: parseInt(e.target.value) })}
                   disabled={!isEditable || loading}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
                 >
                   <option value={0}>Select vendor...</option>
                   {vendors.map(v => (
@@ -282,7 +282,7 @@ export default function EditPurchaseOrderModal({
                   ))}
                 </select>
               </div>
-
+              
               <div>
                 <label htmlFor="po-fund-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                   Fund
@@ -292,7 +292,7 @@ export default function EditPurchaseOrderModal({
                   value={poData.fund_id}
                   onChange={(e) => setPoData({ ...poData, fund_id: parseInt(e.target.value) })}
                   disabled={!isEditable || loading}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
                 >
                   <option value={0}>Select fund...</option>
                   {funds.map(f => (
@@ -300,7 +300,7 @@ export default function EditPurchaseOrderModal({
                   ))}
                 </select>
               </div>
-
+              
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                   Notes
@@ -310,23 +310,23 @@ export default function EditPurchaseOrderModal({
                   onChange={(e) => setPoData({ ...poData, notes: e.target.value })}
                   disabled={!isEditable || loading}
                   rows={3}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
                 />
               </div>
             </div>
-
+            
             <button
               onClick={handleSavePOMetadata}
               disabled={!isEditable || loading}
-              className="mt-4 flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-4 flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="w-4 h-4" />
               Save PO Information
             </button>
           </div>
-
+          
           <hr className="border-lsc-border dark:border-earth-700" />
-
+          
           {/* Line Items Section */}
           <div>
             <div className="flex items-center justify-between mb-4">
@@ -334,16 +334,16 @@ export default function EditPurchaseOrderModal({
               <button
                 onClick={() => setShowAddItem(true)}
                 disabled={!isEditable || loading || showAddItem}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4" />
                 Add Item
               </button>
             </div>
-
+            
             {/* Add Item Form */}
             {showAddItem && (
-              <div className="mb-4 p-4 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-cream dark:bg-lsc-brown">
+              <div className="mb-4 p-4 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-cream dark:bg-lsc-brown">
                 <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Add New Item</h4>
                 <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
                   <div className="md:col-span-2">
@@ -352,7 +352,7 @@ export default function EditPurchaseOrderModal({
                       placeholder="Title *"
                       value={itemFormData.title}
                       onChange={(e) => setItemFormData({ ...itemFormData, title: e.target.value })}
-                      className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                      className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                     />
                   </div>
                   <div>
@@ -361,7 +361,7 @@ export default function EditPurchaseOrderModal({
                       placeholder="Author"
                       value={itemFormData.author}
                       onChange={(e) => setItemFormData({ ...itemFormData, author: e.target.value })}
-                      className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                      className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                     />
                   </div>
                   <div>
@@ -370,7 +370,7 @@ export default function EditPurchaseOrderModal({
                       placeholder="ISBN"
                       value={itemFormData.isbn}
                       onChange={(e) => setItemFormData({ ...itemFormData, isbn: e.target.value })}
-                      className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                      className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                     />
                   </div>
                   <div>
@@ -380,7 +380,7 @@ export default function EditPurchaseOrderModal({
                       min="1"
                       value={itemFormData.quantity}
                       onChange={(e) => setItemFormData({ ...itemFormData, quantity: parseInt(e.target.value) || 1 })}
-                      className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                      className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                     />
                   </div>
                   <div>
@@ -391,7 +391,7 @@ export default function EditPurchaseOrderModal({
                       step="0.01"
                       value={itemFormData.unit_price}
                       onChange={(e) => setItemFormData({ ...itemFormData, unit_price: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                      className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                     />
                   </div>
                 </div>
@@ -399,22 +399,22 @@ export default function EditPurchaseOrderModal({
                   <button
                     onClick={handleAddLineItem}
                     disabled={loading}
-                    className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium text-sm disabled:opacity-50"
+                    className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm disabled:opacity-50"
                   >
                     Save Item
                   </button>
                   <button
                     onClick={() => { setShowAddItem(false); resetItemForm(); }}
-                    className="px-4 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium text-sm"
+                    className="px-4 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium text-sm"
                   >
                     Cancel
                   </button>
                 </div>
               </div>
             )}
-
+            
             {/* Line Items Table */}
-            <div className="border border-lsc-border dark:border-earth-700 rounded-2xl overflow-hidden">
+            <div className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
               <table className="w-full">
                 <thead className="bg-lsc-cream dark:bg-lsc-brown">
                   <tr>
@@ -438,7 +438,7 @@ export default function EditPurchaseOrderModal({
                                 type="text"
                                 value={itemFormData.title}
                                 onChange={(e) => setItemFormData({ ...itemFormData, title: e.target.value })}
-                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                                className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                               />
                             </div>
                             <div>
@@ -446,7 +446,7 @@ export default function EditPurchaseOrderModal({
                                 type="text"
                                 value={itemFormData.author}
                                 onChange={(e) => setItemFormData({ ...itemFormData, author: e.target.value })}
-                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                                className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                               />
                             </div>
                             <div>
@@ -454,7 +454,7 @@ export default function EditPurchaseOrderModal({
                                 type="text"
                                 value={itemFormData.isbn}
                                 onChange={(e) => setItemFormData({ ...itemFormData, isbn: e.target.value })}
-                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                                className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                               />
                             </div>
                             <div>
@@ -463,7 +463,7 @@ export default function EditPurchaseOrderModal({
                                 min="1"
                                 value={itemFormData.quantity}
                                 onChange={(e) => setItemFormData({ ...itemFormData, quantity: parseInt(e.target.value) || 1 })}
-                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                                className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                               />
                             </div>
                             <div>
@@ -473,20 +473,20 @@ export default function EditPurchaseOrderModal({
                                 step="0.01"
                                 value={itemFormData.unit_price}
                                 onChange={(e) => setItemFormData({ ...itemFormData, unit_price: parseFloat(e.target.value) || 0 })}
-                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+                                className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                               />
                             </div>
                           </div>
                           <div className="mt-3 flex gap-2">
                             <button
                               onClick={() => handleUpdateLineItem(item.id)}
-                              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium text-sm"
+                              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"
                             >
                               Save
                             </button>
                             <button
                               onClick={cancelEditingItem}
-                              className="px-4 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium text-sm"
+                              className="px-4 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium text-sm"
                             >
                               Cancel
                             </button>
@@ -524,7 +524,7 @@ export default function EditPurchaseOrderModal({
                       </tr>
                     )
                   ))}
-
+                  
                   {purchaseOrder.items.length === 0 && (
                     <tr>
                       <td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -535,7 +535,7 @@ export default function EditPurchaseOrderModal({
                 </tbody>
               </table>
             </div>
-
+            
             {/* Total */}
             <div className="mt-4 flex justify-end">
               <div className="text-right">
@@ -545,7 +545,17 @@ export default function EditPurchaseOrderModal({
             </div>
           </div>
         </div>
-      </Modal>
+        
+        {/* Footer */}
+        <div className="sticky bottom-0 bg-lsc-white dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700 p-6 flex justify-end">
+          <button
+            onClick={onClose}
+            className="px-6 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium"
+          >
+            Close
+          </button>
+        </div>
+      </div>
 
       <ConfirmDialog
         isOpen={!!deleteLineItemConfirm}
@@ -558,6 +568,6 @@ export default function EditPurchaseOrderModal({
         onCancel={() => setDeleteLineItemConfirm(null)}
         loading={loading}
       />
-    </>
+    </div>
   )
 }

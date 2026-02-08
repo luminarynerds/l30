@@ -548,7 +548,7 @@ export default function BulkOperationsPanel<T = unknown>({
             aria-modal="true"
             aria-labelledby="confirm-title"
             aria-describedby="confirm-description"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-start gap-4">
               <div

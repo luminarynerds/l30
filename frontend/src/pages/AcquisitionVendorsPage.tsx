@@ -127,7 +127,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
   const getStatusBadge = (status: string) => {
     return status === 'active'
       ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-      : 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400'
+      : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400'
   }
 
   return (

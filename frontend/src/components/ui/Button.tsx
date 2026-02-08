@@ -31,10 +31,10 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles = {
   // WCAG AA: Disabled states use solid colors for readability (4.5:1+ contrast)
-  primary: 'bg-lsc-orange hover:bg-lsc-orange/90 text-white shadow-md hover:shadow-lg active:shadow-sm rounded-2xl font-semibold border-2 border-transparent focus:ring-offset-2 disabled:bg-earth-500 disabled:opacity-100 disabled:cursor-not-allowed disabled:shadow-none',
+  primary: 'bg-lsc-orange hover:bg-lsc-orange/90 text-white shadow-md hover:shadow-lg active:shadow-sm rounded-xl font-semibold border-2 border-transparent focus:ring-offset-2 disabled:bg-earth-500 disabled:opacity-100 disabled:cursor-not-allowed disabled:shadow-none',
   secondary: 'bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream border-2 border-lsc-border dark:border-lsc-brown rounded-xl font-medium shadow-sm hover:shadow disabled:opacity-50 disabled:cursor-not-allowed',
   tertiary: 'bg-transparent hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 text-lsc-dark dark:text-lsc-cream border-2 border-transparent rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
-  danger: 'bg-red-600 hover:bg-red-700 text-white shadow-md hover:shadow-lg active:shadow-sm rounded-2xl font-semibold border-2 border-transparent focus:ring-offset-2 disabled:bg-gray-500 disabled:opacity-100 disabled:cursor-not-allowed disabled:shadow-none',
+  danger: 'bg-red-600 hover:bg-red-700 text-white shadow-md hover:shadow-lg active:shadow-sm rounded-xl font-semibold border-2 border-transparent focus:ring-offset-2 disabled:bg-earth-500 disabled:opacity-100 disabled:cursor-not-allowed disabled:shadow-none',
 }
 
 const sizeStyles = {

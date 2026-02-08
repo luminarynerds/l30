@@ -109,7 +109,7 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
                   key={i}
                   className={clsx(
                     'text-xs px-2 py-0.5 rounded flex items-center gap-1',
-                    AI_ISSUE_COLORS[issue] || 'bg-gray-100 text-gray-700'
+                    AI_ISSUE_COLORS[issue] || 'bg-earth-100 text-earth-700'
                   )}
                 >
                   <AlertTriangle className="w-3 h-3" />

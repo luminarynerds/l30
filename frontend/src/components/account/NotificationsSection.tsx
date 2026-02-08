@@ -53,7 +53,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
 
       <div className="space-y-4">
         {/* Email Notifications Section */}
-        <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Email Notifications
           </h3>
@@ -194,7 +194,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
         </div>
 
         {/* Reminder Timing Section */}
-        <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Reminder Timing
           </h3>
@@ -211,7 +211,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 value={preferences.due_date_reminder_days}
                 onChange={(e) => onUpdate('due_date_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
-                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
               />
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                 How many days before the due date should we remind you?
@@ -230,7 +230,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 value={preferences.hold_expiring_reminder_days}
                 onChange={(e) => onUpdate('hold_expiring_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
-                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
               />
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                 How many days before a hold expires should we remind you to pick it up?
@@ -240,7 +240,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
         </div>
 
         {/* SMS Notifications Section */}
-        <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Smartphone className="w-5 h-5" />
             SMS Notifications

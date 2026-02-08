@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { AlertCircle } from 'lucide-react'
-import { Modal } from '../ui/Modal'
+import { X, AlertCircle } from 'lucide-react'
 
 interface RejectPOModalProps {
   isOpen: boolean
@@ -16,7 +15,7 @@ export default function RejectPOModal({
   poNumber
 }: RejectPOModalProps) {
   const [notes, setNotes] = useState('')
-
+  
   const handleConfirm = () => {
     if (!notes.trim()) {
       return
@@ -24,62 +23,75 @@ export default function RejectPOModal({
     onConfirm(notes)
     setNotes('')
   }
-
+  
   const handleClose = () => {
     setNotes('')
     onClose()
   }
-
-  const footerContent = (
-    <>
-      <button
-        onClick={handleClose}
-        className="px-6 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium transition-colors"
-      >
-        Cancel
-      </button>
-      <button
-        onClick={handleConfirm}
-        disabled={!notes.trim()}
-        className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-      >
-        Reject Purchase Order
-      </button>
-    </>
-  )
-
+  
+  if (!isOpen) return null
+  
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={handleClose}
-      title="Reject Purchase Order"
-      size="md"
-      footer={footerContent}
-    >
-      {/* PO identifier and warning */}
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-full">
-          <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
+        {/* Header */}
+        <div className="bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800 p-6 flex items-center justify-between rounded-t-2xl">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-full">
+              <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
+            </div>
+            <div>
+              <h2 className="text-xl font-serif font-bold text-red-900 dark:text-red-200">
+                Reject Purchase Order
+              </h2>
+              <p className="text-sm text-red-700 dark:text-red-300">
+                {poNumber}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleClose}
+            className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-full transition-colors"
+          >
+            <X className="w-5 h-5 text-red-600 dark:text-red-400" />
+          </button>
         </div>
-        <p className="text-sm font-medium text-red-700 dark:text-red-300">
-          {poNumber}
-        </p>
+        
+        {/* Body */}
+        <div className="p-6">
+          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            Rejection Notes *
+          </label>
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Please provide a reason for rejecting this purchase order..."
+            rows={4}
+            className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-red-500"
+            autoFocus
+          />
+          <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            The staff member will receive an email with these rejection notes.
+          </p>
+        </div>
+        
+        {/* Footer */}
+        <div className="bg-lsc-cream dark:bg-lsc-dark/30 p-6 flex items-center justify-end gap-3 rounded-b-2xl">
+          <button
+            onClick={handleClose}
+            className="px-6 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleConfirm}
+            disabled={!notes.trim()}
+            className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            Reject Purchase Order
+          </button>
+        </div>
       </div>
-
-      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-        Rejection Notes *
-      </label>
-      <textarea
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        placeholder="Please provide a reason for rejecting this purchase order..."
-        rows={4}
-        className="w-full px-4 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-red-500"
-        autoFocus
-      />
-      <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-        The staff member will receive an email with these rejection notes.
-      </p>
-    </Modal>
+    </div>
   )
 }

@@ -438,7 +438,7 @@ Next steps might be:
           </div>
 
           {/* Problem Selection */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
             <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-6">
               What's your WiFi problem?
             </h2>
@@ -472,7 +472,7 @@ Next steps might be:
           </div>
 
           {/* Quick Tips */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-900/50 rounded-2xl p-6">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-900/50 rounded-xl p-6">
             <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-3 flex items-center gap-2">
               <AlertCircle className="w-5 h-5" />
               Quick Fixes to Try First
@@ -527,7 +527,7 @@ Next steps might be:
         </div>
 
         {/* Content */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 border border-lsc-border dark:border-earth-700 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 mb-8">
           <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-4">
             {step.title}
           </h2>
@@ -573,7 +573,7 @@ Next steps might be:
           <button
             onClick={() => setCurrentStep(currentStep - 1)}
             disabled={currentStep === 0}
-            className="px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             ← Previous
           </button>
@@ -581,14 +581,14 @@ Next steps might be:
           <button
             onClick={() => setCurrentStep(currentStep + 1)}
             disabled={isLastStep}
-            className="px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             Skip →
           </button>
 
           <button
             onClick={() => setCurrentStep(currentStep + 1)}
-            className="px-6 py-3 rounded-2xl bg-lsc-orange hover:bg-lsc-orange text-white font-medium transition-colors"
+            className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange text-white font-medium transition-colors"
           >
             {isLastStep ? 'Done!' : 'Next →'}
           </button>
@@ -596,7 +596,7 @@ Next steps might be:
 
         {/* Still Need Help */}
         {isLastStep && (
-          <div className="mt-8 bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 dark:border-lsc-orange/30 rounded-2xl p-6 text-center">
+          <div className="mt-8 bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 dark:border-lsc-orange/30 rounded-xl p-6 text-center">
             <p className="text-lsc-dark dark:text-earth-50 mb-3">
               If the problem persists, ask library staff for help. We're here to support you!
             </p>

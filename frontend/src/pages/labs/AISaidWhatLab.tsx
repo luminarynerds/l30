@@ -149,7 +149,7 @@ export default function AISaidWhatLab() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 shadow-lg">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
             <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Nice Work!
@@ -174,14 +174,14 @@ export default function AISaidWhatLab() {
               <button
                 type="button"
                 onClick={handleRestart}
-                className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+                className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
               >
                 <RotateCcw aria-hidden="true" className="w-5 h-5" />
                 Play Again
               </button>
               <Link
                 to="/learn/labs"
-                className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+                className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
               >
                 More Labs
                 <ArrowRight aria-hidden="true" className="w-5 h-5" />
@@ -207,7 +207,7 @@ export default function AISaidWhatLab() {
           Back to Labs
         </Link>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           {/* Progress */}
           <div className="bg-gradient-to-r from-lsc-orange to-orange-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
@@ -273,7 +273,7 @@ export default function AISaidWhatLab() {
                             onClick={() => handleAnswer(i, option)}
                             onKeyDown={(e) => handleKeyDown(e, i, optionIndex)}
                             className={clsx(
-                              'flex-1 py-2 px-3 rounded-2xl text-sm font-medium transition-colors',
+                              'flex-1 py-2 px-3 rounded-xl text-sm font-medium transition-colors',
                               'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
                               isSelected
                                 ? option === 'real' ? 'bg-green-500 text-white' :
@@ -320,7 +320,7 @@ export default function AISaidWhatLab() {
                   disabled={!allAnswered}
                   aria-disabled={!allAnswered}
                   className={clsx(
-                    'px-8 py-3 rounded-2xl font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
+                    'px-8 py-3 rounded-xl font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
                     allAnswered
                       ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
                       : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 cursor-not-allowed'
@@ -332,7 +332,7 @@ export default function AISaidWhatLab() {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="flex items-center gap-2 px-8 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+                  className="flex items-center gap-2 px-8 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
                 >
                   {currentRound < ROUNDS.length - 1 ? 'Next Round' : 'See Results'}
                   <ArrowRight aria-hidden="true" className="w-5 h-5" />

@@ -116,7 +116,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
             </div>
             <button
               onClick={fetchData}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw aria-hidden="true" className="w-4 h-4" />
               Refresh
@@ -128,7 +128,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
             <div className="grid grid-cols-3 gap-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-2xl flex items-center justify-center">
+                  <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
                     <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   </div>
                   <div>
@@ -139,7 +139,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl flex items-center justify-center">
+                  <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
                     <Book aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   </div>
                   <div>
@@ -150,7 +150,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-2xl flex items-center justify-center">
+                  <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
                     <User aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                   </div>
                   <div>
@@ -205,7 +205,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                         <button
                           onClick={() => handleReview(log.id, true)}
                           disabled={reviewingId === log.id}
-                          className="p-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown/30 dark:hover:bg-lsc-brown/50 text-lsc-orange dark:text-lsc-cream/70 rounded-2xl transition-colors disabled:opacity-50"
+                          className="p-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown/30 dark:hover:bg-lsc-brown/50 text-lsc-orange dark:text-lsc-cream/70 rounded-xl transition-colors disabled:opacity-50"
                           title="Approve"
                         >
                           {reviewingId === log.id ? (
@@ -217,7 +217,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                         <button
                           onClick={() => setShowRejectModal(log.id)}
                           disabled={reviewingId === log.id}
-                          className="p-2 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-2xl transition-colors disabled:opacity-50"
+                          className="p-2 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 rounded-xl transition-colors disabled:opacity-50"
                           title="Reject"
                         >
                           <XCircle aria-hidden="true" className="w-5 h-5" />
@@ -241,7 +241,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       {/* Reject Modal */}
       {showRejectModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6 shadow-xl">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6 shadow-lg">
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
               Reject Reading Log
             </h3>
@@ -253,7 +253,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               onChange={(e) => setRejectionReason(e.target.value)}
               placeholder="e.g., Please try to include what book you read next time!"
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 resize-none mb-4"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 resize-none mb-4"
             />
             <div className="flex justify-end gap-2">
               <button
@@ -261,14 +261,14 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   setShowRejectModal(null)
                   setRejectionReason("")
                 }}
-                className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-2xl transition-colors"
+                className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-xl transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleReview(showRejectModal, false, rejectionReason)}
                 disabled={reviewingId === showRejectModal}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-2xl transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors disabled:opacity-50"
               >
                 Reject
               </button>

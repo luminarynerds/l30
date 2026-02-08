@@ -39,8 +39,8 @@ function getLostStatusColor(status: LostItemStatus): string {
     case "confirmed": return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
     case "charged": return "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400"
     case "found": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-    case "written_off": return "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
-    default: return "bg-gray-100 text-gray-800"
+    case "written_off": return "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400"
+    default: return "bg-earth-100 text-earth-800"
   }
 }
 
@@ -60,8 +60,8 @@ function getDamagedStatusColor(status: DamagedItemStatus): string {
     case "assessing": return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
     case "in_mending": return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
     case "repaired": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-    case "withdrawn": return "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
-    default: return "bg-gray-100 text-gray-800"
+    case "withdrawn": return "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400"
+    default: return "bg-earth-100 text-earth-800"
   }
 }
 
@@ -71,7 +71,7 @@ function getSeverityColor(severity: DamageSeverity): string {
     case "moderate": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
     case "severe": return "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400"
     case "destroyed": return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-    default: return "bg-gray-100 text-gray-800"
+    default: return "bg-earth-100 text-earth-800"
   }
 }
 
@@ -83,7 +83,7 @@ function getClaimStatusColor(status: ClaimDisputeStatus): string {
     case "resolved_approved": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
     case "resolved_denied": return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
     case "resolved_found": return "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
-    default: return "bg-gray-100 text-gray-800"
+    default: return "bg-earth-100 text-earth-800"
   }
 }
 
@@ -537,7 +537,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                                     </button>
                                     <button
                                       onClick={() => { setSelectedLostItem(item); setShowWriteOffModal(true) }}
-                                      className="p-1.5 text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-900/30 rounded-lg transition-colors"
+                                      className="p-1.5 text-earth-600 hover:bg-earth-100 dark:hover:bg-earth-900/30 rounded-lg transition-colors"
                                       title="Write Off"
                                     >
                                       <Archive className="w-4 h-4" />
@@ -877,7 +877,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                               <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
                                 entry.is_completed ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" :
                                 entry.is_in_progress ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400" :
-                                "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
+                                "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400"
                               }`}>
                                 {entry.is_completed ? "Completed" : entry.is_in_progress ? "In Progress" : "Pending"}
                               </span>
@@ -1077,7 +1077,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   </p>
                   <button
                     onClick={() => setShowBulkWriteOffModal(true)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-earth-600 hover:bg-earth-700 text-white rounded-lg"
                   >
                     <Archive className="w-4 h-4" /> Open Bulk Write-Off
                   </button>

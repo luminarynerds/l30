@@ -72,8 +72,8 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-1">{booking.room_name}</h3>
-            <p className="text-sm text-gray-600">Walk-in Booking</p>
+            <h3 className="text-2xl font-bold text-earth-900 mb-1">{booking.room_name}</h3>
+            <p className="text-sm text-earth-600">Walk-in Booking</p>
           </div>
           <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-1">
             <CheckCircle className="w-5 h-5" />
@@ -85,12 +85,12 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
         <div className="bg-white rounded-lg p-4 mb-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 mb-1">Time Remaining</p>
+              <p className="text-sm text-earth-600 mb-1">Time Remaining</p>
               <p className="text-4xl font-bold text-blue-600 font-mono">{timeRemaining}</p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-gray-600 mb-1">Check-out Time</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-sm text-earth-600 mb-1">Check-out Time</p>
+              <p className="text-2xl font-bold text-earth-900">
                 {endTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
@@ -100,8 +100,8 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
         {/* Booking Info */}
         <div className="grid grid-cols-2 gap-4 text-sm mb-6">
           <div className="bg-white rounded p-3">
-            <p className="text-gray-600 mb-1">Check-in</p>
-            <p className="font-semibold text-gray-900">
+            <p className="text-earth-600 mb-1">Check-in</p>
+            <p className="font-semibold text-earth-900">
               {new Date(booking.start_time).toLocaleTimeString([], {
                 hour: '2-digit',
                 minute: '2-digit',
@@ -109,8 +109,8 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
             </p>
           </div>
           <div className="bg-white rounded p-3">
-            <p className="text-gray-600 mb-1">Duration</p>
-            <p className="font-semibold text-gray-900">
+            <p className="text-earth-600 mb-1">Duration</p>
+            <p className="font-semibold text-earth-900">
               {Math.round(
                 (endTime.getTime() - new Date(booking.start_time).getTime()) / 60000
               )}{' '}
@@ -126,14 +126,14 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
               <button
                 onClick={() => extendBooking.mutate()}
                 disabled={!canExtend || extendBooking.isPending}
-                className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition"
+                className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-earth-400 text-white font-semibold py-3 px-4 rounded-lg transition"
               >
                 <Plus className="w-5 h-5" />
                 Extend {extendMinutes} min
               </button>
               <button
                 onClick={() => setReleaseConfirm(true)}
-                className="flex-1 flex items-center justify-center gap-2 bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold py-3 px-4 rounded-lg transition"
+                className="flex-1 flex items-center justify-center gap-2 bg-earth-200 hover:bg-earth-300 text-earth-900 font-semibold py-3 px-4 rounded-lg transition"
               >
                 <LogOut className="w-5 h-5" />
                 I'm Done Early
@@ -151,13 +151,13 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
                 <button
                   onClick={() => releaseRoom.mutate()}
                   disabled={releaseRoom.isPending}
-                  className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-semibold py-2 px-4 rounded transition"
+                  className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-earth-400 text-white font-semibold py-2 px-4 rounded transition"
                 >
                   {releaseRoom.isPending ? 'Releasing...' : 'Yes, Release Room'}
                 </button>
                 <button
                   onClick={() => setReleaseConfirm(false)}
-                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold py-2 px-4 rounded transition"
+                  className="flex-1 bg-earth-200 hover:bg-earth-300 text-earth-900 font-semibold py-2 px-4 rounded transition"
                 >
                   Cancel
                 </button>
@@ -168,8 +168,8 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
 
         {/* Extension Options */}
         {canExtend && !releaseConfirm && (
-          <div className="mt-4 p-3 bg-white rounded-lg border border-gray-200">
-            <label className="text-sm font-medium text-gray-700">Extend by:</label>
+          <div className="mt-4 p-3 bg-white rounded-lg border border-earth-200">
+            <label className="text-sm font-medium text-earth-700">Extend by:</label>
             <div className="flex gap-2 mt-2">
               {[15, 30, 45, 60].map((mins) => (
                 <button
@@ -178,7 +178,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
                   className={`px-3 py-1 rounded text-sm font-medium transition ${
                     extendMinutes === mins
                       ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      : 'bg-earth-100 text-earth-700 hover:bg-earth-200'
                   }`}
                 >
                   {mins}m

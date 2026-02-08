@@ -116,7 +116,7 @@ export const SkillsList: React.FC<{
             placeholder="Search skills by name..."
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-            className="w-full rounded-2xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-lsc-dark/60 dark:placeholder-lsc-cream/60 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="w-full rounded-xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-lsc-dark/60 dark:placeholder-lsc-cream/60 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
           />
         </div>
 
@@ -130,7 +130,7 @@ export const SkillsList: React.FC<{
               aria-label="Filter by category"
               value={filters.category}
               onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
-              className="flex-1 rounded-2xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="flex-1 rounded-xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             >
               <option value="">All Categories</option>
               {categories.map((cat) => (
@@ -152,7 +152,7 @@ export const SkillsList: React.FC<{
                 sort: e.target.value as FiltersState['sort'],
               }))
             }
-            className="rounded-2xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="rounded-xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
           >
             <option value="name">Sort by Name</option>
             <option value="category">Sort by Category</option>
@@ -245,14 +245,14 @@ export const SkillsList: React.FC<{
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => onViewClick(skill)}
-                        className="rounded-2xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange-light dark:hover:bg-lsc-brown transition-colors"
+                        className="rounded-xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange-light dark:hover:bg-lsc-brown transition-colors"
                         title="View progress"
                       >
                         <Eye aria-hidden="true" className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => onEditClick(skill)}
-                        className="rounded-2xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange-light dark:hover:bg-lsc-brown transition-colors"
+                        className="rounded-xl p-2 text-lsc-orange hover:bg-lsc-cream dark:text-lsc-orange-light dark:hover:bg-lsc-brown transition-colors"
                         title="Edit skill"
                       >
                         <Edit aria-hidden="true" className="w-4 h-4" />
@@ -260,7 +260,7 @@ export const SkillsList: React.FC<{
                       <button
                         onClick={() => setDeleteSkillConfirm({ id: skill.id, name: skill.name })}
                         disabled={deleting === skill.id}
-                        className="rounded-2xl p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
+                        className="rounded-xl p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
                         aria-label={`Delete skill ${skill.name}`}
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />

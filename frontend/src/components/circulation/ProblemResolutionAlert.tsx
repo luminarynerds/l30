@@ -234,17 +234,17 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
       {/* Content */}
       <div className="p-4 space-y-4">
         {/* Problem Description */}
-        <p className="text-gray-700 text-sm leading-relaxed">
+        <p className="text-earth-700 text-sm leading-relaxed">
           {problem.description}
         </p>
 
         {/* Context Details */}
         {Object.keys(problem.context).length > 0 && (
           <div className="bg-white/50 rounded p-3 space-y-2">
-            <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+            <p className="text-xs font-semibold text-earth-600 uppercase tracking-wide">
               Details
             </p>
-            <div className="space-y-1 text-sm text-gray-700">
+            <div className="space-y-1 text-sm text-earth-700">
               {problem.context.hold_patron && (
                 <p>
                   <span className="font-semibold">On hold for:</span>{' '}
@@ -294,12 +294,12 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
         {/* Suggested Solutions */}
         {problem.solutions.length > 0 && (
           <div className="bg-white/50 rounded p-3">
-            <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">
+            <p className="text-xs font-semibold text-earth-600 uppercase tracking-wide mb-2">
               Suggested Solutions
             </p>
             <ul className="space-y-1">
               {problem.solutions.map((solution, idx) => (
-                <li key={idx} className="text-sm text-gray-700 flex gap-2">
+                <li key={idx} className="text-sm text-earth-700 flex gap-2">
                   <span className="text-blue-500 font-bold">•</span>
                   <span>{solution}</span>
                 </li>
@@ -317,7 +317,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                 <div key={idx}>
                   {action.required_input === 'payment_amount' && (
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      <label className="block text-xs font-semibold text-earth-700 mb-1">
                         Payment Amount
                       </label>
                       <input
@@ -330,13 +330,13 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                             e.target.value ? parseFloat(e.target.value) : null
                           )
                         }
-                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   )}
                   {action.required_input === 'waive_reason' && (
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      <label className="block text-xs font-semibold text-earth-700 mb-1">
                         Reason for Waiving
                       </label>
                       <input
@@ -344,13 +344,13 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder="e.g., Library error, Hardship"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   )}
                   {action.required_input === 'override_reason' && (
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      <label className="block text-xs font-semibold text-earth-700 mb-1">
                         Override Reason
                       </label>
                       <input
@@ -358,13 +358,13 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder="e.g., Staff discretion, Exception approved"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   )}
                   {action.required_input === 'verification_notes' && (
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      <label className="block text-xs font-semibold text-earth-700 mb-1">
                         Verification Notes
                       </label>
                       <input
@@ -372,7 +372,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder="e.g., ID verified, Renewal processed"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   )}
@@ -400,7 +400,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         ? 'bg-green-500 hover:bg-green-600 text-white disabled:bg-green-300'
                         : action.action_type === 'pay'
                           ? 'bg-purple-500 hover:bg-purple-600 text-white disabled:bg-purple-300'
-                          : 'bg-gray-500 hover:bg-gray-600 text-white disabled:bg-gray-300'
+                          : 'bg-earth-500 hover:bg-earth-600 text-white disabled:bg-earth-300'
                   }
                 `}
               >

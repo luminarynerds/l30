@@ -97,13 +97,13 @@ export function PomodoroTimer({
 
       <button
         onClick={() => setIsRunning(!isRunning)}
-        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange transition-colors"
+        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors"
       >
         {isRunning ? <><Pause aria-hidden="true" className="w-4 h-4" /><span>Pause</span></> : <><Play aria-hidden="true" className="w-4 h-4" /><span>Start</span></>}
       </button>
 
       {secondsLeft === 0 && !isBreak && (
-        <div className="mt-3 p-2 bg-lsc-cream dark:bg-lsc-dark/30 border border-lsc-border dark:border-lsc-700 rounded-2xl text-lsc-dark dark:text-lsc-orange-light/50 text-sm text-center">
+        <div className="mt-3 p-2 bg-lsc-cream dark:bg-lsc-dark/30 border border-lsc-border dark:border-lsc-700 rounded-xl text-lsc-dark dark:text-lsc-orange-light/50 text-sm text-center">
           Time for a break! Great work!
         </div>
       )}

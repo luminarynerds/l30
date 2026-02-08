@@ -1,7 +1,7 @@
 import { useId, useState, useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import FocusTrap from 'focus-trap-react'
 import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown } from 'lucide-react'
-import { Modal } from './ui/Modal'
 import { getRelatedEvents, type Event } from '@/api/api'
 import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'
@@ -320,7 +320,7 @@ function StarRating({ rating, reviewCount }: { rating: number | null; reviewCoun
             className={`w-4 h-4 ${
               star <= Math.round(rating)
                 ? 'text-amber-400 fill-amber-400'
-                : 'text-gray-300 dark:text-gray-600'
+                : 'text-earth-300 dark:text-earth-600'
             }`}
             aria-hidden="true"
           />
@@ -500,12 +500,25 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
 
   const canRegister = event.registration_required
 
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget) {
+      onClose()
+    }
+  }
+
   const headerGradient = getCategoryHeaderGradient(event.category)
 
   return (
     <>
-    <Modal isOpen={true} onClose={onClose} size="2xl" className="!bg-lsc-cream dark:!bg-lsc-dark">
-      <div className="-m-6">
+    <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        onClick={handleBackdropClick}
+      >
+        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
           {/* Event Image Banner */}
           {event.image_url && !imageError ? (
             <div className="relative h-48 sm:h-64 rounded-t-2xl overflow-hidden">
@@ -722,7 +735,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                           ? 'text-red-600 dark:text-red-400 font-semibold'
                           : 'text-orange-600 dark:text-orange-400 font-medium'
                         : capacityInfo.level === 'full'
-                        ? 'text-gray-600 dark:text-gray-400 font-medium'
+                        ? 'text-earth-600 dark:text-earth-400 font-medium'
                         : 'text-lsc-dark/70 dark:text-lsc-cream/80'
                     }`}>
                       {spotsInfo}
@@ -755,7 +768,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               {canRegister && !isPastEvent && (
                 <button
                   onClick={() => onRegister(event)}
-                  className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-medium transition-colors ${
+                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
                     isFull
                       ? 'bg-lsc-cream hover:bg-lsc-cream/90 dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
                       : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
@@ -771,7 +784,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   <button
                     ref={calendarButtonRef}
                     onClick={() => setShowCalendarMenu(!showCalendarMenu)}
-                    className="flex items-center gap-2 px-6 py-3 rounded-2xl font-medium bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream transition-colors"
+                    className="flex items-center gap-2 px-6 py-3 rounded-xl font-medium bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream transition-colors"
                     aria-expanded={showCalendarMenu}
                     aria-haspopup="menu"
                     aria-label="Add to calendar"
@@ -832,7 +845,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               {isPastEvent && (
                 <button
                   onClick={() => setShowReviewForm(true)}
-                  className="flex items-center gap-2 px-6 py-3 rounded-2xl font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
+                  className="flex items-center gap-2 px-6 py-3 rounded-xl font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
                 >
                   <MessageSquare className="w-5 h-5" aria-hidden="true" />
                   Leave a Review
@@ -842,10 +855,11 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               <ShareButtons event={event} />
             </div>
           </div>
+        </div>
       </div>
-    </Modal>
+    </FocusTrap>
 
-    {/* Review Form Modal */}
+    {/* Review Form Modal (outside FocusTrap to avoid multiple children error) */}
     {showReviewForm && (
       <EventReviewForm
         event={event}

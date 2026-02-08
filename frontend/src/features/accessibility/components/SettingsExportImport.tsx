@@ -228,14 +228,14 @@ export function SettingsExportImport({
       <div className={`flex items-center gap-2 ${className}`}>
         <button
           onClick={handleExport}
-          className="flex items-center gap-2 px-3 py-2 text-sm bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-sm bg-earth-100 dark:bg-earth-800 hover:bg-earth-200 dark:hover:bg-earth-700 rounded-lg transition-colors"
           aria-label="Export accessibility settings"
         >
           <Download className="w-4 h-4" aria-hidden="true" />
           Export
         </button>
 
-        <label className="flex items-center gap-2 px-3 py-2 text-sm bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors cursor-pointer">
+        <label className="flex items-center gap-2 px-3 py-2 text-sm bg-earth-100 dark:bg-earth-800 hover:bg-earth-200 dark:hover:bg-earth-700 rounded-lg transition-colors cursor-pointer">
           <Upload className="w-4 h-4" aria-hidden="true" />
           Import
           <input
@@ -252,12 +252,12 @@ export function SettingsExportImport({
   }
 
   return (
-    <div className={`p-4 bg-gray-50 dark:bg-gray-800 rounded-xl ${className}`}>
-      <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">
+    <div className={`p-4 bg-earth-50 dark:bg-earth-800 rounded-xl ${className}`}>
+      <h3 className="text-sm font-medium text-earth-900 dark:text-earth-100 mb-3">
         Export & Import Settings
       </h3>
 
-      <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+      <p className="text-xs text-earth-500 dark:text-earth-400 mb-4">
         Save your accessibility preferences to a file or share them via link.
       </p>
 

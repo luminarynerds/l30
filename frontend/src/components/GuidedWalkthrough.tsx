@@ -71,7 +71,7 @@ export default function GuidedWalkthrough({
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
         <div className="max-w-3xl mx-auto px-4 py-12">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 border border-lsc-border dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
             <div className="text-center">
               <Phone className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
               <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
@@ -164,7 +164,7 @@ export default function GuidedWalkthrough({
         </div>
 
         {/* Main Content */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 border border-lsc-border dark:border-earth-700 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 mb-8">
           <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-4">
             {currentStep.title}
           </h2>
@@ -222,7 +222,7 @@ export default function GuidedWalkthrough({
             <button
               onClick={handlePrevious}
               disabled={currentStepIndex === 0}
-              className="flex items-center gap-2 px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
@@ -230,7 +230,7 @@ export default function GuidedWalkthrough({
             <button
               onClick={handleNext}
               disabled={isLastStep}
-              className="flex items-center gap-2 px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Skip
               <ChevronRight className="w-4 h-4" />
@@ -240,13 +240,13 @@ export default function GuidedWalkthrough({
           <div className="flex gap-3">
             <button
               onClick={() => setNeedsHelp(true)}
-              className="px-6 py-3 rounded-2xl border border-lsc-orange dark:border-lsc-orange-light text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors font-medium"
+              className="px-6 py-3 rounded-xl border border-lsc-orange dark:border-lsc-orange-light text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors font-medium"
             >
               Need Help?
             </button>
             <button
               onClick={handleMarkComplete}
-              className="px-6 py-3 rounded-2xl bg-lsc-orange hover:bg-lsc-orange text-white font-medium transition-colors"
+              className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange text-white font-medium transition-colors"
             >
               {isLastStep ? 'Complete' : 'Next Step'}
             </button>

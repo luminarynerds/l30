@@ -73,7 +73,7 @@ export function VolunteerTutorApprovalCards({
     return (
       <Card>
         <CardContent className="text-center py-8">
-          <p className="text-gray-500">No volunteer tutors to review</p>
+          <p className="text-earth-500">No volunteer tutors to review</p>
         </CardContent>
       </Card>
     )
@@ -116,16 +116,16 @@ export function VolunteerTutorApprovalCards({
         {/* Contact Info */}
         <div className="space-y-1 text-sm">
           {tutor.email && (
-            <div className="flex items-center gap-2 text-gray-700">
-              <Mail className="w-4 h-4 text-gray-400" />
+            <div className="flex items-center gap-2 text-earth-700">
+              <Mail className="w-4 h-4 text-earth-400" />
               <a href={`mailto:${tutor.email}`} className="hover:underline">
                 {tutor.email}
               </a>
             </div>
           )}
           {tutor.phone && (
-            <div className="flex items-center gap-2 text-gray-700">
-              <Phone className="w-4 h-4 text-gray-400" />
+            <div className="flex items-center gap-2 text-earth-700">
+              <Phone className="w-4 h-4 text-earth-400" />
               <a href={`tel:${tutor.phone}`} className="hover:underline">
                 {tutor.phone}
               </a>
@@ -136,8 +136,8 @@ export function VolunteerTutorApprovalCards({
         {/* Background */}
         {tutor.background && (
           <div className="p-2 bg-white rounded border text-sm">
-            <div className="font-semibold text-gray-900 mb-1">Background:</div>
-            <p className="text-gray-700">{tutor.background}</p>
+            <div className="font-semibold text-earth-900 mb-1">Background:</div>
+            <p className="text-earth-700">{tutor.background}</p>
           </div>
         )}
 
@@ -165,7 +165,7 @@ export function VolunteerTutorApprovalCards({
         {tutor.total_sessions > 0 && (
           <div className="flex items-center justify-between text-sm p-2 bg-white rounded border">
             <div>
-              <div className="text-gray-600">Sessions</div>
+              <div className="text-earth-600">Sessions</div>
               <div className="font-bold text-lg">{tutor.total_sessions}</div>
             </div>
             <div className="flex items-center gap-1">

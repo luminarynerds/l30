@@ -104,7 +104,7 @@ export default function ConsortiumManagementPage(): React.ReactElement {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-md font-medium transition-colors ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                   isActive
                     ? 'bg-lsc-orange text-white'
                     : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700'

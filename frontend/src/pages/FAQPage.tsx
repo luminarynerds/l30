@@ -76,7 +76,7 @@ export default function FAQPage(): React.ReactElement {
             placeholder="Search FAQs..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+            className="w-full pl-12 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
           />
         </div>
         {searchQuery && (
@@ -163,14 +163,14 @@ export default function FAQPage(): React.ReactElement {
         <div className="flex flex-wrap justify-center gap-4">
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-2xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
           >
             Contact Us
             <ArrowRight className="w-4 h-4" />
           </Link>
           <a
             href="tel:5551234567"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-2xl border border-lsc-border dark:border-earth-600 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-600 transition-colors"
           >
             Call (555) 123-4567
           </a>
@@ -207,7 +207,7 @@ function FAQCategorySection({ category, openItems, toggleFAQ }: FAQCategorySecti
         {category.items.map((item, index) => (
           <div
             key={index}
-            className="border border-lsc-border dark:border-earth-700 rounded-2xl overflow-hidden"
+            className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
           >
             <button
               onClick={() => toggleFAQ(category.id, index)}

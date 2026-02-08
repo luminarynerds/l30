@@ -63,10 +63,10 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
 }): React.ReactElement {
   const { user } = useAuth()
   const isAvailable = ebook.available_copies > 0
-  const ratingInfo = CONTENT_RATING_LABELS[ebook.content_rating] ?? { label: 'Unrated', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' }
+  const ratingInfo = CONTENT_RATING_LABELS[ebook.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 hover:shadow-md transition-shadow">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow">
       <div className="flex gap-4">
         {/* Cover Image */}
         <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
@@ -275,7 +275,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       </div>
 
       {/* Become an Author CTA */}
-      <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-3 bg-lsc-orange/20 rounded-full">
             <User className="w-6 h-6 text-lsc-orange" />
@@ -306,12 +306,12 @@ export default function IndieCatalogPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search indie ebooks..."
-              className="w-full pl-10 pr-4 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
           <button
             type="submit"
-            className="px-6 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90"
+            className="px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
           >
             Search
           </button>
@@ -319,7 +319,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             type="button"
             onClick={() => setShowFilters(!showFilters)}
             className={clsx(
-              'px-4 py-3 rounded-2xl border flex items-center gap-2',
+              'px-4 py-3 rounded-xl border flex items-center gap-2',
               showFilters
                 ? 'bg-lsc-orange text-white border-lsc-orange'
                 : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream'
@@ -337,7 +337,7 @@ export default function IndieCatalogPage(): React.ReactElement {
 
       {/* Filters */}
       {showFilters && (
-        <div className="max-w-2xl mx-auto bg-lsc-cream dark:bg-earth-800 rounded-2xl p-4">
+        <div className="max-w-2xl mx-auto bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Filters</h3>
             {hasFilters && (

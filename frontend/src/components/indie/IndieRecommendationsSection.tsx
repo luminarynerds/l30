@@ -228,7 +228,7 @@ const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
                 <Star
                   key={i}
                   className={`w-3 h-3 ${
-                    i < Math.round(book.average_rating!) ? 'fill-yellow-500' : 'text-gray-300'
+                    i < Math.round(book.average_rating!) ? 'fill-yellow-500' : 'text-earth-300'
                   }`}
                 />
               ))}

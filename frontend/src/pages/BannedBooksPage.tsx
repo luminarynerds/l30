@@ -40,9 +40,9 @@ export default function BannedBooksPage() {
       case 'RESTRICTED':
         return <AlertTriangle className="w-5 h-5 text-yellow-600" />
       case 'WITHDRAWN':
-        return <Clock className="w-5 h-5 text-gray-500" />
+        return <Clock className="w-5 h-5 text-earth-500" />
       default:
-        return <Clock className="w-5 h-5 text-gray-400" />
+        return <Clock className="w-5 h-5 text-earth-400" />
     }
   }
 
@@ -56,9 +56,9 @@ export default function BannedBooksPage() {
       case 'RESTRICTED':
         return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
       case 'WITHDRAWN':
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
       default:
-        return 'bg-gray-100 text-gray-600 dark:bg-gray-900/30 dark:text-gray-400'
+        return 'bg-earth-100 text-earth-600 dark:bg-earth-900/30 dark:text-earth-400'
     }
   }
 

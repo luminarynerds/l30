@@ -298,7 +298,7 @@ export default function AtRiskPatronsPanel({
               </button>
               <button
                 onClick={() => setSelectedPatrons(new Set())}
-                className="flex items-center gap-2 px-3 py-1 text-sm bg-gray-400 hover:bg-gray-500 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-3 py-1 text-sm bg-earth-400 hover:bg-earth-500 text-white rounded-lg transition-colors"
               >
                 <X className="w-4 h-4" />
                 Clear

@@ -202,7 +202,7 @@ describe('EventCard', () => {
 
       render(<EventCard event={mockEvent} />)
       const card = screen.getByRole('article')
-      expect(card).toHaveClass('dark:bg-gray-800')
+      expect(card).toHaveClass('dark:bg-earth-800')
 
       html.classList.remove('dark')
     })
