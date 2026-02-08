@@ -1,16 +1,10 @@
 """
 Compatibility layer for migrated notification services.
 
-This module maintains backward compatibility by providing aliases to the
-unified notification service. All old service imports are redirected to
-the new unified_notification_service.
-
-To migrate code:
-- Old: from .notification_service import NotificationService
-- New: from .unified_notification_service import UnifiedNotificationService (or use this compat layer)
+All notification services have been consolidated into unified_notification_service.py.
+This module maintains backward compatibility by re-exporting with old names.
 """
 
-# Re-export the unified service with old names for backward compatibility
 from .unified_notification_service import (
     UnifiedNotificationService as NotificationService,
     NotificationFactory,
