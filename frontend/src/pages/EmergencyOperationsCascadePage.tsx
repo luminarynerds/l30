@@ -248,7 +248,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-earth-50">
       <StaffSidebar />
 
       <div className="flex-1 p-8">
@@ -259,8 +259,8 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="text-4xl font-bold text-gray-900">Emergency Contact Cascades</h1>
-              <p className="text-gray-600 mt-1">Multi-level emergency notification system</p>
+              <h1 className="text-4xl font-bold text-earth-900">Emergency Contact Cascades</h1>
+              <p className="text-earth-600 mt-1">Multi-level emergency notification system</p>
             </div>
           </div>
           <button
@@ -283,23 +283,23 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
               >
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="text-xl font-bold text-gray-900">{cascade.cascade_name}</h3>
+                    <h3 className="text-xl font-bold text-earth-900">{cascade.cascade_name}</h3>
                     {cascade.cascade_description && (
-                      <p className="text-sm text-gray-600 mt-1">{cascade.cascade_description}</p>
+                      <p className="text-sm text-earth-600 mt-1">{cascade.cascade_description}</p>
                     )}
                   </div>
                   <div
                     className={`px-3 py-1 rounded-full text-xs font-bold ${
                       cascade.is_active
                         ? "bg-green-100 text-green-800"
-                        : "bg-gray-100 text-gray-800"
+                        : "bg-earth-100 text-earth-800"
                     }`}
                   >
                     {cascade.is_active ? "ACTIVE" : "INACTIVE"}
                   </div>
                 </div>
 
-                <div className="space-y-2 text-sm text-gray-700 mb-4">
+                <div className="space-y-2 text-sm text-earth-700 mb-4">
                   <p className="flex items-center gap-2">
                     <Users className="w-4 h-4" />
                     <strong>Max Levels:</strong> {cascade.max_contact_levels}
@@ -353,14 +353,14 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
         ) : (
           <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-8 text-center mb-8">
             <Phone className="w-12 h-12 text-blue-600 mx-auto mb-3" />
-            <p className="text-gray-700 font-semibold">No cascades created yet</p>
-            <p className="text-gray-600 text-sm">Create your first cascade to get started with emergency notifications</p>
+            <p className="text-earth-700 font-semibold">No cascades created yet</p>
+            <p className="text-earth-600 text-sm">Create your first cascade to get started with emergency notifications</p>
           </div>
         )}
 
         {/* Selected Cascade Details */}
         {selectedCascade && (
-          <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+          <div className="bg-white rounded-lg border-2 border-earth-200 p-6">
             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
               <Phone className="w-6 h-6 text-purple-600" />
               {selectedCascade.cascade_name} - Contact Hierarchy
@@ -369,7 +369,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
             {cascadeContacts.length > 0 ? (
               <div className="space-y-4">
                 {cascadeContacts.map((contact, index) => (
-                  <div key={contact.id} className="p-4 bg-gray-50 rounded-lg border-l-4 border-purple-400">
+                  <div key={contact.id} className="p-4 bg-earth-50 rounded-lg border-l-4 border-purple-400">
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <div className="flex items-center gap-3 mb-2">
@@ -377,8 +377,8 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                             {contact.level}
                           </span>
                           <div>
-                            <h4 className="font-bold text-gray-900">{contact.contact_name}</h4>
-                            <p className="text-sm text-gray-600">{contact.contact_role}</p>
+                            <h4 className="font-bold text-earth-900">{contact.contact_name}</h4>
+                            <p className="text-sm text-earth-600">{contact.contact_role}</p>
                           </div>
                         </div>
                       </div>
@@ -387,7 +387,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                         className={`px-3 py-1 rounded-full text-xs font-bold ${
                           contact.is_active
                             ? "bg-green-100 text-green-800"
-                            : "bg-gray-100 text-gray-800"
+                            : "bg-earth-100 text-earth-800"
                         }`}
                       >
                         {contact.is_active ? "ACTIVE" : "INACTIVE"}
@@ -397,32 +397,32 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       {contact.contact_email && (
                         <div className="flex items-center gap-2">
-                          <Mail className="w-4 h-4 text-gray-600" />
-                          <span className="text-gray-700 break-all">{contact.contact_email}</span>
+                          <Mail className="w-4 h-4 text-earth-600" />
+                          <span className="text-earth-700 break-all">{contact.contact_email}</span>
                         </div>
                       )}
 
                       {contact.contact_phone && (
                         <div className="flex items-center gap-2">
-                          <Phone className="w-4 h-4 text-gray-600" />
-                          <span className="text-gray-700">{contact.contact_phone}</span>
+                          <Phone className="w-4 h-4 text-earth-600" />
+                          <span className="text-earth-700">{contact.contact_phone}</span>
                         </div>
                       )}
 
                       <div className="flex items-center gap-2">
-                        <MessageSquare className="w-4 h-4 text-gray-600" />
-                        <span className="text-gray-700 capitalize">{contact.contact_method}</span>
+                        <MessageSquare className="w-4 h-4 text-earth-600" />
+                        <span className="text-earth-700 capitalize">{contact.contact_method}</span>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-gray-600" />
-                        <span className="text-gray-700">Wait: varies</span>
+                        <Clock className="w-4 h-4 text-earth-600" />
+                        <span className="text-earth-700">Wait: varies</span>
                       </div>
                     </div>
 
                     {index < cascadeContacts.length - 1 && (
                       <div className="mt-4 flex justify-center">
-                        <div className="flex items-center gap-2 text-gray-500 text-sm">
+                        <div className="flex items-center gap-2 text-earth-500 text-sm">
                           <Phone className="w-4 h-4 rotate-90" />
                           <span>escalate if no response</span>
                         </div>
@@ -432,7 +432,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <p className="text-gray-600 text-center py-8">No contacts added to this cascade yet</p>
+              <p className="text-earth-600 text-center py-8">No contacts added to this cascade yet</p>
             )}
           </div>
         )}
@@ -460,7 +460,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   value={cascadeForm.cascade_name}
                   onChange={(e) => setCascadeForm({ ...cascadeForm, cascade_name: e.target.value })}
                   placeholder="e.g., Critical Incident Response"
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-purple-500 outline-none"
                 />
               </div>
 
@@ -470,7 +470,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   value={cascadeForm.cascade_description}
                   onChange={(e) => setCascadeForm({ ...cascadeForm, cascade_description: e.target.value })}
                   placeholder="Describe the purpose of this cascade..."
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-purple-500 outline-none"
                   rows={2}
                 />
               </div>
@@ -483,7 +483,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   max="10"
                   value={cascadeForm.max_contact_levels}
                   onChange={(e) => setCascadeForm({ ...cascadeForm, max_contact_levels: parseInt(e.target.value) })}
-                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-purple-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-purple-500 outline-none"
                 />
               </div>
 
@@ -505,7 +505,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                 <label className="block font-semibold mb-2">Auto-Trigger Events</label>
                 <div className="space-y-2 max-h-40 overflow-y-auto">
                   {triggerEvents.map((event) => (
-                    <label key={event.id} className="flex items-center gap-2 p-2 hover:bg-gray-50">
+                    <label key={event.id} className="flex items-center gap-2 p-2 hover:bg-earth-50">
                       <input
                         type="checkbox"
                         checked={cascadeForm.auto_trigger_events.includes(event.id)}
@@ -533,7 +533,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                 <button
                   onClick={() => setShowCreateCascadeModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 rounded-lg hover:bg-earth-50 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -565,7 +565,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
               </button>
             </div>
 
-            <p className="text-gray-700 mb-4">
+            <p className="text-earth-700 mb-4">
               This will immediately notify all contacts in the <strong>{selectedCascade.cascade_name}</strong> cascade.
             </p>
 
@@ -576,7 +576,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   value={executeForm.trigger_reason}
                   onChange={(e) => setExecuteForm({ ...executeForm, trigger_reason: e.target.value })}
                   placeholder="Describe the emergency situation..."
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-red-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -591,7 +591,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                 <button
                   onClick={() => setShowExecuteModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 rounded-lg hover:bg-earth-50 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -633,7 +633,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                     max={selectedCascade.max_contact_levels}
                     value={contactForm.level}
                     onChange={(e) => setContactForm({ ...contactForm, level: parseInt(e.target.value) })}
-                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-purple-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-purple-500 outline-none"
                   />
                 </div>
 
@@ -642,7 +642,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   <select
                     value={contactForm.contact_method}
                     onChange={(e) => setContactForm({ ...contactForm, contact_method: e.target.value })}
-                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-purple-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-purple-500 outline-none"
                   >
                     {contactMethods.map((method) => (
                       <option key={method.id} value={method.id}>
@@ -660,7 +660,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   value={contactForm.contact_role}
                   onChange={(e) => setContactForm({ ...contactForm, contact_role: e.target.value })}
                   placeholder="e.g., Library Director, Emergency Manager"
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-purple-500 outline-none"
                 />
               </div>
 
@@ -671,7 +671,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   value={contactForm.contact_name}
                   onChange={(e) => setContactForm({ ...contactForm, contact_name: e.target.value })}
                   placeholder="Full name"
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-purple-500 outline-none"
                 />
               </div>
 
@@ -683,7 +683,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                     value={contactForm.contact_email}
                     onChange={(e) => setContactForm({ ...contactForm, contact_email: e.target.value })}
                     placeholder="email@example.com"
-                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-purple-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-purple-500 outline-none"
                   />
                 </div>
 
@@ -694,7 +694,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                     value={contactForm.contact_phone}
                     onChange={(e) => setContactForm({ ...contactForm, contact_phone: e.target.value })}
                     placeholder="(555) 123-4567"
-                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-purple-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-purple-500 outline-none"
                   />
                 </div>
               </div>
@@ -703,7 +703,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                 <button
                   onClick={() => setShowAddContactModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 rounded-lg hover:bg-earth-50 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>

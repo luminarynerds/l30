@@ -178,11 +178,11 @@ export const ThreatResponseCenter: React.FC = () => {
 
   if (!activeAlert) {
     return (
-      <div className="min-h-screen bg-gray-100 p-4">
+      <div className="min-h-screen bg-earth-100 p-4">
         <div className="max-w-4xl mx-auto">
           <div className="bg-white rounded-lg shadow-lg p-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-4">Active Threat Response System</h1>
-            <p className="text-gray-600 mb-6">
+            <h1 className="text-3xl font-bold text-earth-900 mb-4">Active Threat Response System</h1>
+            <p className="text-earth-600 mb-6">
               System monitoring for active threats. No active threats detected.
             </p>
 
@@ -198,11 +198,11 @@ export const ThreatResponseCenter: React.FC = () => {
                 <h2 className="text-xl font-bold text-red-600 mb-4">Initiate Threat Alert</h2>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Threat Type</label>
+                    <label className="block text-sm font-medium text-earth-700">Threat Type</label>
                     <select
                       value={threatType}
                       onChange={(e) => setThreatType(e.target.value)}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"
+                      className="mt-1 block w-full rounded-lg border-earth-300 shadow-sm p-2 border"
                     >
                       <option value="active_shooter">Active Shooter</option>
                       <option value="armed_intruder">Armed Intruder</option>
@@ -213,11 +213,11 @@ export const ThreatResponseCenter: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Threat Level</label>
+                    <label className="block text-sm font-medium text-earth-700">Threat Level</label>
                     <select
                       value={threatLevel}
                       onChange={(e) => setThreatLevel(e.target.value)}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"
+                      className="mt-1 block w-full rounded-lg border-earth-300 shadow-sm p-2 border"
                     >
                       <option value="shelter_in_place">Shelter in Place (Lockdown)</option>
                       <option value="evacuation">Evacuation Required</option>
@@ -233,7 +233,7 @@ export const ThreatResponseCenter: React.FC = () => {
                     </button>
                     <button
                       onClick={() => setShowInitiateDialog(false)}
-                      className="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded"
+                      className="bg-earth-400 hover:bg-earth-500 text-white font-bold py-2 px-4 rounded"
                     >
                       Cancel
                     </button>
@@ -266,15 +266,15 @@ export const ThreatResponseCenter: React.FC = () => {
 
         {/* Status Indicators */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className={`rounded-lg p-4 text-white font-bold text-center ${activeAlert.lockdown_initiated ? 'bg-red-600' : 'bg-gray-400'}`}>
+          <div className={`rounded-lg p-4 text-white font-bold text-center ${activeAlert.lockdown_initiated ? 'bg-red-600' : 'bg-earth-400'}`}>
             <h3>LOCKDOWN</h3>
             <p className="text-2xl mt-2">{activeAlert.lockdown_initiated ? '🔒 ACTIVE' : '⭕ INACTIVE'}</p>
           </div>
-          <div className={`rounded-lg p-4 text-white font-bold text-center ${activeAlert.evacuation_initiated ? 'bg-orange-600' : 'bg-gray-400'}`}>
+          <div className={`rounded-lg p-4 text-white font-bold text-center ${activeAlert.evacuation_initiated ? 'bg-orange-600' : 'bg-earth-400'}`}>
             <h3>EVACUATION</h3>
             <p className="text-2xl mt-2">{activeAlert.evacuation_initiated ? '🚪 ACTIVE' : '⭕ INACTIVE'}</p>
           </div>
-          <div className={`rounded-lg p-4 text-white font-bold text-center ${activeAlert.dispatch_called ? 'bg-blue-600' : 'bg-gray-400'}`}>
+          <div className={`rounded-lg p-4 text-white font-bold text-center ${activeAlert.dispatch_called ? 'bg-blue-600' : 'bg-earth-400'}`}>
             <h3>911 DISPATCH</h3>
             <p className="text-2xl mt-2">{activeAlert.dispatch_called ? '📞 CALLED' : '⭕ NOT CALLED'}</p>
           </div>
@@ -283,21 +283,21 @@ export const ThreatResponseCenter: React.FC = () => {
         {/* Staff Accountability */}
         {threatStatus && (
           <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <h2 className="text-2xl font-bold text-earth-900 mb-4 flex items-center gap-2">
               <Users className="w-6 h-6" />
               Staff Accountability
             </h2>
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center">
-                <p className="text-gray-600">Total Checked In</p>
+                <p className="text-earth-600">Total Checked In</p>
                 <p className="text-4xl font-bold text-blue-600">{threatStatus.staff_checked_in}</p>
               </div>
               <div className="text-center">
-                <p className="text-gray-600">Safe</p>
+                <p className="text-earth-600">Safe</p>
                 <p className="text-4xl font-bold text-green-600">{threatStatus.staff_safe}</p>
               </div>
               <div className="text-center">
-                <p className="text-gray-600">Needs Help</p>
+                <p className="text-earth-600">Needs Help</p>
                 <p className="text-4xl font-bold text-red-600">{threatStatus.staff_needs_help}</p>
               </div>
             </div>
@@ -307,8 +307,8 @@ export const ThreatResponseCenter: React.FC = () => {
         {/* Staff Check-In Section */}
         {!isCheckedIn && (
           <div className="bg-white rounded-lg shadow-lg p-6 border-2 border-green-600">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Staff Check-In</h2>
-            <p className="text-gray-600 mb-4">
+            <h2 className="text-2xl font-bold text-earth-900 mb-4">Staff Check-In</h2>
+            <p className="text-earth-600 mb-4">
               Click the button below to confirm your safety status.
             </p>
             <div className="flex gap-4">
@@ -338,17 +338,17 @@ export const ThreatResponseCenter: React.FC = () => {
 
         {/* Evacuation Routes */}
         <div className="bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <h2 className="text-2xl font-bold text-earth-900 mb-4 flex items-center gap-2">
             <MapPin className="w-6 h-6" />
             Evacuation Routes & Rally Points
           </h2>
-          <p className="text-gray-600 mb-4">
+          <p className="text-earth-600 mb-4">
             If evacuation is ordered, proceed to the designated rally point via the primary evacuation route.
           </p>
-          <div className="bg-gray-100 rounded p-4">
-            <p className="text-gray-600">Primary Route: Main Exit → North Parking Lot</p>
-            <p className="text-gray-600">Secondary Route: Emergency Exit → South Parking Lot</p>
-            <p className="text-gray-600 mt-4">Rally Points: Assembly Location - Main Parking Lot</p>
+          <div className="bg-earth-100 rounded p-4">
+            <p className="text-earth-600">Primary Route: Main Exit → North Parking Lot</p>
+            <p className="text-earth-600">Secondary Route: Emergency Exit → South Parking Lot</p>
+            <p className="text-earth-600 mt-4">Rally Points: Assembly Location - Main Parking Lot</p>
           </div>
         </div>
 
@@ -362,8 +362,8 @@ export const ThreatResponseCenter: React.FC = () => {
 
         {/* All-Clear Button (Director Only) */}
         <div className="bg-white rounded-lg shadow-lg p-6 border-2 border-blue-600">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">All-Clear Announcement</h2>
-          <p className="text-gray-600 mb-4">
+          <h2 className="text-2xl font-bold text-earth-900 mb-4">All-Clear Announcement</h2>
+          <p className="text-earth-600 mb-4">
             Once law enforcement confirms the threat has been resolved, issue all-clear announcement.
           </p>
           <button

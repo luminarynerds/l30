@@ -215,7 +215,7 @@ export function PatronStatisticsDashboard({
                     <span className="text-xs px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded">
                       {statistics.at_risk_counts.patrons_with_high_fines} fines
                     </span>
-                    <span className="text-xs px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded">
+                    <span className="text-xs px-1.5 py-0.5 bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-400 rounded">
                       {statistics.at_risk_counts.inactive_patrons} inactive
                     </span>
                   </div>
@@ -315,16 +315,16 @@ export function PatronStatisticsDashboard({
                       onClick={() => onAlertClick("inactive")}
                       className={`text-left p-4 rounded-xl border-2 transition-all ${
                         activeAlertFilter === "inactive"
-                          ? "border-gray-500 bg-gray-50 dark:bg-gray-900/20"
-                          : "border-transparent bg-gray-50/50 dark:bg-gray-900/10 hover:border-gray-300 dark:hover:border-gray-700"
+                          ? "border-earth-500 bg-earth-50 dark:bg-earth-900/20"
+                          : "border-transparent bg-earth-50/50 dark:bg-earth-900/10 hover:border-earth-300 dark:hover:border-earth-700"
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <UserX className="w-4 h-4 text-gray-500" />
-                          <span className="font-medium text-gray-700 dark:text-gray-400">Inactive 90+ Days</span>
+                          <UserX className="w-4 h-4 text-earth-500" />
+                          <span className="font-medium text-earth-700 dark:text-earth-400">Inactive 90+ Days</span>
                         </div>
-                        <span className="px-2 py-0.5 text-sm font-bold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400 rounded-full">
+                        <span className="px-2 py-0.5 text-sm font-bold bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-400 rounded-full">
                           {statistics.at_risk_counts.inactive_patrons}
                         </span>
                       </div>
@@ -334,14 +334,14 @@ export function PatronStatisticsDashboard({
                             <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                               {patron.first_name} {patron.last_name}
                               {patron.last_activity_date && (
-                                <span className="ml-1 text-gray-400">
+                                <span className="ml-1 text-earth-400">
                                   - Last active {formatDate(patron.last_activity_date)}
                                 </span>
                               )}
                             </div>
                           ))}
                           {statistics.inactive_patrons.length > 3 && (
-                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                            <div className="text-xs text-earth-500 dark:text-earth-400">
                               +{statistics.inactive_patrons.length - 3} more
                             </div>
                           )}

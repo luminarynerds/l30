@@ -202,7 +202,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       </h2>
       <div className="space-y-4">
         {/* Profile Information */}
-        <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
               Profile Information
@@ -254,7 +254,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   value={isEditingProfile ? profileData.first_name : (user?.first_name || '')}
                   onChange={(e) => setProfileData({ ...profileData, first_name: e.target.value })}
                   disabled={!isEditingProfile}
-                  className={`w-full px-4 py-2 border border-sage/30 rounded-2xl ${
+                  className={`w-full px-4 py-2 border border-sage/30 rounded-xl ${
                     isEditingProfile
                       ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
                       : 'bg-white/50 dark:bg-earth-700'
@@ -270,7 +270,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   value={isEditingProfile ? profileData.last_name : (user?.last_name || '')}
                   onChange={(e) => setProfileData({ ...profileData, last_name: e.target.value })}
                   disabled={!isEditingProfile}
-                  className={`w-full px-4 py-2 border border-sage/30 rounded-2xl ${
+                  className={`w-full px-4 py-2 border border-sage/30 rounded-xl ${
                     isEditingProfile
                       ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
                       : 'bg-white/50 dark:bg-earth-700'
@@ -286,7 +286,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 type="email"
                 value={user?.email || ''}
                 disabled
-                className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50 dark:bg-earth-700"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white/50 dark:bg-earth-700"
               />
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                 Contact library staff to change your email address
@@ -302,7 +302,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                 disabled={!isEditingProfile}
                 placeholder={isEditingProfile ? 'Enter phone number' : 'Not provided'}
-                className={`w-full px-4 py-2 border border-sage/30 rounded-2xl ${
+                className={`w-full px-4 py-2 border border-sage/30 rounded-xl ${
                   isEditingProfile
                     ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
                     : 'bg-white/50 dark:bg-earth-700'
@@ -313,7 +313,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
         </div>
 
         {/* Privacy Settings */}
-        <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
             Control your reading history and privacy settings.
@@ -348,7 +348,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
         </div>
 
         {/* Data Export */}
-        <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Your Data</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
             Download a copy of all your library data including checkout history, holds, favorites,
@@ -357,7 +357,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
           <button
             onClick={handleExportData}
             disabled={isExporting}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
           >
             {isExporting ? (
               <>
@@ -374,7 +374,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
         </div>
 
         {/* Account Deletion */}
-        <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
             <ShieldAlert className="w-5 h-5 text-red-600" />
             Delete Account
@@ -386,13 +386,13 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
           {!showDeleteSection ? (
             <button
               onClick={() => setShowDeleteSection(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors"
             >
               <Trash2 className="w-5 h-5" />
               Delete My Account
             </button>
           ) : (
-            <div className="space-y-4 mt-4 p-4 bg-white dark:bg-lsc-brown rounded-2xl border-2 border-red-200 dark:border-red-900">
+            <div className="space-y-4 mt-4 p-4 bg-white dark:bg-lsc-brown rounded-xl border-2 border-red-200 dark:border-red-900">
               {eligibilityLoading ? (
                 <div className="flex justify-center py-8">
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
@@ -423,7 +423,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                       <button
                         onClick={handleCancelDeletion}
                         disabled={isCancelling}
-                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors disabled:opacity-50"
                       >
                         {isCancelling ? (
                           <>
@@ -523,7 +523,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                           value={deletePassword}
                           onChange={(e) => setDeletePassword(e.target.value)}
                           placeholder="Enter your password"
-                          className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                          className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
                           required
                         />
                         <button
@@ -549,7 +549,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                         value={deleteConfirmText}
                         onChange={(e) => setDeleteConfirmText(e.target.value)}
                         placeholder="Type DELETE"
-                        className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                        className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
                         required
                       />
                     </div>
@@ -558,7 +558,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                       <button
                         type="submit"
                         disabled={isDeleting || deleteConfirmText !== 'DELETE' || !deletePassword}
-                        className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
                       >
                         {isDeleting ? (
                           <>

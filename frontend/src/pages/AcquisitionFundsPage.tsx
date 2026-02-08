@@ -120,7 +120,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
     const colors: Record<string, string> = {
       active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       frozen: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-      closed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+      closed: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
     }
     return colors[status] || colors.active
   }

@@ -125,7 +125,7 @@ export default function RichTextEditor({
         </label>
       )}
 
-      <div className="border border-lsc-border dark:border-earth-700 rounded-2xl overflow-hidden bg-lsc-white dark:bg-lsc-brown">
+      <div className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden bg-lsc-white dark:bg-lsc-brown">
         {/* Toolbar */}
         <div className="flex items-center gap-0.5 px-2 py-1.5 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-800/50">
           <button

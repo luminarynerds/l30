@@ -22,7 +22,7 @@ export const RubricViewer: React.FC<Props> = ({
 
   if (criteria.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8 text-earth-500">
         <Scale className="h-12 w-12 mx-auto mb-4 opacity-50" />
         <p>This rubric has no criteria defined yet.</p>
       </div>
@@ -33,11 +33,11 @@ export const RubricViewer: React.FC<Props> = ({
     <div className="rubric-viewer">
       {/* Header */}
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+        <h2 className="text-2xl font-bold text-earth-900 dark:text-white mb-2">
           {rubric.title}
         </h2>
         {rubric.description && (
-          <p className="text-gray-600 dark:text-gray-300 mb-4">
+          <p className="text-earth-600 dark:text-earth-300 mb-4">
             {rubric.description}
           </p>
         )}
@@ -57,20 +57,20 @@ export const RubricViewer: React.FC<Props> = ({
 
       {/* Rubric Grid */}
       <div className="overflow-x-auto">
-        <table className="min-w-full border-collapse border border-gray-300 dark:border-gray-600">
+        <table className="min-w-full border-collapse border border-earth-300 dark:border-earth-600">
           <thead>
-            <tr className="bg-gray-100 dark:bg-gray-800">
-              <th className="border border-gray-300 dark:border-gray-600 px-4 py-3 text-left font-semibold text-gray-900 dark:text-white min-w-[200px]">
+            <tr className="bg-earth-100 dark:bg-earth-800">
+              <th className="border border-earth-300 dark:border-earth-600 px-4 py-3 text-left font-semibold text-earth-900 dark:text-white min-w-[200px]">
                 Criteria
               </th>
               {levels.map((level) => (
                 <th
                   key={level}
-                  className="border border-gray-300 dark:border-gray-600 px-4 py-3 text-center font-semibold text-gray-900 dark:text-white min-w-[180px]"
+                  className="border border-earth-300 dark:border-earth-600 px-4 py-3 text-center font-semibold text-earth-900 dark:text-white min-w-[180px]"
                 >
                   <div className="flex flex-col items-center gap-1">
                     <span className="text-lg">{rubric.level_labels?.[level] || `Level ${level}`}</span>
-                    <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+                    <span className="text-sm font-normal text-earth-500 dark:text-earth-400">
                       ({level})
                     </span>
                   </div>
@@ -82,14 +82,14 @@ export const RubricViewer: React.FC<Props> = ({
             {criteria.map((criterion, idx) => (
               <tr
                 key={criterion.id}
-                className={idx % 2 === 0 ? 'bg-white dark:bg-gray-900' : 'bg-gray-50 dark:bg-gray-850'}
+                className={idx % 2 === 0 ? 'bg-white dark:bg-earth-900' : 'bg-earth-50 dark:bg-earth-800'}
               >
-                <td className="border border-gray-300 dark:border-gray-600 px-4 py-4 align-top">
-                  <div className="font-semibold text-gray-900 dark:text-white mb-1">
+                <td className="border border-earth-300 dark:border-earth-600 px-4 py-4 align-top">
+                  <div className="font-semibold text-earth-900 dark:text-white mb-1">
                     {criterion.name}
                   </div>
                   {criterion.description && !compact && (
-                    <div className="text-sm text-gray-500 dark:text-gray-400">
+                    <div className="text-sm text-earth-500 dark:text-earth-400">
                       {criterion.description}
                     </div>
                   )}
@@ -104,7 +104,7 @@ export const RubricViewer: React.FC<Props> = ({
                   return (
                     <td
                       key={level}
-                      className="border border-gray-300 dark:border-gray-600 px-4 py-4 align-top text-sm text-gray-700 dark:text-gray-300"
+                      className="border border-earth-300 dark:border-earth-600 px-4 py-4 align-top text-sm text-earth-700 dark:text-earth-300"
                     >
                       {descriptors.length > 0 ? (
                         <ul className={`${compact ? 'list-none space-y-1' : 'list-disc list-inside space-y-2'}`}>
@@ -115,7 +115,7 @@ export const RubricViewer: React.FC<Props> = ({
                           ))}
                         </ul>
                       ) : (
-                        <span className="text-gray-400 italic">Not specified</span>
+                        <span className="text-earth-400 italic">Not specified</span>
                       )}
                     </td>
                   );
@@ -128,11 +128,11 @@ export const RubricViewer: React.FC<Props> = ({
 
       {/* Attribution */}
       {showAttribution && rubric.source_attribution && (
-        <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+        <div className="mt-6 p-4 bg-earth-50 dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
           <div className="flex items-start gap-3">
             <Info className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm text-gray-600 dark:text-gray-300">
+              <p className="text-sm text-earth-600 dark:text-earth-300">
                 {rubric.source_attribution}
               </p>
               {rubric.source_url && (

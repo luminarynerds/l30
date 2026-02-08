@@ -138,7 +138,7 @@ export function ConditionalConfirm({
         >
           <div
             className={clsx(
-              'bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6',
+              'bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6',
               !reduceMotion && 'animate-in fade-in zoom-in-95 duration-200'
             )}
             onClick={(e) => e.stopPropagation()}

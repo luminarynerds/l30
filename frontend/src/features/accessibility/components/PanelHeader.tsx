@@ -24,7 +24,7 @@ export default function PanelHeader({
             className="w-5 h-5 text-blue-600 dark:text-blue-400"
             aria-hidden="true"
           />
-          <h3 className="font-bold text-gray-900 dark:text-dark-text dark:text-gray-100">
+          <h3 className="font-bold text-earth-900 dark:text-dark-text dark:text-earth-100">
             {title}
           </h3>
         </div>
@@ -32,10 +32,10 @@ export default function PanelHeader({
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
-          className="p-1.5 hover:bg-gray-100 dark:hover:bg-dark-bg-tertiary rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
+          className="p-1.5 hover:bg-earth-100 dark:hover:bg-dark-bg-tertiary rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
         >
           <X
-            className="w-5 h-5 text-gray-600 dark:text-gray-800 dark:text-gray-200"
+            className="w-5 h-5 text-earth-600 dark:text-earth-800 dark:text-earth-200"
             aria-hidden="true"
           />
         </button>

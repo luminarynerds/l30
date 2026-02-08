@@ -80,18 +80,18 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-earth-100">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <div className="bg-white border-b border-earth-200 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <AlertCircle className="w-8 h-8 text-red-600" />
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">
+                <h1 className="text-3xl font-bold text-earth-900">
                   Closure Management
                 </h1>
-                <p className="text-gray-600 mt-1">
+                <p className="text-earth-600 mt-1">
                   {branchName}
                 </p>
               </div>
@@ -101,7 +101,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               <button
                 onClick={loadClosures}
                 disabled={isLoading}
-                className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded font-medium flex items-center gap-2 transition disabled:opacity-50"
+                className="px-4 py-2 text-earth-700 bg-earth-100 hover:bg-earth-200 rounded font-medium flex items-center gap-2 transition disabled:opacity-50"
               >
                 <RefreshCw
                   className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`}
@@ -202,7 +202,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div className="bg-white rounded-lg shadow">
           <div className="p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">
+            <h2 className="text-xl font-bold text-earth-900 mb-4">
               Closure Management Checklist
             </h2>
 
@@ -212,8 +212,8 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   1
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900">Click "Close Today"</h3>
-                  <p className="text-gray-600 text-sm mt-1">
+                  <h3 className="font-medium text-earth-900">Click "Close Today"</h3>
+                  <p className="text-earth-600 text-sm mt-1">
                     Use the one-click button to immediately create a closure for today.
                     Provide a reason and optional documentation.
                   </p>
@@ -225,10 +225,10 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   2
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900">
+                  <h3 className="font-medium text-earth-900">
                     Notify Patrons & Staff
                   </h3>
-                  <p className="text-gray-600 text-sm mt-1">
+                  <p className="text-earth-600 text-sm mt-1">
                     Automatic notifications are sent to patrons with holds and all
                     branch staff. Supervisors are notified in the cascade.
                   </p>
@@ -240,10 +240,10 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   3
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900">
+                  <h3 className="font-medium text-earth-900">
                     Update External Services
                   </h3>
-                  <p className="text-gray-600 text-sm mt-1">
+                  <p className="text-earth-600 text-sm mt-1">
                     Update your website, phone message, social media, Google Maps,
                     and Apple Maps. Check off each item as completed.
                   </p>
@@ -255,10 +255,10 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   4
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900">
+                  <h3 className="font-medium text-earth-900">
                     Manage Events & Programs
                   </h3>
-                  <p className="text-gray-600 text-sm mt-1">
+                  <p className="text-earth-600 text-sm mt-1">
                     Cancel events scheduled for today and reschedule programs as
                     needed. Attendees will be automatically notified.
                   </p>
@@ -270,10 +270,10 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   5
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900">
+                  <h3 className="font-medium text-earth-900">
                     Coordinate with Partners
                   </h3>
-                  <p className="text-gray-600 text-sm mt-1">
+                  <p className="text-earth-600 text-sm mt-1">
                     Notify partner organizations who need to be aware of your
                     closure. This ensures continuity of service for shared patrons.
                   </p>
@@ -285,10 +285,10 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   6
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900">
+                  <h3 className="font-medium text-earth-900">
                     Plan Reopening
                   </h3>
-                  <p className="text-gray-600 text-sm mt-1">
+                  <p className="text-earth-600 text-sm mt-1">
                     When ready to reopen, craft an announcement message and schedule
                     it. Patrons will be notified when doors reopen.
                   </p>

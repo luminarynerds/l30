@@ -102,7 +102,7 @@ function StepItem({
               href={step.actionUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-2xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
               aria-label={`${step.actionLabel || 'Open link'} (opens in new tab)`}
             >
               {step.actionLabel || 'Open'}
@@ -114,7 +114,7 @@ function StepItem({
           {!isCompleted && (
             <button
               onClick={() => onMarkComplete(step.id)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream text-sm font-medium border-2 border-lsc-border dark:border-lsc-brown rounded-2xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream text-sm font-medium border-2 border-lsc-border dark:border-lsc-brown rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
               aria-label={`Mark step ${stepNumber} as complete`}
             >
               Mark Done

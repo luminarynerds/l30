@@ -89,7 +89,7 @@ const roleOrder: Record<string, number> = {
 const statusColors: Record<string, string> = {
   active: "bg-green-100 text-green-800",
   inactive: "bg-yellow-100 text-yellow-800",
-  dissolved: "bg-gray-100 text-gray-600",
+  dissolved: "bg-earth-100 text-earth-600",
 };
 
 export default function BoardCommitteeDetail() {
@@ -179,7 +179,7 @@ export default function BoardCommitteeDetail() {
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
-          <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-2xl"></div>
+          <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
         </div>
       </div>
     );
@@ -194,7 +194,7 @@ export default function BoardCommitteeDetail() {
         >
           <ChevronLeft className="h-4 w-4" /> Back to Committees
         </Link>
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-6">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
           <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
             <AlertCircle className="h-5 w-5" />
             <span>{error || "Committee not found"}</span>
@@ -221,7 +221,7 @@ export default function BoardCommitteeDetail() {
       </Link>
 
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6 mb-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 mb-6">
         <div className="flex flex-wrap justify-between items-start gap-4 mb-4">
           <div>
             <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -250,11 +250,11 @@ export default function BoardCommitteeDetail() {
         )}
 
         {committee.status === "dissolved" && committee.dissolution_reason && (
-          <div className="mt-4 p-4 bg-gray-50 dark:bg-earth-700 rounded-xl">
-            <p className="text-sm text-gray-600 dark:text-gray-300">
+          <div className="mt-4 p-4 bg-earth-50 dark:bg-earth-700 rounded-xl">
+            <p className="text-sm text-earth-600 dark:text-earth-300">
               <strong>Dissolved:</strong> {formatDate(committee.dissolution_date)}
             </p>
-            <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
               <strong>Reason:</strong> {committee.dissolution_reason}
             </p>
           </div>
@@ -313,7 +313,7 @@ export default function BoardCommitteeDetail() {
           <div className="lg:col-span-2 space-y-6">
             {/* Charter */}
             {committee.charter_text && (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
                 <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Committee Charter
                 </h2>
@@ -327,7 +327,7 @@ export default function BoardCommitteeDetail() {
 
             {/* Upcoming Meetings Preview */}
             {upcomingMeetings.length > 0 && (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
                 <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Upcoming Meetings
                 </h2>
@@ -351,7 +351,7 @@ export default function BoardCommitteeDetail() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Committee Info */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Committee Info
               </h2>
@@ -384,7 +384,7 @@ export default function BoardCommitteeDetail() {
             </div>
 
             {/* Quick Links */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Related Links
               </h2>
@@ -420,7 +420,7 @@ export default function BoardCommitteeDetail() {
       )}
 
       {activeTab === "members" && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
           <div className="flex items-center gap-2 mb-6">
             <Users className="h-5 w-5 text-lsc-orange" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -471,7 +471,7 @@ export default function BoardCommitteeDetail() {
       {activeTab === "meetings" && (
         <div className="space-y-6">
           {/* Upcoming Meetings */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-2 mb-6">
               <Calendar className="h-5 w-5 text-lsc-orange" />
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -494,7 +494,7 @@ export default function BoardCommitteeDetail() {
 
           {/* Past Meetings */}
           {pastMeetings.length > 0 && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-6">
                 Past Meetings
               </h2>
@@ -509,7 +509,7 @@ export default function BoardCommitteeDetail() {
       )}
 
       {activeTab === "documents" && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
           <div className="flex items-center gap-2 mb-6">
             <FileText className="h-5 w-5 text-lsc-orange" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">

@@ -73,26 +73,26 @@ export default function StreamingReportsPage() {
   if (!user || !['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-500">You don't have permission to view this page.</p>
+        <p className="text-earth-500">You don't have permission to view this page.</p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-earth-50">
       {/* Header */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Collection Development Report</h1>
-              <p className="text-gray-500 mt-1">
+              <h1 className="text-2xl font-bold text-earth-900">Collection Development Report</h1>
+              <p className="text-earth-500 mt-1">
                 Analyze streaming usage to inform collection decisions
               </p>
             </div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
-                <label className="text-sm text-gray-600">From:</label>
+                <label className="text-sm text-earth-600">From:</label>
                 <input
                   type="date"
                   value={startDate}
@@ -101,7 +101,7 @@ export default function StreamingReportsPage() {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <label className="text-sm text-gray-600">To:</label>
+                <label className="text-sm text-earth-600">To:</label>
                 <input
                   type="date"
                   value={endDate}
@@ -124,7 +124,7 @@ export default function StreamingReportsPage() {
               {report && (
                 <button
                   onClick={handleExport}
-                  className="px-4 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2"
+                  className="px-4 py-2 border rounded-lg hover:bg-earth-50 flex items-center gap-2"
                 >
                   <Download className="w-4 h-4" />
                   Export CSV
@@ -174,7 +174,7 @@ export default function StreamingReportsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Most Watched Titles */}
               <div className="bg-white rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-earth-900 mb-4 flex items-center gap-2">
                   <Film className="w-5 h-5 text-blue-600" />
                   Most Watched Titles
                 </h3>
@@ -185,16 +185,16 @@ export default function StreamingReportsPage() {
                       className="flex items-center justify-between py-2 border-b last:border-0"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-sm text-gray-500 w-6">#{index + 1}</span>
+                        <span className="text-sm text-earth-500 w-6">#{index + 1}</span>
                         <div>
-                          <p className="font-medium text-gray-900 text-sm">{title.title}</p>
-                          <p className="text-xs text-gray-500">
+                          <p className="font-medium text-earth-900 text-sm">{title.title}</p>
+                          <p className="text-xs text-earth-500">
                             {title.service && formatServiceName(title.service as unknown)} •{' '}
                             {title.content_type && formatContentType(title.content_type as unknown)}
                           </p>
                         </div>
                       </div>
-                      <span className="font-semibold text-gray-900">{title.checkouts}</span>
+                      <span className="font-semibold text-earth-900">{title.checkouts}</span>
                     </div>
                   ))}
                 </div>
@@ -202,7 +202,7 @@ export default function StreamingReportsPage() {
 
               {/* Cost by Service */}
               <div className="bg-white rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-earth-900 mb-4 flex items-center gap-2">
                   <PieChart className="w-5 h-5 text-green-600" />
                   Cost Analysis by Service
                 </h3>
@@ -217,12 +217,12 @@ export default function StreamingReportsPage() {
                     return (
                       <div key={service} className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-earth-900">
                             {formatServiceName(service as unknown)}
                           </span>
-                          <span className="text-gray-600">${cost.toLocaleString()}</span>
+                          <span className="text-earth-600">${cost.toLocaleString()}</span>
                         </div>
-                        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div className="h-2 bg-earth-200 rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
                               service === 'hoopla' ? 'bg-purple-500' : 'bg-blue-500'
@@ -230,7 +230,7 @@ export default function StreamingReportsPage() {
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-xs text-gray-500">
+                        <div className="flex justify-between text-xs text-earth-500">
                           <span>{percentage.toFixed(1)}% of total</span>
                           <span>${costPerCheckout.toFixed(2)} per checkout</span>
                         </div>
@@ -242,7 +242,7 @@ export default function StreamingReportsPage() {
 
               {/* Most Watched Genres */}
               <div className="bg-white rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-earth-900 mb-4 flex items-center gap-2">
                   <Headphones className="w-5 h-5 text-purple-600" />
                   Popular Genres
                 </h3>
@@ -254,10 +254,10 @@ export default function StreamingReportsPage() {
                     return (
                       <div key={index} className="space-y-1">
                         <div className="flex justify-between text-sm">
-                          <span className="font-medium text-gray-900">{genre.genre}</span>
-                          <span className="text-gray-600">{genre.checkouts}</span>
+                          <span className="font-medium text-earth-900">{genre.genre}</span>
+                          <span className="text-earth-600">{genre.checkouts}</span>
                         </div>
-                        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div className="h-2 bg-earth-200 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-purple-500 rounded-full"
                             style={{ width: `${percentage}%` }}
@@ -271,7 +271,7 @@ export default function StreamingReportsPage() {
 
               {/* Content Type Breakdown */}
               <div className="bg-white rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-earth-900 mb-4 flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-orange-600" />
                   Content Type Distribution
                 </h3>
@@ -288,18 +288,18 @@ export default function StreamingReportsPage() {
                     return (
                       <div key={type.content_type} className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-earth-900">
                             {formatContentType(type.content_type as unknown)}
                           </span>
-                          <span className="text-gray-600">{type.checkouts} checkouts</span>
+                          <span className="text-earth-600">{type.checkouts} checkouts</span>
                         </div>
-                        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div className="h-2 bg-earth-200 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-orange-500 rounded-full"
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-xs text-gray-500">
+                        <div className="flex justify-between text-xs text-earth-500">
                           <span>{percentage.toFixed(1)}%</span>
                           <span>${cost.toFixed(2)} total</span>
                         </div>
@@ -312,7 +312,7 @@ export default function StreamingReportsPage() {
 
             {/* Patron Engagement */}
             <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-earth-900 mb-4 flex items-center gap-2">
                 <Users className="w-5 h-5 text-blue-600" />
                 Patron Engagement by Service
               </h3>
@@ -320,14 +320,14 @@ export default function StreamingReportsPage() {
                 {Object.entries(report.patron_engagement_by_service).map(([service, patrons]) => (
                   <div
                     key={service}
-                    className="bg-gray-50 rounded-lg p-4 flex items-center justify-between"
+                    className="bg-earth-50 rounded-lg p-4 flex items-center justify-between"
                   >
                     <div>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-earth-500">
                         {formatServiceName(service as unknown)}
                       </p>
-                      <p className="text-2xl font-bold text-gray-900">{patrons}</p>
-                      <p className="text-sm text-gray-500">unique patrons</p>
+                      <p className="text-2xl font-bold text-earth-900">{patrons}</p>
+                      <p className="text-sm text-earth-500">unique patrons</p>
                     </div>
                     <div
                       className={`w-16 h-16 rounded-full flex items-center justify-center ${
@@ -404,8 +404,8 @@ export default function StreamingReportsPage() {
           </div>
         ) : (
           <div className="bg-white rounded-lg shadow p-8 text-center">
-            <FileText className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-            <p className="text-gray-500">No data available for the selected period.</p>
+            <FileText className="w-12 h-12 mx-auto mb-4 text-earth-300" />
+            <p className="text-earth-500">No data available for the selected period.</p>
           </div>
         )}
       </div>
@@ -438,8 +438,8 @@ function SummaryCard({
           <Icon className="w-6 h-6" />
         </div>
         <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-900">{value}</p>
+          <p className="text-sm text-earth-500">{label}</p>
+          <p className="text-2xl font-bold text-earth-900">{value}</p>
         </div>
       </div>
     </div>

@@ -255,7 +255,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     {topReaders?.readers?.slice(0, 5).map((reader, index) => (
                       <div key={reader.user_id} className="text-center p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                         <div className={`w-12 h-12 mx-auto rounded-full flex items-center justify-center text-white font-bold ${
-                          index === 0 ? 'bg-yellow-500' : index === 1 ? 'bg-gray-400' : index === 2 ? 'bg-amber-600' : 'bg-earth-400'
+                          index === 0 ? 'bg-yellow-500' : index === 1 ? 'bg-earth-400' : index === 2 ? 'bg-amber-600' : 'bg-earth-400'
                         }`}>
                           {index + 1}
                         </div>

@@ -323,7 +323,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       case "broken":
         return <XCircle className="w-4 h-4 text-red-500" />
       default:
-        return <Clock className="w-4 h-4 text-gray-400" />
+        return <Clock className="w-4 h-4 text-earth-400" />
     }
   }
 
@@ -427,7 +427,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   <div className="relative w-20 h-20">
                     <svg className="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
                       <path
-                        className="text-gray-200 dark:text-gray-700"
+                        className="text-earth-200 dark:text-earth-700"
                         stroke="currentColor"
                         strokeWidth="3"
                         fill="none"
@@ -934,7 +934,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       </div>
                       {urlHistory.length === 0 ? (
                         <div className="p-8 text-center">
-                          <History className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                          <History className="w-12 h-12 mx-auto text-earth-400 mb-4" />
                           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No history found for this URL</p>
                         </div>
                       ) : (
@@ -1083,14 +1083,14 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                         <span className={`px-3 py-1 rounded-full ${
                           config.notify_on_broken
                             ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                            : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                            : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
                         }`}>
                           Notify on broken: {config.notify_on_broken ? "Yes" : "No"}
                         </span>
                         <span className={`px-3 py-1 rounded-full ${
                           config.notify_on_recovered
                             ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                            : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                            : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
                         }`}>
                           Notify on recovery: {config.notify_on_recovered ? "Yes" : "No"}
                         </span>
@@ -1130,7 +1130,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       {/* URL Check Modal */}
       {showUrlCheckModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Check Single URL</h3>
               <button onClick={() => { setShowUrlCheckModal(false); setCheckResult(null); setUrlToCheck(""); }} className="p-1">
@@ -1207,7 +1207,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       {/* Alert Management Modal */}
       {showAlertModal && selectedAlert && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Manage Alert</h3>
               <button onClick={() => { setShowAlertModal(false); setSelectedAlert(null); }} className="p-1">
@@ -1273,7 +1273,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       {/* Config Edit Modal */}
       {showConfigModal && config && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-2xl w-full my-8">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full my-8">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Edit Configuration</h3>
               <button onClick={() => setShowConfigModal(false)} className="p-1">

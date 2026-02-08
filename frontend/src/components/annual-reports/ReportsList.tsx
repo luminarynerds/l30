@@ -9,7 +9,7 @@ interface ReportsListProps {
 }
 
 const STATUS_COLORS = {
-  draft: { bg: 'bg-gray-100', text: 'text-gray-800', icon: 'text-gray-500' },
+  draft: { bg: 'bg-earth-100', text: 'text-earth-800', icon: 'text-earth-500' },
   generated: { bg: 'bg-blue-100', text: 'text-blue-800', icon: 'text-blue-500' },
   validated: { bg: 'bg-green-100', text: 'text-green-800', icon: 'text-green-500' },
   submitted: { bg: 'bg-purple-100', text: 'text-purple-800', icon: 'text-purple-500' },
@@ -40,24 +40,24 @@ export default function ReportsList({
     <>
       <div className="bg-white rounded-lg shadow overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-50 border-b">
+          <thead className="bg-earth-50 border-b">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
                 Fiscal Year
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
                 State
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
                 Library
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
                 Status
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
                 Created
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
                 Actions
               </th>
             </tr>
@@ -66,12 +66,12 @@ export default function ReportsList({
             {reports.map((report) => {
               const statusConfig = STATUS_COLORS[report.status as keyof typeof STATUS_COLORS] || STATUS_COLORS.draft
               return (
-                <tr key={report.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                <tr key={report.id} className="hover:bg-earth-50">
+                  <td className="px-6 py-4 text-sm font-medium text-earth-900">
                     FY{report.fiscal_year}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-700">{report.state_code}</td>
-                  <td className="px-6 py-4 text-sm text-gray-700">{report.library_name}</td>
+                  <td className="px-6 py-4 text-sm text-earth-700">{report.state_code}</td>
+                  <td className="px-6 py-4 text-sm text-earth-700">{report.library_name}</td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       {report.is_validated ? (
@@ -86,7 +86,7 @@ export default function ReportsList({
                       </span>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-700">
+                  <td className="px-6 py-4 text-sm text-earth-700">
                     {formatDate(report.created_at)}
                   </td>
                   <td className="px-6 py-4">

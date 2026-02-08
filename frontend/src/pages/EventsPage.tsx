@@ -482,7 +482,7 @@ function QuickViewPopover({ event, isVisible }: { event: Event; isVisible: boole
   return (
     <div
       role="tooltip"
-      className="absolute left-full top-0 ml-4 z-50 w-80 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl border border-lsc-border dark:border-earth-700 p-4 hidden lg:block pointer-events-none"
+      className="absolute left-full top-0 ml-4 z-50 w-80 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-4 hidden lg:block pointer-events-none"
       style={{ opacity: isVisible ? 1 : 0, transition: 'opacity 150ms ease-in-out' }}
     >
       {/* Event Image in Popover */}
@@ -603,7 +603,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
   return (
     <div
       ref={cardRef}
-      className={`group relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden border-l-4 ${getCategoryBorderClasses(event.category)}`}
+      className={`group relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden border-l-4 ${getCategoryBorderClasses(event.category)}`}
       onClick={onClick}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -657,7 +657,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
             {/* Date badge + Content */}
             <div className="flex gap-4 flex-1 min-w-0">
               <div className="text-center flex-shrink-0">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-700 rounded-2xl flex flex-col items-center justify-center">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-700 rounded-xl flex flex-col items-center justify-center">
                   <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
                     {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
                   </span>
@@ -727,7 +727,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                 <div className="flex flex-wrap items-center gap-2 mt-3">
                   {/* Past event badge */}
                   {isPast && (
-                    <span className="text-xs px-2 py-1 rounded font-semibold bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex items-center gap-1">
+                    <span className="text-xs px-2 py-1 rounded font-semibold bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 flex items-center gap-1">
                       <History aria-hidden="true" className="w-3 h-3" />
                       {t('events.pastEvent')}
                     </span>
@@ -769,7 +769,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                           : capacityInfo.level === 'urgent'
                           ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-semibold'
                           : capacityInfo.level === 'full'
-                          ? 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-semibold'
+                          ? 'bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-300 font-semibold'
                           : 'bg-lsc-cream dark:bg-earth-700/50 text-lsc-dark/70 dark:text-lsc-cream/80'
                       }`}
                       role="status"
@@ -804,7 +804,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                     e.stopPropagation()
                     onRegister(event)
                   }}
-                  className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-2xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
+                  className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
                     isFull
                       ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
                       : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
@@ -851,7 +851,7 @@ function FeaturedEventsSection({
 
   return (
     <section className="mb-8" aria-label={t('events.featuredEvents')}>
-      <div className="bg-gradient-to-r from-lsc-orange/10 via-amber-50 to-lsc-orange/10 dark:from-lsc-orange/20 dark:via-earth-800 dark:to-lsc-orange/20 rounded-2xl p-6 border-2 border-lsc-orange/30 dark:border-lsc-orange/40">
+      <div className="bg-gradient-to-r from-lsc-orange/10 via-amber-50 to-lsc-orange/10 dark:from-lsc-orange/20 dark:via-earth-800 dark:to-lsc-orange/20 rounded-xl p-6 border-2 border-lsc-orange/30 dark:border-lsc-orange/40">
         <div className="flex items-center gap-2 mb-4">
           <Star className="w-6 h-6 text-lsc-orange fill-lsc-orange" aria-hidden="true" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -940,7 +940,7 @@ function HappeningNowSection({
     <section className="mb-8 space-y-4" aria-label={t('events.upcomingEvents')}>
       {/* Today's Events */}
       {todayEvents.length > 0 && (
-        <div className="bg-gradient-to-r from-red-50 via-orange-50 to-amber-50 dark:from-red-900/20 dark:via-orange-900/20 dark:to-amber-900/20 rounded-2xl p-4 border border-red-200 dark:border-red-800/50">
+        <div className="bg-gradient-to-r from-red-50 via-orange-50 to-amber-50 dark:from-red-900/20 dark:via-orange-900/20 dark:to-amber-900/20 rounded-xl p-4 border border-red-200 dark:border-red-800/50">
           <div className="flex items-center gap-2 mb-3">
             <Zap className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -997,7 +997,7 @@ function HappeningNowSection({
 
       {/* This Week Events */}
       {thisWeekEvents.length > 0 && (
-        <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-900/20 dark:via-indigo-900/20 dark:to-purple-900/20 rounded-2xl p-4 border border-blue-200 dark:border-blue-800/50">
+        <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-900/20 dark:via-indigo-900/20 dark:to-purple-900/20 rounded-xl p-4 border border-blue-200 dark:border-blue-800/50">
           <div className="flex items-center gap-2 mb-3">
             <Calendar className="w-5 h-5 text-blue-500 dark:text-blue-400" aria-hidden="true" />
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -1060,7 +1060,7 @@ function SeriesEventGroup({
   const displayedEvents = isExpanded ? group.events : group.events.slice(0, 2)
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border-2 border-dashed border-lsc-orange/30 dark:border-lsc-orange/40 overflow-hidden">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border-2 border-dashed border-lsc-orange/30 dark:border-lsc-orange/40 overflow-hidden">
       {/* Series Header */}
       <div className="bg-gradient-to-r from-lsc-orange/5 to-amber-50/50 dark:from-lsc-orange/10 dark:to-earth-700/50 px-5 py-3 border-b border-lsc-border dark:border-earth-600">
         <div className="flex items-center justify-between">

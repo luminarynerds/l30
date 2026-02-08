@@ -3,7 +3,7 @@ import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext
 import api from '../api/api';
 import toast from 'react-hot-toast';
 import { Settings, Save, RefreshCw } from 'lucide-react';
-import { AdminShell } from '../components/shells';
+import { AdminLayout } from '../components/admin/AdminLayout';
 
 export default function AdminOrganizationFeaturesPage() {
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
@@ -47,6 +47,14 @@ export default function AdminOrganizationFeaturesPage() {
     }
   };
 
+  if (contextLoading || !formData) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
+      </div>
+    );
+  }
+
   const toggles = [
     { key: 'gamification_enabled', label: 'Gamification', description: 'Points, badges, and achievements' },
     { key: 'reading_programs_enabled', label: 'Reading Programs', description: 'Summer reading, challenges' },
@@ -62,13 +70,14 @@ export default function AdminOrganizationFeaturesPage() {
   ];
 
   return (
-    <AdminShell
-      title="Organization Features"
-      icon={<Settings className="w-8 h-8 text-yellow-600" />}
-      loading={contextLoading || !formData}
-      maxWidth="max-w-4xl"
-    >
-      <div className="space-y-6">
+    <AdminLayout title="Organization Features">
+      <div className="max-w-4xl mx-auto p-6 space-y-6">
+        <div className="flex items-center gap-3 mb-6">
+          <Settings className="w-8 h-8 text-yellow-600" />
+          <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
+            Organization Features
+          </h1>
+        </div>
 
       <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
         <p className="text-sm text-yellow-800 dark:text-yellow-200">
@@ -78,23 +87,23 @@ export default function AdminOrganizationFeaturesPage() {
       </div>
 
       {/* Feature Toggles */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
+        <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-4">
           Feature Toggles
         </h2>
 
         {toggles.map(({ key, label, description }) => (
-          <div key={key} className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700 last:border-0">
+          <div key={key} className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 last:border-0">
             <div>
-              <h3 className="font-medium text-gray-900 dark:text-white">{label}</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-600">{description}</p>
+              <h3 className="font-medium text-earth-900 dark:text-white">{label}</h3>
+              <p className="text-sm text-earth-500 dark:text-earth-600">{description}</p>
             </div>
             <button
               onClick={() => handleToggle(key)}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 (formData as unknown)[key]
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -108,14 +117,14 @@ export default function AdminOrganizationFeaturesPage() {
       </div>
 
       {/* Numeric Configurations */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
+        <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-4">
           Limits & Defaults
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-600 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-600 mb-1">
               Daily Goal (minutes)
             </label>
             <input
@@ -126,12 +135,12 @@ export default function AdminOrganizationFeaturesPage() {
               onChange={(e) =>
                 handleNumberChange('default_daily_goal_minutes', parseInt(e.target.value))
               }
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-600 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-600 mb-1">
               Max Holds per Patron
             </label>
             <input
@@ -142,12 +151,12 @@ export default function AdminOrganizationFeaturesPage() {
               onChange={(e) =>
                 handleNumberChange('max_holds_per_patron', parseInt(e.target.value))
               }
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-600 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-600 mb-1">
               Max Checkouts per Patron
             </label>
             <input
@@ -158,23 +167,23 @@ export default function AdminOrganizationFeaturesPage() {
               onChange={(e) =>
                 handleNumberChange('max_checkouts_per_patron', parseInt(e.target.value))
               }
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
         </div>
       </div>
 
       {/* Reason & Save */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-600 mb-1">
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-600 mb-1">
             Reason for Changes (optional)
           </label>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Describe why you're making these changes..."
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             rows={3}
           />
         </div>
@@ -182,7 +191,7 @@ export default function AdminOrganizationFeaturesPage() {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-md transition-colors disabled:opacity-50"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors disabled:opacity-50"
         >
           {saving ? (
             <RefreshCw className="w-4 h-4 motion-safe:animate-spin" />
@@ -193,6 +202,6 @@ export default function AdminOrganizationFeaturesPage() {
         </button>
       </div>
       </div>
-    </AdminShell>
+    </AdminLayout>
   );
 }

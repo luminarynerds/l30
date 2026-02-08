@@ -231,7 +231,7 @@ export default function CirculationReportsPage(): React.ReactElement {
               <select aria-label="Select time range"
                 value={trendDays}
                 onChange={(e) => setTrendDays(Number(e.target.value))}
-                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value={7}>Last 7 days</option>
                 <option value={30}>Last 30 days</option>
@@ -239,7 +239,7 @@ export default function CirculationReportsPage(): React.ReactElement {
               </select>
               <button
                 onClick={fetchData}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
               >
                 <RefreshCw aria-hidden="true" className="w-4 h-4" />
                 Refresh
@@ -421,7 +421,7 @@ export default function CirculationReportsPage(): React.ReactElement {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
                   <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div>
@@ -435,7 +435,7 @@ export default function CirculationReportsPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-2xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
                   <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div>
@@ -449,7 +449,7 @@ export default function CirculationReportsPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-2xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
                   <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div>
@@ -463,7 +463,7 @@ export default function CirculationReportsPage(): React.ReactElement {
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-2xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
                   <DollarSign aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
                 </div>
                 <div>

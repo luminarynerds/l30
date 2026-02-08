@@ -221,9 +221,9 @@ export default function MotionsSection({
         return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
       case 'withdrawn':
       case 'draft':
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     }
   }
 
@@ -236,7 +236,7 @@ export default function MotionsSection({
       case 'rescinded':
         return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     }
   }
 
@@ -401,7 +401,7 @@ export default function MotionsSection({
                             <span className="text-green-600 dark:text-green-400">Yes: {motion.votes_for}</span>
                             <span className="text-red-600 dark:text-red-400">No: {motion.votes_against || 0}</span>
                             {motion.votes_abstain !== undefined && motion.votes_abstain > 0 && (
-                              <span className="text-gray-500">Abstain: {motion.votes_abstain}</span>
+                              <span className="text-earth-500">Abstain: {motion.votes_abstain}</span>
                             )}
                           </div>
                         )}

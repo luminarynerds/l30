@@ -126,8 +126,8 @@ export function TechBookingPage() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Technology Help</h1>
-          <p className="text-xl text-gray-600">
+          <h1 className="text-4xl font-bold text-earth-900 mb-2">Technology Help</h1>
+          <p className="text-xl text-earth-600">
             Build confidence with one-on-one technology assistance
           </p>
         </div>
@@ -175,11 +175,11 @@ export function TechBookingPage() {
                             className={`p-3 rounded-lg border-2 text-left transition-all ${
                               selectedTopic === topic.value
                                 ? 'border-blue-500 bg-blue-50'
-                                : 'border-gray-200 hover:border-gray-300'
+                                : 'border-earth-200 hover:border-earth-300'
                             }`}
                           >
                             <div className="font-medium">{topic.name}</div>
-                            <div className="text-sm text-gray-600">{topic.description}</div>
+                            <div className="text-sm text-earth-600">{topic.description}</div>
                           </button>
                         ))
                       )}
@@ -200,11 +200,11 @@ export function TechBookingPage() {
                               className={`p-3 rounded-lg border-2 text-left transition-all ${
                                 skillLevel === level.value
                                   ? 'border-blue-500 bg-blue-50'
-                                  : 'border-gray-200 hover:border-gray-300'
+                                  : 'border-earth-200 hover:border-earth-300'
                               }`}
                             >
                               <div className="font-medium">{level.name}</div>
-                              <div className="text-sm text-gray-600">{level.description}</div>
+                              <div className="text-sm text-earth-600">{level.description}</div>
                             </button>
                           ))}
                         </div>
@@ -242,7 +242,7 @@ export function TechBookingPage() {
                       </div>
 
                       {/* Contact Information */}
-                      <div className="space-y-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                      <div className="space-y-3 p-3 bg-earth-50 rounded-lg border border-earth-200">
                         <Label className="text-base font-semibold">Contact Information</Label>
 
                         <div>
@@ -346,7 +346,7 @@ export function TechBookingPage() {
                         {createBookingMutation.isPending ? 'Booking...' : 'Book Your Session'}
                       </Button>
 
-                      <p className="text-sm text-gray-600 text-center">
+                      <p className="text-sm text-earth-600 text-center">
                         You'll receive a confirmation email with session details and a link to check in.
                       </p>
                     </>
@@ -387,9 +387,9 @@ function MyTechBookings() {
       <Card>
         <CardContent className="py-8">
           <div className="text-center">
-            <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-gray-600 mb-1">No bookings yet</h3>
-            <p className="text-gray-500">Book a tech help session to get started!</p>
+            <Users className="w-12 h-12 text-earth-300 mx-auto mb-3" />
+            <h3 className="text-lg font-semibold text-earth-600 mb-1">No bookings yet</h3>
+            <p className="text-earth-500">Book a tech help session to get started!</p>
           </div>
         </CardContent>
       </Card>
@@ -403,10 +403,10 @@ function MyTechBookings() {
           <CardContent className="p-4">
             <div className="flex items-start justify-between mb-3">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">
+                <h3 className="text-lg font-semibold text-earth-900">
                   {booking.topic.replace(/_/g, ' ').toUpperCase()}
                 </h3>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-sm text-earth-600 mt-1">
                   {format(new Date(booking.start_time), 'EEE, MMM d, yyyy @ h:mm a')}
                 </p>
               </div>
@@ -426,11 +426,11 @@ function MyTechBookings() {
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <span className="text-gray-600">Skill Level:</span>
+                <span className="text-earth-600">Skill Level:</span>
                 <span className="ml-2 font-medium">{booking.skill_level}</span>
               </div>
               <div>
-                <span className="text-gray-600">Duration:</span>
+                <span className="text-earth-600">Duration:</span>
                 <span className="ml-2 font-medium">
                   {Math.round(
                     (new Date(booking.end_time).getTime() -

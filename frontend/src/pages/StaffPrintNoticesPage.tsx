@@ -354,7 +354,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
       case "printed":
         return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
       default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+        return "bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300"
     }
   }
 
@@ -906,7 +906,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
       {/* Create Batch Modal */}
       {showBatchModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Create New Batch</h2>
@@ -964,7 +964,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
       {/* Batch Detail Modal */}
       {showBatchDetailModal && selectedBatch && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-4xl w-full my-8">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-4xl w-full my-8">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
@@ -1110,7 +1110,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
       {/* Mark Returned Modal */}
       {showReturnedModal && selectedNotice && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Mark as Returned</h2>
@@ -1191,7 +1191,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
       {/* Cost Config Modal */}
       {showCostConfigModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Update Cost Configuration</h2>

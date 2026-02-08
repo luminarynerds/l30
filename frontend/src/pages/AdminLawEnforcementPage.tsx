@@ -354,7 +354,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                           {request.requesting_agency}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                          <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300">
                             {request.request_type}
                           </span>
                         </td>
@@ -412,7 +412,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       {/* Create Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Log New Law Enforcement Request

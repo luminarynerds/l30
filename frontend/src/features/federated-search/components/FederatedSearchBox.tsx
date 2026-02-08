@@ -269,7 +269,7 @@ export function FederatedSearchBox({
         <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className="relative">
           <div className="relative flex items-center">
             {/* Search Icon */}
-            <Search className="absolute left-3 w-5 h-5 text-gray-400 dark:text-gray-500 pointer-events-none" aria-hidden="true" />
+            <Search className="absolute left-3 w-5 h-5 text-earth-400 dark:text-earth-500 pointer-events-none" aria-hidden="true" />
 
             {/* Input Field */}
             <input
@@ -284,10 +284,10 @@ export function FederatedSearchBox({
               autoFocus={autoFocus}
               className={clsx(
                 'w-full pl-10 pr-10 py-3 rounded-lg border-2 transition-all',
-                'bg-white dark:bg-gray-800 text-gray-900 dark:text-white',
-                'border-gray-300 dark:border-gray-600',
+                'bg-white dark:bg-earth-800 text-earth-900 dark:text-white',
+                'border-earth-300 dark:border-earth-600',
                 'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
-                'placeholder:text-gray-500 dark:placeholder:text-gray-400'
+                'placeholder:text-earth-500 dark:placeholder:text-earth-400'
               )}
               aria-label="Search query"
               aria-autocomplete="list"
@@ -305,7 +305,7 @@ export function FederatedSearchBox({
               <button
                 type="button"
                 onClick={handleClear}
-                className="absolute right-3 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded"
+                className="absolute right-3 p-1 text-earth-400 hover:text-earth-600 dark:hover:text-earth-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded"
                 aria-label="Clear search query"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -322,7 +322,7 @@ export function FederatedSearchBox({
           <div
             ref={suggestionsRef}
             id="search-suggestions"
-            className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg z-10 overflow-hidden"
+            className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-lg shadow-lg z-10 overflow-hidden"
             role="listbox"
           >
             {/* Skeleton loading state */}
@@ -336,7 +336,7 @@ export function FederatedSearchBox({
                 {/* Recent Searches */}
                 {recentSearches.length > 0 && (
                   <div>
-                    <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
+                    <div className="px-4 py-2 text-xs font-semibold text-earth-500 dark:text-earth-400 uppercase tracking-wider border-b border-earth-200 dark:border-earth-700">
                       <Clock className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
                       Recent Searches
                     </div>
@@ -350,8 +350,8 @@ export function FederatedSearchBox({
                           'w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between group',
                           'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
                           index === selectedSuggestionIndex
-                            ? 'bg-blue-100 dark:bg-blue-900 text-gray-900 dark:text-white'
-                            : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'
+                            ? 'bg-blue-100 dark:bg-blue-900 text-earth-900 dark:text-white'
+                            : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700'
                         )}
                         role="option"
                         aria-selected={index === selectedSuggestionIndex}
@@ -379,7 +379,7 @@ export function FederatedSearchBox({
                 {/* Popular/Trending Searches */}
                 {popularSearches.length > 0 && (
                   <div>
-                    <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
+                    <div className="px-4 py-2 text-xs font-semibold text-earth-500 dark:text-earth-400 uppercase tracking-wider border-b border-earth-200 dark:border-earth-700">
                       <TrendingUp className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
                       Trending
                     </div>
@@ -395,8 +395,8 @@ export function FederatedSearchBox({
                             'w-full text-left px-4 py-2 text-sm transition-colors',
                             'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
                             index === selectedSuggestionIndex
-                              ? 'bg-blue-100 dark:bg-blue-900 text-gray-900 dark:text-white'
-                              : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'
+                              ? 'bg-blue-100 dark:bg-blue-900 text-earth-900 dark:text-white'
+                              : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700'
                           )}
                           role="option"
                           aria-selected={index === selectedSuggestionIndex}
@@ -416,7 +416,7 @@ export function FederatedSearchBox({
 
                 {/* Empty state when no recent or popular */}
                 {!popularLoading && recentSearches.length === 0 && popularSearches.length === 0 && (
-                  <div className="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                  <div className="p-4 text-center text-sm text-earth-500 dark:text-earth-400">
                     Start typing to search...
                   </div>
                 )}
@@ -434,8 +434,8 @@ export function FederatedSearchBox({
                   'w-full text-left px-4 py-2 text-sm transition-colors',
                   'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
                   index === selectedSuggestionIndex
-                    ? 'bg-blue-100 dark:bg-blue-900 text-gray-900 dark:text-white'
-                    : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'
+                    ? 'bg-blue-100 dark:bg-blue-900 text-earth-900 dark:text-white'
+                    : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700'
                 )}
                 role="option"
                 aria-selected={index === selectedSuggestionIndex}
@@ -447,7 +447,7 @@ export function FederatedSearchBox({
 
             {/* No suggestions message */}
             {showNoSuggestions && (
-              <div className="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+              <div className="p-4 text-center text-sm text-earth-500 dark:text-earth-400">
                 <Search className="w-5 h-5 mx-auto mb-2 opacity-40" aria-hidden="true" />
                 <p>No suggestions for "{query}"</p>
                 <p className="text-xs mt-1">Press Enter to search anyway</p>
@@ -459,25 +459,25 @@ export function FederatedSearchBox({
 
       {/* Source Selection */}
       <details className="text-sm">
-        <summary className="cursor-pointer px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between">
-          <span className="font-medium text-gray-700 dark:text-gray-200">
+        <summary className="cursor-pointer px-3 py-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-800 flex items-center justify-between">
+          <span className="font-medium text-earth-700 dark:text-earth-200">
             {selectedSources.length === 0
               ? 'Select sources'
               : `${selectedSources.length} source${selectedSources.length === 1 ? '' : 's'} selected`}
           </span>
-          <ChevronDown className="w-4 h-4 text-gray-600 dark:text-gray-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+          <ChevronDown className="w-4 h-4 text-earth-600 dark:text-earth-400 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
 
         {/* Note: Source selector should be implemented separately and integrated here */}
-        <div className="mt-2 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-400">
+        <div className="mt-2 p-3 bg-earth-50 dark:bg-earth-800/50 rounded-lg border border-earth-200 dark:border-earth-700 text-xs text-earth-600 dark:text-earth-400">
           <p>Source selection component should be integrated here</p>
         </div>
       </details>
 
       {/* Query Info */}
       {query && (
-        <div className="text-xs text-gray-500 dark:text-gray-400 px-3">
-          Press <kbd className="px-2 py-1 rounded bg-gray-200 dark:bg-gray-700">Enter</kbd> to search
+        <div className="text-xs text-earth-500 dark:text-earth-400 px-3">
+          Press <kbd className="px-2 py-1 rounded bg-earth-200 dark:bg-earth-700">Enter</kbd> to search
         </div>
       )}
     </div>

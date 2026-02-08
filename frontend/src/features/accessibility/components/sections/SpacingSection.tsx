@@ -33,10 +33,10 @@ export default function SpacingSection({
     <div>
       <div className="flex items-center gap-2 mb-3">
         <BookText
-          className="w-5 h-5 text-gray-600 dark:text-gray-700"
+          className="w-5 h-5 text-earth-600 dark:text-earth-700"
           aria-hidden="true"
         />
-        <label htmlFor="labelslinespacing" className="font-semibold text-gray-900 dark:text-dark-text dark:text-gray-100">
+        <label htmlFor="labelslinespacing" className="font-semibold text-earth-900 dark:text-dark-text dark:text-earth-100">
           {labels.lineSpacing}
         </label>
       </div>

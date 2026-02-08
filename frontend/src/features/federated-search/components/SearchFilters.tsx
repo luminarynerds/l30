@@ -131,10 +131,10 @@ export function SearchFilters({
   if (loading) {
     return (
       <div className={clsx('space-y-2', className)}>
-        <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded motion-safe:animate-pulse motion-reduce:animate-none" />
+        <div className="h-8 bg-earth-200 dark:bg-earth-700 rounded motion-safe:animate-pulse motion-reduce:animate-none" />
         <div className="space-y-2">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-6 bg-gray-200 dark:bg-gray-700 rounded motion-safe:animate-pulse motion-reduce:animate-none" />
+            <div key={i} className="h-6 bg-earth-200 dark:bg-earth-700 rounded motion-safe:animate-pulse motion-reduce:animate-none" />
           ))}
         </div>
       </div>
@@ -145,7 +145,7 @@ export function SearchFilters({
     <aside className={clsx('space-y-4', className)} aria-label="Search filters">
       {/* Header with Clear Button */}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Filters</h3>
+        <h3 className="text-sm font-semibold text-earth-900 dark:text-white">Filters</h3>
         {hasActiveFilters && (
           <button
             onClick={clearAllFilters}
@@ -168,7 +168,7 @@ export function SearchFilters({
           <div className="space-y-3">
             {/* From Year */}
             <div>
-              <label htmlFor="year-from" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label htmlFor="year-from" className="block text-xs font-medium text-earth-700 dark:text-earth-300 mb-1">
                 From: {filters.yearFrom || availableFilters.years.min}
               </label>
               <input
@@ -185,7 +185,7 @@ export function SearchFilters({
 
             {/* To Year */}
             <div>
-              <label htmlFor="year-to" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label htmlFor="year-to" className="block text-xs font-medium text-earth-700 dark:text-earth-300 mb-1">
                 To: {filters.yearTo || availableFilters.years.max}
               </label>
               <input
@@ -222,11 +222,11 @@ export function SearchFilters({
                         : current.filter(t => t !== type.value)
                       updateFilter('itemTypes', updated.length > 0 ? updated : undefined)
                     }}
-                    className="rounded border-gray-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
+                    className="rounded border-earth-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
                     aria-label={`Filter by ${type.label}`}
                   />
-                  <span className="text-sm text-gray-700 dark:text-gray-300">{type.label}</span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400 ml-auto">({type.count})</span>
+                  <span className="text-sm text-earth-700 dark:text-earth-300">{type.label}</span>
+                  <span className="text-xs text-earth-500 dark:text-earth-400 ml-auto">({type.count})</span>
                 </label>
               ))}
             </div>
@@ -253,11 +253,11 @@ export function SearchFilters({
                         : current.filter(l => l !== lang.value)
                       updateFilter('languages', updated.length > 0 ? updated : undefined)
                     }}
-                    className="rounded border-gray-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
+                    className="rounded border-earth-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
                     aria-label={`Filter by ${lang.label}`}
                   />
-                  <span className="text-sm text-gray-700 dark:text-gray-300">{lang.label}</span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400 ml-auto">({lang.count})</span>
+                  <span className="text-sm text-earth-700 dark:text-earth-300">{lang.label}</span>
+                  <span className="text-xs text-earth-500 dark:text-earth-400 ml-auto">({lang.count})</span>
                 </label>
               ))}
             </div>
@@ -283,10 +283,10 @@ export function SearchFilters({
                   value={option.value}
                   checked={filters.availability === option.value}
                   onChange={(e) => updateFilter('availability', e.target.value as unknown)}
-                  className="border-gray-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
+                  className="border-earth-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
                   aria-label={`Filter to ${option.label}`}
                 />
-                <span className="text-sm text-gray-700 dark:text-gray-300">{option.label}</span>
+                <span className="text-sm text-earth-700 dark:text-earth-300">{option.label}</span>
               </label>
             ))}
           </div>
@@ -299,7 +299,7 @@ export function SearchFilters({
           onToggle={() => toggleSection('rating')}
         >
           <div>
-            <label htmlFor="min-rating" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label htmlFor="min-rating" className="block text-xs font-medium text-earth-700 dark:text-earth-300 mb-2">
               {filters.minRating ? `${filters.minRating.toFixed(1)}/5` : 'Any rating'}
             </label>
             <input
@@ -345,11 +345,11 @@ function FilterSection({ title, expanded, onToggle, children }: FilterSectionPro
           e.preventDefault()
           onToggle()
         }}
-        className="cursor-pointer flex items-center justify-between py-2 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+        className="cursor-pointer flex items-center justify-between py-2 px-3 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-800 transition-colors"
       >
-        <span className="text-sm font-medium text-gray-900 dark:text-white">{title}</span>
+        <span className="text-sm font-medium text-earth-900 dark:text-white">{title}</span>
         <ChevronDown
-          className={clsx('w-4 h-4 text-gray-600 dark:text-gray-400 transition-transform', expanded && 'rotate-180')}
+          className={clsx('w-4 h-4 text-earth-600 dark:text-earth-400 transition-transform', expanded && 'rotate-180')}
           aria-hidden="true"
         />
       </summary>

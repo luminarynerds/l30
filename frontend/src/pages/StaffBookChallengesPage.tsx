@@ -120,7 +120,7 @@ export default function StaffBookChallengesPage() {
 
   const getStatusColor = (status: ChallengeStatus) => {
     if (status.startsWith('RESOLVED')) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-    if (status === 'WITHDRAWN') return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+    if (status === 'WITHDRAWN') return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     if (status === 'BOARD_REVIEW') return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
     if (status === 'COMMITTEE_REVIEW') return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
     return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'

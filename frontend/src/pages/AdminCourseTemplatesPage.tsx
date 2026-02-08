@@ -272,7 +272,7 @@ const getDifficultyColor = (difficulty: string) => {
     case 'beginner': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
     case 'intermediate': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
     case 'advanced': return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
-    default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+    default: return 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300';
   }
 };
 
@@ -378,7 +378,7 @@ export default function AdminCourseTemplatesPage() {
                 <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
                   {template.accessLevel}
                 </span>
-                <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-earth-700 dark:text-gray-300">
+                <span className="px-2 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300">
                   ~{template.estimatedMinutes} min
                 </span>
               </div>
@@ -423,7 +423,7 @@ export default function AdminCourseTemplatesPage() {
       {/* Create from Template Modal */}
       {selectedTemplate && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-xl max-w-md w-full p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
             <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Create from "{selectedTemplate.name}"
             </h2>

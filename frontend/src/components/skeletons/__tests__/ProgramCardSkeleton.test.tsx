@@ -20,21 +20,21 @@ const ProgramCardSkeleton = ({ count = 1 }: { count?: number }) => {
           data-testid={`skeleton-program-${index}`}
         >
           <div className="skeleton-header p-4 space-y-3">
-            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-2/3" />
+            <div className="h-6 bg-earth-200 dark:bg-earth-700 rounded w-2/3" />
             <div className="flex gap-2">
-              <div className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded-full" />
-              <div className="h-6 w-20 bg-gray-200 dark:bg-gray-700 rounded-full" />
+              <div className="h-6 w-16 bg-earth-200 dark:bg-earth-700 rounded-full" />
+              <div className="h-6 w-20 bg-earth-200 dark:bg-earth-700 rounded-full" />
             </div>
           </div>
-          <div className="skeleton-divider h-px bg-gray-200 dark:bg-gray-700" />
+          <div className="skeleton-divider h-px bg-earth-200 dark:bg-earth-700" />
           <div className="skeleton-content p-4 space-y-2">
-            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full" />
-            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-5/6" />
-            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-4/5" />
+            <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-full" />
+            <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-5/6" />
+            <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-4/5" />
           </div>
           <div className="skeleton-footer p-4 flex justify-between">
-            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24" />
-            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32" />
+            <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-24" />
+            <div className="h-4 bg-earth-200 dark:bg-earth-700 rounded w-32" />
           </div>
         </div>
       ))}
@@ -209,9 +209,9 @@ describe('ProgramCardSkeleton Component', () => {
     it('has dark mode classes on all elements', () => {
       render(<ProgramCardSkeleton />)
 
-      const elements = document.querySelectorAll('.bg-gray-200')
+      const elements = document.querySelectorAll('.bg-earth-200')
       elements.forEach(element => {
-        expect(element.className).toContain('dark:bg-gray-700')
+        expect(element.className).toContain('dark:bg-earth-700')
       })
     })
 
@@ -219,7 +219,7 @@ describe('ProgramCardSkeleton Component', () => {
       render(<ProgramCardSkeleton />)
 
       const divider = document.querySelector('.skeleton-divider')
-      expect(divider?.className).toContain('dark:bg-gray-700')
+      expect(divider?.className).toContain('dark:bg-earth-700')
     })
   })
 

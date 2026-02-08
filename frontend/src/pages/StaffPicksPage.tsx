@@ -477,7 +477,7 @@ export default function StaffPicksPage(): React.ReactElement {
                                 Published
                               </span>
                             ) : (
-                              <span className="flex items-center gap-1 px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs font-medium rounded-full">
+                              <span className="flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 text-xs font-medium rounded-full">
                                 <EyeOff className="w-3 h-3" />
                                 Draft
                               </span>
@@ -584,7 +584,7 @@ export default function StaffPicksPage(): React.ReactElement {
                               Published
                             </span>
                           ) : (
-                            <span className="flex items-center gap-1 px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs font-medium rounded-full">
+                            <span className="flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 text-xs font-medium rounded-full">
                               <EyeOff className="w-3 h-3" />
                               Draft
                             </span>
@@ -759,7 +759,7 @@ export default function StaffPicksPage(): React.ReactElement {
       {/* Create/Edit List Modal */}
       {showListModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 {isEditingList ? "Edit List" : "Create New List"}
@@ -858,7 +858,7 @@ export default function StaffPicksPage(): React.ReactElement {
       {/* Add Item Modal */}
       {showAddItemModal && selectedList && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] flex flex-col">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] flex flex-col">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Add Item to List
@@ -1002,7 +1002,7 @@ export default function StaffPicksPage(): React.ReactElement {
       {/* Edit Item Modal */}
       {showEditItemModal && editingItem && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Edit Item Notes
@@ -1070,7 +1070,7 @@ export default function StaffPicksPage(): React.ReactElement {
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && deletingList && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Delete List

@@ -132,7 +132,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
         {lesson.lessonId && lesson.courseId ? (
           <Link
             to={`/learn/course/${lesson.courseId}/lesson/${lesson.lessonId}`}
-            className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+            className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
           >
             {lesson.isCompleted ? 'Review' : 'Start'}
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -140,7 +140,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
         ) : (
           <button
             onClick={() => onStart?.(lesson)}
-            className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+            className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
           >
             {lesson.isCompleted ? 'Review' : 'Start'}
             <ChevronRight className="w-4 h-4" aria-hidden="true" />

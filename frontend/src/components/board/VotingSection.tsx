@@ -129,7 +129,7 @@ export default function VotingSection({
       case 'PENDING':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     }
   }
 
@@ -274,7 +274,7 @@ export default function VotingSection({
                         {forPercent.toFixed(0)}%
                       </span>
                     </div>
-                    <div className="w-full bg-gray-200 dark:bg-earth-700 rounded-full h-2">
+                    <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
                       <div
                         className="bg-green-600 h-2 rounded-full"
                         style={{ width: `${forPercent}%` }}
@@ -291,7 +291,7 @@ export default function VotingSection({
                         {againstPercent.toFixed(0)}%
                       </span>
                     </div>
-                    <div className="w-full bg-gray-200 dark:bg-earth-700 rounded-full h-2">
+                    <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
                       <div
                         className="bg-red-600 h-2 rounded-full"
                         style={{ width: `${againstPercent}%` }}
@@ -308,7 +308,7 @@ export default function VotingSection({
                         {abstainPercent.toFixed(0)}%
                       </span>
                     </div>
-                    <div className="w-full bg-gray-200 dark:bg-earth-700 rounded-full h-2">
+                    <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
                       <div
                         className="bg-amber-600 h-2 rounded-full"
                         style={{ width: `${abstainPercent}%` }}

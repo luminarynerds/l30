@@ -82,7 +82,7 @@ function getStatusColor(status: ServiceStatus): string {
     case 'maintenance':
       return 'text-blue-600 dark:text-blue-400'
     default:
-      return 'text-gray-600 dark:text-gray-400'
+      return 'text-earth-600 dark:text-earth-400'
   }
 }
 
@@ -97,7 +97,7 @@ function getStatusBgColor(status: ServiceStatus): string {
     case 'maintenance':
       return 'bg-blue-100 dark:bg-blue-900/30'
     default:
-      return 'bg-gray-100 dark:bg-gray-900/30'
+      return 'bg-earth-100 dark:bg-earth-900/30'
   }
 }
 
@@ -425,7 +425,7 @@ export default function StatusPage(): React.ReactElement {
             return (
               <div
                 key={service.id}
-                className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-lsc-brown rounded-2xl border border-lsc-border dark:border-earth-700"
+                className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl border border-lsc-border dark:border-earth-700"
               >
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 rounded-xl bg-lsc-white dark:bg-earth-700 flex items-center justify-center">
@@ -555,14 +555,14 @@ export default function StatusPage(): React.ReactElement {
         <div className="flex flex-wrap justify-center gap-4">
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-2xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
           >
             Contact Support
             <ArrowRight className="w-4 h-4" />
           </Link>
           <a
             href="tel:5551234567"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-2xl border border-lsc-border dark:border-earth-600 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-600 transition-colors"
           >
             Call (555) 123-4567
           </a>

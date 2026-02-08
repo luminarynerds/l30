@@ -99,30 +99,30 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
 
       {/* Affected Patrons List */}
       <div>
-        <h4 className="font-medium text-gray-900 mb-3">Affected Patrons</h4>
-        <div className="border border-gray-200 rounded-lg overflow-hidden">
+        <h4 className="font-medium text-earth-900 mb-3">Affected Patrons</h4>
+        <div className="border border-earth-200 rounded-lg overflow-hidden">
           <div className="max-h-60 overflow-y-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 sticky top-0">
+              <thead className="bg-earth-50 sticky top-0">
                 <tr>
-                  <th className="px-4 py-2 text-left font-medium text-gray-700">
+                  <th className="px-4 py-2 text-left font-medium text-earth-700">
                     Patron
                   </th>
-                  <th className="px-4 py-2 text-left font-medium text-gray-700">
+                  <th className="px-4 py-2 text-left font-medium text-earth-700">
                     Contact
                   </th>
-                  <th className="px-4 py-2 text-left font-medium text-gray-700">
+                  <th className="px-4 py-2 text-left font-medium text-earth-700">
                     Hold Item
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-earth-200">
                 {affectedPatrons.map((patron) => (
-                  <tr key={patron.patron_id} className="hover:bg-gray-50">
-                    <td className="px-4 py-2 text-gray-900">
+                  <tr key={patron.patron_id} className="hover:bg-earth-50">
+                    <td className="px-4 py-2 text-earth-900">
                       {patron.patron_name}
                     </td>
-                    <td className="px-4 py-2 text-gray-600 text-xs">
+                    <td className="px-4 py-2 text-earth-600 text-xs">
                       {patron.patron_email && (
                         <div className="flex items-center gap-1">
                           <Mail className="w-3 h-3" />
@@ -130,7 +130,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-2 text-gray-600">
+                    <td className="px-4 py-2 text-earth-600">
                       {patron.item_title}
                     </td>
                   </tr>
@@ -143,14 +143,14 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
 
       {/* Notification Type Selection */}
       <div>
-        <h4 className="font-medium text-gray-900 mb-3">Notification Method</h4>
+        <h4 className="font-medium text-earth-900 mb-3">Notification Method</h4>
         <div className="flex gap-3">
           <button
             onClick={() => setNotificationType('email')}
             className={`flex items-center gap-2 px-4 py-2 rounded font-medium transition ${
               notificationType === 'email'
                 ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                : 'bg-earth-100 text-earth-700 hover:bg-earth-200'
             }`}
           >
             <Mail className="w-4 h-4" />
@@ -161,7 +161,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
             className={`flex items-center gap-2 px-4 py-2 rounded font-medium transition ${
               notificationType === 'sms'
                 ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                : 'bg-earth-100 text-earth-700 hover:bg-earth-200'
             }`}
           >
             <Phone className="w-4 h-4" />
@@ -172,16 +172,16 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
 
       {/* Message Preview */}
       <div>
-        <h4 className="font-medium text-gray-900 mb-3">Message Preview</h4>
-        <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-          <div className="bg-white border border-gray-200 rounded p-4 max-h-48 overflow-y-auto">
-            <p className="text-sm text-gray-800 whitespace-pre-wrap font-mono">
+        <h4 className="font-medium text-earth-900 mb-3">Message Preview</h4>
+        <div className="bg-earth-50 border border-earth-200 rounded-lg p-4">
+          <div className="bg-white border border-earth-200 rounded p-4 max-h-48 overflow-y-auto">
+            <p className="text-sm text-earth-800 whitespace-pre-wrap font-mono">
               {message}
             </p>
           </div>
 
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-earth-600">
               {notificationType === 'email'
                 ? `${message.length} characters`
                 : `${message.length} characters (SMS: ${Math.ceil(
@@ -190,7 +190,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
             </span>
             <button
               onClick={handleCopyMessage}
-              className="ml-auto px-3 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded font-medium flex items-center gap-2 transition text-sm"
+              className="ml-auto px-3 py-2 text-earth-700 bg-earth-100 hover:bg-earth-200 rounded font-medium flex items-center gap-2 transition text-sm"
             >
               {copied ? (
                 <>

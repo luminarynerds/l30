@@ -80,7 +80,7 @@ interface ActivePlan {
 
 // Status colors mapping
 const statusColors: Record<string, { bg: string; text: string; ring: string }> = {
-  not_started: { bg: "bg-gray-100 dark:bg-gray-800", text: "text-gray-700 dark:text-gray-300", ring: "ring-gray-300" },
+  not_started: { bg: "bg-earth-100 dark:bg-earth-800", text: "text-earth-700 dark:text-earth-300", ring: "ring-earth-300" },
   on_track: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-300", ring: "ring-green-300" },
   at_risk: { bg: "bg-yellow-100 dark:bg-yellow-900/30", text: "text-yellow-700 dark:text-yellow-300", ring: "ring-yellow-300" },
   delayed: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-300", ring: "ring-red-300" },
@@ -595,7 +595,7 @@ export default function StrategicAnalyticsPage() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <Target className="w-16 h-16 mx-auto text-lsc-border mb-4" />
             <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
@@ -603,7 +603,7 @@ export default function StrategicAnalyticsPage() {
             </p>
             <Link
               to="/staff"
-              className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90"
+              className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
             >
               <ChevronRight className="w-5 h-5" />
               Go to Staff Dashboard
@@ -641,7 +641,7 @@ export default function StrategicAnalyticsPage() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <AlertCircle className="w-16 h-16 mx-auto text-red-500 mb-4" />
             <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Unable to Load Analytics</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
@@ -650,14 +650,14 @@ export default function StrategicAnalyticsPage() {
             <div className="flex justify-center gap-4 mt-6">
               <button
                 onClick={handleRefresh}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
               >
                 <RefreshCw className="w-5 h-5" />
                 Retry
               </button>
               <Link
                 to="/admin/strategic"
-                className="inline-flex items-center gap-2 px-6 py-3 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                className="inline-flex items-center gap-2 px-6 py-3 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
               >
                 Manage Plans
               </Link>

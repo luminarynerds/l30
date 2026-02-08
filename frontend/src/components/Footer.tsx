@@ -214,7 +214,7 @@ export default function Footer() {
 
           {/* Newsletter signup - dismissable */}
           {!newsletterDismissed && (
-            <div className="mb-8 p-6 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-2xl relative">
+            <div className="mb-8 p-6 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl relative">
               <button
                 onClick={dismissNewsletter}
                 className={`absolute top-3 right-3 p-1.5 rounded-lg hover:bg-lsc-orange/20 ${focusRingClass}`}

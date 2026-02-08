@@ -67,8 +67,8 @@ const STATUS_STYLES: Record<BillingStatus | 'overdue', { bg: string; text: strin
     icon: <AlertCircle className="w-4 h-4" />,
   },
   WRITTEN_OFF: {
-    bg: 'bg-gray-100 dark:bg-gray-900/30',
-    text: 'text-gray-700 dark:text-gray-400',
+    bg: 'bg-earth-100 dark:bg-earth-900/30',
+    text: 'text-earth-700 dark:text-earth-400',
     icon: <CheckCircle className="w-4 h-4" />,
   },
 }
@@ -356,7 +356,7 @@ export default function TreasurerDashboardPage() {
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Total Invoiced</p>
               <DollarSign className="w-5 h-5 text-lsc-orange" />
@@ -367,7 +367,7 @@ export default function TreasurerDashboardPage() {
             <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">{stats.total} invoices</p>
           </div>
 
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Paid</p>
               <CheckCircle className="w-5 h-5 text-green-600" />
@@ -378,7 +378,7 @@ export default function TreasurerDashboardPage() {
             <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">{stats.paid} paid invoices</p>
           </div>
 
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
               <Clock className="w-5 h-5 text-amber-600" />
@@ -391,7 +391,7 @@ export default function TreasurerDashboardPage() {
             </p>
           </div>
 
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Overdue</p>
               <AlertCircle className="w-5 h-5 text-red-600" />
@@ -402,7 +402,7 @@ export default function TreasurerDashboardPage() {
         </div>
 
         {/* Filters and Search */}
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-6 mb-8">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6 mb-8">
           <div className="flex flex-col gap-4">
             {/* Search */}
             <div className="relative">
@@ -480,7 +480,7 @@ export default function TreasurerDashboardPage() {
         </div>
 
         {/* Invoices Table */}
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 overflow-hidden">
           {loading ? (
             <div className="flex justify-center py-12">
               <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
@@ -670,7 +670,7 @@ export default function TreasurerDashboardPage() {
         {/* Payment Recording Modal */}
         {paymentModal.isOpen && (
           <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg max-w-md w-full border border-lsc-200 dark:border-earth-700">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full border border-lsc-200 dark:border-earth-700">
               <div className="flex items-center justify-between p-6 border-b border-lsc-200 dark:border-earth-700">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Record Payment</h2>
                 <button

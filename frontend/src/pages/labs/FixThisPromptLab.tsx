@@ -98,7 +98,7 @@ export default function FixThisPromptLab() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 shadow-lg">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-purple-500 mb-4" />
             <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               {percentage >= 80 ? 'Prompt Pro!' : percentage >= 50 ? 'Getting There!' : 'Now You Know!'}
@@ -116,10 +116,10 @@ export default function FixThisPromptLab() {
               </ul>
             </div>
             <div className="flex gap-4 justify-center">
-              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90">
+              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90">
                 <RotateCcw aria-hidden="true" className="w-5 h-5" /> Play Again
               </button>
-              <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-2xl hover:bg-purple-700">
+              <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700">
                 More Labs <ArrowRight aria-hidden="true" className="w-5 h-5" />
               </Link>
             </div>
@@ -136,7 +136,7 @@ export default function FixThisPromptLab() {
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg overflow-hidden">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-purple-500 to-violet-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="text-xl font-bold">Fix This Prompt</h1>
@@ -151,7 +151,7 @@ export default function FixThisPromptLab() {
                 <ThumbsDown aria-hidden="true" className="w-4 h-4 text-red-500" />
                 <span className="text-sm font-medium text-red-600 dark:text-red-400">Vague Prompt:</span>
               </div>
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-3">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3">
                 <p className="font-mono text-sm text-red-800 dark:text-red-200">"{round.badPrompt}"</p>
               </div>
             </div>
@@ -159,7 +159,7 @@ export default function FixThisPromptLab() {
             {/* Bad Response */}
             <div className="mb-6">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">AI\'s generic response:</p>
-              <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl p-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">
+              <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">
                 "{round.badResponse.slice(0, 150)}..."
               </div>
             </div>
@@ -176,7 +176,7 @@ export default function FixThisPromptLab() {
                     onClick={() => handleSelect(i)}
                     disabled={revealed}
                     className={clsx(
-                      'w-full text-left rounded-2xl border-2 p-3 transition-all',
+                      'w-full text-left rounded-xl border-2 p-3 transition-all',
                       revealed
                         ? option.isGood
                           ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
@@ -207,10 +207,10 @@ export default function FixThisPromptLab() {
                   <ThumbsUp aria-hidden="true" className="w-4 h-4 text-green-500" />
                   <span className="text-sm font-medium text-green-600 dark:text-green-400">Better response:</span>
                 </div>
-                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-2xl p-3 text-sm text-green-800 dark:text-green-200">
+                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-xl p-3 text-sm text-green-800 dark:text-green-200">
                   "{round.goodResponse.slice(0, 200)}..."
                 </div>
-                <p className="mt-3 text-sm text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/20 rounded-2xl p-3">
+                <p className="mt-3 text-sm text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/20 rounded-xl p-3">
                   <strong>Tip:</strong> {round.tip}
                 </p>
               </div>
@@ -222,14 +222,14 @@ export default function FixThisPromptLab() {
                   onClick={handleReveal}
                   disabled={selected === null}
                   className={clsx(
-                    'px-8 py-3 rounded-2xl font-medium transition-colors',
+                    'px-8 py-3 rounded-xl font-medium transition-colors',
                     selected !== null ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 cursor-not-allowed'
                   )}
                 >
                   Check My Answer
                 </button>
               ) : (
-                <button onClick={handleNext} className="flex items-center gap-2 px-8 py-3 bg-purple-600 text-white rounded-2xl hover:bg-purple-700">
+                <button onClick={handleNext} className="flex items-center gap-2 px-8 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700">
                   {currentRound < ROUNDS.length - 1 ? 'Next Round' : 'See Results'} <ArrowRight aria-hidden="true" className="w-5 h-5" />
                 </button>
               )}

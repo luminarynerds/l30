@@ -286,7 +286,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                         {selectedSubject.variants.map((variant, index) => (
                           <span
                             key={index}
-                            className="text-sm px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded"
+                            className="text-sm px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300 rounded"
                           >
                             {variant}
                           </span>

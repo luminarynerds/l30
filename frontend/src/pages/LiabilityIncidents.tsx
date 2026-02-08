@@ -316,7 +316,7 @@ export default function LiabilityIncidents(): React.ReactElement {
                             ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200'
                             : statusOption?.color === 'green'
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200'
-                              : 'bg-gray-100 dark:bg-gray-900/30 text-gray-800 dark:text-gray-200'
+                              : 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-200'
                       )}>
                         {statusOption?.label}
                       </span>
@@ -393,7 +393,7 @@ export default function LiabilityIncidents(): React.ReactElement {
       {/* Form Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 Report Incident

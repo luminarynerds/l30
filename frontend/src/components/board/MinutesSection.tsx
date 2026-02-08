@@ -439,7 +439,7 @@ export default function MinutesSection({
       {/* Approve Confirmation */}
       {approveConfirm && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
             <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Approve Minutes?
             </h3>

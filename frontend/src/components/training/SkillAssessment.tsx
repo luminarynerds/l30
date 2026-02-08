@@ -234,7 +234,7 @@ export const SkillAssessment: React.FC<Props> = ({
               }
               placeholder="Enter the question..."
               rows={3}
-              className="mt-2 w-full rounded-2xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-lsc-dark/60 dark:placeholder-lsc-cream/60 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-lsc-dark/60 dark:placeholder-lsc-cream/60 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             {errors.question && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.question}</p>
@@ -253,7 +253,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 setNewQuestion((prev) => ({ ...prev, correct_answer: e.target.value }))
               }
               placeholder="Enter the correct answer..."
-              className="mt-2 w-full rounded-2xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-lsc-dark/60 dark:placeholder-lsc-cream/60 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-lsc-dark/60 dark:placeholder-lsc-cream/60 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             {errors.correct_answer && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.correct_answer}</p>
@@ -272,7 +272,7 @@ export const SkillAssessment: React.FC<Props> = ({
               }
               placeholder="Explain why this is the correct answer..."
               rows={3}
-              className="mt-2 w-full rounded-2xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-lsc-dark/60 dark:placeholder-lsc-cream/60 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-lsc-dark/60 dark:placeholder-lsc-cream/60 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             {errors.explanation && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.explanation}</p>
@@ -331,7 +331,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 </div>
                 <button
                   onClick={() => setDeleteQuestionConfirm({ index, question: question.question })}
-                  className="rounded-2xl p-2 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
+                  className="rounded-xl p-2 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
                   aria-label="Delete question"
                 >
                   <Trash2 className="w-5 h-5" aria-hidden="true" />
@@ -370,7 +370,7 @@ export const SkillAssessment: React.FC<Props> = ({
 
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{question.question}</p>
 
-              <div className="my-4 rounded-2xl border border-lsc-border bg-white p-4 dark:border-earth-700 dark:bg-earth-800">
+              <div className="my-4 rounded-xl border border-lsc-border bg-white p-4 dark:border-earth-700 dark:bg-earth-800">
                 <input
                   type="text"
                   placeholder="Staff response would go here..."
@@ -383,7 +383,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 <summary className="cursor-pointer font-medium text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange-light dark:hover:text-lsc-orange300">
                   Show Answer & Explanation
                 </summary>
-                <div className="mt-3 space-y-3 rounded-2xl bg-lsc-white dark:bg-earth-800 p-4">
+                <div className="mt-3 space-y-3 rounded-xl bg-lsc-white dark:bg-earth-800 p-4">
                   <div>
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">Correct Answer:</p>
                     <p className="text-lsc-dark dark:text-lsc-cream">{question.correct_answer}</p>

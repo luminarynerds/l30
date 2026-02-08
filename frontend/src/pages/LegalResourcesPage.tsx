@@ -309,7 +309,7 @@ export default function LegalResourcesPage(): React.ReactElement {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Quick Access - Legal Aid Providers */}
         {providers.length > 0 && (
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
+          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
             <div className="flex items-center gap-2 mb-6">
               <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
@@ -431,7 +431,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                     aria-label="Search legal resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
@@ -581,7 +581,7 @@ export default function LegalResourcesPage(): React.ReactElement {
               <div className="flex flex-wrap gap-4">
                 <a
                   href="tel:18005555555"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-2xl text-sm font-medium transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
                 >
                   <Phone aria-hidden="true" className="w-4 h-4" />
                   NOS Legal Aid: 1-800-555-5555
@@ -604,7 +604,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                     aria-label="Search legal forms"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
@@ -836,7 +836,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                   </p>
                   <a
                     href="/contact"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors"
                   >
                     Book a Tech Help Session
                   </a>

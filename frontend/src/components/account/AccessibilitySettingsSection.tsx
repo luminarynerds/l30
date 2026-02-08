@@ -59,7 +59,7 @@ function SettingToggle({ label, description, checked, onChange, icon, disabled }
           onClick={() => !disabled && onChange(!checked)}
           className={`
             relative w-12 h-7 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
-            ${checked ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'}
+            ${checked ? 'bg-green-500' : 'bg-earth-300 dark:bg-earth-600'}
             ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
           `}
         >
@@ -121,7 +121,7 @@ function SettingSlider({ label, description, value, onChange, min, max, step = 1
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-lsc-orange"
+        className="w-full h-2 bg-earth-200 dark:bg-earth-700 rounded-lg appearance-none cursor-pointer accent-lsc-orange"
         aria-label={label}
       />
       <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -144,7 +144,7 @@ function CollapsibleSection({ title, description, icon, children, defaultOpen = 
   const [isOpen, setIsOpen] = useState(defaultOpen)
 
   return (
-    <div className="border-2 border-sage/20 dark:border-earth-700 rounded-2xl overflow-hidden">
+    <div className="border-2 border-sage/20 dark:border-earth-700 rounded-xl overflow-hidden">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center gap-4 p-4 bg-cream dark:bg-earth-800 hover:bg-sage/10 dark:hover:bg-earth-700 transition-colors text-left"
@@ -238,7 +238,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
       </div>
 
       {/* Quick Presets - Easy one-click setup */}
-      <div className="bg-gradient-to-r from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10 rounded-2xl p-6">
+      <div className="bg-gradient-to-r from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10 rounded-xl p-6">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           Quick Setup
         </h3>

@@ -53,7 +53,7 @@ export default function ReadingLogsPage(): React.ReactElement {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Programs list */}
         <div className="lg:col-span-1">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-4 border border-lsc-border dark:border-earth-700">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <h2 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">My Programs</h2>
 
             {isLoadingRegistrations ? (
@@ -104,7 +104,7 @@ export default function ReadingLogsPage(): React.ReactElement {
           {selectedRegistrationId && selectedReg && progress ? (
             <>
               {/* Program details card */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
                 <div>
                   <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                     {progress.program.name}
@@ -203,7 +203,7 @@ export default function ReadingLogsPage(): React.ReactElement {
               {!showForm && (
                 <button
                   onClick={() => setShowForm(true)}
-                  className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium transition-colors flex items-center justify-center gap-2"
+                  className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
                 >
                   <BookOpen className="w-5 h-5" />
                   Log Reading
@@ -225,7 +225,7 @@ export default function ReadingLogsPage(): React.ReactElement {
 
               {/* Recent logs */}
               {progress.log_entries && progress.log_entries.length > 0 && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                     <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                     Recent Logs

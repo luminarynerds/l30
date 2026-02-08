@@ -236,7 +236,7 @@ export default function PublicCommentsPage() {
         >
           <ChevronLeft className="h-4 w-4" /> Back to Meetings
         </Link>
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-6">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
           <div className="flex items-center gap-3">
             <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
             <p className="text-red-700 dark:text-red-300">{error || 'Meeting not found'}</p>
@@ -258,7 +258,7 @@ export default function PublicCommentsPage() {
         </Link>
 
         <div className="max-w-2xl mx-auto">
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-2xl p-8 text-center">
+          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-8 text-center">
             <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
             <h1 className="text-2xl font-bold text-green-800 dark:text-green-200 mb-2">
               Comment Submitted Successfully
@@ -300,7 +300,7 @@ export default function PublicCommentsPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main Form Section */}
         <div className="lg:col-span-2">
-          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-3 mb-6">
               <MessageSquare className="h-6 w-6 text-lsc-orange" />
               <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -348,7 +348,7 @@ export default function PublicCommentsPage() {
         <div className="space-y-6">
           {/* Comment Period Info */}
           {commentPeriods.length > 0 && (
-            <div className="bg-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Clock className="h-5 w-5 text-lsc-orange" />
                 <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Comment Periods</h2>
@@ -376,7 +376,7 @@ export default function PublicCommentsPage() {
                             isOpen
                               ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
                               : isPast
-                              ? 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                              ? 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400'
                               : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
                           }`}
                         >
@@ -399,7 +399,7 @@ export default function PublicCommentsPage() {
           )}
 
           {/* Guidelines */}
-          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-2 mb-4">
               <Info className="h-5 w-5 text-lsc-orange" />
               <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Guidelines</h2>
@@ -425,7 +425,7 @@ export default function PublicCommentsPage() {
           </div>
 
           {/* Links */}
-          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
             <div className="space-y-2">
               <Link

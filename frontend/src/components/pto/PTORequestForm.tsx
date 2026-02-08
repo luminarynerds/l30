@@ -69,17 +69,17 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
     <form onSubmit={handleSubmit} className="space-y-6 bg-white rounded-lg p-6 shadow-lg">
       <div className="flex items-center gap-3 mb-6">
         <Calendar className="w-6 h-6 text-indigo-600" />
-        <h2 className="text-xl font-bold text-gray-900">Request Time Off</h2>
+        <h2 className="text-xl font-bold text-earth-900">Request Time Off</h2>
       </div>
 
       {/* Type Selection */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Type of Time Off</label>
+        <label className="block text-sm font-medium text-earth-700 mb-2">Type of Time Off</label>
         <select
           name="pto_type"
           value={formData.pto_type}
           onChange={handleChange}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
         >
           <option value="vacation">Vacation (return refreshed)</option>
           <option value="sick">Sick Leave</option>
@@ -92,24 +92,24 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
       {/* Date Selection */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+          <label className="block text-sm font-medium text-earth-700 mb-2">Start Date</label>
           <input
             type="date"
             name="start_date"
             value={formData.start_date}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             required
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">End Date</label>
+          <label className="block text-sm font-medium text-earth-700 mb-2">End Date</label>
           <input
             type="date"
             name="end_date"
             value={formData.end_date}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             required
           />
         </div>
@@ -126,14 +126,14 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
 
       {/* Reason */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Reason (Optional)</label>
+        <label className="block text-sm font-medium text-earth-700 mb-2">Reason (Optional)</label>
         <textarea
           name="reason"
           value={formData.reason}
           onChange={handleChange}
           placeholder="e.g., Family vacation, medical appointment, personal time to recharge"
           rows={2}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
         />
       </div>
 
@@ -142,34 +142,34 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
         <div className="flex gap-2 items-start mb-3">
           <Lightbulb className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-medium text-gray-900">Plan Ahead for Success</h3>
-            <p className="text-xs text-gray-600 mt-1">Help your team manage coverage and ensure a smooth transition.</p>
+            <h3 className="font-medium text-earth-900">Plan Ahead for Success</h3>
+            <p className="text-xs text-earth-600 mt-1">Help your team manage coverage and ensure a smooth transition.</p>
           </div>
         </div>
 
         {/* Coverage Notes */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Coverage Plan</label>
+          <label className="block text-sm font-medium text-earth-700 mb-2">Coverage Plan</label>
           <textarea
             name="coverage_notes"
             value={formData.coverage_notes}
             onChange={handleChange}
             placeholder="e.g., Sarah will handle client calls, John covers urgent emails. Coverage is manageable!"
             rows={2}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
+            className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
           />
         </div>
 
         {/* Delegation Notes */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Task Delegation</label>
+          <label className="block text-sm font-medium text-earth-700 mb-2">Task Delegation</label>
           <textarea
             name="delegation_notes"
             value={formData.delegation_notes}
             onChange={handleChange}
             placeholder="Key tasks to delegate: Project X review, Team meeting prep, Report compilation"
             rows={2}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
+            className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
           />
         </div>
 
@@ -180,11 +180,11 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
             name="auto_delegate"
             checked={formData.auto_delegate}
             onChange={handleChange}
-            className="w-4 h-4 mt-1 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+            className="w-4 h-4 mt-1 text-indigo-600 border-earth-300 rounded focus:ring-indigo-500"
           />
           <div>
-            <p className="text-sm font-medium text-gray-700">Auto-delegate critical tasks</p>
-            <p className="text-xs text-gray-600">Let the system suggest task assignments while you're away</p>
+            <p className="text-sm font-medium text-earth-700">Auto-delegate critical tasks</p>
+            <p className="text-xs text-earth-600">Let the system suggest task assignments while you're away</p>
           </div>
         </label>
 
@@ -195,11 +195,11 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
             name="gradual_return_enabled"
             checked={formData.gradual_return_enabled}
             onChange={handleChange}
-            className="w-4 h-4 mt-1 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+            className="w-4 h-4 mt-1 text-indigo-600 border-earth-300 rounded focus:ring-indigo-500"
           />
           <div>
-            <p className="text-sm font-medium text-gray-700">Gradual inbox return</p>
-            <p className="text-xs text-gray-600">Return refreshed, not buried—messages trickle in over 3 days</p>
+            <p className="text-sm font-medium text-earth-700">Gradual inbox return</p>
+            <p className="text-xs text-earth-600">Return refreshed, not buried—messages trickle in over 3 days</p>
           </div>
         </label>
       </div>
@@ -224,12 +224,12 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
       )}
 
       {/* Actions */}
-      <div className="flex gap-3 pt-4 border-t border-gray-200">
+      <div className="flex gap-3 pt-4 border-t border-earth-200">
         <button
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 disabled:opacity-50"
+          className="flex-1 px-4 py-2 border border-earth-300 text-earth-700 font-medium rounded-lg hover:bg-earth-50 disabled:opacity-50"
         >
           Cancel
         </button>

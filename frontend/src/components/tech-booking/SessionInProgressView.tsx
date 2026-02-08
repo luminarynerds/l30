@@ -64,13 +64,13 @@ export function SessionInProgressView({
             <div className="text-5xl font-bold text-blue-600 font-mono">
               {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
             </div>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-sm text-earth-600 mt-1">
               of {totalMinutes} minutes
             </p>
           </div>
 
           {/* Progress Bar */}
-          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+          <div className="w-full bg-earth-200 rounded-full h-2 overflow-hidden">
             <div
               className="bg-blue-600 h-full transition-all duration-300"
               style={{ width: `${percentComplete}%` }}
@@ -81,11 +81,11 @@ export function SessionInProgressView({
         {/* Session Info */}
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div className="p-2 bg-white rounded border">
-            <div className="text-gray-600">Skill Level</div>
+            <div className="text-earth-600">Skill Level</div>
             <div className="font-medium">{booking.skill_level.charAt(0).toUpperCase() + booking.skill_level.slice(1)}</div>
           </div>
           <div className="p-2 bg-white rounded border">
-            <div className="text-gray-600">Patron Name</div>
+            <div className="text-earth-600">Patron Name</div>
             <div className="font-medium truncate">{booking.contact_name || 'N/A'}</div>
           </div>
         </div>

@@ -115,7 +115,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
       {remainingEvents.length > 0 && (
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h4 className="font-medium text-gray-900">
+            <h4 className="font-medium text-earth-900">
               Events to Cancel ({selectedEvents.length}/{remainingEvents.length})
             </h4>
             <button
@@ -132,20 +132,20 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
             {remainingEvents.map((event) => (
               <div
                 key={event.event_id}
-                className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition"
+                className="border border-earth-200 rounded-lg p-4 hover:bg-earth-50 transition"
               >
                 <div className="flex items-start gap-3">
                   <input
                     type="checkbox"
                     checked={selectedEvents.includes(event.event_id)}
                     onChange={() => handleToggleEvent(event.event_id)}
-                    className="w-5 h-5 rounded border-gray-300 text-blue-600 cursor-pointer mt-0.5"
+                    className="w-5 h-5 rounded border-earth-300 text-blue-600 cursor-pointer mt-0.5"
                   />
                   <div className="flex-1">
-                    <h4 className="font-medium text-gray-900">
+                    <h4 className="font-medium text-earth-900">
                       {event.title}
                     </h4>
-                    <div className="grid grid-cols-2 gap-3 mt-2 text-sm text-gray-600">
+                    <div className="grid grid-cols-2 gap-3 mt-2 text-sm text-earth-600">
                       {event.start_time && (
                         <div>
                           <span className="font-medium">Time:</span>{' '}
@@ -182,7 +182,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
       {/* Cancellation Message */}
       {selectedEvents.length > 0 && (
         <div>
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-earth-900 mb-3">
             Cancellation Message
           </h4>
           <div className="space-y-2">
@@ -191,9 +191,9 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
               onChange={(e) => setCancellationMessage(e.target.value)}
               rows={4}
               placeholder="Message to send to event attendees..."
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-sm"
+              className="w-full px-3 py-2 border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-sm"
             />
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-earth-500">
               This message will be sent to all registered attendees via email.
             </p>
           </div>
@@ -202,19 +202,19 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
 
       {/* Notification Options */}
       {selectedEvents.length > 0 && (
-        <div className="border border-gray-200 rounded-lg p-4">
+        <div className="border border-earth-200 rounded-lg p-4">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={notifyAttendees}
               onChange={(e) => setNotifyAttendees(e.target.checked)}
-              className="w-4 h-4 rounded border-gray-300"
+              className="w-4 h-4 rounded border-earth-300"
             />
-            <span className="font-medium text-gray-700">
+            <span className="font-medium text-earth-700">
               Notify attendees via email
             </span>
           </label>
-          <p className="text-sm text-gray-600 mt-2 ml-6">
+          <p className="text-sm text-earth-600 mt-2 ml-6">
             {notifyAttendees
               ? `${selectedEvents.length} event(s) - attendees will receive cancellation notice`
               : `${selectedEvents.length} event(s) - no notifications will be sent`}
@@ -225,11 +225,11 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
       {/* Preview Message */}
       {selectedEvents.length > 0 && notifyAttendees && (
         <div>
-          <h4 className="font-medium text-gray-900 mb-2">Email Preview</h4>
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-            <div className="bg-white border border-gray-200 rounded p-4 max-h-40 overflow-y-auto text-sm">
-              <p className="font-medium text-gray-900 mb-2">Subject: Event Cancelled</p>
-              <p className="text-gray-700 whitespace-pre-wrap">
+          <h4 className="font-medium text-earth-900 mb-2">Email Preview</h4>
+          <div className="bg-earth-50 border border-earth-200 rounded-lg p-4">
+            <div className="bg-white border border-earth-200 rounded p-4 max-h-40 overflow-y-auto text-sm">
+              <p className="font-medium text-earth-900 mb-2">Subject: Event Cancelled</p>
+              <p className="text-earth-700 whitespace-pre-wrap">
                 {`Dear Attendee,\n\nWe regret to inform you that the following event has been cancelled:\n\n${selectedEvents
                   .map((id) => {
                     const event = remainingEvents.find(

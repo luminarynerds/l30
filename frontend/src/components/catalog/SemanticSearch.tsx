@@ -62,7 +62,7 @@ function MatchTypeBadge({ matchType }: { matchType: string }) {
     both: 'bg-indigo-100 text-indigo-700',
   }
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${bgMap[matchType] || 'bg-gray-100 text-gray-600'}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${bgMap[matchType] || 'bg-earth-100 text-earth-600'}`}>
       {getMatchTypeLabel(matchType)}
     </span>
   )
@@ -74,7 +74,7 @@ function SourceBadge({ source }: { source: string }) {
     gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700' },
     overdrive: { label: 'OverDrive', color: 'bg-blue-100 text-blue-700' },
   }
-  const { label, color } = config[source] || { label: source, color: 'bg-gray-100 text-gray-600' }
+  const { label, color } = config[source] || { label: source, color: 'bg-earth-100 text-earth-600' }
   return (
     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${color}`}>
       {label}
@@ -94,15 +94,15 @@ function SearchResultCard({
   onAuthorClick?: (author: string) => void
 }) {
   return (
-    <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-white dark:bg-gray-800 dark:border-gray-700">
+    <div className="border border-earth-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-white dark:bg-earth-800 dark:border-earth-700">
       <div className="flex gap-4">
         {/* Cover */}
-        <div className="flex-shrink-0 w-16 h-24 bg-gray-100 dark:bg-gray-700 rounded overflow-hidden">
+        <div className="flex-shrink-0 w-16 h-24 bg-earth-100 dark:bg-earth-700 rounded overflow-hidden">
           {result.cover_url ? (
             <img src={result.cover_url} alt="" className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-gray-400" />
+              <BookOpen className="w-6 h-6 text-earth-400" />
             </div>
           )}
         </div>
@@ -110,7 +110,7 @@ function SearchResultCard({
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+            <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100 truncate">
               {result.title}
             </h3>
             <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -130,7 +130,7 @@ function SearchResultCard({
           )}
 
           {result.description && (
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1 line-clamp-2">
               {result.description}
             </p>
           )}
@@ -172,12 +172,12 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <Gem className="w-4 h-4 text-amber-600" />
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
               {gem.title}
             </h3>
           </div>
           {gem.author && (
-            <p className="text-xs text-gray-500 mt-0.5">{gem.author}</p>
+            <p className="text-xs text-earth-500 mt-0.5">{gem.author}</p>
           )}
           {gem.subjects && gem.subjects.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
@@ -193,8 +193,8 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
           <div className="text-lg font-bold text-amber-600">
             {(gem.gem_score * 100).toFixed(0)}
           </div>
-          <div className="text-xs text-gray-500">gem score</div>
-          <div className="text-xs text-gray-400 mt-1">
+          <div className="text-xs text-earth-500">gem score</div>
+          <div className="text-xs text-earth-400 mt-1">
             {gem.circulation_count} checkouts
           </div>
         </div>
@@ -207,18 +207,18 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
 
 function SimilarAuthorCard({ author }: { author: SimilarAuthor }) {
   return (
-    <div className="border border-gray-200 rounded-lg p-4 bg-white dark:bg-gray-800 dark:border-gray-700">
+    <div className="border border-earth-200 rounded-lg p-4 bg-white dark:bg-earth-800 dark:border-earth-700">
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+          <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
             {author.author_name}
           </h3>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-earth-500 mt-0.5">
             {author.book_count} books in collection
           </p>
           {author.shared_subjects.length > 0 && (
             <div className="mt-2">
-              <span className="text-xs text-gray-400">Shared topics: </span>
+              <span className="text-xs text-earth-400">Shared topics: </span>
               <span className="text-xs text-indigo-600">
                 {author.shared_subjects.slice(0, 4).join(', ')}
               </span>
@@ -252,33 +252,33 @@ function AutocompleteDropdown({
   if (!visible || suggestions.length === 0) return null
 
   return (
-    <div className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg max-h-80 overflow-y-auto">
+    <div className="absolute z-50 w-full mt-1 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg shadow-lg max-h-80 overflow-y-auto">
       {suggestions.map((s, i) => (
         <button
           key={`${s.id}-${i}`}
-          className="w-full text-left px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700 border-b border-gray-100 dark:border-gray-700 last:border-0 flex items-center gap-3"
+          className="w-full text-left px-4 py-2.5 hover:bg-earth-50 dark:hover:bg-earth-700 border-b border-earth-100 dark:border-earth-700 last:border-0 flex items-center gap-3"
           onClick={() => onSelect(s)}
         >
-          <div className="flex-shrink-0 w-8 h-10 bg-gray-100 dark:bg-gray-700 rounded flex items-center justify-center">
+          <div className="flex-shrink-0 w-8 h-10 bg-earth-100 dark:bg-earth-700 rounded flex items-center justify-center">
             {s.cover_url ? (
               <img src={s.cover_url} alt="" className="w-full h-full object-cover rounded" />
             ) : (
-              <BookOpen className="w-4 h-4 text-gray-400" />
+              <BookOpen className="w-4 h-4 text-earth-400" />
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+            <div className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">
               {s.title}
             </div>
             {s.author && (
-              <div className="text-xs text-gray-500 truncate">{s.author}</div>
+              <div className="text-xs text-earth-500 truncate">{s.author}</div>
             )}
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <span className={`text-xs px-1.5 py-0.5 rounded ${
               s.match_type === 'prefix' ? 'bg-green-100 text-green-700'
               : s.match_type === 'fuzzy' ? 'bg-yellow-100 text-yellow-700'
-              : 'bg-gray-100 text-gray-600'
+              : 'bg-earth-100 text-earth-600'
             }`}>
               {s.match_type === 'prefix' ? 'exact' : `${Math.round(s.similarity_score * 100)}%`}
             </span>
@@ -484,7 +484,7 @@ export function SemanticSearch() {
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300'
+                  : 'bg-earth-100 text-earth-600 hover:bg-earth-200 dark:bg-earth-700 dark:text-earth-300'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -497,7 +497,7 @@ export function SemanticSearch() {
       {/* Search Input */}
       <div className="relative" ref={searchInputRef}>
         <div className="relative flex items-center">
-          <div className="absolute left-3 text-gray-400">
+          <div className="absolute left-3 text-earth-400">
             {loading ? <Loader className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
           </div>
           {(mode === 'semantic' || mode === 'hybrid') && (
@@ -511,7 +511,7 @@ export function SemanticSearch() {
                   ? 'Try: "books about time travel and philosophy"'
                   : 'Search by title, author, or topic...'
               }
-              className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-600 dark:text-white text-sm"
             />
           )}
           {mode === 'similar-authors' && (
@@ -521,7 +521,7 @@ export function SemanticSearch() {
               onChange={(e) => setAuthorQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder='Author name, e.g. "Isaac Asimov"'
-              className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-600 dark:text-white text-sm"
             />
           )}
           {mode === 'hidden-gems' && (
@@ -531,13 +531,13 @@ export function SemanticSearch() {
               onChange={(e) => setGemSubject(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder='Filter by subject, e.g. "science fiction" (or leave blank for all)'
-              className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-white text-sm"
+              className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-600 dark:text-white text-sm"
             />
           )}
           <button
             onClick={executeSearch}
             disabled={loading}
-            className="absolute right-2 px-3 py-1.5 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
+            className="absolute right-2 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
           >
             Search
           </button>
@@ -553,7 +553,7 @@ export function SemanticSearch() {
 
       {/* Search Metadata */}
       {searchTime !== null && !loading && (
-        <div className="flex items-center gap-3 mt-3 text-xs text-gray-500">
+        <div className="flex items-center gap-3 mt-3 text-xs text-earth-500">
           <span className="flex items-center gap-1">
             <Clock className="w-3 h-3" />
             {searchTime.toFixed(0)}ms
@@ -597,8 +597,8 @@ export function SemanticSearch() {
 
         {/* Empty state */}
         {!loading && totalResults === 0 && searchTime !== null && (
-          <div className="text-center py-12 text-gray-500">
-            <Search className="w-10 h-10 mx-auto mb-3 text-gray-300" />
+          <div className="text-center py-12 text-earth-500">
+            <Search className="w-10 h-10 mx-auto mb-3 text-earth-300" />
             <p className="text-sm">No results found. Try a different query or search mode.</p>
           </div>
         )}

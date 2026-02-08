@@ -624,7 +624,7 @@ export default function AIToolsPage(): React.ReactElement {
                 ernieMessages.map((msg, idx) => (
                   <div key={idx} className={clsx('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
                     <div className={clsx(
-                      'max-w-xs px-4 py-2 rounded-2xl text-sm',
+                      'max-w-xs px-4 py-2 rounded-xl text-sm',
                       msg.role === 'user'
                         ? 'bg-lsc-orange text-lsc-white rounded-br-none'
                         : 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-bl-none'
@@ -636,7 +636,7 @@ export default function AIToolsPage(): React.ReactElement {
               )}
               {ernieLoading && (
                 <div className="flex justify-start">
-                  <div className="bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-2xl rounded-bl-none flex items-center gap-2">
+                  <div className="bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-xl rounded-bl-none flex items-center gap-2">
                     <Loader aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
                     <span className="text-sm">Ernie is thinking...</span>
                   </div>
@@ -644,7 +644,7 @@ export default function AIToolsPage(): React.ReactElement {
               )}
               {ernieError && (
                 <div className="flex justify-start">
-                  <div className="bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-4 py-2 rounded-2xl text-sm">
+                  <div className="bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-4 py-2 rounded-xl text-sm">
                     {ernieError}
                   </div>
                 </div>
@@ -660,13 +660,13 @@ export default function AIToolsPage(): React.ReactElement {
                 disabled={ernieLoading}
                 placeholder="Ask Ernie something..."
                 aria-label="Ask Ernie AI a question"
-                className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 disabled:opacity-50"
+                className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={ernieLoading || !ernieQuestion.trim()}
                 aria-label="Send message"
-                className="px-4 py-2 bg-lsc-orange text-lsc-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                className="px-4 py-2 bg-lsc-orange text-lsc-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
               >
                 {ernieLoading ? (
                   <Loader aria-hidden="true" className="w-5 h-5 motion-safe:animate-spin" />

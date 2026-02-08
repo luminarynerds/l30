@@ -114,13 +114,13 @@ export function AvailabilityCalendar({
                   className={`text-center p-2 rounded-lg ${
                     isToday(date)
                       ? 'bg-blue-100 border border-blue-500'
-                      : 'bg-gray-50 border border-gray-200'
+                      : 'bg-earth-50 border border-earth-200'
                   }`}
                 >
-                  <div className="text-xs font-semibold text-gray-600">
+                  <div className="text-xs font-semibold text-earth-600">
                     {format(date, 'EEE')}
                   </div>
-                  <div className="text-sm font-bold text-gray-900">
+                  <div className="text-sm font-bold text-earth-900">
                     {format(date, 'd')}
                   </div>
                   {isToday(date) && (
@@ -143,7 +143,7 @@ export function AvailabilityCalendar({
                             selectedSlot?.time === slot.time
                             ? 'bg-green-500 text-white border border-green-600'
                             : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 cursor-pointer'
-                          : 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed'
+                          : 'bg-earth-100 text-earth-400 border border-earth-200 cursor-not-allowed'
                       }`}
                     >
                       <div className="flex items-center justify-center gap-1">
@@ -168,7 +168,7 @@ export function AvailabilityCalendar({
               <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-gray-100 border border-gray-200" />
+              <div className="w-4 h-4 rounded bg-earth-100 border border-earth-200" />
               <span>Fully Booked</span>
             </div>
             <div className="flex items-center gap-2">

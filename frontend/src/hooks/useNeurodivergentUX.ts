@@ -218,7 +218,7 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
       },
 
       getCardClass: (elevated = false) => {
-        const base = 'bg-lsc-white dark:bg-earth-800 rounded-2xl'
+        const base = 'bg-lsc-white dark:bg-earth-800 rounded-xl'
         const shadow = elevated ? 'shadow-md' : 'shadow-sm'
         const motion = reduceMotion ? '' : 'hover:shadow-lg transition-shadow duration-200'
         const border = simplifiedView ? 'border-2 border-lsc-border dark:border-earth-700' : ''

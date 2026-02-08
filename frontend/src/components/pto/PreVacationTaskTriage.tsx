@@ -56,8 +56,8 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Pre-Vacation Task Triage</h2>
-        <p className="text-gray-600">
+        <h2 className="text-2xl font-bold text-earth-900 mb-2">Pre-Vacation Task Triage</h2>
+        <p className="text-earth-600">
           You have <span className="font-semibold">{daysBefore}</span> days to prepare.
           Get organized and delegate strategically.
         </p>
@@ -85,10 +85,10 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
       {/* Progress */}
       <div className="mb-6">
         <div className="flex justify-between items-center mb-2">
-          <span className="text-sm font-medium text-gray-700">Task Preparation</span>
+          <span className="text-sm font-medium text-earth-700">Task Preparation</span>
           <span className="text-sm font-bold text-indigo-600">{completedCount}/{tasks.length}</span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
+        <div className="w-full bg-earth-200 rounded-full h-2">
           <div
             className="bg-gradient-to-r from-indigo-500 to-blue-500 h-2 rounded-full transition-all"
             style={{ width: `${Math.min(completionPercent, 100)}%` }}
@@ -100,7 +100,7 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
       <div className="space-y-6">
         {/* Before You Go - High Priority */}
         <div>
-          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+          <h3 className="font-semibold text-earth-900 mb-3 flex items-center gap-2">
             <AlertCircle className="w-5 h-5 text-red-600" />
             Complete Before You Leave (Critical)
           </h3>
@@ -125,7 +125,7 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
 
         {/* Delegate */}
         <div>
-          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+          <h3 className="font-semibold text-earth-900 mb-3 flex items-center gap-2">
             <Share2 className="w-5 h-5 text-blue-600" />
             Delegate (Auto-Assign to Coverage)
           </h3>
@@ -156,7 +156,7 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
 
         {/* Postpone */}
         <div>
-          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+          <h3 className="font-semibold text-earth-900 mb-3 flex items-center gap-2">
             <Archive className="w-5 h-5 text-purple-600" />
             Postpone (Until After Return)
           </h3>

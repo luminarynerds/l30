@@ -106,7 +106,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
       <CardContent className="space-y-6">
         {/* New Activity Form */}
         {showNewForm && (
-          <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-lg bg-gray-50">
+          <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-lg bg-earth-50">
             <div className="space-y-2">
               <Label htmlFor="activity_title" className="font-semibold">
                 Activity Title *
@@ -225,7 +225,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
               .map((item, index) => (
                 <div
                   key={item.id}
-                  className="p-4 border rounded-lg hover:bg-gray-50 transition"
+                  className="p-4 border rounded-lg hover:bg-earth-50 transition"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -237,20 +237,20 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
                       </div>
 
                       {item.description && (
-                        <p className="text-sm text-gray-600 mb-3">{item.description}</p>
+                        <p className="text-sm text-earth-600 mb-3">{item.description}</p>
                       )}
 
                       <div className="flex flex-wrap gap-4 text-sm">
-                        <div className="flex items-center gap-2 text-gray-700">
+                        <div className="flex items-center gap-2 text-earth-700">
                           <Calendar className="w-4 h-4" />
                           {formatDateTime(item.scheduled_time)}
                         </div>
-                        <div className="flex items-center gap-2 text-gray-700">
+                        <div className="flex items-center gap-2 text-earth-700">
                           <Clock className="w-4 h-4" />
                           {item.duration_minutes} minutes
                         </div>
                         {item.location && (
-                          <div className="flex items-center gap-2 text-gray-700">
+                          <div className="flex items-center gap-2 text-earth-700">
                             <MapPin className="w-4 h-4" />
                             {item.location}
                           </div>
@@ -269,7 +269,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
                 </div>
               ))
           ) : (
-            <p className="text-gray-500 text-center py-8">No activities scheduled yet</p>
+            <p className="text-earth-500 text-center py-8">No activities scheduled yet</p>
           )}
         </div>
       </CardContent>

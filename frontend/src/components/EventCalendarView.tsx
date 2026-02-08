@@ -876,7 +876,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
       )}
 
       {/* Main Calendar */}
-      <div className="flex-1 bg-white dark:bg-earth-800 rounded-2xl shadow-sm p-4 sm:p-6">
+      <div className="flex-1 bg-white dark:bg-earth-800 rounded-xl shadow-sm p-4 sm:p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-4 sm:mb-6 flex-wrap gap-2">
           <h2 className="text-xl sm:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">

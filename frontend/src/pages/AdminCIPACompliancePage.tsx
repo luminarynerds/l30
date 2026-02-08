@@ -385,12 +385,12 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                         <div className={`p-2 rounded-lg ${
                           session.is_minor
                             ? "bg-blue-100 dark:bg-blue-900/30"
-                            : "bg-gray-100 dark:bg-gray-700"
+                            : "bg-earth-100 dark:bg-earth-700"
                         }`}>
                           {session.is_minor ? (
                             <UserX className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                           ) : (
-                            <Monitor className="w-5 h-5 text-gray-500" />
+                            <Monitor className="w-5 h-5 text-earth-500" />
                           )}
                         </div>
                         <div>

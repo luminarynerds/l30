@@ -230,7 +230,7 @@ export default function SelectionListPage(): React.ReactElement {
 
   const getPriorityBadge = (priority: string) => {
     const colors: Record<string, string> = {
-      low: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+      low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
       normal: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
       high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -319,7 +319,7 @@ export default function SelectionListPage(): React.ReactElement {
                   <div className="font-medium text-earth-900 dark:text-earth-100 mb-2">{label as string} <span className="text-sm text-earth-500">({(items as CollectionInsightItem[]).length})</span></div>
                   <div className="space-y-2 max-h-56 overflow-y-auto">
                     {(items as CollectionInsightItem[]).slice(0, 5).map((item) => (
-                      <div key={item.key} className="rounded-md bg-earth-50 dark:bg-earth-900/40 p-2">
+                      <div key={item.key} className="rounded-lg bg-earth-50 dark:bg-earth-900/40 p-2">
                         <div className="text-sm font-medium text-earth-900 dark:text-earth-100">{item.title}</div>
                         <div className="text-xs text-earth-600 dark:text-earth-400">{item.reason}</div>
                         <button

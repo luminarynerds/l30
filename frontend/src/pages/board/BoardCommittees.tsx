@@ -33,7 +33,7 @@ const statusLabels: Record<string, string> = {
 const statusColors: Record<string, string> = {
   active: "bg-green-100 text-green-800",
   inactive: "bg-yellow-100 text-yellow-800",
-  dissolved: "bg-gray-100 text-gray-600",
+  dissolved: "bg-earth-100 text-earth-600",
 };
 
 export default function BoardCommittees() {
@@ -82,7 +82,7 @@ export default function BoardCommittees() {
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-48 bg-lsc-cream dark:bg-lsc-brown rounded-2xl"></div>
+              <div key={i} className="h-48 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
             ))}
           </div>
         </div>
@@ -172,8 +172,8 @@ export default function BoardCommittees() {
         </>
       )}
 
-      <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-2xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-lsc-cream">
+      <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-lsc-cream">
           About Board Committees
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
@@ -206,7 +206,7 @@ function CommitteeCard({
   return (
     <Link
       to={`/board/committees/${committee.id}`}
-      className={"block bg-lsc-white dark:bg-earth-800 rounded-2xl shadow hover:shadow-md transition-shadow p-6 " +
+      className={"block bg-lsc-white dark:bg-earth-800 rounded-xl shadow hover:shadow-md transition-shadow p-6 " +
         (committee.status !== "active" ? "opacity-75" : "")}
     >
       <div className="flex justify-between items-start mb-3">

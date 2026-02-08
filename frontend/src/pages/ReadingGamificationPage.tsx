@@ -102,7 +102,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
   const getBadgeColor = (type: string) => {
     const colors: Record<string, string> = {
       bronze: 'bg-amber-700 text-amber-100',
-      silver: 'bg-gray-400 text-gray-900',
+      silver: 'bg-earth-400 text-earth-900',
       gold: 'bg-yellow-500 text-yellow-900',
       platinum: 'bg-purple-400 text-purple-900',
     }
@@ -311,7 +311,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                   >
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
                       index === 0 ? 'bg-yellow-500 text-yellow-900' :
-                      index === 1 ? 'bg-gray-400 text-gray-900' :
+                      index === 1 ? 'bg-earth-400 text-earth-900' :
                       index === 2 ? 'bg-amber-600 text-amber-100' :
                       'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
                     }`}>

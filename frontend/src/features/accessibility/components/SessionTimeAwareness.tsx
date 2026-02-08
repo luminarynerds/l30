@@ -183,7 +183,7 @@ export function SessionTimeAwareness({
       {/* Session info toggle button */}
       <button
         onClick={() => setShowSessionInfo(!showSessionInfo)}
-        className="fixed bottom-4 left-4 z-[9990] p-2 bg-white dark:bg-gray-800 rounded-full shadow-lg hover:shadow-xl transition-shadow"
+        className="fixed bottom-4 left-4 z-[9990] p-2 bg-white dark:bg-earth-800 rounded-full shadow-lg hover:shadow-lg transition-shadow"
         aria-label={`Session time: ${formatTime(session.totalActiveTime)}. Click for details.`}
         aria-expanded={showSessionInfo}
       >
@@ -196,15 +196,15 @@ export function SessionTimeAwareness({
       {/* Session info panel */}
       {showSessionInfo && (
         <div
-          className="fixed bottom-16 left-4 z-[9990] bg-white dark:bg-gray-800 rounded-lg shadow-xl p-4 w-64"
+          className="fixed bottom-16 left-4 z-[9990] bg-white dark:bg-earth-800 rounded-lg shadow-lg p-4 w-64"
           role="status"
           aria-live="polite"
         >
           <div className="flex justify-between items-start mb-3">
-            <h3 className="font-medium text-gray-900 dark:text-gray-100">Session Info</h3>
+            <h3 className="font-medium text-earth-900 dark:text-earth-100">Session Info</h3>
             <button
               onClick={() => setShowSessionInfo(false)}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              className="text-earth-400 hover:text-earth-600 dark:hover:text-earth-300"
               aria-label="Close session info"
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -213,17 +213,17 @@ export function SessionTimeAwareness({
 
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-600 dark:text-gray-400">Active time:</span>
+              <span className="text-earth-600 dark:text-earth-400">Active time:</span>
               <span className="font-medium">{formatTime(session.totalActiveTime)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600 dark:text-gray-400">Since last break:</span>
+              <span className="text-earth-600 dark:text-earth-400">Since last break:</span>
               <span className="font-medium">
                 {formatTime(Date.now() - session.lastBreakTime)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600 dark:text-gray-400">Break interval:</span>
+              <span className="text-earth-600 dark:text-earth-400">Break interval:</span>
               <span className="font-medium">{breakInterval / 60000}m</span>
             </div>
           </div>

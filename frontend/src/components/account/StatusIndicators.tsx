@@ -56,9 +56,9 @@ const statusConfig: Record<StatusType, { icon: React.ReactNode; bgClass: string;
   },
   neutral: {
     icon: <Clock className="w-3.5 h-3.5" />,
-    bgClass: 'bg-gray-100 dark:bg-gray-800',
-    textClass: 'text-gray-700 dark:text-gray-300',
-    borderClass: 'border-gray-200 dark:border-gray-700',
+    bgClass: 'bg-earth-100 dark:bg-earth-800',
+    textClass: 'text-earth-700 dark:text-earth-300',
+    borderClass: 'border-earth-200 dark:border-earth-700',
   },
   loading: {
     icon: <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />,
@@ -191,7 +191,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         )}
       </div>
       <div
-        className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+        className="h-3 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden"
         role="progressbar"
         aria-valuenow={current}
         aria-valuemin={0}
@@ -290,7 +290,7 @@ export const StatCard: React.FC<StatCardProps> = ({
     <Wrapper
       onClick={onClick}
       className={`
-        relative p-4 rounded-2xl transition-all text-left w-full
+        relative p-4 rounded-xl transition-all text-left w-full
         ${config.bgClass} border-2 ${config.borderClass}
         ${onClick ? 'cursor-pointer hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2' : ''}
       `}

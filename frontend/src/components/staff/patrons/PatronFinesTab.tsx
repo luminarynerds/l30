@@ -50,7 +50,7 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="p-4 bg-lsc-cream dark:bg-lsc-dark/20 rounded-2xl">
+          <div className="p-4 bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl">
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">Outstanding Balance</p>
@@ -62,10 +62,10 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
                 </span>
                 <button
                   onClick={() => handleOpenPaymentModal(selectedPatron.id)}
-                  className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors">
+                  className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors">
                   Pay
                 </button>
-                <button className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl transition-colors">
+                <button className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl transition-colors">
                   Waive
                 </button>
               </div>

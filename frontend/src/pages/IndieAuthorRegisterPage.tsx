@@ -78,7 +78,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
       </div>
 
       {/* Registration Form - Temporarily Disabled */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 space-y-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 space-y-6">
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-8 text-center">
           <CheckCircle className="h-16 w-16 text-blue-500 mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-blue-800 dark:text-blue-200 mb-2">
@@ -98,7 +98,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
       </div>
 
       {/* What happens next */}
-      <div className="bg-lsc-cream dark:bg-earth-800 rounded-2xl p-6">
+      <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
           So What Happens After You Sign Up?
         </h2>

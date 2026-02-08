@@ -63,7 +63,7 @@ export default function SessionTimeoutWarning({
       aria-describedby="timeout-warning-description"
       aria-modal="true"
     >
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-2xl border-2 border-orange-400 dark:border-orange-600 overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border-2 border-orange-400 dark:border-orange-600 overflow-hidden">
         {/* Header */}
         <div className="bg-orange-100 dark:bg-orange-900/30 px-4 py-3 flex items-center justify-between border-b border-orange-200 dark:border-orange-800">
           <div className="flex items-center gap-2">
@@ -114,7 +114,7 @@ export default function SessionTimeoutWarning({
           <div className="mt-5 flex flex-col gap-2">
             <button
               onClick={onExtend}
-              className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange flex items-center justify-center gap-2"
+              className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange flex items-center justify-center gap-2"
               autoFocus
             >
               <Clock className="w-5 h-5" aria-hidden="true" />

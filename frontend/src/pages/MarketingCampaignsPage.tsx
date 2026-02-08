@@ -104,7 +104,7 @@ export default function MarketingCampaignsPage(): React.ReactElement {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-2xl font-medium transition-colors whitespace-nowrap ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-lsc-orange text-white'
                   : 'bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
@@ -247,13 +247,13 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
               placeholder="Search campaigns..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="all">All Statuses</option>
             <option value="draft">Draft</option>
@@ -264,7 +264,7 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl flex items-center gap-2 transition-colors"
+          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
         >
           <Plus className="w-5 h-5" />
           Create Campaign
@@ -277,14 +277,14 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       ) : filteredCampaigns.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-2xl p-8 text-center">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
           <Mail className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             {searchQuery ? 'No campaigns found matching your search' : 'No campaigns yet. Create your first campaign!'}
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-2xl overflow-hidden border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-lsc-cream dark:bg-lsc-brown">
@@ -399,7 +399,7 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
             <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Delete Campaign?</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
               Are you sure you want to delete "{deleteConfirm.name}"? This action cannot be undone.
@@ -408,14 +408,14 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
               <button
                 onClick={() => setDeleteConfirm(null)}
                 disabled={deleteMutation.isPending}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={() => deleteMutation.mutate(deleteConfirm.id)}
                 disabled={deleteMutation.isPending}
-                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
               >
                 {deleteMutation.isPending ? (
                   <>
@@ -478,7 +478,7 @@ function CampaignForm({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+    <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
           {campaign ? 'Edit Campaign' : 'Create Campaign'}
@@ -502,7 +502,7 @@ function CampaignForm({
               required
               value={formData.name}
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               placeholder="January Newsletter"
             />
           </div>
@@ -520,7 +520,7 @@ function CampaignForm({
                   campaign_type: e.target.value as MarketingCampaign['campaign_type'],
                 }))
               }
-              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value="newsletter">Newsletter</option>
               <option value="promotion">Promotion</option>
@@ -539,7 +539,7 @@ function CampaignForm({
             type="text"
             value={formData.description}
             onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-            className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             placeholder="Brief description of this campaign"
           />
         </div>
@@ -553,7 +553,7 @@ function CampaignForm({
             required
             value={formData.subject}
             onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
-            className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             placeholder="What's New at Your Library"
           />
         </div>
@@ -567,7 +567,7 @@ function CampaignForm({
             rows={8}
             value={formData.content}
             onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
-            className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             placeholder="Enter email content (HTML supported)"
           />
         </div>
@@ -605,7 +605,7 @@ function CampaignForm({
             type="datetime-local"
             value={formData.scheduled_at}
             onChange={(e) => setFormData((prev) => ({ ...prev, scheduled_at: e.target.value }))}
-            className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
             Leave empty to save as draft
@@ -617,14 +617,14 @@ function CampaignForm({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+            className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isLoading}
-            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
@@ -654,7 +654,7 @@ function CampaignViewModal({
 }): React.ReactElement {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-hidden">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {campaign.name}
@@ -704,7 +704,7 @@ function CampaignViewModal({
 
           {/* Stats */}
           {campaign.stats && (
-            <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-2xl p-4 mb-6">
+            <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-4 mb-6">
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Campaign Performance</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="text-center">
@@ -782,13 +782,13 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
             placeholder="Search by email or name..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
         </div>
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="all">All Statuses</option>
           <option value="active">Active</option>
@@ -800,27 +800,27 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
 
       {/* Stats Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-earth-800 rounded-2xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Total Subscribers</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             {subscriberData?.total.toLocaleString() ?? '-'}
           </p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-2xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Active</p>
           <p className="text-2xl font-bold text-green-600 dark:text-green-400">
             {subscribers.filter((s) => s.status === 'active').length}
           </p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-2xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Pending</p>
           <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
             {subscribers.filter((s) => s.status === 'pending').length}
           </p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-2xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Unsubscribed</p>
-          <p className="text-2xl font-bold text-gray-600 dark:text-gray-400">
+          <p className="text-2xl font-bold text-earth-600 dark:text-earth-400">
             {subscribers.filter((s) => s.status === 'unsubscribed').length}
           </p>
         </div>
@@ -832,12 +832,12 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       ) : subscribers.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-2xl p-8 text-center">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
           <Users className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No subscribers found</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-2xl overflow-hidden border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-lsc-cream dark:bg-lsc-brown">
@@ -919,7 +919,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
 
   if (!analytics) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-2xl p-8 text-center">
+      <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
         <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No analytics data available</p>
       </div>
@@ -933,7 +933,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
         <select
           value={dateRange}
           onChange={(e) => setDateRange(Number(e.target.value))}
-          className="px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         >
           <option value={7}>Last 7 days</option>
           <option value={30}>Last 30 days</option>
@@ -973,7 +973,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
 
       {/* Performance Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Email Performance</h3>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -1003,7 +1003,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscribers by Frequency</h3>
           <div className="space-y-3">
             {Object.entries(analytics.subscribers_by_frequency).map(([freq, count]) => (
@@ -1029,7 +1029,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
       </div>
 
       {/* Interest Distribution */}
-      <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscribers by Interest</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {analytics.subscribers_by_interest.map((item, index) => (
@@ -1044,7 +1044,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
       </div>
 
       {/* Subscriber Trend */}
-      <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscriber Growth Trend</h3>
         <div className="h-48 flex items-end gap-1">
           {analytics.subscriber_trend.slice(-30).map((point, index) => {
@@ -1121,7 +1121,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
         </p>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl flex items-center gap-2 transition-colors"
+          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
         >
           <Plus className="w-5 h-5" />
           Add Category
@@ -1130,7 +1130,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
 
       {/* Add Form */}
       {showForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">New Interest Category</h3>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1149,7 +1149,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
                       slug: generateSlug(e.target.value),
                     }))
                   }}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   placeholder="Fiction"
                 />
               </div>
@@ -1162,7 +1162,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
                   required
                   value={formData.slug}
                   onChange={(e) => setFormData((prev) => ({ ...prev, slug: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   placeholder="fiction"
                 />
               </div>
@@ -1175,7 +1175,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
                 type="text"
                 value={formData.description}
                 onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 placeholder="Novels, short stories, and literary fiction"
               />
             </div>
@@ -1188,7 +1188,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
                   type="text"
                   value={formData.icon}
                   onChange={(e) => setFormData((prev) => ({ ...prev, icon: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   placeholder="book"
                 />
               </div>
@@ -1200,7 +1200,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
                   type="text"
                   value={formData.color}
                   onChange={(e) => setFormData((prev) => ({ ...prev, color: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   placeholder="#3B82F6"
                 />
               </div>
@@ -1209,14 +1209,14 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={createMutation.isPending}
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-2xl transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl transition-colors flex items-center gap-2"
               >
                 {createMutation.isPending ? (
                   <>
@@ -1238,7 +1238,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
       ) : interests.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-2xl p-8 text-center">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
           <Tag className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No interest categories yet</p>
         </div>
@@ -1247,7 +1247,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
           {interests.map((interest) => (
             <div
               key={interest.id}
-              className="bg-white dark:bg-earth-800 rounded-2xl p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
+              className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
             >
               <div className="flex items-start justify-between">
                 <div>
@@ -1300,7 +1300,7 @@ function StatCard({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-2xl p-4 border border-lsc-border dark:border-earth-700">
+    <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{title}</p>

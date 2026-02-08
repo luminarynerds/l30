@@ -168,7 +168,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-earth-50">
       <StaffSidebar />
 
       <div className="flex-1 p-8">
@@ -179,8 +179,8 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="text-4xl font-bold text-gray-900">Building Closure Management</h1>
-              <p className="text-gray-600 mt-1">Communicate closures and manage patron notifications</p>
+              <h1 className="text-4xl font-bold text-earth-900">Building Closure Management</h1>
+              <p className="text-earth-600 mt-1">Communicate closures and manage patron notifications</p>
             </div>
           </div>
           <button
@@ -209,27 +209,27 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                       <div className="flex items-start gap-3 mb-4">
                         <AlertTriangle className="w-6 h-6 text-red-600 mt-1 flex-shrink-0" />
                         <div>
-                          <h3 className="text-xl font-bold text-gray-900">{closure.closure_reason}</h3>
-                          <p className="text-sm text-gray-600 mt-1">
+                          <h3 className="text-xl font-bold text-earth-900">{closure.closure_reason}</h3>
+                          <p className="text-sm text-earth-600 mt-1">
                             {new Date(closure.closure_start).toLocaleString()}
                           </p>
                         </div>
                       </div>
 
-                      <p className="text-gray-700 mb-4">{closure.reason_details}</p>
+                      <p className="text-earth-700 mb-4">{closure.reason_details}</p>
 
                       <div className="space-y-3 text-sm">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-gray-600" />
-                          <span className="text-gray-700">
+                          <Calendar className="w-4 h-4 text-earth-600" />
+                          <span className="text-earth-700">
                             <strong>Opened:</strong> {new Date(closure.closure_start).toLocaleDateString()}
                           </span>
                         </div>
 
                         {closure.estimated_reopening && (
                           <div className="flex items-center gap-2">
-                            <Clock className="w-4 h-4 text-gray-600" />
-                            <span className="text-gray-700">
+                            <Clock className="w-4 h-4 text-earth-600" />
+                            <span className="text-earth-700">
                               <strong>Est. Reopening:</strong>{" "}
                               {new Date(closure.estimated_reopening).toLocaleString()}
                             </span>
@@ -239,7 +239,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                         {closure.actual_reopening && (
                           <div className="flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 text-green-600" />
-                            <span className="text-gray-700">
+                            <span className="text-earth-700">
                               <strong>Reopened:</strong>{" "}
                               {new Date(closure.actual_reopening).toLocaleString()}
                             </span>
@@ -248,7 +248,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
                         {closure.areas_affected && closure.areas_affected.length > 0 && (
                           <div className="flex items-start gap-2">
-                            <MapPin className="w-4 h-4 text-gray-600 mt-1 flex-shrink-0" />
+                            <MapPin className="w-4 h-4 text-earth-600 mt-1 flex-shrink-0" />
                             <div>
                               <strong className="block">Affected Areas:</strong>
                               <div className="flex flex-wrap gap-1 mt-1">
@@ -269,7 +269,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
                     {/* Notification Status */}
                     <div>
-                      <h4 className="font-bold text-gray-900 mb-4">Notification Status</h4>
+                      <h4 className="font-bold text-earth-900 mb-4">Notification Status</h4>
 
                       <div className="space-y-3 mb-6">
                         <div
@@ -325,7 +325,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                         </button>
                       )}
 
-                      <div className="space-y-2 text-xs text-gray-600">
+                      <div className="space-y-2 text-xs text-earth-600">
                         <p className="flex items-center gap-2">
                           <Mail className="w-3 h-3" />
                           Email notifications will be sent
@@ -347,24 +347,24 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
         ) : (
           <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-8 text-center mb-8">
             <Building2 className="w-12 h-12 text-blue-600 mx-auto mb-3" />
-            <p className="text-gray-700">No active building closures</p>
+            <p className="text-earth-700">No active building closures</p>
           </div>
         )}
 
         {/* Past Closures */}
         {closures.filter((c) => !c.is_active).length > 0 && (
-          <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+          <div className="bg-white rounded-lg border-2 border-earth-200 p-6">
             <h2 className="text-xl font-bold mb-4">Past Closures</h2>
             <div className="space-y-3">
               {closures
                 .filter((c) => !c.is_active)
                 .slice(0, 5)
                 .map((closure) => (
-                  <div key={closure.id} className="p-4 bg-gray-50 rounded border border-gray-300">
+                  <div key={closure.id} className="p-4 bg-earth-50 rounded border border-earth-300">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-semibold text-gray-900">{closure.closure_reason}</h4>
-                        <p className="text-sm text-gray-600 mt-1">
+                        <h4 className="font-semibold text-earth-900">{closure.closure_reason}</h4>
+                        <p className="text-sm text-earth-600 mt-1">
                           {new Date(closure.closure_start).toLocaleDateString()} to{" "}
                           {closure.actual_reopening
                             ? new Date(closure.actual_reopening).toLocaleDateString()
@@ -400,7 +400,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <select
                   value={form.closure_reason}
                   onChange={(e) => setForm({ ...form, closure_reason: e.target.value })}
-                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-red-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-red-500 outline-none"
                 >
                   <option value="">Select a reason...</option>
                   {closureReasons.map((reason) => (
@@ -417,7 +417,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                   value={form.reason_details}
                   onChange={(e) => setForm({ ...form, reason_details: e.target.value })}
                   placeholder="Provide details about the closure..."
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-red-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -429,7 +429,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                     type="datetime-local"
                     value={form.closure_start}
                     onChange={(e) => setForm({ ...form, closure_start: e.target.value })}
-                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-red-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-red-500 outline-none"
                   />
                 </div>
 
@@ -439,7 +439,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                     type="datetime-local"
                     value={form.estimated_reopening}
                     onChange={(e) => setForm({ ...form, estimated_reopening: e.target.value })}
-                    className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-red-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-red-500 outline-none"
                   />
                 </div>
               </div>
@@ -449,7 +449,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <select
                   value={form.severity_level}
                   onChange={(e) => setForm({ ...form, severity_level: e.target.value })}
-                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-red-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-red-500 outline-none"
                 >
                   <option value="minimal">Minimal</option>
                   <option value="moderate">Moderate</option>
@@ -462,7 +462,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <label className="block font-semibold mb-2">Affected Areas</label>
                 <div className="space-y-2 max-h-32 overflow-y-auto">
                   {areas.map((area) => (
-                    <label key={area} className="flex items-center gap-2 p-2 hover:bg-gray-50">
+                    <label key={area} className="flex items-center gap-2 p-2 hover:bg-earth-50">
                       <input
                         type="checkbox"
                         checked={form.areas_affected.includes(area)}
@@ -490,7 +490,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <button
                   onClick={() => setShowCreateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 rounded-lg hover:bg-earth-50 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>

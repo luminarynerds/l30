@@ -43,12 +43,12 @@ export default function FontSection({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Type
-              className="w-5 h-5 text-gray-600 dark:text-gray-700"
+              className="w-5 h-5 text-earth-600 dark:text-earth-700"
               aria-hidden="true"
             />
             <label
               htmlFor="dyslexia-toggle"
-              className="font-semibold text-gray-900 dark:text-dark-text dark:text-gray-100"
+              className="font-semibold text-earth-900 dark:text-dark-text dark:text-earth-100"
             >
               {labels.dyslexiaFont}
             </label>
@@ -60,7 +60,7 @@ export default function FontSection({
             ariaLabel={labels.dyslexiaFont}
           />
         </div>
-        <p className="text-xs text-gray-600 dark:text-gray-700 mt-1 ml-7">
+        <p className="text-xs text-earth-600 dark:text-earth-700 mt-1 ml-7">
           {labels.dyslexiaFontDesc}
         </p>
       </div>
@@ -69,10 +69,10 @@ export default function FontSection({
       <div>
         <div className="flex items-center gap-2 mb-3">
           <Type
-            className="w-5 h-5 text-gray-600 dark:text-gray-700"
+            className="w-5 h-5 text-earth-600 dark:text-earth-700"
             aria-hidden="true"
           />
-          <label htmlFor="labelsfontsize" className="font-semibold text-gray-900 dark:text-dark-text dark:text-gray-100">
+          <label htmlFor="labelsfontsize" className="font-semibold text-earth-900 dark:text-dark-text dark:text-earth-100">
             {labels.fontSize}
           </label>
         </div>

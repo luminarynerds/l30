@@ -97,10 +97,10 @@ export default function BoardReportsPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+          <div className="h-8 bg-earth-200 rounded w-1/3"></div>
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-20 bg-gray-200 rounded"></div>
+              <div key={i} className="h-20 bg-earth-200 rounded"></div>
             ))}
           </div>
         </div>
@@ -113,7 +113,7 @@ export default function BoardReportsPage() {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Reports</h1>
-        <p className="text-gray-600 dark:text-gray-200 mt-2">
+        <p className="text-earth-600 dark:text-earth-200 mt-2">
           Generate and manage comprehensive board reports with circulation, financial, and patron metrics.
         </p>
       </div>
@@ -139,7 +139,7 @@ export default function BoardReportsPage() {
         </button>
         <button
           onClick={() => setShowGenerator(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-white rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition-colors"
         >
           <Plus className="w-4 h-4" />
           Custom Date Range
@@ -148,8 +148,8 @@ export default function BoardReportsPage() {
 
       {/* Reports Table */}
       {reports.length === 0 ? (
-        <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 rounded-lg">
-          <p className="text-gray-600 dark:text-gray-400 mb-4">No reports generated yet</p>
+        <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
+          <p className="text-earth-600 dark:text-earth-400 mb-4">No reports generated yet</p>
           <button
             onClick={generateMonthlyReport}
             disabled={generating}
@@ -159,26 +159,26 @@ export default function BoardReportsPage() {
           </button>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+        <div className="overflow-x-auto rounded-lg border border-earth-200 dark:border-earth-700">
           <table className="w-full">
-            <thead className="bg-gray-100 dark:bg-gray-800">
+            <thead className="bg-earth-100 dark:bg-earth-800">
               <tr>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">Period</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">Status</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">Format</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">Generated</th>
-                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900 dark:text-white">Actions</th>
+                <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Period</th>
+                <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Status</th>
+                <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Format</th>
+                <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Generated</th>
+                <th className="px-4 py-3 text-left text-sm font-semibold text-earth-900 dark:text-white">Actions</th>
               </tr>
             </thead>
             <tbody>
               {reports.map((report, idx) => (
                 <tr
                   key={report.id}
-                  className={`border-t border-gray-200 dark:border-gray-700 ${
-                    idx % 2 === 0 ? "bg-white dark:bg-gray-900" : "bg-gray-50 dark:bg-gray-800"
+                  className={`border-t border-earth-200 dark:border-earth-700 ${
+                    idx % 2 === 0 ? "bg-white dark:bg-earth-900" : "bg-earth-50 dark:bg-earth-800"
                   }`}
                 >
-                  <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">
+                  <td className="px-4 py-3 text-sm text-earth-900 dark:text-white">
                     {formatPeriod(report.report_period_start, report.report_period_end)}
                   </td>
                   <td className="px-4 py-3 text-sm">
@@ -192,7 +192,7 @@ export default function BoardReportsPage() {
                       {report.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">
+                  <td className="px-4 py-3 text-sm text-earth-900 dark:text-white">
                     <div className="flex gap-1">
                       {report.file_powerpoint && (
                         <span className="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded text-xs">
@@ -206,7 +206,7 @@ export default function BoardReportsPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
+                  <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
                     {report.generated_at ? formatDate(report.generated_at) : "-"}
                   </td>
                   <td className="px-4 py-3 text-sm">
@@ -246,17 +246,17 @@ export default function BoardReportsPage() {
           <button
             onClick={() => setSkip(Math.max(0, skip - limit))}
             disabled={skip === 0}
-            className="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 bg-earth-200 dark:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Previous
           </button>
-          <span className="text-sm text-gray-600 dark:text-gray-400">
+          <span className="text-sm text-earth-600 dark:text-earth-400">
             Showing {skip + 1}-{Math.min(skip + limit, skip + reports.length)} reports
           </span>
           <button
             onClick={() => setSkip(skip + limit)}
             disabled={reports.length < limit}
-            className="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 bg-earth-200 dark:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Next
           </button>
@@ -315,7 +315,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-md w-full">
+      <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
           <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Generate Custom Report
@@ -323,39 +323,39 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Start Date
               </label>
               <input
                 type="date"
                 value={formData.start_date}
                 onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 End Date
               </label>
               <input
                 type="date"
                 value={formData.end_date}
                 onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                 Export Format
               </label>
               <select
                 value={formData.export_format}
                 onChange={(e) => setFormData({ ...formData, export_format: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
               >
                 <option value="both">PowerPoint & PDF</option>
                 <option value="powerpoint">PowerPoint Only</option>
@@ -370,7 +370,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
                 onChange={(e) => setFormData({ ...formData, include_comparison: e.target.checked })}
                 className="w-4 h-4"
               />
-              <span className="text-sm text-gray-700 dark:text-gray-300">
+              <span className="text-sm text-earth-700 dark:text-earth-300">
                 Include comparison to previous period
               </span>
             </label>
@@ -379,7 +379,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 rounded-lg transition-colors"
               >
                 Cancel
               </button>

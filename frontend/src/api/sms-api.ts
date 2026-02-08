@@ -696,7 +696,7 @@ export function getSMSDeliveryStatusColor(status: SMSDeliveryStatus): string {
   switch (status) {
     case 'pending':
     case 'queued':
-      return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
+      return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
     case 'sending':
       return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
     case 'sent':
@@ -709,7 +709,7 @@ export function getSMSDeliveryStatusColor(status: SMSDeliveryStatus): string {
     case 'cancelled':
       return 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'
     default:
-      return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
+      return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
   }
 }
 
