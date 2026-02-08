@@ -105,6 +105,7 @@ export default function Layout(): React.ReactElement {
       {
         heading: 'Curated Collections',
         items: [
+          { to: '/catalog/search', label: 'Discover Books', icon: Sparkles, description: 'AI-powered semantic search' },
           { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart, description: 'Staff and patron recommendations' },
           { to: '/banned-books', label: 'Banned Books', icon: BookOpen, description: 'Challenged and censored titles' },
           { to: '/indie', label: t('navigation.localAuthors'), icon: Heart, description: 'Books by local and indie authors' },

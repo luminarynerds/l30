@@ -400,6 +400,11 @@ from .signage import (
     SignageSchedule, SignageEmergencyMessage, SignageEventPromotion,
     SignageBranchContent, SignageWayfinderNode, SignageAnalytics
 )
+from .embeddings import (
+    TextEmbedding, AuthorEmbedding, HiddenGemScore,
+    EmbeddingMetadata, SemanticSearchCache,
+    EntityType, SearchType, EmbeddingStatus, EMBEDDING_DIM
+)
 from .signage_advanced import (
     WeatherCondition, OccupancyLevel, SignageWeatherTrigger, SignageWeatherData,
     SignageOccupancySensor, SignageOccupancyTrigger, SignageContentOptimization

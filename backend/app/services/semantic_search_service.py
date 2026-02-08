@@ -2,9 +2,10 @@
 Semantic Search Service for AI-Powered Search
 
 Provides:
-- Text embedding generation using Claude API or open source models
-- Vector similarity search using pgvector
-- Hybrid search combining semantic and keyword approaches
+- Text embedding generation using OpenAI-compatible embedding API
+- Vector similarity search using pgvector with HNSW indexes
+- Hybrid search combining semantic and keyword approaches (reciprocal rank fusion)
+- Cross-collection discovery: local catalog + OverDrive + Gutenberg
 - Result caching for performance
 - Batch embedding generation with progress tracking
 """
@@ -13,15 +14,20 @@ import hashlib
 import asyncio
 import logging
 import time
+import json
 from datetime import datetime, timedelta
 from typing import Optional, Any
 
-import anthropic
-from sqlalchemy import select, func, and_
+import httpx
+from sqlalchemy import select, func, and_, text, literal_column
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.embeddings import TextEmbedding, EmbeddingMetadata, SemanticSearchCache, EntityType, EmbeddingStatus
+from ..models.embeddings import (
+    TextEmbedding, EmbeddingMetadata, SemanticSearchCache,
+    EntityType, EmbeddingStatus, EMBEDDING_DIM,
+)
 from ..models.catalog import CatalogItem
+from ..models.gutenberg import GutenbergBook
 from ..core.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -29,19 +35,93 @@ logger = logging.getLogger(__name__)
 
 class SemanticSearchService:
     """
-    Service for semantic search using vector embeddings.
+    Service for semantic search using pgvector embeddings.
 
-    Uses Claude's embedding API for generating embeddings and pgvector
-    for efficient similarity search.
+    Uses OpenAI-compatible embeddings API and pgvector's HNSW index
+    for efficient approximate nearest neighbor search with cosine distance.
     """
 
     def __init__(self, db: AsyncSession):
         self.db = db
         self.settings = get_settings()
-        self.client = anthropic.Anthropic(api_key=self.settings.ANTHROPIC_API_KEY)
-        self.embedding_model = "text-embedding-3-small"  # Claude model
-        self.embedding_dimension = 1536
+        self.embedding_model = "text-embedding-3-small"
+        self.embedding_dimension = EMBEDDING_DIM
         self.cache_ttl_hours = 24
+
+    # =========================================================================
+    # Embedding Generation
+    # =========================================================================
+
+    async def generate_embedding(self, text: str) -> Optional[list[float]]:
+        """Generate embedding for text using OpenAI-compatible API.
+
+        Uses text-embedding-3-small (1536 dimensions) for cost efficiency.
+        Truncates input to ~8000 tokens worth of text.
+        """
+        try:
+            text = text[:32000].strip()
+            if not text:
+                return None
+
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.post(
+                    "https://api.openai.com/v1/embeddings",
+                    headers={
+                        "Authorization": f"Bearer {self.settings.openai_api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": self.embedding_model,
+                        "input": text,
+                        "dimensions": self.embedding_dimension,
+                    },
+                )
+                response.raise_for_status()
+                data = response.json()
+                return data["data"][0]["embedding"]
+
+        except Exception as e:
+            logger.error(f"Failed to generate embedding: {e}")
+            return None
+
+    async def generate_embeddings_batch_api(
+        self, texts: list[str]
+    ) -> list[Optional[list[float]]]:
+        """Generate embeddings for multiple texts in a single API call.
+
+        The embedding API supports batch input, reducing round trips.
+        Max ~2048 inputs per batch for text-embedding-3-small.
+        """
+        try:
+            cleaned = [t[:32000].strip() for t in texts]
+            async with httpx.AsyncClient(timeout=60.0) as client:
+                response = await client.post(
+                    "https://api.openai.com/v1/embeddings",
+                    headers={
+                        "Authorization": f"Bearer {self.settings.openai_api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": self.embedding_model,
+                        "input": cleaned,
+                        "dimensions": self.embedding_dimension,
+                    },
+                )
+                response.raise_for_status()
+                data = response.json()
+                # API returns embeddings sorted by index
+                result = [None] * len(texts)
+                for item in data["data"]:
+                    result[item["index"]] = item["embedding"]
+                return result
+
+        except Exception as e:
+            logger.error(f"Batch embedding generation failed: {e}")
+            return [None] * len(texts)
+
+    # =========================================================================
+    # Core Semantic Search (pgvector cosine distance)
+    # =========================================================================
 
     async def search_semantic(
         self,
@@ -49,29 +129,27 @@ class SemanticSearchService:
         limit: int = 50,
         offset: int = 0,
         entity_types: Optional[list[str]] = None,
+        source_collections: Optional[list[str]] = None,
+        min_similarity: float = 0.3,
     ) -> dict[str, Any]:
         """
-        Perform semantic search using vector embeddings.
+        Perform semantic search using pgvector cosine distance.
 
-        Args:
-            query: Search query string
-            limit: Maximum results to return
-            offset: Pagination offset
-            entity_types: Filter by entity types (default: all catalog items)
-
-        Returns:
-            Dict with results, timing, and metadata
+        Uses HNSW index for fast approximate nearest neighbor search.
+        Cosine distance in pgvector: 1 - cosine_similarity, so lower = more similar.
+        We convert to similarity score: 1 - cosine_distance.
         """
         start_time = time.time()
 
-        # Check cache first
-        cached = await self._get_cached_search(query, "semantic")
+        # Check cache
+        cache_key = f"{query}|{json.dumps(entity_types)}|{json.dumps(source_collections)}"
+        cached = await self._get_cached_search(cache_key, "semantic")
         if cached:
             cached["was_cached"] = True
             return cached
 
-        # Generate embedding for query
-        query_embedding = await self._generate_embedding(query)
+        # Generate query embedding
+        query_embedding = await self.generate_embedding(query)
         if not query_embedding:
             return {
                 "query": query,
@@ -81,30 +159,71 @@ class SemanticSearchService:
                 "search_time_ms": (time.time() - start_time) * 1000,
             }
 
-        # Search by similarity
-        results = await self._find_similar_items(
-            query_embedding=query_embedding,
-            limit=limit + offset,
-            entity_types=entity_types or ["catalog_item_combined", "catalog_item_title"],
+        embedding_time_ms = (time.time() - start_time) * 1000
+
+        # Build pgvector similarity query
+        # <=> is cosine distance operator (1 - cosine_similarity)
+        distance_expr = TextEmbedding.embedding.cosine_distance(query_embedding)
+        similarity_expr = (literal_column("1") - distance_expr).label("similarity")
+
+        query_stmt = (
+            select(
+                TextEmbedding.id,
+                TextEmbedding.entity_type,
+                TextEmbedding.entity_id,
+                TextEmbedding.source_collection,
+                TextEmbedding.text_content,
+                similarity_expr,
+            )
+            .where(TextEmbedding.is_generated == True)
         )
 
-        # Paginate
-        total = len(results)
-        paginated = results[offset:offset + limit]
+        # Apply entity type filter
+        if entity_types:
+            query_stmt = query_stmt.where(TextEmbedding.entity_type.in_(entity_types))
+        else:
+            query_stmt = query_stmt.where(
+                TextEmbedding.entity_type.in_([
+                    "catalog_item_combined", "catalog_item_title",
+                    "gutenberg_combined", "overdrive_combined",
+                ])
+            )
+
+        # Apply source collection filter
+        if source_collections:
+            query_stmt = query_stmt.where(
+                TextEmbedding.source_collection.in_(source_collections)
+            )
+
+        # Filter by minimum similarity and order
+        query_stmt = (
+            query_stmt
+            .where(text(f"1 - (embedding <=> :qe) >= :min_sim"))
+            .order_by(distance_expr.asc())
+            .limit(limit + offset)
+        )
+
+        result = await self.db.execute(
+            query_stmt,
+            {"qe": str(query_embedding), "min_sim": min_similarity}
+        )
+        rows = result.all()
+
+        # Enrich results with catalog item details
+        enriched = await self._enrich_search_results(rows[offset:offset + limit])
 
         search_time_ms = (time.time() - start_time) * 1000
 
         response = {
             "query": query,
-            "results": paginated,
-            "total_results": total,
-            "search_time_ms": search_time_ms,
+            "results": enriched,
+            "total_results": len(rows),
+            "search_time_ms": round(search_time_ms, 2),
+            "embedding_time_ms": round(embedding_time_ms, 2),
             "was_cached": False,
         }
 
-        # Cache the results
-        await self._cache_search(query, response, "semantic")
-
+        await self._cache_search(cache_key, response, "semantic")
         return response
 
     async def search_hybrid(
@@ -114,31 +233,27 @@ class SemanticSearchService:
         offset: int = 0,
         semantic_weight: float = 0.6,
         keyword_weight: float = 0.4,
+        source_collections: Optional[list[str]] = None,
     ) -> dict[str, Any]:
         """
-        Perform hybrid search combining semantic and keyword approaches.
+        Hybrid search combining semantic and keyword approaches.
 
-        Uses reciprocal rank fusion to combine results from both methods.
-
-        Args:
-            query: Search query string
-            limit: Maximum results to return
-            offset: Pagination offset
-            semantic_weight: Weight for semantic results (0.0-1.0)
-            keyword_weight: Weight for keyword results (0.0-1.0)
-
-        Returns:
-            Dict with merged results and timing
+        Uses reciprocal rank fusion (RRF) to merge results.
         """
         start_time = time.time()
 
         # Run both searches in parallel
-        semantic_task = self.search_semantic(query, limit=limit*2, offset=0)
-        keyword_task = self._keyword_search(query, limit=limit*2, offset=0)
+        semantic_task = self.search_semantic(
+            query, limit=limit * 2, offset=0,
+            source_collections=source_collections,
+        )
+        keyword_task = self._keyword_search(query, limit=limit * 2, offset=0)
 
-        semantic_results, keyword_results = await asyncio.gather(semantic_task, keyword_task)
+        semantic_results, keyword_results = await asyncio.gather(
+            semantic_task, keyword_task
+        )
 
-        # Merge results using reciprocal rank fusion
+        # Merge with reciprocal rank fusion
         merged = self._merge_results_rrf(
             semantic_results.get("results", []),
             keyword_results.get("results", []),
@@ -146,7 +261,6 @@ class SemanticSearchService:
             keyword_weight=keyword_weight,
         )
 
-        # Paginate merged results
         total = len(merged)
         paginated = merged[offset:offset + limit]
 
@@ -159,7 +273,7 @@ class SemanticSearchService:
             "total_results": total,
             "semantic_count": len(semantic_results.get("results", [])),
             "keyword_count": len(keyword_results.get("results", [])),
-            "search_time_ms": search_time_ms,
+            "search_time_ms": round(search_time_ms, 2),
             "semantic_time_ms": semantic_results.get("search_time_ms", 0),
             "keyword_time_ms": keyword_results.get("search_time_ms", 0),
         }
@@ -167,59 +281,107 @@ class SemanticSearchService:
     async def find_similar_items(
         self,
         item_id: int,
+        source: str = "local",
         limit: int = 10,
     ) -> dict[str, Any]:
         """
-        Find items similar to a given catalog item.
+        Find items similar to a given catalog item using pgvector.
 
-        Args:
-            item_id: ID of the catalog item
-            limit: Maximum similar items to return
-
-        Returns:
-            Dict with similar items and similarity scores
+        Retrieves the item's embedding and finds nearest neighbors.
         """
-        # Get the item
+        start_time = time.time()
+
+        # Get item
         stmt = select(CatalogItem).where(CatalogItem.id == item_id)
         result = await self.db.execute(stmt)
         item = result.scalar_one_or_none()
 
         if not item:
-            return {
-                "error": "Item not found",
-                "similar_items": [],
-            }
+            return {"error": "Item not found", "similar_items": []}
 
-        # Get or create embedding for the item's title
-        embedding_text = f"{item.title} {item.author or ''} {item.description or ''}".strip()
+        # Get or create embedding
+        embedding_text = self._build_combined_text(
+            item.title, item.author, item.description, item.subjects
+        )
         item_embedding = await self._get_or_create_embedding(
             entity_type="catalog_item_combined",
             entity_id=item.id,
             text_content=embedding_text,
+            source_collection="local",
         )
 
         if not item_embedding:
-            return {
-                "error": "Could not generate item embedding",
-                "similar_items": [],
-            }
+            return {"error": "Could not generate item embedding", "similar_items": []}
 
-        # Find similar items
-        similar = await self._find_similar_items(
-            query_embedding=item_embedding,
-            limit=limit + 1,  # +1 to exclude the item itself
-            entity_types=["catalog_item_combined"],
+        # Find nearest neighbors (excluding the item itself)
+        distance_expr = TextEmbedding.embedding.cosine_distance(item_embedding)
+        similarity_expr = (literal_column("1") - distance_expr).label("similarity")
+
+        query_stmt = (
+            select(
+                TextEmbedding.id,
+                TextEmbedding.entity_type,
+                TextEmbedding.entity_id,
+                TextEmbedding.source_collection,
+                TextEmbedding.text_content,
+                similarity_expr,
+            )
+            .where(
+                and_(
+                    TextEmbedding.is_generated == True,
+                    TextEmbedding.entity_type.in_([
+                        "catalog_item_combined", "gutenberg_combined", "overdrive_combined"
+                    ]),
+                    # Exclude the source item
+                    ~and_(
+                        TextEmbedding.entity_id == item_id,
+                        TextEmbedding.source_collection == "local",
+                    ),
+                )
+            )
+            .order_by(distance_expr.asc())
+            .limit(limit)
         )
 
-        # Remove the item itself from results
-        similar = [r for r in similar if r.get("source_id") != str(item_id)][:limit]
+        result = await self.db.execute(query_stmt)
+        rows = result.all()
+
+        similar = await self._enrich_search_results(rows)
+        search_time_ms = (time.time() - start_time) * 1000
 
         return {
             "item_id": item_id,
             "item_title": item.title,
             "similar_items": similar,
             "count": len(similar),
+            "search_time_ms": round(search_time_ms, 2),
         }
+
+    # =========================================================================
+    # Cross-Collection Search
+    # =========================================================================
+
+    async def search_cross_collection(
+        self,
+        query: str,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        """
+        Search across local, OverDrive, and Gutenberg collections.
+
+        Returns results grouped by source with unified relevance scoring.
+        """
+        return await self.search_semantic(
+            query=query,
+            limit=limit,
+            offset=offset,
+            source_collections=["local", "overdrive", "gutenberg"],
+        )
+
+    # =========================================================================
+    # Batch Embedding Pipeline
+    # =========================================================================
 
     async def generate_embeddings_batch(
         self,
@@ -227,27 +389,15 @@ class SemanticSearchService:
         batch_size: int = 100,
         skip_existing: bool = True,
     ) -> dict[str, Any]:
-        """
-        Generate embeddings for a batch of entities.
-
-        Args:
-            entity_type: Type of entity to embed (e.g., "catalog_item_title")
-            batch_size: Number of items to process per batch
-            skip_existing: Skip items that already have embeddings
-
-        Returns:
-            Dict with processing statistics
-        """
+        """Generate embeddings for a batch of entities using batch API calls."""
         logger.info(f"Starting batch embedding generation for {entity_type}")
 
-        # Update metadata to "in_progress"
         metadata = await self._get_or_create_metadata(entity_type)
         metadata.status = "in_progress"
         metadata.started_at = datetime.utcnow()
         await self.db.commit()
 
         try:
-            # Get items to embed
             items = await self._get_items_to_embed(entity_type, skip_existing)
             total_items = len(items)
 
@@ -266,13 +416,72 @@ class SemanticSearchService:
             embedded_count = 0
             failed_count = 0
 
-            # Process in batches
             for i in range(0, total_items, batch_size):
                 batch = items[i:i + batch_size]
-                batch_results = await self._embed_batch(batch, entity_type)
 
-                embedded_count += batch_results["success"]
-                failed_count += batch_results["failed"]
+                # Build text content for each item
+                texts = []
+                for item in batch:
+                    text_content = self._build_combined_text(
+                        item.get("title", ""),
+                        item.get("author"),
+                        item.get("description"),
+                        item.get("subjects"),
+                    )
+                    texts.append(text_content)
+
+                # Generate embeddings in a single API call
+                embeddings = await self.generate_embeddings_batch_api(texts)
+
+                # Store each embedding
+                for j, (item, embedding) in enumerate(zip(batch, embeddings)):
+                    try:
+                        if embedding is None:
+                            failed_count += 1
+                            continue
+
+                        text_content = texts[j]
+                        text_hash = hashlib.sha256(text_content.encode()).hexdigest()
+                        source = item.get("source_collection", "local")
+
+                        # Upsert embedding
+                        existing_stmt = select(TextEmbedding).where(
+                            and_(
+                                TextEmbedding.entity_type == entity_type,
+                                TextEmbedding.entity_id == item["id"],
+                                TextEmbedding.text_hash == text_hash,
+                            )
+                        )
+                        existing_result = await self.db.execute(existing_stmt)
+                        existing = existing_result.scalar_one_or_none()
+
+                        if existing:
+                            existing.embedding = embedding
+                            existing.is_generated = True
+                            existing.generated_at = datetime.utcnow()
+                            existing.source_collection = source
+                        else:
+                            new_emb = TextEmbedding(
+                                entity_type=entity_type,
+                                entity_id=item["id"],
+                                text_content=text_content,
+                                text_hash=text_hash,
+                                embedding=embedding,
+                                embedding_model=self.embedding_model,
+                                embedding_dimension=self.embedding_dimension,
+                                is_generated=True,
+                                generated_at=datetime.utcnow(),
+                                source_collection=source,
+                            )
+                            self.db.add(new_emb)
+
+                        embedded_count += 1
+
+                    except Exception as e:
+                        logger.error(f"Failed to store embedding for item {item['id']}: {e}")
+                        failed_count += 1
+
+                await self.db.commit()
 
                 # Update progress
                 metadata.embedded_count = embedded_count
@@ -281,14 +490,14 @@ class SemanticSearchService:
                 await self.db.commit()
 
                 logger.info(
-                    f"Processed {i + len(batch)}/{total_items} items "
-                    f"({embedded_count} success, {failed_count} failed)"
+                    f"Batch {i // batch_size + 1}: "
+                    f"{embedded_count} success, {failed_count} failed "
+                    f"({i + len(batch)}/{total_items})"
                 )
 
-                # Rate limiting - be nice to the API
-                await asyncio.sleep(0.1)
+                # Rate limit pause between batches
+                await asyncio.sleep(0.2)
 
-            # Mark as completed
             metadata.status = "completed"
             metadata.completed_at = datetime.utcnow()
             await self.db.commit()
@@ -298,7 +507,7 @@ class SemanticSearchService:
                 "total_items": total_items,
                 "embedded_count": embedded_count,
                 "failed_count": failed_count,
-                "success_rate": (embedded_count / total_items * 100) if total_items > 0 else 0,
+                "success_rate": round(embedded_count / total_items * 100, 1) if total_items else 0,
             }
 
         except Exception as e:
@@ -309,37 +518,39 @@ class SemanticSearchService:
             raise
 
     # =========================================================================
-    # Private Methods
+    # Private Helpers
     # =========================================================================
 
-    async def _generate_embedding(self, text: str) -> Optional[list[float]]:
-        """Generate embedding for text using Claude API."""
-        try:
-            # Truncate text to reasonable length (20k tokens ~ 80k chars)
-            text = text[:80000]
-
-            response = self.client.embeddings.create(
-                model="text-embedding-3-small",
-                input=text,
-                dimensions=1536,
-            )
-
-            return response.data[0].embedding
-
-        except Exception as e:
-            logger.error(f"Failed to generate embedding: {e}")
-            return None
+    def _build_combined_text(
+        self,
+        title: str,
+        author: Optional[str] = None,
+        description: Optional[str] = None,
+        subjects: Optional[str] = None,
+    ) -> str:
+        """Build combined text for embedding from metadata fields."""
+        parts = [title]
+        if author:
+            parts.append(f"by {author}")
+        if description:
+            parts.append(description[:2000])
+        if subjects:
+            if isinstance(subjects, list):
+                parts.append("subjects: " + ", ".join(subjects))
+            elif isinstance(subjects, str):
+                parts.append("subjects: " + subjects)
+        return " ".join(parts).strip()
 
     async def _get_or_create_embedding(
         self,
         entity_type: str,
         entity_id: int,
         text_content: str,
+        source_collection: str = "local",
     ) -> Optional[list[float]]:
         """Get existing embedding or create new one."""
         text_hash = hashlib.sha256(text_content.encode()).hexdigest()
 
-        # Check if embedding exists
         stmt = select(TextEmbedding).where(
             and_(
                 TextEmbedding.entity_type == entity_type,
@@ -351,22 +562,19 @@ class SemanticSearchService:
         result = await self.db.execute(stmt)
         existing = result.scalar_one_or_none()
 
-        if existing and existing.embedding:
-            return existing.embedding
+        if existing and existing.embedding is not None:
+            return list(existing.embedding)
 
-        # Generate new embedding
-        embedding = await self._generate_embedding(text_content)
-
+        embedding = await self.generate_embedding(text_content)
         if not embedding:
             return None
 
-        # Store in database
         if existing:
             existing.embedding = embedding
             existing.is_generated = True
             existing.generated_at = datetime.utcnow()
         else:
-            new_embedding = TextEmbedding(
+            new_emb = TextEmbedding(
                 entity_type=entity_type,
                 entity_id=entity_id,
                 text_content=text_content,
@@ -376,67 +584,79 @@ class SemanticSearchService:
                 embedding_dimension=self.embedding_dimension,
                 is_generated=True,
                 generated_at=datetime.utcnow(),
+                source_collection=source_collection,
             )
-            self.db.add(new_embedding)
+            self.db.add(new_emb)
 
         await self.db.commit()
         return embedding
 
-    async def _find_similar_items(
-        self,
-        query_embedding: list[float],
-        limit: int,
-        entity_types: list[str],
+    async def _enrich_search_results(
+        self, rows: list
     ) -> list[dict[str, Any]]:
-        """Find items similar to the query embedding."""
-        try:
-            # This is a simplified version - in production, you'd use pgvector's
-            # distance operators directly in SQL for better performance
+        """Enrich embedding search results with catalog/gutenberg item details."""
+        results = []
 
-            stmt = select(TextEmbedding).where(
-                and_(
-                    TextEmbedding.entity_type.in_(entity_types),
-                    TextEmbedding.is_generated == True,
-                )
-            ).limit(limit)
+        for row in rows:
+            emb_id, entity_type, entity_id, source_collection, text_content, similarity = row
 
-            result = await self.db.execute(stmt)
-            embeddings = result.scalars().all()
-
-            # Calculate cosine similarity with query
-            results = []
-            for emb in embeddings:
-                similarity = self._cosine_similarity(query_embedding, emb.embedding)
-
-                # Get catalog item details
-                item_stmt = select(CatalogItem).where(CatalogItem.id == emb.entity_id)
+            item_data = None
+            if source_collection == "local" or "catalog_item" in entity_type:
+                item_stmt = select(CatalogItem).where(CatalogItem.id == entity_id)
                 item_result = await self.db.execute(item_stmt)
                 item = item_result.scalar_one_or_none()
-
                 if item:
-                    results.append({
+                    item_data = {
                         "id": f"local:{item.id}",
                         "source": "local",
                         "source_id": str(item.id),
                         "title": item.title,
                         "author": item.author,
-                        "description": item.description,
+                        "description": (item.description or "")[:300],
                         "cover_url": item.cover_url,
-                        "format": "book",
-                        "is_available": getattr(item, "copies_available", 0) > 0,
-                        "relevance_score": similarity,
-                        "similarity_score": similarity,
-                        "search_confidence": "high" if similarity > 0.7 else "medium" if similarity > 0.5 else "low",
-                        "matched_by": "semantic",
-                    })
+                        "format": item.item_type.value if item.item_type else "book",
+                        "subjects": item.subjects,
+                        "is_available": item.status and item.status.value == "available",
+                    }
 
-            # Sort by similarity
-            results.sort(key=lambda x: x["similarity_score"], reverse=True)
-            return results
+            elif source_collection == "gutenberg" or "gutenberg" in entity_type:
+                gb_stmt = select(GutenbergBook).where(GutenbergBook.id == entity_id)
+                gb_result = await self.db.execute(gb_stmt)
+                gb = gb_result.scalar_one_or_none()
+                if gb:
+                    authors_str = ""
+                    if gb.authors:
+                        try:
+                            authors_list = json.loads(gb.authors) if isinstance(gb.authors, str) else gb.authors
+                            authors_str = ", ".join(a.get("name", "") for a in authors_list)
+                        except (json.JSONDecodeError, TypeError):
+                            authors_str = str(gb.authors)
 
-        except Exception as e:
-            logger.error(f"Error finding similar items: {e}")
-            return []
+                    item_data = {
+                        "id": f"gutenberg:{gb.gutenberg_id}",
+                        "source": "gutenberg",
+                        "source_id": str(gb.gutenberg_id),
+                        "title": gb.title,
+                        "author": authors_str,
+                        "description": "",
+                        "cover_url": gb.cover_url,
+                        "format": "ebook",
+                        "subjects": gb.subjects,
+                        "is_available": True,  # Gutenberg books are always available
+                    }
+
+            if item_data:
+                item_data["relevance_score"] = round(float(similarity), 4)
+                item_data["similarity_score"] = round(float(similarity), 4)
+                item_data["search_confidence"] = (
+                    "high" if similarity > 0.7
+                    else "medium" if similarity > 0.5
+                    else "low"
+                )
+                item_data["matched_by"] = "semantic"
+                results.append(item_data)
+
+        return results
 
     async def _keyword_search(
         self,
@@ -444,15 +664,13 @@ class SemanticSearchService:
         limit: int,
         offset: int,
     ) -> dict[str, Any]:
-        """Fall back to keyword search (uses existing unified search logic)."""
+        """Keyword search fallback using ILIKE."""
         start_time = time.time()
 
         from .unified_search_service import UnifiedSearchService
-
         unified_service = UnifiedSearchService(self.db)
         result = await unified_service.search(query, limit=limit, offset=offset)
 
-        # Convert to semantic search result format
         results = []
         for item in result.results:
             results.append({
@@ -482,59 +700,43 @@ class SemanticSearchService:
         keyword_results: list[dict],
         semantic_weight: float = 0.6,
         keyword_weight: float = 0.4,
+        k: int = 60,
     ) -> list[dict]:
-        """Merge results using reciprocal rank fusion."""
+        """Merge results using reciprocal rank fusion (RRF).
+
+        RRF score = sum(1 / (k + rank)) across all result lists.
+        k=60 is the standard constant that prevents top ranks from dominating.
+        """
         seen = {}
 
-        # Add semantic results
         for i, result in enumerate(semantic_results):
-            key = f"{result['source']}:{result['source_id']}"
+            key = f"{result.get('source', 'unknown')}:{result.get('source_id', i)}"
             seen[key] = {
                 **result,
-                "rrf_score": (1 / (i + 60)) * semantic_weight,
+                "rrf_score": (1 / (k + i)) * semantic_weight,
                 "matched_by": "semantic",
             }
 
-        # Add/merge keyword results
         for i, result in enumerate(keyword_results):
-            key = f"{result['source']}:{result['source_id']}"
+            key = f"{result.get('source', 'unknown')}:{result.get('source_id', i)}"
             if key in seen:
-                # Merge scores
-                seen[key]["rrf_score"] += (1 / (i + 60)) * keyword_weight
+                seen[key]["rrf_score"] += (1 / (k + i)) * keyword_weight
                 seen[key]["matched_by"] = "both"
             else:
                 seen[key] = {
                     **result,
-                    "rrf_score": (1 / (i + 60)) * keyword_weight,
+                    "rrf_score": (1 / (k + i)) * keyword_weight,
                     "matched_by": "keyword",
                 }
 
-        # Sort by RRF score
         merged = sorted(seen.values(), key=lambda x: x["rrf_score"], reverse=True)
         return merged
 
-    def _cosine_similarity(self, vec1: list[float], vec2: list[float]) -> float:
-        """Calculate cosine similarity between two vectors."""
-        if not vec1 or not vec2:
-            return 0.0
-
-        dot_product = sum(a * b for a, b in zip(vec1, vec2))
-        magnitude1 = sum(a * a for a in vec1) ** 0.5
-        magnitude2 = sum(b * b for b in vec2) ** 0.5
-
-        if magnitude1 == 0 or magnitude2 == 0:
-            return 0.0
-
-        return dot_product / (magnitude1 * magnitude2)
-
     async def _get_cached_search(
-        self,
-        query: str,
-        search_type: str,
+        self, query: str, search_type: str
     ) -> Optional[dict[str, Any]]:
         """Retrieve cached search results."""
         query_hash = hashlib.sha256(query.encode()).hexdigest()
-
         stmt = select(SemanticSearchCache).where(
             and_(
                 SemanticSearchCache.query_hash == query_hash,
@@ -542,49 +744,49 @@ class SemanticSearchService:
                 SemanticSearchCache.expires_at > datetime.utcnow(),
             )
         )
-
         result = await self.db.execute(stmt)
         cache = result.scalar_one_or_none()
-
         if cache:
             cache.hit_count += 1
             await self.db.commit()
             return cache.results_json
-
         return None
 
     async def _cache_search(
-        self,
-        query: str,
-        results: dict[str, Any],
-        search_type: str,
+        self, query: str, results: dict[str, Any], search_type: str
     ) -> None:
-        """Cache search results."""
+        """Cache search results with TTL."""
         query_hash = hashlib.sha256(query.encode()).hexdigest()
-
         cache = SemanticSearchCache(
             query_hash=query_hash,
-            query_text=query,
+            query_text=query[:500],
             search_type=search_type,
             results_count=len(results.get("results", [])),
             results_json=results,
             search_time_ms=results.get("search_time_ms", 0),
             expires_at=datetime.utcnow() + timedelta(hours=self.cache_ttl_hours),
         )
-
         self.db.add(cache)
-        await self.db.commit()
+        try:
+            await self.db.commit()
+        except Exception:
+            await self.db.rollback()
 
     async def _get_or_create_metadata(self, entity_type: str) -> EmbeddingMetadata:
         """Get or create embedding metadata for entity type."""
-        stmt = select(EmbeddingMetadata).where(EmbeddingMetadata.entity_type == entity_type)
+        stmt = select(EmbeddingMetadata).where(
+            EmbeddingMetadata.entity_type == entity_type
+        )
         result = await self.db.execute(stmt)
         metadata = result.scalar_one_or_none()
 
         if not metadata:
-            # Count total items of this type
             if "catalog_item" in entity_type:
                 count_stmt = select(func.count(CatalogItem.id))
+                count_result = await self.db.execute(count_stmt)
+                total = count_result.scalar() or 0
+            elif "gutenberg" in entity_type:
+                count_stmt = select(func.count(GutenbergBook.id))
                 count_result = await self.db.execute(count_stmt)
                 total = count_result.scalar() or 0
             else:
@@ -600,60 +802,76 @@ class SemanticSearchService:
         return metadata
 
     async def _get_items_to_embed(
-        self,
-        entity_type: str,
-        skip_existing: bool,
+        self, entity_type: str, skip_existing: bool
     ) -> list[dict[str, Any]]:
-        """Get items that need embeddings."""
-        if "catalog_item" not in entity_type:
-            return []
-
-        stmt = select(CatalogItem)
-        if skip_existing:
-            stmt = stmt.where(CatalogItem.has_embedding == False)
-
-        result = await self.db.execute(stmt)
-        items = result.scalars().all()
-
-        return [
-            {
-                "id": item.id,
-                "title": item.title,
-                "author": item.author,
-                "description": item.description,
-            }
-            for item in items
-        ]
-
-    async def _embed_batch(
-        self,
-        items: list[dict[str, Any]],
-        entity_type: str,
-    ) -> dict[str, int]:
-        """Embed a batch of items."""
-        success = 0
-        failed = 0
-
-        for item in items:
-            try:
-                text_content = f"{item['title']} {item.get('author') or ''} {item.get('description') or ''}".strip()
-
-                embedding = await self._get_or_create_embedding(
-                    entity_type=entity_type,
-                    entity_id=item["id"],
-                    text_content=text_content,
+        """Get items that need embeddings generated."""
+        if "catalog_item" in entity_type:
+            stmt = select(CatalogItem)
+            if skip_existing:
+                # Subquery: IDs that already have embeddings
+                embedded_ids = (
+                    select(TextEmbedding.entity_id)
+                    .where(
+                        and_(
+                            TextEmbedding.entity_type == entity_type,
+                            TextEmbedding.is_generated == True,
+                        )
+                    )
+                    .scalar_subquery()
                 )
+                stmt = stmt.where(~CatalogItem.id.in_(embedded_ids))
 
-                if embedding:
-                    success += 1
-                else:
-                    failed += 1
+            result = await self.db.execute(stmt)
+            items = result.scalars().all()
+            return [
+                {
+                    "id": item.id,
+                    "title": item.title,
+                    "author": item.author,
+                    "description": item.description,
+                    "subjects": item.subjects,
+                    "source_collection": "local",
+                }
+                for item in items
+            ]
 
-            except Exception as e:
-                logger.error(f"Failed to embed item {item['id']}: {e}")
-                failed += 1
+        elif "gutenberg" in entity_type:
+            stmt = select(GutenbergBook)
+            if skip_existing:
+                embedded_ids = (
+                    select(TextEmbedding.entity_id)
+                    .where(
+                        and_(
+                            TextEmbedding.entity_type == entity_type,
+                            TextEmbedding.is_generated == True,
+                        )
+                    )
+                    .scalar_subquery()
+                )
+                stmt = stmt.where(~GutenbergBook.id.in_(embedded_ids))
 
-        return {"success": success, "failed": failed}
+            result = await self.db.execute(stmt.limit(10000))
+            books = result.scalars().all()
+            items = []
+            for book in books:
+                authors_str = ""
+                if book.authors:
+                    try:
+                        authors_list = json.loads(book.authors) if isinstance(book.authors, str) else book.authors
+                        authors_str = ", ".join(a.get("name", "") for a in authors_list)
+                    except (json.JSONDecodeError, TypeError):
+                        pass
+                items.append({
+                    "id": book.id,
+                    "title": book.title,
+                    "author": authors_str,
+                    "description": "",
+                    "subjects": book.subjects,
+                    "source_collection": "gutenberg",
+                })
+            return items
+
+        return []
 
 
 def get_semantic_search_service(db: AsyncSession) -> SemanticSearchService:
