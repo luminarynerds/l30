@@ -15,6 +15,7 @@ import HomePage from '../pages/HomePage'
 // Lazy-loaded page components for code splitting
 const CatalogPage = lazy(() => import('../pages/CatalogPage'))
 const CatalogItemPage = lazy(() => import('../pages/CatalogItemPage'))
+const SemanticSearchPage = lazy(() => import('../pages/SemanticSearchPage'))
 const EventsPage = lazy(() => import('../pages/EventsPage'))
 const ReadingProgramsPage = lazy(() => import('../pages/ReadingProgramsPage'))
 const ReadingLogsPage = lazy(() => import('../pages/ReadingLogsPage'))
@@ -284,6 +285,7 @@ export default function AppRoutes(): React.ReactElement {
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
               <Route path="catalog" element={<CatalogPage />} />
+              <Route path="catalog/search" element={<SemanticSearchPage />} />
               <Route path="catalog/:id" element={<CatalogItemPage />} />
               <Route path="events" element={<EventsPage />} />
               <Route path="events/:seriesSlug" element={<EventsPage />} />
