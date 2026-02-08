@@ -27,7 +27,7 @@ LSC Library is a full-stack Integrated Library System (ILS) that manages circula
 - **Framework:** FastAPI 0.109+ (async Python)
 - **Database:** PostgreSQL 16 with pgvector
 - **ORM:** SQLAlchemy 2.0+ (async)
-- **Authentication:** JWT with python-jose
+- **Authentication:** JWT with PyJWT
 - **Password Hashing:** bcrypt
 - **Validation:** Pydantic v2
 - **Caching:** Redis 7
@@ -56,32 +56,32 @@ LSC Library is a full-stack Integrated Library System (ILS) that manages circula
 
 ```
 
-‚                      Internet / Browser                      ‚
+ï¿½                      Internet / Browser                      ï¿½
 
-                         ‚ HTTPS
-                         ¼
+                         ï¿½ HTTPS
+                         ï¿½
         
-        ‚      Nginx Reverse Proxy            ‚
-        ‚   - SSL/TLS Termination            ‚
-        ‚   - Static File Serving            ‚
-        ‚   - Request Routing                ‚
+        ï¿½      Nginx Reverse Proxy            ï¿½
+        ï¿½   - SSL/TLS Termination            ï¿½
+        ï¿½   - Static File Serving            ï¿½
+        ï¿½   - Request Routing                ï¿½
         
-             ‚                      ‚
-      ¼    ¼
-      ‚  Frontend    ‚    ‚  Backend API    ‚
-      ‚  (React SPA) ‚    ‚  (FastAPI)      ‚
-      ‚  Port 80     ‚    ‚  Port 8000      ‚
+             ï¿½                      ï¿½
+      ï¿½    ï¿½
+      ï¿½  Frontend    ï¿½    ï¿½  Backend API    ï¿½
+      ï¿½  (React SPA) ï¿½    ï¿½  (FastAPI)      ï¿½
+      ï¿½  Port 80     ï¿½    ï¿½  Port 8000      ï¿½
           
-             ‚                  ‚
-             ‚    ¼
-             ‚    ‚             ‚             ‚
-             ‚    ¼             ¼             ¼
-             ‚      
-             ‚  ‚PostgreSQL‚  ‚ Redis  ‚  ‚ Files  ‚
-             ‚  ‚ Database ‚  ‚ Cache  ‚  ‚Storage ‚
-             ‚  ‚Pgvector  ‚  ‚        ‚  ‚        ‚
-             ‚      
-             ‚
+             ï¿½                  ï¿½
+             ï¿½    ï¿½
+             ï¿½    ï¿½             ï¿½             ï¿½
+             ï¿½    ï¿½             ï¿½             ï¿½
+             ï¿½      
+             ï¿½  ï¿½PostgreSQLï¿½  ï¿½ Redis  ï¿½  ï¿½ Files  ï¿½
+             ï¿½  ï¿½ Database ï¿½  ï¿½ Cache  ï¿½  ï¿½Storage ï¿½
+             ï¿½  ï¿½Pgvector  ï¿½  ï¿½        ï¿½  ï¿½        ï¿½
+             ï¿½      
+             ï¿½
               (Can be served from same server)
 
 All services in isolated Docker containers on private network.
@@ -98,40 +98,40 @@ Public internet access: Only Nginx (ports 80, 443)
 Network: lsc_network (internal)
 
 
-‚ postgres:16-pgvector                            ‚
-‚ - Port: 5432 (internal only)                    ‚
-‚ - Volume: lsc_postgres_data                     ‚
-‚ - Health: pg_isready every 5s                   ‚
+ï¿½ postgres:16-pgvector                            ï¿½
+ï¿½ - Port: 5432 (internal only)                    ï¿½
+ï¿½ - Volume: lsc_postgres_data                     ï¿½
+ï¿½ - Health: pg_isready every 5s                   ï¿½
 
 
 
-‚ redis:7-alpine                                  ‚
-‚ - Port: 6379 (internal only)                    ‚
-‚ - Volume: lsc_redis_data                        ‚
-‚ - Health: redis-cli ping every 5s               ‚
+ï¿½ redis:7-alpine                                  ï¿½
+ï¿½ - Port: 6379 (internal only)                    ï¿½
+ï¿½ - Volume: lsc_redis_data                        ï¿½
+ï¿½ - Health: redis-cli ping every 5s               ï¿½
 
 
 
-‚ FastAPI Backend                                 ‚
-‚ - Port: 8000 (internal only)                    ‚
-‚ - Depends on: postgres, redis (healthy)         ‚
-‚ - Health: curl /health every 30s                ‚
-‚ - Environment: All from .env                    ‚
+ï¿½ FastAPI Backend                                 ï¿½
+ï¿½ - Port: 8000 (internal only)                    ï¿½
+ï¿½ - Depends on: postgres, redis (healthy)         ï¿½
+ï¿½ - Health: curl /health every 30s                ï¿½
+ï¿½ - Environment: All from .env                    ï¿½
 
 
 
-‚ React Frontend (Nginx)                          ‚
-‚ - Port: 80 (internal to nginx)                  ‚
-‚ - Serves: Static SPA + proxies /api  backend   ‚
-‚ - Health: curl / every 30s                      ‚
+ï¿½ React Frontend (Nginx)                          ï¿½
+ï¿½ - Port: 80 (internal to nginx)                  ï¿½
+ï¿½ - Serves: Static SPA + proxies /api  backend   ï¿½
+ï¿½ - Health: curl / every 30s                      ï¿½
 
 
 
-‚ Nginx Reverse Proxy                             ‚
-‚ - Port: 8080 (public HTTP)                      ‚
-‚ - Port: 8443 (public HTTPS)                     ‚
-‚ - Routes: /  frontend, /api/  backend         ‚
-‚ - SSL: Cloudflare (or local cert)               ‚
+ï¿½ Nginx Reverse Proxy                             ï¿½
+ï¿½ - Port: 8080 (public HTTP)                      ï¿½
+ï¿½ - Port: 8443 (public HTTPS)                     ï¿½
+ï¿½ - Routes: /  frontend, /api/  backend         ï¿½
+ï¿½ - SSL: Cloudflare (or local cert)               ï¿½
 
 ```
 
