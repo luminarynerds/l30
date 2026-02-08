@@ -15,7 +15,7 @@ from . import (
     cannabis_strains, card_applications, catalog, cipa_compliance, circulation,
     cohorts, community, compliance, consortiums, content_flags, database_subscriptions,
     edi, emergency_operations, emergency_routing, end_of_day, end_of_shift,
-    equipment, events, faq_chatbot, favorites, financial_reports, focus_time,
+    equipment, events, faq_chatbot, fair_scheduling, favorites, financial_reports, focus_time,
     genealogy, genealogy_research, gutenberg, homebound_applications, homebound_deliveries,
     homebound_reports, homebound_volunteers, indie_admin_advanced, indie_authors,
     indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
@@ -93,6 +93,7 @@ def register_staff_routers(app: FastAPI) -> None:
     app.include_router(tech_booking.router, prefix="/api/v1")
     app.include_router(staff_tech_booking.router, prefix="/api/v1")
     app.include_router(shift_swap.router, prefix="/api/v1")
+    app.include_router(fair_scheduling.router, prefix="/api/v1")
     app.include_router(staff_outreach.router, prefix="/api/v1")
 
 
