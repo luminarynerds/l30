@@ -1,3 +1,8 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Validation-Sync Report
+# Frontend files that consume this schema's constraints:
+#   - frontend/src/pages/StaffReviewResponsesPage.tsx  (content min_length/maxLength)
+# ──────────────────────────────────────────────────────────────────────────────
 """Pydantic schemas for review responses."""
 
 from datetime import datetime
