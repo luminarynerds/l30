@@ -26,7 +26,7 @@ from . import (
     legal, library_agents, lifecycle, link_health, linked_data, comic_cataloging, manga_cataloging,
     marketing, material_cost, meta_tags, monitoring, notifications,
     organization_features, outreach, partner_collaboration, patron_boundaries,
-    patron_communication, patron_segmentation, permissions, privacy, public_records,
+    patron_communication, patron_segmentation, permissions, postgres_search, privacy, public_records,
     publishers, reading, reading_lists_public, reading_minutes, reading_programs,
     releases, reports, review_responses, rfid, roles, rubrics,
     school_reading_partnerships, series_management, semantic_search, shift_swap, signage, sip2,
@@ -253,6 +253,7 @@ def register_content_routers(app: FastAPI) -> None:
     app.include_router(reports.router, prefix="/api/v1")
     app.include_router(review_responses.router, prefix="/api/v1")
     app.include_router(series_management.router, prefix="/api/v1")
+    app.include_router(postgres_search.router, prefix="/api/v1")
     app.include_router(semantic_search.router, prefix="/api/v1")
     app.include_router(signage.router, prefix="/api/v1")
     app.include_router(social_sharing.router, prefix="/api")
