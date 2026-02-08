@@ -16,7 +16,7 @@ from . import (
     cohorts, community, compliance, consortiums, content_flags, database_subscriptions,
     edi, emergency_operations, emergency_routing, end_of_day, end_of_shift,
     equipment, events, faq_chatbot, favorites, financial_reports, focus_time,
-    genealogy, gutenberg, homebound_applications, homebound_deliveries,
+    genealogy, genealogy_research, gutenberg, homebound_applications, homebound_deliveries,
     homebound_reports, homebound_volunteers, indie_admin_advanced, indie_authors,
     indie_author_dashboard, indie_catalog, indie_discovery, indie_ebooks,
     indie_lending, indie_marc, indie_reading_lists, indie_review, indie_royalties,
@@ -232,6 +232,7 @@ def register_content_routers(app: FastAPI) -> None:
     app.include_router(favorites.router, prefix="/api/v1")
     app.include_router(financial_reports.router, prefix="/api/v1")
     app.include_router(genealogy.router, prefix="/api/v1")
+    app.include_router(genealogy_research.router, prefix="/api/v1")
     app.include_router(lcsh.router, prefix="/api/v1")
     app.include_router(legal.router, prefix="/api/v1")
     app.include_router(lifecycle.router, prefix="/api/v1")
