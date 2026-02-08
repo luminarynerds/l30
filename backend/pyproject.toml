@@ -14,7 +14,7 @@ dependencies = [
     "PyJWT>=2.8.0",
     "passlib>=1.7.4",
     "bcrypt==4.0.1",  # Pinned: passlib 1.7.x incompatible with bcrypt>=4.1
-    "python-multipart>=0.0.6",
+    "python-multipart>=0.0.22",  # Security: Fix CVE-2026-24486 (path traversal vulnerability)
     "pydantic[email]>=2.5.3",
     "pydantic-settings>=2.1.0",
     "redis>=5.0.1",
