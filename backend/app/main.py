@@ -18,6 +18,7 @@ from .middleware.caching_headers import CachingHeadersMiddleware
 from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.memory_profiler import MemoryProfilerMiddleware
+from .middleware.rate_limit_middleware import CategoryRateLimitMiddleware
 from .services.scheduler_service import init_scheduler, shutdown_scheduler
 from .services.sip2.server import init_sip2_server, shutdown_sip2_server
 from .services.rfid_websocket import rfid_ws_manager
@@ -151,6 +152,18 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 # Configure all middleware (CORS, security headers, logging, etc.)
 configure_middleware(app)
+
+# Category-based rate limiting middleware (Redis-backed distributed tracking).
+# Classifies every endpoint into a category and enforces per-category,
+# per-IP limits using a sliding window stored in Redis sorted sets.
+if settings.rate_limit_enabled:
+    from .core.cache import get_redis
+    app.add_middleware(
+        CategoryRateLimitMiddleware,
+        redis_getter=get_redis,
+        enabled=True,
+    )
+    logger.info("Category-based rate limiting middleware enabled (Redis-backed)")
 
 # Caching headers middleware - adds Cache-Control headers for efficient caching
 app.add_middleware(CachingHeadersMiddleware)
