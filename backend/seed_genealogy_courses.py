@@ -11,6 +11,7 @@ from app.models.genealogy import GenealogyTrainingCourse, CourseLevel
 
 settings = get_settings()
 
+
 # Create engine
 async_engine = create_async_engine(settings.database_url)
 async_session_maker = async_sessionmaker(async_engine, class_=AsyncSession, expire_on_commit=False)
@@ -19,7 +20,7 @@ DEMO_COURSES = [
     {
         "title": "Getting Started with Genealogy",
         "description": "Learn the basics of family history research. Perfect for beginners, this course covers fundamental research techniques, where to find records, and how to organize your family tree.",
-        "difficulty_level": CourseLevel.beginner,
+        "difficulty_level": "beginner",
         "duration_minutes": 60,
         "next_session_day": "Saturday",
         "next_session_time": "10:00 AM",
@@ -52,7 +53,7 @@ DEMO_COURSES = [
     {
         "title": "Reading Census Records",
         "description": "Census records are goldmines for genealogists. Learn how to read, interpret, and extract valuable information from U.S. Census records across different decades.",
-        "difficulty_level": CourseLevel.beginner,
+        "difficulty_level": "beginner",
         "duration_minutes": 45,
         "next_session_day": "Wednesday",
         "next_session_time": "2:00 PM",
@@ -85,7 +86,7 @@ DEMO_COURSES = [
     {
         "title": "Vital Records & Vital Statistics",
         "description": "Master the use of birth, marriage, and death records. These vital records are essential for establishing direct lineage and building an accurate family tree.",
-        "difficulty_level": CourseLevel.beginner,
+        "difficulty_level": "beginner",
         "duration_minutes": 50,
         "next_session_day": "Thursday",
         "next_session_time": "6:00 PM",
@@ -118,7 +119,7 @@ DEMO_COURSES = [
     {
         "title": "Immigration Records and Ellis Island",
         "description": "Trace your immigrant ancestors. Learn how to find immigration records, passenger lists, and naturalization papers to discover your family's journey to America.",
-        "difficulty_level": CourseLevel.intermediate,
+        "difficulty_level": "intermediate",
         "duration_minutes": 75,
         "next_session_day": "Monday",
         "next_session_time": "1:00 PM",
@@ -151,7 +152,7 @@ DEMO_COURSES = [
     {
         "title": "DNA Testing and Genealogy",
         "description": "Understand DNA testing and how to use genetic results with genealogy research. Learn about DNA types, testing companies, and interpreting results.",
-        "difficulty_level": CourseLevel.intermediate,
+        "difficulty_level": "intermediate",
         "duration_minutes": 60,
         "next_session_day": "Saturday",
         "next_session_time": "1:00 PM",
@@ -184,7 +185,7 @@ DEMO_COURSES = [
     {
         "title": "Advanced Research Techniques",
         "description": "For experienced researchers looking to break through research brick walls. Learn advanced strategies, working with historical context, and proving relationships.",
-        "difficulty_level": CourseLevel.advanced,
+        "difficulty_level": "advanced",
         "duration_minutes": 90,
         "next_session_day": "Friday",
         "next_session_time": "7:00 PM",
@@ -217,7 +218,7 @@ DEMO_COURSES = [
     {
         "title": "Local Resources and Using the Library",
         "description": "Learn about our genealogy collection and how to use library resources for your research. Includes accessing databases, microfilm, and local history records.",
-        "difficulty_level": CourseLevel.beginner,
+        "difficulty_level": "beginner",
         "duration_minutes": 40,
         "next_session_day": "Tuesday",
         "next_session_time": "10:00 AM",
