@@ -1,14 +1,16 @@
 """
-Notification API endpoints for patron notification preferences
+Notification API endpoints for patron notification preferences and live notifications.
 """
 import logging
+from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.user import User
 from ...services.notification_service import notification_service
+from ...services.patron_notification_service import patron_notification_service
 from .auth import get_current_user
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
@@ -150,3 +152,125 @@ async def update_notification_preferences(
             "sms_event_reminder_hours": prefs.sms_event_reminder_hours,
         },
     }
+
+
+# ───────────────────────────────────────────────────────────
+# Patron Live Notifications (in-app feed)
+# ───────────────────────────────────────────────────────────
+
+
+def _serialize_notification(notification) -> dict:
+    """Serialize a PatronNotification for API response."""
+    return {
+        "id": notification.id,
+        "category": notification.category.value if notification.category else None,
+        "title": notification.title,
+        "message": notification.message,
+        "source_event_type": notification.source_event_type,
+        "related_loan_id": notification.related_loan_id,
+        "related_hold_id": notification.related_hold_id,
+        "related_fine_id": notification.related_fine_id,
+        "related_item_title": notification.related_item_title,
+        "is_read": notification.is_read,
+        "read_at": notification.read_at.isoformat() if notification.read_at else None,
+        "action_url": notification.action_url,
+        "action_label": notification.action_label,
+        "created_at": notification.created_at.isoformat() if notification.created_at else None,
+    }
+
+
+@router.get("/live")
+async def get_live_notifications(
+    unread_only: bool = Query(False, description="Only return unread notifications"),
+    category: Optional[str] = Query(None, description="Filter by category"),
+    limit: int = Query(50, ge=1, le=100, description="Max items to return"),
+    offset: int = Query(0, ge=0, description="Pagination offset"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get patron's live notification feed.
+
+    Returns in-app notifications generated from domain events such as
+    hold available, due date reminders, overdue notices, and fines.
+    """
+    notifications, total = await patron_notification_service.get_notifications(
+        patron_id=current_user.id,
+        db=db,
+        unread_only=unread_only,
+        category=category,
+        limit=limit,
+        offset=offset,
+    )
+
+    return {
+        "items": [_serialize_notification(n) for n in notifications],
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "has_more": (offset + limit) < total,
+    }
+
+
+@router.get("/live/unread-count")
+async def get_unread_notification_count(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get the count of unread notifications for the UI badge."""
+    count = await patron_notification_service.get_unread_count(
+        patron_id=current_user.id, db=db
+    )
+    return {"unread_count": count}
+
+
+@router.post("/live/{notification_id}/read")
+async def mark_notification_as_read(
+    notification_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a single notification as read."""
+    notification = await patron_notification_service.mark_as_read(
+        notification_id=notification_id,
+        patron_id=current_user.id,
+        db=db,
+    )
+    if not notification:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Notification not found",
+        )
+    return _serialize_notification(notification)
+
+
+@router.post("/live/read-all")
+async def mark_all_notifications_as_read(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark all unread notifications as read."""
+    count = await patron_notification_service.mark_all_as_read(
+        patron_id=current_user.id, db=db
+    )
+    return {"ok": True, "marked_read": count}
+
+
+@router.delete("/live/{notification_id}")
+async def dismiss_notification(
+    notification_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Dismiss a notification from the patron's feed."""
+    notification = await patron_notification_service.dismiss_notification(
+        notification_id=notification_id,
+        patron_id=current_user.id,
+        db=db,
+    )
+    if not notification:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Notification not found",
+        )
+    return {"ok": True, "message": "Notification dismissed"}
