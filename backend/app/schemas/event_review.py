@@ -1,3 +1,9 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Validation-Sync Report
+# Frontend files that consume this schema's constraints:
+#   - frontend/src/components/EventReviewForm.tsx       (currently disabled; review form)
+#   - frontend/src/pages/StaffReviewResponsesPage.tsx   (event review display/moderation)
+# ──────────────────────────────────────────────────────────────────────────────
 """Schemas for Event Review endpoints."""
 
 from datetime import datetime

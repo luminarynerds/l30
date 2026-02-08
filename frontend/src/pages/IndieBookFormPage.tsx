@@ -631,8 +631,8 @@ export default function IndieBookFormPage(): React.ReactElement {
       toast.error('Title must be at least 2 characters long. Please add a bit more.')
       return
     }
-    if (trimmedTitle.length > 200) {
-      toast.error('Title must be less than 200 characters. Try shortening it a bit.')
+    if (trimmedTitle.length > 500) {
+      toast.error('Title must be less than 500 characters. Try shortening it a bit.')
       return
     }
 
@@ -642,12 +642,12 @@ export default function IndieBookFormPage(): React.ReactElement {
       toast.error('Please enter a description for your book. This helps readers understand what your book is about.')
       return
     }
-    if (trimmedDescription.length < 20) {
-      toast.error('Description needs at least 20 characters. Help readers learn more about your book!')
+    if (trimmedDescription.length < 50) {
+      toast.error('Description needs at least 50 characters. Help readers learn more about your book!')
       return
     }
-    if (trimmedDescription.length > 5000) {
-      toast.error('Description is too long (maximum 5000 characters). Try trimming it down.')
+    if (trimmedDescription.length > 10000) {
+      toast.error('Description is too long (maximum 10000 characters). Try trimming it down.')
       return
     }
 
@@ -907,15 +907,15 @@ export default function IndieBookFormPage(): React.ReactElement {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             disabled={!canEdit}
-            maxLength={200}
+            maxLength={500}
             className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
             placeholder="Your book's title"
           />
           <p className={clsx(
             "text-xs mt-1",
-            title.length > 180 ? "text-amber-600" : "text-lsc-dark/70 dark:text-lsc-cream/70"
+            title.length > 450 ? "text-amber-600" : "text-lsc-dark/70 dark:text-lsc-cream/70"
           )}>
-            {title.length}/200 characters
+            {title.length}/500 characters
           </p>
         </div>
 
@@ -930,19 +930,19 @@ export default function IndieBookFormPage(): React.ReactElement {
             onChange={(e) => setDescription(e.target.value)}
             disabled={!canEdit}
             rows={4}
-            maxLength={5000}
+            maxLength={10000}
             className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
             placeholder="Tell potential readers what your book is about..."
           />
           <div className="flex justify-between mt-1">
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-              A good description helps readers find and choose your book. Min 20 characters.
+              A good description helps readers find and choose your book. Min 50 characters.
             </p>
             <p className={clsx(
               "text-xs",
-              description.length > 4500 ? "text-amber-600" : "text-lsc-dark/70 dark:text-lsc-cream/70"
+              description.length > 9000 ? "text-amber-600" : "text-lsc-dark/70 dark:text-lsc-cream/70"
             )}>
-              {description.length}/5000
+              {description.length}/10000
             </p>
           </div>
         </div>
@@ -1278,7 +1278,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                     value={totalCopies}
                     onChange={(e) => setTotalCopies(Number(e.target.value))}
                     min={1}
-                    max={20}
+                    max={100}
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -1295,8 +1295,8 @@ export default function IndieBookFormPage(): React.ReactElement {
                     id="borrow-days"
                     value={borrowDays}
                     onChange={(e) => setBorrowDays(Number(e.target.value))}
-                    min={7}
-                    max={30}
+                    min={1}
+                    max={60}
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>

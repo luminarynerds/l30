@@ -75,8 +75,8 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
   const validateField = (name: string, value: string | boolean): string | undefined => {
     switch (name) {
       case 'title':
-        if (typeof value === 'string' && value.trim().length < 3) {
-          return 'Title must be at least 3 characters'
+        if (typeof value === 'string' && value.trim().length < 1) {
+          return 'Title is required'
         }
         break
       case 'start_time':
@@ -211,6 +211,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
           onBlur={handleBlur}
           aria-invalid={touched.title && !!errors.title}
           aria-describedby={touched.title && errors.title ? 'title-error' : undefined}
+          maxLength={500}
           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           placeholder="Story Time for Kids"
         />
@@ -234,6 +235,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
           rows={4}
           value={formData.description}
           onChange={handleChange}
+          maxLength={10000}
           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           placeholder="Event details and what to expect..."
         />
@@ -307,6 +309,7 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
           name="location"
           value={formData.location}
           onChange={handleChange}
+          maxLength={500}
           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           placeholder="Main Reading Room"
         />
