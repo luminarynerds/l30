@@ -191,7 +191,7 @@ export * from './pto-api'
 
 // ==================== Default Export Helper ====================
 
-import { getAccessToken } from '../utils/tokenStore'
+import { getAccessToken } from '@/utils/tokenStore'
 
 /**
  * Simple API helper that automatically includes the access token from memory.

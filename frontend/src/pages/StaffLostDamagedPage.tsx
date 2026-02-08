@@ -1507,7 +1507,8 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Priority: P{entry.priority}</p>
                           </div>
                         </label>
-                      ))})()}
+                      ))
+                      })()}
                     </div>
                     <div className="space-y-4">
                       <div>
@@ -1562,7 +1563,6 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     {bulkAssignMutation.isPending ? "Processing..." : `Assign ${selectedMendingItems.length} Items`}
                   </button>
                 </div>
-              </div>
             </Modal>
           )}
         </section>

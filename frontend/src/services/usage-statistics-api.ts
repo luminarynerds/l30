@@ -3,7 +3,7 @@
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
-import { getAccessToken } from '../utils/tokenStore'
+import { getAccessToken } from '@/utils/tokenStore'
 
 const API_BASE = "/api/v1/usage-statistics"
 

@@ -179,11 +179,11 @@ export async function getFineStats(): Promise<FineStats> {
 }
 
 /**
- * Get popular items
+ * Get popular items from reports
  * @param params Optional parameters: days (time period to analyze), limit (max items to return)
  * @returns List of most popular items with checkout counts
  */
-export async function getPopularItems(params?: PopularItemsParams): Promise<PopularItem[]> {
+export async function getPopularItemsFromReports(params?: PopularItemsParams): Promise<PopularItem[]> {
   const token = getAccessToken()
   const query = buildQueryString(params)
   try {
@@ -217,11 +217,11 @@ export async function getOverdueItems(params?: OverdueItemsParams): Promise<Over
 }
 
 /**
- * Get circulation trends
+ * Get circulation trends from reports
  * @param params Optional parameters: days (time period to analyze), comparison options
  * @returns Historical trend data for checkouts over time
  */
-export async function getCirculationTrends(params?: CirculationTrendsParams): Promise<TrendDataPoint[]> {
+export async function getCirculationTrendsFromReports(params?: CirculationTrendsParams): Promise<TrendDataPoint[]> {
   const token = getAccessToken()
   const query = buildQueryString(params)
   try {

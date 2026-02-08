@@ -5,7 +5,7 @@
  * offline mode, data synchronization, emergency communications, and recovery procedures.
  */
 
-import { apiClient } from "./api-client";
+import { api } from "@/api/client";
 
 // ============ TYPES ============
 
@@ -288,14 +288,14 @@ export const offlineModeAPI = {
   async activateOfflineMode(
     data: OfflineModeCreate
   ): Promise<OfflineModeResponse> {
-    return apiClient.post("/emergency-operations/offline-mode/activate", data);
+    return api.post("/emergency-operations/offline-mode/activate", data);
   },
 
   /**
    * Deactivate offline mode and prepare for synchronization
    */
   async deactivateOfflineMode(modeId: number): Promise<OfflineModeResponse> {
-    return apiClient.post(
+    return api.post(
       `/emergency-operations/offline-mode/${modeId}/deactivate`,
       {}
     );
@@ -305,7 +305,7 @@ export const offlineModeAPI = {
    * Get current offline mode status
    */
   async getOfflineModeStatus(): Promise<OfflineModeStatus> {
-    return apiClient.get("/emergency-operations/offline-mode/status");
+    return api.get("/emergency-operations/offline-mode/status");
   },
 };
 
@@ -316,7 +316,7 @@ export const paperBackupAPI = {
    * Create a paper backup form template
    */
   async createPaperForm(data: PaperFormCreate): Promise<any> {
-    return apiClient.post("/emergency-operations/paper-forms", data);
+    return api.post("/emergency-operations/paper-forms", data);
   },
 
   /**
@@ -325,7 +325,7 @@ export const paperBackupAPI = {
   async submitPaperForm(
     data: PaperSubmissionCreate
   ): Promise<PaperSubmissionResponse> {
-    return apiClient.post("/emergency-operations/paper-submissions", data);
+    return api.post("/emergency-operations/paper-submissions", data);
   },
 
   /**
@@ -338,7 +338,7 @@ export const paperBackupAPI = {
     const params = new URLSearchParams();
     if (formType) params.append("form_type", formType);
     if (limit) params.append("limit", limit.toString());
-    return apiClient.get(
+    return api.get(
       `/emergency-operations/paper-submissions/pending?${params}`
     );
   },
@@ -351,7 +351,7 @@ export const dataSyncAPI = {
    * Queue an item for synchronization
    */
   async queueSyncItem(data: DataSyncItemCreate): Promise<DataSyncItemResponse> {
-    return apiClient.post("/emergency-operations/sync-queue", data);
+    return api.post("/emergency-operations/sync-queue", data);
   },
 
   /**
@@ -364,14 +364,14 @@ export const dataSyncAPI = {
     const params = new URLSearchParams();
     if (entityType) params.append("entity_type", entityType);
     if (limit) params.append("limit", limit.toString());
-    return apiClient.get(`/emergency-operations/sync-queue/pending?${params}`);
+    return api.get(`/emergency-operations/sync-queue/pending?${params}`);
   },
 
   /**
    * Mark synchronization item as complete
    */
   async markSyncComplete(itemId: number): Promise<DataSyncItemResponse> {
-    return apiClient.post(
+    return api.post(
       `/emergency-operations/sync-queue/${itemId}/complete`,
       {}
     );
@@ -381,7 +381,7 @@ export const dataSyncAPI = {
    * Get synchronization statistics
    */
   async getSyncStatistics(): Promise<SyncStatistics> {
-    return apiClient.get("/emergency-operations/sync-statistics");
+    return api.get("/emergency-operations/sync-statistics");
   },
 };
 
@@ -392,7 +392,7 @@ export const emergencyContactAPI = {
    * Create an emergency contact cascade
    */
   async createCascade(data: CascadeCreate): Promise<CascadeResponse> {
-    return apiClient.post("/emergency-operations/cascades", data);
+    return api.post("/emergency-operations/cascades", data);
   },
 
   /**
@@ -402,7 +402,7 @@ export const emergencyContactAPI = {
     cascadeId: number,
     data: CascadeContactCreate
   ): Promise<any> {
-    return apiClient.post(
+    return api.post(
       `/emergency-operations/cascades/${cascadeId}/contacts`,
       data
     );
@@ -415,7 +415,7 @@ export const emergencyContactAPI = {
     cascadeId: number,
     triggerReason: string
   ): Promise<CascadeExecutionResponse> {
-    return apiClient.post(
+    return api.post(
       `/emergency-operations/cascades/${cascadeId}/execute`,
       { trigger_reason: triggerReason }
     );
@@ -425,7 +425,7 @@ export const emergencyContactAPI = {
    * Get active emergency contact cascades
    */
   async getActiveCascades(): Promise<CascadeResponse[]> {
-    return apiClient.get("/emergency-operations/cascades");
+    return api.get("/emergency-operations/cascades");
   },
 };
 
@@ -436,7 +436,7 @@ export const buildingClosureAPI = {
    * Create a building closure record
    */
   async createClosure(data: ClosureCreate): Promise<ClosureResponse> {
-    return apiClient.post("/emergency-operations/closures", data);
+    return api.post("/emergency-operations/closures", data);
   },
 
   /**
@@ -446,7 +446,7 @@ export const buildingClosureAPI = {
     closureId: number,
     message: string
   ): Promise<ClosureResponse> {
-    return apiClient.post(
+    return api.post(
       `/emergency-operations/closures/${closureId}/notify`,
       { message }
     );
@@ -456,7 +456,7 @@ export const buildingClosureAPI = {
    * Get active building closures
    */
   async getActiveClosures(): Promise<ClosureResponse[]> {
-    return apiClient.get("/emergency-operations/closures/active");
+    return api.get("/emergency-operations/closures/active");
   },
 };
 
@@ -469,7 +469,7 @@ export const serviceContinuityAPI = {
   async createServicePriority(
     data: ServicePriorityCreate
   ): Promise<ServicePriorityResponse> {
-    return apiClient.post("/emergency-operations/service-priorities", data);
+    return api.post("/emergency-operations/service-priorities", data);
   },
 
   /**
@@ -478,7 +478,7 @@ export const serviceContinuityAPI = {
   async getServicesByPriority(
     priority: string
   ): Promise<ServicePriorityResponse[]> {
-    return apiClient.get(
+    return api.get(
       `/emergency-operations/service-priorities/${priority}`
     );
   },
@@ -491,7 +491,7 @@ export const collectionRecoveryAPI = {
    * Create a collection recovery project
    */
   async createProject(data: ProjectCreate): Promise<ProjectResponse> {
-    return apiClient.post("/emergency-operations/recovery-projects", data);
+    return api.post("/emergency-operations/recovery-projects", data);
   },
 
   /**
@@ -501,7 +501,7 @@ export const collectionRecoveryAPI = {
     projectId: number,
     data: DamagedItemCreate
   ): Promise<any> {
-    return apiClient.post(
+    return api.post(
       `/emergency-operations/recovery-projects/${projectId}/damaged-items`,
       data
     );
@@ -513,7 +513,7 @@ export const collectionRecoveryAPI = {
   async getRecoveryStatistics(
     projectId: number
   ): Promise<RecoveryStatistics> {
-    return apiClient.get(
+    return api.get(
       `/emergency-operations/recovery-projects/${projectId}/statistics`
     );
   },
@@ -526,7 +526,7 @@ export const communityResourceHubAPI = {
    * Create a community resource hub
    */
   async createHub(data: HubCreate): Promise<HubResponse> {
-    return apiClient.post("/emergency-operations/community-hubs", data);
+    return api.post("/emergency-operations/community-hubs", data);
   },
 
   /**
@@ -536,7 +536,7 @@ export const communityResourceHubAPI = {
     hubId: number,
     data: HubActivationRequest
   ): Promise<HubResponse> {
-    return apiClient.post(
+    return api.post(
       `/emergency-operations/community-hubs/${hubId}/activate`,
       data
     );
@@ -546,7 +546,7 @@ export const communityResourceHubAPI = {
    * Deactivate a community resource hub
    */
   async deactivateHub(hubId: number): Promise<HubResponse> {
-    return apiClient.post(
+    return api.post(
       `/emergency-operations/community-hubs/${hubId}/deactivate`,
       {}
     );
@@ -556,7 +556,7 @@ export const communityResourceHubAPI = {
    * Get active community resource hubs
    */
   async getActiveHubs(): Promise<HubResponse[]> {
-    return apiClient.get("/emergency-operations/community-hubs/active");
+    return api.get("/emergency-operations/community-hubs/active");
   },
 };
 

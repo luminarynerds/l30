@@ -186,7 +186,7 @@ export async function getMyDownloads(
   return fetchApi<GutenbergDownload[]>(`/gutenberg/downloads${query}`, { token })
 }
 
-export async function addFavorite(
+async function addFavoriteGutenberg(
   token: string,
   bookId: number,
   notes?: string
@@ -198,7 +198,7 @@ export async function addFavorite(
   })
 }
 
-export async function removeFavorite(
+async function removeFavoriteGutenberg(
   token: string,
   bookId: number
 ): Promise<{ ok: boolean; message: string }> {
@@ -208,13 +208,17 @@ export async function removeFavorite(
   })
 }
 
-export async function getMyFavorites(
+export { addFavoriteGutenberg, removeFavoriteGutenberg }
+
+async function getMyFavoritesGutenberg(
   token: string,
   limit?: number
 ): Promise<GutenbergFavorite[]> {
   const query = limit ? `?limit=${limit}` : ''
   return fetchApi<GutenbergFavorite[]>(`/gutenberg/favorites${query}`, { token })
 }
+
+export { getMyFavoritesGutenberg }
 
 export async function getPatronDashboard(
   token: string

@@ -36,7 +36,7 @@ import { useAuth } from '../contexts/AuthContext'
 import {
   getDashboard,
   getSubscriptions,
-  getVendors,
+  getDatabaseVendors,
   getProxyConfigs,
   deleteSubscription,
   getCategoryDisplayName,
