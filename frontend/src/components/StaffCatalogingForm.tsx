@@ -143,7 +143,7 @@ export default function StaffCatalogingForm({
                 className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 required
                 aria-required="true"
-                maxLength={255}
+                maxLength={500}
               />
             </div>
 
@@ -209,7 +209,7 @@ export default function StaffCatalogingForm({
                     value={formData.author}
                     onChange={onChange}
                     className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-                    maxLength={200}
+                    maxLength={255}
                   />
                 </div>
 
@@ -268,7 +268,7 @@ export default function StaffCatalogingForm({
                   rows={3}
                   className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   placeholder="Brief description of the item..."
-                  maxLength={2000}
+                  maxLength={10000}
                 />
               </div>
             </div>
@@ -294,7 +294,7 @@ export default function StaffCatalogingForm({
                     onChange={onChange}
                     className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                     placeholder="e.g., Shelf A3, Section Fiction"
-                    maxLength={100}
+                    maxLength={500}
                   />
                 </div>
 
@@ -325,7 +325,7 @@ export default function StaffCatalogingForm({
                   onChange={onChange}
                   className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   placeholder="e.g., Fiction, Mystery, Thriller"
-                  maxLength={500}
+                  maxLength={1000}
                 />
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Separate multiple subjects with commas

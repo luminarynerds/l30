@@ -1,3 +1,8 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Validation-Sync Report
+# Frontend files that consume this schema's constraints:
+#   - frontend/src/components/EventForm.tsx  (title min_length/maxLength, description maxLength, location maxLength, max_attendees min)
+# ──────────────────────────────────────────────────────────────────────────────
 from datetime import datetime, timezone
 from typing import List, Optional
 

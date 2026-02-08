@@ -1,3 +1,10 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Validation-Sync Report
+# Frontend files that consume this schema's constraints:
+#   - frontend/src/utils/inputLimits.ts             (TITLE_MAX, AUTHOR_MAX, ISBN_MAX, PUBLISHER_MAX, DESCRIPTION_MAX, SUBJECTS_MAX, BARCODE_MAX, LOCATION_MAX, COVER_URL_MAX, SEARCH_QUERY_MAX)
+#   - frontend/src/components/StaffCatalogingForm.tsx (title, author, isbn, publisher, description, location, barcode, subjects maxLength)
+#   - frontend/src/pages/CatalogPage.tsx             (search query maxLength)
+# ──────────────────────────────────────────────────────────────────────────────
 from datetime import datetime
 
 from pydantic import BaseModel, Field

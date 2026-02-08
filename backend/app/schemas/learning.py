@@ -1,3 +1,8 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Validation-Sync Report
+# Frontend files that consume this schema's constraints:
+#   - frontend/src/pages/AdminCourseFormPage.tsx  (title maxLength, quiz_passing_threshold min/max)
+# ──────────────────────────────────────────────────────────────────────────────
 from datetime import datetime
 from enum import Enum
 from typing import Any, List, Optional
