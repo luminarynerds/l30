@@ -1,0 +1,70 @@
+import React from 'react'
+import { Loader2, AlertCircle } from 'lucide-react'
+import { AdminLayout } from '../admin/AdminLayout'
+
+interface AdminShellProps {
+  title: string
+  subtitle?: string
+  icon?: React.ReactNode
+  actions?: React.ReactNode
+  loading?: boolean
+  error?: string | null
+  children: React.ReactNode
+  maxWidth?: string
+}
+
+export function AdminShell({
+  title,
+  subtitle,
+  icon,
+  actions,
+  loading = false,
+  error = null,
+  children,
+  maxWidth = 'max-w-7xl',
+}: AdminShellProps) {
+  if (loading) {
+    return (
+      <AdminLayout title={title}>
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange" />
+        </div>
+      </AdminLayout>
+    )
+  }
+
+  return (
+    <AdminLayout title={title}>
+      <div className={`${maxWidth} mx-auto px-4 sm:px-6 lg:px-8 py-6`}>
+        {(icon || subtitle || actions) && (
+          <div className="mb-8">
+            <div className="flex items-center justify-between">
+              <div>
+                {icon && (
+                  <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+                    {icon}
+                    {title}
+                  </h1>
+                )}
+                {subtitle && (
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+              {actions && <div className="flex items-center gap-2">{actions}</div>}
+            </div>
+          </div>
+        )}
+        {error ? (
+          <div className="flex flex-col items-center justify-center h-64 gap-4">
+            <AlertCircle className="h-8 w-8 text-red-500" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{error}</p>
+          </div>
+        ) : (
+          children
+        )}
+      </div>
+    </AdminLayout>
+  )
+}

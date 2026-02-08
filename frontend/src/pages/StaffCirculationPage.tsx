@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffShell } from "../components/shells"
 import { searchPatrons, getPatronCheckouts, staffCheckoutItem, staffCheckinItem, renewAllEligible, Patron, PatronCheckout } from "../api/api"
 import { Search, User, Book, Calendar, AlertTriangle, Loader2, X, CreditCard, Mail, Phone, Keyboard, CheckCircle2, Barcode } from "lucide-react"
 import toast from "react-hot-toast"
@@ -236,26 +236,22 @@ export default function StaffCirculationPage(): React.ReactElement {
     enabled: !showShortcutsHelp,
   })
 
-  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
-  if (!user || user.role === "PATRON") return <></>
-
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-4 md:gap-6">
-        <StaffSidebar activeTab="circulation" />
-        <section className="flex-1 min-w-0 space-y-4 md:space-y-6">
-          <div className="flex items-center justify-between">
-            <h1 className="text-xl md:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Circulation Desk</h1>
-            <button
-              onClick={() => setShowShortcutsHelp(true)}
-              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
-              aria-label="Show keyboard shortcuts"
-            >
-              <Keyboard className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Shortcuts</span>
-              <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">?</kbd>
-            </button>
-          </div>
+    <StaffShell
+      activeTab="circulation"
+      title="Circulation Desk"
+      actions={
+        <button
+          onClick={() => setShowShortcutsHelp(true)}
+          className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
+          aria-label="Show keyboard shortcuts"
+        >
+          <Keyboard className="w-4 h-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Shortcuts</span>
+          <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">?</kbd>
+        </button>
+      }
+    >
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
             <div className="space-y-4 md:space-y-6">
@@ -400,14 +396,11 @@ export default function StaffCirculationPage(): React.ReactElement {
               )}
             </div>
           </div>
-        </section>
-      </div>
-
       {/* Keyboard Shortcuts Help Modal */}
       <KeyboardShortcutsHelpModal
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}
       />
-    </div>
+    </StaffShell>
   )
 }
