@@ -20,7 +20,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SystemType(str, Enum, TimestampMixin):
+class SystemType(str, Enum):
     """Type of building security system"""
     CAMERA = "camera"
     DOOR_LOCK = "door_lock"

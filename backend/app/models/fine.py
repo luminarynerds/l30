@@ -11,7 +11,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class FineStatus(str, Enum, TimestampMixin):
+class FineStatus(str, Enum):
     unpaid = "unpaid"
     paid = "paid"
     waived = "waived"

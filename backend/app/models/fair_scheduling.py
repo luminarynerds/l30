@@ -31,7 +31,7 @@ from app.core.database import Base
 # ENUMS
 # =============================================================================
 
-class ScheduleGenerationStatus(str, enum.Enum, TimestampMixin):
+class ScheduleGenerationStatus(str, enum.Enum):
     """Status of a constraint-solver schedule generation run."""
     PENDING = "pending"
     RUNNING = "running"
@@ -263,7 +263,6 @@ class LearnedPreference(Base):
         UniqueConstraint(
             "staff_id", "preference_category", "preference_value",
             name="uq_learned_pref_staff_cat_val"
-        ),
     )
 
 

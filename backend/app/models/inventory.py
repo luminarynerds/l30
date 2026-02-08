@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class ItemCondition(str, enum.Enum, TimestampMixin):
+class ItemCondition(str, enum.Enum):
     NEW = "new"
     GOOD = "good"
     FAIR = "fair"
@@ -54,7 +54,6 @@ class ItemCopy(Base):
     __table_args__ = (
         UniqueConstraint(
             "catalog_item_id", "copy_number", name="uq_item_copy_catalog_copy_number"
-        ),
     )
 
     id = Column(Integer, primary_key=True, index=True)

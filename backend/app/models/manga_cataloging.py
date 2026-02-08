@@ -77,7 +77,6 @@ class MangaCatalogingTemplate(Base, TimestampMixin):
     auto_fetch_cover = Column(Boolean, default=True)
     auto_populate_series_info = Column(Boolean, default=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships

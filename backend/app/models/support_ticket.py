@@ -13,7 +13,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class SupportTicketStatus(str, Enum, TimestampMixin):
+class SupportTicketStatus(str, Enum):
     """Status of a support ticket"""
 
     OPEN = "open"

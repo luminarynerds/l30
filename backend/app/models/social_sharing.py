@@ -11,7 +11,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SharePlatform(str, Enum, TimestampMixin):
+class SharePlatform(str, Enum):
     """Social media platforms for sharing."""
     facebook = "facebook"
     twitter = "twitter"

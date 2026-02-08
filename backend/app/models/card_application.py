@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class CardApplicationStatus(str, Enum, TimestampMixin):
+class CardApplicationStatus(str, Enum):
     """Status of library card application."""
     pending = "pending"
     under_review = "under_review"
@@ -34,7 +34,6 @@ class LibraryCardApplication(Base):
     # Applicant information (stored even if user doesn't exist yet)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True, index=True
     )
 
     # Application details
@@ -59,14 +58,12 @@ class LibraryCardApplication(Base):
     status = Column(
         SQLEnum(CardApplicationStatus, name="cardapplicationstatus", create_type=False),
         default=CardApplicationStatus.pending,
-        nullable=False
     )
 
     # Processing information
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
     reviewed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)
@@ -75,7 +72,6 @@ class LibraryCardApplication(Base):
     # Generated card number (assigned upon approval)
     assigned_card_number = Column(String(50), nullable=True, unique=True, index=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="card_applications")

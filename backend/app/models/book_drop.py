@@ -27,7 +27,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class BookDropStatus(str, enum.Enum, TimestampMixin):
+class BookDropStatus(str, enum.Enum):
     """Status of a book drop location"""
     ACTIVE = "active"
     INACTIVE = "inactive"
@@ -394,7 +394,6 @@ class CheckInStatistic(Base):
         UniqueConstraint(
             "date", "hour", "branch_location", "book_drop_id",
             name="uq_checkin_stats_date_hour_location"
-        ),
         Index("ix_checkin_stats_date_branch", "date", "branch_location"),
     )
 

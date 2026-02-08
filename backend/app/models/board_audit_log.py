@@ -24,7 +24,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class BoardAuditAction(str, Enum, TimestampMixin):
+class BoardAuditAction(str, Enum):
     """Types of board governance actions that can be logged in the audit trail."""
 
     # Meeting actions
@@ -131,7 +131,6 @@ class BoardAuditLog(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -148,7 +147,6 @@ class BoardAuditLog(Base):
     meeting_id = Column(
         Integer,
         ForeignKey("board_meetings.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -170,7 +168,6 @@ class BoardAuditLog(Base):
     # Additional notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True)
 
     # Relationships
     user = relationship(

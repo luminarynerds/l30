@@ -24,7 +24,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ConfidentialityStrength(str, Enum, TimestampMixin):
+class ConfidentialityStrength(str, Enum):
     """
     Classification of state confidentiality law strength.
 
@@ -176,7 +176,6 @@ class StateComplianceConfig(Base):
     last_reviewed_at = Column(DateTime(timezone=True), nullable=True)
     last_reviewed_by_id = Column(Integer, nullable=True)
 
-    # Audit fields, server_default=func.now()), onupdate=func.now())
 
 
 class StateConfidentialityException(Base):

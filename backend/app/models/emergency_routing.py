@@ -25,7 +25,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class BuildingStatus(str, Enum, TimestampMixin):
+class BuildingStatus(str, Enum):
     """Building operational status."""
     OPEN = "open"                    # Building is open and staffed
     CLOSING = "closing"              # Building closing procedures in progress
@@ -106,7 +106,6 @@ class BuildingStatusLog(Base):
     # Timestamps,
         server_default=func.now(),
         index=True
-    ),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -189,7 +188,6 @@ class EmergencyIncident(Base):
     # Timeline tracking,
         server_default=func.now(),
         index=True
-    ),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -410,7 +408,6 @@ class IncidentFollowUp(Base):
     # Timestamps,
         server_default=func.now(),
         index=True
-    ),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -461,7 +458,6 @@ class SystemSecurityCheck(Base):
     # Timestamps,
         server_default=func.now(),
         index=True
-    ),
         server_default=func.now(),
         onupdate=func.now()
     )

@@ -15,7 +15,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class FocusTimeStatus(str, Enum, TimestampMixin):
+class FocusTimeStatus(str, Enum):
     """Status of focus time blocks"""
     PENDING_APPROVAL = "pending_approval"
     APPROVED = "approved"
@@ -95,7 +95,7 @@ class FocusTimeBlock(Base):
     batch_notifications = Column(Boolean, default=True)
     notification_method = Column(String(50), nullable=True)  # email, sms, slack, etc.
 
-    # Timestamps, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Timestamps
     cancelled_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
 
@@ -172,7 +172,6 @@ class FocusTimeOverride(Base):
     resolved_at = Column(DateTime, nullable=True)
     resolution_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
     focus_block = relationship("FocusTimeBlock", back_populates="overrides")
@@ -245,7 +244,7 @@ class FocusTimeSettings(Base):
     notification_reminder_minutes = Column(Integer, default=15)
     batch_notification_interval_minutes = Column(Integer, default=30)
 
-    # Timestamps, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Timestamps
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet

@@ -31,7 +31,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class StrainType(str, Enum, TimestampMixin):
+class StrainType(str, Enum):
     """Cannabis strain types based on dominant characteristics."""
     INDICA = "indica"
     SATIVA = "sativa"

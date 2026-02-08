@@ -47,7 +47,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class WorkType(str, Enum, TimestampMixin):
+class WorkType(str, Enum):
     """BIBFRAME Work types based on RDA content types."""
     text = "text"
     cartographic_dataset = "cartographic_dataset"

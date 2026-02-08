@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AnnouncementPriority(str, Enum, TimestampMixin):
+class AnnouncementPriority(str, Enum):
     """Priority levels for announcements."""
 
     NORMAL = "normal"
@@ -59,8 +59,6 @@ class Announcement(Base):
     # Targeting (optional)
     target_audience = Column(String(50), nullable=True)  # all, staff, patrons, students
 
-    # Audit fields, server_default=func.now(), nullable=False
-    ),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,

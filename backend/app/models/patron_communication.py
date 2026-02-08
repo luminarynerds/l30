@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class NoteCategory(str, Enum, TimestampMixin):
+class NoteCategory(str, Enum):
     """Categories for staff notes on patron accounts"""
 
     GENERAL = "general"

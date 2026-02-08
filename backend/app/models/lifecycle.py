@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class LifecycleEventType(str, enum.Enum, TimestampMixin):
+class LifecycleEventType(str, enum.Enum):
     """Types of lifecycle events for items"""
 
     # Acquisition events
@@ -82,7 +82,6 @@ class ItemLifecycleEvent(Base):
     event_type = Column(
         SQLEnum(
             LifecycleEventType, name="lifecycle_event_type_enum", native_enum=False
-        ),
         nullable=False,
         index=True,
     )

@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class FlagType(str, Enum, TimestampMixin):
+class FlagType(str, Enum):
     """Types of content flags detected by AI."""
     SPAM = "SPAM"
     HATE_SPEECH = "HATE_SPEECH"
@@ -53,18 +53,15 @@ class ContentFlag(Base):
     # Flag information
     flag_type = Column(
         SQLEnum(FlagType, name="flagtype", create_type=False),
-        nullable=False,
         index=True
     )
     confidence_score = Column(
         Integer,
-        nullable=False,
         index=True,
         comment="0-100 confidence score. Flag if > 70"
     )
     analysis_details = Column(
         JSON,
-        nullable=True,
         comment="Detailed analysis results from content flagging service"
     )
 
@@ -72,7 +69,6 @@ class ContentFlag(Base):
     status = Column(
         SQLEnum(FlagStatus, name="flagstatus", create_type=False),
         default=FlagStatus.PENDING,
-        nullable=False,
         index=True
     )
     resolved_by = Column(String(255), nullable=True, index=True)  # Staff email
@@ -82,12 +78,10 @@ class ContentFlag(Base):
     # Staff feedback for model improvement
     is_correct_flag = Column(
         Boolean,
-        nullable=True,
         comment="Whether staff confirmed this flag was correct"
     )
     staff_feedback = Column(
         Text,
-        nullable=True,
         comment="Staff notes for AI model improvement"
     )
 
@@ -124,24 +118,20 @@ class FlagAnalysisResult(Base):
     content_flag_id = Column(
         Integer,
         ForeignKey("content_flags.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
     # Category information
     flag_category = Column(
         SQLEnum(FlagType, name="flagtype", create_type=False),
-        nullable=False,
         index=True
     )
     category_score = Column(
         Integer,
-        nullable=False,
         comment="0-100 score for this specific category"
     )
     evidence = Column(
         JSON,
-        nullable=True,
         comment="Detailed evidence for this category (patterns found, keywords, etc.)"
     )
 

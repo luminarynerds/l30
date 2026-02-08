@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class CheckoutStatus(str, Enum, TimestampMixin):
+class CheckoutStatus(str, Enum):
     active = "active"
     returned = "returned"
     overdue = "overdue"
@@ -85,7 +85,6 @@ class Checkout(Base):
             "item_id",
             unique=True,
             postgresql_where=text("status = 'active'"),
-        ),
         # Composite index for user's checkouts by status (GET /checkouts, patron queries)
         Index("ix_checkouts_user_status", "user_id", "status"),
         # Composite index for overdue detection queries (due_date + status)
@@ -138,7 +137,6 @@ class Hold(Base):
             "item_id",
             unique=True,
             postgresql_where=text("status IN ('pending', 'ready')"),
-        ),
         # Composite index for holds by user (GET /holds queries)
         Index("ix_holds_user_status", "user_id", "status"),
         # Composite index for item hold queue queries (item_id + status + position)

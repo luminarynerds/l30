@@ -32,7 +32,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class ReportStatus(str, enum.Enum, TimestampMixin):
+class ReportStatus(str, enum.Enum):
     """Status of annual report generation and submission."""
     DRAFT = "draft"
     GENERATED = "generated"
@@ -321,7 +321,6 @@ class AnnualReport(Base):
     last_modified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     last_modified_at = Column(DateTime(timezone=True), onupdate=func.now())
 
-    # Standard metadata, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # =======================
     # RELATIONSHIPS

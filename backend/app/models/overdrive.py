@@ -32,7 +32,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class OverDriveCheckoutStatus(str, Enum, TimestampMixin):
+class OverDriveCheckoutStatus(str, Enum):
     """Status of an OverDrive checkout."""
     active = "active"
     returned = "returned"
@@ -88,14 +88,12 @@ class OverDriveCheckout(Base):
     cover_url = Column(String(500), nullable=True)
     format = Column(
         SQLEnum(OverDriveFormat, name="overdriveformat", create_type=False),
-        nullable=False,
     )
 
     # Loan details
     status = Column(
         SQLEnum(OverDriveCheckoutStatus, name="overdrivecheckoutstatus", create_type=False),
         default=OverDriveCheckoutStatus.active,
-        nullable=False,
     )
     checked_out_at = Column(DateTime(timezone=True), nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False)
@@ -144,14 +142,12 @@ class OverDriveHold(Base):
     cover_url = Column(String(500), nullable=True)
     format = Column(
         SQLEnum(OverDriveFormat, name="overdriveformat", create_type=False),
-        nullable=True,
     )
 
     # Hold details
     status = Column(
         SQLEnum(OverDriveHoldStatus, name="overdriveholdstatus", create_type=False),
         default=OverDriveHoldStatus.pending,
-        nullable=False,
     )
     position = Column(Integer, nullable=True)
     total_holds = Column(Integer, nullable=True)
@@ -227,7 +223,6 @@ class OverDrivePatronToken(Base):
     # Expiration
     expires_at = Column(DateTime(timezone=True), nullable=False)
 
-    # Tracking, server_default=func.now())
     refreshed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -265,7 +260,6 @@ class OverDriveCirculationStat(Base):
     total_titles = Column(Integer, nullable=True)
     total_copies = Column(Integer, nullable=True)
 
-    # Tracking, server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         UniqueConstraint("stat_date", name="uq_overdrive_stats_date"),
@@ -307,7 +301,6 @@ class OverDriveCatalogLink(Base):
     publication_date = Column(Date, nullable=True)
     subjects = Column(JSONB, nullable=True)
 
-    # Tracking, server_default=func.now()), onupdate=func.now())
     synced_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships

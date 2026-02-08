@@ -39,7 +39,6 @@ class PatronOnboardingProgress(Base):
     patron_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         unique=True,
         index=True,
     )
@@ -59,7 +58,6 @@ class PatronOnboardingProgress(Base):
     preferred_formats = Column(Text, nullable=True)  # JSON array: ["book","ebook",...]
     reading_goal = Column(
         SQLEnum(ReadingGoal, name="reading_goal_enum", native_enum=False),
-        nullable=True,
     )
 
     # Skipping
@@ -86,7 +84,6 @@ class OnboardingAnalyticsEvent(Base):
     patron_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True,
     )
 
