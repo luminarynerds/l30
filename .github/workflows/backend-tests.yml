@@ -75,6 +75,15 @@ jobs:
         cd backend
         python scripts/verify_seed_data.py
 
+    - name: Verify API schema snapshots are up-to-date
+      env:
+        DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
+        SECRET_KEY: test-secret-key-do-not-use
+        ENVIRONMENT: test
+      run: |
+        cd backend
+        python scripts/generate_snapshots.py --check
+
     - name: Run pytest
       env:
         DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test

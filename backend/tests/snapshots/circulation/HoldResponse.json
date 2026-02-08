@@ -1,0 +1,114 @@
+{
+  "$comment": "Auto-generated from app.schemas.circulation.HoldResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$defs": {
+    "HoldStatus": {
+      "enum": [
+        "pending",
+        "ready",
+        "fulfilled",
+        "cancelled",
+        "expired"
+      ],
+      "title": "HoldStatus",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expires At"
+    },
+    "id": {
+      "title": "Id",
+      "type": "integer"
+    },
+    "item_author": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Author"
+    },
+    "item_id": {
+      "title": "Item Id",
+      "type": "integer"
+    },
+    "item_title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Title"
+    },
+    "notified_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notified At"
+    },
+    "pickup_location_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pickup Location Id"
+    },
+    "position": {
+      "title": "Position",
+      "type": "integer"
+    },
+    "status": {
+      "$ref": "#/$defs/HoldStatus"
+    },
+    "user_id": {
+      "title": "User Id",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "item_id",
+    "status",
+    "position",
+    "created_at"
+  ],
+  "title": "HoldResponse",
+  "type": "object"
+}
