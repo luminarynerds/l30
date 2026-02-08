@@ -11,10 +11,10 @@ from typing import Optional
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
+from ..core.database import AsyncSessionLocal
 from ..models.board.report import ReportSchedule, BoardReport
 from .board_report_service import BoardReportService
 from .board_report_email_service import BoardReportEmailService
@@ -29,18 +29,10 @@ class BoardReportScheduler:
 
     def __init__(self):
         self.scheduler: Optional[AsyncIOScheduler] = None
-        self.engine = None
-        self.async_session_maker = None
 
     async def init(self):
         """Initialize scheduler and database connection."""
         try:
-            # Create async engine
-            self.engine = create_async_engine(settings.DATABASE_URL, echo=False)
-            self.async_session_maker = sessionmaker(
-                self.engine, class_=AsyncSession, expire_on_commit=False
-            )
-
             # Create scheduler
             self.scheduler = AsyncIOScheduler()
             logger.info("Board Report Scheduler initialized")
@@ -64,17 +56,13 @@ class BoardReportScheduler:
                 self.scheduler.shutdown(wait=False)
                 logger.info("Board Report Scheduler stopped")
 
-            if self.engine:
-                await self.engine.dispose()
-                logger.info("Database connection closed")
-
         except Exception as e:
             logger.error(f"Error during scheduler shutdown: {e}", exc_info=True)
 
     async def _load_schedules(self):
         """Load active schedules from database and register with scheduler."""
         try:
-            async with self.async_session_maker() as db:
+            async with AsyncSessionLocal() as db:
                 query = select(ReportSchedule).where(ReportSchedule.is_active == True)
                 result = await db.execute(query)
                 schedules = result.scalars().all()
@@ -141,7 +129,7 @@ class BoardReportScheduler:
     async def _execute_report_generation(self, schedule_id: int):
         """Execute board report generation for a schedule."""
         try:
-            async with self.async_session_maker() as db:
+            async with AsyncSessionLocal() as db:
                 # Fetch schedule
                 query = select(ReportSchedule).where(ReportSchedule.id == schedule_id)
                 result = await db.execute(query)

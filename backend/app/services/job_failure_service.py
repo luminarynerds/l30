@@ -210,7 +210,8 @@ class JobExecutionContext:
 
     async def __aenter__(self) -> "JobExecutionContext":
         self.started_at = datetime.now(timezone.utc)
-        self._db = AsyncSessionLocal()
+        self._session_ctx = AsyncSessionLocal()
+        self._db = await self._session_ctx.__aenter__()
         logger.info(
             f"Starting job: {self.job_name}",
             extra={"job_id": self.job_id, "started_at": self.started_at.isoformat()},
@@ -240,7 +241,7 @@ class JobExecutionContext:
             logger.error(f"Error saving job execution data: {e}", exc_info=True)
             await self._db.rollback()
         finally:
-            await self._db.close()
+            await self._session_ctx.__aexit__(None, None, None)
 
         duration = (self.completed_at - self.started_at).total_seconds()
         log_extra = {

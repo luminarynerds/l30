@@ -148,6 +148,10 @@ async def get_replica_db() -> AsyncGenerator[AsyncSession, None]:
     async with _ReplicaSessionLocal() as session:
         try:
             yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
         finally:
             await session.close()
 
@@ -164,6 +168,10 @@ async def get_primary_db() -> AsyncGenerator[AsyncSession, None]:
     async with AsyncSessionLocal() as session:
         try:
             yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
         finally:
             await session.close()
 

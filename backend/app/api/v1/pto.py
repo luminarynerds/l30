@@ -19,7 +19,8 @@ Routes:
 from datetime import date
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 
 from ...core.database import get_db
 from .dependencies import get_current_user
@@ -37,14 +38,14 @@ router = APIRouter(prefix="/pto", tags=["pto"])
 
 
 @router.post("/requests", response_model=PTORequestResponse)
-def create_pto_request(
+async def create_pto_request(
     request_data: PTORequestCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new PTO request"""
     try:
-        pto_request = PTOService.create_pto_request(
+        pto_request = await PTOService.create_pto_request(
             db=db,
             user_id=current_user.id,
             start_date=request_data.start_date,
@@ -62,56 +63,64 @@ def create_pto_request(
 
 
 @router.get("/balance", response_model=List[PTOBalanceResponse])
-def get_pto_balance(
-    db: Session = Depends(get_db),
+async def get_pto_balance(
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get current PTO balance for user"""
     from app.models.pto import PTOBalance
-    balances = db.query(PTOBalance).filter(PTOBalance.user_id == current_user.id).all()
+    result = await db.execute(
+        select(PTOBalance).where(PTOBalance.user_id == current_user.id)
+    )
+    balances = result.scalars().all()
     return balances
 
 
 @router.get("/reminders", response_model=List[PTOReminderResponse])
-def get_pto_reminders(
-    db: Session = Depends(get_db),
+async def get_pto_reminders(
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
     unread_only: bool = Query(False),
 ):
     """Get PTO reminders for user"""
     from app.models.pto import PTOReminder
-    query = db.query(PTOReminder).filter(PTOReminder.user_id == current_user.id)
+    stmt = select(PTOReminder).where(PTOReminder.user_id == current_user.id)
 
     if unread_only:
-        query = query.filter(PTOReminder.read_at.is_(None))
+        stmt = stmt.where(PTOReminder.read_at.is_(None))
 
-    return query.order_by(PTOReminder.sent_at.desc()).all()
+    result = await db.execute(stmt.order_by(PTOReminder.sent_at.desc()))
+    return result.scalars().all()
 
 
 @router.get("/requests", response_model=List[PTORequestResponse])
-def list_pto_requests(
+async def list_pto_requests(
     status: Optional[PTORequestStatus] = None,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """List PTO requests for current user"""
-    query = db.query(PTORequest).filter(PTORequest.user_id == current_user.id)
+    stmt = select(PTORequest).where(PTORequest.user_id == current_user.id)
 
     if status:
-        query = query.filter(PTORequest.status == status)
+        stmt = stmt.where(PTORequest.status == status)
 
-    return query.order_by(PTORequest.start_date.desc()).all()
+    result = await db.execute(stmt.order_by(PTORequest.start_date.desc()))
+    return result.scalars().all()
 
 
 @router.get("/requests/{request_id}", response_model=PTORequestResponse)
-def get_pto_request(
+async def get_pto_request(
     request_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get a specific PTO request"""
     from app.models.pto import PTORequest
-    request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+    result = await db.execute(
+        select(PTORequest).where(PTORequest.id == request_id)
+    )
+    request = result.scalars().first()
 
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
@@ -123,15 +132,18 @@ def get_pto_request(
 
 
 @router.put("/requests/{request_id}", response_model=PTORequestResponse)
-def update_pto_request(
+async def update_pto_request(
     request_id: int,
     request_data: PTORequestUpdate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Update a PTO request (only if draft/submitted)"""
     from app.models.pto import PTORequest
-    request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+    result = await db.execute(
+        select(PTORequest).where(PTORequest.id == request_id)
+    )
+    request = result.scalars().first()
 
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
@@ -154,21 +166,24 @@ def update_pto_request(
     if request_data.auto_delegate is not None:
         request.auto_delegate = request_data.auto_delegate
 
-    db.commit()
-    db.refresh(request)
+    await db.flush()
+    await db.refresh(request)
     return request
 
 
 @router.post("/requests/{request_id}/approve", response_model=PTORequestResponse)
-def approve_pto_request(
+async def approve_pto_request(
     request_id: int,
     approval_data: PTOApprovalRequest,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Approve a PTO request (manager only)"""
     from app.models.pto import PTORequest
-    request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+    result = await db.execute(
+        select(PTORequest).where(PTORequest.id == request_id)
+    )
+    request = result.scalars().first()
 
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
@@ -178,7 +193,7 @@ def approve_pto_request(
         raise HTTPException(status_code=403, detail="Not authorized to approve PTO requests")
 
     try:
-        approved_request = PTOService.approve_pto_request(
+        approved_request = await PTOService.approve_pto_request(
             db=db,
             request_id=request_id,
             approver_id=current_user.id,
@@ -186,7 +201,7 @@ def approve_pto_request(
             notes=approval_data.notes,
         )
         # Create celebration
-        PTOService.create_vacation_celebration(db, request_id)
+        await PTOService.create_vacation_celebration(db, request_id)
 
         return approved_request
     except ValueError as e:
@@ -194,15 +209,18 @@ def approve_pto_request(
 
 
 @router.post("/requests/{request_id}/deny", response_model=PTORequestResponse)
-def deny_pto_request(
+async def deny_pto_request(
     request_id: int,
     denial_data: PTOApprovalRequest,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Deny a PTO request with reason (manager only)"""
     from app.models.pto import PTORequest
-    request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+    result = await db.execute(
+        select(PTORequest).where(PTORequest.id == request_id)
+    )
+    request = result.scalars().first()
 
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
@@ -211,7 +229,7 @@ def deny_pto_request(
         raise HTTPException(status_code=403, detail="Not authorized to deny PTO requests")
 
     try:
-        denied_request = PTOService.deny_pto_request(
+        denied_request = await PTOService.deny_pto_request(
             db=db,
             request_id=request_id,
             approver_id=current_user.id,
@@ -224,46 +242,52 @@ def deny_pto_request(
 
 
 @router.get("/upcoming", response_model=List[PTORequestResponse])
-def get_upcoming_pto(
+async def get_upcoming_pto(
     days_ahead: int = Query(30),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get upcoming approved PTO for team coordination"""
-    return PTOService.get_upcoming_pto(db, days_ahead)
+    return await PTOService.get_upcoming_pto(db, days_ahead)
 
 
 @router.post("/requests/{request_id}/celebrate", response_model=PTOVacationCelebrationResponse)
-def celebrate_vacation(
+async def celebrate_vacation(
     request_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create vacation celebration message"""
     from app.models.pto import PTOVacationCelebration
-    existing = db.query(PTOVacationCelebration).filter(
-        PTOVacationCelebration.pto_request_id == request_id
-    ).first()
+    result = await db.execute(
+        select(PTOVacationCelebration).where(
+            PTOVacationCelebration.pto_request_id == request_id
+        )
+    )
+    existing = result.scalars().first()
 
     if existing:
         return existing
 
     try:
-        celebration = PTOService.create_vacation_celebration(db, request_id)
+        celebration = await PTOService.create_vacation_celebration(db, request_id)
         return celebration
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/requests/{request_id}/delegation", response_model=PTODelegationResponse)
-def get_delegation_info(
+async def get_delegation_info(
     request_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get delegation information for coverage while away"""
     from app.models.pto import PTORequest
-    request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+    result = await db.execute(
+        select(PTORequest).where(PTORequest.id == request_id)
+    )
+    request = result.scalars().first()
 
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
@@ -271,18 +295,21 @@ def get_delegation_info(
     if request.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized")
 
-    return PTOService.get_delegation_handoff(db, request_id)
+    return await PTOService.get_delegation_handoff(db, request_id)
 
 
 @router.get("/requests/{request_id}/inbox-return", response_model=PTOInboxReturnResponse)
-def get_inbox_return_schedule(
+async def get_inbox_return_schedule(
     request_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get gradual inbox return schedule"""
     from app.models.pto import PTORequest
-    request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+    result = await db.execute(
+        select(PTORequest).where(PTORequest.id == request_id)
+    )
+    request = result.scalars().first()
 
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
@@ -290,7 +317,7 @@ def get_inbox_return_schedule(
     if request.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized")
 
-    return PTOService.get_gradual_inbox_return_schedule(db, request_id)
+    return await PTOService.get_gradual_inbox_return_schedule(db, request_id)
 
 
 # Import models
