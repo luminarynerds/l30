@@ -33,41 +33,8 @@ import {
   type PopularItem,
   type CirculationTrend,
 } from '@/api/api'
-
-function StatCard({ title, value, icon: Icon, trend, color = 'blue' }: {
-  title: string
-  value: string | number
-  icon: React.ElementType
-  trend?: { value: number; label: string }
-  color?: 'blue' | 'green' | 'orange' | 'red' | 'purple'
-}) {
-  const colorClasses = {
-    blue: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
-    green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400',
-    orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400',
-    red: 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400',
-    purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400',
-  }
-
-  return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-earth-600 dark:text-earth-400">{title}</p>
-          <p className="text-2xl font-bold text-earth-900 dark:text-earth-100 mt-1">{value}</p>
-          {trend && (
-            <p className={`text-xs mt-1 ${trend.value >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-              {trend.value >= 0 ? '+' : ''}{trend.value}% {trend.label}
-            </p>
-          )}
-        </div>
-        <div className={`p-3 rounded-full ${colorClasses[color]}`}>
-          <Icon className="w-6 h-6" />
-        </div>
-      </div>
-    </div>
-  )
-}
+import { StatCard } from '@/components/ui/StatCard'
+import { StatGrid } from '@/components/ui/StatGrid'
 
 function SectionHeader({ title, icon: Icon }: { title: string; icon: React.ElementType }) {
   return (
@@ -199,7 +166,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {activeTab === 'overview' && (
               <div className="space-y-8">
                 {/* Key Metrics */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatGrid columns={4}>
                   <StatCard
                     title="Total Checkouts"
                     value={circulation?.total_checkouts?.toLocaleString() ?? 0}
@@ -224,7 +191,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     icon={Clock}
                     color="orange"
                   />
-                </div>
+                </StatGrid>
 
                 {/* Alerts & Popular Items */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -304,12 +271,12 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {/* Circulation Tab */}
             {activeTab === 'circulation' && circulation && (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatGrid columns={4}>
                   <StatCard title="Total Checkouts" value={circulation.total_checkouts} icon={BookOpen} color="blue" />
                   <StatCard title="Returns Today" value={circulation.returns_today} icon={BookOpen} color="green" />
                   <StatCard title="Active Checkouts" value={circulation.active_checkouts} icon={Clock} color="orange" />
                   <StatCard title="Overdue Items" value={circulation.overdue_count} icon={AlertTriangle} color="red" />
-                </div>
+                </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
@@ -372,12 +339,12 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {/* Collection Tab */}
             {activeTab === 'collection' && collectionHealth && (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatGrid columns={4}>
                   <StatCard title="Total Items" value={collectionHealth.total_items} icon={BookOpen} color="blue" />
                   <StatCard title="Available" value={collectionHealth.total_available} icon={BookOpen} color="green" />
                   <StatCard title="Checked Out" value={collectionHealth.total_items - collectionHealth.total_available} icon={Clock} color="orange" />
                   <StatCard title="Damaged" value={collectionHealth.damaged_items} icon={AlertTriangle} color="red" />
-                </div>
+                </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
@@ -455,12 +422,12 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {/* Patrons Tab */}
             {activeTab === 'patrons' && patronEngagement && (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatGrid columns={4}>
                   <StatCard title="Active Patrons" value={patronEngagement.active_patrons} icon={Users} color="blue" />
                   <StatCard title="New Patrons" value={patronEngagement.new_patrons} icon={Users} color="green" />
                   <StatCard title="Dormant Patrons" value={patronEngagement.dormant_patrons} icon={Clock} color="orange" />
                   <StatCard title="Avg Checkouts/Patron" value={patronEngagement.avg_checkouts_per_patron.toFixed(1)} icon={TrendingUp} color="purple" />
-                </div>
+                </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
@@ -519,12 +486,12 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {/* Reading Tab */}
             {activeTab === 'reading' && readingAnalytics && (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatGrid columns={4}>
                   <StatCard title="Total Minutes" value={readingAnalytics.total_minutes_read.toLocaleString()} icon={Clock} color="blue" />
                   <StatCard title="Books Completed" value={readingAnalytics.total_books_completed} icon={BookOpen} color="green" />
                   <StatCard title="Total Participants" value={readingAnalytics.total_participants} icon={Users} color="orange" />
                   <StatCard title="Avg Min/Session" value={readingAnalytics.avg_minutes_per_session.toFixed(0)} icon={TrendingUp} color="purple" />
-                </div>
+                </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
@@ -585,12 +552,12 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             {/* Fines Tab */}
             {activeTab === 'fines' && fineAnalytics && (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatGrid columns={4}>
                   <StatCard title="Outstanding" value={`$${fineAnalytics.outstanding_total.toFixed(2)}`} icon={DollarSign} color="red" />
                   <StatCard title="Paid This Month" value={`$${fineAnalytics.paid_this_month.toFixed(2)}`} icon={DollarSign} color="green" />
                   <StatCard title="Waived This Month" value={`$${fineAnalytics.waived_this_month.toFixed(2)}`} icon={DollarSign} color="orange" />
                   <StatCard title="Patrons with Fines" value={fineAnalytics.patrons_with_fines} icon={Users} color="blue" />
-                </div>
+                </StatGrid>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
