@@ -1,0 +1,117 @@
+{
+  "$comment": "Auto-generated from app.schemas.fine.PaymentHistoryResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$defs": {
+    "PaymentMethod": {
+      "description": "Payment methods for fine payments.",
+      "enum": [
+        "cash",
+        "card",
+        "check",
+        "online",
+        "other"
+      ],
+      "title": "PaymentMethod",
+      "type": "string"
+    }
+  },
+  "description": "Response schema for payment history records.",
+  "properties": {
+    "amount": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+          "type": "string"
+        }
+      ],
+      "title": "Amount"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "fine_id": {
+      "title": "Fine Id",
+      "type": "integer"
+    },
+    "id": {
+      "title": "Id",
+      "type": "integer"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Notes"
+    },
+    "payment_method": {
+      "$ref": "#/$defs/PaymentMethod"
+    },
+    "processed_by_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Processed By Id"
+    },
+    "processed_by_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Processed By Name"
+    },
+    "receipt_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Receipt Number"
+    },
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "User Id"
+    }
+  },
+  "required": [
+    "id",
+    "fine_id",
+    "user_id",
+    "amount",
+    "payment_method",
+    "notes",
+    "receipt_number",
+    "processed_by_id",
+    "created_at"
+  ],
+  "title": "PaymentHistoryResponse",
+  "type": "object"
+}
