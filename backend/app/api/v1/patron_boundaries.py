@@ -11,6 +11,7 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from .dependencies import require_staff, require_admin, get_current_user
 from ...models.patron_boundaries import (
     AppealStatus,
@@ -298,13 +299,7 @@ async def escalate_boundary(
 ):
     """Escalate a boundary to a higher authority level (staff/manager only)"""
     # Get the boundary
-    result = await db.execute(
-        select(PatronBoundary).where(PatronBoundary.id == boundary_id)
-    )
-    boundary = result.scalar_one_or_none()
-
-    if not boundary:
-        raise HTTPException(status_code=404, detail="Boundary not found")
+    boundary = await get_or_404(db, PatronBoundary, boundary_id, "Boundary not found")
 
     # Determine from_level based on current user role
     from_level = EscalationLevel.STAFF  # Simplified - would check actual role

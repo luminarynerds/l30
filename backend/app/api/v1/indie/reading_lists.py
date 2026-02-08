@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....models.indie_reading_list import IndieReadingList, IndieReadingListItem
 from ....models.indie_author import IndieEbook
 from ....models.user import User
@@ -220,9 +221,7 @@ async def add_to_indie_list(
         raise HTTPException(status_code=404, detail="List not found")
 
     # Check ebook exists
-    ebook = await db.get(IndieEbook, data.ebook_id)
-    if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+    ebook = await get_or_404(db, IndieEbook, data.ebook_id, "Ebook not found")
 
     # Check if already in list
     existing = await db.execute(

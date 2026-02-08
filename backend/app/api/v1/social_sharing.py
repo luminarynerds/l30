@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models import (
     CatalogItem, Event, ReadingList, ShareEvent, ShareableResourceType,
     SharePlatform, ShareStatistics
@@ -39,21 +40,15 @@ async def track_share(
         is_public = True
 
         if resource_type == ShareableResourceType.book:
-            item = (await db.execute(select(CatalogItem).where(CatalogItem.id == resource_id))).scalars().first()
-            if not item:
-                raise HTTPException(status_code=404, detail="Book not found")
+            item = await get_or_404(db, CatalogItem, resource_id, "Book not found")
             is_public = True  # Books are always public in library context
 
         elif resource_type == ShareableResourceType.event:
-            event = (await db.execute(select(Event).where(Event.id == resource_id))).scalars().first()
-            if not event:
-                raise HTTPException(status_code=404, detail="Event not found")
+            event = await get_or_404(db, Event, resource_id, "Event not found")
             is_public = event.is_published
 
         elif resource_type == ShareableResourceType.reading_list:
-            reading_list = (await db.execute(select(ReadingList).where(ReadingList.id == resource_id))).scalars().first()
-            if not reading_list:
-                raise HTTPException(status_code=404, detail="Reading list not found")
+            reading_list = await get_or_404(db, ReadingList, resource_id, "Reading list not found")
             is_public = reading_list.is_public
 
         else:

@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.security import (
     generate_library_card,
     hash_password,
@@ -524,10 +525,7 @@ async def get_user(
     db: AsyncSession = Depends(get_db),
 ):
     """Get user by ID"""
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    user = await get_or_404(db, User, user_id, "User not found")
     return user
 
 
@@ -540,10 +538,7 @@ async def update_user(
     db: AsyncSession = Depends(get_db),
 ):
     """Update user information"""
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    user = await get_or_404(db, User, user_id, "User not found")
 
     update_data = user_update.model_dump(exclude_unset=True)
 
@@ -596,10 +591,7 @@ async def deactivate_user(
     db: AsyncSession = Depends(get_db),
 ):
     """Deactivate user account"""
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    user = await get_or_404(db, User, user_id, "User not found")
 
     if user.id == admin_user.id:
         raise HTTPException(
@@ -634,10 +626,7 @@ async def lock_user(
     """Lock a user account to prevent login"""
     from datetime import datetime, timedelta, timezone
 
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    user = await get_or_404(db, User, user_id, "User not found")
 
     if user.id == admin_user.id:
         raise HTTPException(
@@ -672,10 +661,7 @@ async def unlock_user(
     db: AsyncSession = Depends(get_db),
 ):
     """Unlock a user account to allow login"""
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = await get_or_404(db, User, user_id, "User not found")
 
     # Clear the lock
     user.locked_until = None
@@ -723,10 +709,7 @@ async def admin_reset_password(
         404: If user not found
         400: If user account is locked
     """
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = await get_or_404(db, User, user_id, "User not found")
 
     # Check if account is locked
     if user.is_locked():

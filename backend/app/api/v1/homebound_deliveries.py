@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem
 from ...models.homebound import (
     Delivery, DeliveryFeedback, DeliveryItem, DeliveryItemStatus,
@@ -209,13 +210,7 @@ async def update_delivery(
     db: AsyncSession = Depends(get_db),
 ):
     """Update delivery details."""
-    result = await db.execute(
-        select(Delivery).where(Delivery.id == delivery_id)
-    )
-    delivery = result.scalar_one_or_none()
-
-    if not delivery:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery not found")
+    delivery = await get_or_404(db, Delivery, delivery_id, "Delivery not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -500,13 +495,7 @@ async def update_route(
     db: AsyncSession = Depends(get_db),
 ):
     """Update route details."""
-    result = await db.execute(
-        select(DeliveryRoute).where(DeliveryRoute.id == route_id)
-    )
-    route = result.scalar_one_or_none()
-
-    if not route:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Route not found")
+    route = await get_or_404(db, DeliveryRoute, route_id, "Route not found")
 
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -610,12 +599,7 @@ async def update_route_status(
                 volunteer_id=route.volunteer_id or staff_user.id
             )
         else:
-            result = await db.execute(
-                select(DeliveryRoute).where(DeliveryRoute.id == route_id)
-            )
-            route = result.scalar_one_or_none()
-            if not route:
-                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Route not found")
+            route = await get_or_404(db, DeliveryRoute, route_id, "Route not found")
 
             route.status = data.status
             if data.actual_start_time:

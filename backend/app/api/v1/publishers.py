@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.publisher_data import (
     ContentRatingSystem,
     MangaMagazine,
@@ -160,11 +161,7 @@ async def update_publisher(
     """
     require_staff(current_user)
 
-    result = await db.execute(select(Publisher).where(Publisher.id == publisher_id))
-    db_publisher = result.scalar_one_or_none()
-
-    if not db_publisher:
-        raise HTTPException(status_code=404, detail="Publisher not found")
+    db_publisher = await get_or_404(db, Publisher, publisher_id, "Publisher not found")
 
     update_data = publisher.dict(exclude_unset=True)
     for field, value in update_data.items():
@@ -436,13 +433,7 @@ async def get_manga_metadata(work_id: int, db: AsyncSession = Depends(get_db)):
     """
     Get manga metadata for a work (translator, original title, etc.).
     """
-    result = await db.execute(
-        select(MangaMetadata).where(MangaMetadata.bibframe_work_id == work_id)
-    )
-    metadata = result.scalar_one_or_none()
-
-    if not metadata:
-        raise HTTPException(status_code=404, detail="Manga metadata not found")
+    metadata = await get_or_404(db, MangaMetadata, work_id, "Manga metadata not found")
 
     return metadata
 

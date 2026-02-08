@@ -21,6 +21,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.user import User
 from ...models.indie_author import (
@@ -45,12 +46,7 @@ router = APIRouter(prefix="/indie", tags=["indie-authors"])
 
 async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
     """Get author profile for current user, raise 404 if not found."""
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.user_id == user.id)
-    )
-    author = result.scalar_one_or_none()
-    if not author:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author profile not found")
+    author = await get_or_404(db, IndieAuthor, user.id, "Author profile not found")
     return author
 
 

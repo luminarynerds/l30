@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.database_subscription import (
     DatabaseAccessLog,
     DatabaseRenewalNotification,
@@ -132,11 +133,7 @@ async def update_proxy_config(
     if current_user.role != UserRole.ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update proxy configs")
 
-    result = await db.execute(select(ProxyConfiguration).where(ProxyConfiguration.id == config_id))
-    config = result.scalar_one_or_none()
-
-    if not config:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proxy configuration not found")
+    config = await get_or_404(db, ProxyConfiguration, config_id, "Proxy configuration not found")
 
     update_data = config_update.model_dump(exclude_unset=True)
 
@@ -170,11 +167,7 @@ async def delete_proxy_config(
     if current_user.role != UserRole.ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete proxy configs")
 
-    result = await db.execute(select(ProxyConfiguration).where(ProxyConfiguration.id == config_id))
-    config = result.scalar_one_or_none()
-
-    if not config:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proxy configuration not found")
+    config = await get_or_404(db, ProxyConfiguration, config_id, "Proxy configuration not found")
 
     # Check if any subscriptions use this config
     subs_using = await db.execute(
@@ -245,11 +238,7 @@ async def update_vendor(
     """Update a database vendor (staff only)."""
     await require_staff(current_user)
 
-    result = await db.execute(select(DatabaseVendor).where(DatabaseVendor.id == vendor_id))
-    vendor = result.scalar_one_or_none()
-
-    if not vendor:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
+    vendor = await get_or_404(db, DatabaseVendor, vendor_id, "Vendor not found")
 
     update_data = vendor_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -270,11 +259,7 @@ async def delete_vendor(
     if current_user.role != UserRole.ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete vendors")
 
-    result = await db.execute(select(DatabaseVendor).where(DatabaseVendor.id == vendor_id))
-    vendor = result.scalar_one_or_none()
-
-    if not vendor:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
+    vendor = await get_or_404(db, DatabaseVendor, vendor_id, "Vendor not found")
 
     await db.delete(vendor)
     await db.commit()
@@ -392,13 +377,7 @@ async def update_subscription(
     """Update a database subscription (staff only)."""
     await require_staff(current_user)
 
-    result = await db.execute(
-        select(DatabaseSubscription).where(DatabaseSubscription.id == subscription_id)
-    )
-    subscription = result.scalar_one_or_none()
-
-    if not subscription:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subscription not found")
+    subscription = await get_or_404(db, DatabaseSubscription, subscription_id, "Subscription not found")
 
     update_data = subscription_update.model_dump(exclude_unset=True)
 
@@ -429,13 +408,7 @@ async def delete_subscription(
     if current_user.role != UserRole.ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete subscriptions")
 
-    result = await db.execute(
-        select(DatabaseSubscription).where(DatabaseSubscription.id == subscription_id)
-    )
-    subscription = result.scalar_one_or_none()
-
-    if not subscription:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subscription not found")
+    subscription = await get_or_404(db, DatabaseSubscription, subscription_id, "Subscription not found")
 
     await db.delete(subscription)
     await db.commit()

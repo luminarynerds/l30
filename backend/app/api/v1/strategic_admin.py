@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.strategic import (
     GoalStatus, PlanStatus, StrategicGoal, StrategicGoalTemplate,
     StrategicMilestone, StrategicPlan
@@ -173,12 +174,7 @@ async def list_templates(
 @router.get("/templates/{template_id}", response_model=TemplateResponse)
 async def get_template(template_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific goal template."""
-    result = await db.execute(
-        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
-    )
-    template = result.scalar_one_or_none()
-    if not template:
-        raise HTTPException(status_code=404, detail="Template not found")
+    template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
     return template
 
 
@@ -208,12 +204,7 @@ async def update_template(
     """Update a goal template (admin only)."""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
-    )
-    template = result.scalar_one_or_none()
-    if not template:
-        raise HTTPException(status_code=404, detail="Template not found")
+    template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
 
     update_data = template_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -233,12 +224,7 @@ async def delete_template(
     """Delete a goal template (admin only)."""
     require_admin(current_user)
 
-    result = await db.execute(
-        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
-    )
-    template = result.scalar_one_or_none()
-    if not template:
-        raise HTTPException(status_code=404, detail="Template not found")
+    template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
 
     await db.delete(template)
     await db.commit()

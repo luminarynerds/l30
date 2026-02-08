@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....models.user import User
 from ....models.knowledge_base import (
     StaffKnowledgeArticle,
@@ -196,13 +197,7 @@ async def update_article(
     db: AsyncSession = Depends(get_db),
 ):
     """Update an article and create a new version (staff only)"""
-    result = await db.execute(
-        select(StaffKnowledgeArticle).where(StaffKnowledgeArticle.id == article_id)
-    )
-    article = result.scalar_one_or_none()
-
-    if not article:
-        raise HTTPException(status_code=404, detail="Article not found")
+    article = await get_or_404(db, StaffKnowledgeArticle, article_id, "Article not found")
 
     # Update fields
     if article_update.title is not None:
@@ -247,13 +242,7 @@ async def delete_article(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete an article (staff only)"""
-    result = await db.execute(
-        select(StaffKnowledgeArticle).where(StaffKnowledgeArticle.id == article_id)
-    )
-    article = result.scalar_one_or_none()
-
-    if not article:
-        raise HTTPException(status_code=404, detail="Article not found")
+    article = await get_or_404(db, StaffKnowledgeArticle, article_id, "Article not found")
 
     await db.delete(article)
     await db.commit()
@@ -269,13 +258,7 @@ async def mark_helpful(
     db: AsyncSession = Depends(get_db),
 ):
     """Mark article as helpful or unhelpful"""
-    result = await db.execute(
-        select(StaffKnowledgeArticle).where(StaffKnowledgeArticle.id == article_id)
-    )
-    article = result.scalar_one_or_none()
-
-    if not article:
-        raise HTTPException(status_code=404, detail="Article not found")
+    article = await get_or_404(db, StaffKnowledgeArticle, article_id, "Article not found")
 
     if helpful:
         article.helpful_count += 1
@@ -330,13 +313,7 @@ async def get_decision_trees(
 @router.get("/decision-trees/{tree_id}", response_model=DecisionTreeResponse)
 async def get_decision_tree(tree_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific decision tree"""
-    result = await db.execute(
-        select(DecisionTree).where(DecisionTree.id == tree_id)
-    )
-    tree = result.scalar_one_or_none()
-
-    if not tree:
-        raise HTTPException(status_code=404, detail="Decision tree not found")
+    tree = await get_or_404(db, DecisionTree, tree_id, "Decision tree not found")
 
     # Increment view count
     tree.view_count += 1
@@ -353,13 +330,7 @@ async def update_decision_tree(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a decision tree (staff only)"""
-    result = await db.execute(
-        select(DecisionTree).where(DecisionTree.id == tree_id)
-    )
-    tree = result.scalar_one_or_none()
-
-    if not tree:
-        raise HTTPException(status_code=404, detail="Decision tree not found")
+    tree = await get_or_404(db, DecisionTree, tree_id, "Decision tree not found")
 
     if tree_update.title is not None:
         tree.title = tree_update.title
@@ -425,13 +396,7 @@ async def get_video_tutorials(
 @router.get("/video-tutorials/{video_id}", response_model=VideoTutorialResponse)
 async def get_video_tutorial(video_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific video tutorial"""
-    result = await db.execute(
-        select(VideoTutorial).where(VideoTutorial.id == video_id)
-    )
-    video = result.scalar_one_or_none()
-
-    if not video:
-        raise HTTPException(status_code=404, detail="Video tutorial not found")
+    video = await get_or_404(db, VideoTutorial, video_id, "Video tutorial not found")
 
     # Increment view count
     video.view_count += 1
@@ -448,13 +413,7 @@ async def update_video_tutorial(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a video tutorial (staff only)"""
-    result = await db.execute(
-        select(VideoTutorial).where(VideoTutorial.id == video_id)
-    )
-    video = result.scalar_one_or_none()
-
-    if not video:
-        raise HTTPException(status_code=404, detail="Video tutorial not found")
+    video = await get_or_404(db, VideoTutorial, video_id, "Video tutorial not found")
 
     if tutorial_update.title is not None:
         video.title = tutorial_update.title
@@ -527,13 +486,7 @@ async def update_onboarding_checklist(
     db: AsyncSession = Depends(get_db),
 ):
     """Update an onboarding checklist"""
-    result = await db.execute(
-        select(OnboardingChecklist).where(OnboardingChecklist.id == checklist_id)
-    )
-    checklist = result.scalar_one_or_none()
-
-    if not checklist:
-        raise HTTPException(status_code=404, detail="Checklist not found")
+    checklist = await get_or_404(db, OnboardingChecklist, checklist_id, "Checklist not found")
 
     # Check authorization
     if current_user.id != checklist.user_id and not current_user.role == "staff":
@@ -608,13 +561,7 @@ async def answer_qa_question(
     db: AsyncSession = Depends(get_db),
 ):
     """Answer a Q&A question (staff only)"""
-    result = await db.execute(
-        select(StaffQA).where(StaffQA.id == qa_id)
-    )
-    qa = result.scalar_one_or_none()
-
-    if not qa:
-        raise HTTPException(status_code=404, detail="Question not found")
+    qa = await get_or_404(db, StaffQA, qa_id, "Question not found")
 
     if qa.is_answered:
         raise HTTPException(status_code=400, detail="Question already answered")
@@ -637,13 +584,7 @@ async def upvote_qa_answer(
     db: AsyncSession = Depends(get_db),
 ):
     """Upvote a Q&A answer"""
-    result = await db.execute(
-        select(StaffQA).where(StaffQA.id == qa_id)
-    )
-    qa = result.scalar_one_or_none()
-
-    if not qa:
-        raise HTTPException(status_code=404, detail="Question not found")
+    qa = await get_or_404(db, StaffQA, qa_id, "Question not found")
 
     if not qa.is_answered:
         raise HTTPException(status_code=400, detail="Question not yet answered")
@@ -794,13 +735,7 @@ async def resolve_content_flag(
     db: AsyncSession = Depends(get_db),
 ):
     """Resolve a content flag (staff only)"""
-    result = await db.execute(
-        select(KnowledgeContentFlag).where(KnowledgeContentFlag.id == flag_id)
-    )
-    flag = result.scalar_one_or_none()
-
-    if not flag:
-        raise HTTPException(status_code=404, detail="Flag not found")
+    flag = await get_or_404(db, KnowledgeContentFlag, flag_id, "Flag not found")
 
     flag.status = resolution.status
     flag.reviewed_by_id = current_user.id

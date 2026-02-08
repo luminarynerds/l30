@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...models.content_flag import ContentFlag, FlagStatus, FlagAnalysisResult
 from ...schemas.event_review import (
@@ -342,13 +343,7 @@ async def submit_flag_feedback(
 ):
     """Submit feedback on a flag for model training."""
     try:
-        result = await db.execute(
-            select(ContentFlag).where(ContentFlag.id == flag_id)
-        )
-        flag = result.scalar_one_or_none()
-
-        if not flag:
-            raise HTTPException(status_code=404, detail="Flag not found")
+        flag = await get_or_404(db, ContentFlag, flag_id, "Flag not found")
 
         # Update feedback fields
         flag.is_correct_flag = feedback.is_correct_flag

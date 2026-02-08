@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.strategic import StrategicMilestone, StrategicPlan
 from ...models.user import User
 from .auth import get_current_user, get_current_user_optional
@@ -175,12 +176,7 @@ async def update_milestone(
     """Update a milestone (staff/admin)."""
     await require_staff(current_user)
 
-    result = await db.execute(
-        select(StrategicMilestone).where(StrategicMilestone.id == milestone_id)
-    )
-    milestone = result.scalar_one_or_none()
-    if not milestone:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Milestone not found")
+    milestone = await get_or_404(db, StrategicMilestone, milestone_id, "Milestone not found")
 
     update_data = milestone_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -202,12 +198,7 @@ async def delete_milestone(
     """Delete a milestone (admin only)."""
     await require_admin(current_user)
 
-    result = await db.execute(
-        select(StrategicMilestone).where(StrategicMilestone.id == milestone_id)
-    )
-    milestone = result.scalar_one_or_none()
-    if not milestone:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Milestone not found")
+    milestone = await get_or_404(db, StrategicMilestone, milestone_id, "Milestone not found")
 
     await db.delete(milestone)
     await db.commit()

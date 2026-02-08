@@ -25,6 +25,7 @@ from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
@@ -636,11 +637,7 @@ async def get_patron_detail(
     db: AsyncSession = Depends(get_db),
 ):
     """Get detailed patron info including checkouts, holds, and fines."""
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     checkouts_result = await db.execute(
         select(Checkout, CatalogItem)
@@ -751,11 +748,7 @@ async def update_patron(
     db: AsyncSession = Depends(get_db),
 ):
     """Update patron information."""
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     update_data = patron_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -784,11 +777,7 @@ async def block_unblock_patron(
     """
     from ....services.suspension_service import block_patron, unblock_patron
 
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     try:
         if block_data.blocked:
@@ -842,11 +831,7 @@ async def update_patron_status(
         lift_suspension,
     )
 
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     try:
         if status_data.action == "block":
@@ -1405,10 +1390,7 @@ async def get_patron_activity(
     - Profile updates
     """
     # Verify patron exists
-    patron_result = await db.execute(select(User).where(User.id == patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Build activity from existing data (checkouts, holds, fines)
     activities: list[PatronActivityResponse] = []
@@ -1611,10 +1593,7 @@ async def upload_patron_photo(
     import base64
 
     # Verify patron exists
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Validate photo data
     try:
@@ -1662,10 +1641,7 @@ async def delete_patron_photo(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a patron's photo."""
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     patron.photo_url = None
     await db.commit()
@@ -1731,20 +1707,12 @@ async def quick_checkout_for_patron(
     Used from the patron detail view for fast circulation.
     """
     # Verify patron exists and is active
-    patron_result = await db.execute(select(User).where(User.id == patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
     if not patron.is_active:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Patron account is blocked")
 
     # Find item by barcode
-    item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.barcode == checkout_data.barcode)
-    )
-    item = item_result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with that barcode")
+    item = await get_or_404(db, CatalogItem, checkout_data.barcode, "Item not found with that barcode")
 
     # Check if item is available
     from ....models.catalog import ItemStatus
@@ -1813,10 +1781,7 @@ async def renew_all_eligible_for_patron(
     RENEWAL_PERIOD_DAYS = 14
 
     # Verify patron exists
-    patron_result = await db.execute(select(User).where(User.id == patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get all active checkouts
     checkouts_result = await db.execute(
@@ -1903,10 +1868,7 @@ async def return_all_for_patron(
     from ....models.catalog import ItemStatus
 
     # Verify patron exists
-    patron_result = await db.execute(select(User).where(User.id == patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get all active checkouts
     checkouts_result = await db.execute(
@@ -1968,18 +1930,12 @@ async def place_hold_for_patron(
     Used from the patron detail view for staff-assisted hold placement.
     """
     # Verify patron exists and is active
-    patron_result = await db.execute(select(User).where(User.id == patron_id))
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
     if not patron.is_active:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Patron account is blocked")
 
     # Verify item exists
-    item_result = await db.execute(select(CatalogItem).where(CatalogItem.id == hold_data.item_id))
-    item = item_result.scalar_one_or_none()
-    if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+    item = await get_or_404(db, CatalogItem, hold_data.item_id, "Item not found")
 
     # Check if patron already has a hold on this item
     existing_hold = await db.execute(
@@ -2065,11 +2021,7 @@ async def get_patron_family(
     - Children accounts if the patron has children linked to them
     """
     # Verify patron exists
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get parent/guardian if this patron has one linked
     parent_guardian = None

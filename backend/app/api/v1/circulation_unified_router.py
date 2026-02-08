@@ -16,6 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...schemas.circulation import CheckoutCreate, CheckoutResponse, HoldResponse
 from ...services.unified_circulation_service import (
@@ -89,12 +90,7 @@ async def staff_checkout_endpoint(
     Staff checkout for patron (no fine restrictions).
     Uses same service with is_staff_operation=True.
     """
-    patron_result = await db.execute(
-        select(User).where(User.id == patron_id)
-    )
-    patron = patron_result.scalar_one_or_none()
-    if not patron:
-        raise HTTPException(status_code=404, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     response, item = await checkout_item(
         patron=patron,
@@ -145,12 +141,7 @@ async def staff_checkin_endpoint(
     from sqlalchemy import select
     from ...models.circulation import Checkout
 
-    checkout_result = await db.execute(
-        select(Checkout).where(Checkout.id == checkout_id)
-    )
-    checkout = checkout_result.scalar_one_or_none()
-    if not checkout:
-        raise HTTPException(status_code=404, detail="Checkout not found")
+    checkout = await get_or_404(db, Checkout, checkout_id, "Checkout not found")
 
     response, item = await checkin_item(
         checkout_id=checkout_id,
@@ -219,12 +210,7 @@ async def staff_override_renew_endpoint(
     from sqlalchemy import select
     from ...models.circulation import Checkout
 
-    checkout_result = await db.execute(
-        select(Checkout).where(Checkout.id == checkout_id)
-    )
-    checkout = checkout_result.scalar_one_or_none()
-    if not checkout:
-        raise HTTPException(status_code=404, detail="Checkout not found")
+    checkout = await get_or_404(db, Checkout, checkout_id, "Checkout not found")
 
     response, item = await renew_checkout(
         checkout_id=checkout_id,

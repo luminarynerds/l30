@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.strategic import PlanStatus, StrategicGoal, StrategicPlan
 from ...models.user import User
 from ...services.strategic_service import (
@@ -262,10 +263,7 @@ async def activate_plan(
         active_plan.status = PlanStatus.ARCHIVED
 
     # Activate new plan
-    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
-    plan = result.scalar_one_or_none()
-    if not plan:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
+    plan = await get_or_404(db, StrategicPlan, plan_id, "Plan not found")
 
     plan.status = PlanStatus.ACTIVE
     plan.updated_at = datetime.now(timezone.utc)
@@ -283,10 +281,7 @@ async def delete_plan(
     """Delete a strategic plan (admin only, cannot delete active plans)."""
     require_admin(current_user)
 
-    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
-    plan = result.scalar_one_or_none()
-    if not plan:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
+    plan = await get_or_404(db, StrategicPlan, plan_id, "Plan not found")
 
     if plan.status == PlanStatus.ACTIVE:
         raise HTTPException(

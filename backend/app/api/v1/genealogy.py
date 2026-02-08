@@ -15,6 +15,7 @@ from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...models.genealogy import (
     CommunityArchiveSubmission,
     CourseEnrollment,
@@ -102,16 +103,7 @@ async def get_genealogy_inquiry(
     """Get genealogy inquiry details (staff only)."""
     await require_staff(current_user)
 
-    result = await db.execute(
-        select(GenealogyInquiry).where(GenealogyInquiry.id == inquiry_id)
-    )
-    inquiry = result.scalar_one_or_none()
-
-    if not inquiry:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Inquiry not found"
-        )
+    inquiry = await get_or_404(db, GenealogyInquiry, inquiry_id, "Inquiry not found")
     return inquiry
 
 
@@ -125,16 +117,7 @@ async def update_genealogy_inquiry(
     """Update genealogy inquiry response (staff only)."""
     await require_staff(current_user)
 
-    result = await db.execute(
-        select(GenealogyInquiry).where(GenealogyInquiry.id == inquiry_id)
-    )
-    inquiry = result.scalar_one_or_none()
-
-    if not inquiry:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Inquiry not found"
-        )
+    inquiry = await get_or_404(db, GenealogyInquiry, inquiry_id, "Inquiry not found")
 
     if "response_from_genealogist" in update_data:
         inquiry.response_from_genealogist = update_data["response_from_genealogist"]
@@ -177,16 +160,7 @@ async def get_genealogy_course(
     db: AsyncSession = Depends(get_db),
 ):
     """Get genealogy course details."""
-    result = await db.execute(
-        select(GenealogyTrainingCourse).where(GenealogyTrainingCourse.id == course_id)
-    )
-    course = result.scalar_one_or_none()
-
-    if not course:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Course not found"
-        )
+    course = await get_or_404(db, GenealogyTrainingCourse, course_id, "Course not found")
     return course
 
 
@@ -216,16 +190,7 @@ async def update_genealogy_course(
     """Update genealogy training course (staff only)."""
     await require_staff(current_user)
 
-    result = await db.execute(
-        select(GenealogyTrainingCourse).where(GenealogyTrainingCourse.id == course_id)
-    )
-    course = result.scalar_one_or_none()
-
-    if not course:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Course not found"
-        )
+    course = await get_or_404(db, GenealogyTrainingCourse, course_id, "Course not found")
 
     update_data = course_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():

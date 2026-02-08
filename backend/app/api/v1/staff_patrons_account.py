@@ -26,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.shortcuts import get_or_404
 from ...core.email import send_email, COLORS
 from ...core.rate_limit import limiter
 from ...core.security import hash_password
@@ -242,11 +243,7 @@ async def reset_patron_password(
     - generate_temp_code: Generate a temporary access code (6 characters)
     """
     # Get patron
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     if patron.role != UserRole.PATRON:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Can only reset passwords for patron accounts")
@@ -342,11 +339,7 @@ async def get_patron_password_info(
     db: AsyncSession = Depends(get_db),
 ):
     """Get password change history information for a patron."""
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get password change history count and last change
     history_result = await db.execute(
@@ -385,11 +378,7 @@ async def find_duplicate_patrons(
     - Similar library card pattern
     """
     # Get the source patron
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     duplicates = []
     search_criteria = {
@@ -994,16 +983,7 @@ async def get_merge_audit_details(
     Requires admin privileges. Returns the complete archived data
     for potential data recovery purposes.
     """
-    result = await db.execute(
-        select(PatronMergeAudit).where(PatronMergeAudit.id == audit_id)
-    )
-    audit = result.scalar_one_or_none()
-
-    if not audit:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Merge audit record not found"
-        )
+    audit = await get_or_404(db, PatronMergeAudit, audit_id, "Merge audit record not found")
 
     # Get merged_by user info
     merged_by_info = None
@@ -1077,11 +1057,7 @@ async def get_library_card_data(
     """
     from ...core.authorization import calculate_card_expiration_date, get_card_expiry_years
 
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Generate library card number if not exists
     library_card = patron.library_card
@@ -1137,11 +1113,7 @@ async def log_card_printed(
     Log that a library card was printed for this patron.
     Tracks print history for replacement card management.
     """
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # For now, we'll return a simple response
     # In a full implementation, you would create a CardPrintLog model
@@ -1185,11 +1157,7 @@ async def get_patron_account_settings(
     db: AsyncSession = Depends(get_db),
 ):
     """Get account settings for a patron."""
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get notification preferences
     prefs_result = await db.execute(
@@ -1226,11 +1194,7 @@ async def update_patron_account_settings(
     db: AsyncSession = Depends(get_db),
 ):
     """Update account settings for a patron on their behalf."""
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get or create notification preferences
     prefs_result = await db.execute(
@@ -1332,11 +1296,7 @@ async def mark_patron_deceased(
     Requires admin privileges due to the sensitive nature of this operation.
     """
     # Get patron
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     if patron.role not in [UserRole.PATRON, UserRole.CHILD, UserRole.BOOKMOBILE, UserRole.HOMEBOND]:
         raise HTTPException(
@@ -1505,11 +1465,7 @@ async def get_estate_outstanding_items(
     This helps staff manage estate follow-up and coordinate with family/executors.
     """
     # Get patron
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     if patron.patron_status != PatronStatus.DECEASED:
         raise HTTPException(
@@ -1597,11 +1553,7 @@ async def update_estate_contact(
     as new information becomes available.
     """
     # Get patron
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     if patron.patron_status != PatronStatus.DECEASED:
         raise HTTPException(
@@ -1653,11 +1605,7 @@ async def mark_estate_resolved(
     fines have been settled or waived.
     """
     # Get patron
-    result = await db.execute(select(User).where(User.id == patron_id))
-    patron = result.scalar_one_or_none()
-
-    if not patron:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     if patron.patron_status != PatronStatus.DECEASED:
         raise HTTPException(

@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.shortcuts import get_or_404
 from ....models.emergency_alert import (
     MedicalEmergencyAlert, EmergencyAlertType, EmergencyAlertStatus, EmergencyAlertSeverity
 )
@@ -278,13 +279,7 @@ async def get_emergency_response_package(
     """
     # Fetch the alert
     from sqlalchemy import select
-    alert_result = await db.execute(
-        select(MedicalEmergencyAlert).where(MedicalEmergencyAlert.id == alert_id)
-    )
-    alert = alert_result.scalar_one_or_none()
-
-    if not alert:
-        raise HTTPException(status_code=404, detail="Emergency alert not found")
+    alert = await get_or_404(db, MedicalEmergencyAlert, alert_id, "Emergency alert not found")
 
     # Get response resources
     aeds = await get_aed_locations(db, branch_id=alert.branch_id, in_service_only=True)
