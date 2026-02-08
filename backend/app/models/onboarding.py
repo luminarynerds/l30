@@ -1,5 +1,6 @@
 """
 Comprehensive Staff Onboarding System Models
+from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Pre-arrival checklist items and completion
@@ -30,7 +31,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class OnboardingStatus(str, Enum):
+class OnboardingStatus(str, Enum, TimestampMixin):
     """Overall status of staff onboarding process."""
     pending = "pending"
     in_progress = "in_progress"
@@ -147,9 +148,7 @@ class StaffOnboarding(Base):
     all_systems_provisioned = Column(Boolean, default=False, nullable=False)
 
     # Metadata
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="onboarding_profile")
@@ -200,10 +199,7 @@ class PreArrivalChecklistItem(Base):
 
     # Notes and evidence
     notes = Column(Text, nullable=True)
-    evidence_url = Column(String(500), nullable=True)  # Link to photo or documentation
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    evidence_url = Column(String(500), nullable=True)  # Link to photo or documentation, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="pre_arrival_checklist")
@@ -250,10 +246,7 @@ class OrientationSchedule(Base):
         nullable=False
     )
     completed_at = Column(DateTime(timezone=True), nullable=True)
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="orientation_schedule")
@@ -283,8 +276,7 @@ class TrainingModule(Base):
     passing_score = Column(Integer, default=80, nullable=False)  # Required percentage
 
     # Metadata
-    order = Column(Integer, nullable=True)  # Order to complete modules
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    order = Column(Integer, nullable=True)  # Order to complete modules, server_default=func.now())
 
     __table_args__ = (
         Index("ix_training_category", "category"),
@@ -326,10 +318,7 @@ class TrainingModuleAssignment(Base):
         nullable=True
     )
     verified_at = Column(DateTime(timezone=True), nullable=True)
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="training_assignments")
@@ -365,10 +354,7 @@ class Policy(Base):
     supersedes_policy_id = Column(
         Integer, ForeignKey("policies.id", ondelete="SET NULL"),
         nullable=True
-    )
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_policy_category", "category"),
@@ -397,9 +383,7 @@ class PolicyAcknowledgment(Base):
         nullable=False
     )
     ip_address = Column(String(45), nullable=True)  # IPv4 or IPv6
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now())
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="policy_acknowledgments")
@@ -427,9 +411,7 @@ class SystemAccess(Base):
     description = Column(Text, nullable=True)
     access_type = Column(String(50), nullable=False)  # e.g., "email", "vpn", "database", "software"
     provisioning_instructions = Column(Text, nullable=True)
-    deprovisioning_instructions = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    deprovisioning_instructions = Column(Text, nullable=True), server_default=func.now())
 
 
 class SystemAccessProvisioning(Base):
@@ -475,9 +457,7 @@ class SystemAccessProvisioning(Base):
     )
     revocation_reason = Column(String(200), nullable=True)
 
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="system_access_provisioning")
@@ -533,10 +513,7 @@ class CheckInMeeting(Base):
     feedback_from_new_hire = Column(Text, nullable=True)
     feedback_from_manager = Column(Text, nullable=True)
     action_items = Column(ARRAY(String), default=[], nullable=False)
-    next_steps = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    next_steps = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="check_in_meetings")
@@ -580,10 +557,7 @@ class IntroductionAnnouncement(Base):
     published_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    )
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="introduction_announcements")
@@ -624,8 +598,7 @@ class OnboardingFeedback(Base):
     )
     is_anonymous = Column(Boolean, default=False, nullable=False)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="feedback")

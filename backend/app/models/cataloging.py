@@ -1,5 +1,6 @@
 """
 Cataloging models for Little Schitt Creek Library.
+from app.models.mixins import TimestampMixin
 CatalogingQueue
 """
 
@@ -15,7 +16,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class CatalogingStatus(str, enum.Enum):
+class CatalogingStatus(str, enum.Enum, TimestampMixin):
     """Status of items in the cataloging queue"""
 
     PENDING = "pending"
@@ -67,11 +68,8 @@ class CatalogingQueue(Base):
     # Notes for cataloger
     notes = Column(Text)
 
-    # Timestamps
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False
+    ), onupdate=func.now())
     started_at = Column(DateTime(timezone=True))  # When cataloging started
     completed_at = Column(DateTime(timezone=True))  # When cataloging completed
 

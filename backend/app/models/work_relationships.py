@@ -1,5 +1,6 @@
 """
 Work Relationships Model
+from app.models.mixins import TimestampMixin
 
 Handles cross-format adaptations and relationships between works:
 - Manga linked to anime adaptations
@@ -35,7 +36,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RelationshipType(str, Enum):
+class RelationshipType(str, Enum, TimestampMixin):
     """Types of relationships between works."""
     # Adaptation relationships
     manga_to_anime = "manga_to_anime"  # Manga adapted as anime
@@ -153,9 +154,7 @@ class WorkRelationship(Base):
     # Linked data
     linked_data = Column(JSONB, nullable=True)  # Additional metadata as JSON
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     source_work = relationship(
@@ -287,9 +286,7 @@ class FormatSuggestion(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     source_work = relationship("BibframeWork", foreign_keys=[source_work_id])

@@ -1,5 +1,6 @@
 """
 Audit Log Model for tracking admin actions on users.
+from app.models.mixins import TimestampMixin
 """
 
 from enum import Enum
@@ -13,7 +14,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AuditAction(str, Enum):
+class AuditAction(str, Enum, TimestampMixin):
     """Types of actions that can be logged in the audit trail."""
     CREATE_USER = "CREATE_USER"
     UPDATE_USER = "UPDATE_USER"
@@ -110,9 +111,7 @@ class AuditLog(Base):
     # User agent string for additional context
     user_agent = Column(String(500), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), index=True), onupdate=func.now())
 
     # Relationships
     admin = relationship(

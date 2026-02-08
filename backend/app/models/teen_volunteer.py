@@ -1,5 +1,6 @@
 """
 Teen Volunteer Program Models
+from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Teen volunteer registration and profiles
@@ -32,7 +33,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class TeenVolunteerStatus(str, Enum):
+class TeenVolunteerStatus(str, Enum, TimestampMixin):
     """Status of teen volunteer enrollment."""
     pending_approval = "pending_approval"
     active = "active"
@@ -192,9 +193,7 @@ class TeenVolunteer(Base):
     is_teen_board_member = Column(Boolean, default=False)
 
     # Important dates
-    last_active_at = Column(DateTime(timezone=True), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    last_active_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="teen_volunteer")
@@ -303,10 +302,7 @@ class ParentGuardianConsent(Base):
 
     # Communication preferences
     contact_frequency = Column(String(50), default="monthly")  # weekly, monthly, as_needed
-    preferred_contact_method = Column(String(50), default="email")  # email, phone, mail
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    preferred_contact_method = Column(String(50), default="email")  # email, phone, mail, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="parent_consent")
@@ -372,10 +368,7 @@ class TeenVolunteerHourLog(Base):
 
     # Notes
     volunteer_notes = Column(Text, nullable=True)
-    staff_notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    staff_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="service_hours")
@@ -447,10 +440,7 @@ class TeenVolunteerTask(Base):
     # Task feedback
     volunteer_feedback = Column(Text, nullable=True)
     staff_feedback = Column(Text, nullable=True)
-    difficulty_rating = Column(Integer, nullable=True)  # 1-5 scale from volunteer
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    difficulty_rating = Column(Integer, nullable=True)  # 1-5 scale from volunteer, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="task_assignments")
@@ -523,10 +513,7 @@ class SchoolVerificationLetter(Base):
     signed_date = Column(DateTime(timezone=True), nullable=True)
 
     # Additional notes
-    special_notes = Column(Text, nullable=True)  # Achievements to highlight, etc.
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    special_notes = Column(Text, nullable=True)  # Achievements to highlight, etc., server_default=func.now()), onupdate=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="verification_letters")
@@ -590,10 +577,7 @@ class MentorshipPairing(Base):
     mentee_feedback = Column(Text, nullable=True)
 
     # Progress notes
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     mentor = relationship(
@@ -664,10 +648,7 @@ class CollegeApplicationSupport(Base):
     college_interests = Column(ARRAY(String), default=[])  # Intended majors, etc.
 
     # Support notes
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="college_support")
@@ -720,10 +701,7 @@ class TeenAdvisoryBoardMember(Base):
     # Feedback and evaluation
     performance_notes = Column(Text, nullable=True)
     leadership_rating = Column(Integer, nullable=True)  # 1-5 scale
-    contribution_impact = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    contribution_impact = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer")
@@ -774,9 +752,7 @@ class TeenAchievement(Base):
     # Sharing and promotion
     promoted_on_social = Column(Boolean, default=False)
     promoted_date = Column(DateTime(timezone=True), nullable=True)
-    featured_in_newsletter = Column(Boolean, default=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    featured_in_newsletter = Column(Boolean, default=False), server_default=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="achievements")
@@ -831,10 +807,7 @@ class SummerReadingHelperAssignment(Base):
 
     # Status
     status = Column(String(50), default="assigned")  # assigned, active, completed
-    completion_date = Column(DateTime(timezone=True), nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    completion_date = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="summer_reading_assignments")

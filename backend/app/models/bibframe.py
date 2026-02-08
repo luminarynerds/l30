@@ -1,5 +1,6 @@
 """
 BIBFRAME (Bibliographic Framework) Models
+from app.models.mixins import TimestampMixin
 
 BIBFRAME is a modern replacement for MARC, designed for linked data environments.
 It uses a Work-Instance-Item hierarchy:
@@ -46,7 +47,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class WorkType(str, Enum):
+class WorkType(str, Enum, TimestampMixin):
     """BIBFRAME Work types based on RDA content types."""
     text = "text"
     cartographic_dataset = "cartographic_dataset"
@@ -271,9 +272,7 @@ class BibframeWork(Base):
     # Link to existing catalog items (for migration/compatibility)
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     instances = relationship("BibframeInstance", back_populates="work", cascade="all, delete-orphan")
@@ -398,9 +397,7 @@ class BibframeInstance(Base):
     # Link to existing catalog items
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     work = relationship("BibframeWork", back_populates="instances")
@@ -483,9 +480,7 @@ class BibframeItem(Base):
     # Link to inventory system
     item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     instance = relationship("BibframeInstance", back_populates="items")
@@ -568,9 +563,7 @@ class BibframeContributor(Base):
     # Linked data
     linked_data = Column(JSONB, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     works = relationship("BibframeWork", secondary=work_contributors, back_populates="contributors")
@@ -636,9 +629,7 @@ class BibframeSubject(Base):
     # Linked data
     linked_data = Column(JSONB, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     works = relationship("BibframeWork", secondary=work_subjects, back_populates="subjects")
@@ -702,11 +693,9 @@ class AuthorityLink(Base):
 
     # Cached data from authority source
     cached_data = Column(JSONB, nullable=True)
-    cache_updated_at = Column(DateTime(timezone=True), nullable=True)
+    cache_, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     work = relationship("BibframeWork", back_populates="authority_links", foreign_keys=[work_id])

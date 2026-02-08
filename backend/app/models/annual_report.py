@@ -1,5 +1,6 @@
 """
 State Annual Report Models for LSC Library.
+from app.models.mixins import TimestampMixin
 
 Comprehensive models for generating state-required annual reports including:
 - Pre-populated statistical fields from multiple modules
@@ -31,7 +32,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class ReportStatus(str, enum.Enum):
+class ReportStatus(str, enum.Enum, TimestampMixin):
     """Status of annual report generation and submission."""
     DRAFT = "draft"
     GENERATED = "generated"
@@ -320,9 +321,7 @@ class AnnualReport(Base):
     last_modified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     last_modified_at = Column(DateTime(timezone=True), onupdate=func.now())
 
-    # Standard metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Standard metadata, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # =======================
     # RELATIONSHIPS
@@ -365,10 +364,7 @@ class AnnualReportValidationRule(Base):
     depends_on_value = Column(String(200), nullable=True)
 
     # Configuration
-    is_active = Column(Boolean, nullable=False, default=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_active = Column(Boolean, nullable=False, default=True), server_default=func.now()), onupdate=func.now())
 
 
 class AnnualReportHistory(Base):

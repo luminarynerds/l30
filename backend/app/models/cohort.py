@@ -1,5 +1,6 @@
 from enum import Enum
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import Column, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
@@ -10,7 +11,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class CohortMemberRole(str, Enum):
+class CohortMemberRole(str, Enum, TimestampMixin):
     MEMBER = "member"
     LEAD = "lead"
     ADMIN = "admin"
@@ -31,9 +32,7 @@ class Cohort(Base):
     tags = Column(JSONB, default=list, nullable=False)
     created_by = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     creator = relationship("User", foreign_keys=[created_by])

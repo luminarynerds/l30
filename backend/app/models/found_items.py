@@ -1,5 +1,6 @@
 """
 Found Items Management Models
+from app.models.mixins import TimestampMixin
 
 Comprehensive models for managing items found by library staff including:
 - Found item logging with photos, descriptions, and location details
@@ -23,7 +24,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class FoundItemStatus(str, enum.Enum):
+class FoundItemStatus(str, enum.Enum, TimestampMixin):
     """Status of a found item record."""
     LOGGED = "logged"  # Staff logged the found item
     WAITING_CLAIM = "waiting_claim"  # Waiting for patron to claim
@@ -117,9 +118,7 @@ class FoundItem(Base):
     staff_notes = Column(Text, nullable=True)
     logged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
     storage_moved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -173,8 +172,7 @@ class FoundItemPhoto(Base):
     # Metadata
     photo_notes = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # Timestamps, server_default=func.now(), nullable=False)
     uploaded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
@@ -215,9 +213,7 @@ class FoundItemStorageLocation(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     items = relationship("FoundItem", back_populates="storage_location")
@@ -274,9 +270,7 @@ class FoundItemMatch(Base):
     patron_notified = Column(Boolean, default=False)
     patron_notified_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Who confirmed/rejected the match
     confirmed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
@@ -351,9 +345,7 @@ class FoundItemClaimVerification(Base):
     picked_up_at = Column(DateTime(timezone=True), nullable=True)
     picked_up_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     found_item = relationship("FoundItem", back_populates="claim")
