@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import api from "../api/api";
 import toast from "react-hot-toast";
+import { PageShell } from "../components/shells";
 
 interface OllamaModel {
   name: string;
@@ -186,28 +187,14 @@ export default function AdminAISettingsPage() {
     return `${mb.toFixed(0)} MB`;
   };
 
-  if (loading) {
-    return (
-      <div className="container mx-auto py-8 px-4">
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="container mx-auto py-8 px-4 max-w-5xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-          <Settings className="h-8 w-8" />
-          AI Fine-Tuning
-        </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
-          Configure and test AI-powered features for board meeting preparation.
-        </p>
-      </div>
-
+    <PageShell
+      title="AI Fine-Tuning"
+      subtitle="Configure and test AI-powered features for board meeting preparation."
+      icon={<Settings className="h-8 w-8" />}
+      loading={loading}
+      className="container mx-auto py-8 px-4 max-w-5xl"
+    >
       <div className="space-y-6">
         {/* Ollama Status Section */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow">
@@ -614,6 +601,6 @@ export default function AdminAISettingsPage() {
           )}
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }
