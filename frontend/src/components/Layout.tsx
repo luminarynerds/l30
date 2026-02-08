@@ -122,6 +122,8 @@ export default function Layout(): React.ReactElement {
       {
         heading: 'Community',
         items: [
+          { to: '/community', label: 'Community Resources', icon: Heart, description: 'Local services, resources, and opportunities' },
+          { to: '/genealogy/archives', label: 'Community Archives', icon: Library, description: 'Historical materials and local history' },
           ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: 'Seed Library', icon: Leaf, description: 'Borrow and share garden seeds' }] : []),
         ],
       },
