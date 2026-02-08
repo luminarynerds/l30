@@ -1,35 +1,22 @@
 /**
- * Optimized Service Worker v2
+ * Optimized Service Worker
  *
  * Provides:
- * - Offline support with intelligent caching strategies
- * - Cache versioning and automatic cleanup
- * - Background sync for queued checkout/hold operations
- * - Network-first, cache-first, stale-while-revalidate strategies
- * - Prefetch cache for catalog browsing
- * - IndexedDB integration for offline circulation operations
- * - Granular cache control per resource type
+ * - Offline support with intelligent caching
+ * - Cache versioning and cleanup
+ * - Background sync for queued operations
+ * - Network-first, cache-first strategies
  */
 
-const CACHE_VERSION = 'v2'
+const CACHE_VERSION = 'v1'
 const CACHE_NAMES = {
   runtime: `runtime-${CACHE_VERSION}`,
   assets: `assets-${CACHE_VERSION}`,
   api: `api-${CACHE_VERSION}`,
   images: `images-${CACHE_VERSION}`,
-  catalog: `catalog-${CACHE_VERSION}`,
-  prefetch: `prefetch-${CACHE_VERSION}`,
 }
 
-// Cache size limits
-const CACHE_LIMITS = {
-  api: 100,
-  images: 200,
-  catalog: 50,
-  prefetch: 30,
-}
-
-// Assets to cache on install (critical path)
+// Assets to cache on install
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -39,35 +26,27 @@ const STATIC_ASSETS = [
 
 // Cache patterns for different strategies
 const CACHE_STRATEGIES = {
-  // Network first, fallback to cache (fresh data preferred)
+  // Network first, fallback to cache
   networkFirst: [
-    /^\/api\/v\d+\/auth/,
-    /^\/api\/v\d+\/circulation\/checkouts$/,
-    /^\/api\/v\d+\/circulation\/holds$/,
-    /^\/api\/v\d+\/circulation\/fines/,
-    /^\/api\/v\d+\/patron/,
+    /^\/api\//,
     /^\/health/,
   ],
-  // Cache first, fallback to network (static/slow-changing)
+  // Cache first, fallback to network
   cacheFirst: [
-    /\.(?:png|jpg|jpeg|svg|gif|webp|avif)$/,
+    /\.(?:png|jpg|jpeg|svg|gif|webp)$/,
     /\.(?:woff|woff2|ttf|eot)$/,
     /\.(?:js|css)$/,
-    /^\/api\/v\d+\/config/,
   ],
-  // Stale while revalidate (good enough cached, update in bg)
+  // Stale while revalidate
   staleWhileRevalidate: [
-    /^\/api\/v\d+\/catalog\/search/,
-    /^\/api\/v\d+\/catalog\/\d+$/,
-    /^\/api\/v\d+\/events/,
-    /^\/api\/v\d+\/announcements/,
-    /^\/api\/v\d+\/reading-programs/,
+    /^\/api\/v1\/catalog/,
+    /^\/api\/v1\/config/,
   ],
 }
 
 // Install event - cache static assets
 self.addEventListener('install', (event) => {
-  console.log('[Service Worker] Installing v2...')
+  console.log('[Service Worker] Installing...')
   event.waitUntil(
     caches.open(CACHE_NAMES.runtime).then((cache) => {
       console.log('[Service Worker] Caching static assets')
@@ -81,7 +60,7 @@ self.addEventListener('install', (event) => {
 
 // Activate event - cleanup old caches
 self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] Activating v2...')
+  console.log('[Service Worker] Activating...')
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
@@ -92,13 +71,6 @@ self.addEventListener('activate', (event) => {
             return caches.delete(name)
           })
       )
-    }).then(() => {
-      // Notify clients about activation
-      self.clients.matchAll().then((clients) => {
-        clients.forEach((client) => {
-          client.postMessage({ type: 'SW_ACTIVATED', version: CACHE_VERSION })
-        })
-      })
     })
   )
   self.clients.claim()
@@ -116,41 +88,41 @@ self.addEventListener('fetch', (event) => {
 
   // Apply appropriate caching strategy
   if (matchesPattern(url.pathname, CACHE_STRATEGIES.networkFirst)) {
-    event.respondWith(networkFirst(request, CACHE_NAMES.api))
+    event.respondWith(networkFirst(request))
   } else if (matchesPattern(url.pathname, CACHE_STRATEGIES.cacheFirst)) {
     event.respondWith(cacheFirst(request))
   } else if (matchesPattern(url.pathname, CACHE_STRATEGIES.staleWhileRevalidate)) {
-    event.respondWith(staleWhileRevalidate(request, CACHE_NAMES.catalog))
+    event.respondWith(staleWhileRevalidate(request))
   }
 })
 
 /**
  * Network first strategy: Try network, fallback to cache
+ * Best for: API calls, dynamic content
  */
-async function networkFirst(request, cacheName) {
+async function networkFirst(request) {
   try {
     const response = await fetch(request)
     if (response.ok) {
-      const cache = await caches.open(cacheName)
+      // Cache successful responses
+      const cache = await caches.open(CACHE_NAMES.api)
       cache.put(request, response.clone())
-      await trimCache(cacheName, CACHE_LIMITS.api)
     }
     return response
   } catch (error) {
+    // Fallback to cache
     const cached = await caches.match(request)
     if (cached) {
       console.log('[Service Worker] Using cached response for:', request.url)
       return cached
     }
-    return new Response(
-      JSON.stringify({ error: 'Offline - no cached data available' }),
-      { status: 503, headers: { 'Content-Type': 'application/json' } }
-    )
+    return new Response('Offline - no cached data available', { status: 503 })
   }
 }
 
 /**
  * Cache first strategy: Try cache, fallback to network
+ * Best for: Static assets, images, fonts
  */
 async function cacheFirst(request) {
   const cached = await caches.match(request)
@@ -161,21 +133,17 @@ async function cacheFirst(request) {
   try {
     const response = await fetch(request)
     if (response.ok) {
-      const isImage = request.destination === 'image' ||
-        /\.(png|jpg|jpeg|svg|gif|webp|avif)$/.test(request.url)
-      const cacheName = isImage ? CACHE_NAMES.images : CACHE_NAMES.assets
+      const cacheName = request.url.includes('/images') ? CACHE_NAMES.images : CACHE_NAMES.assets
       const cache = await caches.open(cacheName)
       cache.put(request, response.clone())
-
-      if (isImage) {
-        await trimCache(CACHE_NAMES.images, CACHE_LIMITS.images)
-      }
     }
     return response
   } catch (error) {
+    console.warn('[Service Worker] Fetch failed for:', request.url)
+    // Return placeholder for failed image requests
     if (request.destination === 'image') {
       return new Response(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="#F9F6F0" width="100" height="100"/><text x="50" y="55" text-anchor="middle" fill="#9e5a2d" font-size="12">Offline</text></svg>',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="#eee" width="100" height="100"/></svg>',
         { headers: { 'Content-Type': 'image/svg+xml' } }
       )
     }
@@ -185,18 +153,18 @@ async function cacheFirst(request) {
 
 /**
  * Stale while revalidate: Use cache immediately, update in background
+ * Best for: Catalog data, config that changes infrequently
  */
-async function staleWhileRevalidate(request, cacheName) {
+async function staleWhileRevalidate(request) {
   const cached = await caches.match(request)
 
-  const fetchPromise = fetch(request).then(async (response) => {
+  const fetchPromise = fetch(request).then((response) => {
     if (response.ok) {
-      const cache = await caches.open(cacheName)
-      cache.put(request, response.clone())
-      await trimCache(cacheName, CACHE_LIMITS.catalog)
+      const cache = caches.open(CACHE_NAMES.api)
+      cache.then((c) => c.put(request, response.clone()))
     }
     return response
-  }).catch(() => cached)
+  })
 
   return cached || fetchPromise
 }
@@ -208,119 +176,83 @@ function matchesPattern(pathname, patterns) {
   return patterns.some((pattern) => pattern.test(pathname))
 }
 
-/**
- * Trim cache to maximum size (LRU eviction)
- */
-async function trimCache(cacheName, maxItems) {
-  const cache = await caches.open(cacheName)
-  const keys = await cache.keys()
-  if (keys.length > maxItems) {
-    // Delete oldest entries (first in = first out)
-    const toDelete = keys.slice(0, keys.length - maxItems)
-    await Promise.all(toDelete.map((key) => cache.delete(key)))
-  }
-}
-
-// ==================== Background Sync ====================
-
+// Background sync for offline operations
 self.addEventListener('sync', (event) => {
   console.log('[Service Worker] Background sync:', event.tag)
-  if (event.tag === 'sync-checkouts' || event.tag === 'circulation-sync') {
-    event.waitUntil(syncCirculationOps())
+  if (event.tag === 'sync-checkouts') {
+    event.waitUntil(syncCheckouts())
   } else if (event.tag === 'sync-holds') {
     event.waitUntil(syncHolds())
   }
 })
 
-/**
- * Sync queued circulation operations from IndexedDB
- */
-async function syncCirculationOps() {
+async function syncCheckouts() {
   try {
-    const db = await openDB()
-    const tx = db.transaction('pending-operations', 'readonly')
-    const store = tx.objectStore('pending-operations')
-    const request = store.getAll()
-
-    const operations = await new Promise((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => reject(request.error)
-    })
+    console.log('[Service Worker] Syncing offline checkouts...')
+    const db = await openOfflineDB()
+    const tx = db.transaction('operations', 'readonly')
+    const store = tx.objectStore('operations')
+    const index = store.index('status')
+    const pending = await idbGetAll(index, 'pending')
 
     let synced = 0
     let failed = 0
 
-    for (const op of operations) {
-      if (op.status !== 'pending') continue
-
+    for (const op of pending) {
       try {
-        let url, method, body
+        let url, body
         switch (op.type) {
           case 'checkout':
-            url = '/api/v1/circulation/checkout'
-            method = 'POST'
-            body = { item_id: op.data.itemId }
+            url = '/api/v1/staff/circulation/checkout'
+            body = { patron_barcode: op.patronIdentifier, item_barcode: op.itemBarcode, offline_timestamp: op.timestamp }
             break
           case 'checkin':
-            url = '/api/v1/circulation/checkin'
-            method = 'POST'
-            body = op.data.checkoutId
-              ? { checkout_id: op.data.checkoutId }
-              : { barcode: op.data.barcode }
+            url = '/api/v1/staff/circulation/checkin'
+            body = { item_barcode: op.itemBarcode, offline_timestamp: op.timestamp }
             break
           case 'renew':
-            url = `/api/v1/circulation/renew/${op.data.checkoutId}`
-            method = 'POST'
+            url = '/api/v1/staff/circulation/renew'
+            body = { patron_barcode: op.patronIdentifier, item_barcode: op.itemBarcode, offline_timestamp: op.timestamp }
             break
           default:
             continue
         }
 
-        await fetch(url, {
-          method,
+        const response = await fetch(url, {
+          method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: body ? JSON.stringify(body) : undefined,
+          body: JSON.stringify(body),
         })
 
-        // Remove from queue on success
-        const deleteTx = db.transaction('pending-operations', 'readwrite')
-        deleteTx.objectStore('pending-operations').delete(op.id)
-        synced++
-
-        // Notify client
-        self.clients.matchAll().then((clients) => {
-          clients.forEach((client) => {
-            client.postMessage({ type: 'OPERATION_SYNCED', operation: { id: op.id } })
-          })
-        })
-      } catch (error) {
+        const updateTx = db.transaction('operations', 'readwrite')
+        const updateStore = updateTx.objectStore('operations')
+        if (response.ok) {
+          op.status = 'synced'
+          op.serverResponse = await response.json()
+          updateStore.put(op)
+          synced++
+          notifyClients({ type: 'OPERATION_SYNCED', operation: op })
+        } else {
+          op.retryCount = (op.retryCount || 0) + 1
+          op.status = op.retryCount >= 5 ? 'failed' : 'pending'
+          op.error = await response.text().catch(() => 'Sync failed')
+          updateStore.put(op)
+          failed++
+          if (op.status === 'failed') {
+            notifyClients({ type: 'OPERATION_FAILED', operation: op })
+          }
+        }
+      } catch (err) {
         failed++
-        // Update retry count
-        const updateTx = db.transaction('pending-operations', 'readwrite')
-        updateTx.objectStore('pending-operations').put({
-          ...op,
-          retryCount: (op.retryCount || 0) + 1,
-          status: op.retryCount >= 3 ? 'failed' : 'pending',
-          lastError: error.message,
-        })
+        console.error('[Service Worker] Failed to sync operation:', op.id, err)
       }
     }
 
-    // Notify clients about sync completion
-    self.clients.matchAll().then((clients) => {
-      clients.forEach((client) => {
-        client.postMessage({
-          type: 'SYNC_COMPLETE',
-          synced,
-          failed,
-          remaining: operations.filter((o) => o.status === 'pending').length - synced,
-        })
-      })
-    })
-
-    console.log(`[Service Worker] Sync complete: ${synced} synced, ${failed} failed`)
+    const remaining = pending.length - synced - failed
+    notifyClients({ type: 'SYNC_COMPLETE', synced, failed, remaining })
+    db.close()
   } catch (error) {
-    console.error('[Service Worker] Circulation sync failed:', error)
+    console.error('[Service Worker] Checkout sync failed:', error)
     throw error
   }
 }
@@ -334,118 +266,49 @@ async function syncHolds() {
   }
 }
 
-/**
- * Open IndexedDB for offline queue access
- */
-function openDB() {
+// IndexedDB helpers for service worker context
+function openOfflineDB() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('lsc-offline-checkout', 1)
+    request.onerror = () => reject(request.error)
+    request.onsuccess = () => resolve(request.result)
     request.onupgradeneeded = (event) => {
       const db = event.target.result
-      if (!db.objectStoreNames.contains('pending-operations')) {
-        const store = db.createObjectStore('pending-operations', { keyPath: 'id' })
+      if (!db.objectStoreNames.contains('operations')) {
+        const store = db.createObjectStore('operations', { keyPath: 'id' })
         store.createIndex('status', 'status', { unique: false })
         store.createIndex('timestamp', 'timestamp', { unique: false })
-      }
-      if (!db.objectStoreNames.contains('item-cache')) {
-        db.createObjectStore('item-cache', { keyPath: 'barcode' })
+        store.createIndex('patronIdentifier', 'patronIdentifier', { unique: false })
       }
     }
-    request.onsuccess = () => resolve(request.result)
+  })
+}
+
+function idbGetAll(source, query) {
+  return new Promise((resolve, reject) => {
+    const request = source.getAll(query)
+    request.onsuccess = () => resolve(request.result || [])
     request.onerror = () => reject(request.error)
   })
 }
 
-// ==================== Message Handling ====================
+async function notifyClients(message) {
+  const clients = await self.clients.matchAll({ type: 'window' })
+  for (const client of clients) {
+    client.postMessage(message)
+  }
+}
 
+// Message handling for cache management
 self.addEventListener('message', (event) => {
-  const { type } = event.data || {}
-
-  switch (type) {
-    case 'SKIP_WAITING':
-      self.skipWaiting()
-      break
-
-    case 'GET_VERSION':
-      event.source?.postMessage({ type: 'VERSION', version: CACHE_VERSION })
-      break
-
-    case 'GET_QUEUE_STATUS':
-      getQueueStatus().then((status) => {
-        event.source?.postMessage({
-          type: 'QUEUE_STATUS',
-          count: status.count,
-          operations: status.operations,
-        })
-      })
-      break
-
-    case 'SYNC_OFFLINE_QUEUE':
-      syncCirculationOps().catch(console.error)
-      break
-
-    case 'QUEUE_CIRCULATION_OP':
-      // Queued from the frontend offline checkout hook
-      if (event.data.operation) {
-        event.source?.postMessage({
-          type: 'OPERATION_QUEUED',
-          operation: event.data.operation,
-        })
-      }
-      break
-
-    case 'CLEAR_CACHE':
-    case 'CLEAR_CACHES':
-      clearAllCaches()
-      break
-
-    case 'USER_LOGOUT':
-      clearSensitiveCaches()
-      break
-
-    case 'PREFETCH_ROUTE':
-      // Prefetch a route's resources
-      if (event.data.url) {
-        prefetchRoute(event.data.url)
-      }
-      break
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting()
+  } else if (event.data && event.data.type === 'CLEAR_CACHE') {
+    clearAllCaches()
+  } else if (event.data && event.data.type === 'USER_LOGOUT') {
+    clearSensitiveCaches()
   }
 })
-
-async function getQueueStatus() {
-  try {
-    const db = await openDB()
-    const tx = db.transaction('pending-operations', 'readonly')
-    const store = tx.objectStore('pending-operations')
-    const request = store.getAll()
-
-    return new Promise((resolve) => {
-      request.onsuccess = () => {
-        const ops = request.result || []
-        resolve({
-          count: ops.filter((o) => o.status === 'pending').length,
-          operations: ops,
-        })
-      }
-      request.onerror = () => resolve({ count: 0, operations: [] })
-    })
-  } catch {
-    return { count: 0, operations: [] }
-  }
-}
-
-async function prefetchRoute(url) {
-  try {
-    const cache = await caches.open(CACHE_NAMES.prefetch)
-    const existing = await cache.match(url)
-    if (!existing) {
-      await cache.add(url)
-      await trimCache(CACHE_NAMES.prefetch, CACHE_LIMITS.prefetch)
-    }
-  } catch {
-    // Prefetch failure is non-critical
-  }
-}
 
 async function clearAllCaches() {
   const cacheNames = await caches.keys()
@@ -458,7 +321,8 @@ async function clearSensitiveCaches() {
     /\/api\/v\d+\/auth/,
     /\/api\/v\d+\/users/,
     /\/api\/v\d+\/patrons/,
-    /\/api\/v\d+\/circulation/,
+    /\/api\/v\d+\/checkouts/,
+    /\/api\/v\d+\/holds/,
     /\/api\/v\d+\/fines/,
     /\/api\/v\d+\/payments/,
     /\/api\/v\d+\/notifications/,
