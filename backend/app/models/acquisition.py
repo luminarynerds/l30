@@ -46,7 +46,7 @@ class SelectionSource(str, enum.Enum):
     GOOGLE_BOOKS = "google_books"
 
 
-class Fund(Base):
+class Fund(Base, TimestampMixin):
     """Budget funds for acquisitions"""
 
     __tablename__ = "funds"
@@ -69,9 +69,6 @@ class Fund(Base):
         nullable=False,
     )
 
-    # Metadata, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
-
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="fund")
 
@@ -85,7 +82,7 @@ class Fund(Base):
         )
 
 
-class Vendor(Base):
+class Vendor(Base, TimestampMixin):
     """Vendors/suppliers for library materials"""
 
     __tablename__ = "vendors"
@@ -100,9 +97,6 @@ class Vendor(Base):
     notes = Column(Text)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Metadata, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
-
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="vendor")
     edi_profile = relationship("VendorEDIProfile", back_populates="vendor", uselist=False, cascade="all, delete-orphan")
@@ -111,7 +105,7 @@ class Vendor(Base):
     edi_order_responses = relationship("EDIOrderResponse", back_populates="vendor", cascade="all, delete-orphan")
 
 
-class SelectionListItem(Base):
+class SelectionListItem(Base, TimestampMixin):
     """Wishlist/selection list for potential purchases"""
 
     __tablename__ = "selection_list_items"
@@ -138,14 +132,11 @@ class SelectionListItem(Base):
     requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     notes = Column(Text)
 
-    # Metadata, server_default=func.now(), nullable=False
-    )
-
     # Relationships
     requested_by = relationship("User")
 
 
-class PurchaseOrder(Base):
+class PurchaseOrder(Base, TimestampMixin):
     """Purchase orders for library materials"""
 
     __tablename__ = "purchase_orders"
@@ -183,8 +174,7 @@ class PurchaseOrder(Base):
     rejection_notes = Column(Text)
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True), server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
 
     # Relationships
     vendor = relationship("Vendor", back_populates="purchase_orders")
@@ -216,7 +206,7 @@ class PurchaseOrder(Base):
         return sum(item.quantity for item in self.items)
 
 
-class PurchaseOrderItem(Base):
+class PurchaseOrderItem(Base, TimestampMixin):
     """Individual items on a purchase order"""
 
     __tablename__ = "purchase_order_items"
@@ -243,9 +233,6 @@ class PurchaseOrderItem(Base):
     # Link to catalog on receipt
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True)
 
-    # Metadata, server_default=func.now(), nullable=False
-    )
-
     # Relationships
     purchase_order = relationship("PurchaseOrder", back_populates="items")
     catalog_item = relationship("CatalogItem")
@@ -259,7 +246,7 @@ class PurchaseOrderItem(Base):
         return (self.received_quantity or 0) >= (self.quantity or 0)
 
 
-class OrderTemplate(Base):
+class OrderTemplate(Base, TimestampMixin):
     """Reusable order templates for quick purchase order creation"""
 
     __tablename__ = "order_templates"
@@ -279,9 +266,6 @@ class OrderTemplate(Base):
     # Template items stored as JSON array
     # Each item: {"title": str, "author": str|null, "isbn": str|null, "quantity": int, "unit_price": Decimal|null, "notes": str|null}
     template_items = Column(Text)  # JSON stored as text for SQLite compatibility
-
-    # Metadata, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
 
     # Relationships
     vendor = relationship("Vendor")
