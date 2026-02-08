@@ -128,7 +128,7 @@ export default function EventAccessibilityControls({
 
         .events-high-contrast button,
         .events-high-contrast a,
-        .events-high-contrast .rounded-2xl {
+        .events-high-contrast .rounded-xl {
           border: 2px solid currentColor !important;
         }
 
@@ -263,7 +263,7 @@ export default function EventAccessibilityControls({
 
             {/* Panel */}
             <div
-              className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-2xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-hidden"
+              className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-hidden"
               role="dialog"
               aria-modal="true"
               aria-label="Accessibility options"

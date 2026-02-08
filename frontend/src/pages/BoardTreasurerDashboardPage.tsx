@@ -121,7 +121,7 @@ const StatCard: React.FC<StatCardProps> = ({
         <div className="flex-1">
           <p className="text-sm font-medium opacity-75">{title}</p>
           {loading ? (
-            <div className="mt-2 h-8 bg-gray-200 rounded animate-pulse w-24" />
+            <div className="mt-2 h-8 bg-earth-200 rounded animate-pulse w-24" />
           ) : (
             <div className="mt-2 flex items-baseline gap-2">
               <p className="text-3xl font-bold">{value}</p>
@@ -167,10 +167,10 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   }
 
   return (
-    <div className="bg-white p-4 mb-6 rounded-lg border border-gray-200 shadow-sm">
+    <div className="bg-white p-4 mb-6 rounded-lg border border-earth-200 shadow-sm">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-gray-600" />
+          <Calendar className="w-5 h-5 text-earth-600" />
           <span className="text-sm font-medium">
             {format(startDate, 'MMM d, yyyy')} - {format(endDate, 'MMM d, yyyy')}
           </span>
@@ -185,7 +185,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               key={range.months}
               onClick={() => handlePredefinedRange(range.months)}
               disabled={isLoading}
-              className="px-3 py-2 text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-2 text-sm font-medium bg-earth-100 hover:bg-earth-200 text-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {range.label}
             </button>
@@ -214,14 +214,14 @@ const DataTable: React.FC<TableProps> = ({
   onExport,
 }) => {
   return (
-    <div className="bg-white p-6 mb-6 rounded-lg border border-gray-200 shadow-sm">
+    <div className="bg-white p-6 mb-6 rounded-lg border border-earth-200 shadow-sm">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-semibold">{title}</h3>
         {onExport && (
           <button
             onClick={onExport}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 text-earth-700 text-sm font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <Download className="w-4 h-4" />
             Export
@@ -232,20 +232,20 @@ const DataTable: React.FC<TableProps> = ({
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 bg-gray-200 rounded animate-pulse" />
+            <div key={i} className="h-12 bg-earth-200 rounded animate-pulse" />
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-center text-gray-500 py-8">No data available</p>
+        <p className="text-center text-earth-500 py-8">No data available</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50">
+              <tr className="border-b border-earth-200 bg-earth-50">
                 {headers.map((header) => (
                   <th
                     key={header}
-                    className="px-4 py-3 text-left font-medium text-gray-700"
+                    className="px-4 py-3 text-left font-medium text-earth-700"
                   >
                     {header}
                   </th>
@@ -254,11 +254,11 @@ const DataTable: React.FC<TableProps> = ({
             </thead>
             <tbody>
               {rows.map((row, idx) => (
-                <tr key={idx} className="border-b border-gray-200 hover:bg-gray-50">
+                <tr key={idx} className="border-b border-earth-200 hover:bg-earth-50">
                   {headers.map((header) => (
                     <td
                       key={`${idx}-${header}`}
-                      className="px-4 py-3 text-gray-800"
+                      className="px-4 py-3 text-earth-800"
                     >
                       {typeof row[header] === 'number'
                         ? row[header].toLocaleString('en-US', {
@@ -299,11 +299,11 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
     !['ADMIN', 'SUPER_ADMIN'].includes(user.role)
   ) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-earth-50 flex items-center justify-center">
         <div className="text-center">
           <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Access Denied</h1>
-          <p className="text-gray-600">You don't have permission to access this page.</p>
+          <h1 className="text-2xl font-bold text-earth-900 mb-2">Access Denied</h1>
+          <p className="text-earth-600">You don't have permission to access this page.</p>
         </div>
       </div>
     )
@@ -449,21 +449,21 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   // ==================== Render ====================
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen bg-earth-50 p-8">
       {/* Header */}
       <div className="max-w-7xl mx-auto mb-8">
         <div className="flex justify-between items-start">
           <div>
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
+            <h1 className="text-4xl font-bold text-earth-900 mb-2">
               Board Treasurer Dashboard
             </h1>
-            <p className="text-gray-600">
+            <p className="text-earth-600">
               Comprehensive financial analysis and reporting
             </p>
           </div>
           <button
             onClick={() => setHideSensitiveData(!hideSensitiveData)}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 text-earth-700 text-sm font-medium rounded transition-colors"
           >
             {hideSensitiveData ? (
               <>
@@ -680,18 +680,18 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
 
         {/* Summary Statistics */}
         <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
-          <h3 className="text-lg font-semibold mb-4 text-gray-900">
+          <h3 className="text-lg font-semibold mb-4 text-earth-900">
             Financial Summary
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <p className="text-sm text-gray-600">Total Collected</p>
+              <p className="text-sm text-earth-600">Total Collected</p>
               <p className="text-2xl font-bold text-blue-600">
                 {formatCurrency(fineTrends?.total_collected || 0)}
               </p>
             </div>
             <div>
-              <p className="text-sm text-gray-600">Total Outstanding</p>
+              <p className="text-sm text-earth-600">Total Outstanding</p>
               <p className="text-2xl font-bold text-red-600">
                 {formatCurrency(fineTrends?.total_outstanding || 0)}
               </p>
@@ -699,13 +699,13 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
             {budgetVsActual && (
               <>
                 <div>
-                  <p className="text-sm text-gray-600">Total Budget</p>
+                  <p className="text-sm text-earth-600">Total Budget</p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(budgetVsActual.total_budget)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">Total Actual</p>
+                  <p className="text-sm text-earth-600">Total Actual</p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(budgetVsActual.total_actual)}
                   </p>

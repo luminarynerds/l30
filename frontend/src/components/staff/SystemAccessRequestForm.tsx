@@ -78,7 +78,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
       case 'pending_approval':
         return 'bg-orange-100 text-orange-800';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-earth-100 text-earth-800';
     }
   };
 
@@ -100,7 +100,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
       <CardContent className="space-y-6">
         {/* Request Form */}
         {showRequestForm && (
-          <div className="p-4 border rounded-lg bg-gray-50 space-y-3">
+          <div className="p-4 border rounded-lg bg-earth-50 space-y-3">
             <h3 className="font-semibold">Select System to Request Access</h3>
             <div className="space-y-2">
               {systems.map((system) => {
@@ -125,7 +125,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-medium">{system.system_name}</p>
-                        <p className="text-xs text-gray-600 mt-1">
+                        <p className="text-xs text-earth-600 mt-1">
                           {system.description}
                         </p>
                       </div>
@@ -162,7 +162,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
                 className={`p-4 border rounded-lg transition ${
                   prov.status === 'provisioned'
                     ? 'bg-green-50 border-green-200'
-                    : 'hover:bg-gray-50'
+                    : 'hover:bg-earth-50'
                 }`}
               >
                 <div className="flex items-start justify-between mb-3">
@@ -176,7 +176,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
                       </Badge>
                     </div>
                     {prov.system_access?.description && (
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-earth-600">
                         {prov.system_access.description}
                       </p>
                     )}
@@ -186,7 +186,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
                   </div>
                 </div>
 
-                <div className="text-xs text-gray-600 space-y-1">
+                <div className="text-xs text-earth-600 space-y-1">
                   <p>Type: {prov.system_access?.access_type}</p>
                   {prov.provisioned_at && (
                     <p>
@@ -206,7 +206,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
                     <summary className="text-sm font-medium cursor-pointer text-blue-600 hover:text-blue-800">
                       View Setup Instructions
                     </summary>
-                    <div className="mt-2 p-3 bg-gray-50 rounded text-xs text-gray-700 whitespace-pre-wrap">
+                    <div className="mt-2 p-3 bg-earth-50 rounded text-xs text-earth-700 whitespace-pre-wrap">
                       {prov.system_access.provisioning_instructions}
                     </div>
                   </details>
@@ -214,7 +214,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
               </div>
             ))
           ) : (
-            <p className="text-gray-500 text-center py-8">
+            <p className="text-earth-500 text-center py-8">
               No system access requested yet
             </p>
           )}

@@ -1073,28 +1073,28 @@ export function formatStatus(status: EquipmentStatus | null): string {
  * Get status color class
  */
 export function getStatusColor(status: EquipmentStatus | CheckoutStatus | null): string {
-  if (!status) return 'bg-gray-100 text-gray-700'
+  if (!status) return 'bg-earth-100 text-earth-700'
 
   const colors: Record<string, string> = {
     available: 'bg-green-100 text-green-700',
     checked_out: 'bg-blue-100 text-blue-700',
     reserved: 'bg-purple-100 text-purple-700',
     maintenance: 'bg-yellow-100 text-yellow-700',
-    retired: 'bg-gray-100 text-gray-700',
+    retired: 'bg-earth-100 text-earth-700',
     lost: 'bg-red-100 text-red-700',
     active: 'bg-blue-100 text-blue-700',
     returned: 'bg-green-100 text-green-700',
     overdue: 'bg-red-100 text-red-700',
   }
 
-  return colors[status] || 'bg-gray-100 text-gray-700'
+  return colors[status] || 'bg-earth-100 text-earth-700'
 }
 
 /**
  * Get condition color class
  */
 export function getConditionColor(condition: EquipmentCondition | null): string {
-  if (!condition) return 'bg-gray-100 text-gray-700'
+  if (!condition) return 'bg-earth-100 text-earth-700'
 
   const colors: Record<EquipmentCondition, string> = {
     excellent: 'bg-green-100 text-green-700',
@@ -1102,10 +1102,10 @@ export function getConditionColor(condition: EquipmentCondition | null): string 
     fair: 'bg-yellow-100 text-yellow-700',
     poor: 'bg-orange-100 text-orange-700',
     needs_repair: 'bg-red-100 text-red-700',
-    non_functional: 'bg-gray-100 text-gray-700',
+    non_functional: 'bg-earth-100 text-earth-700',
   }
 
-  return colors[condition] || 'bg-gray-100 text-gray-700'
+  return colors[condition] || 'bg-earth-100 text-earth-700'
 }
 
 /**

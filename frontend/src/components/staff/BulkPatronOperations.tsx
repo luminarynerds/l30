@@ -439,7 +439,7 @@ export default function BulkPatronOperations({
             role="dialog"
             aria-modal="true"
             aria-labelledby="waive-fines-title"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
@@ -521,7 +521,7 @@ export default function BulkPatronOperations({
             role="dialog"
             aria-modal="true"
             aria-labelledby="notification-title"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-lg w-full p-6"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">

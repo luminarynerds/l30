@@ -1022,7 +1022,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
       {/* Equipment Form Modal */}
       {showEquipmentForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-2xl my-8">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl my-8">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingEquipment ? "Edit Equipment" : "Add New Equipment"}
@@ -1220,7 +1220,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
       {/* Checkout Modal */}
       {showCheckoutModal && selectedEquipment && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Checkout Equipment
@@ -1320,7 +1320,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
       {/* Maintenance Form Modal */}
       {showMaintenanceForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Schedule Maintenance

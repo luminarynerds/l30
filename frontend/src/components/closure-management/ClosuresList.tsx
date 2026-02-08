@@ -48,7 +48,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
 
   if (isLoading) {
     return (
-      <div className="p-6 text-center text-gray-500">
+      <div className="p-6 text-center text-earth-500">
         <Clock className="w-8 h-8 mx-auto mb-2 animate-spin" />
         Loading closures...
       </div>
@@ -57,7 +57,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
 
   if (closures.length === 0) {
     return (
-      <div className="p-6 text-center text-gray-500">
+      <div className="p-6 text-center text-earth-500">
         <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-600" />
         <p>No active or upcoming closures</p>
       </div>
@@ -167,29 +167,29 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
       {/* Upcoming Closures */}
       {upcomingClosures.length > 0 && (
         <div>
-          <h3 className="text-lg font-bold text-gray-900 mb-4">
+          <h3 className="text-lg font-bold text-earth-900 mb-4">
             Upcoming Closures
           </h3>
           <div className="space-y-3">
             {upcomingClosures.map((closure) => (
               <div
                 key={closure.id}
-                className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition"
+                className="bg-white border border-earth-200 rounded-lg p-4 hover:shadow-md transition"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Calendar className="w-5 h-5 text-gray-400" />
-                      <h4 className="font-medium text-gray-900">
+                      <Calendar className="w-5 h-5 text-earth-400" />
+                      <h4 className="font-medium text-earth-900">
                         {closure.reason}
                       </h4>
                     </div>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-earth-600">
                       {new Date(closure.start_date).toLocaleDateString()} -{' '}
                       {new Date(closure.end_date).toLocaleDateString()}
                     </p>
                     {closure.description && (
-                      <p className="text-sm text-gray-600 mt-1">
+                      <p className="text-sm text-earth-600 mt-1">
                         {closure.description}
                       </p>
                     )}

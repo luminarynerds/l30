@@ -154,7 +154,7 @@ export default function MeetingDetailPage() {
         <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
           <ChevronLeft className="h-4 w-4" /> Back to Meetings
         </Link>
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-6">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
           <p className="text-red-700 dark:text-red-300">{error || "Meeting not found"}</p>
         </div>
       </div>
@@ -170,7 +170,7 @@ export default function MeetingDetailPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main meeting info */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex justify-between items-start mb-4">
               <div>
                 <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{meeting.title}</h1>
@@ -223,7 +223,7 @@ export default function MeetingDetailPage() {
 
           {/* AI Brief Section - Only for authenticated users */}
           {isAuthenticated && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Sparkles className="h-5 w-5 text-lsc-orange" />
                 <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">AI Meeting Brief</h2>
@@ -238,7 +238,7 @@ export default function MeetingDetailPage() {
                   <button
                     onClick={generateBrief}
                     disabled={generatingBrief}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {generatingBrief ? (
                       <>
@@ -260,7 +260,7 @@ export default function MeetingDetailPage() {
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Generating AI brief...</p>
                 </div>
               ) : brief.status === "failed" ? (
-                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-4">
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
                   <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
                     <AlertCircle className="h-5 w-5" />
                     <span>Brief generation failed: {brief.error_message}</span>
@@ -268,7 +268,7 @@ export default function MeetingDetailPage() {
                   <button
                     onClick={generateBrief}
                     disabled={generatingBrief}
-                    className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700"
+                    className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700"
                   >
                     Retry
                   </button>
@@ -324,7 +324,7 @@ export default function MeetingDetailPage() {
         <div className="space-y-6">
           {/* Checklist - Only for authenticated users */}
           {isAuthenticated && checklist.length > 0 && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
               <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Pre-Meeting Checklist</h2>
               <ul className="space-y-3">
                 {checklist.map((item, i) => (
@@ -344,7 +344,7 @@ export default function MeetingDetailPage() {
           )}
 
           {/* Quick Links */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
             <div className="space-y-2">
               <Link to="/board/documents" className="block text-sm text-blue-600 hover:underline">

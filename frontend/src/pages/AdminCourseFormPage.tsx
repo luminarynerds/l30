@@ -758,7 +758,7 @@ export default function AdminCourseFormPage() {
                         {/* Checkbox visual */}
                         <span
                           className={`
-                            flex-shrink-0 w-6 h-6 rounded-md border-2
+                            flex-shrink-0 w-6 h-6 rounded-lg border-2
                             flex items-center justify-center
                             motion-safe:transition-all
                             ${
@@ -1161,7 +1161,7 @@ export default function AdminCourseFormPage() {
           <div
             className="
               relative bg-lsc-white dark:bg-earth-800
-              rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto
+              rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto
               border border-lsc-border dark:border-earth-700
             "
           >

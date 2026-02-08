@@ -82,14 +82,14 @@ export default function StaffStreamingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-earth-50">
       {/* Header */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Streaming Services</h1>
-              <p className="text-gray-500 mt-1">
+              <h1 className="text-2xl font-bold text-earth-900">Streaming Services</h1>
+              <p className="text-earth-500 mt-1">
                 Manage Hoopla streaming integration
               </p>
             </div>
@@ -116,7 +116,7 @@ export default function StaffStreamingPage() {
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                   activeTab === tab.id
                     ? 'bg-blue-100 text-blue-700'
-                    : 'text-gray-600 hover:bg-gray-100'
+                    : 'text-earth-600 hover:bg-earth-100'
                 }`}
               >
                 <tab.icon className="w-4 h-4" />
@@ -173,16 +173,16 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 
       {/* Budget Utilization */}
       <div className="bg-white rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Budget Utilization</h3>
+        <h3 className="text-lg font-semibold text-earth-900 mb-4">Budget Utilization</h3>
         <div className="flex items-center gap-4">
           <div className="flex-1">
-            <div className="flex justify-between text-sm text-gray-600 mb-2">
+            <div className="flex justify-between text-sm text-earth-600 mb-2">
               <span>Spent: ${parseFloat(stats.total_budget_spent).toFixed(2)}</span>
               <span>
                 Allocated: ${parseFloat(stats.total_budget_allocated).toFixed(2)}
               </span>
             </div>
-            <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
+            <div className="h-4 bg-earth-200 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all ${
                   stats.budget_utilization_percentage > 90
@@ -195,7 +195,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
               />
             </div>
           </div>
-          <div className="text-2xl font-bold text-gray-900">
+          <div className="text-2xl font-bold text-earth-900">
             {stats.budget_utilization_percentage.toFixed(1)}%
           </div>
         </div>
@@ -204,7 +204,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Service Breakdown */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">By Service</h3>
+          <h3 className="text-lg font-semibold text-earth-900 mb-4">By Service</h3>
           <div className="space-y-4">
             {stats.service_stats.map((service) => (
               <div key={service.service} className="flex items-center justify-between">
@@ -221,17 +221,17 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                     />
                   </div>
                   <div>
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium text-earth-900">
                       {formatServiceName(service.service as 'hoopla' | 'kanopy')}
                     </p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-earth-500">
                       {service.unique_patrons} patrons
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold text-gray-900">{service.checkouts} checkouts</p>
-                  <p className="text-sm text-gray-500">${service.cost.toFixed(2)}</p>
+                  <p className="font-semibold text-earth-900">{service.checkouts} checkouts</p>
+                  <p className="text-sm text-earth-500">${service.cost.toFixed(2)}</p>
                 </div>
               </div>
             ))}
@@ -240,7 +240,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 
         {/* Content Type Breakdown */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">By Content Type</h3>
+          <h3 className="text-lg font-semibold text-earth-900 mb-4">By Content Type</h3>
           <div className="space-y-3">
             {Object.entries(stats.checkouts_by_content_type)
               .sort(([, a], [, b]) => b - a)
@@ -255,12 +255,12 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                     <ContentTypeIcon type={type} />
                     <div className="flex-1">
                       <div className="flex justify-between mb-1">
-                        <span className="text-sm font-medium text-gray-700">
+                        <span className="text-sm font-medium text-earth-700">
                           {formatContentType(type as unknown)}
                         </span>
-                        <span className="text-sm text-gray-500">{count}</span>
+                        <span className="text-sm text-earth-500">{count}</span>
                       </div>
-                      <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div className="h-2 bg-earth-200 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-blue-500 rounded-full"
                           style={{ width: `${percentage}%` }}
@@ -276,11 +276,11 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 
       {/* Top Titles */}
       <div className="bg-white rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Titles</h3>
+        <h3 className="text-lg font-semibold text-earth-900 mb-4">Top Titles</h3>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="text-left text-sm text-gray-500 border-b">
+              <tr className="text-left text-sm text-earth-500 border-b">
                 <th className="pb-3 font-medium">Rank</th>
                 <th className="pb-3 font-medium">Title</th>
                 <th className="pb-3 font-medium">Type</th>
@@ -290,12 +290,12 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
             <tbody>
               {stats.top_titles.map((title, index) => (
                 <tr key={index} className="border-b last:border-0">
-                  <td className="py-3 text-gray-500">#{index + 1}</td>
-                  <td className="py-3 font-medium text-gray-900">{title.title}</td>
-                  <td className="py-3 text-gray-600">
+                  <td className="py-3 text-earth-500">#{index + 1}</td>
+                  <td className="py-3 font-medium text-earth-900">{title.title}</td>
+                  <td className="py-3 text-earth-600">
                     {title.content_type ? formatContentType(title.content_type) : 'N/A'}
                   </td>
-                  <td className="py-3 text-right font-semibold text-gray-900">
+                  <td className="py-3 text-right font-semibold text-earth-900">
                     {title.checkouts}
                   </td>
                 </tr>
@@ -307,7 +307,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 
       {/* Daily Trend */}
       <div className="bg-white rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Daily Checkouts Trend</h3>
+        <h3 className="text-lg font-semibold text-earth-900 mb-4">Daily Checkouts Trend</h3>
         <div className="h-64 flex items-end gap-1">
           {stats.checkouts_trend.slice(-30).map((day) => {
             const maxCheckouts = Math.max(...stats.checkouts_trend.map((d) => d.checkouts), 1)
@@ -319,7 +319,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                 style={{ height: `${height}%`, minHeight: '4px' }}
                 title={`${day.date}: ${day.checkouts} checkouts`}
               >
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 whitespace-nowrap">
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-earth-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 whitespace-nowrap">
                   {day.checkouts} checkouts
                   <br />
                   {new Date(day.date).toLocaleDateString()}
@@ -328,7 +328,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
             )
           })}
         </div>
-        <div className="flex justify-between text-xs text-gray-500 mt-2">
+        <div className="flex justify-between text-xs text-earth-500 mt-2">
           <span>30 days ago</span>
           <span>Today</span>
         </div>
@@ -345,13 +345,13 @@ function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
     <div className="space-y-6">
       <div className="bg-white rounded-lg shadow">
         <div className="p-6 border-b">
-          <h3 className="text-lg font-semibold text-gray-900">Streaming Budgets</h3>
-          <p className="text-gray-500 mt-1">View budget allocation and utilization by service</p>
+          <h3 className="text-lg font-semibold text-earth-900">Streaming Budgets</h3>
+          <p className="text-earth-500 mt-1">View budget allocation and utilization by service</p>
         </div>
         <div className="divide-y">
           {budgets.length === 0 ? (
-            <div className="p-8 text-center text-gray-500">
-              <DollarSign className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+            <div className="p-8 text-center text-earth-500">
+              <DollarSign className="w-12 h-12 mx-auto mb-4 text-earth-300" />
               <p>No budgets configured yet.</p>
               <p className="text-sm">Contact an administrator to set up streaming budgets.</p>
             </div>
@@ -376,12 +376,12 @@ function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
                         />
                       </div>
                       <div>
-                        <h4 className="font-medium text-gray-900">
+                        <h4 className="font-medium text-earth-900">
                           {budget.service_name
                             ? formatServiceName(budget.service_name as 'hoopla' | 'kanopy')
                             : 'Unknown Service'}
                         </h4>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-earth-500">
                           FY {budget.fiscal_year}
                           {budget.fiscal_month && ` - Month ${budget.fiscal_month}`}
                         </p>
@@ -411,33 +411,33 @@ function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
 
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                     <div>
-                      <p className="text-sm text-gray-500">Allocated</p>
-                      <p className="text-lg font-semibold text-gray-900">
+                      <p className="text-sm text-earth-500">Allocated</p>
+                      <p className="text-lg font-semibold text-earth-900">
                         ${parseFloat(budget.allocated_amount).toLocaleString()}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Spent</p>
-                      <p className="text-lg font-semibold text-gray-900">
+                      <p className="text-sm text-earth-500">Spent</p>
+                      <p className="text-lg font-semibold text-earth-900">
                         ${parseFloat(budget.spent_amount).toLocaleString()}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Remaining</p>
+                      <p className="text-sm text-earth-500">Remaining</p>
                       <p className="text-lg font-semibold text-green-600">
                         ${parseFloat(budget.remaining_amount).toLocaleString()}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Checkouts</p>
-                      <p className="text-lg font-semibold text-gray-900">
+                      <p className="text-sm text-earth-500">Checkouts</p>
+                      <p className="text-lg font-semibold text-earth-900">
                         {budget.current_checkouts}
                         {budget.max_checkouts && ` / ${budget.max_checkouts}`}
                       </p>
                     </div>
                   </div>
 
-                  <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                  <div className="h-3 bg-earth-200 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
                         budget.utilization_percentage > 90
@@ -472,15 +472,15 @@ function SettingsTab({
     <div className="space-y-6">
       <div className="bg-white rounded-lg shadow">
         <div className="p-6 border-b">
-          <h3 className="text-lg font-semibold text-gray-900">Service Configurations</h3>
-          <p className="text-gray-500 mt-1">
+          <h3 className="text-lg font-semibold text-earth-900">Service Configurations</h3>
+          <p className="text-earth-500 mt-1">
             Manage streaming service API connections and settings
           </p>
         </div>
         <div className="divide-y">
           {configs.length === 0 ? (
-            <div className="p-8 text-center text-gray-500">
-              <Settings className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+            <div className="p-8 text-center text-earth-500">
+              <Settings className="w-12 h-12 mx-auto mb-4 text-earth-300" />
               <p>No streaming services configured yet.</p>
             </div>
           ) : (
@@ -500,10 +500,10 @@ function SettingsTab({
                       />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-gray-900">
+                      <h4 className="font-semibold text-earth-900">
                         {formatServiceName(config.service)}
                       </h4>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-earth-500">
                         Library ID: {config.library_id || 'Not configured'}
                       </p>
                     </div>
@@ -513,14 +513,14 @@ function SettingsTab({
                       className={`px-3 py-1 rounded-full text-sm font-medium ${
                         config.is_active
                           ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-100 text-gray-600'
+                          : 'bg-earth-100 text-earth-600'
                       }`}
                     >
                       {config.is_active ? 'Active' : 'Inactive'}
                     </span>
                     <div className="text-right">
-                      <p className="text-sm text-gray-500">Cost per checkout</p>
-                      <p className="font-semibold text-gray-900">
+                      <p className="text-sm text-earth-500">Cost per checkout</p>
+                      <p className="font-semibold text-earth-900">
                         ${parseFloat(config.cost_per_checkout).toFixed(2)}
                       </p>
                     </div>
@@ -528,14 +528,14 @@ function SettingsTab({
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-gray-500">API Base URL</p>
-                    <p className="text-gray-900 font-mono text-xs truncate">
+                    <p className="text-earth-500">API Base URL</p>
+                    <p className="text-earth-900 font-mono text-xs truncate">
                       {config.api_base_url}
                     </p>
                   </div>
                   <div>
-                    <p className="text-gray-500">Last Updated</p>
-                    <p className="text-gray-900">
+                    <p className="text-earth-500">Last Updated</p>
+                    <p className="text-earth-900">
                       {new Date(config.updated_at).toLocaleDateString()}
                     </p>
                   </div>
@@ -575,8 +575,8 @@ function StatCard({
           <Icon className="w-6 h-6" />
         </div>
         <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-900">{value}</p>
+          <p className="text-sm text-earth-500">{label}</p>
+          <p className="text-2xl font-bold text-earth-900">{value}</p>
         </div>
       </div>
     </div>
@@ -598,8 +598,8 @@ function ContentTypeIcon({ type }: { type: string }) {
   const Icon = icons[type] || Play
 
   return (
-    <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center">
-      <Icon className="w-4 h-4 text-gray-600" />
+    <div className="w-8 h-8 rounded bg-earth-100 flex items-center justify-center">
+      <Icon className="w-4 h-4 text-earth-600" />
     </div>
   )
 }

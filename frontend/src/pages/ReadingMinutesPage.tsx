@@ -100,7 +100,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-orange/5 dark:from-lsc-brown/50 dark:via-earth-800 dark:to-lsc-brown/30 rounded-3xl p-6 md:p-8">
+      <div className="relative overflow-hidden bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-orange/5 dark:from-lsc-brown/50 dark:via-earth-800 dark:to-lsc-brown/30 rounded-xl p-6 md:p-8">
         <div className="relative z-10">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
@@ -138,7 +138,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
       </div>
 
       {/* Info banner */}
-      <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-2xl p-4 flex gap-3">
+      <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-xl p-4 flex gap-3">
         <AlertCircle
           className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5"
           aria-hidden="true"
@@ -177,7 +177,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
       </div>
 
       {/* Content */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-6">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
         {/* Status Tab */}
         {activeTab === 'status' && (
           <StatusView
@@ -298,7 +298,7 @@ function StatusView({
   return (
     <div className="space-y-6">
       {/* Progress card */}
-      <div className="bg-gradient-to-br from-lsc-orange/5 to-lsc-cream dark:from-lsc-brown/30 dark:to-earth-700 rounded-2xl p-6">
+      <div className="bg-gradient-to-br from-lsc-orange/5 to-lsc-cream dark:from-lsc-brown/30 dark:to-earth-700 rounded-xl p-6">
         <div className="flex items-center gap-3 mb-4">
           <Timer className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
           <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">Your Progress</h2>
@@ -561,7 +561,7 @@ function LeaderboardView({
       case 1:
         return 'bg-yellow-400 text-yellow-900'
       case 2:
-        return 'bg-gray-300 text-gray-700'
+        return 'bg-earth-300 text-earth-700'
       case 3:
         return 'bg-amber-600 text-amber-100'
       default:

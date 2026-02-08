@@ -230,7 +230,7 @@ export function ResourceDistributionPanel({
             {libraryResources.map((resource, index) => (
               <div
                 key={index}
-                className="p-3 bg-gray-50 rounded border border-gray-200 flex items-start gap-3"
+                className="p-3 bg-earth-50 rounded border border-earth-200 flex items-start gap-3"
               >
                 <Checkbox
                   id={`resource-${index}`}
@@ -241,12 +241,12 @@ export function ResourceDistributionPanel({
                 <div className="flex-1 min-w-0">
                   <Label
                     htmlFor={`resource-${index}`}
-                    className="text-sm font-medium text-gray-900 cursor-pointer"
+                    className="text-sm font-medium text-earth-900 cursor-pointer"
                   >
                     {resource.title}
                   </Label>
                   {resource.description && (
-                    <p className="text-xs text-gray-600 mt-1">
+                    <p className="text-xs text-earth-600 mt-1">
                       {resource.description}
                     </p>
                   )}
@@ -325,10 +325,10 @@ export function ResourceDistributionPanel({
 
           {previewResource?.resource_url && (
             <div className="space-y-3">
-              <div className="p-4 bg-gray-100 rounded flex items-center justify-center min-h-64">
+              <div className="p-4 bg-earth-100 rounded flex items-center justify-center min-h-64">
                 <div className="text-center">
-                  <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                  <p className="text-sm text-gray-600">
+                  <BookOpen className="w-12 h-12 text-earth-400 mx-auto mb-2" />
+                  <p className="text-sm text-earth-600">
                     Resource preview would display here
                   </p>
                   <Button

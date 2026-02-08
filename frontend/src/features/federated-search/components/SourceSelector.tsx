@@ -94,10 +94,10 @@ export function SourceSelector({
   if (loading) {
     return (
       <div className={clsx('space-y-2', className)}>
-        <div className="text-sm font-medium text-gray-700 dark:text-gray-200">Search Sources</div>
+        <div className="text-sm font-medium text-earth-700 dark:text-earth-200">Search Sources</div>
         <div className="space-y-2">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-12 bg-gray-200 dark:bg-gray-700 rounded motion-safe:animate-pulse motion-reduce:animate-none" />
+            <div key={i} className="h-12 bg-earth-200 dark:bg-earth-700 rounded motion-safe:animate-pulse motion-reduce:animate-none" />
           ))}
         </div>
       </div>
@@ -107,7 +107,7 @@ export function SourceSelector({
   if (error) {
     return (
       <div className={clsx('space-y-2', className)}>
-        <div className="text-sm font-medium text-gray-700 dark:text-gray-200">Search Sources</div>
+        <div className="text-sm font-medium text-earth-700 dark:text-earth-200">Search Sources</div>
         <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
           <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
         </div>
@@ -133,7 +133,7 @@ export function SourceSelector({
 
   return (
     <fieldset className={clsx('space-y-3', className)}>
-      <legend className="text-sm font-semibold text-gray-900 dark:text-white">Search Sources</legend>
+      <legend className="text-sm font-semibold text-earth-900 dark:text-white">Search Sources</legend>
 
       {/* Select All/None Buttons */}
       <div className="flex gap-2">
@@ -146,7 +146,7 @@ export function SourceSelector({
         </button>
         <button
           onClick={selectNone}
-          className="text-xs px-2 py-1 rounded text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+          className="text-xs px-2 py-1 rounded text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-earth-500 focus:ring-offset-2"
           aria-label="Deselect all sources"
         >
           None
@@ -154,7 +154,7 @@ export function SourceSelector({
       </div>
 
       {/* Source Checkboxes */}
-      <div className="space-y-2 border-t border-gray-200 dark:border-gray-700 pt-3">
+      <div className="space-y-2 border-t border-earth-200 dark:border-earth-700 pt-3">
         {visibleSources.map(source => (
           <SourceCheckbox
             key={source.id}
@@ -166,7 +166,7 @@ export function SourceSelector({
       </div>
 
       {/* Selected Count */}
-      <div className="text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-700">
+      <div className="text-xs text-earth-500 dark:text-earth-400 pt-2 border-t border-earth-200 dark:border-earth-700">
         {selectedSources.length === 0
           ? 'No sources selected'
           : `${selectedSources.length} source${selectedSources.length === 1 ? '' : 's'} selected`}
@@ -190,13 +190,13 @@ interface SourceCheckboxProps {
  */
 function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): React.ReactElement {
   return (
-    <label className="flex items-start gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer transition-colors">
+    <label className="flex items-start gap-3 p-2 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800/50 cursor-pointer transition-colors">
       {/* Checkbox */}
       <input
         type="checkbox"
         checked={isSelected}
         onChange={onChange}
-        className="w-4 h-4 mt-0.5 rounded border-gray-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+        className="w-4 h-4 mt-0.5 rounded border-earth-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500 cursor-pointer"
         aria-label={`Include ${source.name} in search`}
         aria-describedby={`source-desc-${source.id}`}
       />
@@ -204,11 +204,11 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
       {/* Source Info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-gray-900 dark:text-white">{source.name}</span>
+          <span className="text-sm font-medium text-earth-900 dark:text-white">{source.name}</span>
 
           {/* Status Badge */}
           {!source.enabled && (
-            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-400">
               <AlertCircle className="w-3 h-3" aria-hidden="true" />
               Disabled
             </span>
@@ -225,12 +225,12 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
         </div>
 
         {/* Description */}
-        <p id={`source-desc-${source.id}`} className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+        <p id={`source-desc-${source.id}`} className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
           {source.description}
         </p>
 
         {/* Metadata */}
-        <div className="flex items-center justify-between mt-1.5 text-xs text-gray-500 dark:text-gray-500">
+        <div className="flex items-center justify-between mt-1.5 text-xs text-earth-500 dark:text-earth-500">
           <span>Avg. confidence: {source.averageConfidence}%</span>
           <span>~{source.estimatedResponseTime}ms</span>
         </div>

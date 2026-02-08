@@ -393,7 +393,7 @@ export function ResourceGridLayout() {
         ))}
       </div>
 
-      <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 border-2 border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border-2 border-lsc-border dark:border-earth-700">
         <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Questions about these resources?
         </h3>

@@ -138,10 +138,10 @@ export default function LearningAnalyticsPage() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <BarChart3 className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Sign in to view analytics</h2>
-            <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange text-white px-8 py-3 rounded-2xl font-medium mt-4">Sign In</Link>
+            <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange text-white px-8 py-3 rounded-xl font-medium mt-4">Sign In</Link>
           </div>
         </div>
       </div>

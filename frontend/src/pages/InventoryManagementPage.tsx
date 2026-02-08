@@ -186,7 +186,7 @@ export default function InventoryManagementPage(): React.ReactElement {
       in_transit: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
       in_repair: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       lost: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-      withdrawn: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+      withdrawn: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
     }
     return colors[status] || colors.available
   }
@@ -198,7 +198,7 @@ export default function InventoryManagementPage(): React.ReactElement {
       fair: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
       poor: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       damaged: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-      withdrawn: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+      withdrawn: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
     }
     return colors[condition] || colors.good
   }
@@ -484,7 +484,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                           <span className={`px-3 py-1 rounded-full text-sm font-medium ${
                             audit.status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
                             audit.status === 'in_progress' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' :
-                            'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400'
+                            'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400'
                           }`}>
                             {audit.status.replace('_', ' ')}
                           </span>

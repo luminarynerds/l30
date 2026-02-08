@@ -486,13 +486,13 @@ export default function BookDropManagementPage(): React.ReactElement {
       case "active":
         return "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
       case "inactive":
-        return "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+        return "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
       case "maintenance":
         return "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
       case "completed":
         return "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
       default:
-        return "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+        return "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
     }
   }
 
@@ -709,7 +709,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                                 ? "bg-green-100 dark:bg-green-900/30"
                                 : drop.status === "maintenance"
                                 ? "bg-amber-100 dark:bg-amber-900/30"
-                                : "bg-gray-100 dark:bg-gray-700"
+                                : "bg-earth-100 dark:bg-earth-700"
                             }`}
                           >
                             <Inbox
@@ -718,7 +718,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                                   ? "text-green-600 dark:text-green-400"
                                   : drop.status === "maintenance"
                                   ? "text-amber-600 dark:text-amber-400"
-                                  : "text-gray-500"
+                                  : "text-earth-500"
                               }`}
                             />
                           </div>
@@ -1353,7 +1353,7 @@ export default function BookDropManagementPage(): React.ReactElement {
       {/* Book Drop Modal */}
       {modalType === "bookdrop" && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-auto">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 {isEditing ? "Edit Book Drop" : "New Book Drop"}
@@ -1598,7 +1598,7 @@ export default function BookDropManagementPage(): React.ReactElement {
       {/* Session Modal */}
       {modalType === "session" && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Start Check-in Session
@@ -1693,7 +1693,7 @@ export default function BookDropManagementPage(): React.ReactElement {
       {/* Resolve Exception Modal */}
       {modalType === "resolve" && selectedItem && "exception_type" in selectedItem && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Resolve Exception
@@ -1763,7 +1763,7 @@ export default function BookDropManagementPage(): React.ReactElement {
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && deletingItem && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Delete Book Drop

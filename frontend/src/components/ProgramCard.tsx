@@ -61,7 +61,7 @@ export default function ProgramCard({
 
   return (
     <div
-      className={`bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-5 hover:shadow-md transition-all cursor-pointer border ${
+      className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-all cursor-pointer border ${
         isFeatured
           ? 'border-lsc-orange dark:border-lsc-orange-light ring-2 ring-lsc-orange/20 dark:ring-lsc-orange-light/20'
           : 'border-lsc-border dark:border-earth-700'

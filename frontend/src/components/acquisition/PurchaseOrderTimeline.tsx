@@ -168,7 +168,7 @@ export default function PurchaseOrderTimeline({
                     absolute -left-3 flex items-center justify-center w-6 h-6 rounded-full ring-4 ring-white dark:ring-earth-800
                     ${stepStatus === 'completed' ? 'bg-green-500' : ''}
                     ${stepStatus === 'current' ? config.bgColor : ''}
-                    ${stepStatus === 'upcoming' ? 'bg-gray-200 dark:bg-gray-700' : ''}
+                    ${stepStatus === 'upcoming' ? 'bg-earth-200 dark:bg-earth-700' : ''}
                     ${stepStatus === 'rejected' ? 'bg-red-500' : ''}
                     ${stepStatus === 'cancelled' ? 'bg-slate-400' : ''}
                   `}
@@ -180,7 +180,7 @@ export default function PurchaseOrderTimeline({
                   ) : stepStatus === 'current' ? (
                     <Icon className={`w-3.5 h-3.5 ${config.textColor}`} aria-hidden="true" />
                   ) : (
-                    <div className="w-2 h-2 rounded-full bg-gray-400 dark:bg-gray-500" />
+                    <div className="w-2 h-2 rounded-full bg-earth-400 dark:bg-earth-500" />
                   )}
                 </div>
 
@@ -273,7 +273,7 @@ export default function PurchaseOrderTimeline({
                       transition-all duration-200
                       ${stepStatus === 'completed' ? 'bg-green-500 shadow-green-200 shadow-md' : ''}
                       ${stepStatus === 'current' ? `${config.bgColor} ${config.darkBgColor} ring-2 ring-offset-2 ring-offset-white dark:ring-offset-earth-800 ring-lsc-orange` : ''}
-                      ${stepStatus === 'upcoming' ? 'bg-gray-100 dark:bg-gray-700 border-2 border-gray-300 dark:border-gray-600' : ''}
+                      ${stepStatus === 'upcoming' ? 'bg-earth-100 dark:bg-earth-700 border-2 border-earth-300 dark:border-earth-600' : ''}
                       ${stepStatus === 'rejected' ? 'bg-red-500 shadow-red-200 shadow-md' : ''}
                       ${stepStatus === 'cancelled' ? 'bg-slate-400' : ''}
                     `}
@@ -285,7 +285,7 @@ export default function PurchaseOrderTimeline({
                     ) : stepStatus === 'current' ? (
                       <Icon className={`w-5 h-5 ${config.textColor} ${config.darkTextColor}`} aria-hidden="true" />
                     ) : (
-                      <div className="w-3 h-3 rounded-full bg-gray-300 dark:bg-gray-500" />
+                      <div className="w-3 h-3 rounded-full bg-earth-300 dark:bg-earth-500" />
                     )}
                   </div>
 
@@ -294,7 +294,7 @@ export default function PurchaseOrderTimeline({
                     <div
                       className={`
                         hidden lg:block absolute top-5 left-1/2 w-full h-0.5
-                        ${index < currentStepIndex ? 'bg-green-500' : 'bg-gray-200 dark:bg-gray-700'}
+                        ${index < currentStepIndex ? 'bg-green-500' : 'bg-earth-200 dark:bg-earth-700'}
                       `}
                       aria-hidden="true"
                     />
@@ -307,7 +307,7 @@ export default function PurchaseOrderTimeline({
                         block text-xs font-medium
                         ${stepStatus === 'current' ? `${config.textColor} ${config.darkTextColor}` : ''}
                         ${stepStatus === 'completed' ? 'text-green-700 dark:text-green-400' : ''}
-                        ${stepStatus === 'upcoming' ? 'text-gray-500 dark:text-gray-400' : ''}
+                        ${stepStatus === 'upcoming' ? 'text-earth-500 dark:text-earth-400' : ''}
                         ${stepStatus === 'rejected' ? 'text-red-700 dark:text-red-400' : ''}
                         ${stepStatus === 'cancelled' ? 'text-slate-600 dark:text-slate-400' : ''}
                       `}
@@ -363,7 +363,7 @@ export function MiniTimeline({ currentStatus, className = '' }: MiniTimelineProp
               ${isCurrent && !isRejected && !isCancelled ? config.bgColor : ''}
               ${isRejected && status === 'pending_approval' ? 'bg-red-500' : ''}
               ${isCancelled && index <= currentStepIndex ? 'bg-slate-400' : ''}
-              ${!isCompleted && !isCurrent ? 'bg-gray-200 dark:bg-gray-700' : ''}
+              ${!isCompleted && !isCurrent ? 'bg-earth-200 dark:bg-earth-700' : ''}
             `}
             title={STATUS_CONFIG[status]?.label}
           />

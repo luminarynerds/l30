@@ -69,8 +69,8 @@ export function ResultCard({
   return (
     <article
       className={clsx(
-        'p-5 rounded-2xl border border-gray-200 dark:border-gray-700 transition-all',
-        'bg-white dark:bg-gray-800 hover:shadow-md hover:border-gray-300 dark:hover:border-gray-600',
+        'p-5 rounded-xl border border-earth-200 dark:border-earth-700 transition-all',
+        'bg-white dark:bg-earth-800 hover:shadow-md hover:border-earth-300 dark:hover:border-earth-600',
         'focus-within:ring-2 focus-within:ring-blue-500',
         onClick && 'cursor-pointer',
         className
@@ -88,20 +88,20 @@ export function ResultCard({
             <img
               src={result.coverUrl}
               alt={`Cover of ${result.title}`}
-              className="w-16 h-24 object-cover rounded border border-gray-200 dark:border-gray-700"
+              className="w-16 h-24 object-cover rounded border border-earth-200 dark:border-earth-700"
             />
           </div>
         )}
 
         {/* Title and Basic Info */}
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-2">
+          <h3 className="text-lg font-semibold text-earth-900 dark:text-white line-clamp-2">
             {result.title}
           </h3>
 
           {/* Author */}
           {result.author && (
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
               by <span className="font-medium">{result.author}</span>
             </p>
           )}
@@ -122,7 +122,7 @@ export function ResultCard({
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
                     : result.availability === 'checked-out'
                       ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300'
-                      : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
+                      : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300'
                 )}
                 aria-label={`Availability: ${result.availability}`}
               >
@@ -138,7 +138,7 @@ export function ResultCard({
         <div className="flex-shrink-0 text-right">
           {/* Relevance Score */}
           <div className="text-sm">
-            <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Match</div>
+            <div className="text-xs text-earth-500 dark:text-earth-400 mb-1">Match</div>
             <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
               {result.relevanceScore}%
             </div>
@@ -155,17 +155,17 @@ export function ResultCard({
                       'w-3.5 h-3.5',
                       i < Math.round(result.rating!)
                         ? 'text-yellow-400 fill-yellow-400 dark:text-yellow-300 dark:fill-yellow-300'
-                        : 'text-gray-300 dark:text-gray-600'
+                        : 'text-earth-300 dark:text-earth-600'
                     )}
                     aria-hidden="true"
                   />
                 ))}
               </div>
-              <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <div className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">
                 {result.rating.toFixed(1)}/5
               </div>
               {result.ratingCount && (
-                <div className="text-xs text-gray-400 dark:text-gray-500">
+                <div className="text-xs text-earth-400 dark:text-earth-500">
                   ({result.ratingCount.toLocaleString()})
                 </div>
               )}
@@ -176,7 +176,7 @@ export function ResultCard({
 
       {/* Description */}
       {result.description && (
-        <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 mb-3">
+        <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-2 mb-3">
           {result.description}
         </p>
       )}
@@ -185,26 +185,26 @@ export function ResultCard({
       <div className="grid grid-cols-2 gap-3 mb-3 text-sm">
         {result.publisher && (
           <div>
-            <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">Publisher</span>
-            <p className="text-gray-700 dark:text-gray-200">{result.publisher}</p>
+            <span className="text-xs font-semibold text-earth-600 dark:text-earth-400">Publisher</span>
+            <p className="text-earth-700 dark:text-earth-200">{result.publisher}</p>
           </div>
         )}
         {result.year && (
           <div>
-            <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">Published</span>
-            <p className="text-gray-700 dark:text-gray-200">{result.year}</p>
+            <span className="text-xs font-semibold text-earth-600 dark:text-earth-400">Published</span>
+            <p className="text-earth-700 dark:text-earth-200">{result.year}</p>
           </div>
         )}
         {result.pageCount && (
           <div>
-            <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">Pages</span>
-            <p className="text-gray-700 dark:text-gray-200">{result.pageCount}</p>
+            <span className="text-xs font-semibold text-earth-600 dark:text-earth-400">Pages</span>
+            <p className="text-earth-700 dark:text-earth-200">{result.pageCount}</p>
           </div>
         )}
         {result.language && (
           <div>
-            <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">Language</span>
-            <p className="text-gray-700 dark:text-gray-200">
+            <span className="text-xs font-semibold text-earth-600 dark:text-earth-400">Language</span>
+            <p className="text-earth-700 dark:text-earth-200">
               {result.language.map(formatLanguage).join(', ')}
             </p>
           </div>
@@ -214,18 +214,18 @@ export function ResultCard({
       {/* Subject Tags */}
       {result.subjects && result.subjects.length > 0 && (
         <div className="mb-3">
-          <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5">Topics</div>
+          <div className="text-xs font-semibold text-earth-600 dark:text-earth-400 mb-1.5">Topics</div>
           <div className="flex flex-wrap gap-1">
             {result.subjects.slice(0, 5).map((subject, index) => (
               <span
                 key={index}
-                className="inline-block px-2 py-1 rounded-full text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200"
+                className="inline-block px-2 py-1 rounded-full text-xs bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200"
               >
                 {subject}
               </span>
             ))}
             {result.subjects.length > 5 && (
-              <span className="inline-block px-2 py-1 text-xs text-gray-500 dark:text-gray-400">
+              <span className="inline-block px-2 py-1 text-xs text-earth-500 dark:text-earth-400">
                 +{result.subjects.length - 5} more
               </span>
             )}
@@ -235,22 +235,22 @@ export function ResultCard({
 
       {/* ISBN */}
       {result.isbn && (
-        <div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-          ISBN: <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded">{result.isbn}</code>
+        <div className="text-xs text-earth-500 dark:text-earth-400 mb-3">
+          ISBN: <code className="bg-earth-100 dark:bg-earth-700 px-1 rounded">{result.isbn}</code>
         </div>
       )}
 
       {/* Deduplication Indicator */}
       {showDeduplication && result.deduplication.merged && (
-        <div className="mb-3 py-2 border-t border-gray-200 dark:border-gray-700">
+        <div className="mb-3 py-2 border-t border-earth-200 dark:border-earth-700">
           <DeduplicationIndicator dedup={result.deduplication} showDetails={false} />
         </div>
       )}
 
       {/* Source Attribution */}
       {showAttribution && (
-        <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
-          <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2">Source</p>
+        <div className="pt-3 border-t border-earth-200 dark:border-earth-700">
+          <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 mb-2">Source</p>
           <SourceAttribution attributions={result.attribution} showMetadata={false} />
         </div>
       )}

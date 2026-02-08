@@ -123,7 +123,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
       <CardContent className="space-y-6">
         {/* New Assignment Form */}
         {showNewForm && (
-          <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-lg bg-gray-50">
+          <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-lg bg-earth-50">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="module_select" className="font-semibold">
@@ -157,7 +157,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -192,7 +192,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
               return (
                 <div
                   key={assignment.id}
-                  className="p-4 border rounded-lg hover:bg-gray-50 transition"
+                  className="p-4 border rounded-lg hover:bg-earth-50 transition"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
@@ -207,7 +207,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                           {assignment.status}
                         </Badge>
                       </div>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-earth-600">
                         Duration: {assignment.training_module?.duration_minutes} minutes
                       </p>
                     </div>
@@ -233,7 +233,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                     )}
 
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-600">
+                      <span className="text-earth-600">
                         Due: {new Date(assignment.due_date).toLocaleDateString()}
                       </span>
                       {!assignment.completed_at && (
@@ -243,7 +243,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                               ? 'text-red-600'
                               : daysLeft <= 7
                                 ? 'text-orange-600'
-                                : 'text-gray-600'
+                                : 'text-earth-600'
                           }`}
                         >
                           {isOverdue
@@ -257,7 +257,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
               );
             })
           ) : (
-            <p className="text-gray-500 text-center py-8">No training modules assigned yet</p>
+            <p className="text-earth-500 text-center py-8">No training modules assigned yet</p>
           )}
         </div>
       </CardContent>

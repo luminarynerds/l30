@@ -75,12 +75,12 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
         {mandatoryPolicies.length > 0 && (
           <div className="mt-2">
             <div className="flex items-center justify-between text-sm mb-2">
-              <span className="text-gray-600">Completion</span>
+              <span className="text-earth-600">Completion</span>
               <span className="font-semibold">
                 {acknowledgedCount}/{mandatoryCount}
               </span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
+            <div className="w-full bg-earth-200 rounded-full h-2">
               <div
                 className="bg-blue-600 h-2 rounded-full transition-all duration-300"
                 style={{
@@ -104,7 +104,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                   className={`border rounded-lg transition ${
                     isAcknowledged
                       ? 'bg-green-50 border-green-200'
-                      : 'hover:bg-gray-50'
+                      : 'hover:bg-earth-50'
                   }`}
                 >
                   <div className="p-4">
@@ -131,12 +131,12 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                         </div>
 
                         {policy.description && (
-                          <p className="text-sm text-gray-600 mb-2">
+                          <p className="text-sm text-earth-600 mb-2">
                             {policy.description}
                           </p>
                         )}
 
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-earth-500">
                           v{policy.version} • Effective:{' '}
                           {new Date(policy.effective_date).toLocaleDateString()}
                         </p>
@@ -164,7 +164,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                     {/* Expandable Content */}
                     {expandedPolicyId === policy.id && (
                       <div className="mt-4 pt-4 border-t">
-                        <div className="bg-gray-50 p-3 rounded text-sm text-gray-700 max-h-64 overflow-y-auto whitespace-pre-wrap">
+                        <div className="bg-earth-50 p-3 rounded text-sm text-earth-700 max-h-64 overflow-y-auto whitespace-pre-wrap">
                           {policy.content}
                         </div>
                         <Button
@@ -194,7 +194,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
             })}
           </div>
         ) : (
-          <p className="text-gray-500 text-center py-8">No policies available</p>
+          <p className="text-earth-500 text-center py-8">No policies available</p>
         )}
 
         {mandatoryCount > 0 && acknowledgedCount === mandatoryCount && (

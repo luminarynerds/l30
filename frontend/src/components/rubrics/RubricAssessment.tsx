@@ -196,14 +196,14 @@ export const RubricAssessment: React.FC<Props> = ({
     <div className="rubric-assessment">
       {/* Header with target info */}
       <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4">
           Assessment Details
         </h3>
         <div className="space-y-4">
           <div>
             <label
               htmlFor="target-identifier"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1"
             >
               What are you assessing? *
             </label>
@@ -213,13 +213,13 @@ export const RubricAssessment: React.FC<Props> = ({
               value={targetIdentifier}
               onChange={(e) => setTargetIdentifier(e.target.value)}
               placeholder="e.g., ChatGPT, Copilot, My AI Project"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-earth-800 dark:text-white"
             />
           </div>
           <div>
             <label
               htmlFor="target-description"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1"
             >
               Description (optional)
             </label>
@@ -229,29 +229,29 @@ export const RubricAssessment: React.FC<Props> = ({
               onChange={(e) => setTargetDescription(e.target.value)}
               rows={2}
               placeholder="Brief description of what you're assessing..."
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-earth-800 dark:text-white"
             />
           </div>
         </div>
       </div>
 
       {/* Score Summary */}
-      <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-sm text-gray-500 dark:text-gray-400">Current Score</span>
+            <span className="text-sm text-earth-500 dark:text-earth-400">Current Score</span>
             <div className={`text-3xl font-bold ${getScoreColor(percentage)}`}>
               {total} / {maxPossible}
             </div>
           </div>
           <div className="text-right">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Percentage</span>
+            <span className="text-sm text-earth-500 dark:text-earth-400">Percentage</span>
             <div className={`text-3xl font-bold ${getScoreColor(percentage)}`}>
               {percentage}%
             </div>
           </div>
         </div>
-        <div className="mt-3 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+        <div className="mt-3 w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
           <div
             className={`h-2 rounded-full transition-all duration-300 ${
               percentage >= 75 ? 'bg-green-500' : percentage >= 50 ? 'bg-yellow-500' : 'bg-red-500'
@@ -287,10 +287,10 @@ export const RubricAssessment: React.FC<Props> = ({
       </div>
 
       {/* Overall Notes */}
-      <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div className="mt-6 p-4 bg-earth-50 dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
         <label
           htmlFor="overall-notes"
-          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2"
         >
           Overall Notes & Summary
         </label>
@@ -300,7 +300,7 @@ export const RubricAssessment: React.FC<Props> = ({
           onChange={(e) => setOverallNotes(e.target.value)}
           rows={4}
           placeholder="Add any overall observations, recommendations, or action items..."
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-earth-800 dark:text-white"
         />
       </div>
 
@@ -317,7 +317,7 @@ export const RubricAssessment: React.FC<Props> = ({
         <button
           onClick={handleSave}
           disabled={saving || completing}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg shadow-sm text-sm font-medium text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 motion-safe:animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -329,7 +329,7 @@ export const RubricAssessment: React.FC<Props> = ({
         <button
           onClick={handleComplete}
           disabled={saving || completing || !allScored}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {completing ? (
             <Loader2 className="h-4 w-4 motion-safe:animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -342,7 +342,7 @@ export const RubricAssessment: React.FC<Props> = ({
 
       {/* Attribution */}
       {rubric.source_attribution && (
-        <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-500 dark:text-gray-400">
+        <div className="mt-6 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm text-earth-500 dark:text-earth-400">
           <p>{rubric.source_attribution}</p>
           {rubric.source_url && (
             <a
@@ -387,14 +387,14 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
   index,
 }) => {
   return (
-    <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+    <div className="border border-earth-200 dark:border-earth-700 rounded-lg overflow-hidden">
       {/* Criterion Header */}
-      <div className="bg-gray-100 dark:bg-gray-800 px-4 py-3 flex items-center justify-between">
+      <div className="bg-earth-100 dark:bg-earth-800 px-4 py-3 flex items-center justify-between">
         <div>
-          <span className="text-sm text-gray-500 dark:text-gray-400 mr-2">
+          <span className="text-sm text-earth-500 dark:text-earth-400 mr-2">
             {index}.
           </span>
-          <span className="font-semibold text-gray-900 dark:text-white">
+          <span className="font-semibold text-earth-900 dark:text-white">
             {criterion.name}
           </span>
           {criterion.weight > 1 && (
@@ -405,7 +405,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
         </div>
         <button
           onClick={onToggleNote}
-          className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+          className="text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
           title="Add note"
         >
           <MessageSquare className={`h-5 w-5 ${note ? 'fill-blue-500 text-blue-500' : ''}`} />
@@ -413,7 +413,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
       </div>
 
       {criterion.description && (
-        <div className="px-4 py-2 bg-gray-50 dark:bg-gray-850 text-sm text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+        <div className="px-4 py-2 bg-earth-50 dark:bg-earth-800 text-sm text-earth-600 dark:text-earth-400 border-b border-earth-200 dark:border-earth-700">
           {criterion.description}
         </div>
       )}
@@ -435,34 +435,34 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
                   ${
                     isSelected
                       ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
-                      : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
+                      : 'border-earth-200 dark:border-earth-600 hover:border-earth-300 dark:hover:border-earth-500'
                   }
                 `}
               >
                 <div className="flex items-center justify-between mb-2">
                   <span
                     className={`font-semibold ${
-                      isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-white'
+                      isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-earth-900 dark:text-white'
                     }`}
                   >
                     {levelLabels[level] || `Level ${level}`}
                   </span>
                   <span
                     className={`text-lg font-bold ${
-                      isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'
+                      isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-earth-500 dark:text-earth-400'
                     }`}
                   >
                     {level}
                   </span>
                 </div>
-                <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                <ul className="text-xs text-earth-600 dark:text-earth-400 space-y-1">
                   {descriptors.slice(0, 2).map((desc, i) => (
                     <li key={`${level}-desc-${i}-${desc.slice(0, 20)}`} className="truncate">
                       {desc}
                     </li>
                   ))}
                   {descriptors.length > 2 && (
-                    <li className="text-gray-400">+{descriptors.length - 2} more...</li>
+                    <li className="text-earth-400">+{descriptors.length - 2} more...</li>
                   )}
                 </ul>
               </button>
@@ -479,7 +479,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
             onChange={(e) => onNoteChange(e.target.value)}
             rows={2}
             placeholder="Add notes for this criterion..."
-            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+            className="w-full px-3 py-2 text-sm border border-earth-300 dark:border-earth-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-earth-800 dark:text-white"
           />
         </div>
       )}

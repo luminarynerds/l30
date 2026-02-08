@@ -86,7 +86,7 @@ export default function AuditReadiness(): React.ReactElement {
       case 'in_progress':
         return 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200';
       default:
-        return 'bg-gray-100 dark:bg-gray-900/30 text-gray-800 dark:text-gray-200';
+        return 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-200';
     }
   };
 
@@ -169,7 +169,7 @@ export default function AuditReadiness(): React.ReactElement {
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200'
                     : auditChecklist.status === 'in_progress'
                       ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200'
-                      : 'bg-gray-100 dark:bg-gray-900/30 text-gray-800 dark:text-gray-200'
+                      : 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-200'
                 )}>
                   {auditChecklist.status.replace('_', ' ')}
                 </span>
@@ -323,7 +323,7 @@ export default function AuditReadiness(): React.ReactElement {
       {/* Create Audit Modal */}
       {showCreateForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 Create Audit Checklist

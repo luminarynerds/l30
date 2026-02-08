@@ -216,7 +216,7 @@ export function BreakReminder({
             'max-w-md w-full mx-4',
             'bg-lsc-white dark:bg-earth-800',
             'border-2 border-lsc-orange dark:border-lsc-orange-light',
-            'rounded-2xl shadow-2xl',
+            'rounded-xl shadow-lg',
             'p-6',
             // Respect reduceMotion setting
             !settings.reduceMotion && 'animate-slide-up'

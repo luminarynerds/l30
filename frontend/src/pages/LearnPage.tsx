@@ -271,7 +271,7 @@ export default function LearnPage() {
             {isAuthenticated ? (
               <Link
                 to="/account"
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
               >
                 <Settings aria-hidden="true" className="w-5 h-5" />
                 <span className="hidden sm:inline">Settings</span>
@@ -279,7 +279,7 @@ export default function LearnPage() {
             ) : (
               <Link
                 to="/account"
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
               >
                 <GraduationCap aria-hidden="true" className="w-5 h-5" />
                 <span className="hidden sm:inline">Sign In</span>
@@ -287,7 +287,7 @@ export default function LearnPage() {
             )}
             <Link
               to="/learn/catalog"
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-2.5 rounded-2xl font-medium"
+              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-2.5 rounded-xl font-medium"
             >
               <Sparkles aria-hidden="true" className="w-5 h-5" />
               Browse Courses
@@ -299,7 +299,7 @@ export default function LearnPage() {
         {lastLesson && !searchTerm && (
           <Link
             to={`/learn/lesson/${lastLesson.lessonId}`}
-            className="block mb-6 bg-gradient-to-r from-lsc-orange/10 to-lsc-brown/10 dark:from-lsc-orange/20 dark:to-lsc-brown/20 rounded-2xl border border-lsc-orange/30 dark:border-lsc-orange/40 p-4 hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
+            className="block mb-6 bg-gradient-to-r from-lsc-orange/10 to-lsc-brown/10 dark:from-lsc-orange/20 dark:to-lsc-brown/20 rounded-xl border border-lsc-orange/30 dark:border-lsc-orange/40 p-4 hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
           >
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center flex-shrink-0 group-hover:bg-lsc-orange/30 transition-colors">
@@ -372,7 +372,7 @@ export default function LearnPage() {
                 aria-label="Search your enrolled courses"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/60"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/60"
               />
             </div>
           </div>
@@ -597,13 +597,13 @@ export default function LearnPage() {
 
             {/* Empty State */}
             {enrolledCourses.length === 0 && (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-12 text-center">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
                 <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
                 {isAuthenticated ? (
                   <>
                     <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Ready to start learning?</h2>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">Explore our courses and find something that interests you.</p>
-                    <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-3 rounded-2xl font-medium">
+                    <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-3 rounded-xl font-medium">
                       Explore Courses
                       <ChevronRight aria-hidden="true" className="w-5 h-5" />
                     </Link>
@@ -615,11 +615,11 @@ export default function LearnPage() {
                       Browse our courses freely. Create a free account to enroll in classes and track your progress.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                      <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-3 rounded-2xl font-medium">
+                      <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-3 rounded-xl font-medium">
                         Create Free Account
                         <ChevronRight aria-hidden="true" className="w-5 h-5" />
                       </Link>
-                      <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream px-6 py-3 rounded-2xl font-medium">
+                      <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream px-6 py-3 rounded-xl font-medium">
                         Browse Courses
                       </Link>
                     </div>
@@ -652,7 +652,7 @@ export default function LearnPage() {
                 </p>
                 <Link
                   to="/account"
-                  className="block w-full text-center bg-lsc-orange hover:bg-lsc-orange text-white px-4 py-2.5 rounded-2xl font-medium"
+                  className="block w-full text-center bg-lsc-orange hover:bg-lsc-orange text-white px-4 py-2.5 rounded-xl font-medium"
                 >
                   Sign Up Free
                 </Link>
@@ -683,29 +683,29 @@ export default function LearnPage() {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Quick Links</h3>
               <div className="space-y-2">
-                <Link to="/learn/catalog" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                <Link to="/learn/catalog" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                   <BookOpen aria-hidden="true" className="w-5 h-5" />
                   Course Catalog
                 </Link>
-                <Link to="/learning-paths" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                <Link to="/learning-paths" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                   <GraduationCap aria-hidden="true" className="w-5 h-5" />
                   Learning Paths
                 </Link>
-                <Link to="/learn/labs" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                <Link to="/learn/labs" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                   <Sparkles aria-hidden="true" className="w-5 h-5" />
                   AI Literacy Labs
                 </Link>
                 {isAuthenticated && (
                   <>
-                    <Link to="/learn/achievements" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                    <Link to="/learn/achievements" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                       <Award aria-hidden="true" className="w-5 h-5" />
                       My Achievements
                     </Link>
-                    <Link to="/learn/analytics" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                    <Link to="/learn/analytics" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                       <BarChart3 aria-hidden="true" className="w-5 h-5" />
                       Analytics
                     </Link>
-                    <Link to="/account" className="flex items-center gap-3 p-3 rounded-2xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
+                    <Link to="/account" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors">
                       <Settings aria-hidden="true" className="w-5 h-5" />
                       Account Settings
                     </Link>

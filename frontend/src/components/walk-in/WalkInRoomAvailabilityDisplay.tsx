@@ -92,7 +92,7 @@ export default function WalkInRoomAvailabilityDisplay() {
               className="bg-white border rounded-lg p-4 shadow hover:shadow-lg transition"
             >
               <div className="flex items-start justify-between mb-3">
-                <h3 className="font-bold text-lg text-gray-900">{room.room_name}</h3>
+                <h3 className="font-bold text-lg text-earth-900">{room.room_name}</h3>
                 {room.rooms_available_now > 0 ? (
                   <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold animate-pulse">
                     READY
@@ -106,7 +106,7 @@ export default function WalkInRoomAvailabilityDisplay() {
 
               {/* Queue Status */}
               {room.queue_length > 0 ? (
-                <div className="text-sm text-gray-600 mb-2">
+                <div className="text-sm text-earth-600 mb-2">
                   <p className="font-semibold">{room.queue_length} waiting</p>
                   {room.first_in_queue_wait_minutes !== null &&
                     room.first_in_queue_wait_minutes !== undefined && (
@@ -120,7 +120,7 @@ export default function WalkInRoomAvailabilityDisplay() {
               )}
 
               {/* Status Bar */}
-              <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="w-full bg-earth-200 rounded-full h-2">
                 <div
                   className={`h-2 rounded-full transition-all ${
                     room.rooms_available_now > 0 ? 'bg-green-500' : 'bg-orange-500'
@@ -131,14 +131,14 @@ export default function WalkInRoomAvailabilityDisplay() {
                 ></div>
               </div>
 
-              <p className="text-xs text-gray-500 mt-2 text-center">
+              <p className="text-xs text-earth-500 mt-2 text-center">
                 Last updated {lastUpdated.toLocaleTimeString()}
               </p>
             </div>
           ))}
         </div>
       ) : isLoading ? (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-earth-500">
           <div className="animate-pulse">Loading room status...</div>
         </div>
       ) : (

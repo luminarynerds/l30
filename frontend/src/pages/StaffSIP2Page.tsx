@@ -505,14 +505,14 @@ export default function StaffSIP2Page(): React.ReactElement {
                                 ? "bg-green-100 dark:bg-green-900/30"
                                 : statusInfo.status === "offline"
                                 ? "bg-red-100 dark:bg-red-900/30"
-                                : "bg-gray-100 dark:bg-gray-700"
+                                : "bg-earth-100 dark:bg-earth-700"
                             }`}>
                               {statusInfo.status === "online" ? (
                                 <Wifi className="w-5 h-5 text-green-600 dark:text-green-400" />
                               ) : statusInfo.status === "offline" ? (
                                 <WifiOff className="w-5 h-5 text-red-600 dark:text-red-400" />
                               ) : (
-                                <PowerOff className="w-5 h-5 text-gray-500" />
+                                <PowerOff className="w-5 h-5 text-earth-500" />
                               )}
                             </div>
                             <div>
@@ -525,7 +525,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                                     ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                                     : statusInfo.status === "offline"
                                     ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
-                                    : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                                    : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
                                 }`}>
                                   {statusInfo.label}
                                 </span>
@@ -546,7 +546,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                               className={`p-2 rounded-lg transition-colors ${
                                 terminal.is_active
                                   ? "text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20"
-                                  : "text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                                  : "text-earth-400 hover:bg-earth-50 dark:hover:bg-earth-700"
                               }`}
                               title={terminal.is_active ? "Deactivate" : "Activate"}
                             >
@@ -758,7 +758,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       {/* Terminal Modal */}
       {modalType === "terminal" && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 {isEditing ? "Edit Terminal" : "Create Terminal"}
@@ -936,7 +936,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && deletingTerminal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Delete Terminal

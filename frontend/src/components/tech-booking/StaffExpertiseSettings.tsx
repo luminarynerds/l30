@@ -188,11 +188,11 @@ export function StaffExpertiseSettings() {
                     className={`p-3 rounded border-2 text-left transition-all ${
                       selectedTopics.includes(topic.value)
                         ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-gray-300'
+                        : 'border-earth-200 hover:border-earth-300'
                     }`}
                   >
                     <div className="font-medium text-sm">{topic.name}</div>
-                    <div className="text-xs text-gray-600 mt-1">
+                    <div className="text-xs text-earth-600 mt-1">
                       {topic.description}
                     </div>
                   </button>
@@ -218,7 +218,7 @@ export function StaffExpertiseSettings() {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-earth-600">
                 How many sessions can you conduct simultaneously?
               </p>
             </div>
@@ -319,7 +319,7 @@ export function StaffExpertiseSettings() {
               <div className="text-2xl font-bold text-blue-600">
                 {selectedTopics.length}
               </div>
-              <div className="text-xs text-gray-600 mt-1">Topics</div>
+              <div className="text-xs text-earth-600 mt-1">Topics</div>
             </CardContent>
           </Card>
           <Card>
@@ -327,7 +327,7 @@ export function StaffExpertiseSettings() {
               <div className="text-2xl font-bold text-green-600">
                 {maxConcurrent}
               </div>
-              <div className="text-xs text-gray-600 mt-1">Max Sessions</div>
+              <div className="text-xs text-earth-600 mt-1">Max Sessions</div>
             </CardContent>
           </Card>
           <Card>
@@ -335,7 +335,7 @@ export function StaffExpertiseSettings() {
               <div className="text-2xl font-bold text-purple-600">
                 {languages.length}
               </div>
-              <div className="text-xs text-gray-600 mt-1">Languages</div>
+              <div className="text-xs text-earth-600 mt-1">Languages</div>
             </CardContent>
           </Card>
         </div>

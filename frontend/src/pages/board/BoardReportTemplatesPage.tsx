@@ -59,10 +59,10 @@ export default function BoardReportTemplatesPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+          <div className="h-8 bg-earth-200 rounded w-1/3"></div>
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-20 bg-gray-200 rounded"></div>
+              <div key={i} className="h-20 bg-earth-200 rounded"></div>
             ))}
           </div>
         </div>
@@ -76,7 +76,7 @@ export default function BoardReportTemplatesPage() {
       <div className="mb-8 flex justify-between items-start">
         <div>
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Report Templates</h1>
-          <p className="text-gray-600 dark:text-gray-200 mt-2">
+          <p className="text-earth-600 dark:text-earth-200 mt-2">
             Customize templates for board report generation, including branding, sections, and layout.
           </p>
         </div>
@@ -94,8 +94,8 @@ export default function BoardReportTemplatesPage() {
 
       {/* Templates Grid */}
       {templates.length === 0 ? (
-        <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 rounded-lg">
-          <p className="text-gray-600 dark:text-gray-400 mb-4">No templates created yet</p>
+        <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
+          <p className="text-earth-600 dark:text-earth-400 mb-4">No templates created yet</p>
           <button
             onClick={() => setShowForm(true)}
             className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
@@ -108,7 +108,7 @@ export default function BoardReportTemplatesPage() {
           {templates.map((template) => (
             <div
               key={template.id}
-              className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-lg transition-shadow"
+              className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-lg transition-shadow"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
@@ -116,7 +116,7 @@ export default function BoardReportTemplatesPage() {
                     {template.name}
                   </h3>
                   {template.description && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                       {template.description}
                     </p>
                   )}
@@ -128,7 +128,7 @@ export default function BoardReportTemplatesPage() {
 
               {/* Sections */}
               <div className="mb-4">
-                <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
+                <p className="text-xs font-medium text-earth-600 dark:text-earth-400 mb-2">
                   Included Sections:
                 </p>
                 <div className="flex flex-wrap gap-1">
@@ -268,7 +268,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-md w-full">
+      <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
           <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             {templateId ? "Edit Template" : "New Template"}
@@ -276,32 +276,32 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Template Name *
               </label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Description
               </label>
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                 rows={3}
               />
             </div>
 
             <div>
-              <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <p className="text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                 Report Sections
               </p>
               <div className="space-y-2">
@@ -321,7 +321,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
                       }
                       className="w-4 h-4"
                     />
-                    <span className="text-sm text-gray-700 dark:text-gray-300">
+                    <span className="text-sm text-earth-700 dark:text-earth-300">
                       {section.charAt(0).toUpperCase() + section.slice(1)}
                     </span>
                   </label>
@@ -336,14 +336,14 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
                 onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
                 className="w-4 h-4"
               />
-              <span className="text-sm text-gray-700 dark:text-gray-300">Active</span>
+              <span className="text-sm text-earth-700 dark:text-earth-300">Active</span>
             </label>
 
             <div className="flex gap-2 justify-end pt-4">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 rounded-lg transition-colors"
               >
                 Cancel
               </button>

@@ -95,7 +95,7 @@ export const ClosureReasonTemplates: React.FC<
     <div className="space-y-6">
       {/* Templates Grid */}
       <div>
-        <h3 className="text-lg font-bold text-gray-900 mb-4">
+        <h3 className="text-lg font-bold text-earth-900 mb-4">
           Common Closure Reasons
         </h3>
 
@@ -107,7 +107,7 @@ export const ClosureReasonTemplates: React.FC<
               className={`text-left p-4 rounded-lg border-2 transition ${
                 selectedId === template.id
                   ? 'border-blue-600 bg-blue-50'
-                  : 'border-gray-200 bg-white hover:border-gray-300'
+                  : 'border-earth-200 bg-white hover:border-earth-300'
               }`}
             >
               <div className="flex items-start gap-3">
@@ -115,20 +115,20 @@ export const ClosureReasonTemplates: React.FC<
                   className={`p-2 rounded ${
                     selectedId === template.id
                       ? 'bg-blue-100 text-blue-600'
-                      : 'bg-gray-100 text-gray-600'
+                      : 'bg-earth-100 text-earth-600'
                   }`}
                 >
                   {template.icon}
                 </div>
 
                 <div className="flex-1">
-                  <h4 className="font-bold text-gray-900">{template.label}</h4>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <h4 className="font-bold text-earth-900">{template.label}</h4>
+                  <p className="text-sm text-earth-600 mt-1">
                     {template.description}
                   </p>
 
                   {template.documentation && (
-                    <div className="mt-3 p-2 bg-gray-50 rounded text-xs text-gray-700 border-l-2 border-gray-300">
+                    <div className="mt-3 p-2 bg-earth-50 rounded text-xs text-earth-700 border-l-2 border-earth-300">
                       <p className="font-medium mb-1">Pre-filled documentation:</p>
                       <p>{template.documentation}</p>
                     </div>
@@ -145,12 +145,12 @@ export const ClosureReasonTemplates: React.FC<
       </div>
 
       {/* Custom Reason */}
-      <div className="border-t border-gray-200 pt-6">
+      <div className="border-t border-earth-200 pt-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-gray-900">Custom Reason</h3>
+          <h3 className="text-lg font-bold text-earth-900">Custom Reason</h3>
           <button
             onClick={() => setShowCustom(!showCustom)}
-            className="px-3 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded font-medium flex items-center gap-2 transition text-sm"
+            className="px-3 py-2 text-earth-700 bg-earth-100 hover:bg-earth-200 rounded font-medium flex items-center gap-2 transition text-sm"
           >
             <Plus className="w-4 h-4" />
             Add Custom
@@ -158,9 +158,9 @@ export const ClosureReasonTemplates: React.FC<
         </div>
 
         {showCustom && (
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-3">
+          <div className="bg-earth-50 border border-earth-200 rounded-lg p-4 space-y-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-earth-700 mb-2">
                 Closure Reason
               </label>
               <input
@@ -169,9 +169,9 @@ export const ClosureReasonTemplates: React.FC<
                 onChange={(e) => setCustomReason(e.target.value)}
                 placeholder="Enter your custom closure reason..."
                 maxLength={255}
-                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-earth-500 mt-1">
                 {customReason.length}/255 characters
               </p>
             </div>
@@ -189,7 +189,7 @@ export const ClosureReasonTemplates: React.FC<
                   setShowCustom(false)
                   setCustomReason('')
                 }}
-                className="flex-1 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded font-medium transition"
+                className="flex-1 py-2 bg-earth-200 hover:bg-earth-300 text-earth-700 rounded font-medium transition"
               >
                 Cancel
               </button>

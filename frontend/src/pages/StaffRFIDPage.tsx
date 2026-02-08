@@ -176,7 +176,7 @@ const READER_TYPE_LABELS: Record<string, string> = {
 }
 const STATUS_COLORS: Record<string, string> = {
   online: "bg-green-100 text-green-700",
-  offline: "bg-gray-100 text-gray-700",
+  offline: "bg-earth-100 text-earth-700",
   error: "bg-red-100 text-red-700",
   maintenance: "bg-yellow-100 text-yellow-700",
 }
@@ -184,7 +184,7 @@ const STATUS_COLORS: Record<string, string> = {
 const CONNECTION_STATUS_CONFIG: Record<ConnectionState, { color: string; bgColor: string; icon: typeof Wifi; label: string }> = {
   connecting: { color: "text-yellow-600", bgColor: "bg-yellow-100", icon: PlugZap, label: "Connecting..." },
   connected: { color: "text-green-600", bgColor: "bg-green-100", icon: Wifi, label: "Connected" },
-  disconnected: { color: "text-gray-500", bgColor: "bg-gray-100", icon: WifiOff, label: "Disconnected" },
+  disconnected: { color: "text-earth-500", bgColor: "bg-earth-100", icon: WifiOff, label: "Disconnected" },
   reconnecting: { color: "text-orange-600", bgColor: "bg-orange-100", icon: RefreshCcw, label: "Reconnecting" },
 }
 
@@ -582,7 +582,7 @@ export default function StaffRFIDPage(): React.ReactElement {
               <div className="space-y-6">
                 {/* Stats Grid */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-lsc-orange/10 rounded-lg"><Radio className="w-5 h-5 text-lsc-orange" /></div>
                       <div>
@@ -592,11 +592,11 @@ export default function StaffRFIDPage(): React.ReactElement {
                     </div>
                     <div className="mt-2 flex gap-2 text-xs">
                       <span className="text-green-600">{dashboardStats.readers_online} online</span>
-                      <span className="text-gray-500">{dashboardStats.readers_offline} offline</span>
+                      <span className="text-earth-500">{dashboardStats.readers_offline} offline</span>
                       {dashboardStats.readers_error > 0 && <span className="text-red-600">{dashboardStats.readers_error} error</span>}
                     </div>
                   </div>
-                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-blue-500/10 rounded-lg"><Tag className="w-5 h-5 text-blue-500" /></div>
                       <div>
@@ -606,7 +606,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                     </div>
                     <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{dashboardStats.total_tags} total registered</p>
                   </div>
-                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-green-500/10 rounded-lg"><Package className="w-5 h-5 text-green-500" /></div>
                       <div>
@@ -616,7 +616,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                     </div>
                     <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{dashboardStats.total_sessions_today} sessions</p>
                   </div>
-                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+                  <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-red-500/10 rounded-lg"><AlertTriangle className="w-5 h-5 text-red-500" /></div>
                       <div>
@@ -686,7 +686,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                     <select
                       value={selectedReader}
                       onChange={(e) => setSelectedReader(parseInt(e.target.value))}
-                      className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                     >
                       <option value={0}>-- Select Reader --</option>
                       {readers.filter(r => r.status === "online").map(r => (
@@ -702,13 +702,13 @@ export default function StaffRFIDPage(): React.ReactElement {
                         value={patronId}
                         onChange={(e) => setPatronId(e.target.value)}
                         placeholder="Enter patron ID..."
-                        className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   )}
                 </div>
 
-                <div className="border border-lsc-border dark:border-earth-700 rounded-2xl p-4">
+                <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
                     <Zap className="w-4 h-4" />Scan Tags
                   </h3>
@@ -719,10 +719,10 @@ export default function StaffRFIDPage(): React.ReactElement {
                       onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
                       placeholder="Scan or enter tag ID (hex)..."
-                      className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono"
+                      className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono"
                       autoFocus
                     />
-                    <button onClick={handleAddTag} className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-cream/80 text-lsc-dark dark:text-lsc-cream rounded-2xl font-medium">Add</button>
+                    <button onClick={handleAddTag} className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-cream/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium">Add</button>
                   </div>
 
                   {scannedTags.length > 0 && (
@@ -741,7 +741,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                     <button
                       onClick={activeTab === "checkout" ? handleBatchCheckout : handleBatchCheckin}
                       disabled={scannedTags.length === 0 || !selectedReader || (activeTab === "checkout" && !patronId)}
-                      className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-2xl font-medium flex items-center gap-2"
+                      className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
                     >
                       {activeTab === "checkout" ? <><ShoppingCart className="w-4 h-4" />Process Checkout</> : <><RotateCcw className="w-4 h-4" />Process Checkin</>}
                     </button>
@@ -776,7 +776,7 @@ export default function StaffRFIDPage(): React.ReactElement {
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">RFID Tags</h2>
-                  <button onClick={() => setShowProgramForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium">
+                  <button onClick={() => setShowProgramForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium">
                     <Plus className="w-4 h-4" />Program New Tag
                   </button>
                 </div>
@@ -815,7 +815,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                             <td className="px-4 py-3 text-right">
                               <button
                                 onClick={() => toggleTagSecurity(tag.tag_id, tag.security_bit)}
-                                className={"px-3 py-1 text-xs font-medium rounded-2xl " + (tag.security_bit ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-200" : "bg-green-100 text-green-700 hover:bg-green-200")}
+                                className={"px-3 py-1 text-xs font-medium rounded-xl " + (tag.security_bit ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-200" : "bg-green-100 text-green-700 hover:bg-green-200")}
                               >
                                 {tag.security_bit ? "Desensitize" : "Secure"}
                               </button>
@@ -846,7 +846,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                 ) : (
                   <div className="space-y-3">
                     {alerts.map((alert) => (
-                      <div key={alert.id} className="border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 rounded-2xl p-4">
+                      <div key={alert.id} className="border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 rounded-xl p-4">
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3">
                             <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5" />
@@ -861,7 +861,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                           </div>
                           <button
                             onClick={() => setShowResolveModal(alert.id)}
-                            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium text-sm"
+                            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"
                           >
                             Resolve
                           </button>
@@ -875,7 +875,7 @@ export default function StaffRFIDPage(): React.ReactElement {
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">RFID Readers</h2>
-                  <button onClick={() => setShowReaderForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium">
+                  <button onClick={() => setShowReaderForm(true)} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium">
                     <Plus className="w-4 h-4" />Add Reader
                   </button>
                 </div>
@@ -885,15 +885,15 @@ export default function StaffRFIDPage(): React.ReactElement {
                 ) : (
                   <div className="grid gap-4">
                     {readers.map((reader) => (
-                      <div key={reader.id} className="border border-lsc-border dark:border-earth-700 rounded-2xl p-4">
+                      <div key={reader.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3">
-                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-gray-400" />}
+                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-earth-400" />}
                             <div>
                               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
                               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{reader.location || "No location set"}</p>
                               <div className="flex flex-wrap gap-2 mt-2">
-                                <span className={"px-2 py-0.5 text-xs font-medium rounded " + (STATUS_COLORS[reader.status] || "bg-gray-100 text-gray-700")}>{reader.status}</span>
+                                <span className={"px-2 py-0.5 text-xs font-medium rounded " + (STATUS_COLORS[reader.status] || "bg-earth-100 text-earth-700")}>{reader.status}</span>
                                 <span className="px-2 py-0.5 text-xs font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded">{READER_TYPE_LABELS[reader.reader_type] || reader.reader_type}</span>
                                 <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded">{reader.protocol.toUpperCase()}</span>
                               </div>
@@ -918,34 +918,34 @@ export default function StaffRFIDPage(): React.ReactElement {
       {/* Add Reader Modal */}
       {showReaderForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Register RFID Reader</h2>
-              <button onClick={() => setShowReaderForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowReaderForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl"><X className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleCreateReader} className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name *</label>
-                <input type="text" value={readerForm.name} onChange={(e) => setReaderForm({ ...readerForm, name: e.target.value })} placeholder="Main Desk Reader 1" className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                <input type="text" value={readerForm.name} onChange={(e) => setReaderForm({ ...readerForm, name: e.target.value })} placeholder="Main Desk Reader 1" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Serial Number *</label>
-                <input type="text" value={readerForm.serial_number} onChange={(e) => setReaderForm({ ...readerForm, serial_number: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" required />
+                <input type="text" value={readerForm.serial_number} onChange={(e) => setReaderForm({ ...readerForm, serial_number: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Location</label>
-                <input type="text" value={readerForm.location} onChange={(e) => setReaderForm({ ...readerForm, location: e.target.value })} placeholder="Main Entrance Gate 1" className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                <input type="text" value={readerForm.location} onChange={(e) => setReaderForm({ ...readerForm, location: e.target.value })} placeholder="Main Entrance Gate 1" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Reader Type</label>
-                  <select value={readerForm.reader_type} onChange={(e) => setReaderForm({ ...readerForm, reader_type: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <select value={readerForm.reader_type} onChange={(e) => setReaderForm({ ...readerForm, reader_type: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     {READER_TYPES.map(t => <option key={t} value={t}>{READER_TYPE_LABELS[t]}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Protocol</label>
-                  <select value={readerForm.protocol} onChange={(e) => setReaderForm({ ...readerForm, protocol: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <select value={readerForm.protocol} onChange={(e) => setReaderForm({ ...readerForm, protocol: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value="sip2">SIP2</option>
                     <option value="ncip">NCIP</option>
                     <option value="rest_api">REST API</option>
@@ -956,16 +956,16 @@ export default function StaffRFIDPage(): React.ReactElement {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">IP Address</label>
-                  <input type="text" value={readerForm.ip_address} onChange={(e) => setReaderForm({ ...readerForm, ip_address: e.target.value })} placeholder="192.168.1.100" className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" />
+                  <input type="text" value={readerForm.ip_address} onChange={(e) => setReaderForm({ ...readerForm, ip_address: e.target.value })} placeholder="192.168.1.100" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Port</label>
-                  <input type="number" value={readerForm.port || ""} onChange={(e) => setReaderForm({ ...readerForm, port: parseInt(e.target.value) || 0 })} placeholder="6001" className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="number" value={readerForm.port || ""} onChange={(e) => setReaderForm({ ...readerForm, port: parseInt(e.target.value) || 0 })} placeholder="6001" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <button type="button" onClick={() => setShowReaderForm(false)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-2xl font-medium">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium flex items-center gap-2"><Check className="w-4 h-4" />Register</button>
+                <button type="button" onClick={() => setShowReaderForm(false)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-xl font-medium">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Check className="w-4 h-4" />Register</button>
               </div>
             </form>
           </div>
@@ -975,19 +975,19 @@ export default function StaffRFIDPage(): React.ReactElement {
       {/* Program Tag Modal */}
       {showProgramForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Program RFID Tag</h2>
-              <button onClick={() => setShowProgramForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowProgramForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl"><X className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleProgramTag} className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Item Barcode *</label>
-                <input type="text" value={programForm.item_barcode} onChange={(e) => setProgramForm({ ...programForm, item_barcode: e.target.value })} placeholder="Scan or enter item barcode..." className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" required />
+                <input type="text" value={programForm.item_barcode} onChange={(e) => setProgramForm({ ...programForm, item_barcode: e.target.value })} placeholder="Scan or enter item barcode..." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Programming Reader *</label>
-                <select value={programForm.reader_id} onChange={(e) => setProgramForm({ ...programForm, reader_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required>
+                <select value={programForm.reader_id} onChange={(e) => setProgramForm({ ...programForm, reader_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required>
                   <option value={0}>-- Select Reader --</option>
                   {readers.filter(r => r.status === "online").map(r => (
                     <option key={r.id} value={r.id}>{r.name}</option>
@@ -996,8 +996,8 @@ export default function StaffRFIDPage(): React.ReactElement {
               </div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Place a blank RFID tag on the reader before clicking Program.</p>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <button type="button" onClick={() => setShowProgramForm(false)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-2xl font-medium">Cancel</button>
-                <button type="submit" disabled={!programForm.item_barcode || !programForm.reader_id} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-gray-300 text-white rounded-2xl font-medium flex items-center gap-2"><Tag className="w-4 h-4" />Program Tag</button>
+                <button type="button" onClick={() => setShowProgramForm(false)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-xl font-medium">Cancel</button>
+                <button type="submit" disabled={!programForm.item_barcode || !programForm.reader_id} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-300 text-white rounded-xl font-medium flex items-center gap-2"><Tag className="w-4 h-4" />Program Tag</button>
               </div>
             </form>
           </div>
@@ -1007,10 +1007,10 @@ export default function StaffRFIDPage(): React.ReactElement {
       {/* Resolve Alert Modal */}
       {showResolveModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Resolve Security Alert</h2>
-              <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-2xl"><X className="w-5 h-5" /></button>
+              <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl"><X className="w-5 h-5" /></button>
             </div>
             <div className="p-6 space-y-4">
               <div>
@@ -1020,13 +1020,13 @@ export default function StaffRFIDPage(): React.ReactElement {
                   onChange={(e) => setResolveNotes(e.target.value)}
                   rows={3}
                   placeholder="Describe how the alert was resolved..."
-                  className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none"
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none"
                   required
                 />
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-2xl font-medium">Cancel</button>
-                <button onClick={handleResolveAlert} disabled={!resolveNotes.trim()} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-gray-300 text-white rounded-2xl font-medium flex items-center gap-2"><Check className="w-4 h-4" />Resolve</button>
+                <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-xl font-medium">Cancel</button>
+                <button onClick={handleResolveAlert} disabled={!resolveNotes.trim()} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-300 text-white rounded-xl font-medium flex items-center gap-2"><Check className="w-4 h-4" />Resolve</button>
               </div>
             </div>
           </div>

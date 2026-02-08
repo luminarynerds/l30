@@ -182,11 +182,11 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
           transition-all duration-200
           ${isPressed ? 'scale-95' : 'scale-100'}
           ${isLoading ? 'opacity-50' : 'opacity-70 hover:opacity-100'}
-          bg-gray-300 dark:bg-gray-600
+          bg-earth-300 dark:bg-earth-600
         `}
       >
         {/* Help icon - looks innocent */}
-        <span className="text-lg font-semibold text-gray-700 dark:text-gray-300">?</span>
+        <span className="text-lg font-semibold text-earth-700 dark:text-earth-300">?</span>
 
         {/* Progress ring for hold activation */}
         {requireHold && holdProgress > 0 && (
@@ -221,7 +221,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
       {/* Tooltip showing status */}
       {requireHold && holdProgress > 0 && holdProgress < 100 && (
         <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap">
-          <div className="text-xs bg-gray-900 text-white px-2 py-1 rounded">
+          <div className="text-xs bg-earth-900 text-white px-2 py-1 rounded">
             {Math.round(holdProgress)}%
           </div>
         </div>
@@ -229,7 +229,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
 
       {requireDoubleTap && tapCount === 1 && (
         <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap">
-          <div className="text-xs bg-gray-900 text-white px-2 py-1 rounded">Tap again</div>
+          <div className="text-xs bg-earth-900 text-white px-2 py-1 rounded">Tap again</div>
         </div>
       )}
     </div>

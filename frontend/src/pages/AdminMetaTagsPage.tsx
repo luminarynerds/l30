@@ -284,7 +284,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                           <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                             tag.is_active
                               ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                              : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                              : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
                           }`}>
                             {tag.is_active ? "Active" : "Inactive"}
                           </span>
@@ -331,7 +331,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
       {/* Edit/Create Modal */}
       {showEditModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-auto">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingTag ? "Edit Meta Tag" : "Add Meta Tag"}

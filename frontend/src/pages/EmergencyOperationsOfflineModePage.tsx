@@ -151,7 +151,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-earth-50">
       <StaffSidebar />
 
       <div className="flex-1 p-8">
@@ -162,8 +162,8 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="text-4xl font-bold text-gray-900">Offline Mode Management</h1>
-              <p className="text-gray-600 mt-1">Enable operations during system outages</p>
+              <h1 className="text-4xl font-bold text-earth-900">Offline Mode Management</h1>
+              <p className="text-earth-600 mt-1">Enable operations during system outages</p>
             </div>
           </div>
         </div>
@@ -237,7 +237,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
         {offlineStatus?.is_offline && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             {/* Sync Statistics */}
-            <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+            <div className="bg-white rounded-lg border-2 border-earth-200 p-6">
               <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
                 <RefreshCw className="w-5 h-5 text-blue-600" />
                 Data Synchronization Progress
@@ -247,11 +247,11 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <div>
                   <div className="flex justify-between mb-2">
                     <span className="font-semibold">{syncData.pending_percentage.toFixed(1)}% Complete</span>
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-earth-600">
                       {syncData.synced} of {syncData.total_items}
                     </span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                  <div className="w-full bg-earth-200 rounded-full h-3 overflow-hidden">
                     <div
                       className="bg-blue-600 h-full transition-all duration-300"
                       style={{ width: `${100 - syncData.pending_percentage}%` }}
@@ -272,9 +272,9 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                     <div className="text-2xl font-bold text-red-600">{syncData.failed}</div>
                     <div className="text-sm text-red-800">Failed</div>
                   </div>
-                  <div className="bg-gray-50 p-3 rounded border border-gray-200">
-                    <div className="text-2xl font-bold text-gray-600">{syncData.total_items}</div>
-                    <div className="text-sm text-gray-800">Total Items</div>
+                  <div className="bg-earth-50 p-3 rounded border border-earth-200">
+                    <div className="text-2xl font-bold text-earth-600">{syncData.total_items}</div>
+                    <div className="text-sm text-earth-800">Total Items</div>
                   </div>
                 </div>
 
@@ -288,14 +288,14 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
             </div>
 
             {/* Affected Services */}
-            <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+            <div className="bg-white rounded-lg border-2 border-earth-200 p-6">
               <h3 className="text-xl font-bold mb-4">Affected Services</h3>
 
               <div className="space-y-2">
                 {offlineStatus?.affected_services?.map((service: string) => (
-                  <div key={service} className="flex items-center gap-3 p-3 bg-gray-50 rounded border border-gray-200">
+                  <div key={service} className="flex items-center gap-3 p-3 bg-earth-50 rounded border border-earth-200">
                     <AlertCircle className="w-5 h-5 text-orange-600" />
-                    <span className="font-semibold text-gray-800">{service}</span>
+                    <span className="font-semibold text-earth-800">{service}</span>
                   </div>
                 ))}
               </div>
@@ -310,7 +310,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                         className="flex items-center gap-3 p-2 bg-blue-50 rounded border border-blue-200"
                       >
                         <CheckCircle2 className="w-4 h-4 text-blue-600" />
-                        <span className="text-gray-800">Branch {branch}</span>
+                        <span className="text-earth-800">Branch {branch}</span>
                       </div>
                     ))}
                   </div>
@@ -321,7 +321,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
         )}
 
         {/* Paper Backup Information */}
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-6 mb-8">
+        <div className="bg-white rounded-lg border-2 border-earth-200 p-6 mb-8">
           <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
             <FileText className="w-5 h-5 text-orange-600" />
             Paper Backup Procedures
@@ -329,8 +329,8 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-3">
-              <h4 className="font-semibold text-gray-900">Available During Offline Mode:</h4>
-              <ul className="space-y-2 text-sm text-gray-700">
+              <h4 className="font-semibold text-earth-900">Available During Offline Mode:</h4>
+              <ul className="space-y-2 text-sm text-earth-700">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
                   <span>Paper-based checkout and return procedures</span>
@@ -408,7 +408,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                   value={activateForm.reason}
                   onChange={(e) => setActivateForm({ ...activateForm, reason: e.target.value })}
                   placeholder="e.g., Power outage, Internet connectivity issue, System maintenance"
-                  className="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-blue-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -417,7 +417,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <label className="block font-semibold mb-2">Affected Services *</label>
                 <div className="space-y-2 max-h-40 overflow-y-auto">
                   {services.map((service) => (
-                    <label key={service.id} className="flex items-center gap-2 p-2 hover:bg-gray-50">
+                    <label key={service.id} className="flex items-center gap-2 p-2 hover:bg-earth-50">
                       <input
                         type="checkbox"
                         checked={activateForm.affected_services.includes(service.id)}
@@ -446,7 +446,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <select
                   value={activateForm.recovery_priority}
                   onChange={(e) => setActivateForm({ ...activateForm, recovery_priority: e.target.value })}
-                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-blue-500 outline-none"
                 >
                   <option value="critical">Critical</option>
                   <option value="high">High</option>
@@ -461,7 +461,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                   type="datetime-local"
                   value={activateForm.estimated_restoration}
                   onChange={(e) => setActivateForm({ ...activateForm, estimated_restoration: e.target.value })}
-                  className="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-blue-500 outline-none"
                 />
               </div>
 
@@ -469,7 +469,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <button
                   onClick={() => setShowActivateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 rounded-lg hover:bg-earth-50 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -501,11 +501,11 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               </button>
             </div>
 
-            <p className="text-gray-700 mb-4">
+            <p className="text-earth-700 mb-4">
               Are you sure? Deactivating offline mode will:
             </p>
 
-            <ul className="space-y-2 text-sm text-gray-700 mb-6 list-disc list-inside">
+            <ul className="space-y-2 text-sm text-earth-700 mb-6 list-disc list-inside">
               <li>End paper backup procedures</li>
               <li>Begin automatic data synchronization</li>
               <li>Process {syncData.pending} pending items</li>
@@ -516,7 +516,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               <button
                 onClick={() => setShowDeactivateModal(false)}
                 disabled={isSaving}
-                className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-50"
+                className="flex-1 px-4 py-2 border-2 border-earth-300 rounded-lg hover:bg-earth-50 font-semibold disabled:opacity-50"
               >
                 Cancel
               </button>

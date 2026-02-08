@@ -344,7 +344,7 @@ export default function MakerspacePage(): React.ReactElement {
         )
       case 'offline':
         return (
-          <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400">
+          <span className="px-2 py-0.5 rounded text-xs font-medium bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-400">
             Offline
           </span>
         )
@@ -361,7 +361,7 @@ export default function MakerspacePage(): React.ReactElement {
       in_progress: { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-400', label: 'Printing' },
       completed: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400', label: 'Completed' },
       ready_pickup: { bg: 'bg-teal-100 dark:bg-teal-900/30', text: 'text-teal-700 dark:text-teal-400', label: 'Ready for Pickup' },
-      picked_up: { bg: 'bg-gray-100 dark:bg-gray-900/30', text: 'text-gray-700 dark:text-gray-400', label: 'Picked Up' },
+      picked_up: { bg: 'bg-earth-100 dark:bg-earth-900/30', text: 'text-earth-700 dark:text-earth-400', label: 'Picked Up' },
       cancelled: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Cancelled' },
       failed: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Failed' },
     }
@@ -448,7 +448,7 @@ export default function MakerspacePage(): React.ReactElement {
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Quick Access */}
-        <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-6 mb-8">
+        <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
             <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
@@ -587,7 +587,7 @@ export default function MakerspacePage(): React.ReactElement {
                           setActiveTab('booking')
                         }}
                         disabled={resource.status !== 'available'}
-                        className={`px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                        className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                           resource.status === 'available'
                             ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
                             : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
@@ -627,7 +627,7 @@ export default function MakerspacePage(): React.ReactElement {
                   <select
                     value={selectedEquipment}
                     onChange={(e) => setSelectedEquipment(e.target.value ? Number(e.target.value) : '')}
-                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
                     <option value="">Choose equipment...</option>
                     {resourcesData?.items
@@ -657,7 +657,7 @@ export default function MakerspacePage(): React.ReactElement {
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
                     min={new Date().toISOString().split('T')[0]}
-                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
 
@@ -690,7 +690,7 @@ export default function MakerspacePage(): React.ReactElement {
                             setSelectedTime(timeSlots[prevIndex])
                           }
                         }}
-                        className={`px-3 py-2 rounded-2xl text-sm font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 ${
+                        className={`px-3 py-2 rounded-xl text-sm font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 ${
                           selectedTime === slot
                             ? 'bg-lsc-orange text-white border-lsc-600'
                             : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
@@ -703,7 +703,7 @@ export default function MakerspacePage(): React.ReactElement {
                 </div>
 
                 {/* Booking Rules */}
-                <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-2xl p-4">
+                <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4">
                   <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-2">Booking Guidelines</h4>
                   <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
                     <li>Sessions are limited to 2 hours</li>
@@ -717,7 +717,7 @@ export default function MakerspacePage(): React.ReactElement {
                 <button
                   onClick={handleBookingSubmit}
                   disabled={!selectedEquipment || !selectedDate || !selectedTime || createReservationMutation.isPending}
-                  className={`w-full px-6 py-3 rounded-2xl font-medium transition-colors flex items-center justify-center gap-2 ${
+                  className={`w-full px-6 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
                     selectedEquipment && selectedDate && selectedTime && !createReservationMutation.isPending
                       ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
                       : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
@@ -888,7 +888,7 @@ export default function MakerspacePage(): React.ReactElement {
                         <button
                           onClick={() => enrollMutation.mutate(certType.id)}
                           disabled={isEnrolled || enrollMutation.isPending}
-                          className={`w-full px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                          className={`w-full px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                             isEnrolled
                               ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-not-allowed'
                               : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
@@ -929,7 +929,7 @@ export default function MakerspacePage(): React.ReactElement {
                   <select
                     value={selectedJobResource}
                     onChange={(e) => setSelectedJobResource(e.target.value ? Number(e.target.value) : '')}
-                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
                     <option value="">Choose a printer...</option>
                     {jobCapableResources.map((resource) => (
@@ -949,7 +949,7 @@ export default function MakerspacePage(): React.ReactElement {
                     value={jobProjectName}
                     onChange={(e) => setJobProjectName(e.target.value)}
                     placeholder="Enter a project name"
-                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
 
@@ -958,7 +958,7 @@ export default function MakerspacePage(): React.ReactElement {
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                     Upload File (STL, OBJ, GCODE)
                   </label>
-                  <div className="border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-2xl p-6 text-center">
+                  <div className="border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
                     <input
                       type="file"
                       accept=".stl,.obj,.gcode,.3mf"
@@ -994,7 +994,7 @@ export default function MakerspacePage(): React.ReactElement {
                     onChange={(e) => setJobNotes(e.target.value)}
                     placeholder="Any special instructions, material preferences, etc."
                     rows={3}
-                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                    className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                   />
                 </div>
 
@@ -1002,7 +1002,7 @@ export default function MakerspacePage(): React.ReactElement {
                 <button
                   onClick={handleJobSubmit}
                   disabled={!selectedJobResource || !jobFile || !jobProjectName || submitJobMutation.isPending}
-                  className={`w-full px-6 py-3 rounded-2xl font-medium transition-colors flex items-center justify-center gap-2 ${
+                  className={`w-full px-6 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
                     selectedJobResource && jobFile && jobProjectName && !submitJobMutation.isPending
                       ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
                       : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
@@ -1168,12 +1168,12 @@ export default function MakerspacePage(): React.ReactElement {
                     {event.registration_required ? (
                       <button
                         onClick={() => setSelectedEvent(event)}
-                        className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl text-sm font-medium transition-colors whitespace-nowrap"
+                        className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap"
                       >
                         {event.spots_remaining === 0 ? 'Join Waitlist' : 'Register'}
                       </button>
                     ) : (
-                      <span className="px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-2xl text-sm font-medium whitespace-nowrap">
+                      <span className="px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-xl text-sm font-medium whitespace-nowrap">
                         No Registration Required
                       </span>
                     )}

@@ -32,14 +32,14 @@ export default function NotFoundPage(): React.ReactElement {
       <div className="flex flex-col sm:flex-row gap-4 mb-10">
         <Link
           to="/"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white font-medium rounded-2xl transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white font-medium rounded-xl transition-colors"
         >
           <Home aria-hidden="true" className="w-5 h-5" />
           Back to Home
         </Link>
         <Link
           to="/catalog"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium rounded-2xl border border-lsc-border dark:border-earth-700 hover:border-lsc-300 dark:hover:border-lsc-700 transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-300 dark:hover:border-lsc-700 transition-colors"
         >
           <Search aria-hidden="true" className="w-5 h-5" />
           Browse Catalog
@@ -51,7 +51,7 @@ export default function NotFoundPage(): React.ReactElement {
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
           Or try searching for what you need:
         </p>
-        <form onSubmit={handleSearch} className="flex gap-0 shadow-md rounded-2xl overflow-hidden">
+        <form onSubmit={handleSearch} className="flex gap-0 shadow-md rounded-xl overflow-hidden">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
             <input

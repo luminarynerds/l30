@@ -19,12 +19,12 @@ export function BranchesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-earth-50">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-white border-b border-earth-200">
         <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold text-gray-900">Find a Library</h1>
-          <p className="mt-1 text-gray-600">
+          <h1 className="text-2xl font-bold text-earth-900">Find a Library</h1>
+          <p className="mt-1 text-earth-600">
             Locate your nearest library branch, bookmobile, or kiosk
           </p>
         </div>
@@ -38,7 +38,7 @@ export function BranchesPage() {
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] ${
               selectedFilter === 'all'
                 ? 'bg-blue-600 text-white'
-                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                : 'bg-white text-earth-700 border border-earth-300 hover:bg-earth-50'
             }`}
           >
             All Locations
@@ -48,7 +48,7 @@ export function BranchesPage() {
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] ${
               selectedFilter === 'bookmobile'
                 ? 'bg-purple-600 text-white'
-                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                : 'bg-white text-earth-700 border border-earth-300 hover:bg-earth-50'
             }`}
           >
             Bookmobiles Only
@@ -80,19 +80,19 @@ export function BranchesPage() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="bg-white rounded-lg p-4">
                 <h3 className="font-medium text-purple-900">Checkout & Returns</h3>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-sm text-earth-600 mt-1">
                   Borrow and return items at any bookmobile stop. Works even when offline!
                 </p>
               </div>
               <div className="bg-white rounded-lg p-4">
                 <h3 className="font-medium text-purple-900">Library Cards</h3>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-sm text-earth-600 mt-1">
                   Sign up for a new library card or renew your existing card on the bookmobile.
                 </p>
               </div>
               <div className="bg-white rounded-lg p-4">
                 <h3 className="font-medium text-purple-900">Special Programs</h3>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-sm text-earth-600 mt-1">
                   Bookmobiles host story times, summer reading programs, and community events.
                 </p>
               </div>

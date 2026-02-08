@@ -41,7 +41,7 @@ export default function ToggleSwitch({
       aria-label={ariaLabel}
       onClick={() => onChange(!checked)}
       className={`relative ${classes.container} rounded-full transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50 ${
-        checked ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
+        checked ? 'bg-blue-600' : 'bg-earth-300 dark:bg-earth-600'
       }`}
     >
       <span

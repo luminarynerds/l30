@@ -123,7 +123,7 @@ function getStatusConfig(status: string): { label: string; className: string; de
     case 'damaged':
       return {
         label: 'Damaged',
-        className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200',
+        className: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200',
         description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available, or call (555) 123-4567.',
       }
     case 'on_order':
@@ -147,7 +147,7 @@ function getStatusConfig(status: string): { label: string; className: string; de
     case 'withdrawn':
       return {
         label: 'Withdrawn',
-        className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200',
+        className: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200',
         description: 'This item has been removed from the collection and is no longer available. Ask staff to suggest similar titles.',
       }
     case 'reference':
@@ -365,7 +365,7 @@ function PlaceHoldModal({
     >
       <div
         ref={modalRef}
-        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full p-6"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
       >
         <h2 id="hold-modal-title" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
           Place Hold
@@ -421,14 +421,14 @@ function PlaceHoldModal({
         <div className="flex gap-3 justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending}
-            className="px-4 py-2 rounded-2xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
           >
             {mutation.isPending ? (
               <>
@@ -1065,12 +1065,12 @@ export default function CatalogItemPage(): React.ReactElement {
             {/* Cover image placeholder */}
             {showImages !== false && (
               <div className="flex-shrink-0">
-                <div className="w-48 h-64 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center shadow-md">
+                <div className="w-48 h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md">
                   {item.cover_url ? (
                     <img
                       src={item.cover_url}
                       alt={`${item.title} cover`}
-                      className="w-full h-full object-cover rounded-2xl"
+                      className="w-full h-full object-cover rounded-xl"
                     />
                   ) : (
                     <>
@@ -1286,7 +1286,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 <button
                   onClick={() => setShowHoldModal(true)}
                   className={clsx(
-                    'inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium disabled:opacity-50',
+                    'inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium disabled:opacity-50',
                     reduceMotion ? 'transition-none' : 'transition-colors'
                   )}
                 >
@@ -1311,7 +1311,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 <button
                   onClick={handleSpeak}
                   className={clsx(
-                    'inline-flex items-center gap-2 px-4 py-3 rounded-2xl border font-medium',
+                    'inline-flex items-center gap-2 px-4 py-3 rounded-xl border font-medium',
                     isSpeaking
                       ? 'border-lsc-orange bg-lsc-orange/10 text-lsc-orange'
                       : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown',
@@ -1338,7 +1338,7 @@ export default function CatalogItemPage(): React.ReactElement {
                     onClick={handleToggleFavorite}
                     disabled={isLoadingFavorite}
                     className={clsx(
-                      'inline-flex items-center gap-2 px-6 py-3 rounded-2xl border font-medium',
+                      'inline-flex items-center gap-2 px-6 py-3 rounded-xl border font-medium',
                       isFavorited
                         ? 'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-900/20 text-rose-500'
                         : 'border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown',
@@ -1366,7 +1366,7 @@ export default function CatalogItemPage(): React.ReactElement {
                       ref={addToListButtonRef}
                       onClick={() => setShowListDropdown(!showListDropdown)}
                       className={clsx(
-                        'inline-flex items-center gap-2 px-6 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown font-medium',
+                        'inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown font-medium',
                         reduceMotion ? 'transition-none' : 'transition-colors'
                       )}
                       aria-expanded={showListDropdown}
@@ -1380,7 +1380,7 @@ export default function CatalogItemPage(): React.ReactElement {
                     {/* Dropdown Menu */}
                     {showListDropdown && (
                       <div
-                        className="absolute top-full mt-2 left-0 w-64 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-2xl shadow-lg z-10 max-h-80 overflow-y-auto"
+                        className="absolute top-full mt-2 left-0 w-64 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-10 max-h-80 overflow-y-auto"
                         id="add-to-list-menu"
                         role="menu"
                         aria-label="Select a list"

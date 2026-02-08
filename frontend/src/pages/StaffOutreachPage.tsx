@@ -375,7 +375,7 @@ export default function StaffOutreachPage(): React.ReactElement {
       case "expired":
         return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
       default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+        return "bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300"
     }
   }
 
@@ -566,11 +566,11 @@ export default function StaffOutreachPage(): React.ReactElement {
                       </p>
                       <p className="text-sm text-yellow-800 dark:text-yellow-300">Low</p>
                     </div>
-                    <div className="text-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                      <p className="text-2xl font-bold text-gray-600 dark:text-gray-400">
+                    <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/50 rounded-lg">
+                      <p className="text-2xl font-bold text-earth-600 dark:text-earth-400">
                         {engagementAudit.engagement_breakdown.none}
                       </p>
-                      <p className="text-sm text-gray-700 dark:text-gray-300">None</p>
+                      <p className="text-sm text-earth-700 dark:text-earth-300">None</p>
                     </div>
                   </div>
                   <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -669,7 +669,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     setShowBulkActionModal(true)
                   }}
                   disabled={selectedPartners.length === 0}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-gray-400 text-white rounded-lg text-sm"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white rounded-lg text-sm"
                 >
                   Bulk Update Status
                 </button>
@@ -742,7 +742,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                                 partner.engagement_score >= 50 ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" :
                                 partner.engagement_score >= 20 ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400" :
                                 partner.engagement_score > 0 ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400" :
-                                "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+                                "bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300"
                               }`}>
                                 {partner.engagement_score} pts
                               </span>
@@ -790,7 +790,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     setShowBulkActionModal(true)
                   }}
                   disabled={selectedCheckouts.length === 0}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-gray-400 text-white rounded-lg text-sm"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white rounded-lg text-sm"
                 >
                   Extend Due Dates
                 </button>
@@ -908,7 +908,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     setShowBulkActionModal(true)
                   }}
                   disabled={selectedDeposits.length === 0}
-                  className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white rounded-lg text-sm"
+                  className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-earth-400 text-white rounded-lg text-sm"
                 >
                   Forfeit Selected
                 </button>
@@ -1042,7 +1042,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                                 <span className="px-2 py-0.5 text-xs bg-lsc-orange text-white rounded-full">Default</span>
                               )}
                               {!template.is_active && (
-                                <span className="px-2 py-0.5 text-xs bg-gray-400 text-white rounded-full">Inactive</span>
+                                <span className="px-2 py-0.5 text-xs bg-earth-400 text-white rounded-full">Inactive</span>
                               )}
                             </div>
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -1186,7 +1186,7 @@ export default function StaffOutreachPage(): React.ReactElement {
       {/* Bulk Action Modal */}
       {showBulkActionModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -1299,7 +1299,7 @@ export default function StaffOutreachPage(): React.ReactElement {
       {/* Template Modal */}
       {showTemplateModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -1414,7 +1414,7 @@ export default function StaffOutreachPage(): React.ReactElement {
       {/* Export Modal */}
       {showExportModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Export Data</h2>
@@ -1468,7 +1468,7 @@ export default function StaffOutreachPage(): React.ReactElement {
       {/* Report Generation Modal */}
       {showReportModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Regenerate Statistics</h2>

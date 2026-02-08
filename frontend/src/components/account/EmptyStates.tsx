@@ -49,13 +49,13 @@ const EmptyState: React.FC<EmptyStateProps> = ({
     <div
       className={`
         flex flex-col items-center justify-center text-center
-        py-12 px-6 rounded-2xl
+        py-12 px-6 rounded-xl
         ${variantStyles[variant]}
       `}
       role="status"
     >
       {/* Icon */}
-      <div className="w-16 h-16 rounded-2xl bg-white dark:bg-lsc-dark shadow-sm flex items-center justify-center mb-4">
+      <div className="w-16 h-16 rounded-xl bg-white dark:bg-lsc-dark shadow-sm flex items-center justify-center mb-4">
         <span className="text-lsc-dark/40 dark:text-lsc-cream/40">{icon}</span>
       </div>
 
@@ -226,7 +226,7 @@ export const ErrorState: React.FC<{
   onRetry,
 }) => (
   <div
-    className="flex flex-col items-center justify-center text-center py-8 px-6 bg-red-50 dark:bg-red-900/10 rounded-2xl"
+    className="flex flex-col items-center justify-center text-center py-8 px-6 bg-red-50 dark:bg-red-900/10 rounded-xl"
     role="alert"
   >
     <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-4">

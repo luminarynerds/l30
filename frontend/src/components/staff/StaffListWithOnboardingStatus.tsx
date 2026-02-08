@@ -59,7 +59,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
       case 'on_hold':
         return 'bg-red-100 text-red-800';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-earth-100 text-earth-800';
     }
   };
 
@@ -74,14 +74,14 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
       case 'extended':
         return 'text-orange-600';
       default:
-        return 'text-gray-600';
+        return 'text-earth-600';
     }
   };
 
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-12">
-        <div className="motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+        <div className="motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-earth-900"></div>
       </div>
     );
   }
@@ -90,7 +90,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
     <div className="border rounded-lg overflow-hidden">
       <Table>
         <TableHeader>
-          <TableRow className="bg-gray-50">
+          <TableRow className="bg-earth-50">
             <TableHead>Staff Member</TableHead>
             <TableHead>Position</TableHead>
             <TableHead>Onboarding Status</TableHead>
@@ -110,13 +110,13 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                 <TableCell>
                   <div>
                     <p className="font-medium">{staff.name}</p>
-                    <p className="text-sm text-gray-600">{staff.email}</p>
+                    <p className="text-sm text-earth-600">{staff.email}</p>
                   </div>
                 </TableCell>
                 <TableCell>
                   <div>
                     <p className="text-sm font-medium">{staff.position}</p>
-                    <p className="text-xs text-gray-600">{staff.department}</p>
+                    <p className="text-xs text-earth-600">{staff.department}</p>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -132,12 +132,12 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                   {onboarding ? (
                     <div className="flex items-center gap-2">
                       <Progress value={onboarding.progress_percentage} className="h-2 w-24" />
-                      <span className="text-xs font-medium text-gray-700 whitespace-nowrap">
+                      <span className="text-xs font-medium text-earth-700 whitespace-nowrap">
                         {onboarding.progress_percentage}%
                       </span>
                     </div>
                   ) : (
-                    <span className="text-xs text-gray-500">-</span>
+                    <span className="text-xs text-earth-500">-</span>
                   )}
                 </TableCell>
                 <TableCell className="text-center">
@@ -148,7 +148,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       <AlertCircle className="w-5 h-5 text-orange-600 mx-auto" title="Pending policies" />
                     )
                   ) : (
-                    <span className="text-xs text-gray-400">-</span>
+                    <span className="text-xs text-earth-400">-</span>
                   )}
                 </TableCell>
                 <TableCell className="text-center">
@@ -159,7 +159,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       <AlertCircle className="w-5 h-5 text-orange-600 mx-auto" title="Pending system access" />
                     )
                   ) : (
-                    <span className="text-xs text-gray-400">-</span>
+                    <span className="text-xs text-earth-400">-</span>
                   )}
                 </TableCell>
                 <TableCell>
@@ -193,7 +193,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
 
       {staffMembers.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-gray-500">No staff members found</p>
+          <p className="text-earth-500">No staff members found</p>
         </div>
       )}
     </div>

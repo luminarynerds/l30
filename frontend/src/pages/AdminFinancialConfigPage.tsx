@@ -378,12 +378,12 @@ export default function AdminFinancialConfigPage() {
         className={`border rounded-lg p-4 transition-colors ${
           isChanged
             ? 'border-amber-300 bg-amber-50 dark:bg-amber-900/20'
-            : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800'
+            : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800'
         }`}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
-            <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-1">
+            <label className="block text-sm font-semibold text-earth-900 dark:text-white mb-1">
               {fieldConfig.label}
               {isChanged && (
                 <span className="ml-2 px-2 py-1 text-xs bg-amber-200 dark:bg-amber-700 text-amber-900 dark:text-amber-100 rounded">
@@ -391,19 +391,19 @@ export default function AdminFinancialConfigPage() {
                 </span>
               )}
             </label>
-            <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">{fieldConfig.description}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mb-3">{fieldConfig.description}</p>
 
             {/* Before/After Comparison */}
             {isChanged && (
-              <div className="mb-3 p-2 bg-gray-100 dark:bg-gray-700/50 rounded text-xs space-y-1">
+              <div className="mb-3 p-2 bg-earth-100 dark:bg-earth-700/50 rounded text-xs space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-gray-600 dark:text-gray-400">Before:</span>
+                  <span className="text-earth-600 dark:text-earth-400">Before:</span>
                   <span className="font-semibold text-red-600 dark:text-red-400">
                     {fieldConfig.type === 'currency' ? formatCurrency(beforeValue) : beforeValue}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600 dark:text-gray-400">After:</span>
+                  <span className="text-earth-600 dark:text-earth-400">After:</span>
                   <span className="font-semibold text-green-600 dark:text-green-400">
                     {fieldConfig.type === 'currency' ? formatCurrency(value) : value}
                   </span>
@@ -414,7 +414,7 @@ export default function AdminFinancialConfigPage() {
             {/* Input Field */}
             <div className="flex items-center gap-2">
               {fieldConfig.type === 'currency' && (
-                <span className="text-gray-600 dark:text-gray-400">$</span>
+                <span className="text-earth-600 dark:text-earth-400">$</span>
               )}
               <input
                 type="number"
@@ -423,16 +423,16 @@ export default function AdminFinancialConfigPage() {
                 step={fieldConfig.step}
                 value={value}
                 onChange={(e) => handleFieldChange(fieldConfig.key, e.target.value)}
-                className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
               />
               {fieldConfig.type === 'number' && fieldConfig.section === 'fines' && (
-                <span className="text-xs text-gray-600 dark:text-gray-400">days</span>
+                <span className="text-xs text-earth-600 dark:text-earth-400">days</span>
               )}
               {fieldConfig.type === 'number' && fieldConfig.section === 'lost' && (
-                <span className="text-xs text-gray-600 dark:text-gray-400">days</span>
+                <span className="text-xs text-earth-600 dark:text-earth-400">days</span>
               )}
               {fieldConfig.type === 'number' && fieldConfig.section === 'claims' && (
-                <span className="text-xs text-gray-600 dark:text-gray-400">claims</span>
+                <span className="text-xs text-earth-600 dark:text-earth-400">claims</span>
               )}
             </div>
           </div>
@@ -459,7 +459,7 @@ export default function AdminFinancialConfigPage() {
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <Wallet className="w-8 h-8 text-yellow-600" />
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
             Financial Configuration
           </h1>
         </div>
@@ -486,16 +486,16 @@ export default function AdminFinancialConfigPage() {
             return (
               <div
                 key={section.id}
-                className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700"
+                className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700"
               >
                 {/* Section Header */}
                 <div className="flex items-center gap-3 mb-6">
                   <Icon className="w-6 h-6 text-yellow-600" />
                   <div>
-                    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
                       {section.label}
                     </h2>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">{section.description}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">{section.description}</p>
                   </div>
                 </div>
 
@@ -509,38 +509,38 @@ export default function AdminFinancialConfigPage() {
         </div>
 
         {/* Audit History Section */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
           <button
             onClick={() => setShowAudit(!showAudit)}
-            className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors"
+            className="flex items-center gap-2 text-lg font-semibold text-earth-900 dark:text-white hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors"
           >
             <Calendar className="w-5 h-5" />
             Audit Trail ({auditHistory.length})
-            <span className="text-sm text-gray-600 dark:text-gray-400">
+            <span className="text-sm text-earth-600 dark:text-earth-400">
               {showAudit ? '▼' : '▶'}
             </span>
           </button>
 
           {showAudit && auditHistory.length > 0 && (
-            <div className="mt-4 space-y-3 border-t border-gray-200 dark:border-gray-700 pt-4">
+            <div className="mt-4 space-y-3 border-t border-earth-200 dark:border-earth-700 pt-4">
               {auditHistory.slice(0, 20).map((entry, idx) => (
-                <div key={idx} className="p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg text-sm">
+                <div key={idx} className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg text-sm">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-semibold text-gray-900 dark:text-white">
+                    <span className="font-semibold text-earth-900 dark:text-white">
                       {new Date(entry.timestamp).toLocaleString()}
                     </span>
-                    <span className="text-xs text-gray-600 dark:text-gray-400">
+                    <span className="text-xs text-earth-600 dark:text-earth-400">
                       By: {entry.updated_by}
                     </span>
                   </div>
-                  <div className="space-y-1 text-gray-700 dark:text-gray-300">
+                  <div className="space-y-1 text-earth-700 dark:text-earth-300">
                     {entry.changes.map((change, cidx) => (
                       <div key={cidx} className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-gray-600 dark:text-gray-400">
+                        <span className="font-mono text-xs text-earth-600 dark:text-earth-400">
                           {change.field}:
                         </span>
                         <span className="text-red-600 dark:text-red-400">{change.before}</span>
-                        <span className="text-gray-600 dark:text-gray-400">→</span>
+                        <span className="text-earth-600 dark:text-earth-400">→</span>
                         <span className="text-green-600 dark:text-green-400">{change.after}</span>
                       </div>
                     ))}
@@ -548,7 +548,7 @@ export default function AdminFinancialConfigPage() {
                 </div>
               ))}
               {auditHistory.length > 20 && (
-                <p className="text-xs text-gray-600 dark:text-gray-400 pt-2">
+                <p className="text-xs text-earth-600 dark:text-earth-400 pt-2">
                   Showing latest 20 entries. Total entries: {auditHistory.length}
                 </p>
               )}
@@ -557,16 +557,16 @@ export default function AdminFinancialConfigPage() {
         </div>
 
         {/* Reason & Save Section */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4 border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-earth-200 dark:border-earth-700">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Reason for Changes (optional)
             </label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Describe why you're making these changes..."
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
               rows={3}
             />
           </div>
@@ -603,7 +603,7 @@ export default function AdminFinancialConfigPage() {
           <button
             onClick={handleSave}
             disabled={saving || !hasChanges}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 disabled:bg-gray-400 text-white rounded-md transition-colors disabled:opacity-50 font-medium"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 disabled:bg-earth-400 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
           >
             {saving ? (
               <RefreshCw className="w-5 h-5 motion-safe:animate-spin" />

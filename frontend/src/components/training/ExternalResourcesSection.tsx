@@ -106,10 +106,10 @@ export default function ExternalResourcesSection({
       <div className="w-full">
         {showTitle && (
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <h2 className="text-2xl font-bold text-earth-900 dark:text-white mb-2">
               Curated External Resources
             </h2>
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-earth-600 dark:text-earth-400">
               Learn from industry-leading providers like data.org
             </p>
           </div>
@@ -118,7 +118,7 @@ export default function ExternalResourcesSection({
           {[...Array(6)].map((_, i) => (
             <div
               key={i}
-              className="bg-gray-200 dark:bg-gray-700 rounded-lg h-96 motion-safe:animate-pulse motion-reduce:animate-none"
+              className="bg-earth-200 dark:bg-earth-700 rounded-lg h-96 motion-safe:animate-pulse motion-reduce:animate-none"
             />
           ))}
         </div>
@@ -150,10 +150,10 @@ export default function ExternalResourcesSection({
       {/* Header */}
       {showTitle && (
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          <h2 className="text-2xl font-bold text-earth-900 dark:text-white mb-2">
             Curated External Resources
           </h2>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-earth-600 dark:text-earth-400">
             Learn from industry-leading providers like data.org
           </p>
         </div>
@@ -164,7 +164,7 @@ export default function ExternalResourcesSection({
         <div className="mb-6">
           <button
             onClick={() => setShowFilterPanel(!showFilterPanel)}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-lg text-gray-700 dark:text-gray-300 font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 dark:bg-earth-800 dark:hover:bg-earth-700 rounded-lg text-earth-700 dark:text-earth-300 font-medium transition-colors"
           >
             <Filter className="w-4 h-4" />
             Filters
@@ -172,12 +172,12 @@ export default function ExternalResourcesSection({
 
           {/* Filter Panel */}
           {showFilterPanel && (
-            <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+            <div className="mt-4 p-4 bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold text-gray-900 dark:text-white">Filter Resources</h3>
+                <h3 className="font-semibold text-earth-900 dark:text-white">Filter Resources</h3>
                 <button
                   onClick={() => setShowFilterPanel(false)}
-                  className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  className="text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -185,7 +185,7 @@ export default function ExternalResourcesSection({
 
               {/* Difficulty Filter */}
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                   Difficulty Level
                 </label>
                 <div className="space-y-2">
@@ -199,7 +199,7 @@ export default function ExternalResourcesSection({
                         onChange={(e) => setDifficultyFilter(e.target.value)}
                         className="w-4 h-4"
                       />
-                      <span className="text-gray-700 dark:text-gray-300">
+                      <span className="text-earth-700 dark:text-earth-300">
                         {opt === 'all' ? 'All Levels' : opt.charAt(0).toUpperCase() + opt.slice(1)}
                       </span>
                     </label>
@@ -209,7 +209,7 @@ export default function ExternalResourcesSection({
 
               {/* Topic Filter */}
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                   Topics
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -218,7 +218,7 @@ export default function ExternalResourcesSection({
                     className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       topicFilter === null
                         ? 'bg-blue-600 text-white dark:bg-blue-500'
-                        : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                        : 'bg-earth-200 text-earth-700 dark:bg-earth-700 dark:text-earth-300 hover:bg-earth-300 dark:hover:bg-earth-600'
                     }`}
                   >
                     All Topics
@@ -230,7 +230,7 @@ export default function ExternalResourcesSection({
                       className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         topicFilter === topic
                           ? 'bg-blue-600 text-white dark:bg-blue-500'
-                          : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                          : 'bg-earth-200 text-earth-700 dark:bg-earth-700 dark:text-earth-300 hover:bg-earth-300 dark:hover:bg-earth-600'
                       }`}
                     >
                       {topic}
@@ -242,7 +242,7 @@ export default function ExternalResourcesSection({
               {/* Clear Filters Button */}
               <button
                 onClick={handleClearFilters}
-                className="w-full px-4 py-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-medium transition-colors"
+                className="w-full px-4 py-2 bg-earth-200 hover:bg-earth-300 dark:bg-earth-700 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-300 rounded-lg font-medium transition-colors"
               >
                 Clear Filters
               </button>
@@ -263,7 +263,7 @@ export default function ExternalResourcesSection({
       </div>
 
       {/* Results Count */}
-      <div className="mt-6 text-sm text-gray-600 dark:text-gray-400">
+      <div className="mt-6 text-sm text-earth-600 dark:text-earth-400">
         Showing {resources.length} resource{resources.length !== 1 ? 's' : ''}
       </div>
     </div>

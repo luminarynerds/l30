@@ -157,7 +157,7 @@ export default function AdminSiteSettingsPage() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <Settings className="w-8 h-8 text-yellow-600" />
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
             Site Settings
           </h1>
         </div>
@@ -165,7 +165,7 @@ export default function AdminSiteSettingsPage() {
           <select
             value={selectedSystemId || ''}
             onChange={(e) => setSelectedSystemId(parseInt(e.target.value))}
-            className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            className="px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
           >
             {systems.map((system) => (
               <option key={system.id} value={system.id}>
@@ -184,17 +184,17 @@ export default function AdminSiteSettingsPage() {
       </div>
 
       {/* Circulation Policies */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <BookOpen className="w-5 h-5 text-yellow-600" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
             Circulation Policies
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Default Loan Period (days)
             </label>
             <input
@@ -203,12 +203,12 @@ export default function AdminSiteSettingsPage() {
               max="365"
               value={settings.default_loan_period_days}
               onChange={(e) => handleNumberChange('default_loan_period_days', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Renewal Limit
             </label>
             <input
@@ -217,12 +217,12 @@ export default function AdminSiteSettingsPage() {
               max="10"
               value={settings.default_renewal_limit}
               onChange={(e) => handleNumberChange('default_renewal_limit', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Hold Limit
             </label>
             <input
@@ -231,12 +231,12 @@ export default function AdminSiteSettingsPage() {
               max="100"
               value={settings.default_hold_limit}
               onChange={(e) => handleNumberChange('default_hold_limit', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Checkout Limit
             </label>
             <input
@@ -245,24 +245,24 @@ export default function AdminSiteSettingsPage() {
               max="200"
               value={settings.default_checkout_limit}
               onChange={(e) => handleNumberChange('default_checkout_limit', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
         </div>
       </div>
 
       {/* Fine Policies */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <DollarSign className="w-5 h-5 text-yellow-600" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
             Fine Policies
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Overdue Fine per Day ($)
             </label>
             <input
@@ -272,12 +272,12 @@ export default function AdminSiteSettingsPage() {
               step="0.01"
               value={settings.default_overdue_fine_per_day}
               onChange={(e) => handleDecimalChange('default_overdue_fine_per_day', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Maximum Fine ($)
             </label>
             <input
@@ -287,12 +287,12 @@ export default function AdminSiteSettingsPage() {
               step="0.01"
               value={settings.default_max_fine}
               onChange={(e) => handleDecimalChange('default_max_fine', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Grace Period (days)
             </label>
             <input
@@ -301,7 +301,7 @@ export default function AdminSiteSettingsPage() {
               max="30"
               value={settings.grace_period_days}
               onChange={(e) => handleNumberChange('grace_period_days', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -312,7 +312,7 @@ export default function AdminSiteSettingsPage() {
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.fine_free_juvenile
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -321,23 +321,23 @@ export default function AdminSiteSettingsPage() {
                 }`}
               />
             </button>
-            <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">Fine-free for juveniles</span>
+            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Fine-free for juveniles</span>
           </div>
         </div>
       </div>
 
       {/* Lost Item Policies */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <Clock className="w-5 h-5 text-yellow-600" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
             Lost Item Policies
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Days Until Lost
             </label>
             <input
@@ -346,13 +346,13 @@ export default function AdminSiteSettingsPage() {
               max="365"
               value={settings.lost_item_threshold_days}
               onChange={(e) => handleNumberChange('lost_item_threshold_days', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Days overdue before marked lost</p>
+            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Days overdue before marked lost</p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Default Replacement Cost ($)
             </label>
             <input
@@ -361,12 +361,12 @@ export default function AdminSiteSettingsPage() {
               step="0.01"
               value={settings.default_replacement_cost}
               onChange={(e) => handleDecimalChange('default_replacement_cost', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Processing Fee ($)
             </label>
             <input
@@ -375,24 +375,24 @@ export default function AdminSiteSettingsPage() {
               step="0.01"
               value={settings.processing_fee}
               onChange={(e) => handleDecimalChange('processing_fee', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
         </div>
       </div>
 
       {/* Hold & Transit Policies */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <Layers className="w-5 h-5 text-yellow-600" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
             Hold & Transit Policies
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Hold Pickup Days
             </label>
             <input
@@ -401,13 +401,13 @@ export default function AdminSiteSettingsPage() {
               max="30"
               value={settings.hold_pickup_days}
               onChange={(e) => handleNumberChange('hold_pickup_days', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Days hold is available for pickup</p>
+            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Days hold is available for pickup</p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Transit Time Estimate (days)
             </label>
             <input
@@ -416,7 +416,7 @@ export default function AdminSiteSettingsPage() {
               max="14"
               value={settings.transit_time_estimate_days}
               onChange={(e) => handleNumberChange('transit_time_estimate_days', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -427,7 +427,7 @@ export default function AdminSiteSettingsPage() {
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.allow_hold_on_available
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -436,7 +436,7 @@ export default function AdminSiteSettingsPage() {
                 }`}
               />
             </button>
-            <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">Allow holds on available items</span>
+            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow holds on available items</span>
           </div>
 
           <div className="flex items-center pt-6">
@@ -446,7 +446,7 @@ export default function AdminSiteSettingsPage() {
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.auto_approve_transit
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -455,23 +455,23 @@ export default function AdminSiteSettingsPage() {
                 }`}
               />
             </button>
-            <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">Auto-approve transit requests</span>
+            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Auto-approve transit requests</span>
           </div>
         </div>
       </div>
 
       {/* Patron Policies */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <Users className="w-5 h-5 text-yellow-600" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
             Patron Policies
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Card Expiry (years)
             </label>
             <input
@@ -480,12 +480,12 @@ export default function AdminSiteSettingsPage() {
               max="10"
               value={settings.card_expiry_years}
               onChange={(e) => handleNumberChange('card_expiry_years', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Age Transition Threshold
             </label>
             <input
@@ -494,9 +494,9 @@ export default function AdminSiteSettingsPage() {
               max="21"
               value={settings.age_transition_threshold}
               onChange={(e) => handleNumberChange('age_transition_threshold', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Age when child accounts become adult</p>
+            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Age when child accounts become adult</p>
           </div>
 
           <div className="flex items-center pt-6">
@@ -506,7 +506,7 @@ export default function AdminSiteSettingsPage() {
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.require_address_verification
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -515,7 +515,7 @@ export default function AdminSiteSettingsPage() {
                 }`}
               />
             </button>
-            <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">Require address verification</span>
+            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Require address verification</span>
           </div>
 
           <div className="flex items-center pt-6">
@@ -525,7 +525,7 @@ export default function AdminSiteSettingsPage() {
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.allow_self_registration
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -534,11 +534,11 @@ export default function AdminSiteSettingsPage() {
                 }`}
               />
             </button>
-            <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">Allow self-registration</span>
+            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow self-registration</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
           <div className="flex items-center">
             <button
               type="button"
@@ -546,7 +546,7 @@ export default function AdminSiteSettingsPage() {
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.auto_transition_enabled
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -555,7 +555,7 @@ export default function AdminSiteSettingsPage() {
                 }`}
               />
             </button>
-            <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">Auto-transition child to adult accounts</span>
+            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Auto-transition child to adult accounts</span>
           </div>
 
           <div className="flex items-center">
@@ -565,7 +565,7 @@ export default function AdminSiteSettingsPage() {
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.forgive_reading_minutes_on_transition
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -574,23 +574,23 @@ export default function AdminSiteSettingsPage() {
                 }`}
               />
             </button>
-            <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">Forgive reading minutes on transition</span>
+            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Forgive reading minutes on transition</span>
           </div>
         </div>
       </div>
 
       {/* Notification Settings */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <Bell className="w-5 h-5 text-yellow-600" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
             Notification Settings
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Courtesy Notice (days before due)
             </label>
             <input
@@ -599,12 +599,12 @@ export default function AdminSiteSettingsPage() {
               max="14"
               value={settings.courtesy_notice_days}
               onChange={(e) => handleNumberChange('courtesy_notice_days', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Overdue Notice Days (comma-separated)
             </label>
             <input
@@ -612,24 +612,24 @@ export default function AdminSiteSettingsPage() {
               value={overdueNoticeDaysInput}
               onChange={(e) => setOverdueNoticeDaysInput(e.target.value)}
               placeholder="1, 7, 14, 21"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Days after due date to send notices</p>
+            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Days after due date to send notices</p>
           </div>
         </div>
       </div>
 
       {/* Feature Toggles */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
+        <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-4">
           Feature Toggles
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700 md:border-b-0">
+          <div className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 md:border-b-0">
             <div>
-              <h3 className="font-medium text-gray-900 dark:text-white">Self-Checkout</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Allow patrons to self-checkout</p>
+              <h3 className="font-medium text-earth-900 dark:text-white">Self-Checkout</h3>
+              <p className="text-sm text-earth-500 dark:text-earth-400">Allow patrons to self-checkout</p>
             </div>
             <button
               type="button"
@@ -637,7 +637,7 @@ export default function AdminSiteSettingsPage() {
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.enable_self_checkout
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -648,10 +648,10 @@ export default function AdminSiteSettingsPage() {
             </button>
           </div>
 
-          <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700 md:border-b-0">
+          <div className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 md:border-b-0">
             <div>
-              <h3 className="font-medium text-gray-900 dark:text-white">Floating Collections</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Items stay at return branch</p>
+              <h3 className="font-medium text-earth-900 dark:text-white">Floating Collections</h3>
+              <p className="text-sm text-earth-500 dark:text-earth-400">Items stay at return branch</p>
             </div>
             <button
               type="button"
@@ -659,7 +659,7 @@ export default function AdminSiteSettingsPage() {
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.enable_floating_collections
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -672,8 +672,8 @@ export default function AdminSiteSettingsPage() {
 
           <div className="flex items-center justify-between py-3">
             <div>
-              <h3 className="font-medium text-gray-900 dark:text-white">Reciprocal Borrowing</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Allow consortium borrowing</p>
+              <h3 className="font-medium text-earth-900 dark:text-white">Reciprocal Borrowing</h3>
+              <p className="text-sm text-earth-500 dark:text-earth-400">Allow consortium borrowing</p>
             </div>
             <button
               type="button"
@@ -681,7 +681,7 @@ export default function AdminSiteSettingsPage() {
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.enable_reciprocal_borrowing
                   ? 'bg-yellow-600'
-                  : 'bg-gray-200 dark:bg-gray-700'
+                  : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
@@ -695,11 +695,11 @@ export default function AdminSiteSettingsPage() {
       </div>
 
       {/* Save Button */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
         <button
           onClick={handleSave}
           disabled={saving}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-md transition-colors disabled:opacity-50 font-medium"
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
         >
           {saving ? (
             <RefreshCw className="w-5 h-5 motion-safe:animate-spin" />

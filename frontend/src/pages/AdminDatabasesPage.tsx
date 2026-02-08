@@ -121,17 +121,17 @@ export default function AdminDatabasesPage(): React.ReactElement {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
+        <h1 className="text-3xl font-bold text-earth-900 dark:text-white flex items-center gap-3">
           <Database className="h-8 w-8 text-blue-600" />
           Database Management
         </h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-300">
+        <p className="mt-2 text-earth-600 dark:text-earth-300">
           Manage database subscriptions, vendors, and proxy configuration.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200 dark:border-gray-700 mb-6">
+      <div className="border-b border-earth-200 dark:border-earth-700 mb-6">
         <nav className="flex gap-4">
           {tabs.map((tab) => (
             <button
@@ -140,7 +140,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                  : 'border-transparent text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200'
               }`}
             >
               <tab.icon className="h-4 w-4" />
@@ -206,7 +206,7 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
 
   if (!dashboard) {
     return (
-      <div className="text-center py-12 text-gray-500">
+      <div className="text-center py-12 text-earth-500">
         Unable to load dashboard data.
       </div>
     )
@@ -253,13 +253,13 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
             {dashboard.expiring_alerts.map((alert) => (
               <div
                 key={alert.id}
-                className="flex items-center justify-between bg-white dark:bg-gray-800 rounded-lg p-4 border border-yellow-100 dark:border-yellow-900"
+                className="flex items-center justify-between bg-white dark:bg-earth-800 rounded-lg p-4 border border-yellow-100 dark:border-yellow-900"
               >
                 <div>
-                  <h4 className="font-medium text-gray-900 dark:text-white">
+                  <h4 className="font-medium text-earth-900 dark:text-white">
                     {alert.name}
                   </h4>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-sm text-earth-500 dark:text-earth-400">
                     {alert.vendor_name && `${alert.vendor_name} • `}
                     Expires: {new Date(alert.subscription_end).toLocaleDateString()}
                   </p>
@@ -277,7 +277,7 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
                     {alert.days_until_expiry} days left
                   </span>
                   {alert.annual_cost && (
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-sm text-earth-500 mt-1">
                       ${parseFloat(alert.annual_cost).toLocaleString()}/year
                     </p>
                   )}
@@ -307,14 +307,14 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
       <div className="flex items-center gap-4">
         <div className={`p-3 rounded-lg ${colorClasses[color]}`}>
           <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
+          <p className="text-sm text-earth-500 dark:text-earth-400">{title}</p>
+          <p className="text-2xl font-bold text-earth-900 dark:text-white">{value}</p>
         </div>
       </div>
     </div>
@@ -353,19 +353,19 @@ function SubscriptionsTab({
       {/* Toolbar */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-400" />
           <input
             type="text"
             placeholder="Search subscriptions..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as SubscriptionStatus | '')}
-          className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
         >
           <option value="">All Statuses</option>
           <option value="active">Active</option>
@@ -376,7 +376,7 @@ function SubscriptionsTab({
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value as DatabaseCategory | '')}
-          className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
         >
           <option value="">All Categories</option>
           <option value="general_reference">General Reference</option>
@@ -397,47 +397,47 @@ function SubscriptionsTab({
           <RefreshCw className="h-8 w-8 text-blue-600 motion-safe:animate-spin" />
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
           <table className="w-full">
-            <thead className="bg-gray-50 dark:bg-gray-700">
+            <thead className="bg-earth-50 dark:bg-earth-700">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
                   Database
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
                   Category
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
                   Expiration
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
                   Cost
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-right text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
               {subscriptions?.map((sub) => (
-                <tr key={sub.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                <tr key={sub.id} className="hover:bg-earth-50 dark:hover:bg-earth-700/50">
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
-                      <Database className="h-5 w-5 text-gray-400" />
+                      <Database className="h-5 w-5 text-earth-400" />
                       <div>
-                        <p className="font-medium text-gray-900 dark:text-white">
+                        <p className="font-medium text-earth-900 dark:text-white">
                           {sub.name}
                         </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                        <p className="text-sm text-earth-500 dark:text-earth-400">
                           {sub.vendor?.name || 'No vendor'}
                         </p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
+                  <td className="px-4 py-4 text-sm text-earth-500 dark:text-earth-400">
                     {getCategoryDisplayName(sub.category)}
                   </td>
                   <td className="px-4 py-4">
@@ -451,8 +451,8 @@ function SubscriptionsTab({
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-2 text-sm">
-                      <Calendar className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-900 dark:text-white">
+                      <Calendar className="h-4 w-4 text-earth-400" />
+                      <span className="text-earth-900 dark:text-white">
                         {new Date(sub.subscription_end).toLocaleDateString()}
                       </span>
                     </div>
@@ -462,7 +462,7 @@ function SubscriptionsTab({
                       </p>
                     )}
                   </td>
-                  <td className="px-4 py-4 text-sm text-gray-900 dark:text-white">
+                  <td className="px-4 py-4 text-sm text-earth-900 dark:text-white">
                     {sub.annual_cost
                       ? `$${parseFloat(sub.annual_cost).toLocaleString()}/yr`
                       : '-'}
@@ -473,13 +473,13 @@ function SubscriptionsTab({
                         href={sub.access_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                        className="p-2 text-earth-400 hover:text-earth-600 dark:hover:text-earth-200"
                         title="Open database"
                       >
                         <ExternalLink className="h-4 w-4" />
                       </a>
                       <button
-                        className="p-2 text-gray-400 hover:text-blue-600"
+                        className="p-2 text-earth-400 hover:text-blue-600"
                         title="Edit"
                       >
                         <Edit className="h-4 w-4" />
@@ -491,7 +491,7 @@ function SubscriptionsTab({
                               onDelete(sub.id)
                             }
                           }}
-                          className="p-2 text-gray-400 hover:text-red-600"
+                          className="p-2 text-earth-400 hover:text-red-600"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -505,7 +505,7 @@ function SubscriptionsTab({
           </table>
 
           {subscriptions?.length === 0 && (
-            <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+            <div className="text-center py-12 text-earth-500 dark:text-earth-400">
               No subscriptions found.
             </div>
           )}
@@ -546,7 +546,7 @@ function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.Rea
           vendor ? (
             <div
               key={vendor.id}
-              className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4"
+              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -554,22 +554,22 @@ function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.Rea
                     <Building2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div>
-                    <h3 className="font-medium text-gray-900 dark:text-white">
+                    <h3 className="font-medium text-earth-900 dark:text-white">
                       {vendor.name}
                     </h3>
                     {vendor.short_name && (
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                      <p className="text-sm text-earth-500 dark:text-earth-400">
                         {vendor.short_name}
                       </p>
                     )}
                   </div>
                 </div>
-                <button className="p-1 text-gray-400 hover:text-gray-600">
+                <button className="p-1 text-earth-400 hover:text-earth-600">
                   <Edit className="h-4 w-4" />
                 </button>
               </div>
               {vendor.support_email && (
-                <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
+                <p className="mt-3 text-sm text-earth-500 dark:text-earth-400">
                   {vendor.support_email}
                 </p>
               )}
@@ -579,7 +579,7 @@ function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.Rea
       </div>
 
       {(!vendors || vendors.length === 0) && (
-        <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+        <div className="text-center py-12 text-earth-500 dark:text-earth-400">
           No vendors configured.
         </div>
       )}
@@ -632,7 +632,7 @@ function ProxyConfigTab({
         {proxyConfigs?.map((config) => (
           <div
             key={config.id}
-            className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6"
+            className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
           >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -640,7 +640,7 @@ function ProxyConfigTab({
                   <Settings className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                  <h3 className="font-medium text-earth-900 dark:text-white flex items-center gap-2">
                     {config.name}
                     {config.is_default && (
                       <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
@@ -648,7 +648,7 @@ function ProxyConfigTab({
                       </span>
                     )}
                   </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">
+                  <p className="text-sm text-earth-500 dark:text-earth-400 capitalize">
                     {config.proxy_type.replace('_', ' ')}
                   </p>
                 </div>
@@ -656,17 +656,17 @@ function ProxyConfigTab({
               <div className="flex items-center gap-2">
                 <span
                   className={`inline-block w-2 h-2 rounded-full ${
-                    config.is_active ? 'bg-green-500' : 'bg-gray-400'
+                    config.is_active ? 'bg-green-500' : 'bg-earth-400'
                   }`}
                 />
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-earth-500">
                   {config.is_active ? 'Active' : 'Inactive'}
                 </span>
               </div>
             </div>
 
             {config.ezproxy_base_url && (
-              <div className="bg-gray-50 dark:bg-gray-700 rounded p-3 font-mono text-sm text-gray-600 dark:text-gray-300">
+              <div className="bg-earth-50 dark:bg-earth-700 rounded p-3 font-mono text-sm text-earth-600 dark:text-earth-300">
                 {config.ezproxy_base_url}
               </div>
             )}
@@ -687,11 +687,11 @@ function ProxyConfigTab({
 
       {(!proxyConfigs || proxyConfigs.length === 0) && (
         <div className="text-center py-12">
-          <Settings className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 dark:text-white">
+          <Settings className="h-12 w-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+          <h3 className="text-lg font-medium text-earth-900 dark:text-white">
             No Proxy Configuration
           </h3>
-          <p className="mt-2 text-gray-500 dark:text-gray-400">
+          <p className="mt-2 text-earth-500 dark:text-earth-400">
             Configure EZproxy or OpenAthens to enable remote database access.
           </p>
         </div>

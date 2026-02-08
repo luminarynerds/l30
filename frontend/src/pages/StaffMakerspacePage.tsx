@@ -653,7 +653,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
               {/* Suspend Modal */}
               {suspendModalCert && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4 shadow-xl">
+                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4 shadow-lg">
                     <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                       Suspend Certification
                     </h3>

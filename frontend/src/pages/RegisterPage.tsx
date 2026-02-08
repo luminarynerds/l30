@@ -360,7 +360,7 @@ export default function RegisterPage(): React.ReactElement {
 
         {/* Success State */}
         {success ? (
-          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8 text-center space-y-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center space-y-6">
             <CheckCircle className="w-20 h-20 text-green-600 mx-auto" aria-hidden="true" />
             <div className="space-y-3">
               <p className="text-xl text-lsc-dark dark:text-lsc-cream/70">
@@ -412,7 +412,7 @@ export default function RegisterPage(): React.ReactElement {
           </div>
         ) : (
           /* Registration Form */
-          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-lg p-8">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Name Fields */}
               <div className="grid grid-cols-2 gap-4">

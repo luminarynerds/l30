@@ -40,8 +40,8 @@ const AVAILABLE_THEMES: OptionConfig[] = [
     value: 'light',
     description: 'Bright background with dark text, ideal for daytime use',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-white border border-gray-200 rounded">
-        <span className="text-gray-900 text-sm">Light Theme</span>
+      <div className="flex items-center justify-center h-16 bg-white border border-earth-200 rounded">
+        <span className="text-earth-900 text-sm">Light Theme</span>
       </div>
     ),
   },
@@ -50,7 +50,7 @@ const AVAILABLE_THEMES: OptionConfig[] = [
     value: 'dark',
     description: 'Dark background with light text, easy on eyes in low light',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-gray-800 border border-gray-700 rounded">
+      <div className="flex items-center justify-center h-16 bg-earth-800 border border-earth-700 rounded">
         <span className="text-white text-sm">Dark Theme</span>
       </div>
     ),
@@ -83,8 +83,8 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     value: 'default',
     description: 'Standard sans-serif font for general readability',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-gray-50 border border-gray-200 rounded font-sans">
-        <span className="text-gray-900">Aa Default</span>
+      <div className="flex items-center justify-center h-16 bg-earth-50 border border-earth-200 rounded font-sans">
+        <span className="text-earth-900">Aa Default</span>
       </div>
     ),
   },
@@ -354,7 +354,7 @@ export default function AdminPersonalizationConfigPage() {
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <Settings className="w-8 h-8 text-yellow-600" />
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
             Personalization Configuration
           </h1>
         </div>
@@ -372,22 +372,22 @@ export default function AdminPersonalizationConfigPage() {
           {configs.map((config) => (
             <div
               key={config.key}
-              className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6"
+              className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6"
             >
               {/* Section Header */}
               <div className="flex items-center gap-2 mb-6">
                 <config.icon className="w-6 h-6 text-lsc-orange" />
                 <div>
-                  <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                  <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
                     {config.label}
                   </h2>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{config.description}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">{config.description}</p>
                 </div>
               </div>
 
               {/* Add New Option */}
-              <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
+                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                   Add New Option
                 </label>
                 <div className="flex gap-2">
@@ -399,7 +399,7 @@ export default function AdminPersonalizationConfigPage() {
                         [config.key]: e.target.value,
                       }))
                     }
-                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                   >
                     <option value="">Select an option...</option>
                     {getAvailableOptionsForSection(config).map((option) => (
@@ -410,14 +410,14 @@ export default function AdminPersonalizationConfigPage() {
                   </select>
                   <button
                     onClick={() => handleAddOption(config.key, newOptionValues[config.key])}
-                    className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-md transition-colors flex items-center gap-2"
+                    className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors flex items-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
                     Add
                   </button>
                 </div>
                 {getAvailableOptionsForSection(config).length === 0 && (
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                  <p className="text-sm text-earth-500 dark:text-earth-400 mt-2">
                     All available options are already enabled.
                   </p>
                 )}
@@ -425,12 +425,12 @@ export default function AdminPersonalizationConfigPage() {
 
               {/* Current Options */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                <h3 className="text-sm font-semibold text-earth-900 dark:text-white mb-3">
                   Enabled Options ({config.options.length})
                 </h3>
 
                 {config.options.length === 0 ? (
-                  <div className="text-center py-6 text-gray-500 dark:text-gray-400">
+                  <div className="text-center py-6 text-earth-500 dark:text-earth-400">
                     No options enabled yet. Add one to get started.
                   </div>
                 ) : (
@@ -438,27 +438,27 @@ export default function AdminPersonalizationConfigPage() {
                     {config.options.map((option, index) => (
                       <div
                         key={option.value}
-                        className="border border-gray-200 dark:border-gray-700 rounded-lg p-4"
+                        className="border border-earth-200 dark:border-earth-700 rounded-lg p-4"
                       >
                         <div className="flex items-start justify-between gap-4">
                           {/* Option Details */}
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-2">
-                              <span className="font-semibold text-gray-900 dark:text-white">
+                              <span className="font-semibold text-earth-900 dark:text-white">
                                 {option.value}
                               </span>
                               <span className="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded">
                                 Position {index + 1}
                               </span>
                             </div>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                            <p className="text-sm text-earth-600 dark:text-earth-400">
                               {option.description}
                             </p>
 
                             {/* Preview */}
                             {option.preview && (
                               <div className="mt-3">
-                                <label className="flex items-center gap-2 text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <label className="flex items-center gap-2 text-xs font-medium text-earth-700 dark:text-earth-300 mb-2">
                                   <Eye className="w-3 h-3" />
                                   Preview
                                 </label>
@@ -472,7 +472,7 @@ export default function AdminPersonalizationConfigPage() {
                             <button
                               onClick={() => handleMoveOption(config.key, option.value, 'up')}
                               disabled={index === 0}
-                              className="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                               title="Move up"
                             >
                               <ChevronUp className="w-4 h-4" />
@@ -480,7 +480,7 @@ export default function AdminPersonalizationConfigPage() {
                             <button
                               onClick={() => handleMoveOption(config.key, option.value, 'down')}
                               disabled={index === config.options.length - 1}
-                              className="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                               title="Move down"
                             >
                               <ChevronDown className="w-4 h-4" />
@@ -507,43 +507,43 @@ export default function AdminPersonalizationConfigPage() {
         </div>
 
         {/* Reason & Save Section */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 space-y-4">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-600 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-600 mb-1">
               Reason for Changes (optional)
             </label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Describe why you're making these changes..."
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               rows={3}
             />
           </div>
 
           {/* Summary */}
-          <div className="grid grid-cols-3 gap-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded">
+          <div className="grid grid-cols-3 gap-4 p-3 bg-earth-50 dark:bg-earth-700/50 rounded">
             <div>
-              <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+              <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">
                 Themes Enabled
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+              <p className="text-2xl font-bold text-earth-900 dark:text-white">
                 {configs.find((c) => c.key === 'enabled_themes')?.options.length || 0}
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+              <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">
                 Fonts Enabled
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+              <p className="text-2xl font-bold text-earth-900 dark:text-white">
                 {configs.find((c) => c.key === 'enabled_fonts')?.options.length || 0}
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+              <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">
                 Focus Modes Enabled
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+              <p className="text-2xl font-bold text-earth-900 dark:text-white">
                 {configs.find((c) => c.key === 'enabled_focus_modes')?.options.length || 0}
               </p>
             </div>
@@ -553,7 +553,7 @@ export default function AdminPersonalizationConfigPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-md transition-colors disabled:opacity-50 font-medium"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
           >
             {saving ? (
               <RefreshCw className="w-5 h-5 motion-safe:animate-spin" />

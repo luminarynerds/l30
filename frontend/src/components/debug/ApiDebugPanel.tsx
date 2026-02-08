@@ -80,7 +80,7 @@ export const ApiDebugPanel: React.FC = () => {
   return (
     <div className="fixed bottom-4 right-4 z-50 font-mono text-sm">
       {isOpen ? (
-        <div className="bg-lsc-dark/95 dark:bg-earth-900/95 text-lsc-cream border border-lsc-orange rounded-lg shadow-2xl max-w-md">
+        <div className="bg-lsc-dark/95 dark:bg-earth-900/95 text-lsc-cream border border-lsc-orange rounded-lg shadow-lg max-w-md">
           {/* Header */}
           <div className="flex items-center justify-between p-3 border-b border-lsc-orange/30">
             <h3 className="font-bold text-lsc-orange flex items-center gap-2">

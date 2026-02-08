@@ -163,19 +163,19 @@ export default function EventManagementPage(): React.ReactElement {
               setEditingEvent(null)
               setShowModal(true)
             }}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-orange"
+            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-orange"
           >
             <Plus className="w-5 h-5" />
             Create New Event
           </button>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-4 mb-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex gap-2">
               <button
                 onClick={() => setFilterMode('all')}
-                className={`px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'all'
                     ? 'bg-lsc-orange text-white'
                     : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
@@ -185,7 +185,7 @@ export default function EventManagementPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => setFilterMode('upcoming')}
-                className={`px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'upcoming'
                     ? 'bg-lsc-orange text-white'
                     : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
@@ -195,7 +195,7 @@ export default function EventManagementPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => setFilterMode('past')}
-                className={`px-4 py-2 rounded-2xl text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'past'
                     ? 'bg-lsc-orange text-white'
                     : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
@@ -213,7 +213,7 @@ export default function EventManagementPage(): React.ReactElement {
                   placeholder="Search by title..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
             </div>
@@ -225,14 +225,14 @@ export default function EventManagementPage(): React.ReactElement {
             <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
           </div>
         ) : events.length === 0 ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
             <Calendar className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
               {searchQuery ? 'No events found matching your search' : 'No events found'}
             </p>
           </div>
         ) : (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-lsc-cream dark:bg-lsc-brown">
@@ -306,14 +306,14 @@ export default function EventManagementPage(): React.ReactElement {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => handleEdit(event)}
-                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-2xl transition-colors"
+                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-xl transition-colors"
                               aria-label={`Edit ${event.title}`}
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => handleDelete(event)}
-                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-2xl transition-colors"
+                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-xl transition-colors"
                               aria-label={`Delete ${event.title}`}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -332,7 +332,7 @@ export default function EventManagementPage(): React.ReactElement {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-2xl w-full" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
             <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800 z-10">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingEvent ? 'Edit Event' : 'Create New Event'}
@@ -371,7 +371,7 @@ export default function EventManagementPage(): React.ReactElement {
 
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-6">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Delete Event
@@ -383,14 +383,14 @@ export default function EventManagementPage(): React.ReactElement {
                 <button
                   onClick={() => setShowDeleteConfirm(null)}
                   disabled={deleteMutation.isPending}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={confirmDelete}
                   disabled={deleteMutation.isPending}
-                  className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
                 >
                   {deleteMutation.isPending ? (
                     <>

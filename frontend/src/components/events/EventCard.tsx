@@ -52,7 +52,7 @@ export default function EventCard({
 
   return (
     <div
-      className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm p-5 hover:shadow-md transition-shadow cursor-pointer relative group focus-within:ring-2 focus-within:ring-lsc-orange"
+      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-shadow cursor-pointer relative group focus-within:ring-2 focus-within:ring-lsc-orange"
       onClick={onClick}
       onKeyDown={handleKeyDown}
       role="button"
@@ -82,7 +82,7 @@ export default function EventCard({
         {/* Top row: Date badge + Content */}
         <div className="flex gap-4 flex-1 min-w-0">
           <div className="text-center flex-shrink-0">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-800 rounded-2xl flex flex-col items-center justify-center">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-800 rounded-xl flex flex-col items-center justify-center">
               <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
                 {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
               </span>
@@ -154,7 +154,7 @@ export default function EventCard({
                 e.stopPropagation()
                 onRegister(event)
               }}
-              className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-2xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
+              className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
                 event.spots_remaining === 0
                   ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
                   : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'

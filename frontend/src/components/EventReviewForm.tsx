@@ -21,7 +21,7 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
           role="dialog"
           aria-modal="true"
           aria-labelledby="review-modal-title"
-          className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full"
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full"
         >
           <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
             <h2
@@ -40,7 +40,7 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
           </div>
 
           <div className="p-4">
-            <div className="mb-4 p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl">
+            <div className="mb-4 p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
                 {event.title}
               </h3>
@@ -72,7 +72,7 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
               </p>
               <button
                 onClick={onClose}
-                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl transition-colors"
+                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
               >
                 Close
               </button>

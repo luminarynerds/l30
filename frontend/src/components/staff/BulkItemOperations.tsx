@@ -464,7 +464,7 @@ export default function BulkItemOperations({
             role="dialog"
             aria-modal="true"
             aria-labelledby="mark-lost-title"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-red-100 dark:bg-red-900/30">
@@ -568,7 +568,7 @@ export default function BulkItemOperations({
             role="dialog"
             aria-modal="true"
             aria-labelledby="assign-mending-title"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
@@ -673,7 +673,7 @@ export default function BulkItemOperations({
             role="dialog"
             aria-modal="true"
             aria-labelledby="priority-title"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full p-6"
+            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
@@ -717,7 +717,7 @@ export default function BulkItemOperations({
                             ? 'bg-amber-500 text-white'
                             : p === 4
                             ? 'bg-blue-500 text-white'
-                            : 'bg-gray-500 text-white'
+                            : 'bg-earth-500 text-white'
                           : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
                       }`}
                     >

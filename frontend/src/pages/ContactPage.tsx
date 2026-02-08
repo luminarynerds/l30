@@ -139,7 +139,7 @@ export default function ContactPage(): React.ReactElement {
       <section className="grid md:grid-cols-3 gap-6">
         {/* Phone */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-          <div className="w-10 h-10 rounded-2xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4">
+          <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4">
             <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Phone</h2>
@@ -158,7 +158,7 @@ export default function ContactPage(): React.ReactElement {
 
         {/* Email */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-          <div className="w-10 h-10 rounded-2xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center mb-4">
+          <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center mb-4">
             <Mail aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Email</h2>
@@ -175,7 +175,7 @@ export default function ContactPage(): React.ReactElement {
 
         {/* Address with Map */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-          <div className="w-10 h-10 rounded-2xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center mb-4">
+          <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center mb-4">
             <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Address</h2>
@@ -185,7 +185,7 @@ export default function ContactPage(): React.ReactElement {
             12345
           </p>
           {/* Map Placeholder */}
-          <div className="mt-4 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center border-2 border-dashed border-lsc-border dark:border-earth-700">
+          <div className="mt-4 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center border-2 border-dashed border-lsc-border dark:border-earth-700">
             <div className="text-center">
               <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70 mx-auto mb-1" />
               <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Map</span>
@@ -203,19 +203,19 @@ export default function ContactPage(): React.ReactElement {
           </h2>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Monday - Thursday</h3>
             <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">9:00 AM - 8:00 PM</p>
           </div>
-          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Friday - Saturday</h3>
             <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">10:00 AM - 6:00 PM</p>
           </div>
-          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-2xl p-4">
+          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Sunday</h3>
             <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">1:00 PM - 5:00 PM</p>
           </div>
-          <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-2xl p-4">
+          <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-4">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Holidays</h3>
             <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold text-sm">Closed on statutory holidays. Check our Events page for special hours.</p>
           </div>
@@ -241,7 +241,7 @@ export default function ContactPage(): React.ReactElement {
                 required
                 value={formData.name}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
                 placeholder="Your name"
               />
             </div>
@@ -258,7 +258,7 @@ export default function ContactPage(): React.ReactElement {
                 required
                 value={formData.email}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
                 placeholder="your.email@example.com"
               />
             </div>
@@ -275,7 +275,7 @@ export default function ContactPage(): React.ReactElement {
               required
               value={formData.subject}
               onChange={handleInputChange}
-              className="w-full px-4 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+              className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
             >
               <option value="">Select a subject...</option>
               {subjectOptions.map((option) => (
@@ -298,21 +298,21 @@ export default function ContactPage(): React.ReactElement {
               rows={5}
               value={formData.message}
               onChange={handleInputChange}
-              className="w-full px-4 py-3 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors resize-none"
+              className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors resize-none"
               placeholder="How can we help you?"
             />
           </div>
 
           {/* Submit Status */}
           {submitStatus === 'success' && (
-            <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-2xl">
+            <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
               <p className="text-green-700 dark:text-green-400 font-medium">
                 Thank you for your message! We will get back to you soon.
               </p>
             </div>
           )}
           {submitStatus === 'error' && (
-            <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl">
+            <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
               <p className="text-red-700 dark:text-red-400 font-medium">
                 Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (555) 123-4567.
               </p>
@@ -323,7 +323,7 @@ export default function ContactPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white font-medium rounded-2xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white font-medium rounded-xl transition-colors"
           >
             {isSubmitting ? (
               <>
@@ -361,7 +361,7 @@ export default function ContactPage(): React.ReactElement {
           {faqItems.map((item, index) => (
             <div
               key={index}
-              className="border border-lsc-border dark:border-earth-700 rounded-2xl overflow-hidden"
+              className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
             >
               <button
                 onClick={() => toggleFAQ(index)}

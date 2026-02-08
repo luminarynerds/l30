@@ -48,13 +48,13 @@ const GENRES = [
 ]
 
 function BookCard({ book }: { book: BookCardType }): React.ReactElement {
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' }
+  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
   const isAvailable = book.available_copies > 0
 
   return (
     <Link
       to={`/indie/book/${book.slug}`}
-      className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm hover:shadow-lg transition-all overflow-hidden group"
+      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-lg transition-all overflow-hidden group"
     >
       {/* Cover */}
       <div className="aspect-[2/3] bg-lsc-cream dark:bg-lsc-brown overflow-hidden">
@@ -224,7 +224,7 @@ export default function IndieFeedPage(): React.ReactElement {
 
         {/* Filters Panel */}
         {showFilters && (
-          <div className="bg-lsc-cream dark:bg-earth-800 rounded-2xl p-4">
+          <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Filter Books</h2>
               {hasFilters && (
@@ -298,7 +298,7 @@ export default function IndieFeedPage(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-16 bg-lsc-cream/50 dark:bg-earth-800 rounded-2xl">
+              <div className="text-center py-16 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl">
                 <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                   No books found with the selected filters.

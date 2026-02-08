@@ -255,23 +255,23 @@ const PublicCommentsPage = lazy(() => import('../pages/board/PublicCommentsPage'
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
 
 // Skeleton-based loading fallback for code-split routes
-// Uses directional shimmer animation and a stable layout to minimize CLS
+// Uses a stable layout to minimize CLS (Cumulative Layout Shift)
 function RouteLoadingFallback() {
   const { t } = useTranslation()
   return (
     <div className="min-h-[50vh] px-4 py-8 max-w-5xl mx-auto" role="status" aria-label="Loading page" aria-live="polite">
       {/* Skeleton header - fixed height prevents layout shift */}
-      <div className="h-8 w-64 skeleton-shimmer rounded-lg mb-6" aria-hidden="true" />
+      <div className="h-8 w-64 bg-earth-200 dark:bg-earth-700 rounded-lg mb-6 motion-safe:animate-pulse" aria-hidden="true" />
       {/* Skeleton content blocks */}
       <div className="space-y-4" aria-hidden="true">
-        <div className="h-4 w-full skeleton-shimmer rounded" />
-        <div className="h-4 w-5/6 skeleton-shimmer rounded" />
-        <div className="h-4 w-4/6 skeleton-shimmer rounded" />
+        <div className="h-4 w-full bg-earth-100 dark:bg-earth-800 rounded motion-safe:animate-pulse" />
+        <div className="h-4 w-5/6 bg-earth-100 dark:bg-earth-800 rounded motion-safe:animate-pulse" />
+        <div className="h-4 w-4/6 bg-earth-100 dark:bg-earth-800 rounded motion-safe:animate-pulse" />
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 stagger-children" aria-hidden="true">
-        <div className="h-40 skeleton-shimmer rounded-2xl" />
-        <div className="h-40 skeleton-shimmer rounded-2xl" />
-        <div className="h-40 skeleton-shimmer rounded-2xl" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8" aria-hidden="true">
+        <div className="h-40 bg-earth-100 dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" />
+        <div className="h-40 bg-earth-100 dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" />
+        <div className="h-40 bg-earth-100 dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" />
       </div>
       <p className="sr-only">{t('common.loading')}</p>
     </div>

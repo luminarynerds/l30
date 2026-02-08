@@ -177,7 +177,7 @@ function DraftRestorationDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full shadow-xl border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full shadow-lg border border-lsc-border dark:border-earth-700">
         <div className="flex items-start gap-3 mb-4">
           <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
             <RefreshCw className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -246,7 +246,7 @@ function ConflictResolutionDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full shadow-xl border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full shadow-lg border border-lsc-border dark:border-earth-700">
         <div className="flex items-start gap-3 mb-4">
           <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
             <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />

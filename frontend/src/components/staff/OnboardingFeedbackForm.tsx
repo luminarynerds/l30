@@ -118,7 +118,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
       <CardContent className="space-y-6">
         {/* Feedback Form */}
         {showForm && (
-          <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-lg bg-gray-50">
+          <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-lg bg-earth-50">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="feedback_type" className="font-semibold">
@@ -130,7 +130,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                   onChange={(e) =>
                     setFormData({ ...formData, feedback_type: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   {feedbackTypes.map((t) => (
                     <option key={t.value} value={t.value}>
@@ -153,14 +153,14 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                       className={`p-2 rounded transition ${
                         parseInt(formData.rating) >= r
                           ? 'bg-yellow-400 text-white'
-                          : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                          : 'bg-earth-200 text-earth-600 hover:bg-earth-300'
                       }`}
                     >
                       <Star className="w-4 h-4 fill-current" />
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-gray-600 mt-1">
+                <p className="text-xs text-earth-600 mt-1">
                   {getRatingLabel(parseInt(formData.rating))}
                 </p>
               </div>
@@ -245,7 +245,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                           className={`w-4 h-4 ${
                             r <= item.rating
                               ? 'fill-yellow-400 text-yellow-400'
-                              : 'text-gray-300'
+                              : 'text-earth-300'
                           }`}
                         />
                       ))}
@@ -253,16 +253,16 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                   )}
                 </div>
 
-                <p className="text-sm text-gray-700 mb-2">{item.comments}</p>
+                <p className="text-sm text-earth-700 mb-2">{item.comments}</p>
 
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-earth-500">
                   {new Date(item.created_at).toLocaleDateString()} at{' '}
                   {new Date(item.created_at).toLocaleTimeString()}
                 </p>
               </div>
             ))
           ) : (
-            <p className="text-gray-500 text-center py-8">
+            <p className="text-earth-500 text-center py-8">
               No feedback submitted yet
             </p>
           )}
@@ -270,16 +270,16 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
 
         {/* Feedback Stats */}
         {feedback && feedback.length > 0 && (
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+          <div className="mt-6 p-4 bg-earth-50 rounded-lg">
             <h3 className="font-semibold mb-3">Feedback Summary</h3>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-gray-600">Total Responses</p>
+                <p className="text-earth-600">Total Responses</p>
                 <p className="text-2xl font-bold">{feedback.length}</p>
               </div>
               {feedback.filter((f) => f.rating).length > 0 && (
                 <div>
-                  <p className="text-gray-600">Average Rating</p>
+                  <p className="text-earth-600">Average Rating</p>
                   <p className="text-2xl font-bold">
                     {(
                       feedback

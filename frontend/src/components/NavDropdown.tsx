@@ -240,7 +240,7 @@ export default function NavDropdown({
         ref={buttonRef}
         onClick={toggleDropdown}
         className={clsx(
-          'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium transition-colors',
+          'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
           hasActiveChild
             ? 'bg-lsc-orange text-white'
@@ -267,7 +267,7 @@ export default function NavDropdown({
           <div
             ref={menuRef}
             className={clsx(
-              'absolute top-full mt-2 bg-white dark:bg-earth-900 rounded-xl shadow-xl border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
+              'absolute top-full mt-2 bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
               'min-w-[240px] max-w-[360px]',
               alignmentClasses[align]
             )}
@@ -282,7 +282,7 @@ export default function NavDropdown({
             role="menu"
             aria-label={label}
             className={clsx(
-              'absolute top-full mt-2 bg-white dark:bg-earth-900 rounded-xl shadow-xl border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
+              'absolute top-full mt-2 bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
               isMegaMenu
                 ? 'min-w-[320px] max-w-[420px] py-1'
                 : 'min-w-[220px] max-w-[320px] py-1',

@@ -19,7 +19,7 @@ export default function TermsOfServicePage(): React.ReactElement {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-2xl p-8 text-white">
+      <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
           <div className="w-16 h-16 bg-white/10 rounded-xl flex items-center justify-center">
             <FileText aria-hidden="true" className="w-8 h-8" />
@@ -52,7 +52,7 @@ export default function TermsOfServicePage(): React.ReactElement {
         {/* Library Card Usage */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <CreditCard aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -86,7 +86,7 @@ export default function TermsOfServicePage(): React.ReactElement {
         {/* Borrowing Policies */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -120,7 +120,7 @@ export default function TermsOfServicePage(): React.ReactElement {
         {/* Computer and Internet Usage */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Monitor aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -154,7 +154,7 @@ export default function TermsOfServicePage(): React.ReactElement {
         {/* User Conduct */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <Users aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -189,7 +189,7 @@ export default function TermsOfServicePage(): React.ReactElement {
       {/* Account Termination */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <UserX aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -229,7 +229,7 @@ export default function TermsOfServicePage(): React.ReactElement {
       {/* Intellectual Property */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -261,7 +261,7 @@ export default function TermsOfServicePage(): React.ReactElement {
       {/* Limitation of Liability */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -297,7 +297,7 @@ export default function TermsOfServicePage(): React.ReactElement {
       {/* Privacy Reference */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Shield aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -322,7 +322,7 @@ export default function TermsOfServicePage(): React.ReactElement {
       {/* Changes to Terms */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-2xl flex items-center justify-center">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <RefreshCw aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -354,7 +354,7 @@ export default function TermsOfServicePage(): React.ReactElement {
       {/* Contact Section */}
       <section className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800 rounded-2xl flex items-center justify-center">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800 rounded-xl flex items-center justify-center">
             <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">

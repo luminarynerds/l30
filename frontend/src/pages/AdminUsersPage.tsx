@@ -242,10 +242,10 @@ const isInactiveLogin = (dateString: string | null | undefined): boolean => {
 // Role badge component
 const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
   const config = ROLE_BADGE_CONFIG[role] || {
-    bg: 'bg-gray-100',
-    text: 'text-gray-700',
-    darkBg: 'dark:bg-gray-900/30',
-    darkText: 'dark:text-gray-400',
+    bg: 'bg-earth-100',
+    text: 'text-earth-700',
+    darkBg: 'dark:bg-earth-900/30',
+    darkText: 'dark:text-earth-400',
   }
 
   return (
@@ -698,7 +698,7 @@ export default function AdminUsersPage(): React.ReactElement {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-2xl p-1.5 border border-lsc-200 dark:border-lsc-700 w-fit">
+        <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-xl p-1.5 border border-lsc-200 dark:border-lsc-700 w-fit">
           <button
             onClick={() => setActiveTab('users')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
@@ -729,7 +729,7 @@ export default function AdminUsersPage(): React.ReactElement {
         {/* Stats Dashboard */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Total Users */}
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
             {statsLoading ? (
               <div className="animate-pulse">
                 <div className="flex items-center gap-3 mb-3">
@@ -756,7 +756,7 @@ export default function AdminUsersPage(): React.ReactElement {
           </div>
 
           {/* Active Users */}
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
             {statsLoading ? (
               <div className="animate-pulse">
                 <div className="flex items-center gap-3 mb-3">
@@ -783,7 +783,7 @@ export default function AdminUsersPage(): React.ReactElement {
           </div>
 
           {/* New This Month */}
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
             {statsLoading ? (
               <div className="animate-pulse">
                 <div className="flex items-center gap-3 mb-3">
@@ -810,7 +810,7 @@ export default function AdminUsersPage(): React.ReactElement {
           </div>
 
           {/* Locked Accounts */}
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
             {statsLoading ? (
               <div className="animate-pulse">
                 <div className="flex items-center gap-3 mb-3">
@@ -847,7 +847,7 @@ export default function AdminUsersPage(): React.ReactElement {
               placeholder="Search by email or name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 rounded-2xl border border-lsc-200 dark:border-lsc-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full pl-12 pr-4 py-3 rounded-xl border border-lsc-200 dark:border-lsc-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
           </div>
 
@@ -855,7 +855,7 @@ export default function AdminUsersPage(): React.ReactElement {
           <button
             onClick={handleExport}
             disabled={exportLoading}
-            className="flex items-center gap-2 px-6 py-3 border border-lsc-200 dark:border-lsc-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-semibold rounded-2xl transition-colors duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-6 py-3 border border-lsc-200 dark:border-lsc-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
             title={selectedUserIds.size > 0 ? `Export ${selectedUserIds.size} selected user(s)` : 'Export all users matching current filters'}
           >
             {exportLoading ? (
@@ -875,7 +875,7 @@ export default function AdminUsersPage(): React.ReactElement {
           {/* Add User Button */}
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-2xl transition-colors duration-200 whitespace-nowrap"
+            className="flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap"
           >
             <Plus className="w-5 h-5" />
             <span className="hidden sm:inline">Add User</span>
@@ -884,7 +884,7 @@ export default function AdminUsersPage(): React.ReactElement {
 
         {/* Error State */}
         {error && (
-          <div className="mb-8 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl flex items-start gap-3">
+          <div className="mb-8 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="text-red-800 dark:text-red-300 font-medium">Error</p>
@@ -913,7 +913,7 @@ export default function AdminUsersPage(): React.ReactElement {
             </div>
           </div>
         ) : users.length === 0 ? (
-          <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700">
+          <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700">
             <div className="relative inline-block mb-6">
               <div className="w-24 h-24 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center">
                 {searchQuery ? (
@@ -939,7 +939,7 @@ export default function AdminUsersPage(): React.ReactElement {
             {searchQuery ? (
               <button
                 onClick={() => setSearchQuery('')}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-2xl transition-colors duration-200"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors duration-200"
               >
                 <Search className="w-5 h-5" />
                 Clear search
@@ -947,7 +947,7 @@ export default function AdminUsersPage(): React.ReactElement {
             ) : (
               <button
                 onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-2xl transition-colors duration-200"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors duration-200"
               >
                 <Plus className="w-5 h-5" />
                 Add first user
@@ -957,7 +957,7 @@ export default function AdminUsersPage(): React.ReactElement {
         ) : (
           <>
             {/* Table Container */}
-            <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
+            <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
               {/* Desktop Table */}
               <div className="hidden md:block overflow-x-auto max-h-[calc(100vh-300px)]">
                 <table className="w-full" aria-label="User accounts management">
@@ -1238,7 +1238,7 @@ export default function AdminUsersPage(): React.ReactElement {
             </div>
 
             {/* Pagination */}
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700">
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Showing {startItem} to {endItem} of {totalUsers} users
               </p>
@@ -1288,7 +1288,7 @@ export default function AdminUsersPage(): React.ReactElement {
                 </div>
               </div>
             ) : rolesError ? (
-              <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl flex items-start gap-4">
+              <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-4">
                 <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <p className="text-red-800 dark:text-red-300 font-semibold mb-2">Failed to load roles and permissions</p>
@@ -1302,7 +1302,7 @@ export default function AdminUsersPage(): React.ReactElement {
                 </div>
               </div>
             ) : roles.length === 0 ? (
-              <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700">
+              <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700">
                 <Shield className="w-16 h-16 text-lsc-dark/40 dark:text-lsc-cream/40 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No roles available</h3>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -1313,7 +1313,7 @@ export default function AdminUsersPage(): React.ReactElement {
               <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                 {/* Roles Sidebar */}
                 <div className="lg:col-span-1">
-                  <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
+                  <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
                     <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-lsc-200 dark:border-lsc-700 flex items-center justify-between gap-2">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Roles</h3>
                       <button
@@ -1372,7 +1372,7 @@ export default function AdminUsersPage(): React.ReactElement {
                   {selectedRole && (
                     <>
                       {/* Role Info Card */}
-                      <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 p-6 shadow-sm">
+                      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-6 shadow-sm">
                         <div className="flex items-start gap-4">
                           <div className="w-12 h-12 bg-lsc-orange/20 dark:bg-lsc-orange/10 rounded-xl flex items-center justify-center flex-shrink-0">
                             <Shield className="w-6 h-6 text-lsc-orange" />
@@ -1395,7 +1395,7 @@ export default function AdminUsersPage(): React.ReactElement {
                       </div>
 
                       {/* Permission Templates */}
-                      <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 p-6 shadow-sm">
+                      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-6 shadow-sm">
                         <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                           <Layers className="w-5 h-5" />
                           Quick Templates
@@ -1430,7 +1430,7 @@ export default function AdminUsersPage(): React.ReactElement {
                       </div>
 
                       {/* Permissions Grid */}
-                      <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
+                      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
                         <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-lsc-200 dark:border-lsc-700">
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                             <Key className="w-5 h-5" />
@@ -1534,7 +1534,7 @@ export default function AdminUsersPage(): React.ReactElement {
             {/* Template Application Modal */}
             {showTemplateModal && selectedRole && (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-                <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-lsc-700 shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+                <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
                   <div className="p-6 border-b border-lsc-200 dark:border-lsc-700 sticky top-0 bg-white dark:bg-earth-800">
                     <div className="flex items-center justify-between">
                       <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">

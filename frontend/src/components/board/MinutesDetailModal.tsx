@@ -172,6 +172,6 @@ function getStatusColor(status: string) {
     case 'DRAFT':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
     default:
-      return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+      return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
   }
 }

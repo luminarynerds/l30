@@ -126,7 +126,7 @@ export default function FinancialReportsPage(): React.ReactElement {
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Financial Reports</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Revenue, expenses, and fund management</p>
           </div>
-          <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2 transition-colors">
+          <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 transition-colors">
             <Download className="w-5 h-5" />
             Export CSV
           </button>
@@ -139,7 +139,7 @@ export default function FinancialReportsPage(): React.ReactElement {
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 border-l-4 border-green-500">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-green-500">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Total Revenue</p>
@@ -149,7 +149,7 @@ export default function FinancialReportsPage(): React.ReactElement {
                 </div>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 border-l-4 border-red-500">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-red-500">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Total Expenses</p>
@@ -159,7 +159,7 @@ export default function FinancialReportsPage(): React.ReactElement {
                 </div>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 border-l-4 border-lsc-orange">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-lsc-orange">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Net Balance</p>
@@ -171,7 +171,7 @@ export default function FinancialReportsPage(): React.ReactElement {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl">
                 <div className="p-6 border-b border-lsc-border dark:border-earth-700">
                   <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Fines by Month</h2>
                 </div>
@@ -195,13 +195,13 @@ export default function FinancialReportsPage(): React.ReactElement {
                 </div>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl">
                 <div className="p-6 border-b border-lsc-border dark:border-earth-700">
                   <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Funds</h2>
                 </div>
                 <div className="p-6 space-y-4">
                   {funds.map((fund) => (
-                    <div key={fund.id} className="border border-lsc-border dark:border-earth-700 rounded-2xl p-4">
+                    <div key={fund.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                       <div className="flex justify-between items-start mb-2">
                         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{fund.name}</h3>
                         <span className="text-sm font-semibold text-lsc-orange">${fund.balance.toLocaleString()}</span>

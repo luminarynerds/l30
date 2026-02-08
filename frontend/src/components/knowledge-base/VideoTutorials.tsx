@@ -40,8 +40,8 @@ export default function VideoTutorials() {
 
   if (!videos || videos.length === 0) {
     return (
-      <div className="text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
-        <p className="text-gray-600">No video tutorials available yet.</p>
+      <div className="text-center py-12 bg-earth-50 rounded-lg border border-earth-200">
+        <p className="text-earth-600">No video tutorials available yet.</p>
       </div>
     );
   }
@@ -54,9 +54,9 @@ export default function VideoTutorials() {
           href={video.video_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition"
+          className="bg-white border border-earth-200 rounded-lg overflow-hidden hover:shadow-lg transition"
         >
-          <div className="relative bg-gray-900 aspect-video flex items-center justify-center group">
+          <div className="relative bg-earth-900 aspect-video flex items-center justify-center group">
             {video.thumbnail_url ? (
               <img
                 src={video.thumbnail_url}
@@ -64,7 +64,7 @@ export default function VideoTutorials() {
                 className="w-full h-full object-cover group-hover:opacity-75 transition"
               />
             ) : (
-              <div className="w-full h-full bg-gray-800"></div>
+              <div className="w-full h-full bg-earth-800"></div>
             )}
             <div className="absolute inset-0 flex items-center justify-center group-hover:bg-black group-hover:bg-opacity-30 transition">
               <Play className="w-12 h-12 text-white opacity-80 group-hover:opacity-100 transition" />
@@ -77,16 +77,16 @@ export default function VideoTutorials() {
           </div>
 
           <div className="p-4">
-            <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">
+            <h3 className="font-semibold text-earth-900 mb-1 line-clamp-2">
               {video.title}
             </h3>
             {video.description && (
-              <p className="text-gray-600 text-sm mb-3 line-clamp-2">
+              <p className="text-earth-600 text-sm mb-3 line-clamp-2">
                 {video.description}
               </p>
             )}
-            <div className="flex items-center justify-between text-sm text-gray-600">
-              <span className="bg-gray-100 px-2 py-1 rounded">
+            <div className="flex items-center justify-between text-sm text-earth-600">
+              <span className="bg-earth-100 px-2 py-1 rounded">
                 {video.category}
               </span>
               <span className="text-xs">{video.view_count} views</span>

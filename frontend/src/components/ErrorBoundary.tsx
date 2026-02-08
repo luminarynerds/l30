@@ -48,7 +48,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-lg p-8 max-w-2xl w-full">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 max-w-2xl w-full">
             {/* Icon and Title */}
             <div className="text-center mb-6">
               <div className="mb-4 flex justify-center">
@@ -133,7 +133,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
                 onClick={this.handleReset}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 aria-label="Try again to recover from error"
               >
                 <RefreshCw className="w-5 h-5" aria-hidden="true" />
@@ -141,7 +141,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </button>
               <button
                 onClick={this.handleRefresh}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-brown hover:bg-lsc-brown/90 text-white rounded-2xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-brown"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-brown hover:bg-lsc-brown/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-brown"
                 aria-label="Refresh the entire page"
               >
                 <RefreshCw className="w-5 h-5" aria-hidden="true" />
@@ -149,7 +149,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </button>
               <button
                 onClick={() => window.location.href = '/'}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-lsc-orange text-lsc-orange hover:bg-lsc-orange hover:text-white rounded-2xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-lsc-orange text-lsc-orange hover:bg-lsc-orange hover:text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 aria-label="Go back to homepage"
               >
                 <Home className="w-5 h-5" aria-hidden="true" />

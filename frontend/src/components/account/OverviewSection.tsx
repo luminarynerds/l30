@@ -140,7 +140,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         <div
           role="alert"
           className={`
-            p-4 rounded-2xl flex items-start gap-4
+            p-4 rounded-xl flex items-start gap-4
             ${
               overdueCheckouts.length > 0
                 ? 'bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800'
@@ -231,7 +231,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       </div>
 
       {/* Usage Progress Bars */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-cream dark:bg-earth-800 rounded-xl">
         <ProgressBar
           current={activeCheckouts.length}
           max={checkoutLimit}
@@ -277,7 +277,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-20 bg-sage/20 dark:bg-earth-700 rounded-2xl"
+                className="h-20 bg-sage/20 dark:bg-earth-700 rounded-xl"
               />
             ))}
           </div>
@@ -293,7 +293,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 <div
                   key={checkout.id}
                   className={`
-                    p-4 rounded-2xl border-2 transition-colors
+                    p-4 rounded-xl border-2 transition-colors
                     ${
                       overdue
                         ? 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10'
@@ -366,7 +366,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="h-20 bg-sage/20 dark:bg-earth-700 rounded-2xl"
+                className="h-20 bg-sage/20 dark:bg-earth-700 rounded-xl"
               />
             ))}
           </div>
@@ -378,7 +378,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               <div
                 key={hold.id}
                 className={`
-                  p-4 rounded-2xl border-2 transition-colors
+                  p-4 rounded-xl border-2 transition-colors
                   ${
                     hold.status === 'ready'
                       ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/10'
@@ -451,7 +451,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
 
       {/* Helpful tip for new users */}
       {activeCheckouts.length === 0 && activeHolds.length === 0 && (
-        <div className="p-6 bg-gradient-to-r from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10 rounded-2xl">
+        <div className="p-6 bg-gradient-to-r from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10 rounded-xl">
           <div className="flex items-start gap-4">
             <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-lsc-orange/10 flex items-center justify-center">
               <Sparkles className="w-6 h-6 text-lsc-orange" />

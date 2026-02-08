@@ -95,7 +95,7 @@ export const KeyboardShortcuts: StoryObj<typeof KeyboardShortcutsOverlay> = {
     isOpen: true,
   },
   render: (args) => (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-8">
+    <div className="min-h-screen bg-earth-100 dark:bg-earth-900 p-8">
       <KeyboardShortcutsOverlay {...args} />
     </div>
   ),
@@ -228,7 +228,7 @@ export const OnboardingModal: StoryObj<typeof AccessibilityOnboarding> = {
     variant: 'modal',
   },
   render: (args) => (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div className="min-h-screen bg-earth-100 dark:bg-earth-900">
       <AccessibilityOnboarding {...args} />
     </div>
   ),
@@ -376,8 +376,8 @@ accessibility settings without leaving the current page.
 
 export const QuickWidget: StoryObj<typeof QuickAccessibilityWidget> = {
   render: () => (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-8">
-      <p className="text-gray-600 dark:text-gray-400 mb-4">
+    <div className="min-h-screen bg-earth-100 dark:bg-earth-900 p-8">
+      <p className="text-earth-600 dark:text-earth-400 mb-4">
         Click the accessibility button in the bottom corner to open the widget.
       </p>
       <QuickAccessibilityWidget />

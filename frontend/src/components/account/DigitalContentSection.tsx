@@ -188,14 +188,14 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
         </div>
       ) : !authenticated ? (
-        <div className="text-center py-12 bg-cream dark:bg-earth-800 rounded-2xl border-2 border-sage/20">
+        <div className="text-center py-12 bg-cream dark:bg-earth-800 rounded-xl border-2 border-sage/20">
           <Smartphone className="w-12 h-12 text-sage/50 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             Link your library card to access eBooks and audiobooks
           </p>
           <button
             onClick={onAuthRequired}
-            className="px-6 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 transition-colors"
+            className="px-6 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
           >
             Connect Library Card
           </button>
@@ -250,7 +250,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                   {checkouts.map((checkout) => (
                     <div
                       key={checkout.id}
-                      className={`p-4 rounded-2xl border-2 ${
+                      className={`p-4 rounded-xl border-2 ${
                         isExpired(checkout.expires_at)
                           ? 'border-red-300 bg-red-50'
                           : isExpiringSoon(checkout.expires_at)
@@ -374,7 +374,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                   {holds.map((hold) => (
                     <div
                       key={hold.id}
-                      className="p-4 rounded-2xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
+                      className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
                     >
                       <div className="flex items-start gap-4">
                         {/* Cover image */}
@@ -402,7 +402,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                                     hold.status === 'ready'
                                       ? 'bg-green-100 text-green-800'
                                       : hold.status === 'suspended'
-                                      ? 'bg-gray-100 text-gray-600'
+                                      ? 'bg-earth-100 text-earth-600'
                                       : 'bg-amber/20 text-amber'
                                   }`}
                                 >

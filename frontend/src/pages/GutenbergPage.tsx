@@ -132,7 +132,7 @@ function GenreCard({ genre, expanded, onToggle }: {
         aria-expanded={expanded}
         aria-controls={`genre-details-${genre.id}`}
       >
-        <div className="w-12 h-12 rounded-2xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
+        <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
           <Icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">

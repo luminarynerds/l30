@@ -29,7 +29,7 @@ interface StaffGoalsData {
 }
 
 const statusColors: Record<string, string> = {
-  not_started: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-600",
+  not_started: "bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-600",
   on_track: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
   at_risk: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300",
   delayed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
@@ -211,7 +211,7 @@ export default function StaffStrategicPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
               <BarChart3 className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <div>
@@ -222,7 +222,7 @@ export default function StaffStrategicPage() {
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
               <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
             </div>
             <div>
@@ -233,7 +233,7 @@ export default function StaffStrategicPage() {
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
               <Target className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
@@ -244,7 +244,7 @@ export default function StaffStrategicPage() {
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-2xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center">
               <TrendingUp className="h-5 w-5 text-purple-600 dark:text-purple-400" />
             </div>
             <div>
@@ -315,7 +315,7 @@ export default function StaffStrategicPage() {
                         {goal.metrics.slice(0, 2).map((metric, i) => (
                           <div
                             key={i}
-                            className="px-3 py-1.5 bg-lsc-cream dark:bg-lsc-brown rounded-2xl text-sm"
+                            className="px-3 py-1.5 bg-lsc-cream dark:bg-lsc-brown rounded-xl text-sm"
                           >
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{metric.name}:</span>{" "}
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -336,7 +336,7 @@ export default function StaffStrategicPage() {
 
                   <button
                     onClick={() => openUpdateModal(goal)}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-colors shrink-0"
+                    className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors shrink-0"
                   >
                     <TrendingUp className="h-4 w-4" />
                     Update
@@ -405,7 +405,7 @@ export default function StaffStrategicPage() {
               return (
                 <span
                   key={dept}
-                  className={`px-4 py-2 rounded-2xl text-sm font-medium ${
+                  className={`px-4 py-2 rounded-xl text-sm font-medium ${
                     departmentColors[dept || ""] || departmentColors.default
                   }`}
                 >
@@ -420,7 +420,7 @@ export default function StaffStrategicPage() {
       {/* Progress Update Modal */}
       {showUpdateModal && selectedGoal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="p-6">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
@@ -447,7 +447,7 @@ export default function StaffStrategicPage() {
                     max="100"
                     value={updateForm.progress}
                     onChange={(e) => setUpdateForm({ ...updateForm, progress: parseInt(e.target.value) })}
-                    className="w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-2xl appearance-none cursor-pointer accent-green-600"
+                    className="w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl appearance-none cursor-pointer accent-green-600"
                   />
                   <div className="flex justify-between text-xs text-lsc-dark/70 mt-1">
                     <span>0%</span>
@@ -464,7 +464,7 @@ export default function StaffStrategicPage() {
                     value={updateForm.note}
                     onChange={(e) => setUpdateForm({ ...updateForm, note: e.target.value })}
                     rows={3}
-                    className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-2xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                     placeholder="Share what progress was made..."
                   />
                 </div>
@@ -473,14 +473,14 @@ export default function StaffStrategicPage() {
               <div className="flex justify-end gap-3 mt-6">
                 <button
                   onClick={() => setShowUpdateModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl transition-colors"
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={submitUpdate}
                   disabled={submitting}
-                  className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors disabled:opacity-50"
                 >
                   {submitting ? (
                     <>

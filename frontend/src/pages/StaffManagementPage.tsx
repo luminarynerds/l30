@@ -120,16 +120,16 @@ export default function StaffManagementPage(): React.ReactElement {
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff Management</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage library staff members</p>
           </div>
-          <button onClick={openAddForm} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2 transition-colors">
+          <button onClick={openAddForm} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 transition-colors">
             <Plus className="w-5 h-5" />
             Add Staff
           </button>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-4 mb-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6">
           <div className="flex gap-2">
-            <input type="text" placeholder="Search by name or email..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search staff" className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
-            <button onClick={handleSearch} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl flex items-center gap-2">
+            <input type="text" placeholder="Search by name or email..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search staff" className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+            <button onClick={handleSearch} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2">
               <Search className="w-5 h-5" />
               Search
             </button>
@@ -141,11 +141,11 @@ export default function StaffManagementPage(): React.ReactElement {
             <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
           </div>
         ) : staff.length === 0 ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-8 text-center">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No staff members found</p>
           </div>
         ) : (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl overflow-hidden">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-lsc-cream dark:bg-lsc-brown">
@@ -174,16 +174,16 @@ export default function StaffManagementPage(): React.ReactElement {
                       </td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{member.department || '-'}</td>
                       <td className="px-4 py-3 text-sm">
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${member.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${member.is_active ? 'bg-green-100 text-green-700' : 'bg-earth-100 text-earth-700'}`}>
                           {member.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <button onClick={() => openEditForm(member)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-2xl transition-colors" aria-label={`Edit staff member ${member.first_name} ${member.last_name}`}>
+                          <button onClick={() => openEditForm(member)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-xl transition-colors" aria-label={`Edit staff member ${member.first_name} ${member.last_name}`}>
                             <Edit2 className="w-4 h-4" aria-hidden="true" />
                           </button>
-                          <button onClick={() => setDeleteStaffConfirm({ id: member.id, name: `${member.first_name} ${member.last_name}` })} className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-2xl transition-colors" aria-label={`Delete staff member ${member.first_name} ${member.last_name}`}>
+                          <button onClick={() => setDeleteStaffConfirm({ id: member.id, name: `${member.first_name} ${member.last_name}` })} className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-xl transition-colors" aria-label={`Delete staff member ${member.first_name} ${member.last_name}`}>
                             <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
@@ -199,7 +199,7 @@ export default function StaffManagementPage(): React.ReactElement {
 
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingId ? 'Edit Staff Member' : 'Add Staff Member'}
@@ -212,21 +212,21 @@ export default function StaffManagementPage(): React.ReactElement {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">First Name *</label>
-                  <input type="text" value={formData.first_name} onChange={(e) => setFormData({ ...formData, first_name: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="text" value={formData.first_name} onChange={(e) => setFormData({ ...formData, first_name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Last Name *</label>
-                  <input type="text" value={formData.last_name} onChange={(e) => setFormData({ ...formData, last_name: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="text" value={formData.last_name} onChange={(e) => setFormData({ ...formData, last_name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Email *</label>
-                <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="staff-role-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Role</label>
-                  <select id="staff-role-select" value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value })} className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <select id="staff-role-select" value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     {ROLES.map((r) => (
                       <option key={r} value={r}>
                         {r}
@@ -236,7 +236,7 @@ export default function StaffManagementPage(): React.ReactElement {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-border mb-1">Department</label>
-                  <input type="text" value={formData.department} onChange={(e) => setFormData({ ...formData, department: e.target.value })} placeholder="e.g., Circulation" className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="text" value={formData.department} onChange={(e) => setFormData({ ...formData, department: e.target.value })} placeholder="e.g., Circulation" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -246,10 +246,10 @@ export default function StaffManagementPage(): React.ReactElement {
                 </label>
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border">
-                <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl font-medium disabled:opacity-50">
+                <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium disabled:opacity-50">
                   Cancel
                 </button>
-                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2 disabled:opacity-50">
+                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50">
                   {isSubmitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />}
                   {isSubmitting ? 'Saving...' : 'Save'}
                 </button>

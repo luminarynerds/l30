@@ -1773,7 +1773,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                           <span className="text-xs px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded">
                             {statistics.at_risk_counts.patrons_with_high_fines} fines
                           </span>
-                          <span className="text-xs px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded">
+                          <span className="text-xs px-1.5 py-0.5 bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-400 rounded">
                             {statistics.at_risk_counts.inactive_patrons} inactive
                           </span>
                         </div>
@@ -1881,18 +1881,18 @@ export default function StaffPatronsPage(): React.ReactElement {
                             onClick={() => handleAlertClick("inactive")}
                             className={`text-left p-4 rounded-xl border-2 transition-all ${
                               activeAlertFilter === "inactive"
-                                ? "border-gray-500 bg-gray-50 dark:bg-gray-900/20"
-                                : "border-transparent bg-gray-50/50 dark:bg-gray-900/10 hover:border-gray-300 dark:hover:border-gray-700"
+                                ? "border-earth-500 bg-earth-50 dark:bg-earth-900/20"
+                                : "border-transparent bg-earth-50/50 dark:bg-earth-900/10 hover:border-earth-300 dark:hover:border-earth-700"
                             }`}
                           >
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-2">
-                                <UserX className="w-4 h-4 text-gray-500" />
-                                <span className="font-medium text-gray-700 dark:text-gray-400">
+                                <UserX className="w-4 h-4 text-earth-500" />
+                                <span className="font-medium text-earth-700 dark:text-earth-400">
                                   Inactive 90+ Days
                                 </span>
                               </div>
-                              <span className="px-2 py-0.5 text-sm font-bold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400 rounded-full">
+                              <span className="px-2 py-0.5 text-sm font-bold bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-400 rounded-full">
                                 {statistics.at_risk_counts.inactive_patrons}
                               </span>
                             </div>
@@ -1902,14 +1902,14 @@ export default function StaffPatronsPage(): React.ReactElement {
                                   <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                                     {patron.first_name} {patron.last_name}
                                     {patron.last_activity_date && (
-                                      <span className="ml-1 text-gray-400">
+                                      <span className="ml-1 text-earth-400">
                                         - Last active {formatDate(patron.last_activity_date)}
                                       </span>
                                     )}
                                   </div>
                                 ))}
                                 {statistics.inactive_patrons.length > 3 && (
-                                  <div className="text-xs text-gray-500 dark:text-gray-400">
+                                  <div className="text-xs text-earth-500 dark:text-earth-400">
                                     +{statistics.inactive_patrons.length - 3} more
                                   </div>
                                 )}
@@ -1943,7 +1943,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by name, email, or library card number..."
                   aria-label="Search patrons"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
               <div className="flex gap-2">
@@ -1956,7 +1956,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                       setCurrentPage(1)
                     }}
                     aria-label="Filter by patron status"
-                    className="pl-9 pr-8 py-2.5 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer"
+                    className="pl-9 pr-8 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer"
                   >
                     <option value="all">All Patrons</option>
                     <option value="active">Active Only</option>
@@ -1966,7 +1966,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                 <button
                   type="submit"
                   disabled={isSearching}
-                  className="px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl font-medium flex items-center gap-2 transition-colors"
+                  className="px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
                 >
                   {isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}
                   Search
@@ -2006,7 +2006,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                           <span className="flex items-center gap-1">
                             <span className={`w-2 h-2 rounded-full ${
                               activeAlertFilter === "overdue" ? "bg-red-500" :
-                              activeAlertFilter === "fines" ? "bg-amber-500" : "bg-gray-500"
+                              activeAlertFilter === "fines" ? "bg-amber-500" : "bg-earth-500"
                             }`} />
                             {filteredPatrons.length} filtered
                           </span>
@@ -2452,7 +2452,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                           {!isEditing ? (
                             <button
                               onClick={() => setIsEditing(true)}
-                              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-2xl transition-colors"
+                              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
                             >
                               <Edit3 className="w-4 h-4" />
                               Edit
@@ -2461,7 +2461,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => setIsEditing(false)}
-                                className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl transition-colors"
+                                className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl transition-colors"
                               >
                                 <XCircle aria-hidden="true" className="w-4 h-4" />
                                 Cancel
@@ -2469,7 +2469,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                               <button
                                 onClick={handleSaveProfile}
                                 disabled={isSaving}
-                                className="flex items-center gap-1 px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl transition-colors"
+                                className="flex items-center gap-1 px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-xl transition-colors"
                               >
                                 {isSaving ? (
                                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -2494,7 +2494,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 onChange={(e) =>
                                   setEditForm((f) => ({ ...f, first_name: e.target.value }))
                                 }
-                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                                className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
                               />
                             </div>
                             <div>
@@ -2507,7 +2507,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 onChange={(e) =>
                                   setEditForm((f) => ({ ...f, last_name: e.target.value }))
                                 }
-                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                                className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
                               />
                             </div>
                             <div>
@@ -2520,7 +2520,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 onChange={(e) =>
                                   setEditForm((f) => ({ ...f, phone: e.target.value }))
                                 }
-                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                                className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
                               />
                             </div>
                             <div className="md:col-span-2">
@@ -2533,7 +2533,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 onChange={(e) =>
                                   setEditForm((f) => ({ ...f, address: e.target.value }))
                                 }
-                                className="w-full px-3 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                                className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
                               />
                             </div>
                           </div>
@@ -2578,7 +2578,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                             return (
                               <div className="space-y-4">
                                 {/* Status Badge and Description */}
-                                <div className="flex items-start justify-between p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-2xl">
+                                <div className="flex items-start justify-between p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
                                   <div className="flex-1">
                                     <div className="flex items-center gap-3 mb-2">
                                       {/* Status Icon */}
@@ -2592,7 +2592,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                         <Ban aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
                                       )}
                                       {effectiveStatus === 'deceased' && (
-                                        <UserX aria-hidden="true" className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                                        <UserX aria-hidden="true" className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                                       )}
                                       {/* Status Badge */}
                                       <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusBadgeClasses(effectiveStatus)}`}>
@@ -2660,21 +2660,21 @@ export default function StaffPatronsPage(): React.ReactElement {
                                     )}
 
                                     {effectiveStatus === 'deceased' && (
-                                      <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-2">
+                                      <div className="mt-3 p-3 bg-earth-50 dark:bg-earth-800/50 rounded-xl space-y-2">
                                         {selectedPatron.date_of_death && (
                                           <div className="flex items-center gap-2 text-sm">
-                                            <Calendar aria-hidden="true" className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
-                                            <span className="text-gray-600 dark:text-gray-400">
-                                              <span className="font-medium text-gray-700 dark:text-gray-300">Date of Death: </span>
+                                            <Calendar aria-hidden="true" className="w-4 h-4 text-earth-500 dark:text-earth-400 flex-shrink-0" />
+                                            <span className="text-earth-600 dark:text-earth-400">
+                                              <span className="font-medium text-earth-700 dark:text-earth-300">Date of Death: </span>
                                               {formatDate(selectedPatron.date_of_death)}
                                             </span>
                                           </div>
                                         )}
                                         {selectedPatron.estate_contact_name && (
                                           <div className="flex items-center gap-2 text-sm">
-                                            <User aria-hidden="true" className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
-                                            <span className="text-gray-600 dark:text-gray-400">
-                                              <span className="font-medium text-gray-700 dark:text-gray-300">Estate Contact: </span>
+                                            <User aria-hidden="true" className="w-4 h-4 text-earth-500 dark:text-earth-400 flex-shrink-0" />
+                                            <span className="text-earth-600 dark:text-earth-400">
+                                              <span className="font-medium text-earth-700 dark:text-earth-300">Estate Contact: </span>
                                               {selectedPatron.estate_contact_name}
                                             </span>
                                           </div>
@@ -2699,7 +2699,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                     <button
                                       onClick={handleToggleBlock}
                                       disabled={isTogglingBlock}
-                                      className="px-4 py-2 rounded-2xl font-medium flex items-center gap-2 transition-colors bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50"
+                                      className="px-4 py-2 rounded-xl font-medium flex items-center gap-2 transition-colors bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50"
                                     >
                                       {isTogglingBlock ? (
                                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -2717,7 +2717,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                     <button
                                       onClick={handleToggleBlock}
                                       disabled={isTogglingBlock}
-                                      className="px-4 py-2 rounded-2xl font-medium flex items-center gap-2 transition-colors bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50"
+                                      className="px-4 py-2 rounded-xl font-medium flex items-center gap-2 transition-colors bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50"
                                     >
                                       {isTogglingBlock ? (
                                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -2735,7 +2735,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                     <button
                                       onClick={handleToggleBlock}
                                       disabled={isTogglingBlock}
-                                      className="px-4 py-2 rounded-2xl font-medium flex items-center gap-2 transition-colors bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50"
+                                      className="px-4 py-2 rounded-xl font-medium flex items-center gap-2 transition-colors bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50"
                                     >
                                       {isTogglingBlock ? (
                                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -2750,7 +2750,7 @@ export default function StaffPatronsPage(): React.ReactElement {
 
                                   {/* Deceased patrons - no status change actions */}
                                   {effectiveStatus === 'deceased' && (
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 italic px-2">
+                                    <p className="text-sm text-earth-500 dark:text-earth-400 italic px-2">
                                       Status cannot be changed for deceased patrons. Use Estate Management for follow-up actions.
                                     </p>
                                   )}
@@ -2910,13 +2910,13 @@ export default function StaffPatronsPage(): React.ReactElement {
                         <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
                           <div className="flex items-center justify-between mb-3">
                             <div className="flex items-center gap-2">
-                              <Heart className="w-5 h-5 text-gray-500" />
+                              <Heart className="w-5 h-5 text-earth-500" />
                               <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
                                 Deceased / Estate Management
                               </h4>
                             </div>
                           </div>
-                          <div className="p-4 bg-gray-50 dark:bg-earth-700/50 rounded-xl">
+                          <div className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
                             {showEstatePanel && estateData ? (
                               <div className="space-y-4">
                                 {/* Estate Status */}
@@ -3009,7 +3009,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                 </p>
                                 <button
                                   onClick={() => setShowDeceasedModal(true)}
-                                  className="flex items-center gap-2 px-3 py-1.5 text-sm bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors whitespace-nowrap"
+                                  className="flex items-center gap-2 px-3 py-1.5 text-sm bg-earth-500 hover:bg-earth-600 text-white rounded-lg transition-colors whitespace-nowrap"
                                 >
                                   <UserMinus className="w-4 h-4" />
                                   Mark Deceased
@@ -3034,13 +3034,13 @@ export default function StaffPatronsPage(): React.ReactElement {
                           {!showDeletionSection ? (
                             <button
                               onClick={() => setShowDeletionSection(true)}
-                              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors"
+                              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors"
                             >
                               <Trash2 className="w-4 h-4" />
                               Initiate Account Deletion
                             </button>
                           ) : (
-                            <div className="p-4 bg-red-50 dark:bg-red-900/10 border-2 border-red-200 dark:border-red-900 rounded-2xl space-y-4">
+                            <div className="p-4 bg-red-50 dark:bg-red-900/10 border-2 border-red-200 dark:border-red-900 rounded-xl space-y-4">
                               {deletionEligibilityLoading ? (
                                 <div className="flex justify-center py-8">
                                   <Loader2 className="w-8 h-8 motion-safe:animate-spin text-red-600" />
@@ -3068,7 +3068,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                       <button
                                         onClick={handleCancelPatronDeletion}
                                         disabled={isCancellingDeletion}
-                                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-colors disabled:opacity-50"
+                                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors disabled:opacity-50"
                                       >
                                         {isCancellingDeletion ? (
                                           <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -3145,7 +3145,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                         type="checkbox"
                                         checked={identityVerified}
                                         onChange={(e) => setIdentityVerified(e.target.checked)}
-                                        className="w-5 h-5 mt-0.5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                                        className="w-5 h-5 mt-0.5 text-red-600 border-earth-300 rounded focus:ring-red-500"
                                       />
                                       <div>
                                         <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -3175,7 +3175,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                     <button
                                       onClick={handleInitiateDeletion}
                                       disabled={isInitiatingDeletion || !identityVerified}
-                                      className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50"
+                                      className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
                                     >
                                       {isInitiatingDeletion ? (
                                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -3220,7 +3220,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                               .map((checkout) => (
                                 <div
                                   key={checkout.id}
-                                  className={`flex items-start gap-3 p-4 rounded-2xl ${
+                                  className={`flex items-start gap-3 p-4 rounded-xl ${
                                     isOverdue(checkout.due_date)
                                       ? "bg-lsc-cream dark:bg-lsc-dark/20"
                                       : "bg-lsc-cream dark:bg-lsc-brown/50"
@@ -3278,7 +3278,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                             {selectedPatron.holds.map((hold) => (
                               <div
                                 key={hold.id}
-                                className={`flex items-start gap-3 p-4 rounded-2xl ${
+                                className={`flex items-start gap-3 p-4 rounded-xl ${
                                   hold.status === "ready"
                                     ? "bg-lsc-cream dark:bg-lsc-brown/20"
                                     : "bg-lsc-cream dark:bg-lsc-brown/50"
@@ -3356,7 +3356,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                           </div>
                         ) : (
                           <div className="space-y-3">
-                            <div className="p-4 bg-lsc-cream dark:bg-lsc-dark/20 rounded-2xl">
+                            <div className="p-4 bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl">
                               <div className="flex items-center justify-between">
                                 <div>
                                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -3370,10 +3370,10 @@ export default function StaffPatronsPage(): React.ReactElement {
                                   <span className="font-bold text-lsc-orange dark:text-lsc-orange-light">
                                     ${selectedPatron.fines_balance?.toFixed(2)}
                                   </span>
-                                  <button className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors">
+                                  <button className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl transition-colors">
                                     Pay
                                   </button>
-                                  <button className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-2xl transition-colors">
+                                  <button className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl transition-colors">
                                     Waive
                                   </button>
                                 </div>
@@ -3463,7 +3463,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                     case "hold_fulfilled":
                                       return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
                                     case "hold_cancelled":
-                                      return <XCircle aria-hidden="true" className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                                      return <XCircle aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-400" />
                                     case "hold_expired":
                                       return <Clock aria-hidden="true" className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
                                     case "account_blocked":
@@ -3473,9 +3473,9 @@ export default function StaffPatronsPage(): React.ReactElement {
                                     case "account_created":
                                       return <UserPlus aria-hidden="true" className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                                     case "profile_updated":
-                                      return <Edit3 aria-hidden="true" className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                                      return <Edit3 aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-400" />
                                     default:
-                                      return <Activity aria-hidden="true" className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                                      return <Activity aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-400" />
                                   }
                                 }
 
@@ -3500,7 +3500,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                                     case "hold_expired":
                                       return "bg-yellow-100 dark:bg-yellow-900/30"
                                     default:
-                                      return "bg-gray-100 dark:bg-gray-800"
+                                      return "bg-earth-100 dark:bg-earth-800"
                                   }
                                 }
 
@@ -3610,7 +3610,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       {/* Find Duplicates Modal */}
       {showDuplicatesModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[80vh] overflow-hidden">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Copy className="w-5 h-5 text-purple-600" />
@@ -3660,7 +3660,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                             <span className={`px-2 py-0.5 text-xs rounded ${
                               dup.match_type === 'email' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
                               dup.match_type === 'name' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300' :
-                              'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                              'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300'
                             }`}>
                               {dup.match_type} match ({Math.round(dup.match_score * 100)}%)
                             </span>
@@ -3693,7 +3693,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       {/* Merge Preview Modal */}
       {showMergePreviewModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-3xl w-full max-h-[80vh] overflow-hidden">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-3xl w-full max-h-[80vh] overflow-hidden">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <GitMerge className="w-5 h-5 text-green-600" />
@@ -3816,7 +3816,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       {/* Merge History Modal */}
       {showMergeHistoryModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[80vh] overflow-hidden">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <History className="w-5 h-5 text-green-600" />
@@ -3842,7 +3842,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                 </div>
               ) : mergeHistory && mergeHistory.total_merges === 0 ? (
                 <div className="text-center py-8">
-                  <Archive className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                  <Archive className="w-12 h-12 text-earth-400 mx-auto mb-3" />
                   <p className="text-lsc-dark dark:text-lsc-cream">No merge history</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     This patron has not been involved in any merges
@@ -3918,7 +3918,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       {/* Library Card Preview Modal */}
       {showCardPreviewModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-lsc-orange" />
@@ -4053,10 +4053,10 @@ export default function StaffPatronsPage(): React.ReactElement {
       {/* Mark Deceased Modal */}
       {showDeceasedModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Heart className="w-5 h-5 text-gray-500" />
+                <Heart className="w-5 h-5 text-earth-500" />
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                   Mark Patron as Deceased
                 </h3>
@@ -4150,7 +4150,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                 <button
                   onClick={handleMarkDeceased}
                   disabled={isMarkingDeceased}
-                  className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 flex items-center gap-2"
+                  className="px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 disabled:opacity-50 flex items-center gap-2"
                 >
                   {isMarkingDeceased ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -4168,7 +4168,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       {/* Account Settings Modal */}
       {showSettingsPanel && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[80vh] overflow-hidden">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[80vh] overflow-hidden">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Settings className="w-5 h-5 text-blue-600" />

@@ -78,7 +78,7 @@ function QuickAction({
   return (
     <div
       className={`
-        relative p-4 rounded-2xl border-2 transition-all
+        relative p-4 rounded-xl border-2 transition-all
         ${variantStyles[variant]}
         ${disabled ? 'opacity-60' : ''}
       `}
@@ -118,7 +118,7 @@ function QuickAction({
             className={`
               inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium text-sm transition-all
               ${disabled
-                ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-not-allowed'
+                ? 'bg-earth-100 dark:bg-earth-800 text-earth-400 cursor-not-allowed'
                 : status === 'success'
                 ? 'bg-green-500 text-white'
                 : status === 'error'

@@ -69,7 +69,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
           {holds.map((hold) => (
             <div
               key={hold.id}
-              className="p-4 rounded-2xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
+              className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
@@ -83,7 +83,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                           ? 'bg-green-100 text-green-800'
                           : hold.status === 'pending'
                           ? 'bg-amber/20 text-amber'
-                          : 'bg-gray-100 text-gray-600'
+                          : 'bg-earth-100 text-earth-600'
                       }`}
                     >
                       {hold.status}
@@ -122,7 +122,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                   <button
                     onClick={() => onCancel(hold.id)}
                     disabled={cancellingId === hold.id}
-                    className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                    className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                   >
                     {cancellingId === hold.id ? (
                       <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

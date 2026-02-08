@@ -98,14 +98,14 @@ export default function AnnualReportsPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-earth-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <FileText className="w-8 h-8 text-blue-600" />
-              <h1 className="text-3xl font-bold text-gray-900">State Annual Reports</h1>
+              <h1 className="text-3xl font-bold text-earth-900">State Annual Reports</h1>
             </div>
             <button
               onClick={() => setShowGenerateModal(true)}
@@ -115,7 +115,7 @@ export default function AnnualReportsPage(): React.ReactElement {
               Generate Report
             </button>
           </div>
-          <p className="text-gray-600">
+          <p className="text-earth-600">
             Automated state annual report generation with pre-populated statistical data
           </p>
         </div>
@@ -125,8 +125,8 @@ export default function AnnualReportsPage(): React.ReactElement {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Reports</p>
-                <p className="text-3xl font-bold text-gray-900">{reports.length}</p>
+                <p className="text-sm text-earth-600">Total Reports</p>
+                <p className="text-3xl font-bold text-earth-900">{reports.length}</p>
               </div>
               <FileText className="w-8 h-8 text-blue-600" />
             </div>
@@ -134,7 +134,7 @@ export default function AnnualReportsPage(): React.ReactElement {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Validated</p>
+                <p className="text-sm text-earth-600">Validated</p>
                 <p className="text-3xl font-bold text-green-600">
                   {reports.filter((r) => r.is_validated).length}
                 </p>
@@ -145,7 +145,7 @@ export default function AnnualReportsPage(): React.ReactElement {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Needs Review</p>
+                <p className="text-sm text-earth-600">Needs Review</p>
                 <p className="text-3xl font-bold text-yellow-600">
                   {reports.filter((r) => !r.is_validated).length}
                 </p>
@@ -159,7 +159,7 @@ export default function AnnualReportsPage(): React.ReactElement {
         <div className="bg-white rounded-lg shadow p-4 mb-6">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-earth-700 mb-2">
                 Fiscal Year
               </label>
               <select
@@ -167,7 +167,7 @@ export default function AnnualReportsPage(): React.ReactElement {
                 onChange={(e) => {
                   setFilterFiscalYear(e.target.value ? parseInt(e.target.value) : undefined)
                 }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">All Years</option>
                 {FISCAL_YEARS.map((year) => (
@@ -178,11 +178,11 @@ export default function AnnualReportsPage(): React.ReactElement {
               </select>
             </div>
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
+              <label className="block text-sm font-medium text-earth-700 mb-2">State</label>
               <select
                 value={filterStateCode || ''}
                 onChange={(e) => setFilterStateCode(e.target.value || undefined)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">All States</option>
                 {STATES.map((state) => (
@@ -195,7 +195,7 @@ export default function AnnualReportsPage(): React.ReactElement {
             <div className="flex items-end gap-2">
               <button
                 onClick={handleFilterChange}
-                className="flex items-center gap-2 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition"
+                className="flex items-center gap-2 bg-earth-600 text-white px-4 py-2 rounded-lg hover:bg-earth-700 transition"
               >
                 <RotateCcw className="w-4 h-4" />
                 Apply Filters
@@ -208,14 +208,14 @@ export default function AnnualReportsPage(): React.ReactElement {
         {isLoading ? (
           <div className="bg-white rounded-lg shadow p-8 text-center">
             <Loader2 className="w-8 h-8 text-blue-600 motion-safe:animate-spin mx-auto mb-4" />
-            <p className="text-gray-600">Loading reports...</p>
+            <p className="text-earth-600">Loading reports...</p>
           </div>
         ) : reports.length > 0 ? (
           <ReportsList reports={reports} onRefresh={loadReports} />
         ) : (
           <div className="bg-white rounded-lg shadow p-8 text-center">
-            <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600 mb-4">No annual reports found</p>
+            <FileText className="w-12 h-12 text-earth-400 mx-auto mb-4" />
+            <p className="text-earth-600 mb-4">No annual reports found</p>
             <button
               onClick={() => setShowGenerateModal(true)}
               className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"

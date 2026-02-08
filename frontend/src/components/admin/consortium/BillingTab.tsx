@@ -89,7 +89,7 @@ function BillingTab({
 
   if (!selectedConsortium) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
         <DollarSign className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
         <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
           Select a consortium
@@ -132,25 +132,25 @@ function BillingTab({
       {/* Financial Summary Cards */}
       {financialSummary && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-5">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-5">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Total Billed</p>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               ${parseFloat(financialSummary.total_billed || '0').toLocaleString()}
             </p>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-5">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-5">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Total Paid</p>
             <p className="text-2xl font-bold text-green-600 dark:text-green-400">
               ${parseFloat(financialSummary.total_paid || '0').toLocaleString()}
             </p>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-5">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-5">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Outstanding</p>
             <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
               ${parseFloat(financialSummary.total_outstanding || '0').toLocaleString()}
             </p>
           </div>
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-5">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-5">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Disputed</p>
             <p className="text-2xl font-bold text-red-600 dark:text-red-400">
               ${parseFloat(financialSummary.total_disputed || '0').toLocaleString()}
@@ -161,7 +161,7 @@ function BillingTab({
 
       {/* Billing Records Table */}
       {billingRecords.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
           <DollarSign className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             No billing records
@@ -171,7 +171,7 @@ function BillingTab({
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-200 dark:border-earth-700 overflow-hidden">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -239,7 +239,7 @@ function BillingTab({
       {/* Generate Billing Modal */}
       {showGenerateModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-md">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="flex items-center justify-between p-6 border-b border-lsc-200 dark:border-earth-700">
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 Generate Billing

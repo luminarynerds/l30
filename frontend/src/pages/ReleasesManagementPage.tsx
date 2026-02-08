@@ -318,7 +318,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
         )
       case 'adult':
         return (
-          <span className="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-700 dark:bg-gray-700/30 dark:text-gray-400">
+          <span className="px-2 py-1 text-xs rounded-full bg-earth-100 text-earth-700 dark:bg-earth-700/30 dark:text-earth-400">
             Adult
           </span>
         )
@@ -362,7 +362,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                 setAuthorForm({ name: '', google_id: '', image_url: '', bio: '', website: '' })
                 setShowForm(true)
               }}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl flex items-center gap-2 transition-colors"
+              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
             >
               <Plus className="w-5 h-5" />
               Add Author
@@ -371,7 +371,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
           {activeTab === 'releases' && selectedReleases.size > 0 && (
             <button
               onClick={() => setShowPODialog(true)}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-2xl flex items-center gap-2 transition-colors"
+              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
             >
               <ShoppingCart className="w-5 h-5" />
               Create PO ({selectedReleases.size})
@@ -410,7 +410,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
           /* Releases Tab */
           <div>
             {/* Filters */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-4 mb-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -522,7 +522,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
             </div>
 
             {/* Releases Table */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl overflow-hidden border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead className="bg-lsc-cream dark:bg-lsc-brown">
@@ -675,7 +675,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
           /* Authors Tab */
           <div>
             {/* Search/Filter */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-4 mb-6 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6 border border-lsc-border dark:border-earth-700">
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="flex-1 relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50" />
@@ -702,7 +702,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
             {/* Authors Grid */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {authors.length === 0 ? (
-                <div className="col-span-full bg-lsc-white dark:bg-earth-800 rounded-2xl p-12 text-center border border-lsc-border dark:border-earth-700">
+                <div className="col-span-full bg-lsc-white dark:bg-earth-800 rounded-xl p-12 text-center border border-lsc-border dark:border-earth-700">
                   <User className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/40 mx-auto mb-3" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No authors found</p>
                 </div>
@@ -710,7 +710,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                 authors.map((author) => (
                   <div
                     key={author.id}
-                    className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-4 border border-lsc-border dark:border-earth-700"
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
                   >
                     <div className="flex items-start gap-4">
                       {author.image_url ? (
@@ -734,7 +734,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                             {author.follower_count} followers
                           </span>
                           {!author.is_active && (
-                            <span className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-700 rounded">
+                            <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-700 rounded">
                               Inactive
                             </span>
                           )}
@@ -800,7 +800,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
         ) : (
           /* Settings Tab */
           <div className="max-w-2xl">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Bulk Operations
               </h2>
@@ -872,7 +872,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       {/* Create Author Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Add New Author
@@ -980,7 +980,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       {/* Create PO Dialog */}
       {showPODialog && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-md">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Create Purchase Order

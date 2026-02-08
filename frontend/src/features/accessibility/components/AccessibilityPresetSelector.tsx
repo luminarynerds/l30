@@ -88,7 +88,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
     <div
       className={`
         relative rounded-xl border-2 transition-all
-        ${isActive ? `${colors.border} ${colors.bg}` : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}
+        ${isActive ? `${colors.border} ${colors.bg}` : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'}
       `}
     >
       <button
@@ -101,18 +101,18 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
           <div
             className={`
               p-2 rounded-lg
-              ${isActive ? colors.bg : 'bg-gray-100 dark:bg-gray-800'}
+              ${isActive ? colors.bg : 'bg-earth-100 dark:bg-earth-800'}
             `}
           >
             <Icon
-              className={`w-5 h-5 ${isActive ? colors.text : 'text-gray-500 dark:text-gray-400'}`}
+              className={`w-5 h-5 ${isActive ? colors.text : 'text-earth-500 dark:text-earth-400'}`}
               aria-hidden="true"
             />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <h3
-                className={`font-medium ${isActive ? colors.text : 'text-gray-900 dark:text-gray-100'}`}
+                className={`font-medium ${isActive ? colors.text : 'text-earth-900 dark:text-earth-100'}`}
               >
                 {preset.name}
               </h3>
@@ -122,7 +122,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
             </div>
             <p
               id={`preset-${preset.id}-desc`}
-              className="text-sm text-gray-500 dark:text-gray-400 mt-0.5"
+              className="text-sm text-earth-500 dark:text-earth-400 mt-0.5"
             >
               {preset.description}
             </p>
@@ -133,7 +133,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
       {/* Expand details button */}
       <button
         onClick={() => setShowDetails(!showDetails)}
-        className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded"
+        className="absolute top-4 right-4 p-1 text-earth-400 hover:text-earth-600 dark:hover:text-earth-300 rounded"
         aria-expanded={showDetails}
         aria-label={showDetails ? 'Hide details' : 'Show details'}
       >
@@ -146,15 +146,15 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
 
       {/* Expanded details */}
       {showDetails && (
-        <div className="px-4 pb-4 pt-2 border-t border-gray-100 dark:border-gray-800 mt-2">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+        <div className="px-4 pb-4 pt-2 border-t border-earth-100 dark:border-earth-800 mt-2">
+          <p className="text-sm text-earth-600 dark:text-earth-400">
             {preset.helpText}
           </p>
           <div className="flex flex-wrap gap-1 mt-2">
             {preset.tags.map((tag) => (
               <span
                 key={tag}
-                className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full"
+                className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-400 rounded-full"
               >
                 {tag}
               </span>
@@ -225,13 +225,13 @@ export function AccessibilityPresetSelector({
             placeholder="Search presets..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="w-full px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
             aria-label="Search accessibility presets"
           />
         </div>
         <button
           onClick={handleReset}
-          className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-sm text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
           aria-label="Reset to default settings"
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -260,7 +260,7 @@ export function AccessibilityPresetSelector({
       </div>
 
       {filteredPresets.length === 0 && (
-        <p className="text-center text-gray-500 dark:text-gray-400 py-8">
+        <p className="text-center text-earth-500 dark:text-earth-400 py-8">
           No presets found matching "{searchQuery}"
         </p>
       )}
