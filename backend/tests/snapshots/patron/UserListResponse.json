@@ -1,0 +1,309 @@
+{
+  "$comment": "Auto-generated from app.schemas.user.UserListResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$defs": {
+    "UserResponse": {
+      "properties": {
+        "accessibility_needs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accessibility Needs"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Address"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "custom_fields": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Custom Fields"
+        },
+        "date_of_birth": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date Of Birth"
+        },
+        "deletion_scheduled_for": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deletion Scheduled For"
+        },
+        "email": {
+          "title": "Email",
+          "type": "string"
+        },
+        "email_verified": {
+          "title": "Email Verified",
+          "type": "boolean"
+        },
+        "emergency_contact_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emergency Contact Name"
+        },
+        "emergency_contact_phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emergency Contact Phone"
+        },
+        "failed_login_attempts": {
+          "default": 0,
+          "title": "Failed Login Attempts",
+          "type": "integer"
+        },
+        "first_name": {
+          "title": "First Name",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "is_active": {
+          "title": "Is Active",
+          "type": "boolean"
+        },
+        "language_preference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language Preference"
+        },
+        "last_login": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Login"
+        },
+        "last_name": {
+          "title": "Last Name",
+          "type": "string"
+        },
+        "library_card": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Library Card"
+        },
+        "locked_until": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Locked Until"
+        },
+        "parental_consent_given": {
+          "default": false,
+          "title": "Parental Consent Given",
+          "type": "boolean"
+        },
+        "patron_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Patron Type"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Phone"
+        },
+        "photo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Photo Url"
+        },
+        "preferred_contact_method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preferred Contact Method"
+        },
+        "role": {
+          "$ref": "#/$defs/UserRole"
+        },
+        "track_reading_history": {
+          "title": "Track Reading History",
+          "type": "boolean"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "first_name",
+        "last_name",
+        "role",
+        "is_active",
+        "library_card",
+        "phone",
+        "address",
+        "email_verified",
+        "track_reading_history",
+        "created_at"
+      ],
+      "title": "UserResponse",
+      "type": "object"
+    },
+    "UserRole": {
+      "enum": [
+        "SUPER_ADMIN",
+        "ADMIN",
+        "DIRECTOR",
+        "LEGAL",
+        "STAFF",
+        "PATRON",
+        "CHILD",
+        "BOOKMOBILE",
+        "HOMEBOND"
+      ],
+      "title": "UserRole",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "limit": {
+      "title": "Limit",
+      "type": "integer"
+    },
+    "page": {
+      "title": "Page",
+      "type": "integer"
+    },
+    "total": {
+      "title": "Total",
+      "type": "integer"
+    },
+    "users": {
+      "items": {
+        "$ref": "#/$defs/UserResponse"
+      },
+      "title": "Users",
+      "type": "array"
+    }
+  },
+  "required": [
+    "users",
+    "total",
+    "page",
+    "limit"
+  ],
+  "title": "UserListResponse",
+  "type": "object"
+}
