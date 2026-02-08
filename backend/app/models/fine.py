@@ -1,13 +1,8 @@
-from decimal import Decimal
-from enum import Enum
-from app.models.mixins import TimestampMixin
-
-from sqlalchemy import Boolean, Column, DateTime
-from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Numeric, Text, Enum as SQLEnum
 from sqlalchemy.sql import func
-
+from sqlalchemy.orm import relationship
+from enum import Enum
+from decimal import Decimal
 from ..core.database import Base
 
 
@@ -25,49 +20,30 @@ class FineType(str, Enum):
     other = "other"
 
 
-class FinePolicyType(str, Enum):
-    """Types of fine policies."""
-    daily_rate = "daily_rate"  # Fixed amount per day overdue
-    progressive = "progressive"  # Increases with days overdue
-    tiered = "tiered"  # Different rates for different time periods
-    maximum_cap = "maximum_cap"  # Flat max cap regardless of days
-
-
 class Fine(Base):
     __tablename__ = "fines"
 
     id = Column(Integer, primary_key=True, index=True)
-    # SET NULL on delete to preserve fine records for accounting/audit
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
-    )
-    checkout_id = Column(
-        Integer, ForeignKey("checkouts.id", ondelete="SET NULL"), nullable=True, index=True
-    )
-
-    fine_type = Column(
-        SQLEnum(FineType, name="finetype", create_type=False),
-        default=FineType.overdue,
-        nullable=False,
-    )
-    status = Column(
-        SQLEnum(FineStatus, name="finestatus", create_type=False),
-        default=FineStatus.unpaid,
-        nullable=False,
-        index=True,
-    )
-
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    checkout_id = Column(Integer, ForeignKey("checkouts.id"), nullable=True, index=True)
+    
+    fine_type = Column(SQLEnum(FineType, name="finetype", create_type=False), 
+                      default=FineType.overdue, nullable=False)
+    status = Column(SQLEnum(FineStatus, name="finestatus", create_type=False), 
+                   default=FineStatus.unpaid, nullable=False)
+    
     amount = Column(Numeric(10, 2), nullable=False)
     amount_paid = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
-
+    
     description = Column(Text, nullable=True)
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     paid_at = Column(DateTime(timezone=True), nullable=True)
     waived_at = Column(DateTime(timezone=True), nullable=True)
-    waived_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
-
+    waived_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="fines")
     checkout = relationship("Checkout", backref="fines")
@@ -76,185 +52,3 @@ class Fine(Base):
     @property
     def balance(self) -> Decimal:
         return self.amount - self.amount_paid
-
-
-class PaymentMethod(str, Enum):
-    """Payment methods for fine payments."""
-    cash = "cash"
-    card = "card"
-    check = "check"
-    online = "online"
-    other = "other"
-
-
-class PaymentPlanStatus(str, Enum):
-    """Status of payment plans."""
-    active = "active"
-    completed = "completed"
-    cancelled = "cancelled"
-    defaulted = "defaulted"
-
-
-class PaymentPlanFrequency(str, Enum):
-    """Frequency of payment plan installments."""
-    weekly = "weekly"
-    biweekly = "biweekly"
-    monthly = "monthly"
-
-
-class FinePaymentHistory(Base):
-    """Records all payments made toward fines."""
-    __tablename__ = "fine_payment_history"
-
-    id = Column(Integer, primary_key=True, index=True)
-    fine_id = Column(
-        Integer, ForeignKey("fines.id", ondelete="CASCADE"), nullable=False, index=True
-    )
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
-    )
-
-    amount = Column(Numeric(10, 2), nullable=False)
-    payment_method = Column(
-        SQLEnum(PaymentMethod, name="paymentmethod", create_type=False),
-        default=PaymentMethod.cash,
-        nullable=False,
-    )
-
-    notes = Column(Text, nullable=True)
-    receipt_number = Column(String(50), nullable=True, unique=True, index=True)
-
-    # Staff who processed the payment
-    processed_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now())
-
-    # Relationships
-    fine = relationship("Fine", backref="payment_history")
-    user = relationship("User", foreign_keys=[user_id])
-    processed_by = relationship("User", foreign_keys=[processed_by_id])
-
-
-class PaymentPlan(Base):
-    """Payment plans for patrons with large fine balances."""
-    __tablename__ = "payment_plans"
-
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
-    )
-
-    total_amount = Column(Numeric(10, 2), nullable=False)
-    installment_amount = Column(Numeric(10, 2), nullable=False)
-    frequency = Column(
-        SQLEnum(PaymentPlanFrequency, name="paymentplanfrequency", create_type=False),
-        default=PaymentPlanFrequency.monthly,
-        nullable=False,
-    )
-
-    status = Column(
-        SQLEnum(PaymentPlanStatus, name="paymentplanstatus", create_type=False),
-        default=PaymentPlanStatus.active,
-        nullable=False,
-        index=True,
-    )
-
-    # Track progress
-    amount_paid = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
-    payments_made = Column(Integer, default=0, nullable=False)
-    total_payments_expected = Column(Integer, nullable=False)
-
-    # Dates
-    start_date = Column(DateTime(timezone=True), server_default=func.now())
-    next_payment_date = Column(DateTime(timezone=True), nullable=True)
-    completed_at = Column(DateTime(timezone=True), nullable=True)
-
-    # Reminders
-    reminder_enabled = Column(Boolean, default=True, nullable=False)
-    last_reminder_sent = Column(DateTime(timezone=True), nullable=True)
-
-    notes = Column(Text, nullable=True)
-
-    # Staff who created the plan
-    created_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now()), onupdate=func.now())
-
-    # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="payment_plans")
-    created_by = relationship("User", foreign_keys=[created_by_id])
-
-    @property
-    def remaining_balance(self) -> Decimal:
-        return self.total_amount - self.amount_paid
-
-    @property
-    def progress_percentage(self) -> float:
-        if self.total_amount == 0:
-            return 100.0
-        return float((self.amount_paid / self.total_amount) * 100)
-
-
-class FinePolicy(Base):
-    """Configuration policies for fine calculation based on item type and user role.
-
-    Supports multiple policy types:
-    - daily_rate: Fixed amount per day overdue
-    - progressive: Increases with days (e.g., $0.25 for day 1, $0.50 for day 2, etc.)
-    - tiered: Different rates for different time periods (0-7 days, 8-14 days, etc.)
-    - maximum_cap: Flat maximum regardless of days overdue
-    """
-    __tablename__ = "fine_policies"
-
-    id = Column(Integer, primary_key=True, index=True)
-
-    # Policy identification
-    name = Column(String(100), unique=True, nullable=False, index=True)
-    description = Column(Text, nullable=True)
-
-    # Policy type determines how to calculate the fine amount
-    policy_type = Column(
-        SQLEnum(FinePolicyType, name="finepolicytype", create_type=False),
-        default=FinePolicyType.daily_rate,
-        nullable=False,
-    )
-
-    # Applied to which item types (comma-separated: book,ebook,dvd,etc. or 'all')
-    applies_to_item_types = Column(String(255), default="all", nullable=False)
-
-    # Applied to which user roles (comma-separated: PATRON,CHILD or 'all')
-    applies_to_user_roles = Column(String(255), default="all", nullable=False)
-
-    # Daily rate configuration (for daily_rate and progressive types)
-    fine_per_day = Column(Numeric(10, 2), default=Decimal("0.25"), nullable=False)
-
-    # Progressive configuration: percentage increase per day
-    # e.g., 10 means $0.25, $0.275, $0.3025, etc. (each day increases by 10%)
-    progressive_increase_percent = Column(Numeric(5, 2), default=Decimal("0.00"), nullable=False)
-
-    # Tiered configuration: JSON string like:
-    # '[{"days": [0, 7], "rate": 0.25}, {"days": [8, 14], "rate": 0.50}]'
-    tiered_configuration = Column(Text, nullable=True)
-
-    # Maximum cap: don't charge more than this regardless of days overdue
-    maximum_cap = Column(Numeric(10, 2), nullable=True)
-
-    # Grace period: number of hours before fine starts accruing
-    grace_period_hours = Column(Integer, default=0, nullable=False)
-
-    # Min/max daily fine boundaries (for safety)
-    minimum_fine_amount = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
-    maximum_daily_fine = Column(Numeric(10, 2), default=Decimal("50.00"), nullable=False)
-
-    # Activation flags
-    is_active = Column(Boolean, default=True, nullable=False, index=True)
-    applies_on_weekends = Column(Boolean, default=True, nullable=False)
-    applies_on_holidays = Column(Boolean, default=False, nullable=False)
-
-    # Tracking, server_default=func.now()), onupdate=func.now())
-    created_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
-
-    # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_id])

@@ -214,7 +214,7 @@ class ComicIssue(Base):
     is_part_of_crossover = Column(Boolean, default=False)
     crossover_event = Column(String(500), nullable=True)  # Event name like "Crisis on Infinite Earths"
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
 
     # Relationships
     series = relationship("ComicSeries", back_populates="issues")
@@ -349,7 +349,7 @@ class StoryArc(Base):
     skip_notes = Column(Text, nullable=True)  # e.g., "Can skip if you've read X arc"
     contains_major_spoilers_for = Column(ARRAY(String), nullable=True)  # Arc titles
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
 
     # Relationships
     series = relationship("ComicSeries", back_populates="story_arcs")
@@ -423,7 +423,7 @@ class ComicContentAdvisory(Base):
     recurring = Column(Boolean, default=False)  # If content appears throughout
 
     # Metadata
-    added_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now())
+    added_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
     added_by = relationship("User")

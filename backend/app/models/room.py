@@ -1,6 +1,5 @@
 """Room and RoomReservation models for the library room reservation system."""
 
-from app.models.mixins import TimestampMixin
 from datetime import datetime
 from enum import Enum
 
@@ -85,18 +84,12 @@ class Room(Base):
     # Images
     image_url = Column(String(500), nullable=True)
 
-    # Walk-in room management
-    is_walkable = Column(Boolean, default=False)  # Whether room accepts walk-ins
-    walk_in_enabled = Column(Boolean, default=False)  # Current walk-in status
-    walk_in_duration_minutes = Column(Integer, default=60)  # Default walk-in booking duration
-    max_concurrent_walkins = Column(Integer, default=1)  # Max concurrent walk-in bookings
-    walkout_grace_minutes = Column(Integer, default=15)  # Grace period after booking ends
-    enable_occupancy_sensor = Column(Boolean, default=False)  # Optional occupancy sensor
-
     # Status
     is_active = Column(Boolean, default=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     reservations = relationship("RoomReservation", back_populates="room", lazy="dynamic")
@@ -118,12 +111,10 @@ class RoomReservation(Base):
     room_id = Column(
         Integer,
         ForeignKey("rooms.id", ondelete="CASCADE"),
-        nullable=False
     )
     patron_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # Reservation timing
@@ -154,13 +145,11 @@ class RoomReservation(Base):
     is_recurring = Column(Boolean, default=False)
     recurrence_pattern = Column(
         SQLEnum(RecurrencePattern, name="recurrencepattern", create_type=False),
-        nullable=True,
     )
     recurrence_end_date = Column(DateTime(timezone=True), nullable=True)
     parent_reservation_id = Column(
         Integer,
         ForeignKey("room_reservations.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -188,34 +177,16 @@ class RoomReservation(Base):
     confirmation_sent_at = Column(DateTime(timezone=True), nullable=True)
     reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Walk-in specific fields
-    is_walkin = Column(Boolean, default=False)  # Whether this is a walk-in reservation
-    released_early_at = Column(DateTime(timezone=True), nullable=True)  # When user released early
-    released_early_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)  # User who released
-    extended_until = Column(DateTime(timezone=True), nullable=True)  # Extended booking end time
-    queue_position = Column(Integer, nullable=True)  # Position in queue if waiting
-    occupancy_sensor_active = Column(Boolean, default=False)  # Sensor detected occupancy
-
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     room = relationship("Room", back_populates="reservations")
     patron = relationship("User", foreign_keys=[patron_id], backref="room_reservations")
     approver = relationship("User", foreign_keys=[approved_by])
     canceller = relationship("User", foreign_keys=[cancelled_by])
-    early_releaser = relationship("User", foreign_keys=[released_early_by])
-    # Self-referential relationship with lazy loading to prevent circular reference GC issues
-    parent_reservation = relationship(
-        "RoomReservation",
-        remote_side=[id],
-        back_populates="child_reservations",
-        lazy="select"
-    )
-    child_reservations = relationship(
-        "RoomReservation",
-        back_populates="parent_reservation",
-        lazy="select"
-    )
+    parent_reservation = relationship("RoomReservation", remote_side=[id], backref="child_reservations")
 
     # Partial unique constraint: prevent overlapping confirmed/checked_in reservations
     __table_args__ = (
@@ -232,6 +203,7 @@ class RoomReservation(Base):
             "status",
             "checked_in_at",
             postgresql_where=text("status = 'confirmed' AND checked_in_at IS NULL"),
+        ),
     )
 
 
@@ -252,98 +224,9 @@ class RoomEquipment(Base):
     requires_staff_setup = Column(Boolean, default=False)
     setup_instructions = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
-
-
-class RoomWaitlistStatus(str, Enum):
-    """Status of a waitlist entry."""
-    pending = "pending"  # Waiting for a cancellation
-    notified = "notified"  # Room became available, patron notified
-    expired = "expired"  # Waitlist entry expired
-
-
-class RoomWaitlist(Base):
-    """Waitlist for rooms during popular times."""
-    __tablename__ = "room_waitlist"
-
-    id = Column(Integer, primary_key=True, index=True)
-
-    # Room and patron references
-    room_id = Column(
-        Integer,
-        ForeignKey("rooms.id", ondelete="CASCADE"),
-        nullable=False
-    )
-    patron_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False
-    )
-
-    # Desired time window
-    desired_start_time = Column(DateTime(timezone=True), nullable=False)
-    desired_end_time = Column(DateTime(timezone=True), nullable=False)
-
-    # Status tracking
-    status = Column(
-        SQLEnum(RoomWaitlistStatus, name="roomwaitliststatus", create_type=False),
-        default=RoomWaitlistStatus.pending,
-        nullable=False,
-    )
-
-    # Notification tracking
-    notified_at = Column(DateTime(timezone=True), nullable=True)
-
-    # Timestamps, server_default=func.now())
-    expires_at = Column(DateTime(timezone=True), nullable=False)  # Auto-expire after 7 days
-
-    # Relationships
-    room = relationship("Room")
-    patron = relationship("User", backref="room_waitlist_entries")
-
-    __table_args__ = (
-        # Index for finding active waitlist entries for a room
-        Index("ix_waitlist_room_status", "room_id", "status"),
-        # Index for finding patron's waitlist entries
-        Index("ix_waitlist_patron_status", "patron_id", "status"),
-        # Index for cleanup jobs
-        Index("ix_waitlist_expires", "expires_at", "status"),
-    )
-
-
-class RoomPrepNote(Base):
-    """Preparation notes for staff to set up a room."""
-    __tablename__ = "room_prep_notes"
-
-    id = Column(Integer, primary_key=True, index=True)
-
-    # Reservation reference
-    reservation_id = Column(
-        Integer,
-        ForeignKey("room_reservations.id", ondelete="CASCADE"),
-        nullable=False
-    )
-
-    # Staff setup requirements
-    setup_instructions = Column(Text, nullable=True)
-    equipment_to_setup = Column(ARRAY(String(100)), nullable=True, default=list)
-    special_requirements = Column(Text, nullable=True)
-
-    # Status tracking
-    is_completed = Column(Boolean, default=False)
-    completed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    completed_at = Column(DateTime(timezone=True), nullable=True)
-
-    # Timestamps, server_default=func.now()), onupdate=func.now())
-
-    # Relationships
-    reservation = relationship("RoomReservation", backref="prep_notes")
-    completed_by_user = relationship("User", foreign_keys=[completed_by])
-
-    __table_args__ = (
-        # Index for finding incomplete notes for upcoming reservations
-        Index("ix_prep_notes_incomplete", "is_completed"),
-    )
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 class RoomUsageStats(Base):
@@ -372,61 +255,4 @@ class RoomUsageStats(Base):
 
     __table_args__ = (
         Index("ix_room_stats_room_date", "room_id", "date", unique=True),
-    )
-
-
-class RoomQueue(Base):
-    """Queue for patrons waiting for a walk-in room."""
-    __tablename__ = "room_queues"
-
-    id = Column(Integer, primary_key=True, index=True)
-    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="CASCADE"), nullable=False)
-    patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-
-    # Queue position and timing
-    position = Column(Integer, nullable=False)  # Queue order
-    joined_at = Column(DateTime(timezone=True), server_default=func.now())
-    estimated_ready_at = Column(DateTime(timezone=True), nullable=True)
-
-    # Status
-    notified_at = Column(DateTime(timezone=True), nullable=True)  # When patron was notified room ready
-    ready_timeout_at = Column(DateTime(timezone=True), nullable=True)  # When to expire notification
-
-    # Relationships
-    room = relationship("Room")
-    patron = relationship("User")
-
-    __table_args__ = (
-        Index("ix_queue_room_position", "room_id", "position"),
-        Index("ix_queue_room_patron", "room_id", "patron_id"),
-    )
-
-
-class RoomOccupancySensor(Base):
-    """Occupancy sensor readings for walk-in rooms."""
-    __tablename__ = "room_occupancy_sensors"
-
-    id = Column(Integer, primary_key=True, index=True)
-    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="CASCADE"), nullable=False)
-    reservation_id = Column(
-        Integer,
-        ForeignKey("room_reservations.id", ondelete="SET NULL"),
-        nullable=True
-    )
-
-    # Sensor data
-    is_occupied = Column(Boolean, nullable=False)
-    confidence = Column(Integer, default=100)  # Confidence percentage (0-100)
-    sensor_type = Column(String(50), nullable=True)  # e.g., "motion", "thermal", "pressure"
-
-    # Timing
-    detected_at = Column(DateTime(timezone=True), server_default=func.now())
-    last_motion_at = Column(DateTime(timezone=True), nullable=True)
-
-    # Relationships
-    room = relationship("Room")
-    reservation = relationship("RoomReservation")
-
-    __table_args__ = (
-        Index("ix_sensor_room_time", "room_id", "detected_at"),
     )

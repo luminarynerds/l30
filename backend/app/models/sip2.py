@@ -1,6 +1,5 @@
 """
 SIP2 Transaction Log Model
-from app.models.mixins import TimestampMixin
 
 Records all SIP2 protocol transactions for auditing and troubleshooting.
 """
@@ -82,19 +81,16 @@ class SIP2Transaction(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
     catalog_item_id = Column(
         Integer,
         ForeignKey("catalog_items.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
     checkout_id = Column(
         Integer,
         ForeignKey("checkouts.id", ondelete="SET NULL"),
-        nullable=True,
         index=True,
     )
 
@@ -114,9 +110,9 @@ class SIP2Transaction(Base):
     client_ip = Column(String(45), nullable=True)
     client_port = Column(Integer, nullable=True)
 
-    # Timestamps,
-        server_default=func.now(),
-        nullable=False,
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True),
     )
     response_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -186,7 +182,9 @@ class SIP2Terminal(Base):
     last_seen_at = Column(DateTime(timezone=True), nullable=True)
     last_ip = Column(String(45), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     def __repr__(self) -> str:
         return f"<SIP2Terminal(id={self.id}, terminal_id={self.terminal_id}, active={self.is_active})>"

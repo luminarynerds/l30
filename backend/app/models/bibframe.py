@@ -1,6 +1,5 @@
 """
 BIBFRAME (Bibliographic Framework) Models
-from app.models.mixins import TimestampMixin
 
 BIBFRAME is a modern replacement for MARC, designed for linked data environments.
 It uses a Work-Instance-Item hierarchy:
@@ -72,10 +71,6 @@ class WorkType(str, Enum):
     three_dimensional_form = "three_dimensional_form"
     three_dimensional_moving_image = "three_dimensional_moving_image"
     two_dimensional_moving_image = "two_dimensional_moving_image"
-    # Graphic materials
-    graphic_novel = "graphic_novel"
-    manga = "manga"
-    comic = "comic"
     other = "other"
 
 
@@ -136,13 +131,6 @@ class ContributorRole(str, Enum):
     compiler = "compiler"
     contributor = "contributor"
     creator = "creator"
-    # Comic/graphic novel specific roles
-    writer = "writer"                   # Comic writer
-    penciller = "penciller"             # Comic pencil artist
-    inker = "inker"                     # Comic ink artist
-    colorist = "colorist"               # Comic colorist
-    letterer = "letterer"               # Comic letterer
-    comic_artist = "comic_artist"       # Comic artist (general)
     other = "other"
 
 
@@ -161,8 +149,6 @@ class AuthoritySource(str, Enum):
     ISSN = "issn"           # International Standard Serial Number
     DOI = "doi"             # Digital Object Identifier
     OCLC = "oclc"           # OCLC WorldCat number
-    NDLSH = "ndlsh"         # National Diet Library Subject Headings (Japan)
-    JPNO = "jpno"           # Japanese National Bibliography Number
 
 
 # ============================================================================
@@ -272,7 +258,9 @@ class BibframeWork(Base):
     # Link to existing catalog items (for migration/compatibility)
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     instances = relationship("BibframeInstance", back_populates="work", cascade="all, delete-orphan")
@@ -375,14 +363,6 @@ class BibframeInstance(Base):
     cover_url = Column(String(1000), nullable=True)
     thumbnail_url = Column(String(1000), nullable=True)
 
-    # Out-of-print status
-    out_of_print_status = Column(
-        String(50),
-        nullable=True,
-        default="in_print"
-    )  # in_print, limited_availability, out_of_print, reprinting
-    out_of_print_date = Column(String(50), nullable=True)  # Date went OOP
-
     # Notes
     notes = Column(Text, nullable=True)  # JSON array
 
@@ -397,7 +377,9 @@ class BibframeInstance(Base):
     # Link to existing catalog items
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     work = relationship("BibframeWork", back_populates="instances")
@@ -411,6 +393,7 @@ class BibframeInstance(Base):
     __table_args__ = (
         UniqueConstraint("uri", name="uq_bibframe_instances_uri"),
         Index("ix_bibframe_instances_isbn", "isbn_10", "isbn_13"),
+        Index("ix_bibframe_instances_publisher_year", "publisher", "publication_year"),
     )
 
     def __repr__(self):
@@ -480,7 +463,9 @@ class BibframeItem(Base):
     # Link to inventory system
     item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     instance = relationship("BibframeInstance", back_populates="items")
@@ -535,14 +520,6 @@ class BibframeContributor(Base):
     birth_date = Column(String(20), nullable=True)
     death_date = Column(String(20), nullable=True)
 
-    # Japanese name support
-    family_name_kanji = Column(String(255), nullable=True)  # e.g., "手塚"
-    given_name_kanji = Column(String(255), nullable=True)  # e.g., "治虫"
-    family_name_hiragana = Column(String(255), nullable=True)  # e.g., "てづか"
-    given_name_hiragana = Column(String(255), nullable=True)  # e.g., "はるむし"
-    name_order = Column(String(20), nullable=True, default="family_given")  # family_given or given_family
-    romanization_system = Column(String(20), nullable=True, default="hepburn")  # hepburn, nihon, kunrei
-
     # Organization-specific fields
     organization_type = Column(String(100), nullable=True)  # e.g., "publisher", "government"
     place = Column(String(255), nullable=True)
@@ -563,7 +540,9 @@ class BibframeContributor(Base):
     # Linked data
     linked_data = Column(JSONB, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     works = relationship("BibframeWork", secondary=work_contributors, back_populates="contributors")
@@ -614,7 +593,6 @@ class BibframeSubject(Base):
     # Authority source
     source = Column(
         SQLEnum(AuthoritySource, name="authoritysource", create_type=False),
-        nullable=True,
     )
     source_id = Column(String(100), nullable=True)  # ID in the authority source
 
@@ -629,7 +607,9 @@ class BibframeSubject(Base):
     # Linked data
     linked_data = Column(JSONB, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     works = relationship("BibframeWork", secondary=work_subjects, back_populates="subjects")
@@ -665,7 +645,6 @@ class AuthorityLink(Base):
     # Authority source and identifier
     source = Column(
         SQLEnum(AuthoritySource, name="authoritysource", create_type=False),
-        nullable=False,
     )
     authority_id = Column(String(100), nullable=False)
     authority_uri = Column(String(500), nullable=True)
@@ -693,9 +672,11 @@ class AuthorityLink(Base):
 
     # Cached data from authority source
     cached_data = Column(JSONB, nullable=True)
-    cache_, nullable=True)
+    cache_updated_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     work = relationship("BibframeWork", back_populates="authority_links", foreign_keys=[work_id])
@@ -734,8 +715,6 @@ class AuthorityLink(Base):
             AuthoritySource.ISSN: "urn:issn:{id}",
             AuthoritySource.DOI: "https://doi.org/{id}",
             AuthoritySource.OCLC: "https://www.worldcat.org/oclc/{id}",
-            AuthoritySource.NDLSH: "https://id.ndl.go.jp/auth/ndlsh/{id}",
-            AuthoritySource.JPNO: "https://id.ndl.go.jp/jpno/{id}",
         }
         template = uri_templates.get(self.source, "urn:{source}:{id}")
         return template.format(id=self.authority_id, source=self.source.value if self.source else "unknown")

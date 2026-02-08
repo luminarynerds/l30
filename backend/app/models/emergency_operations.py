@@ -67,7 +67,7 @@ class OfflineMode(Base):
 
     # Audit
     activated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    deactivated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now(), nullable=False)
+    deactivated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
 
     # Relationships
     activated_by = relationship("User", foreign_keys=[activated_by_id])

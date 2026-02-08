@@ -1,6 +1,5 @@
 """
 Audit Log Model for tracking admin actions on users.
-from app.models.mixins import TimestampMixin
 """
 
 from enum import Enum
@@ -40,33 +39,6 @@ class AuditAction(str, Enum):
     CHILD_TO_ADULT_TRANSITION = "CHILD_TO_ADULT_TRANSITION"  # Automatic transition from CHILD to PATRON role
     # Patron account merge actions
     PATRON_MERGE = "PATRON_MERGE"  # Two patron accounts were merged
-    # Privacy setting changes
-    PRIVACY_CHANGE_READING_LIST = "PRIVACY_CHANGE_READING_LIST"  # Reading list privacy setting changed
-    PRIVACY_CHANGE_STRAIN_LIST = "PRIVACY_CHANGE_STRAIN_LIST"  # Cannabis strain list privacy changed
-    PRIVACY_CHANGE_FAVORITES = "PRIVACY_CHANGE_FAVORITES"  # Favorites visibility setting changed
-    PRIVACY_CHANGE_GENERIC = "PRIVACY_CHANGE_GENERIC"  # Generic privacy setting change
-    # Audit trail reversal actions
-    REVERT_USER_UPDATE = "REVERT_USER_UPDATE"  # Reverted a previous UPDATE_USER action
-    REVERT_LOCK_USER = "REVERT_LOCK_USER"  # Reverted a LOCK_USER action (unlocked user)
-    REVERT_UNLOCK_USER = "REVERT_UNLOCK_USER"  # Reverted an UNLOCK_USER action (re-locked user)
-    REVERT_PRIVACY_CHANGE = "REVERT_PRIVACY_CHANGE"  # Reverted a privacy setting change
-    REVERT_PATRON_MERGE = "REVERT_PATRON_MERGE"  # Reverted a patron merge (complex operation)
-    # Circulation reversal actions
-    CIRCULATION_UNDO_CHECKOUT = "CIRCULATION_UNDO_CHECKOUT"  # Undid an accidental checkout within 5 minutes
-    CIRCULATION_REVERSE_RETURN = "CIRCULATION_REVERSE_RETURN"  # Reversed a mistaken return
-    CIRCULATION_REVERT_ITEM_STATUS = "CIRCULATION_REVERT_ITEM_STATUS"  # Reverted item status change
-    CIRCULATION_UNDO_HOLD = "CIRCULATION_UNDO_HOLD"  # Cancelled a recently placed hold
-    CIRCULATION_UNDO_RENEWAL = "CIRCULATION_UNDO_RENEWAL"  # Undid a recent renewal
-    FINE_WAIVE = "FINE_WAIVE"  # Fine was waived by staff
-    REVERT_FINE_WAIVE = "REVERT_FINE_WAIVE"  # Reverted a fine waiver
-    FINE_PAYMENT_REVERSED = "FINE_PAYMENT_REVERSED"  # Reversed a fine payment
-    PATRON_SUSPENSION_REVERSED = "PATRON_SUSPENSION_REVERSED"  # Reversed patron suspension
-    PATRON_RESTORE = "PATRON_RESTORE"  # Restored a soft-deleted patron
-    # Soft delete actions
-    SOFT_DELETE = "SOFT_DELETE"  # Soft deleted an entity
-    ENTITY_RESTORED = "ENTITY_RESTORED"  # Restored a soft-deleted entity
-    # Settings reversions
-    SETTINGS_REVERTED = "SETTINGS_REVERTED"  # System setting was reverted
 
 
 class AuditLog(Base):
@@ -109,6 +81,9 @@ class AuditLog(Base):
     # User agent string for additional context
     user_agent = Column(String(500), nullable=True)
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     admin = relationship(

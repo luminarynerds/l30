@@ -1,20 +1,14 @@
 """Announcements model for library-wide notifications."""
-
-from app.models.mixins import TimestampMixin
-from datetime import datetime, timezone
-from enum import Enum
-
-from sqlalchemy import Boolean, Column, DateTime
-from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Boolean, Enum as SQLEnum
 from sqlalchemy.sql import func
+from enum import Enum
+from datetime import datetime
 
 from ..core.database import Base
 
 
 class AnnouncementPriority(str, Enum):
     """Priority levels for announcements."""
-
     NORMAL = "normal"
     IMPORTANT = "important"
     URGENT = "urgent"
@@ -30,7 +24,6 @@ class Announcement(Base):
     - Policy changes
     - Holiday hours
     """
-
     __tablename__ = "announcements"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -38,11 +31,7 @@ class Announcement(Base):
     content = Column(Text, nullable=False)
 
     # Priority and display
-    priority = Column(
-        SQLEnum(AnnouncementPriority),
-        default=AnnouncementPriority.NORMAL,
-        nullable=False,
-    )
+    priority = Column(SQLEnum(AnnouncementPriority), default=AnnouncementPriority.NORMAL, nullable=False)
     active = Column(Boolean, default=True, nullable=False)
 
     # Scheduling
@@ -51,18 +40,15 @@ class Announcement(Base):
 
     # Display options
     show_on_homepage = Column(Boolean, default=True, nullable=False)
-    show_banner = Column(
-        Boolean, default=False, nullable=False
-    )  # Top banner for urgent
+    show_banner = Column(Boolean, default=False, nullable=False)  # Top banner for urgent
     dismissible = Column(Boolean, default=True, nullable=False)
 
     # Targeting (optional)
     target_audience = Column(String(50), nullable=True)  # all, staff, patrons, students
 
-        server_default=func.now(),
-        onupdate=func.now(),
-        nullable=False,
-    )
+    # Audit fields
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     created_by_name = Column(String(100), nullable=True)
 
@@ -74,18 +60,14 @@ class Announcement(Base):
         if not self.active:
             return False
 
-        now = datetime.now(timezone.utc)
+        now = datetime.utcnow()
 
         # Check start date
-        if self.starts_at:
-            starts_at_aware = self.starts_at if self.starts_at.tzinfo else self.starts_at.replace(tzinfo=timezone.utc)
-            if now < starts_at_aware:
-                return False
+        if self.starts_at and now < self.starts_at.replace(tzinfo=None):
+            return False
 
         # Check end date
-        if self.ends_at:
-            ends_at_aware = self.ends_at if self.ends_at.tzinfo else self.ends_at.replace(tzinfo=timezone.utc)
-            if now > ends_at_aware:
-                return False
+        if self.ends_at and now > self.ends_at.replace(tzinfo=None):
+            return False
 
         return True

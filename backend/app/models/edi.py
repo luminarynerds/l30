@@ -1,6 +1,5 @@
 """
 EDI (Electronic Data Interchange) models for automated vendor ordering.
-from app.models.mixins import TimestampMixin
 Supports EDIFACT message generation and parsing for library acquisitions.
 """
 
@@ -68,7 +67,6 @@ class VendorEDIProfile(Base):
     vendor_id = Column(
         Integer,
         ForeignKey("vendors.id", ondelete="CASCADE"),
-        nullable=False,
         unique=True,
         index=True
     )
@@ -126,8 +124,11 @@ class VendorEDIProfile(Base):
     # Test mode
     is_test_mode = Column(Boolean, default=True, nullable=False)
 
-    # Metadata, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Metadata
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     last_transmission_at = Column(DateTime(timezone=True))
     last_successful_transmission_at = Column(DateTime(timezone=True))
 
@@ -147,7 +148,6 @@ class EDITransaction(Base):
     vendor_edi_profile_id = Column(
         Integer,
         ForeignKey("vendor_edi_profiles.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -155,14 +155,12 @@ class EDITransaction(Base):
     purchase_order_id = Column(
         Integer,
         ForeignKey("purchase_orders.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
     # Message Details
     message_type = Column(
         SQLEnum(EDIMessageType, name="edi_message_type_enum", native_enum=False),
-        nullable=False,
         index=True
     )
     direction = Column(String(10), nullable=False)  # "outbound" or "inbound"
@@ -190,7 +188,9 @@ class EDITransaction(Base):
     next_retry_at = Column(DateTime(timezone=True))
     last_error = Column(Text)
 
-    # Timestamps, server_default=func.now(), nullable=False
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     sent_at = Column(DateTime(timezone=True))
     received_at = Column(DateTime(timezone=True))
@@ -215,7 +215,6 @@ class EDIInvoice(Base):
     edi_transaction_id = Column(
         Integer,
         ForeignKey("edi_transactions.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -223,7 +222,6 @@ class EDIInvoice(Base):
     purchase_order_id = Column(
         Integer,
         ForeignKey("purchase_orders.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -231,7 +229,6 @@ class EDIInvoice(Base):
     vendor_id = Column(
         Integer,
         ForeignKey("vendors.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -269,7 +266,6 @@ class EDIInvoice(Base):
     approved_by_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
     approved_at = Column(DateTime(timezone=True))
@@ -281,8 +277,11 @@ class EDIInvoice(Base):
     # Raw line items (JSON)
     line_items = Column(Text)
 
-    # Timestamps, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     edi_transaction = relationship("EDITransaction", back_populates="invoices")
@@ -302,7 +301,6 @@ class EDIShipmentNotice(Base):
     edi_transaction_id = Column(
         Integer,
         ForeignKey("edi_transactions.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -310,7 +308,6 @@ class EDIShipmentNotice(Base):
     purchase_order_id = Column(
         Integer,
         ForeignKey("purchase_orders.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -318,7 +315,6 @@ class EDIShipmentNotice(Base):
     vendor_id = Column(
         Integer,
         ForeignKey("vendors.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -345,7 +341,9 @@ class EDIShipmentNotice(Base):
     is_processed = Column(Boolean, default=False, nullable=False)
     processed_at = Column(DateTime(timezone=True))
 
-    # Timestamps, server_default=func.now(), nullable=False
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
     # Relationships
@@ -365,7 +363,6 @@ class EDIOrderResponse(Base):
     edi_transaction_id = Column(
         Integer,
         ForeignKey("edi_transactions.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -373,7 +370,6 @@ class EDIOrderResponse(Base):
     purchase_order_id = Column(
         Integer,
         ForeignKey("purchase_orders.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -381,7 +377,6 @@ class EDIOrderResponse(Base):
     vendor_id = Column(
         Integer,
         ForeignKey("vendors.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -410,7 +405,9 @@ class EDIOrderResponse(Base):
     is_processed = Column(Boolean, default=False, nullable=False)
     processed_at = Column(DateTime(timezone=True))
 
-    # Timestamps, server_default=func.now(), nullable=False
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
     # Relationships

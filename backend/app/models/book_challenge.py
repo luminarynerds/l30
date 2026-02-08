@@ -94,7 +94,7 @@ class BookChallenge(Base):
     challenger_contact = Column(String(255), nullable=True)
 
     # Review process
-    date_received = Column(DateTime(timezone=True), server_default=func.now())
+    date_received = Column(DateTime(timezone=True))
     date_resolved = Column(DateTime(timezone=True), nullable=True)
     outcome = Column(
         SQLEnum(ChallengeOutcome),
@@ -151,7 +151,7 @@ class BookChallengeNote(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now())
+    )
 
     # Relationships
     challenge = relationship("BookChallenge", backref="notes")
@@ -175,4 +175,4 @@ class IntellectualFreedomResource(Base):
 
     resource_type = Column(String(50), nullable=False)  # 'article', 'video', 'external_link', 'policy'
     display_order = Column(Integer, default=0)
-    is_active = Column(Boolean, default=True, index=True), server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True, index=True)

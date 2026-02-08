@@ -197,7 +197,7 @@ class ScheduleExplanation(Base):
     # ]
 
     # Impact on fairness score
-    fairness_impact = Column(Float, default=0.0, nullable=False), server_default=func.now(), nullable=False)
+    fairness_impact = Column(Float, default=0.0, nullable=False),
 
     # Relationships
     generation = relationship("ScheduleGeneration", backref="explanations")

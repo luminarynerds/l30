@@ -1,6 +1,5 @@
 """
 Homebound Patron Delivery Service Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Homebound patron enrollment and applications
@@ -117,7 +116,6 @@ class HomeboundApplication(Base):
     id = Column(Integer, primary_key=True, index=True)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, index=True
     )
 
     # Application details
@@ -154,11 +152,13 @@ class HomeboundApplication(Base):
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
     reviewed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)
-    denial_reason = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    denial_reason = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="homebound_applications")
@@ -176,11 +176,9 @@ class HomeboundEnrollment(Base):
     id = Column(Integer, primary_key=True)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, unique=True, index=True
     )
     application_id = Column(
         Integer, ForeignKey("homebound_applications.id", ondelete="SET NULL"),
-        nullable=True, index=True
     )
 
     # Enrollment status
@@ -211,14 +209,12 @@ class HomeboundEnrollment(Base):
     # Assigned volunteer (if any)
     assigned_volunteer_id = Column(
         Integer, ForeignKey("delivery_volunteers.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # Enrollment metadata
     enrolled_at = Column(DateTime(timezone=True), server_default=func.now())
     enrolled_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     paused_at = Column(DateTime(timezone=True), nullable=True)
     pause_reason = Column(Text, nullable=True)
@@ -228,7 +224,10 @@ class HomeboundEnrollment(Base):
 
     # Statistics
     total_deliveries = Column(Integer, default=0, nullable=False)
-    last_delivery_date = Column(Date, nullable=True), server_default=func.now()), onupdate=func.now())
+    last_delivery_date = Column(Date, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="homebound_enrollment")
@@ -258,7 +257,6 @@ class ReadingPreferenceProfile(Base):
     id = Column(Integer, primary_key=True)
     enrollment_id = Column(
         Integer, ForeignKey("homebound_enrollments.id", ondelete="CASCADE"),
-        nullable=False, unique=True
     )
 
     # Format preferences (ordered by preference)
@@ -294,7 +292,10 @@ class ReadingPreferenceProfile(Base):
     notes = Column(Text, nullable=True)
 
     # Series tracking
-    current_series = Column(JSONB, default=[])  # [{series_name, last_read_book, next_book}], server_default=func.now()), onupdate=func.now())
+    current_series = Column(JSONB, default=[])  # [{series_name, last_read_book, next_book}]
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     enrollment = relationship("HomeboundEnrollment", back_populates="reading_preferences")
@@ -311,7 +312,6 @@ class DeliveryVolunteer(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, unique=True
     )
 
     # Volunteer status
@@ -363,9 +363,11 @@ class DeliveryVolunteer(Base):
     approved_at = Column(DateTime(timezone=True), nullable=True)
     approved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
-    last_active_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    last_active_at = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
@@ -383,7 +385,6 @@ class VolunteerSchedule(Base):
     id = Column(Integer, primary_key=True)
     volunteer_id = Column(
         Integer, ForeignKey("delivery_volunteers.id", ondelete="CASCADE"),
-        nullable=False
     )
 
     # Specific date availability
@@ -393,7 +394,9 @@ class VolunteerSchedule(Base):
     time_end = Column(String(10), nullable=True)
 
     # Notes (e.g., "only morning" or "leaving early")
-    notes = Column(Text, nullable=True), server_default=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     volunteer = relationship("DeliveryVolunteer", backref="schedules")
@@ -411,7 +414,6 @@ class VolunteerHourLog(Base):
     id = Column(Integer, primary_key=True)
     volunteer_id = Column(
         Integer, ForeignKey("delivery_volunteers.id", ondelete="CASCADE"),
-        nullable=False
     )
 
     # Date and hours
@@ -424,7 +426,6 @@ class VolunteerHourLog(Base):
     # Related delivery (if applicable)
     delivery_route_id = Column(
         Integer, ForeignKey("delivery_routes.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # Notes/description
@@ -434,9 +435,10 @@ class VolunteerHourLog(Base):
     verified = Column(Boolean, default=False)
     verified_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
-    verified_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now())
+    verified_at = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     volunteer = relationship("DeliveryVolunteer", backref="hour_logs")
@@ -472,7 +474,6 @@ class DeliveryRoute(Base):
     # Assigned volunteer
     volunteer_id = Column(
         Integer, ForeignKey("delivery_volunteers.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # Route planning
@@ -497,10 +498,12 @@ class DeliveryRoute(Base):
     # Staff who created/planned the route
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
 
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     volunteer = relationship("DeliveryVolunteer", backref="routes")
@@ -525,13 +528,11 @@ class Delivery(Base):
     # Patron and enrollment
     enrollment_id = Column(
         Integer, ForeignKey("homebound_enrollments.id", ondelete="CASCADE"),
-        nullable=False
     )
 
     # Route assignment
     route_id = Column(
         Integer, ForeignKey("delivery_routes.id", ondelete="SET NULL"),
-        nullable=True
     )
     route_order = Column(Integer, nullable=True)  # Order within the route
 
@@ -555,7 +556,6 @@ class Delivery(Base):
     packed_at = Column(DateTime(timezone=True), nullable=True)
     packed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     out_for_delivery_at = Column(DateTime(timezone=True), nullable=True)
     delivered_at = Column(DateTime(timezone=True), nullable=True)
@@ -579,7 +579,10 @@ class Delivery(Base):
     # Notes
     staff_notes = Column(Text, nullable=True)
     patron_notes = Column(Text, nullable=True)  # Patron requests/comments
-    volunteer_notes = Column(Text, nullable=True)  # Notes from volunteer, server_default=func.now()), onupdate=func.now())
+    volunteer_notes = Column(Text, nullable=True)  # Notes from volunteer
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     enrollment = relationship("HomeboundEnrollment", backref="deliveries")
@@ -606,17 +609,14 @@ class DeliveryItem(Base):
     id = Column(Integer, primary_key=True)
     delivery_id = Column(
         Integer, ForeignKey("deliveries.id", ondelete="CASCADE"),
-        nullable=False
     )
 
     # Item reference
     item_id = Column(
         Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"),
-        nullable=True
     )
     item_copy_id = Column(
         Integer, ForeignKey("item_copies.id", ondelete="SET NULL"),
-        nullable=True, index=True
     )
 
     # Item details snapshot (in case item is deleted)
@@ -635,7 +635,6 @@ class DeliveryItem(Base):
     # Checkout integration
     checkout_id = Column(
         Integer, ForeignKey("checkouts.id", ondelete="SET NULL"),
-        nullable=True
     )
     checked_out_at = Column(DateTime(timezone=True), nullable=True)
     due_date = Column(Date, nullable=True)
@@ -647,10 +646,12 @@ class DeliveryItem(Base):
     # Selection metadata
     selected_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     selection_reason = Column(Text, nullable=True)  # Why this item was selected
-    patron_requested = Column(Boolean, default=False)  # Patron specifically requested this item, server_default=func.now()), onupdate=func.now())
+    patron_requested = Column(Boolean, default=False)  # Patron specifically requested this item
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     delivery = relationship("Delivery", back_populates="items")
@@ -675,7 +676,6 @@ class DeliveryFeedback(Base):
     id = Column(Integer, primary_key=True)
     delivery_id = Column(
         Integer, ForeignKey("deliveries.id", ondelete="CASCADE"),
-        nullable=False, unique=True
     )
 
     # Overall rating
@@ -702,7 +702,6 @@ class DeliveryFeedback(Base):
     follow_up_notes = Column(Text, nullable=True)
     follow_up_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     follow_up_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -724,7 +723,6 @@ class HomeboundItemRequest(Base):
     id = Column(Integer, primary_key=True)
     enrollment_id = Column(
         Integer, ForeignKey("homebound_enrollments.id", ondelete="CASCADE"),
-        nullable=False
     )
 
     # Request details
@@ -736,18 +734,19 @@ class HomeboundItemRequest(Base):
     # Linked catalog item (if specific item requested)
     item_id = Column(
         Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # Status
     fulfilled = Column(Boolean, default=False)
     fulfilled_in_delivery_id = Column(
         Integer, ForeignKey("deliveries.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # Notes
-    staff_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    staff_notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     enrollment = relationship("HomeboundEnrollment", backref="item_requests")

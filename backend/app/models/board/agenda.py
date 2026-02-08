@@ -1,8 +1,6 @@
-from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
-                        Text)
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
 from sqlalchemy.sql import func
-
+from sqlalchemy.orm import relationship
 from ...core.database import Base
 
 
@@ -10,12 +8,7 @@ class AgendaItem(Base):
     __tablename__ = "agenda_items"
 
     id = Column(Integer, primary_key=True, index=True)
-    meeting_id = Column(
-        Integer,
-        ForeignKey("board_meetings.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
+    meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="CASCADE"), nullable=False, index=True)
     parent_item_id = Column(Integer, ForeignKey("agenda_items.id"))
 
     item_number = Column(String(20), nullable=False)  # e.g., "1", "2.a", "3.b.i"
@@ -37,16 +30,5 @@ class AgendaItem(Base):
 
     # Relationships
     meeting = relationship("BoardMeeting", back_populates="agenda_items")
-    # Self-referential relationship with lazy loading to prevent circular reference GC issues
-    parent_item = relationship(
-        "AgendaItem",
-        remote_side=[id],
-        back_populates="sub_items",
-        lazy="select"
-    )
-    sub_items = relationship(
-        "AgendaItem",
-        back_populates="parent_item",
-        lazy="select"
-    )
+    parent_item = relationship("AgendaItem", remote_side=[id], backref="sub_items")
     created_by = relationship("User")
