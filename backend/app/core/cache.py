@@ -4,7 +4,8 @@ import json
 import hashlib
 import logging
 import ssl
-from dataclasses import dataclass
+import uuid
+from dataclasses import dataclass, field
 from typing import Optional, Any, Dict, Callable, TypeVar
 from datetime import datetime
 
@@ -18,6 +19,15 @@ logger = logging.getLogger(__name__)
 settings = get_settings()
 
 redis_client: Optional[redis.Redis] = None
+
+# Lua script for safe lock release (only release if we own the lock)
+_RELEASE_LOCK_SCRIPT = """
+if redis.call("get", KEYS[1]) == ARGV[1] then
+    return redis.call("del", KEYS[1])
+else
+    return 0
+end
+"""
 
 # Memory thresholds aligned with monitoring/alerts.yaml
 MEMORY_WARNING_THRESHOLD = 0.85  # 85% - triggers warning alert
@@ -218,13 +228,156 @@ async def invalidate_catalog_cache() -> int:
 
 
 # =============================================================================
-# Cache Stampede Protection
+# Cache Stampede Protection with Distributed Locking
 # =============================================================================
 
 # Default lock configuration
 DEFAULT_LOCK_TIMEOUT = 30  # seconds
 DEFAULT_LOCK_RETRY_DELAY = 0.1  # seconds
 DEFAULT_LOCK_MAX_RETRIES = 50
+
+# Early refresh: rebuild cache when remaining TTL drops below this fraction
+DEFAULT_EARLY_REFRESH_FRACTION = 0.2  # refresh when 20% TTL remains
+
+# Stale value metadata suffix
+_STALE_SUFFIX = ":stale"
+
+
+@dataclass
+class LockMetrics:
+    """Tracks distributed lock performance metrics."""
+    locks_acquired: int = 0
+    locks_waited: int = 0
+    locks_timed_out: int = 0
+    stale_serves: int = 0
+    early_refreshes: int = 0
+    rebuild_errors: int = 0
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "locks_acquired": self.locks_acquired,
+            "locks_waited": self.locks_waited,
+            "locks_timed_out": self.locks_timed_out,
+            "stale_serves": self.stale_serves,
+            "early_refreshes": self.early_refreshes,
+            "rebuild_errors": self.rebuild_errors,
+        }
+
+
+# Global lock metrics
+_lock_metrics = LockMetrics()
+
+
+def get_lock_metrics() -> LockMetrics:
+    """Return the global lock metrics instance."""
+    return _lock_metrics
+
+
+async def _acquire_lock(
+    client: redis.Redis,
+    lock_key: str,
+    lock_timeout: int,
+) -> Optional[str]:
+    """Acquire a distributed lock with a unique owner token.
+
+    Uses SET NX EX with a unique value so only the owner can release it.
+
+    Args:
+        client: Redis client
+        lock_key: Key to use for the lock
+        lock_timeout: Lock auto-expiration in seconds
+
+    Returns:
+        Lock token (str) if acquired, None if not
+    """
+    token = str(uuid.uuid4())
+    acquired = await client.set(lock_key, token, nx=True, ex=lock_timeout)
+    return token if acquired else None
+
+
+async def _release_lock(
+    client: redis.Redis,
+    lock_key: str,
+    token: str,
+) -> bool:
+    """Release a distributed lock only if we own it.
+
+    Uses a Lua script to atomically check-and-delete to prevent releasing
+    a lock that was acquired by another process after ours expired.
+
+    Args:
+        client: Redis client
+        lock_key: Key of the lock
+        token: The token returned by _acquire_lock
+
+    Returns:
+        True if the lock was released, False if it was already gone/owned by another
+    """
+    result = await client.eval(_RELEASE_LOCK_SCRIPT, 1, lock_key, token)
+    return result == 1
+
+
+async def _get_with_ttl(key: str) -> tuple[Optional[Any], Optional[int]]:
+    """Get value and remaining TTL from cache.
+
+    Args:
+        key: Cache key
+
+    Returns:
+        Tuple of (value_or_None, ttl_seconds_or_None)
+    """
+    try:
+        client = await get_redis()
+        pipe = client.pipeline(transaction=False)
+        pipe.get(key)
+        pipe.ttl(key)
+        results = await pipe.execute()
+
+        raw_value, ttl = results[0], results[1]
+        if raw_value is not None:
+            return json.loads(raw_value), max(ttl, 0)
+        return None, None
+    except Exception as e:
+        logger.warning(f"Cache get_with_ttl error for key {key}: {str(e)}")
+        return None, None
+
+
+async def _set_stale(key: str, value: Any, stale_ttl: int) -> None:
+    """Store a stale copy of data to serve while rebuilding.
+
+    Args:
+        key: Original cache key (stale suffix is added automatically)
+        value: Data to store as stale fallback
+        stale_ttl: How long the stale copy should live (usually 2x normal TTL)
+    """
+    try:
+        client = await get_redis()
+        stale_key = f"{key}{_STALE_SUFFIX}"
+        serialized = json.dumps(value, default=_json_serializer)
+        await client.setex(stale_key, stale_ttl, serialized)
+    except Exception as e:
+        logger.debug(f"Failed to set stale value for {key}: {str(e)}")
+
+
+async def _get_stale(key: str) -> Optional[Any]:
+    """Retrieve stale cached data for serving while rebuilding.
+
+    Args:
+        key: Original cache key (stale suffix is added automatically)
+
+    Returns:
+        Stale cached data if available, None otherwise
+    """
+    try:
+        client = await get_redis()
+        stale_key = f"{key}{_STALE_SUFFIX}"
+        value = await client.get(stale_key)
+        if value:
+            return json.loads(value)
+        return None
+    except Exception as e:
+        logger.debug(f"Failed to get stale value for {key}: {str(e)}")
+        return None
 
 
 async def get_cached_with_lock(
@@ -234,11 +387,22 @@ async def get_cached_with_lock(
     lock_timeout: int = DEFAULT_LOCK_TIMEOUT,
     lock_retry_delay: float = DEFAULT_LOCK_RETRY_DELAY,
     lock_max_retries: int = DEFAULT_LOCK_MAX_RETRIES,
+    stale_while_revalidate: bool = True,
+    early_refresh_fraction: float = DEFAULT_EARLY_REFRESH_FRACTION,
 ) -> Optional[Any]:
     """Get value from cache with stampede protection.
 
     Uses a distributed lock to prevent multiple concurrent requests from
     regenerating the same cached data simultaneously (thundering herd problem).
+
+    Features:
+        - **Owned locks**: Each lock has a unique token so only the holder can
+          release it (prevents accidental release after timeout).
+        - **Stale-while-revalidate**: When a cache miss occurs, serves the
+          previous stale value to waiters while exactly one request rebuilds.
+        - **Early refresh**: Proactively triggers a background rebuild when
+          remaining TTL drops below a threshold, so the cache never fully
+          expires under load.
 
     Args:
         key: Cache key to retrieve/store
@@ -247,62 +411,131 @@ async def get_cached_with_lock(
         lock_timeout: Lock expiration in seconds (default: 30)
         lock_retry_delay: Delay between retries in seconds (default: 0.1)
         lock_max_retries: Maximum number of retries while waiting (default: 50)
+        stale_while_revalidate: Serve stale data while rebuilding (default: True)
+        early_refresh_fraction: Trigger refresh when this fraction of TTL remains
+            (default: 0.2 = refresh at 20% remaining TTL)
 
     Returns:
         Cached or freshly generated value, or None on error
     """
-    # Try to get from cache first
-    cached = await get_cached(key)
-    if cached is not None:
-        return cached
+    global _lock_metrics
 
-    # Cache miss - try to acquire lock for regeneration
+    # --- Check cache (with early refresh detection) ---
+    cached_value, remaining_ttl = await _get_with_ttl(key)
+    if cached_value is not None:
+        # Check if we should proactively refresh (early refresh)
+        ttl_threshold = int(ttl_seconds * early_refresh_fraction)
+        if remaining_ttl is not None and remaining_ttl <= ttl_threshold and remaining_ttl > 0:
+            # Trigger background refresh — don't block the current request
+            _lock_metrics.early_refreshes += 1
+            asyncio.ensure_future(
+                _background_refresh(key, fetch_func, ttl_seconds, lock_timeout,
+                                    stale_while_revalidate)
+            )
+        return cached_value
+
+    # --- Cache miss — try to acquire lock for rebuild ---
     client = await get_redis()
     lock_key = f"{key}:lock"
-    lock_acquired = False
+    token = await _acquire_lock(client, lock_key, lock_timeout)
 
-    try:
-        # Try to acquire distributed lock (atomic SET NX with expiration)
-        lock_acquired = await client.set(
-            lock_key, "1", nx=True, ex=lock_timeout
-        )
-
-        if not lock_acquired:
-            # Another process is generating the cache; wait and retry from cache
-            logger.debug(f"Lock not acquired for {key}, waiting for cache population")
-            for _ in range(lock_max_retries):
-                await asyncio.sleep(lock_retry_delay)
-                cached = await get_cached(key)
-                if cached is not None:
-                    return cached
-
-            # Still no cache after waiting - generate anyway to avoid failure
-            logger.warning(f"Cache still empty after waiting for {key}, generating data")
-
-        # Generate the data
-        data = await fetch_func()
-
-        # Save to cache
-        await set_cached(key, data, ttl_seconds)
-
-        return data
-
-    except Exception as e:
-        logger.warning(f"Error in get_cached_with_lock for {key}: {str(e)}")
-        # On error, try to generate data without caching
+    if token is not None:
+        # We won the lock — we are the single rebuilder
+        _lock_metrics.locks_acquired += 1
         try:
-            return await fetch_func()
-        except Exception as fetch_error:
-            logger.error(f"Failed to fetch data for {key}: {str(fetch_error)}")
-            return None
+            data = await fetch_func()
+            await set_cached(key, data, ttl_seconds)
 
-    finally:
-        # Release the lock if we acquired it
-        if lock_acquired:
+            # Store a stale copy for future stampede protection
+            if stale_while_revalidate:
+                await _set_stale(key, data, ttl_seconds * 2)
+
+            return data
+
+        except Exception as e:
+            _lock_metrics.rebuild_errors += 1
+            logger.warning(f"Error rebuilding cache for {key}: {str(e)}")
+            # Try to serve stale if available
+            if stale_while_revalidate:
+                stale = await _get_stale(key)
+                if stale is not None:
+                    _lock_metrics.stale_serves += 1
+                    return stale
+            # Last resort: call fetch_func without caching
             try:
-                await client.delete(lock_key)
+                return await fetch_func()
+            except Exception as fetch_error:
+                logger.error(f"Failed to fetch data for {key}: {str(fetch_error)}")
+                return None
+        finally:
+            try:
+                await _release_lock(client, lock_key, token)
             except Exception as e:
                 logger.warning(f"Failed to release lock for {key}: {str(e)}")
+    else:
+        # Another process holds the lock — wait for cache or serve stale
+        _lock_metrics.locks_waited += 1
+        logger.debug(f"Lock not acquired for {key}, waiting for cache population")
+
+        # Immediately try stale value first
+        if stale_while_revalidate:
+            stale = await _get_stale(key)
+            if stale is not None:
+                _lock_metrics.stale_serves += 1
+                return stale
+
+        # No stale available — poll for the fresh value
+        for _ in range(lock_max_retries):
+            await asyncio.sleep(lock_retry_delay)
+            cached = await get_cached(key)
+            if cached is not None:
+                return cached
+
+        # Timed out waiting — generate data ourselves as fallback
+        _lock_metrics.locks_timed_out += 1
+        logger.warning(f"Cache still empty after waiting for {key}, generating data")
+        try:
+            data = await fetch_func()
+            await set_cached(key, data, ttl_seconds)
+            return data
+        except Exception as e:
+            logger.error(f"Fallback fetch failed for {key}: {str(e)}")
+            return None
+
+
+async def _background_refresh(
+    key: str,
+    fetch_func: Callable[[], Any],
+    ttl_seconds: int,
+    lock_timeout: int,
+    stale_while_revalidate: bool,
+) -> None:
+    """Background task that refreshes a cache entry before it expires.
+
+    Only one process will perform the refresh thanks to locking. Others
+    that see the low TTL will skip the refresh if the lock is already held.
+    """
+    client = await get_redis()
+    lock_key = f"{key}:lock"
+
+    token = await _acquire_lock(client, lock_key, lock_timeout)
+    if token is None:
+        # Another process is already refreshing
+        return
+
+    try:
+        data = await fetch_func()
+        await set_cached(key, data, ttl_seconds)
+        if stale_while_revalidate:
+            await _set_stale(key, data, ttl_seconds * 2)
+        logger.debug(f"Background refresh completed for {key}")
+    except Exception as e:
+        logger.warning(f"Background refresh failed for {key}: {str(e)}")
+    finally:
+        try:
+            await _release_lock(client, lock_key, token)
+        except Exception:
+            pass
 
 
 # =============================================================================
