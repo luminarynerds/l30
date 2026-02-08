@@ -8,6 +8,7 @@
  * - Reset getting started checklist
  */
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   RotateCcw,
   Lightbulb,
@@ -15,8 +16,10 @@ import {
   CheckCircle,
   HelpCircle,
   AlertTriangle,
+  PlayCircle,
 } from 'lucide-react';
 import { useOnboarding } from '../../contexts/OnboardingContext';
+import api from '@/api/client';
 import clsx from 'clsx';
 
 interface OnboardingSettingsProps {
@@ -39,10 +42,21 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
     resetTooltips,
   } = useOnboarding();
 
+  const navigate = useNavigate();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   const completedChecklistItems = checklistItems.filter(item => item.completed).length;
   const hasStartedWelcome = welcomeWizardCompleted || welcomeWizardSkipped;
+
+  const handleRedoSetup = async () => {
+    try {
+      await api.post('/api/v1/patrons/me/onboarding/reset');
+    } catch {
+      // Continue even if server reset fails
+    }
+    resetAllOnboarding();
+    navigate('/onboarding/welcome');
+  };
 
   return (
     <div className={clsx('space-y-6', className)}>
@@ -202,6 +216,30 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                 Reset checklist
               </button>
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Redo Setup Wizard Section */}
+      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+        <div className="flex items-start gap-4">
+          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
+            <PlayCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+              Redo Setup
+            </h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+              Re-run the setup wizard to update your reading preferences, home branch, and get a fresh tour of the library.
+            </p>
+            <button
+              onClick={handleRedoSetup}
+              className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            >
+              <PlayCircle className="w-4 h-4" />
+              Redo setup wizard
+            </button>
           </div>
         </div>
       </div>

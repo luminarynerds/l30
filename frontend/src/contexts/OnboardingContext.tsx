@@ -105,6 +105,9 @@ interface OnboardingContextType extends OnboardingState {
   // Full reset
   resetAllOnboarding: () => void;
 
+  // Patron onboarding flow — should the wizard redirect be triggered?
+  shouldShowPatronOnboarding: boolean;
+
   // Loading state
   isLoading: boolean;
 }
@@ -162,7 +165,14 @@ export function OnboardingProvider({ children }: { children: ReactNode }): React
   // Sync with user data when authenticated
   useEffect(() => {
     if (isAuthenticated && user) {
-      // If user has completed onboarding on server, sync that
+      // If user has completed onboarding on server, sync local state
+      if (user.onboarding_completed_at) {
+        setState(prev => ({
+          ...prev,
+          welcomeWizardCompleted: true,
+          showWelcomeWizard: false,
+        }));
+      }
       setIsLoading(false);
     } else {
       setIsLoading(false);
@@ -272,6 +282,16 @@ export function OnboardingProvider({ children }: { children: ReactNode }): React
     setState(freshState);
   }, []);
 
+  // Determine if patron onboarding flow should be triggered:
+  // Show on first login after account creation, or if patron has never completed onboarding
+  const shouldShowPatronOnboarding =
+    isAuthenticated &&
+    !!user &&
+    !state.welcomeWizardCompleted &&
+    !state.welcomeWizardSkipped &&
+    !user.onboarding_completed_at &&
+    (user.role === 'PATRON' || user.role === 'CHILD');
+
   const value: OnboardingContextType = {
     ...state,
     completeWelcomeWizard,
@@ -286,6 +306,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }): React
     dismissChecklist,
     resetChecklist,
     resetAllOnboarding,
+    shouldShowPatronOnboarding,
     isLoading,
   };
 

@@ -1,0 +1,197 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import {
+  MapPin, Clock, Calendar, ArrowRight, ArrowLeft,
+  Check, Building2,
+} from 'lucide-react'
+import api from '@/api/client'
+
+interface Branch {
+  id: number
+  name: string
+  short_name?: string
+  address_line1?: string
+  city?: string
+  state?: string
+  zip_code?: string
+  phone?: string
+  latitude?: number
+  longitude?: number
+  is_ada_accessible?: boolean
+  has_meeting_rooms?: boolean
+  has_makerspace?: boolean
+  has_self_checkout?: boolean
+}
+
+export default function BranchPage(): React.ReactElement {
+  const navigate = useNavigate()
+  const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const { data: branchesData, isLoading } = useQuery({
+    queryKey: ['branches'],
+    queryFn: () => api.get('/api/v1/branches') as Promise<{ data: Branch[] }>,
+  })
+
+  const branches: Branch[] = branchesData?.data ?? (Array.isArray(branchesData) ? branchesData as Branch[] : [])
+
+  const handleContinue = async () => {
+    if (!selectedBranchId) return
+    setSaving(true)
+    try {
+      await api.patch('/api/v1/patrons/me/home-branch', { branch_id: selectedBranchId })
+    } catch {
+      // Continue even if save fails
+    }
+    setSaving(false)
+    navigate('/onboarding/tour')
+  }
+
+  const handleSkip = async () => {
+    try {
+      await api.post('/api/v1/patrons/me/onboarding/skip', { current_step: 3 })
+    } catch {
+      // ignore
+    }
+    navigate('/')
+  }
+
+  return (
+    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
+        {/* Header */}
+        <div className="text-center space-y-2">
+          <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            Which branch is closest to you?
+          </h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            Set your home branch for pickup locations and local events.
+          </p>
+        </div>
+
+        {/* Branch list */}
+        <div className="space-y-3">
+          {isLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-28 bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse" />
+              ))}
+            </div>
+          ) : branches.length === 0 ? (
+            <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/60">
+              <Building2 className="w-12 h-12 mx-auto mb-3 opacity-40" />
+              <p>No branches found. You can set this later in your account settings.</p>
+            </div>
+          ) : (
+            branches.map((branch) => {
+              const selected = selectedBranchId === branch.id
+              return (
+                <button
+                  key={branch.id}
+                  onClick={() => setSelectedBranchId(branch.id)}
+                  className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
+                    selected
+                      ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
+                      : 'border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                  }`}
+                  aria-pressed={selected}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${
+                      selected ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-lsc-brown'
+                    }`}>
+                      {selected
+                        ? <Check className="w-5 h-5" aria-hidden="true" />
+                        : <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                      }
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className={`font-serif font-semibold ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+                        {branch.name}
+                      </h3>
+                      {branch.address_line1 && (
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                          {branch.address_line1}{branch.city ? `, ${branch.city}` : ''}{branch.state ? `, ${branch.state}` : ''} {branch.zip_code || ''}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        {branch.phone && (
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-3 h-3" aria-hidden="true" />
+                            {branch.phone}
+                          </span>
+                        )}
+                        {branch.is_ada_accessible && (
+                          <span className="bg-sage-100 dark:bg-sage-900 text-sage-700 dark:text-sage-300 px-1.5 py-0.5 rounded">
+                            ADA Accessible
+                          </span>
+                        )}
+                        {branch.has_makerspace && (
+                          <span className="bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300 px-1.5 py-0.5 rounded">
+                            Makerspace
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              )
+            })
+          )}
+        </div>
+
+        {/* Upcoming events placeholder */}
+        {selectedBranchId && (
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-2 mb-2">
+              <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream">
+                Upcoming at this branch
+              </h3>
+            </div>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              Check out events and programs at your branch after setup!
+            </p>
+          </div>
+        )}
+
+        {/* Navigation */}
+        <div className="flex items-center justify-between pt-4">
+          <button
+            onClick={() => navigate('/onboarding/preferences')}
+            className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            Back
+          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleSkip}
+              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors underline"
+            >
+              Skip to homepage
+            </button>
+            <button
+              onClick={handleContinue}
+              disabled={!selectedBranchId || saving}
+              className="flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-5 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+            >
+              {saving ? 'Saving...' : 'Continue'}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Progress dots */}
+        <div className="flex items-center justify-center gap-2" aria-label="Step 3 of 5">
+          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
+          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
+          <div className="w-2.5 h-2.5 rounded-full bg-lsc-orange" />
+          <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
+          <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
+        </div>
+      </div>
+    </div>
+  )
+}
