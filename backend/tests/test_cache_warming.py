@@ -127,6 +127,8 @@ class TestCacheWarmingService:
              patch('app.services.cache_warming_service._warm_system_settings') as mock_settings, \
              patch('app.services.cache_warming_service._warm_branding_config') as mock_branding, \
              patch('app.services.cache_warming_service._warm_popular_catalog_items') as mock_catalog, \
+             patch('app.services.cache_warming_service._warm_popular_authors') as mock_authors, \
+             patch('app.services.cache_warming_service._warm_catalog_search_suggestions') as mock_search, \
              patch('app.services.cache_warming_service._warm_recommendation_service') as mock_recs:
 
             from app.services.cache_warming_service import CacheWarmingResult
@@ -137,6 +139,8 @@ class TestCacheWarmingService:
             mock_settings.return_value = CacheWarmingResult("system_settings", True, 2, 5.0)
             mock_branding.return_value = CacheWarmingResult("branding_config", True, 1, 1.0)
             mock_catalog.return_value = CacheWarmingResult("popular_catalog_items", True, 50, 100.0)
+            mock_authors.return_value = CacheWarmingResult("popular_authors", True, 20, 30.0)
+            mock_search.return_value = CacheWarmingResult("search_suggestions", True, 15, 25.0)
             mock_recs.return_value = CacheWarmingResult("recommendations", True, 10, 200.0)
 
             status = await warm_caches(
@@ -145,7 +149,7 @@ class TestCacheWarmingService:
             )
 
             assert status.is_warm is True
-            assert len(status.results) == 6
+            assert len(status.results) == 8
             assert all(r.success for r in status.results)
 
 
@@ -426,6 +430,8 @@ class TestCacheWarmingGracefulDegradation:
              patch('app.services.cache_warming_service._warm_system_settings') as mock_settings, \
              patch('app.services.cache_warming_service._warm_branding_config') as mock_branding, \
              patch('app.services.cache_warming_service._warm_popular_catalog_items') as mock_catalog, \
+             patch('app.services.cache_warming_service._warm_popular_authors') as mock_authors, \
+             patch('app.services.cache_warming_service._warm_catalog_search_suggestions') as mock_search, \
              patch('app.services.cache_warming_service._warm_recommendation_service') as mock_recs:
 
             # Redis succeeds
@@ -439,6 +445,8 @@ class TestCacheWarmingGracefulDegradation:
             # Others succeed
             mock_branding.return_value = CacheWarmingResult("branding_config", True, 1, 1.0)
             mock_catalog.return_value = CacheWarmingResult("popular_catalog_items", True, 50, 100.0)
+            mock_authors.return_value = CacheWarmingResult("popular_authors", True, 20, 30.0)
+            mock_search.return_value = CacheWarmingResult("search_suggestions", True, 15, 25.0)
             mock_recs.return_value = CacheWarmingResult("recommendations", True, 10, 200.0)
 
             status = await warm_caches()

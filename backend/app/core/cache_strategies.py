@@ -1,14 +1,16 @@
 """
 Domain-specific Redis caching strategies for LSC Library System.
 
-Provides tiered TTL caching, write-through invalidation, and cache warming
-for the library's 200+ business domains across 39+ PostgreSQL tables.
+Provides tiered TTL caching, write-through invalidation, cascade
+invalidation, and cache warming for the library's 200+ business
+domains across 39+ PostgreSQL tables.
 
 Key Design Principles:
 - Short TTL for volatile data (checkouts, holds, fines) — 30-60s
 - Medium TTL for semi-stable data (catalog, patron profiles) — 5-15min
 - Long TTL for reference data (branches, policies, schedules) — 1-24hr
 - Write-through invalidation on mutations
+- Cascade invalidation via dependency graph
 - Stampede protection via distributed locks (existing in cache.py)
 
 Redis Key Namespace Strategy:
@@ -19,7 +21,7 @@ Redis Key Namespace Strategy:
 
 import logging
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Set
 
 from .cache import (
     get_cached,
@@ -439,6 +441,7 @@ async def handle_mutation_invalidation(
     Invalidate caches based on a database mutation.
 
     Call this after INSERT/UPDATE/DELETE operations on tracked tables.
+    Automatically triggers cascade invalidation for dependent cache domains.
 
     Args:
         table: Table name (e.g., "checkouts")
@@ -446,7 +449,7 @@ async def handle_mutation_invalidation(
         row_data: Dictionary with column values (at minimum: id, user_id, item_id)
 
     Returns:
-        Number of cache keys invalidated
+        Number of cache keys invalidated (including cascaded)
     """
     table_rules = INVALIDATION_MAP.get(table, {})
     patterns = table_rules.get(operation, [])
@@ -466,12 +469,183 @@ async def handle_mutation_invalidation(
             count = await invalidate_cache(resolved)
             total_invalidated += count
 
+    # Cascade invalidation for dependent domains
+    cascade_count = await cascade_invalidate_for_table(table, row_data)
+    total_invalidated += cascade_count
+
     if total_invalidated > 0:
         logger.debug(
-            f"Cache invalidation: {table}.{operation} cleared {total_invalidated} keys"
+            f"Cache invalidation: {table}.{operation} cleared {total_invalidated} keys "
+            f"({cascade_count} from cascade)"
         )
 
     return total_invalidated
+
+
+# ---------------------------------------------------------------------------
+# Cascade Invalidation
+# ---------------------------------------------------------------------------
+
+# Dependency graph: when the SOURCE domain is invalidated, the DEPENDENT
+# domains must also be invalidated. Each entry maps a cache domain prefix
+# to the list of dependent domain patterns that should also be cleared.
+#
+# Example: invalidating a catalog item should also invalidate search results
+# that may contain that item, and recommendation feeds that reference it.
+
+CASCADE_DEPENDENCIES: Dict[str, List[str]] = {
+    # When a catalog item changes, search/browse results and recommendations
+    # that reference it become stale.
+    "lsc:catalog:item": [
+        "lsc:catalog:search:*",
+        "lsc:catalog:browse:*",
+        "lsc:catalog:newarrivals:*",
+        "lsc:indie:discovery:*",
+    ],
+    # When availability changes, hold queues and catalog listings are affected.
+    "lsc:catalog:avail": [
+        "lsc:circ:holdqueue:*",
+    ],
+    # When a patron's checkouts change, their activity feed and fines may change.
+    "lsc:patron:checkouts": [
+        "lsc:patron:activity:*",
+        "lsc:patron:fines:*",
+        "lsc:circ:overdue_count:*",
+    ],
+    # When holds change, availability and hold queues need refresh.
+    "lsc:patron:holds": [
+        "lsc:catalog:avail:*",
+        "lsc:circ:holdqueue:*",
+    ],
+    # When fines change, patron profile summaries may need refresh.
+    "lsc:patron:fines": [
+        "lsc:patron:profile:*",
+    ],
+    # When branch info changes, schedules and list also change.
+    "lsc:branch:info": [
+        "lsc:branch:hours:*",
+        "lsc:branch:list",
+    ],
+    # When a reading log entry is added, leaderboards update.
+    "lsc:patron:reading": [
+        "lsc:reading:leaderboard:*",
+    ],
+    # When an indie ebook changes, discovery feeds and recommendations update.
+    "lsc:indie:ebook": [
+        "lsc:indie:discovery:*",
+        "lsc:indie:recs:*",
+    ],
+    # When fine policies change, patron fine calculations may differ.
+    "lsc:ref:finepolicies": [
+        "lsc:patron:fines:*",
+    ],
+    # When report data is invalidated, daily stats may also be stale.
+    "lsc:report": [
+        "lsc:report:daily:*",
+    ],
+}
+
+# Maps database table names to the cache domain prefixes they affect.
+# Used by handle_mutation_invalidation to trigger cascade invalidation.
+TABLE_TO_CACHE_DOMAINS: Dict[str, List[str]] = {
+    "catalog_items": ["lsc:catalog:item"],
+    "checkouts": ["lsc:patron:checkouts", "lsc:catalog:avail"],
+    "holds": ["lsc:patron:holds", "lsc:catalog:avail"],
+    "fines": ["lsc:patron:fines"],
+    "users": ["lsc:patron:profile"],
+    "branches": ["lsc:branch:info"],
+    "fine_policies": ["lsc:ref:finepolicies"],
+    "reading_logs": ["lsc:patron:reading"],
+}
+
+# Maximum cascade depth to prevent infinite loops
+MAX_CASCADE_DEPTH = 3
+
+
+async def cascade_invalidate(
+    domain_prefix: str,
+    _visited: Optional[Set[str]] = None,
+    _depth: int = 0,
+) -> int:
+    """Invalidate a cache domain and all its dependents recursively.
+
+    Walks the CASCADE_DEPENDENCIES graph to find all downstream domains
+    that depend on the invalidated domain and clears them too.
+
+    Args:
+        domain_prefix: Cache domain prefix (e.g., "lsc:catalog:item")
+        _visited: Internal set to track already-invalidated domains (cycle prevention)
+        _depth: Internal depth counter (prevents runaway cascades)
+
+    Returns:
+        Number of cache keys invalidated across all cascaded domains
+    """
+    if _visited is None:
+        _visited = set()
+
+    # Depth limit and cycle prevention
+    if _depth >= MAX_CASCADE_DEPTH or domain_prefix in _visited:
+        return 0
+
+    _visited.add(domain_prefix)
+
+    dependents = CASCADE_DEPENDENCIES.get(domain_prefix, [])
+    if not dependents:
+        return 0
+
+    total = 0
+    for dep_pattern in dependents:
+        # Extract the domain prefix from the pattern for recursion
+        dep_domain = dep_pattern.rstrip(":*")
+
+        if dep_domain in _visited:
+            continue
+
+        # Invalidate matching keys
+        count = await invalidate_cache(dep_pattern)
+        total += count
+
+        # Recurse into dependents of this dependent
+        cascade_count = await cascade_invalidate(dep_domain, _visited, _depth + 1)
+        total += cascade_count
+
+    if total > 0:
+        logger.debug(
+            f"Cascade invalidation from {domain_prefix}: cleared {total} dependent keys "
+            f"(depth={_depth})"
+        )
+
+    return total
+
+
+async def cascade_invalidate_for_table(
+    table: str,
+    row_data: Dict[str, Any],
+) -> int:
+    """Trigger cascade invalidation for all cache domains affected by a table mutation.
+
+    Args:
+        table: Database table name
+        row_data: Row data from the mutation (used for logging)
+
+    Returns:
+        Number of cascaded cache keys invalidated
+    """
+    domains = TABLE_TO_CACHE_DOMAINS.get(table, [])
+    if not domains:
+        return 0
+
+    total = 0
+    for domain in domains:
+        count = await cascade_invalidate(domain)
+        total += count
+
+    return total
+
+
+def get_cascade_dependencies() -> Dict[str, List[str]]:
+    """Return the cascade dependency graph (useful for debugging/monitoring)."""
+    return dict(CASCADE_DEPENDENCIES)
 
 
 # Global strategy instance
