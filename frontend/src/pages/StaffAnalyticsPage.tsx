@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffShell } from "../components/shells"
 import {
   Loader2,
   RefreshCw,
@@ -1183,68 +1183,47 @@ export default function StaffAnalyticsPage(): React.ReactElement {
     { id: "collection" as const, label: "Collection", icon: BookOpen },
   ]
 
-  if (authLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
-      </div>
-    )
-  }
-
-  if (!user || user.role === "PATRON") {
-    return <></>
-  }
-
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="reports" />
-
-        <section className="flex-1 min-w-0 space-y-6">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                Analytics Dashboard
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                Comprehensive library analytics and reporting
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => navigate("/admin/analytics/sharing")}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
-                title="View Social Sharing Analytics"
-              >
-                <Share2 className="w-4 h-4" aria-hidden="true" />
-                Sharing
-              </button>
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
-                  showFilters
-                    ? "bg-lsc-orange text-white"
-                    : "text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
-                }`}
-              >
-                <Filter className="w-4 h-4" aria-hidden="true" />
-                Filters
-                {showFilters ? (
-                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                )}
-              </button>
-              <button
-                onClick={handleExport}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
-              >
-                <Download className="w-4 h-4" aria-hidden="true" />
-                Export
-              </button>
-            </div>
-          </div>
+    <StaffShell
+      activeTab="reports"
+      title="Analytics Dashboard"
+      subtitle="Comprehensive library analytics and reporting"
+      actions={
+        <>
+          <button
+            onClick={() => navigate("/admin/analytics/sharing")}
+            className="flex items-center gap-2 px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+            title="View Social Sharing Analytics"
+          >
+            <Share2 className="w-4 h-4" aria-hidden="true" />
+            Sharing
+          </button>
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
+              showFilters
+                ? "bg-lsc-orange text-white"
+                : "text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
+            }`}
+          >
+            <Filter className="w-4 h-4" aria-hidden="true" />
+            Filters
+            {showFilters ? (
+              <ChevronUp className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
+          <button
+            onClick={handleExport}
+            className="flex items-center gap-2 px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            Export
+          </button>
+        </>
+      }
+    >
 
           {/* Filters Panel */}
           {showFilters && (
@@ -1333,8 +1312,6 @@ export default function StaffAnalyticsPage(): React.ReactElement {
               <CollectionTab token={token} dateRange={dateRange} />
             )}
           </div>
-        </section>
-      </div>
-    </div>
+    </StaffShell>
   )
 }
