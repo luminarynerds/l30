@@ -1,6 +1,5 @@
 """
 Lifecycle tracking models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 ItemLifecycleEvent
 """
 
@@ -8,9 +7,15 @@ import enum
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import Column, DateTime
-from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Enum as SQLEnum,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -20,7 +25,6 @@ from app.core.database import Base
 
 class LifecycleEventType(str, enum.Enum):
     """Types of lifecycle events for items"""
-
     # Acquisition events
     ORDERED = "ordered"
     RECEIVED = "received"
@@ -74,16 +78,12 @@ class ItemLifecycleEvent(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Reference to the item copy
-    item_copy_id = Column(
-        Integer, ForeignKey("item_copies.id"), nullable=False, index=True
-    )
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id"), nullable=False, index=True)
 
     # Event type
     event_type = Column(
-        SQLEnum(
-            LifecycleEventType, name="lifecycle_event_type_enum", native_enum=False
-        nullable=False,
-        index=True,
+        SQLEnum(LifecycleEventType, name='lifecycle_event_type_enum', native_enum=False),
+        index=True
     )
 
     # Event description
@@ -105,8 +105,8 @@ class ItemLifecycleEvent(Base):
     related_audit_id = Column(Integer, ForeignKey("inventory_audits.id"))
     related_weeding_id = Column(Integer, ForeignKey("weeding_candidates.id"))
 
-    # Timestamps, server_default=func.now(), nullable=False, index=True
-    ), onupdate=func.now())
+    # Timestamp
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
 
     # Relationships
     item_copy = relationship("ItemCopy")

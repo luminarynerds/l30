@@ -1,11 +1,8 @@
-from enum import Enum
-
-from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
-                        Text)
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-
+from sqlalchemy.orm import relationship
+from enum import Enum
 from ...core.database import Base
 
 
@@ -32,19 +29,7 @@ class BoardDocument(Base):
     __tablename__ = "board_documents"
 
     id = Column(Integer, primary_key=True, index=True)
-    meeting_id = Column(
-        Integer,
-        ForeignKey("board_meetings.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True,
-    )
-    # Committee document support
-    committee_id = Column(
-        Integer,
-        ForeignKey("board_committees.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True,
-    )
+    meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="SET NULL"), nullable=True, index=True)
     document_type = Column(String(30), nullable=False, index=True)
 
     title = Column(String(500), nullable=False)
@@ -76,8 +61,7 @@ class BoardDocument(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    meeting = relationship("BoardMeeting", back_populates="documents", foreign_keys=[meeting_id])
-    committee = relationship("Committee", back_populates="documents", foreign_keys=[committee_id])
+    meeting = relationship("BoardMeeting", back_populates="documents")
     previous_version = relationship("BoardDocument", remote_side=[id])
     created_by = relationship("User", foreign_keys=[created_by_id])
     published_by = relationship("User", foreign_keys=[published_by_id])

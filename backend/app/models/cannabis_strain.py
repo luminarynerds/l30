@@ -1,6 +1,5 @@
 """
 Cannabis Strain Information and Education Resource Models.
-from app.models.mixins import TimestampMixin
 
 This module provides models for a comprehensive cannabis information resource
 operating in a legal jurisdiction. It emphasizes education, harm reduction,
@@ -194,7 +193,6 @@ class CannabisStrain(Base):
     # Classification
     strain_type = Column(
         SQLEnum(StrainType, name="straintype", create_type=False),
-        nullable=False,
         index=True
     )
 
@@ -221,7 +219,6 @@ class CannabisStrain(Base):
     # Cultivation information (where legal)
     grow_difficulty = Column(
         SQLEnum(GrowDifficulty, name="growdifficulty", create_type=False),
-        nullable=True
     )
     flowering_time_min = Column(Integer, nullable=True)  # Days
     flowering_time_max = Column(Integer, nullable=True)  # Days
@@ -253,7 +250,9 @@ class CannabisStrain(Base):
     is_verified = Column(Boolean, default=False)  # Staff-verified information
     is_published = Column(Boolean, default=True)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
-    verified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now()), onupdate=func.now())
+    verified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     verified_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -319,7 +318,6 @@ class TerpeneProfile(Base):
     strain_id = Column(
         Integer,
         ForeignKey("cannabis_strains.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -332,7 +330,10 @@ class TerpeneProfile(Base):
     effects = Column(JSONB, default=[])  # Effects associated with this terpene
     aroma = Column(String(200), nullable=True)  # Aroma description
     also_found_in = Column(JSONB, default=[])  # Other plants containing this terpene
-    potential_benefits = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    potential_benefits = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     strain = relationship("CannabisStrain", back_populates="terpene_profiles")
@@ -375,7 +376,10 @@ class TerpeneEducation(Base):
 
     # Images
     molecular_structure_url = Column(String(500), nullable=True)
-    image_url = Column(String(500), nullable=True), server_default=func.now()), onupdate=func.now())
+    image_url = Column(String(500), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         UniqueConstraint("name", name="uq_terpene_education_name"),
@@ -405,12 +409,10 @@ class CannabisEducationResource(Base):
     # Content type and categorization
     resource_type = Column(
         SQLEnum(EducationResourceType, name="educationresourcetype", create_type=False),
-        nullable=False,
         index=True
     )
     topic = Column(
         SQLEnum(EducationTopic, name="educationtopic", create_type=False),
-        nullable=False,
         index=True
     )
     tags = Column(JSONB, default=[])
@@ -443,7 +445,9 @@ class CannabisEducationResource(Base):
     author_name = Column(String(200), nullable=True)
     source_attribution = Column(Text, nullable=True)
     last_reviewed_date = Column(Date, nullable=True)
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Analytics (anonymized)
     view_count = Column(Integer, default=0)
@@ -496,7 +500,9 @@ class MedicalConditionResource(Base):
     state_medical_program_url = Column(String(500), nullable=True)
     healthcare_provider_finder_url = Column(String(500), nullable=True)
 
-    is_published = Column(Boolean, default=False), server_default=func.now()), onupdate=func.now())
+    is_published = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 class DrugInteractionWarning(Base):
@@ -524,7 +530,10 @@ class DrugInteractionWarning(Base):
     consult_physician = Column(Boolean, default=True)
 
     # Research
-    research_references = Column(JSONB, default=[]), server_default=func.now()), onupdate=func.now())
+    research_references = Column(JSONB, default=[])
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 # ============================================================================
@@ -583,13 +592,11 @@ class StrainJournalEntry(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
     strain_id = Column(
         Integer,
         ForeignKey("cannabis_strains.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -597,7 +604,6 @@ class StrainJournalEntry(Base):
     consumption_date = Column(Date, nullable=False)
     consumption_method = Column(
         SQLEnum(ConsumptionMethod, name="consumptionmethod", create_type=False),
-        nullable=True
     )
     dosage = Column(String(100), nullable=True)  # e.g., "2 puffs", "10mg edible"
 
@@ -616,7 +622,9 @@ class StrainJournalEntry(Base):
     symptoms_after = Column(JSONB, default=[])
     symptom_relief_rating = Column(Integer, nullable=True)  # 1-5
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", backref="strain_journal_entries")
@@ -641,14 +649,16 @@ class PatronStrainList(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
     name = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
     list_type = Column(String(50), default="custom")  # "favorites", "want_to_try", "custom"
-    is_public = Column(Boolean, default=False)  # Can share with community, server_default=func.now()), onupdate=func.now())
+    is_public = Column(Boolean, default=False)  # Can share with community
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", backref="strain_lists")
@@ -668,13 +678,11 @@ class PatronStrainListItem(Base):
     list_id = Column(
         Integer,
         ForeignKey("patron_strain_lists.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
     strain_id = Column(
         Integer,
         ForeignKey("cannabis_strains.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -726,7 +734,9 @@ class PatronTolerancePreferences(Base):
 
     # Notes
     medical_goals = Column(Text, nullable=True)
-    recreational_preferences = Column(Text, nullable=True), server_default=func.now(), onupdate=func.now())
+    recreational_preferences = Column(Text, nullable=True)
+
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     user = relationship("User", backref="cannabis_preferences")
@@ -746,13 +756,11 @@ class ConsumptionLog(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
     strain_id = Column(
         Integer,
         ForeignKey("cannabis_strains.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -760,7 +768,6 @@ class ConsumptionLog(Base):
     consumed_at = Column(DateTime(timezone=True), server_default=func.now())
     consumption_method = Column(
         SQLEnum(ConsumptionMethod, name="consumptionmethod", create_type=False),
-        nullable=True
     )
     dosage = Column(String(100), nullable=True)
     product_name = Column(String(200), nullable=True)  # If not a tracked strain
@@ -792,13 +799,11 @@ class StrainReview(Base):
     strain_id = Column(
         Integer,
         ForeignKey("cannabis_strains.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -810,7 +815,6 @@ class StrainReview(Base):
     medical_benefits = Column(JSONB, default=[])
     consumption_method = Column(
         SQLEnum(ConsumptionMethod, name="consumptionmethod", create_type=False),
-        nullable=True
     )
 
     # Review content
@@ -835,33 +839,17 @@ class StrainReview(Base):
     helpful_count = Column(Integer, default=0)
     report_count = Column(Integer, default=0)
 
-    # Edit tracking
-    edited_at = Column(DateTime(timezone=True), nullable=True)  # When review was last edited
-    edited_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)  # User who made the edit
-    edit_count = Column(Integer, default=0)  # Total number of edits
-
-    # Deletion tracking (soft delete)
-    is_deleted = Column(Boolean, default=False, index=True)
-    deleted_at = Column(DateTime(timezone=True), nullable=True)
-    deleted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    deletion_reason = Column(String(500), nullable=True)
-
     # Metadata
-    is_anonymous = Column(Boolean, default=False)  # Hide username, server_default=func.now()), onupdate=func.now())
+    is_anonymous = Column(Boolean, default=False)  # Hide username
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     strain = relationship("CannabisStrain", back_populates="reviews")
     user = relationship("User", foreign_keys=[user_id], backref="strain_reviews")
     moderated_by = relationship("User", foreign_keys=[moderated_by_id])
-    edited_by = relationship("User", foreign_keys=[edited_by_id])
-    deleted_by = relationship("User", foreign_keys=[deleted_by_id])
     helpful_votes = relationship(
         "ReviewHelpfulVote",
-        back_populates="review",
-        cascade="all, delete-orphan"
-    )
-    edit_history = relationship(
-        "StrainReviewEditHistory",
         back_populates="review",
         cascade="all, delete-orphan"
     )
@@ -870,53 +858,6 @@ class StrainReview(Base):
         CheckConstraint("rating >= 1 AND rating <= 5", name="check_review_rating_range"),
         UniqueConstraint("strain_id", "user_id", name="uq_strain_user_review"),
     )
-
-
-class StrainReviewEditHistory(Base):
-    """
-    Track edit history for cannabis strain reviews.
-
-    Maintains a complete audit trail of changes to review content without
-    overwriting the original content, allowing staff to see what changed and when.
-    """
-
-    __tablename__ = "strain_review_edit_history"
-
-    id = Column(Integer, primary_key=True, index=True)
-    review_id = Column(
-        Integer,
-        ForeignKey("strain_reviews.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
-    )
-
-    # Original content before edit
-    title_before = Column(String(200), nullable=True)
-    review_text_before = Column(Text, nullable=True)
-    rating_before = Column(Integer, nullable=True)
-    effects_experienced_before = Column(JSONB, default=[])
-    medical_benefits_before = Column(JSONB, default=[])
-    pros_before = Column(JSONB, default=[])
-    cons_before = Column(JSONB, default=[])
-
-    # New content after edit
-    title_after = Column(String(200), nullable=True)
-    review_text_after = Column(Text, nullable=True)
-    rating_after = Column(Integer, nullable=True)
-    effects_experienced_after = Column(JSONB, default=[])
-    medical_benefits_after = Column(JSONB, default=[])
-    pros_after = Column(JSONB, default=[])
-    cons_after = Column(JSONB, default=[])
-
-    # Edit details
-    edited_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
-    edit_reason = Column(String(500), nullable=True)  # Why was it edited?
-
-    # Metadata, server_default=func.now())
-
-    # Relationships
-    review = relationship("StrainReview", back_populates="edit_history")
-    edited_by = relationship("User", foreign_keys=[edited_by_id])
 
 
 class ReviewHelpfulVote(Base):
@@ -928,15 +869,15 @@ class ReviewHelpfulVote(Base):
     review_id = Column(
         Integer,
         ForeignKey("strain_reviews.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
-    ), server_default=func.now())
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     review = relationship("StrainReview", back_populates="helpful_votes")
@@ -960,7 +901,6 @@ class DiscussionThread(Base):
     title = Column(String(300), nullable=False)
     category = Column(
         SQLEnum(DiscussionCategory, name="discussioncategory", create_type=False),
-        nullable=False,
         index=True
     )
 
@@ -969,7 +909,6 @@ class DiscussionThread(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -977,7 +916,6 @@ class DiscussionThread(Base):
     strain_id = Column(
         Integer,
         ForeignKey("cannabis_strains.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -998,7 +936,10 @@ class DiscussionThread(Base):
     # Engagement
     reply_count = Column(Integer, default=0)
     view_count = Column(Integer, default=0)
-    last_reply_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    last_reply_at = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="cannabis_discussions")
@@ -1020,13 +961,11 @@ class DiscussionReply(Base):
     thread_id = Column(
         Integer,
         ForeignKey("cannabis_discussion_threads.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -1034,7 +973,6 @@ class DiscussionReply(Base):
     parent_reply_id = Column(
         Integer,
         ForeignKey("cannabis_discussion_replies.id", ondelete="CASCADE"),
-        nullable=True,
         index=True
     )
 
@@ -1048,7 +986,10 @@ class DiscussionReply(Base):
 
     # Moderation
     moderated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    moderated_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    moderated_at = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     thread = relationship("DiscussionThread", back_populates="replies")
@@ -1071,7 +1012,6 @@ class StaffQAQuestion(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -1085,7 +1025,9 @@ class StaffQAQuestion(Base):
 
     # Status
     is_published = Column(Boolean, default=False)  # For FAQ
-    is_resolved = Column(Boolean, default=False), server_default=func.now())
+    is_resolved = Column(Boolean, default=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="cannabis_questions")
@@ -1108,7 +1050,6 @@ class CannabisEvent(Base):
 
     event_type = Column(
         SQLEnum(EventType, name="cannabiseventtype", create_type=False),
-        nullable=False,
         index=True
     )
 
@@ -1144,7 +1085,9 @@ class CannabisEvent(Base):
     cancellation_reason = Column(Text, nullable=True)
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User", backref="cannabis_events_created")
@@ -1164,13 +1107,11 @@ class CannabisEventRegistration(Base):
     event_id = Column(
         Integer,
         ForeignKey("cannabis_events.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -1206,7 +1147,6 @@ class DispensaryStrainLink(Base):
     strain_id = Column(
         Integer,
         ForeignKey("cannabis_strains.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -1222,7 +1162,10 @@ class DispensaryStrainLink(Base):
     # Status
     is_verified = Column(Boolean, default=False)
     last_verified_at = Column(DateTime(timezone=True), nullable=True)
-    is_active = Column(Boolean, default=True), server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Disclaimer
     disclaimer = Column(
@@ -1248,7 +1191,6 @@ class CannabisLibraryCatalogLink(Base):
     strain_id = Column(
         Integer,
         ForeignKey("cannabis_strains.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -1260,7 +1202,9 @@ class CannabisLibraryCatalogLink(Base):
 
     # Link context
     relevance_type = Column(String(100), nullable=False)  # "cultivation", "history", "cooking", "medical"
-    notes = Column(Text, nullable=True), server_default=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     strain = relationship("CannabisStrain", back_populates="catalog_links")
@@ -1297,7 +1241,10 @@ class ResearchReference(Base):
 
     # Status
     is_featured = Column(Boolean, default=False)
-    is_verified = Column(Boolean, default=False), server_default=func.now()), onupdate=func.now())
+    is_verified = Column(Boolean, default=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 class PartnerResource(Base):
@@ -1331,7 +1278,10 @@ class PartnerResource(Base):
 
     # Status
     is_verified = Column(Boolean, default=False)
-    is_active = Column(Boolean, default=True), server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 # ============================================================================
@@ -1374,7 +1324,9 @@ class ContentModerationQueue(Base):
     # Flags
     flag_count = Column(Integer, default=0)
     flag_reasons = Column(JSONB, default=[])
-    priority = Column(Integer, default=0)  # Higher = more urgent, server_default=func.now())
+    priority = Column(Integer, default=0)  # Higher = more urgent
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     assigned_to = relationship("User", foreign_keys=[assigned_to_id])
@@ -1394,7 +1346,6 @@ class ContentReport(Base):
     reporter_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -1411,7 +1362,9 @@ class ContentReport(Base):
     resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolution_action = Column(String(100), nullable=True)
-    resolution_notes = Column(Text, nullable=True), server_default=func.now())
+    resolution_notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     reporter = relationship("User", foreign_keys=[reporter_id])
@@ -1441,7 +1394,10 @@ class StaffTrainingResource(Base):
 
     # Status
     is_required = Column(Boolean, default=False)
-    is_published = Column(Boolean, default=True), server_default=func.now()), onupdate=func.now())
+    is_published = Column(Boolean, default=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 # ============================================================================

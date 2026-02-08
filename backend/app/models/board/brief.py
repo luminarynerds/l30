@@ -1,12 +1,9 @@
 """Board Meeting Brief model for AI-generated meeting summaries."""
-
-from enum import Enum
-
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, Integer, String, DateTime, Text, ForeignKey
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
-from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-
+from sqlalchemy.orm import relationship
+from enum import Enum
 from ...core.database import Base
 
 
@@ -21,12 +18,7 @@ class BoardMeetingBrief(Base):
     __tablename__ = "board_meeting_briefs"
 
     id = Column(Integer, primary_key=True, index=True)
-    meeting_id = Column(
-        Integer,
-        ForeignKey("board_meetings.id", ondelete="CASCADE"),
-        nullable=False,
-        unique=True,
-    )
+    meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="CASCADE"), nullable=False, unique=True)
 
     # Brief content
     executive_summary = Column(Text, nullable=False)

@@ -106,9 +106,7 @@ class LinkHealthCheck(Base):
     __table_args__ = (
         # Index for finding latest checks per URL
         Index("ix_link_health_checks_url_hash_checked", "url_hash", "checked_at"),
-        # Index for finding broken links
         Index("ix_link_health_checks_status_checked", "status", "checked_at"),
-        # Index for source-based queries
         Index("ix_link_health_checks_source_status", "source", "status"),
     )
 
@@ -170,8 +168,8 @@ class LinkHealthSummary(Base):
     alert_acknowledged_by = Column(Integer, nullable=True)  # user_id
 
     # Timestamps
-    first_checked_at = Column(DateTime(timezone=True), server_default=func.now())
-    last_checked_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    first_checked_at = Column(DateTime(timezone=True))
+    last_checked_at = Column(DateTime(timezone=True), nullable=True)
 
     # Monitoring configuration
     is_monitored = Column(Boolean, default=True, index=True)
@@ -181,7 +179,6 @@ class LinkHealthSummary(Base):
     __table_args__ = (
         # Index for monitoring queries
         Index("ix_link_health_summaries_monitored_status", "is_monitored", "current_status"),
-        # Index for alert queries
         Index("ix_link_health_summaries_alert", "alert_sent", "consecutive_failures"),
     )
 
@@ -222,7 +219,7 @@ class LinkHealthConfig(Base):
     max_concurrent_checks = Column(Integer, default=10)
     delay_between_checks_ms = Column(Integer, default=100)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
 
 
 class LinkHealthAlert(Base):
@@ -253,7 +250,7 @@ class LinkHealthAlert(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolution_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
 
     __table_args__ = (
         Index("ix_link_health_alerts_status_created", "status", "created_at"),

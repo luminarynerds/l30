@@ -1,12 +1,7 @@
-from enum import Enum
-
-from app.models.mixins import TimestampMixin
-from sqlalchemy import Column, DateTime, Index, text
-from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, Integer, DateTime, ForeignKey, Enum as SQLEnum, UniqueConstraint
 from sqlalchemy.sql import func
-
+from sqlalchemy.orm import relationship
+from enum import Enum
 from ..core.database import Base
 
 
@@ -15,12 +10,6 @@ class CheckoutStatus(str, Enum):
     returned = "returned"
     overdue = "overdue"
     lost = "lost"
-    # Extended statuses for lost/damaged workflows
-    lost_by_patron = "lost_by_patron"
-    lost_in_transit = "lost_in_transit"
-    claims_returned = "claims_returned"
-    damaged = "damaged"
-    returned_damaged = "returned_damaged"
 
 
 class HoldStatus(str, Enum):
@@ -35,110 +24,47 @@ class Checkout(Base):
     __tablename__ = "checkouts"
 
     id = Column(Integer, primary_key=True, index=True)
-    # SET NULL on delete to preserve checkout history for audit/reporting
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
 
     # Changed from item_id to item_copy_id for individual copy tracking
     # Legacy item_id kept nullable for backwards compatibility during migration
-    # SET NULL on delete to preserve checkout history
-    item_id = Column(
-        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True
-    )
-    item_copy_id = Column(
-        Integer, ForeignKey("item_copies.id", ondelete="SET NULL"), nullable=True
-    )
+    item_id = Column(Integer, ForeignKey("catalog_items.id"), nullable=True, index=True)
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id"), nullable=True, index=True)
 
-    status = Column(
-        SQLEnum(CheckoutStatus, name="checkoutstatus", create_type=False),
-        default=CheckoutStatus.active,
-        nullable=False,
-    )
+    status = Column(SQLEnum(CheckoutStatus, name="checkoutstatus", create_type=False),
+                   default=CheckoutStatus.active, nullable=False)
 
     checked_out_at = Column(DateTime(timezone=True), server_default=func.now())
     due_date = Column(DateTime(timezone=True), nullable=False)
     returned_at = Column(DateTime(timezone=True), nullable=True)
-    renewal_count = Column(Integer, default=0, nullable=False)
-
-    # Track overdue days already processed for reading minutes (prevents duplicate additions)
-    last_overdue_days_processed = Column(Integer, default=0, nullable=False)
-
-    # Timestamps, onupdate=func.now())
 
     # Relationships
-    user = relationship("User", back_populates="checkouts")
-    item = relationship(
-        "CatalogItem", back_populates="checkouts"
-    )  # Legacy, kept for migration
-    item_copy = relationship("ItemCopy", back_populates="checkouts")
-
-    # Partial unique index: prevent multiple active checkouts of the same item
-    # This enforces at the database level that an item can only be checked out once
-    # The actual index is created via migration with:
-    # CREATE UNIQUE INDEX ix_active_item_checkout ON checkouts (item_id)
-    # WHERE status = 'active'
-    # PERFORMANCE OPTIMIZATION: Composite indexes for common query patterns
-    __table_args__ = (
-        Index(
-            "ix_active_item_checkout",
-            "item_id",
-            unique=True,
-            postgresql_where=text("status = 'active'"),
-        # Composite index for user's checkouts by status (GET /checkouts, patron queries)
-        Index("ix_checkouts_user_status", "user_id", "status"),
-        # Composite index for overdue detection queries (due_date + status)
-        Index("ix_checkouts_due_status", "due_date", "status"),
-    )
+    user = relationship("User", backref="checkouts")
+    item = relationship("CatalogItem", backref="checkouts")  # Legacy, kept for migration
+    item_copy = relationship("ItemCopy", backref="checkouts")
 
 
 class Hold(Base):
     __tablename__ = "holds"
 
     id = Column(Integer, primary_key=True, index=True)
-    # SET NULL on delete to preserve hold history for audit/reporting
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
-    item_id = Column(
-        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True
-    )
-    # Pickup location - defaults to user's home branch
-    pickup_location_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True
-    )
-
-    status = Column(
-        SQLEnum(HoldStatus, name="holdstatus", create_type=False),
-        default=HoldStatus.pending,
-        nullable=False,
-    )
-
-    position = Column(Integer, default=1)  # Position in hold queue, server_default=func.now()), onupdate=func.now())
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    item_id = Column(Integer, ForeignKey("catalog_items.id"), nullable=False, index=True)
+    
+    status = Column(SQLEnum(HoldStatus, name="holdstatus", create_type=False), 
+                   default=HoldStatus.pending, nullable=False)
+    
+    position = Column(Integer, default=1)  # Position in hold queue
+    
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     notified_at = Column(DateTime(timezone=True), nullable=True)
     expires_at = Column(DateTime(timezone=True), nullable=True)
-    reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
-
+    
     # Relationships
-    user = relationship("User", back_populates="holds")
-    item = relationship("CatalogItem", back_populates="holds")
-    pickup_location = relationship("Branch", foreign_keys=[pickup_location_id])
-
-    # Partial unique index: only prevent duplicate active holds (pending/ready)
-    # This allows users to place new holds on items they previously held
-    # The actual index is created via migration with:
-    # CREATE UNIQUE INDEX ix_active_user_item_hold ON holds (user_id, item_id)
-    # WHERE status IN ('pending', 'ready')
-    # PERFORMANCE OPTIMIZATION: Composite indexes for common query patterns
+    user = relationship("User", backref="holds")
+    item = relationship("CatalogItem", backref="holds")
+    
+    # Prevent duplicate active holds
     __table_args__ = (
-        Index(
-            "ix_active_user_item_hold",
-            "user_id",
-            "item_id",
-            unique=True,
-            postgresql_where=text("status IN ('pending', 'ready')"),
-        # Composite index for holds by user (GET /holds queries)
-        Index("ix_holds_user_status", "user_id", "status"),
-        # Composite index for item hold queue queries (item_id + status + position)
-        Index("ix_holds_item_status_position", "item_id", "status", "position"),
+        UniqueConstraint("user_id", "item_id", name="uq_user_item_hold"),
     )

@@ -193,7 +193,7 @@ class TeenVolunteer(Base):
     is_teen_board_member = Column(Boolean, default=False)
 
     # Important dates
-    last_active_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    last_active_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="teen_volunteer")
@@ -368,7 +368,7 @@ class TeenVolunteerHourLog(Base):
 
     # Notes
     volunteer_notes = Column(Text, nullable=True)
-    staff_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    staff_notes = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="service_hours")
@@ -428,7 +428,7 @@ class TeenVolunteerTask(Base):
     requires_parental_approval = Column(Boolean, default=False)
 
     # Assignment status
-    assigned_date = Column(DateTime(timezone=True), server_default=func.now())
+    assigned_date = Column(DateTime(timezone=True))
     assigned_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -468,7 +468,7 @@ class SchoolVerificationLetter(Base):
     )
 
     # Request details
-    request_date = Column(DateTime(timezone=True), server_default=func.now())
+    request_date = Column(DateTime(timezone=True))
     requested_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -577,7 +577,7 @@ class MentorshipPairing(Base):
     mentee_feedback = Column(Text, nullable=True)
 
     # Progress notes
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     mentor = relationship(
@@ -648,7 +648,7 @@ class CollegeApplicationSupport(Base):
     college_interests = Column(ARRAY(String), default=[])  # Intended majors, etc.
 
     # Support notes
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="college_support")
@@ -674,7 +674,7 @@ class TeenAdvisoryBoardMember(Base):
     )
 
     # Membership details
-    joined_date = Column(DateTime(timezone=True), server_default=func.now())
+    joined_date = Column(DateTime(timezone=True))
     term_start = Column(Date, nullable=False)
     term_end = Column(Date, nullable=True)
     position = Column(String(100), nullable=True)  # President, Vice-President, Member, etc.
@@ -701,7 +701,7 @@ class TeenAdvisoryBoardMember(Base):
     # Feedback and evaluation
     performance_notes = Column(Text, nullable=True)
     leadership_rating = Column(Integer, nullable=True)  # 1-5 scale
-    contribution_impact = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    contribution_impact = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("TeenVolunteer")
@@ -737,7 +737,7 @@ class TeenAchievement(Base):
 
     # Earning criteria
     criteria_met = Column(Text, nullable=True)
-    earned_date = Column(DateTime(timezone=True), server_default=func.now())
+    earned_date = Column(DateTime(timezone=True))
     earned_by_trigger = Column(String(200), nullable=True)  # What triggered this achievement
 
     # Recognition
@@ -752,7 +752,7 @@ class TeenAchievement(Base):
     # Sharing and promotion
     promoted_on_social = Column(Boolean, default=False)
     promoted_date = Column(DateTime(timezone=True), nullable=True)
-    featured_in_newsletter = Column(Boolean, default=False), server_default=func.now())
+    featured_in_newsletter = Column(Boolean, default=False)
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="achievements")
@@ -779,7 +779,7 @@ class SummerReadingHelperAssignment(Base):
 
     # Assignment details
     summer_year = Column(Integer, nullable=False)
-    assignment_date = Column(DateTime(timezone=True), server_default=func.now())
+    assignment_date = Column(DateTime(timezone=True))
     assigned_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -807,7 +807,7 @@ class SummerReadingHelperAssignment(Base):
 
     # Status
     status = Column(String(50), default="assigned")  # assigned, active, completed
-    completion_date = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    completion_date = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="summer_reading_assignments")

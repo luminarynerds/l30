@@ -1,6 +1,5 @@
 """
 SMS Notification Models
-from app.models.mixins import TimestampMixin
 
 Models for SMS messaging, delivery tracking, cost tracking, and templates.
 Supports Twilio integration with opt-out handling and do-not-disturb hours.
@@ -35,7 +34,6 @@ class SMSNotificationType(str, Enum):
     """Types of SMS notifications"""
     # Circulation notifications
     HOLD_READY = "hold_ready"
-    HOLD_EXPIRED = "hold_expired"
     DUE_DATE_REMINDER = "due_date_reminder"
     OVERDUE_NOTICE = "overdue_notice"
     CHECKOUT_RECEIPT = "checkout_receipt"
@@ -61,12 +59,10 @@ class SMSQueue(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False
     )
 
     notification_type = Column(
         SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
-        nullable=False
     )
 
     status = Column(
@@ -110,8 +106,10 @@ class SMSQueue(Base):
     # Staff/admin who initiated (for ad-hoc messages)
     initiated_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])
@@ -132,7 +130,6 @@ class SMSDeliveryLog(Base):
     id = Column(Integer, primary_key=True)
     sms_queue_id = Column(
         Integer, ForeignKey("sms_queue.id", ondelete="CASCADE"),
-        nullable=False
     )
 
     # Status change tracking
@@ -146,7 +143,9 @@ class SMSDeliveryLog(Base):
     twilio_error_message = Column(Text, nullable=True)
 
     # Raw callback payload for debugging
-    raw_callback_data = Column(JSON, nullable=True), server_default=func.now())
+    raw_callback_data = Column(JSON, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     sms_queue = relationship("SMSQueue")
@@ -160,7 +159,6 @@ class SMSCostRecord(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False
     )
 
     # Time period (monthly aggregation)
@@ -169,7 +167,6 @@ class SMSCostRecord(Base):
 
     notification_type = Column(
         SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
-        nullable=False
     )
 
     # Counts
@@ -179,7 +176,10 @@ class SMSCostRecord(Base):
     total_segments = Column(Integer, default=0, nullable=False)
 
     # Cost in cents (USD)
-    total_cost_cents = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
+    total_cost_cents = Column(Integer, default=0, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -200,7 +200,6 @@ class SMSTemplate(Base):
 
     notification_type = Column(
         SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
-        nullable=False,
         unique=True
     )
 
@@ -218,14 +217,16 @@ class SMSTemplate(Base):
     description = Column(Text, nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
 
+    # Audit fields
     created_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
     updated_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])
@@ -245,7 +246,6 @@ class SMSOptOut(Base):
     # Associated user (may be null if phone changed)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
     )
 
     # Opt-out details
@@ -255,7 +255,10 @@ class SMSOptOut(Base):
 
     # Opt-back-in tracking
     opted_in_at = Column(DateTime(timezone=True), nullable=True)
-    is_active = Column(Boolean, default=True, nullable=False)  # False if opted back in, server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)  # False if opted back in
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -271,7 +274,6 @@ class DoNotDisturbHours(Base):
     # If user_id is null, this is the global/default configuration
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=True
     )
 
     # DND time range (in user's local timezone or library timezone)
@@ -285,7 +287,10 @@ class DoNotDisturbHours(Base):
     # Default: all days
     active_days = Column(JSON, default=[0, 1, 2, 3, 4, 5, 6], nullable=False)
 
-    is_enabled = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    is_enabled = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -305,7 +310,6 @@ class PhoneVerification(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False
     )
 
     # Phone number being verified (normalized E.164 format)
@@ -326,7 +330,9 @@ class PhoneVerification(Base):
     is_verified = Column(Boolean, default=False, nullable=False)
 
     # Twilio tracking
-    twilio_sid = Column(String(50), nullable=True), server_default=func.now())
+    twilio_sid = Column(String(50), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     user = relationship("User")

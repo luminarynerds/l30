@@ -1,16 +1,24 @@
 """
 Acquisition models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 Fund, Vendor, SelectionListItem, PurchaseOrder, PurchaseOrderItem
 """
 
 import enum
-from datetime import date, datetime
+from datetime import datetime, date
 from decimal import Decimal
 
-from sqlalchemy import Boolean, Column, Date, DateTime
-from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import (
+    Boolean,
+    Column,
+    Date,
+    DateTime,
+    Enum as SQLEnum,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -46,7 +54,7 @@ class SelectionSource(str, enum.Enum):
     GOOGLE_BOOKS = "google_books"
 
 
-class Fund(Base, TimestampMixin):
+class Fund(Base):
     """Budget funds for acquisitions"""
 
     __tablename__ = "funds"
@@ -64,10 +72,14 @@ class Fund(Base, TimestampMixin):
 
     # Settings
     status = Column(
-        SQLEnum(FundStatus, name="fund_status_enum", native_enum=False),
+        SQLEnum(FundStatus, name='fund_status_enum', native_enum=False),
         default=FundStatus.ACTIVE,
-        nullable=False,
+        nullable=False
     )
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="fund")
@@ -75,14 +87,10 @@ class Fund(Base, TimestampMixin):
     @property
     def available_amount(self) -> Decimal:
         """Amount available for new encumbrances"""
-        return (
-            Decimal(str(self.allocated_amount or 0))
-            - Decimal(str(self.encumbered_amount or 0))
-            - Decimal(str(self.spent_amount or 0))
-        )
+        return Decimal(str(self.allocated_amount or 0)) - Decimal(str(self.encumbered_amount or 0)) - Decimal(str(self.spent_amount or 0))
 
 
-class Vendor(Base, TimestampMixin):
+class Vendor(Base):
     """Vendors/suppliers for library materials"""
 
     __tablename__ = "vendors"
@@ -97,15 +105,15 @@ class Vendor(Base, TimestampMixin):
     notes = Column(Text)
     is_active = Column(Boolean, default=True, nullable=False)
 
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="vendor")
-    edi_profile = relationship("VendorEDIProfile", back_populates="vendor", uselist=False, cascade="all, delete-orphan")
-    edi_invoices = relationship("EDIInvoice", back_populates="vendor", cascade="all, delete-orphan")
-    edi_shipment_notices = relationship("EDIShipmentNotice", back_populates="vendor", cascade="all, delete-orphan")
-    edi_order_responses = relationship("EDIOrderResponse", back_populates="vendor", cascade="all, delete-orphan")
 
 
-class SelectionListItem(Base, TimestampMixin):
+class SelectionListItem(Base):
     """Wishlist/selection list for potential purchases"""
 
     __tablename__ = "selection_list_items"
@@ -119,24 +127,27 @@ class SelectionListItem(Base, TimestampMixin):
 
     # Source info
     source = Column(
-        SQLEnum(SelectionSource, name="selection_source_enum", native_enum=False),
-        default=SelectionSource.MANUAL,
+        SQLEnum(SelectionSource, name='selection_source_enum', native_enum=False),
+        default=SelectionSource.MANUAL
     )
     source_id = Column(String(100))  # Open Library key or Google Books ID
 
     # Priority and tracking
     priority = Column(
-        SQLEnum(SelectionPriority, name="selection_priority_enum", native_enum=False),
-        default=SelectionPriority.MEDIUM,
+        SQLEnum(SelectionPriority, name='selection_priority_enum', native_enum=False),
+        default=SelectionPriority.MEDIUM
     )
-    requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     notes = Column(Text)
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     requested_by = relationship("User")
 
 
-class PurchaseOrder(Base, TimestampMixin):
+class PurchaseOrder(Base):
     """Purchase orders for library materials"""
 
     __tablename__ = "purchase_orders"
@@ -154,11 +165,10 @@ class PurchaseOrder(Base, TimestampMixin):
     actual_delivery = Column(Date)
 
     status = Column(
-        SQLEnum(
-            PurchaseOrderStatus, name="purchase_order_status_enum", native_enum=False
+        SQLEnum(PurchaseOrderStatus, name='purchase_order_status_enum', native_enum=False),
         default=PurchaseOrderStatus.DRAFT,
         nullable=False,
-        index=True,
+        index=True
     )
 
     # Financial
@@ -168,27 +178,21 @@ class PurchaseOrder(Base, TimestampMixin):
     notes = Column(Text)
 
     # Approval Workflow
-    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    approved_by_id = Column(Integer, ForeignKey("users.id"))
     approved_at = Column(DateTime(timezone=True))
     rejection_notes = Column(Text)
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     vendor = relationship("Vendor", back_populates="purchase_orders")
     fund = relationship("Fund", back_populates="purchase_orders")
-    items = relationship(
-        "PurchaseOrderItem",
-        back_populates="purchase_order",
-        cascade="all, delete-orphan",
-    )
+    items = relationship("PurchaseOrderItem", back_populates="purchase_order", cascade="all, delete-orphan")
     created_by = relationship("User", foreign_keys=[created_by_id])
     approved_by = relationship("User", foreign_keys=[approved_by_id])
-    edi_transactions = relationship("EDITransaction", back_populates="purchase_order", cascade="all, delete-orphan")
-    edi_invoices = relationship("EDIInvoice", back_populates="purchase_order", cascade="all, delete-orphan")
-    edi_shipment_notices = relationship("EDIShipmentNotice", back_populates="purchase_order", cascade="all, delete-orphan")
-    edi_order_responses = relationship("EDIOrderResponse", back_populates="purchase_order", cascade="all, delete-orphan")
 
     @property
     def vendor_name(self) -> str | None:
@@ -205,18 +209,13 @@ class PurchaseOrder(Base, TimestampMixin):
         return sum(item.quantity for item in self.items)
 
 
-class PurchaseOrderItem(Base, TimestampMixin):
+class PurchaseOrderItem(Base):
     """Individual items on a purchase order"""
 
     __tablename__ = "purchase_order_items"
 
     id = Column(Integer, primary_key=True, index=True)
-    purchase_order_id = Column(
-        Integer,
-        ForeignKey("purchase_orders.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
+    purchase_order_id = Column(Integer, ForeignKey("purchase_orders.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Item Details
     title = Column(String(500), nullable=False)
@@ -230,7 +229,10 @@ class PurchaseOrderItem(Base, TimestampMixin):
 
     notes = Column(Text)
     # Link to catalog on receipt
-    catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True)
+    catalog_item_id = Column(Integer, ForeignKey("catalog_items.id"))
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     purchase_order = relationship("PurchaseOrder", back_populates="items")
@@ -243,30 +245,3 @@ class PurchaseOrderItem(Base, TimestampMixin):
     @property
     def is_fully_received(self) -> bool:
         return (self.received_quantity or 0) >= (self.quantity or 0)
-
-
-class OrderTemplate(Base, TimestampMixin):
-    """Reusable order templates for quick purchase order creation"""
-
-    __tablename__ = "order_templates"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(255), nullable=False)
-    description = Column(Text)
-
-    # Default vendor and fund for orders created from this template
-    vendor_id = Column(Integer, ForeignKey("vendors.id", ondelete="SET NULL"), nullable=True, index=True)
-    fund_id = Column(Integer, ForeignKey("funds.id", ondelete="SET NULL"), nullable=True, index=True)
-
-    # Creator and sharing
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    is_shared = Column(Boolean, default=False, nullable=False)
-
-    # Template items stored as JSON array
-    # Each item: {"title": str, "author": str|null, "isbn": str|null, "quantity": int, "unit_price": Decimal|null, "notes": str|null}
-    template_items = Column(Text)  # JSON stored as text for SQLite compatibility
-
-    # Relationships
-    vendor = relationship("Vendor")
-    fund = relationship("Fund")
-    created_by = relationship("User")

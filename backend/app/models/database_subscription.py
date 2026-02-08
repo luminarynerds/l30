@@ -119,7 +119,7 @@ class ProxyConfiguration(Base):
     is_default = Column(Boolean, default=False, nullable=False)
 
     # Metadata
-    notes = Column(Text), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text),
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships

@@ -1,15 +1,22 @@
 """
 Weeding models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 WeedingCandidate
 """
 
 import enum
-from datetime import date, datetime
+from datetime import datetime, date
 
-from sqlalchemy import Boolean, Column, Date, DateTime
-from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, Numeric, Text
+from sqlalchemy import (
+    Boolean,
+    Column,
+    Date,
+    DateTime,
+    Enum as SQLEnum,
+    ForeignKey,
+    Integer,
+    Numeric,
+    Text,
+)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -18,7 +25,6 @@ from app.core.database import Base
 
 class WeedingStatus(str, enum.Enum):
     """Status of items in the weeding workflow"""
-
     CANDIDATE = "candidate"
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"
@@ -28,7 +34,6 @@ class WeedingStatus(str, enum.Enum):
 
 class WeedingReason(str, enum.Enum):
     """Reasons for weeding an item"""
-
     LOW_CIRCULATION = "low_circulation"
     POOR_CONDITION = "poor_condition"
     OUTDATED = "outdated"
@@ -42,7 +47,6 @@ class WeedingReason(str, enum.Enum):
 
 class DisposalMethod(str, enum.Enum):
     """Methods for disposing of weeded items"""
-
     DISCARD = "discard"
     DONATION = "donation"
     SALE = "sale"
@@ -59,22 +63,19 @@ class WeedingCandidate(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Reference to the item copy
-    item_copy_id = Column(
-        Integer, ForeignKey("item_copies.id"), nullable=False, index=True
-    )
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id"), nullable=False, index=True)
 
     # Workflow status
     status = Column(
-        SQLEnum(WeedingStatus, name="weeding_status_enum", native_enum=False),
+        SQLEnum(WeedingStatus, name='weeding_status_enum', native_enum=False),
         default=WeedingStatus.CANDIDATE,
         nullable=False,
-        index=True,
+        index=True
     )
 
     # Weeding reason
     reason = Column(
-        SQLEnum(WeedingReason, name="weeding_reason_enum", native_enum=False),
-        nullable=False,
+        SQLEnum(WeedingReason, name='weeding_reason_enum', native_enum=False),
     )
     reason_notes = Column(Text)  # Additional explanation
 
@@ -85,9 +86,7 @@ class WeedingCandidate(Base):
     condition_score = Column(Numeric(3, 2))  # 0.00 to 1.00 based on condition
 
     # Auto-generated flag
-    auto_generated = Column(
-        Boolean, default=False
-    )  # Was this auto-flagged by the system?
+    auto_generated = Column(Boolean, default=False)  # Was this auto-flagged by the system?
 
     # Review process
     reviewed_by_id = Column(Integer, ForeignKey("users.id"))
@@ -106,14 +105,14 @@ class WeedingCandidate(Base):
 
     # Disposal tracking
     disposal_method = Column(
-        SQLEnum(DisposalMethod, name="disposal_method_enum", native_enum=False)
+        SQLEnum(DisposalMethod, name='disposal_method_enum', native_enum=False)
     )
     disposal_date = Column(Date)
     disposal_notes = Column(Text)
     disposal_recipient = Column(Text)  # Who received it (donation, sale, etc.)
 
-    # Metadata, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
