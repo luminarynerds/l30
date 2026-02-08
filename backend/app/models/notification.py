@@ -309,3 +309,66 @@ class TrainingAnnouncementDismissal(Base):
     # Relationships
     user = relationship("User")
     announcement = relationship("TrainingAnnouncement")
+
+
+class PatronNotificationCategory(str, Enum):
+    """Categories for patron-facing live notifications"""
+
+    HOLD_AVAILABLE = "hold_available"
+    HOLD_EXPIRING = "hold_expiring"
+    DUE_DATE_REMINDER = "due_date_reminder"
+    OVERDUE_NOTICE = "overdue_notice"
+    FINE_ASSESSED = "fine_assessed"
+    FINE_PAID = "fine_paid"
+    ACCOUNT_BLOCKED = "account_blocked"
+    ACCOUNT_UNBLOCKED = "account_unblocked"
+    CHECKOUT_RECEIPT = "checkout_receipt"
+
+
+class PatronNotification(Base):
+    """
+    In-app live notifications for patrons.
+
+    These are generated from domain events (HoldReady, LoanBecameOverdue,
+    FineAssessed, etc.) via the event sourcing message bus. Patrons see
+    these in their notification feed and can dismiss them.
+    """
+
+    __tablename__ = "patron_notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    patron_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    category = Column(
+        SQLEnum(PatronNotificationCategory, name="patronnotificationcategory", create_type=False),
+        nullable=False,
+        index=True,
+    )
+    title = Column(String(255), nullable=False)
+    message = Column(Text, nullable=False)
+
+    # Link back to the domain event that triggered this notification
+    source_event_type = Column(String(100), nullable=False, index=True)
+    source_event_id = Column(String(36), nullable=False, unique=True, index=True)
+
+    # Optional references to related domain objects
+    related_loan_id = Column(String(36), nullable=True)
+    related_hold_id = Column(String(36), nullable=True)
+    related_fine_id = Column(String(36), nullable=True)
+    related_item_title = Column(String(500), nullable=True)
+
+    # Read/dismiss tracking
+    is_read = Column(Boolean, default=False, nullable=False, index=True)
+    read_at = Column(DateTime(timezone=True), nullable=True)
+    is_dismissed = Column(Boolean, default=False, nullable=False)
+    dismissed_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Actionable link (e.g., "View your holds", "Pay your fine")
+    action_url = Column(String(500), nullable=True)
+    action_label = Column(String(100), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+    # Relationships
+    patron = relationship("User")
