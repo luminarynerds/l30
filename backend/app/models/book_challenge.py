@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ChallengeStatus(str, Enum, TimestampMixin):
+class ChallengeStatus(str, Enum):
     """Status of a book challenge."""
     RECEIVED = "RECEIVED"
     UNDER_REVIEW = "UNDER_REVIEW"

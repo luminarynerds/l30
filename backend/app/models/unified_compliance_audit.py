@@ -35,7 +35,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class RegulationType(str, Enum, TimestampMixin):
+class RegulationType(str, Enum):
     """Federal and state regulation categories."""
     CIPA = "cipa"
     COPPA = "coppa"
@@ -276,7 +276,6 @@ class ComplianceRequirement(Base):
         UniqueConstraint(
             "organization_id", "regulation_type", "requirement_code",
             name="uq_compliance_requirement"
-        ),
     )
 
 
@@ -541,7 +540,6 @@ class RetentionPolicyRule(Base):
         UniqueConstraint(
             "organization_id", "rule_name", "state_code",
             name="uq_retention_rule"
-        ),
     )
 
 

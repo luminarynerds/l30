@@ -37,7 +37,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SignageDisplayType(str, Enum, TimestampMixin):
+class SignageDisplayType(str, Enum):
     """Types of signage displays."""
 
     wall_mounted = "wall_mounted"
@@ -111,7 +111,6 @@ signage_display_branch = Table(
     Column("display_id", Integer, ForeignKey("signage_display.id", ondelete="CASCADE")),
     Column(
         "branch_id", Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=True
-    ),
 )
 
 

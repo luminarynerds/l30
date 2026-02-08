@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ReadingLogStatus(str, Enum, TimestampMixin):
+class ReadingLogStatus(str, Enum):
     pending = "pending"  # Awaiting staff approval
     approved = "approved"  # Approved and applied to balance
     rejected = "rejected"  # Rejected by staff

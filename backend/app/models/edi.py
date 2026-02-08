@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class EDIStandard(str, enum.Enum, TimestampMixin):
+class EDIStandard(str, enum.Enum):
     """Supported EDI standards"""
     EDIFACT = "edifact"  # UN/EDIFACT - most common for international
     X12 = "x12"  # ANSI X12 - common in North America

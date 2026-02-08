@@ -34,7 +34,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class FormDifficulty(str, Enum, TimestampMixin):
+class FormDifficulty(str, Enum):
     """Difficulty level for completing a legal form."""
     easy = "easy"
     moderate = "moderate"
@@ -1628,7 +1628,6 @@ class LegalResourceStatistics(Base):
         UniqueConstraint(
             "period_date", "period_type", "resource_type", "resource_id",
             name="uq_legal_stats_period_resource"
-        ),
         Index("ix_legal_stats_period", "period_date", "period_type"),
     )
 

@@ -32,7 +32,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class AgeGroup(str, Enum, TimestampMixin):
+class AgeGroup(str, Enum):
     """Age groups for storytime targeting."""
     babies = "babies"  # 0-12 months
     toddlers = "toddlers"  # 12-24 months

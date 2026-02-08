@@ -14,7 +14,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class TaskBatchType(str, Enum, TimestampMixin):
+class TaskBatchType(str, Enum):
     """Types of tasks that can be batched together"""
     PRINT_HOLD_SLIPS = "print_hold_slips"
     PROCESS_CARDS = "process_cards"

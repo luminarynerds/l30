@@ -30,7 +30,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class HomeboundApplicationStatus(str, Enum, TimestampMixin):
+class HomeboundApplicationStatus(str, Enum):
     """Status of homebound service application."""
     pending = "pending"
     under_review = "under_review"

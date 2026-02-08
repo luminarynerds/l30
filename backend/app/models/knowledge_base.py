@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ContentType(str, Enum, TimestampMixin):
+class ContentType(str, Enum):
     """Types of content in the staff knowledge base."""
     POLICY = "policy"
     PROCEDURE = "procedure"
@@ -62,8 +62,6 @@ class KnowledgeEntry(Base):
     tags = Column(String(500), nullable=True)  # comma-separated
     is_featured = Column(Boolean, default=False, nullable=False)
 
-    # Audit fields, server_default=func.now(), nullable=False
-    ),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,

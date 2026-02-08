@@ -66,16 +66,13 @@ class ImportJob(Base, TimestampMixin):
     # Job configuration
     job_type = Column(
         SQLEnum(ImportJobType, name="importjobtype", create_type=False),
-        nullable=False,
     )
     file_format = Column(
         SQLEnum(ImportFileFormat, name="importfileformat", create_type=False),
-        nullable=False,
     )
     status = Column(
         SQLEnum(ImportJobStatus, name="importjobstatus", create_type=False),
         default=ImportJobStatus.PENDING,
-        nullable=False,
     )
 
     # File info
@@ -104,13 +101,11 @@ class ImportJob(Base, TimestampMixin):
     duplicate_action = Column(
         SQLEnum(DuplicateAction, name="duplicateaction", create_type=False),
         default=DuplicateAction.SKIP,
-        nullable=False,
     )
 
     # Error threshold: percentage of errors that triggers auto-rollback (0-100)
     error_threshold = Column(Float, default=10.0, nullable=False)
 
-    # Audit fields
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
@@ -185,7 +180,6 @@ class ImportRecord(Base, TimestampMixin):
     status = Column(
         SQLEnum(ImportRecordStatus, name="importrecordstatus", create_type=False),
         default=ImportRecordStatus.PENDING,
-        nullable=False,
     )
 
     # Source data from the file (JSON)

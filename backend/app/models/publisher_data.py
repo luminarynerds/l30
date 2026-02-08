@@ -39,7 +39,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class PublisherType(str, Enum, TimestampMixin):
+class PublisherType(str, Enum):
     """Type of publisher entity."""
     publisher = "publisher"           # Main publisher
     imprint = "imprint"              # Sub-label/imprint of a publisher
@@ -103,14 +103,12 @@ class Publisher(Base):
     publisher_type = Column(
         SQLEnum(PublisherType, name="publishertype", create_type=False),
         default=PublisherType.publisher,
-        nullable=False,
     )
 
     # Parent imprint relationship
     parent_publisher_id = Column(
         Integer,
         ForeignKey("publishers.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -123,7 +121,6 @@ class Publisher(Base):
     primary_region = Column(
         SQLEnum(PublisherRegion, name="publisherregion", create_type=False),
         default=PublisherRegion.north_america,
-        nullable=True,
     )
     regions_served = Column(Text, nullable=True)  # JSON array of PublisherRegion
 
@@ -136,7 +133,6 @@ class Publisher(Base):
     # Content rating info (publisher-specific)
     default_rating_system = Column(
         SQLEnum(ContentRatingSystem, name="contentratingSystem", create_type=False),
-        nullable=True,
     )
     content_ratings_info = Column(Text, nullable=True)  # Description of rating scale
 
@@ -148,7 +144,6 @@ class Publisher(Base):
     # Administrative
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     imprints = relationship(
@@ -208,7 +203,6 @@ class MangaMagazine(Base):
     publisher_id = Column(
         Integer,
         ForeignKey("publishers.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -226,7 +220,6 @@ class MangaMagazine(Base):
     issn = Column(String(10), nullable=True)
     wikidata_id = Column(String(20), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     publisher = relationship("Publisher", back_populates="magazines")
@@ -262,7 +255,6 @@ class MangaSerialization(Base):
     bibframe_work_id = Column(
         Integer,
         ForeignKey("bibframe_works.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -270,7 +262,6 @@ class MangaSerialization(Base):
     magazine_id = Column(
         Integer,
         ForeignKey("manga_magazines.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -286,7 +277,6 @@ class MangaSerialization(Base):
     # Additional notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     work = relationship("BibframeWork")
@@ -319,7 +309,6 @@ class PublisherSeries(Base):
     publisher_id = Column(
         Integer,
         ForeignKey("publishers.id", ondelete="CASCADE"),
-        nullable=False,
         index=True
     )
 
@@ -335,7 +324,6 @@ class PublisherSeries(Base):
     total_published_books = Column(Integer, nullable=True)
     books_in_library = Column(Integer, default=0, nullable=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     publisher = relationship("Publisher", back_populates="series")
@@ -375,7 +363,6 @@ class MangaMetadata(Base):
     bibframe_work_id = Column(
         Integer,
         ForeignKey("bibframe_works.id", ondelete="CASCADE"),
-        nullable=False,
         unique=True,
         index=True
     )
@@ -402,7 +389,6 @@ class MangaMetadata(Base):
     original_publication_date = Column(String(50), nullable=True)  # Original JP date
     english_publication_date = Column(String(50), nullable=True)  # English date
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     work = relationship("BibframeWork")

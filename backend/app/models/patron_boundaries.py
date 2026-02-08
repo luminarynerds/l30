@@ -14,7 +14,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class BoundaryType(str, Enum, TimestampMixin):
+class BoundaryType(str, Enum):
     """Types of patron boundaries"""
     CIRCULATION_SUSPENSION = "circulation_suspension"
     LOCATION_RESTRICTION = "location_restriction"

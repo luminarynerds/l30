@@ -38,7 +38,6 @@ class PatronMergeAudit(Base, TimestampMixin):
     primary_patron_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
@@ -50,15 +49,12 @@ class PatronMergeAudit(Base, TimestampMixin):
     merged_by_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
         index=True
     )
 
     # Timestamp of the merge operation
     merged_at = Column(
         DateTime(timezone=True),
-        server_default=func.now(),
-        nullable=False,
         index=True
     )
 
@@ -98,7 +94,6 @@ class PatronMergeAudit(Base, TimestampMixin):
     ip_address = Column(Text, nullable=True)
     user_agent = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     primary_patron = relationship(

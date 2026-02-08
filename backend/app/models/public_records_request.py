@@ -38,7 +38,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PublicRecordsRequestType(str, Enum, TimestampMixin):
+class PublicRecordsRequestType(str, Enum):
     """Types of public records requests."""
     FOIA_FEDERAL = "foia_federal"  # Federal Freedom of Information Act
     STATE_OPEN_RECORDS = "state_open_records"  # State-level open records law
