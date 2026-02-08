@@ -57,6 +57,24 @@ export * from './onboarding-api'
 export * from './privacy-api'
 export * from './releases-api'
 export * from './reports-api'
+
+// Resolve conflicting exports between analytics-api and reports-api
+// (both export these names; prefer analytics-api versions)
+export {
+  type PopularItem,
+  type OverdueItem,
+  type HoldStats,
+  type InventorySummary,
+  type OverdueItemsResponse,
+  getPopularItems,
+  getCirculationTrends,
+  getOverdueItems,
+  getHoldStats,
+  getInventorySummary,
+} from './analytics-api'
+
+// Resolve conflicting export: getVendors exists in both databases-api and domains/admin
+export { getVendors } from './domains/admin/acquisition-api'
 export * from './sparql-api'
 export * from './support-api'
 export * from './usage-statistics-api'
