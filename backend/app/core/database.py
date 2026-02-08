@@ -68,6 +68,30 @@ async def get_db() -> AsyncSession:
             await session.close()
 
 
+from contextlib import asynccontextmanager
+
+
+@asynccontextmanager
+async def get_async_session() -> AsyncSession:
+    """
+    Async context manager for obtaining a database session outside of
+    FastAPI request context (e.g., in event handlers, background tasks).
+
+    Usage:
+        async with get_async_session() as session:
+            result = await session.execute(...)
+            await session.commit()
+    """
+    session = AsyncSessionLocal()
+    try:
+        yield session
+    except Exception:
+        await session.rollback()
+        raise
+    finally:
+        await session.close()
+
+
 async def dispose_engine():
     """Dispose of all connection pool connections. Call on application shutdown."""
     await engine.dispose()
