@@ -11,10 +11,23 @@ import AppRoutes from './components/AppRoutes'
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes - data considered fresh
-      gcTime: 1000 * 60 * 15, // 15 minutes - keep in cache for stale-while-revalidate
+      staleTime: 1000 * 60 * 5, // 5 minutes default
+      gcTime: 1000 * 60 * 30, // 30 minutes - extended cache for offline-first support
+      retry: (failureCount, error) => {
+        // Don't retry auth errors or 404s
+        if (error && typeof error === 'object' && 'status' in error) {
+          const status = (error as { status: number }).status
+          if (status === 401 || status === 403 || status === 404) return false
+        }
+        return failureCount < 2
+      },
+      refetchOnWindowFocus: 'always', // Refetch stale data on focus for real-time accuracy
+      refetchOnReconnect: 'always', // Sync when back online
+      networkMode: 'offlineFirst', // Serve cached data immediately, revalidate in background
+    },
+    mutations: {
       retry: 1,
-      refetchOnWindowFocus: false,
+      networkMode: 'offlineFirst',
     },
   },
 })
