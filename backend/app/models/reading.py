@@ -1,5 +1,6 @@
 """
 Reading Log models for Read to Reduce program.
+from app.models.mixins import TimestampMixin
 Children can log reading minutes to reduce their "reading minutes owed" balance.
 """
 
@@ -15,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ReadingLogStatus(str, Enum):
+class ReadingLogStatus(str, Enum, TimestampMixin):
     pending = "pending"  # Awaiting staff approval
     approved = "approved"  # Approved and applied to balance
     rejected = "rejected"  # Rejected by staff
@@ -50,8 +51,7 @@ class ReadingLog(Base):
     # Timestamps
     reading_date = Column(
         DateTime(timezone=True), nullable=False
-    )  # When they did the reading
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    )  # When they did the reading, server_default=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="reading_logs")
@@ -84,10 +84,7 @@ class ReadingStats(Base):
     notes_written = Column(Integer, default=0, nullable=False)
 
     # XP (1 per approved minute)
-    xp = Column(Integer, default=0, nullable=False)
-
-    updated_at = Column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    xp = Column(Integer, default=0, nullable=False), server_default=func.now(), onupdate=func.now()
     )
 
     @property
@@ -123,9 +120,7 @@ class ReadingExport(Base):
     # Stats snapshot at time of export
     total_minutes = Column(Integer, default=0)
     total_sessions = Column(Integer, default=0)
-    books_read = Column(Text, nullable=True)  # JSON array of book titles
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    books_read = Column(Text, nullable=True)  # JSON array of book titles, server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=True)  # Optional expiry
 
     # Relationships
@@ -187,8 +182,7 @@ class ReadingProgram(Base):
     grade_levels = Column(JSON, default=list, nullable=False)  # e.g., ["3", "4", "5"] for school programs
     reading_levels = Column(JSON, default=list, nullable=False)  # e.g., ["2.5", "3.0", "3.5"] for grade-level reading levels
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Metadata, server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Relationships
@@ -314,9 +308,7 @@ class SharedReadingList(Base):
     topics = Column(JSON, default=list)  # Subjects/themes
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
 
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
@@ -356,9 +348,7 @@ class SharedReadingListItem(Base):
     # School context
     librarian_notes = Column(Text, nullable=True)  # Notes from librarian
     teacher_notes = Column(Text, nullable=True)  # Notes from teacher
-    suggested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    suggested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now())
 
     # Relationships
     reading_list = relationship("SharedReadingList", back_populates="items")
@@ -385,8 +375,7 @@ class SchoolBadge(Base):
     threshold_value = Column(Integer, nullable=False)  # e.g., 50 books
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner", backref="school_badges")
@@ -449,8 +438,7 @@ class FamilyReadingChallenge(Base):
     child_reward_description = Column(Text, nullable=True)
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
 
     # Relationships
     program = relationship("ReadingProgram")
@@ -519,8 +507,7 @@ class TakeHomeReadingBundle(Base):
     last_distributed_date = Column(Date, nullable=True)
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner", backref="take_home_bundles")
@@ -582,8 +569,7 @@ class TeacherTrainingModule(Base):
     level = Column(String(50), nullable=False)  # "beginner", "intermediate", "advanced"
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner", backref="training_modules")
@@ -646,8 +632,7 @@ class ReadingAmbassadorCertification(Base):
     renewal_eligible_at = Column(DateTime(timezone=True), nullable=True)
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
 
     # Relationships
     user = relationship("User", backref="ambassador_certification")
@@ -684,8 +669,7 @@ class LibrarianConsultationSlot(Base):
 
     # Status
     is_booked = Column(Boolean, default=False, nullable=False)
-    is_completed = Column(Boolean, default=False, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_completed = Column(Boolean, default=False, nullable=False), server_default=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner", backref="consultation_slots")

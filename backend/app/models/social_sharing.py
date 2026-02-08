@@ -1,5 +1,6 @@
 """Social sharing models for tracking shares and social media engagement."""
 
+from app.models.mixins import TimestampMixin
 from enum import Enum
 
 from sqlalchemy import (Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, String,
@@ -10,7 +11,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SharePlatform(str, Enum):
+class SharePlatform(str, Enum, TimestampMixin):
     """Social media platforms for sharing."""
     facebook = "facebook"
     twitter = "twitter"
@@ -57,10 +58,7 @@ class ShareEvent(Base):
     # Optional tracking details
     is_public_resource = Column(Boolean, default=True)  # Was the shared resource public?
     share_url = Column(String(500), nullable=True)  # URL that was shared
-    referrer = Column(String(500), nullable=True)  # Where the share originated
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    referrer = Column(String(500), nullable=True)  # Where the share originated, server_default=func.now(), index=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", backref="share_events")
@@ -93,6 +91,4 @@ class ShareStatistics(Base):
     telegram_shares = Column(Integer, default=0)
 
     # Timestamps
-    last_shared_at = Column(DateTime(timezone=True), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    last_shared_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())

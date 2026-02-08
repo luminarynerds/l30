@@ -1,5 +1,6 @@
 """
 OverDrive Integration Database Models.
+from app.models.mixins import TimestampMixin
 
 These models track OverDrive digital content integrated with the library system:
 - OverDriveCheckout: Digital loans synced from OverDrive
@@ -31,7 +32,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class OverDriveCheckoutStatus(str, Enum):
+class OverDriveCheckoutStatus(str, Enum, TimestampMixin):
     """Status of an OverDrive checkout."""
     active = "active"
     returned = "returned"
@@ -104,9 +105,7 @@ class OverDriveCheckout(Base):
     download_url = Column(Text, nullable=True)
     fulfillment_id = Column(String(100), nullable=True)
 
-    # Tracking timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Tracking timestamps, server_default=func.now()), onupdate=func.now())
     synced_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -169,9 +168,7 @@ class OverDriveHold(Base):
     ready_at = Column(DateTime(timezone=True), nullable=True)
     expires_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Tracking timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Tracking timestamps, server_default=func.now()), onupdate=func.now())
     synced_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -230,8 +227,7 @@ class OverDrivePatronToken(Base):
     # Expiration
     expires_at = Column(DateTime(timezone=True), nullable=False)
 
-    # Tracking
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Tracking, server_default=func.now())
     refreshed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -269,9 +265,7 @@ class OverDriveCirculationStat(Base):
     total_titles = Column(Integer, nullable=True)
     total_copies = Column(Integer, nullable=True)
 
-    # Tracking
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Tracking, server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         UniqueConstraint("stat_date", name="uq_overdrive_stats_date"),
@@ -313,9 +307,7 @@ class OverDriveCatalogLink(Base):
     publication_date = Column(Date, nullable=True)
     subjects = Column(JSONB, nullable=True)
 
-    # Tracking
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Tracking, server_default=func.now()), onupdate=func.now())
     synced_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships

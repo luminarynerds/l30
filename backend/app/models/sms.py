@@ -1,5 +1,6 @@
 """
 SMS Notification Models
+from app.models.mixins import TimestampMixin
 
 Models for SMS messaging, delivery tracking, cost tracking, and templates.
 Supports Twilio integration with opt-out handling and do-not-disturb hours.
@@ -19,7 +20,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SMSDeliveryStatus(str, Enum):
+class SMSDeliveryStatus(str, Enum, TimestampMixin):
     """Status of an SMS message in the delivery pipeline"""
     PENDING = "pending"          # Queued for sending
     SENT = "sent"                # Sent to provider (Twilio)
@@ -110,10 +111,7 @@ class SMSQueue(Base):
     initiated_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    )
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])
@@ -148,9 +146,7 @@ class SMSDeliveryLog(Base):
     twilio_error_message = Column(Text, nullable=True)
 
     # Raw callback payload for debugging
-    raw_callback_data = Column(JSON, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    raw_callback_data = Column(JSON, nullable=True), server_default=func.now())
 
     # Relationships
     sms_queue = relationship("SMSQueue")
@@ -183,10 +179,7 @@ class SMSCostRecord(Base):
     total_segments = Column(Integer, default=0, nullable=False)
 
     # Cost in cents (USD)
-    total_cost_cents = Column(Integer, default=0, nullable=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    total_cost_cents = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -233,10 +226,7 @@ class SMSTemplate(Base):
     updated_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    )
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])
@@ -266,10 +256,7 @@ class SMSOptOut(Base):
 
     # Opt-back-in tracking
     opted_in_at = Column(DateTime(timezone=True), nullable=True)
-    is_active = Column(Boolean, default=True, nullable=False)  # False if opted back in
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)  # False if opted back in, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -299,10 +286,7 @@ class DoNotDisturbHours(Base):
     # Default: all days
     active_days = Column(JSON, default=[0, 1, 2, 3, 4, 5, 6], nullable=False)
 
-    is_enabled = Column(Boolean, default=True, nullable=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_enabled = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -343,9 +327,7 @@ class PhoneVerification(Base):
     is_verified = Column(Boolean, default=False, nullable=False)
 
     # Twilio tracking
-    twilio_sid = Column(String(50), nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    twilio_sid = Column(String(50), nullable=True), server_default=func.now())
 
     # Relationships
     user = relationship("User")

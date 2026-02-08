@@ -1,5 +1,6 @@
 """
 State-Specific Compliance Configuration Models.
+from app.models.mixins import TimestampMixin
 
 Supports:
 - Patron confidentiality laws (varies by state)
@@ -23,7 +24,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ConfidentialityStrength(str, Enum):
+class ConfidentialityStrength(str, Enum, TimestampMixin):
     """
     Classification of state confidentiality law strength.
 
@@ -175,9 +176,7 @@ class StateComplianceConfig(Base):
     last_reviewed_at = Column(DateTime(timezone=True), nullable=True)
     last_reviewed_by_id = Column(Integer, nullable=True)
 
-    # Audit fields
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit fields, server_default=func.now()), onupdate=func.now())
 
 
 class StateConfidentialityException(Base):
@@ -206,9 +205,7 @@ class StateConfidentialityException(Base):
     # Legal reference
     statute_reference = Column(String(255), nullable=True)
 
-    is_active = Column(Boolean, default=True, nullable=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
 
 
 class StateReportTemplate(Base):
@@ -250,10 +247,7 @@ class StateReportTemplate(Base):
     # Version tracking
     version = Column(String(20), nullable=True)  # e.g., "2025-2026"
     valid_from = Column(Date, nullable=True)
-    valid_until = Column(Date, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    valid_until = Column(Date, nullable=True), server_default=func.now()), onupdate=func.now())
 
 
 # Default configurations for common states
@@ -404,10 +398,7 @@ class LocalComplianceConfig(Base):
     effective_date = Column(Date, nullable=True)
 
     last_reviewed_at = Column(DateTime(timezone=True), nullable=True)
-    last_reviewed_by_id = Column(Integer, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    last_reviewed_by_id = Column(Integer, nullable=True), server_default=func.now()), onupdate=func.now())
 
 
 class RegulationMonitoringSource(str, Enum):
@@ -495,9 +486,7 @@ class RegulationMonitor(Base):
     config_changes_required = Column(JSON, nullable=True)
     # e.g., {"state_compliance_configs": {"CA": {"field": "value"}}}
 
-    is_active = Column(Boolean, default=True, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
 
 
 class RegulationAlert(Base):
@@ -532,9 +521,7 @@ class RegulationAlert(Base):
     # Notification tracking
     notification_sent = Column(Boolean, default=False, nullable=False)
     notification_sent_at = Column(DateTime(timezone=True), nullable=True)
-    notification_recipients = Column(JSON, nullable=True)  # List of user IDs
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    notification_recipients = Column(JSON, nullable=True)  # List of user IDs, server_default=func.now())
 
 
 class VPATConformanceLevel(str, Enum):
@@ -597,10 +584,7 @@ class VPATReport(Base):
 
     # Status
     is_current = Column(Boolean, default=True, nullable=False)
-    superseded_by_id = Column(Integer, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    superseded_by_id = Column(Integer, nullable=True), server_default=func.now()), onupdate=func.now())
     created_by_id = Column(Integer, nullable=True)
 
 
@@ -631,10 +615,7 @@ class VPATCriterion(Base):
 
     # Evidence
     test_results = Column(JSON, nullable=True)  # Detailed test results
-    screenshots = Column(JSON, nullable=True)  # URLs to evidence screenshots
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    screenshots = Column(JSON, nullable=True)  # URLs to evidence screenshots, server_default=func.now()), onupdate=func.now())
 
 
 class ComplianceDashboardWidget(str, Enum):
@@ -673,10 +654,7 @@ class ComplianceDashboardConfig(Base):
 
     # View preferences
     default_state_filter = Column(String(2), nullable=True)  # Default state to show
-    default_date_range_days = Column(Integer, default=90, nullable=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    default_date_range_days = Column(Integer, default=90, nullable=False), server_default=func.now()), onupdate=func.now())
 
 
 # Default VPAT criteria for WCAG 2.1 AA
