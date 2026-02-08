@@ -11,8 +11,8 @@ Handles:
 
 from datetime import datetime, date, timedelta
 from typing import List, Optional, Dict
-from sqlalchemy import and_, or_
-from sqlalchemy.orm import Session
+from sqlalchemy import and_, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.pto import (
     PTORequest, PTORequestStatus, PTOType, PTOBalance, PTOApproval, PTOReminder, PTOVacationCelebration
@@ -24,8 +24,8 @@ class PTOService:
     """Service for managing PTO requests and balances"""
 
     @staticmethod
-    def create_pto_request(
-        db: Session,
+    async def create_pto_request(
+        db: AsyncSession,
         user_id: int,
         start_date: date,
         end_date: date,
@@ -53,13 +53,13 @@ class PTOService:
             status=PTORequestStatus.SUBMITTED,
         )
         db.add(request)
-        db.commit()
-        db.refresh(request)
+        await db.flush()
+        await db.refresh(request)
         return request
 
     @staticmethod
-    def approve_pto_request(
-        db: Session,
+    async def approve_pto_request(
+        db: AsyncSession,
         request_id: int,
         approver_id: int,
         coverage_assessment: Optional[str] = None,
@@ -69,7 +69,7 @@ class PTOService:
         Approve a PTO request.
         Updates balance and tracks approval history.
         """
-        request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+        request = (await db.execute(select(PTORequest).where(PTORequest.id == request_id))).scalars().first()
         if not request:
             raise ValueError(f"PTO request {request_id} not found")
 
@@ -88,22 +88,22 @@ class PTOService:
         db.add(approval)
 
         # Update balance
-        PTOService._update_balance_with_approved_request(db, request)
+        await PTOService._update_balance_with_approved_request(db, request)
 
-        db.commit()
-        db.refresh(request)
+        await db.flush()
+        await db.refresh(request)
         return request
 
     @staticmethod
-    def deny_pto_request(
-        db: Session,
+    async def deny_pto_request(
+        db: AsyncSession,
         request_id: int,
         approver_id: int,
         denial_reason: str,
         notes: Optional[str] = None,
     ) -> PTORequest:
         """Deny a PTO request with reason"""
-        request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+        request = (await db.execute(select(PTORequest).where(PTORequest.id == request_id))).scalars().first()
         if not request:
             raise ValueError(f"PTO request {request_id} not found")
 
@@ -121,21 +121,21 @@ class PTOService:
         )
         db.add(approval)
 
-        db.commit()
-        db.refresh(request)
+        await db.flush()
+        await db.refresh(request)
         return request
 
     @staticmethod
-    def _update_balance_with_approved_request(db: Session, request: PTORequest):
+    async def _update_balance_with_approved_request(db: AsyncSession, request: PTORequest):
         """Update PTO balance when request is approved"""
         days = request.number_of_days
-        balance = db.query(PTOBalance).filter(
+        balance = (await db.execute(select(PTOBalance).where(
             and_(
                 PTOBalance.user_id == request.user_id,
                 PTOBalance.pto_type == request.pto_type,
                 PTOBalance.year == date.today().year,
             )
-        ).first()
+        ))).scalars().first()
 
         if balance:
             balance.used_days += days
@@ -143,22 +143,22 @@ class PTOService:
             db.add(balance)
 
     @staticmethod
-    def get_user_pto_balance(db: Session, user_id: int, pto_type: PTOType, year: int = None) -> Optional[PTOBalance]:
+    async def get_user_pto_balance(db: AsyncSession, user_id: int, pto_type: PTOType, year: int = None) -> Optional[PTOBalance]:
         """Get current PTO balance for user"""
         if year is None:
             year = date.today().year
 
-        return db.query(PTOBalance).filter(
+        return (await db.execute(select(PTOBalance).where(
             and_(
                 PTOBalance.user_id == user_id,
                 PTOBalance.pto_type == pto_type,
                 PTOBalance.year == year,
             )
-        ).first()
+        ))).scalars().first()
 
     @staticmethod
-    def initialize_pto_balance(
-        db: Session,
+    async def initialize_pto_balance(
+        db: AsyncSession,
         user_id: int,
         pto_type: PTOType,
         annual_allotment: float,
@@ -176,14 +176,14 @@ class PTOService:
             year=year,
         )
         db.add(balance)
-        db.commit()
-        db.refresh(balance)
+        await db.flush()
+        await db.refresh(balance)
         return balance
 
     @staticmethod
-    def get_available_days(db: Session, user_id: int, pto_type: PTOType) -> float:
+    async def get_available_days(db: AsyncSession, user_id: int, pto_type: PTOType) -> float:
         """Calculate available PTO days for user"""
-        balance = PTOService.get_user_pto_balance(db, user_id, pto_type)
+        balance = await PTOService.get_user_pto_balance(db, user_id, pto_type)
         if not balance:
             return 0.0
 
@@ -191,8 +191,8 @@ class PTOService:
         return max(0.0, available)
 
     @staticmethod
-    def generate_pto_reminder(
-        db: Session,
+    async def generate_pto_reminder(
+        db: AsyncSession,
         user_id: int,
         pto_type: PTOType,
         reminder_type: str,
@@ -201,11 +201,11 @@ class PTOService:
         Generate PTO reminder.
         Positive messaging: "You have X days to use" - encourages advance planning
         """
-        balance = PTOService.get_user_pto_balance(db, user_id, pto_type)
+        balance = await PTOService.get_user_pto_balance(db, user_id, pto_type)
         if not balance:
             raise ValueError(f"No PTO balance found for user {user_id}")
 
-        available_days = PTOService.get_available_days(db, user_id, pto_type)
+        available_days = await PTOService.get_available_days(db, user_id, pto_type)
 
         # Create positive messaging based on reminder type
         if reminder_type == "balance_warning":
@@ -228,20 +228,20 @@ class PTOService:
             message=message,
         )
         db.add(reminder)
-        db.commit()
-        db.refresh(reminder)
+        await db.flush()
+        await db.refresh(reminder)
         return reminder
 
     @staticmethod
-    def create_vacation_celebration(
-        db: Session,
+    async def create_vacation_celebration(
+        db: AsyncSession,
         request_id: int,
     ) -> PTOVacationCelebration:
         """
         Create a celebration for staff taking vacation.
         Reinforces positive culture: "Time off isn't weakness"
         """
-        request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+        request = (await db.execute(select(PTORequest).where(PTORequest.id == request_id))).scalars().first()
         if not request:
             raise ValueError(f"PTO request {request_id} not found")
 
@@ -255,42 +255,43 @@ class PTOService:
             welcome_back_message=welcome_back_message,
         )
         db.add(celebration)
-        db.commit()
-        db.refresh(celebration)
+        await db.flush()
+        await db.refresh(celebration)
         return celebration
 
     @staticmethod
-    def get_pending_approvals(db: Session, manager_id: int = None) -> List[PTORequest]:
+    async def get_pending_approvals(db: AsyncSession, manager_id: int = None) -> List[PTORequest]:
         """Get pending PTO requests for approval"""
-        query = db.query(PTORequest).filter(PTORequest.status == PTORequestStatus.SUBMITTED)
+        stmt = select(PTORequest).where(PTORequest.status == PTORequestStatus.SUBMITTED)
 
         if manager_id:
-            query = query.filter(PTORequest.coverage_manager_assigned == manager_id)
+            stmt = stmt.where(PTORequest.coverage_manager_assigned == manager_id)
 
-        return query.order_by(PTORequest.start_date).all()
+        stmt = stmt.order_by(PTORequest.start_date)
+        return (await db.execute(stmt)).scalars().all()
 
     @staticmethod
-    def get_upcoming_pto(db: Session, days_ahead: int = 30) -> List[PTORequest]:
+    async def get_upcoming_pto(db: AsyncSession, days_ahead: int = 30) -> List[PTORequest]:
         """Get upcoming approved PTO requests"""
         today = date.today()
         future_date = today + timedelta(days=days_ahead)
 
-        return db.query(PTORequest).filter(
+        return (await db.execute(select(PTORequest).where(
             and_(
                 PTORequest.status == PTORequestStatus.APPROVED,
                 PTORequest.start_date <= future_date,
                 PTORequest.end_date >= today,
             )
-        ).order_by(PTORequest.start_date).all()
+        ).order_by(PTORequest.start_date))).scalars().all()
 
     @staticmethod
-    def get_gradual_inbox_return_schedule(db: Session, request_id: int) -> Dict:
+    async def get_gradual_inbox_return_schedule(db: AsyncSession, request_id: int) -> Dict:
         """
         Get the gradual inbox return schedule.
         Returns important messages first, then lower-priority items.
         Prevents staff from being "buried" upon return.
         """
-        request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+        request = (await db.execute(select(PTORequest).where(PTORequest.id == request_id))).scalars().first()
         if not request:
             raise ValueError(f"PTO request {request_id} not found")
 
@@ -328,12 +329,12 @@ class PTOService:
         return schedule
 
     @staticmethod
-    def get_delegation_handoff(db: Session, request_id: int) -> Dict:
+    async def get_delegation_handoff(db: AsyncSession, request_id: int) -> Dict:
         """
         Get delegation information for coverage while away.
         Auto-delegates tasks if enabled.
         """
-        request = db.query(PTORequest).filter(PTORequest.id == request_id).first()
+        request = (await db.execute(select(PTORequest).where(PTORequest.id == request_id))).scalars().first()
         if not request:
             raise ValueError(f"PTO request {request_id} not found")
 
