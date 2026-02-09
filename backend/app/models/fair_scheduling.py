@@ -197,7 +197,7 @@ class ScheduleExplanation(Base):
     # ]
 
     # Impact on fairness score
-    fairness_impact = Column(Float, default=0.0, nullable=False),
+    fairness_impact = Column(Float, default=0.0, nullable=False)
 
     # Relationships
     generation = relationship("ScheduleGeneration", backref="explanations")
@@ -457,7 +457,7 @@ class PayrollExportBatch(Base):
     exported_at = Column(DateTime(timezone=True), nullable=True)
     exported_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
-    error_message = Column(Text, nullable=True), server_default=func.now(), nullable=False)
+    error_message = Column(Text, nullable=True)
 
     # Relationships
     branch = relationship("Branch", backref="payroll_batches")
