@@ -1,6 +1,5 @@
 """
 Indie Catalog Enhancement Models
-from app.models.mixins import TimestampMixin
 
 Models for indie author following, borrow history, and recommendations.
 """
@@ -11,6 +10,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from ..core.database import Base
+from .mixins import TimestampMixin
 
 
 # ============================================================================
@@ -25,7 +25,7 @@ class IndieAuthorFollow(Base, TimestampMixin):
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
-    author_id = Column(Integer, ForeignKey('indie_authors.id', ondelete='CASCADE'), nullable=False, index=True), nullable=False)
+    author_id = Column(Integer, ForeignKey('indie_authors.id', ondelete='CASCADE'), nullable=False, index=True)
 
     # Relationships - using lazy="select" to prevent circular reference GC issues
     user = relationship('User', backref='indie_author_follows', lazy='select')

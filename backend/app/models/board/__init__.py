@@ -7,6 +7,12 @@ from .vote import BoardVote, BoardVoteCast, VoteType, VoteStatus, VoteChoice
 from .action_item import MeetingActionItem, ActionItemStatus, ActionItemPriority
 from .brief import BoardMeetingBrief, BriefStatus
 from .attendance import MeetingAttendance, AttendanceStatus, RSVPStatus
+from .committee import (
+    Committee, CommitteeMember, CommitteeType, CommitteeStatus, CommitteeMemberRole
+)
+from .motion import BoardMotion, MotionType, MotionStatus, BoardResolution, ResolutionStatus
+from .public_comment import PublicComment, PublicCommentPeriod, CommentType, CommentStatus
+from .report import BoardReport, BoardReportTemplate, ReportSchedule, ReportStatus, ReportFormat, ReportFrequency
 
 __all__ = [
     "BoardMember",
@@ -32,4 +38,24 @@ __all__ = [
     "RSVPStatus",
     "BoardMeetingBrief",
     "BriefStatus",
+    "Committee",
+    "CommitteeMember",
+    "CommitteeType",
+    "CommitteeStatus",
+    "CommitteeMemberRole",
+    "BoardMotion",
+    "MotionType",
+    "MotionStatus",
+    "BoardResolution",
+    "ResolutionStatus",
+    "PublicComment",
+    "PublicCommentPeriod",
+    "CommentType",
+    "CommentStatus",
+    "BoardReport",
+    "BoardReportTemplate",
+    "ReportSchedule",
+    "ReportStatus",
+    "ReportFormat",
+    "ReportFrequency",
 ]

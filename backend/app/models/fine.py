@@ -20,6 +20,28 @@ class FineType(str, Enum):
     other = "other"
 
 
+class PaymentPlanFrequency(str, Enum):
+    weekly = "weekly"
+    biweekly = "biweekly"
+    monthly = "monthly"
+    quarterly = "quarterly"
+
+
+class PaymentPlanStatus(str, Enum):
+    active = "active"
+    completed = "completed"
+    cancelled = "cancelled"
+    paused = "paused"
+
+
+class PaymentMethod(str, Enum):
+    cash = "cash"
+    check = "check"
+    card = "card"
+    online = "online"
+    waived = "waived"
+
+
 class Fine(Base):
     __tablename__ = "fines"
 
@@ -52,3 +74,43 @@ class Fine(Base):
     @property
     def balance(self) -> Decimal:
         return self.amount - self.amount_paid
+
+
+class FinePaymentHistory(Base):
+    """Track individual fine payments."""
+    __tablename__ = "fine_payment_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    fine_id = Column(Integer, ForeignKey("fines.id"), nullable=False, index=True)
+    amount = Column(Numeric(10, 2), nullable=False)
+    payment_method = Column(String(50), nullable=False)
+    receipt_number = Column(String(100), unique=True, nullable=True, index=True)
+    notes = Column(Text, nullable=True)
+    processed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+    # Relationships
+    fine = relationship("Fine", backref="payment_history")
+    processed_by = relationship("User", foreign_keys=[processed_by_id])
+
+
+class PaymentPlan(Base):
+    """Payment plan for breaking up fines into smaller installments."""
+    __tablename__ = "payment_plans"
+
+    id = Column(Integer, primary_key=True, index=True)
+    fine_id = Column(Integer, ForeignKey("fines.id"), nullable=False, index=True)
+    frequency = Column(String(30), nullable=False, default="monthly")
+    status = Column(String(30), nullable=False, default="active", index=True)
+    installment_amount = Column(Numeric(10, 2), nullable=False)
+    start_date = Column(DateTime(timezone=True), nullable=False)
+    end_date = Column(DateTime(timezone=True), nullable=True)
+    next_payment_due = Column(DateTime(timezone=True), nullable=True)
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+    # Relationships
+    fine = relationship("Fine", backref="payment_plans")
+    created_by = relationship("User", foreign_keys=[created_by_id])

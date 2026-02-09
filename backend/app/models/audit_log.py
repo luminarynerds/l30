@@ -18,6 +18,7 @@ class AuditAction(str, Enum):
     CREATE_USER = "CREATE_USER"
     UPDATE_USER = "UPDATE_USER"
     DELETE_USER = "DELETE_USER"
+    REVERT_USER_UPDATE = "REVERT_USER_UPDATE"  # Undo a previous user update
     LOCK_USER = "LOCK_USER"
     UNLOCK_USER = "UNLOCK_USER"
     ACTIVATE_USER = "ACTIVATE_USER"
