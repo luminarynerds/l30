@@ -57,7 +57,73 @@ from .release_tracker import (
 from .favorite import Favorite
 from .reading_list import ReadingList, ListItem
 from .ai_tools import AITool
-from .knowledge_base import KnowledgeEntry
+from .knowledge_base import (
+    KnowledgeEntry, StaffKnowledgeArticle, ArticleVersion, DecisionTree,
+    VideoTutorial, OnboardingChecklist, StaffQA, ArticleBookmark, KnowledgeContentFlag
+)
 from .announcements import Announcement, AnnouncementPriority
 from .community import StaffBio, ErnieSighting, CookieOfTheWeek
 from .learning_path import LearningPath, PathCourse, PathEnrollment, PathStatus, EnrollmentStatus
+from .shift_swap import (
+    ShiftSwapListing, ShiftSwapClaim, ShiftSwapClaimStatus, ShiftSwapListingType,
+    ShiftSwapListingStatus, ShiftType, SwapMatchStatus, NotificationType,
+    StaffPreferenceProfile, SwapperReliabilityScore, ShiftSwapMatch,
+    ShiftSwapNotification, ShiftSwapAudit
+)
+from .fair_scheduling import (
+    ScheduleGeneration, ScheduleGenerationStatus, ScheduleExplanation, ScheduleExplanationType,
+    LearnedPreference, StaffFatigueRecord, FatigueLevel, CalloutCoverageRequest, CalloutStatus,
+    CalloutUrgency, PayrollRecord, PayrollExportBatch, PayrollExportStatus,
+    StaffSchedulingProfile, EmploymentType
+)
+from .staff_schedule_fairness import (
+    StaffShift, ShiftStatus, ShiftPreference, PreferenceType,
+    FairnessPolicy, FairnessPolicyType, PolicyException, ShiftConstraintViolation,
+    ScheduleBalanceMetrics, ViolationType
+)
+from .pto import (
+    PTORequest, PTOType, PTORequestStatus, PTOBalance, PTOApproval,
+    PTOReminder, PTOVacationCelebration
+)
+from .equipment import (
+    Equipment, EquipmentType, EquipmentStatus, EquipmentCondition, EquipmentCheckout,
+    EquipmentAgreement, AgreementStatus, EquipmentMaintenance, MaintenanceType,
+    MaintenanceStatus, EquipmentReservation, ReservationStatus, EquipmentConditionLog,
+    EquipmentAlert
+)
+from .found_items import (
+    FoundItem, FoundItemStatus, FoundItemMatch, FoundItemPhoto,
+    FoundItemStorageLocation, FoundItemClaimVerification, ClaimVerificationStatus,
+    DisposalMethod, MatchConfidenceLevel
+)
+from .multi_branch import (
+    Branch, BranchType, BranchStatus, BranchHours, BranchClosure, BranchSettings,
+    BranchStatistics, BranchItemCopy, LibrarySystem, Region, DayOfWeek,
+    SystemSettings, SettingDefinition, SettingOverride, SettingScopeLevel,
+    FloatingCollectionType, TransitRequest, TransitShipment, TransitShipmentItem,
+    TransitStatus, TransitPriority, TransitReason, Consortium, ConsortiumMember,
+    ConsortiumMemberType, ConsortiumMemberStatus, ConsortiumSettings, ConsortiumBilling,
+    BillingStatus, BillingCycleType, BillingItemType, ConsortiumTransaction,
+    ConsortiumWhiteLabel, ConsortiumPatronLink, ReciprocalBorrowingSettings
+)
+from .workflows import (
+    Workflow, WorkflowStep, WorkflowExecution, TriggerType,
+    ActionType, StepType, ExecutionStatus, StepResultStatus
+)
+from .task_batching import (
+    TaskBatchSuggestion, TaskBatchType, BatchProcessingSession, BatchSuggestReason
+)
+from .edi import (
+    VendorEDIProfile, EDIStandard, TransportProtocol, EDITransaction,
+    EDITransactionStatus, EDIMessageType, EDIInvoice, EDIInvoiceStatus,
+    EDIOrderResponse, EDIShipmentNotice
+)
+from .import_job import (
+    ImportJob, ImportJobType, ImportJobStatus, ImportRecord,
+    ImportRecordStatus, ImportFileFormat, DuplicateAction
+)
+from .notification import (
+    Notification, NotificationType as NotificationNotificationType,
+    NotificationStatus, NotificationPreferences, NotificationQueue,
+    NotificationHistory
+)

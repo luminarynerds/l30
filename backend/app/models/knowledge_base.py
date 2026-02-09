@@ -1,5 +1,6 @@
 """Knowledge Base model for library staff to share expertise."""
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON, Boolean, Index
+from enum import Enum
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON, Boolean, Index, Enum as SQLEnum
 from sqlalchemy.sql import func
 
 from ..core.database import Base
@@ -54,3 +55,97 @@ class KnowledgeEntry(Base):
 # Create indexes
 Index('idx_knowledge_category_featured', KnowledgeEntry.category, KnowledgeEntry.is_featured)
 Index('idx_knowledge_readalike', KnowledgeEntry.if_you_liked, KnowledgeEntry.then_try)
+
+
+# Staff Knowledge Base Models
+
+class StaffKnowledgeArticle(Base):
+    """Staff-written knowledge articles for internal library operations."""
+    __tablename__ = "staff_knowledge_articles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(300), nullable=False)
+    content = Column(Text, nullable=False)
+    category = Column(String(100), index=True, nullable=False)
+    author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_published = Column(Boolean, default=False, nullable=False)
+    view_count = Column(Integer, default=0, nullable=False)
+
+
+class ArticleVersion(Base):
+    """Version history for staff knowledge articles."""
+    __tablename__ = "article_versions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    article_id = Column(Integer, ForeignKey("staff_knowledge_articles.id"), nullable=False)
+    version_number = Column(Integer, nullable=False)
+    content = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+
+class DecisionTree(Base):
+    """Decision tree for staff troubleshooting guides."""
+    __tablename__ = "decision_trees"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(300), nullable=False)
+    root_node_id = Column(Integer, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class VideoTutorial(Base):
+    """Video tutorials for staff training."""
+    __tablename__ = "video_tutorials"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(300), nullable=False)
+    description = Column(Text, nullable=True)
+    video_url = Column(String(500), nullable=False)
+    duration_seconds = Column(Integer, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class OnboardingChecklist(Base):
+    """Onboarding checklists for new staff."""
+    __tablename__ = "onboarding_checklists"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(300), nullable=False)
+    items = Column(JSON, nullable=False)  # List of checklist items
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class StaffQA(Base):
+    """Question and answer knowledge base for staff."""
+    __tablename__ = "staff_qa"
+
+    id = Column(Integer, primary_key=True, index=True)
+    question = Column(Text, nullable=False)
+    answer = Column(Text, nullable=False)
+    category = Column(String(100), index=True, nullable=False)
+    asked_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class ArticleBookmark(Base):
+    """Staff bookmarks for knowledge articles."""
+    __tablename__ = "article_bookmarks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    article_id = Column(Integer, ForeignKey("staff_knowledge_articles.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class KnowledgeContentFlag(Base):
+    """Flags for content that needs review or updating."""
+    __tablename__ = "knowledge_content_flags"
+
+    id = Column(Integer, primary_key=True, index=True)
+    article_id = Column(Integer, ForeignKey("staff_knowledge_articles.id"), nullable=False)
+    flag_reason = Column(String(200), nullable=False)
+    reported_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
