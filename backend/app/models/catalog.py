@@ -9,9 +9,13 @@ class ItemType(str, Enum):
     audiobook = "audiobook"
     ebook = "ebook"
     dvd = "dvd"
+    bluray = "bluray"
     cd = "cd"
+    vinyl = "vinyl"
     magazine = "magazine"
     game = "game"
+    equipment = "equipment"
+    kit = "kit"
     other = "other"
 
 
@@ -29,6 +33,34 @@ class CatalogingStatus(str, Enum):
     UNCATALOGED = "uncataloged"
     IN_PROGRESS = "in_progress"
     CATALOGED = "cataloged"
+
+
+class SensitivityLevel(str, Enum):
+    """Sensitivity level of catalog items"""
+    PUBLIC = "public"
+    SENSITIVE = "sensitive"
+    CONFIDENTIAL = "confidential"
+
+
+class ContentRating(str, Enum):
+    """Content rating of catalog items - MPAA, ESRB, and other ratings"""
+    # MPAA Ratings
+    g = "g"
+    pg = "pg"
+    pg13 = "pg13"
+    r = "r"
+    nc17 = "nc17"
+    unrated = "unrated"
+    not_rated = "not_rated"
+    # ESRB Ratings (Video games)
+    e = "e"
+    e10 = "e10"
+    t = "t"
+    m = "m"
+    ao = "ao"
+    # Music ratings
+    explicit = "explicit"
+    clean = "clean"
 
 
 class CatalogItem(Base):
@@ -70,3 +102,6 @@ class CatalogItem(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+# Alias for backward compatibility
+CatalogRecord = CatalogItem

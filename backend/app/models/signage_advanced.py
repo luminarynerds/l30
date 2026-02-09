@@ -83,7 +83,9 @@ class SignageWeatherTrigger(Base):
 
     # Control flags
     is_enabled = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
 
 class SignageWeatherData(Base):
@@ -155,7 +157,9 @@ class SignageOccupancySensor(Base):
 
     # Control flags
     is_active = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
 
 class SignageOccupancyTrigger(Base):
@@ -186,7 +190,9 @@ class SignageOccupancyTrigger(Base):
 
     # Control flags
     is_enabled = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
 
 class SignageContentOptimization(Base):

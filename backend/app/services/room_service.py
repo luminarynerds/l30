@@ -11,8 +11,7 @@ from ..core.config import get_settings
 from ..core.email import COLORS, send_email
 from ..models.room import (RecurrencePattern, ReservationStatus, Room,
                            RoomEquipment, RoomReservation, RoomType,
-                           RoomUsageStats, RoomWaitlist, RoomWaitlistStatus,
-                           RoomPrepNote)
+                           RoomUsageStats, RoomWaitlist, RoomWaitlistStatus)
 from ..models.user import User
 
 logger = logging.getLogger(__name__)

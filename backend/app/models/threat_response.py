@@ -116,12 +116,9 @@ class ThreatAlert(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     created_by = relationship("User", foreign_keys=[created_by_id], back_populates="threat_alerts_created")
 
-    # Timestamps,
-        server_default=func.now(),
-        index=True
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     staff_checkins = relationship("StaffCheckIn", back_populates="threat_alert", cascade="all, delete-orphan")
@@ -159,13 +156,9 @@ class StaffCheckIn(Base):
     notes = Column(Text)
 
     # Timestamps
-    checked_in_at = Column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        index=True
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    checked_in_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return (
@@ -198,10 +191,9 @@ class EvacuationRoute(Base):
 
     # Status
     is_active = Column(Boolean, default=True, index=True)
-    last_tested = Column(DateTime(timezone=True)), server_default=func.now()),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    last_tested = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<EvacuationRoute(id={self.id}, name={self.route_name})>"
@@ -233,10 +225,9 @@ class RallyPoint(Base):
     is_active = Column(Boolean, default=True, index=True)
 
     # Relationships
-    evacuation_routes = relationship("EvacuationRoute", back_populates="rally_point"), server_default=func.now()),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    evacuation_routes = relationship("EvacuationRoute", back_populates="rally_point")
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<RallyPoint(id={self.id}, name={self.name}, primary={self.is_primary})>"
@@ -265,8 +256,10 @@ class EvacuationEvent(Base):
     people_sheltering = Column(Integer, default=0)
 
     # Timestamps
-    evacuation_initiated_at = Column(DateTime(timezone=True), server_default=func.now())
-    last_confirmed_at = Column(DateTime(timezone=True), server_default=func.now()), server_default=func.now())
+    evacuation_initiated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    last_confirmed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return (
@@ -311,10 +304,9 @@ class ReunificationEvent(Base):
     id_verified = Column(Boolean, default=False)
     authorization_verified = Column(Boolean, default=False)
 
-    # Timestamps, server_default=func.now()),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return (
@@ -352,10 +344,9 @@ class MediaResponseProtocol(Base):
 
     # Status
     is_active = Column(Boolean, default=True, index=True)
-    last_reviewed = Column(DateTime(timezone=True)), server_default=func.now()),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    last_reviewed = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<MediaResponseProtocol(id={self.id}, name={self.name})>"
@@ -391,7 +382,9 @@ class AllClearAnnouncement(Base):
     patrons_notified_count = Column(Integer, default=0)
 
     # Timestamps
-    announced_at = Column(DateTime(timezone=True), server_default=func.now()), server_default=func.now())
+    announced_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return (
@@ -444,10 +437,9 @@ class ThreatResponsePlan(Base):
     # Configuration
     is_active = Column(Boolean, default=True, index=True)
     last_reviewed = Column(DateTime(timezone=True))
-    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<ThreatResponsePlan(branch_id={self.branch_id})>"

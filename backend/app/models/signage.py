@@ -111,6 +111,7 @@ signage_display_branch = Table(
     Column("display_id", Integer, ForeignKey("signage_display.id", ondelete="CASCADE")),
     Column(
         "branch_id", Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=True
+    ),
 )
 
 
@@ -155,7 +156,9 @@ class SignageDisplay(Base):
     branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True)
 
     # Metadata
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
     content_items = relationship(
@@ -202,7 +205,9 @@ class SignageTemplate(Base):
     data_source_config = Column(JSON, nullable=True)  # Config for live data integration
 
     is_public = Column(Boolean, default=False)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])
@@ -256,7 +261,9 @@ class SignageContent(Base):
     branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True)
 
     # Metadata
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
     displays = relationship(
@@ -315,7 +322,9 @@ class SignageSchedule(Base):
     is_active = Column(Boolean, default=True)
     is_override = Column(Boolean, default=False)
 
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
     display = relationship("SignageDisplay", back_populates="schedules")
@@ -356,7 +365,9 @@ class SignageEmergencyMessage(Base):
     applies_to_all_displays = Column(Boolean, default=False)
 
     # Metadata
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
     display = relationship("SignageDisplay", back_populates="emergency_message")
@@ -424,7 +435,9 @@ class SignageEventPromotion(Base):
     target_branches = Column(String(500), nullable=True)  # Comma-separated branch IDs
 
     is_enabled = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])
@@ -457,7 +470,9 @@ class SignageBranchContent(Base):
     show_on_weekends = Column(Boolean, default=True)
 
     is_active = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])
@@ -494,7 +509,9 @@ class SignageWayfinderNode(Base):
     room_info = Column(JSON, nullable=True)  # Room availability, hours, etc.
 
     is_active = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])

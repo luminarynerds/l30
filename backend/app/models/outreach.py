@@ -144,33 +144,31 @@ class OutreachPartner(Base):
     partnership_tier = Column(String(50), nullable=False, default=PartnershipTier.BRONZE.value)  # Partnership tier level
 
     # Address
-    address_line1 = Column(String(    a))
-    address_line2 = Column(String(    c))
-    city = Column(String(    s))
-    state = Column(String(    z))
-    zip_code = Column(String(
-    # ))
+    address_line1 = Column(String(200))
+    address_line2 = Column(String(200))
+    city = Column(String(100))
+    state = Column(String(2))
+    zip_code = Column(String(10))
 
     # Contact information
-    primary_contact_name = Column(String(    p))
-    primary_contact_title = Column(String(    p))
-    primary_contact_email = Column(String(    p))
-    primary_contact_phone = Column(String(    s))
-    secondary_contact_name = Column(String(    s))
-    secondary_contact_email = Column(String(    s))
-    secondary_contact_phone = Column(String(
-    # ))
+    primary_contact_name = Column(String(255))
+    primary_contact_title = Column(String(255))
+    primary_contact_email = Column(String(255))
+    primary_contact_phone = Column(String(20))
+    secondary_contact_name = Column(String(255))
+    secondary_contact_email = Column(String(255))
+    secondary_contact_phone = Column(String(20))
 
     # School-specific fields
     school_level = Column(String(50))  # SchoolLevel enum value
-    school_district = Column(String(    s))
+    school_district = Column(String(255))
     student_count = Column(Integer)
     teacher_count = Column(Integer)
 
     # Partnership details
     partnership_start_date = Column(Date)
     partnership_end_date = Column(Date)
-    agreement_document_url = Column(String(    s))
+    agreement_document_url = Column(String(500))
     service_area = Column(String(200))  # Geographic area served
 
     # Service configuration
@@ -235,10 +233,9 @@ class OutreachPartnerContact(Base):
 
     # Contact details
     name = Column(String(200), nullable=False)
-    title = Column(String(    e))
-    email = Column(String(    p))
-    phone = Column(String(
-    # ))
+    title = Column(String(255))
+    email = Column(String(255))
+    phone = Column(String(20))
 
     # Role and preferences
     role = Column(String(100))  # e.g., "Teacher", "Librarian", "Principal"
@@ -282,14 +279,15 @@ class OutreachDeposit(Base):
     # Payment information
     payment_method = Column(String(50))  # cash, check, card, invoice
     payment_reference = Column(String(100))  # Check number, transaction ID
-    receipt_number = Column(String(
-    # ))
+    receipt_number = Column(String(50))
 
     # Associated records
     institutional_card_id = Column(
         Integer, ForeignKey("institutional_cards.id", ondelete="SET NULL")
+    )
     bulk_checkout_id = Column(
         Integer, ForeignKey("bulk_checkouts.id", ondelete="SET NULL")
+    )
 
     # Dates
     collected_date = Column(Date, nullable=False)
@@ -298,8 +296,7 @@ class OutreachDeposit(Base):
 
     # Notes
     notes = Column(Text)
-    refund_reason = Column(String(
-    # ))
+    refund_reason = Column(String(255))
 
     # Audit
     collected_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
@@ -384,15 +381,14 @@ class OutreachVisit(Base):
     # Scheduling
     scheduled_date = Column(Date, nullable=False)
     scheduled_start_time = Column(String(10))  # HH:MM format
-    scheduled_end_time = Column(String(    a))
+    scheduled_end_time = Column(String(10))
     actual_start_time = Column(DateTime(timezone=True))
     actual_end_time = Column(DateTime(timezone=True))
 
     # Location
-    location_name = Column(String(    l))
-    location_room = Column(String(    l))
-    location_address = Column(String(
-    # ))
+    location_name = Column(String(200))
+    location_room = Column(String(100))
+    location_address = Column(String(200))
 
     # Participants
     expected_attendees = Column(Integer)
@@ -425,7 +421,7 @@ class OutreachVisit(Base):
     staff_notes = Column(Text)
 
     # Cancellation
-    cancellation_reason = Column(String(    c))
+    cancellation_reason = Column(String(255))
     cancelled_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     cancelled_at = Column(DateTime(timezone=True))
 
@@ -551,15 +547,15 @@ class InstitutionalCheckout(Base):
     # Link to main checkout record
     checkout_id = Column(
         Integer, ForeignKey("checkouts.id", ondelete="SET NULL")
+    )
 
     # Item info (denormalized for quick access)
     item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="SET NULL"))
-    barcode = Column(String(    t))
-    title = Column(String(
-    # ))
+    barcode = Column(String(50))
+    title = Column(String(500))
 
     # Who checked it out (authorized user)
-    checked_out_by_name = Column(String(    c))
+    checked_out_by_name = Column(String(255))
     checked_out_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Dates
@@ -606,11 +602,10 @@ class BulkCheckout(Base):
 
     # Requesting person
     requestor_name = Column(String(200), nullable=False)
-    requestor_email = Column(String(    r))
-    requestor_phone = Column(String(    c))
-    classroom_name = Column(String(    g))
-    grade_level = Column(String(
-    # ))
+    requestor_email = Column(String(255))
+    requestor_phone = Column(String(20))
+    classroom_name = Column(String(200))
+    grade_level = Column(String(50))
 
     # Dates
     checkout_date = Column(Date, nullable=False)
@@ -630,14 +625,14 @@ class BulkCheckout(Base):
 
     # Collection criteria (what kind of books were requested)
     topic_requests = Column(JSONB, default=list)  # Topics/subjects requested
-    reading_level_min = Column(String(    r))
-    reading_level_max = Column(String(    f))
+    reading_level_min = Column(String(50))
+    reading_level_max = Column(String(50))
     format_preferences = Column(JSONB, default=list)  # paperback, hardcover, etc.
 
     # Delivery/Pickup
     delivery_method = Column(String(50))  # pickup, delivery, visit
-    delivery_address = Column(String(    p))
-    pickup_location = Column(String(    o))
+    delivery_address = Column(String(200))
+    pickup_location = Column(String(200))
     outreach_visit_id = Column(Integer, ForeignKey("outreach_visits.id", ondelete="SET NULL"))
 
     # Notes
@@ -688,9 +683,8 @@ class BulkCheckoutItem(Base):
 
     # Item info (denormalized)
     barcode = Column(String(50), nullable=False)
-    title = Column(String(    c))
-    call_number = Column(String(
-    # ))
+    title = Column(String(500))
+    call_number = Column(String(50))
 
     # Status
     status = Column(String(50), default="checked_out")  # checked_out, returned, lost, damaged
@@ -864,6 +858,7 @@ class OutreachNotificationTemplate(Base):
         UniqueConstraint(
             "notification_type", "channel", "is_default",
             name="uq_default_template_per_type_channel"
+        ),
     )
 
     def __repr__(self):
@@ -882,16 +877,16 @@ class OutreachNotificationLog(Base):
     # Template used
     template_id = Column(
         Integer, ForeignKey("outreach_notification_templates.id", ondelete="SET NULL")
+    )
     notification_type = Column(String(50), nullable=False)
     channel = Column(String(20), nullable=False)
 
     # Recipient
     recipient_type = Column(String(50))  # partner_contact, institutional_card_holder, etc.
     recipient_id = Column(Integer)  # ID of the recipient entity
-    recipient_email = Column(String(    r))
-    recipient_phone = Column(String(    r))
-    recipient_name = Column(String(
-    # ))
+    recipient_email = Column(String(255))
+    recipient_phone = Column(String(20))
+    recipient_name = Column(String(255))
 
     # Related entities
     partner_id = Column(Integer, ForeignKey("outreach_partners.id", ondelete="SET NULL"))
@@ -900,9 +895,10 @@ class OutreachNotificationLog(Base):
     deposit_id = Column(Integer, ForeignKey("outreach_deposits.id", ondelete="SET NULL"))
     institutional_card_id = Column(
         Integer, ForeignKey("institutional_cards.id", ondelete="SET NULL")
+    )
 
     # Content sent (rendered)
-    subject = Column(String(    b))
+    subject = Column(String(500))
     body = Column(Text)
 
     # Delivery status
@@ -918,6 +914,7 @@ class OutreachNotificationLog(Base):
     # Audit
     triggered_by = Column(String(50))  # scheduler, manual, api
     triggered_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     template = relationship("OutreachNotificationTemplate")
