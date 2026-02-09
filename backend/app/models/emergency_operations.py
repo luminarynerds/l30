@@ -67,7 +67,7 @@ class OfflineMode(Base):
 
     # Audit
     activated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    deactivated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
+    deactivated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     activated_by = relationship("User", foreign_keys=[activated_by_id])
@@ -97,7 +97,9 @@ class PaperBackupForm(Base):
     barcode_required = Column(Boolean, default=True)
     signature_required = Column(Boolean, default=True)
 
-    # Tracking, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now())
+    # Tracking
+    created_at = Column(DateTime(timezone=True), default=func.now(), nullable=False, server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -138,7 +140,8 @@ class PaperBackupSubmission(Base):
     form_image_url = Column(String(255), nullable=True)  # Scanned paper form
     form_image_backup_url = Column(String(255), nullable=True)
 
-    # Audit, server_default=func.now(), nullable=False, index=True)
+    # Audit
+    created_at = Column(DateTime(timezone=True), default=func.now(), nullable=False, index=True, server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
@@ -173,7 +176,8 @@ class DataSyncQueue(Base):
     last_error = Column(Text, nullable=True)
     last_error_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), default=func.now(), nullable=False, server_default=func.now())
     processed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Audit
@@ -209,7 +213,9 @@ class EmergencyContactCascade(Base):
     include_estimated_restoration = Column(Boolean, default=True)
     include_interim_procedures = Column(Boolean, default=True)
 
-    # Execution tracking, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now())
+    # Execution tracking
+    created_at = Column(DateTime(timezone=True), default=func.now(), nullable=False, server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -254,7 +260,7 @@ class OperationContactCascade(Base):
 
     # Status
     is_active = Column(Boolean, default=True, index=True)
-    order_index = Column(Integer, nullable=False), server_default=func.now())
+    order_index = Column(Integer, nullable=False)
 
     # Relationships
     cascade = relationship("EmergencyContactCascade", backref="contacts")
@@ -383,8 +389,10 @@ class BuildingClosure(Base):
     services_unavailable = Column(JSON, nullable=True)
     interim_services = Column(Text, nullable=True)  # What services remain available
 
-    # Audit, server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now(), onupdate=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), default=func.now(), nullable=False, server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -443,7 +451,9 @@ class ServiceContinuityPriority(Base):
     is_monitored = Column(Boolean, default=True)
     status_check_frequency_minutes = Column(Integer, default=5)
 
-    # Status, server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    # Status
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
 
 
 # ============ COLLECTION RECOVERY ============
@@ -497,7 +507,9 @@ class CollectionRecoveryProject(Base):
     # Documentation
     has_photos = Column(Boolean, default=False)
     has_video = Column(Boolean, default=False)
-    documentation_location = Column(String(255), nullable=True), server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    documentation_location = Column(String(255), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
 
     # Relationships
     lead_staff = relationship("User")
@@ -547,7 +559,8 @@ class DamagedItem(Base):
 
     # Insurance
     included_in_claim = Column(Boolean, default=False)
-    claim_amount = Column(Float, nullable=True), server_default=func.now())
+    claim_amount = Column(Float, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
 
     # Relationships
     project = relationship("CollectionRecoveryProject")
@@ -607,7 +620,9 @@ class InsuranceDocumentation(Base):
     expected_resolution_date = Column(DateTime(timezone=True), nullable=True)
 
     # Assigned contact
-    assigned_to_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    assigned_to_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     assigned_to = relationship("User")
@@ -689,7 +704,9 @@ class PostDisasterAssessment(Base):
 
     # Assessment completion
     assessment_complete = Column(Boolean, default=False)
-    lead_assessor_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    lead_assessor_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     lead_assessor = relationship("User")
@@ -757,7 +774,9 @@ class CommunityResourceHub(Base):
     # Status tracking
     current_capacity_used = Column(Integer, default=0)
     visitors_served_count = Column(Integer, default=0)
-    supplies_consumption_rate = Column(String(50), nullable=True)  # Rate of supply consumption, server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    supplies_consumption_rate = Column(String(50), nullable=True)  # Rate of supply consumption
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
     activated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships

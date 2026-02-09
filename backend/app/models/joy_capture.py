@@ -25,7 +25,8 @@ class BrightSpot(Base):
     description = Column(Text, nullable=False)
     mood = Column(SQLEnum(MoodType), default=MoodType.DELIGHTFUL)
     visibility = Column(SQLEnum(JoyVisibility), default=JoyVisibility.TEAM)
-    is_featured = Column(Boolean, default=False, index=True), server_default=func.now(), index=True)
+    is_featured = Column(Boolean, default=False, index=True)
+    created_at = Column(DateTime, default=func.now(), server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
     user = relationship("User")
 
@@ -36,7 +37,8 @@ class PatronThankYou(Base):
     staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     patron_name = Column(String(255), nullable=True)
     message = Column(Text, nullable=False)
-    can_share = Column(Boolean, default=False), server_default=func.now(), index=True)
+    can_share = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=func.now(), server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
     staff = relationship("User")
 
@@ -47,6 +49,7 @@ class JoyJarEntry(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
     entry_text = Column(Text, nullable=False)
     is_anonymous = Column(Boolean, default=False)
-    mood = Column(SQLEnum(MoodType), default=MoodType.GRATEFUL), server_default=func.now(), index=True)
+    mood = Column(SQLEnum(MoodType), default=MoodType.GRATEFUL)
+    created_at = Column(DateTime, default=func.now(), server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
     user = relationship("User")

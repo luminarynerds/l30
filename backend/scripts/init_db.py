@@ -39,8 +39,16 @@ async def init_database(drop_first: bool = False):
                 print("✅ Tables dropped")
 
             print("🗄️  Creating database schema...")
-            await conn.run_sync(Base.metadata.create_all)
-            print("✅ Database schema initialized")
+            try:
+                await conn.run_sync(Base.metadata.create_all)
+                print("✅ Database schema initialized")
+            except Exception as create_error:
+                # If error is about duplicate indexes/tables, schema likely already exists
+                error_str = str(create_error).lower()
+                if "already exists" in error_str or "duplicate" in error_str:
+                    print("ℹ️  Database schema already exists, skipping creation")
+                else:
+                    raise
 
     except Exception as e:
         print(f"❌ Error initializing database: {e}")

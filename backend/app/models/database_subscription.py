@@ -119,8 +119,10 @@ class ProxyConfiguration(Base):
     is_default = Column(Boolean, default=False, nullable=False)
 
     # Metadata
-    notes = Column(Text),
+    notes = Column(Text)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -185,7 +187,9 @@ class DatabaseVendor(Base):
     # Notes
     notes = Column(Text)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     subscriptions = relationship("DatabaseSubscription", back_populates="vendor")
@@ -273,8 +277,10 @@ class DatabaseSubscription(Base):
 
     # Metadata
     notes = Column(Text)
-    internal_notes = Column(Text)  # Staff-only notes, server_default=func.now()), onupdate=func.now())
+    internal_notes = Column(Text)  # Staff-only notes
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     vendor = relationship("DatabaseVendor", back_populates="subscriptions")

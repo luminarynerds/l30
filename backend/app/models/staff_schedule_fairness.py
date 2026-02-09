@@ -114,7 +114,7 @@ class StaffShift(Base):
     is_weekend = Column(Boolean, default=False, nullable=False)
 
     # Notes and tracking
-    notes = Column(Text, nullable=True), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    notes = Column(Text, nullable=True)
 
     # Relationships
     branch = relationship("Branch", backref="staff_shifts")
@@ -154,7 +154,7 @@ class ShiftPreference(Base):
 
     # Validity period
     effective_date = Column(Date, nullable=False)
-    end_date = Column(Date, nullable=True)  # Null = ongoing, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    end_date = Column(Date, nullable=True)  # Null = ongoing
 
     # Relationships
     staff = relationship("User", backref="shift_preferences")
@@ -195,7 +195,7 @@ class FairnessPolicy(Base):
 
     # Dates
     effective_date = Column(Date, nullable=False)
-    end_date = Column(Date, nullable=True)  # Null = ongoing, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    end_date = Column(Date, nullable=True)  # Null = ongoing
 
     # Relationships
     branch = relationship("Branch", backref="fairness_policies")
@@ -238,8 +238,6 @@ class PolicyException(Base):
     # Validity
     valid_from = Column(Date, nullable=False)
     valid_until = Column(Date, nullable=False)
-
-    # Tracking, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     policy = relationship("FairnessPolicy", backref="exceptions")
@@ -284,7 +282,7 @@ class ShiftConstraintViolation(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Tracking
-    detected_at = Column(DateTime(timezone=True),
+    detected_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     branch = relationship("Branch", backref="constraint_violations")

@@ -40,6 +40,16 @@ class RecurrencePattern(str, Enum):
     monthly = "monthly"
 
 
+class RoomWaitlistStatus(str, Enum):
+    """Status of a waitlist entry."""
+    pending = "pending"  # Waiting for room availability
+    notified = "notified"  # Patron was notified of availability
+    accepted = "accepted"  # Patron accepted the availability
+    rejected = "rejected"  # Patron rejected the availability
+    expired = "expired"  # Waitlist entry expired
+    cancelled = "cancelled"  # Patron cancelled the waitlist request
+
+
 class Room(Base):
     """Library room available for reservation."""
     __tablename__ = "rooms"
@@ -255,4 +265,49 @@ class RoomUsageStats(Base):
 
     __table_args__ = (
         Index("ix_room_stats_room_date", "room_id", "date", unique=True),
+    )
+
+
+class RoomWaitlist(Base):
+    """Waitlist for patrons waiting for room availability."""
+    __tablename__ = "room_waitlist"
+
+    id = Column(Integer, primary_key=True, index=True)
+    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    # Desired booking details
+    desired_start_time = Column(DateTime(timezone=True), nullable=False)
+    desired_end_time = Column(DateTime(timezone=True), nullable=False)
+    desired_date = Column(DateTime(timezone=True), nullable=False)
+
+    # Waitlist management
+    status = Column(
+        SQLEnum(RoomWaitlistStatus, name="roomwaitliststatus", create_type=False),
+        default=RoomWaitlistStatus.pending,
+        nullable=False,
+        index=True
+    )
+    position = Column(Integer, nullable=True)  # Position in waitlist queue
+    expires_at = Column(DateTime(timezone=True), nullable=False)  # When waitlist entry expires
+
+    # Notification tracking
+    notification_sent_at = Column(DateTime(timezone=True), nullable=True)
+    response_by = Column(DateTime(timezone=True), nullable=True)  # Deadline for patron to respond
+
+    # Notes
+    notes = Column(Text, nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    room = relationship("Room", backref="waitlist_entries")
+    user = relationship("User", backref="room_waitlist_entries")
+
+    __table_args__ = (
+        Index("ix_room_waitlist_room_status", "room_id", "status"),
+        Index("ix_room_waitlist_user_status", "user_id", "status"),
+        Index("ix_room_waitlist_expires", "expires_at"),
     )

@@ -173,7 +173,8 @@ class PrintJob(Base):
     # Metadata
     ip_address = Column(String(45), nullable=True)  # IPv4 or IPv6
     user_agent = Column(String(500), nullable=True)
-    notes = Column(Text, nullable=True), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now())
 
     # Relationships
     user = relationship("User", back_populates="print_jobs")
@@ -261,7 +262,8 @@ class Printer(Base):
     is_enabled = Column(Boolean, default=True, nullable=False, index=True)
 
     # Timestamps
-    added_at = Column(DateTime(timezone=True), server_default=func.now()), onupdate=func.now())
+    added_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now())
 
     # Relationships
     jobs = relationship("PrintJob", back_populates="printer")
@@ -307,7 +309,8 @@ class PrintReleaseStation(Base):
     total_jobs_released = Column(Integer, default=0, nullable=False)
     total_payments_collected = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
 
-    added_at = Column(DateTime(timezone=True), server_default=func.now()), onupdate=func.now())
+    added_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now())
 
     # Relationships
     held_jobs = relationship("PrintJob", back_populates="release_station")
@@ -344,7 +347,9 @@ class PrintPricing(Base):
     effective_from = Column(DateTime(timezone=True), server_default=func.now())
     effective_to = Column(DateTime(timezone=True), nullable=True)
 
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
 
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
@@ -439,7 +444,8 @@ class PrintRefund(Base):
     completed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), onupdate=func.now())
+    )
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now())
 
     # Relationships
     print_job = relationship("PrintJob")
