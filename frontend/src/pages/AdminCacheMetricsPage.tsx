@@ -15,6 +15,9 @@ import {
   TrendingUp,
   TrendingDown,
   Layers,
+  Search,
+  BookOpen,
+  Shield,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -99,7 +102,9 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
   const [isLoading, setIsLoading] = useState(true)
   const [stats, setStats] = useState<CacheMetricsResponse | null>(null)
   const [viewMode, setViewMode] = useState<"overview" | "catalog" | "services">("overview")
-  const [clearingCache, setClearingCache] = useState(false)
+  const [clearingCache, setClearingCache] = useState<string | null>(null)
+  const [resetMetrics, setResetMetrics] = useState(false)
+  const [lastClearResult, setLastClearResult] = useState<CacheClearResponse | null>(null)
 
   useEffect(() => {
     if (!authLoading && (!user || !["ADMIN", "SUPER_ADMIN", "STAFF"].includes(user.role))) {
@@ -552,11 +557,11 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                             </p>
                           </div>
                           <button
-                            onClick={() => handleClearCache(cacheType.prefix)}
+                            onClick={() => handleClearCache("catalog")}
                             disabled={clearingCache !== null}
                             className="flex items-center gap-2 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors disabled:opacity-50"
                           >
-                            {isClearing ? (
+                            {clearingCache === "catalog" ? (
                               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                             ) : (
                               <Trash2 className="w-4 h-4" />

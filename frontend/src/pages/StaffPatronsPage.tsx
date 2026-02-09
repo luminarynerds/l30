@@ -197,6 +197,7 @@ import {
   Undo2,
   PauseCircle,
   Barcode,
+  Search,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
