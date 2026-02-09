@@ -159,7 +159,9 @@ class NewsletterSubscription(Base):
     mailchimp_last_synced = Column(DateTime(timezone=True), nullable=True)
     mailchimp_error = Column(Text, nullable=True)
 
-    # Tracking, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", back_populates="newsletter_subscription")
@@ -373,7 +375,8 @@ class EmailUnsubscribeToken(Base):
     email_type = Column(String(50), nullable=False)  # newsletter, alert, notification
     email_category = Column(String(100), nullable=True)  # Specific category if applicable
 
-    # Tracking, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     used_at = Column(DateTime(timezone=True), nullable=True)
 
     # Expiry (optional - tokens can be long-lived for CAN-SPAM)

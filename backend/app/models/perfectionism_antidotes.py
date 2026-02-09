@@ -26,7 +26,8 @@ class PerfectionismTask(Base):
     status = Column(SQLEnum(TaskStatus), default=TaskStatus.ACTIVE, index=True)
     time_limit_minutes = Column(Integer, nullable=True)
     started_at = Column(DateTime, nullable=True)
-    completed_at = Column(DateTime, nullable=True), server_default=func.now(), index=True)
+    completed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=func.now(), server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
     user = relationship("User")
 
@@ -37,5 +38,6 @@ class TaskReflection(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     reflection_text = Column(Text, nullable=False)
     learning_points = Column(JSON, nullable=True)
-    would_do_differently = Column(Text, nullable=True), server_default=func.now())
+    would_do_differently = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=func.now(), server_default=func.now())
     user = relationship("User")

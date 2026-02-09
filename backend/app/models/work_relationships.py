@@ -154,7 +154,9 @@ class WorkRelationship(Base):
     # Linked data
     linked_data = Column(JSONB, nullable=True)  # Additional metadata as JSON
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
 
     # Relationships
     source_work = relationship(
@@ -175,6 +177,7 @@ class WorkRelationship(Base):
         UniqueConstraint(
             "source_work_id", "target_work_id", "relationship_type",
             name="uq_work_relationship"
+        ),
         Index("ix_work_relationships_source", "source_work_id"),
         Index("ix_work_relationships_target", "target_work_id"),
         Index("ix_work_relationships_type", "relationship_type"),
@@ -297,6 +300,7 @@ class FormatSuggestion(Base):
         UniqueConstraint(
             "source_work_id", "target_work_id",
             name="uq_format_suggestion"
+        ),
         Index("ix_format_suggestions_active", "is_active"),
         Index("ix_format_suggestions_global", "is_global"),
         Index("ix_format_suggestions_confidence", "confidence_score"),

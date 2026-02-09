@@ -334,11 +334,13 @@ class EODStatistics(Base):
     tomorrow_events_count = Column(Integer, default=0)
     tomorrow_holds_to_process = Column(Integer, default=0)
 
-    # Audit, server_default=func.now(), nullable=False)
+    # Audit
+    created_at = Column(DateTime(timezone=True), default=func.now(), nullable=False, server_default=func.now())
 
     __table_args__ = (
         UniqueConstraint(
             "closing_date", "branch_location",
             name="uq_eod_statistics_date_branch"
+        ),
         Index("ix_eod_statistics_date", "closing_date"),
     )

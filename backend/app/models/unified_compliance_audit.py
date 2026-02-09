@@ -255,7 +255,9 @@ class ComplianceRequirement(Base):
 
     # Metadata
     is_active = Column(Boolean, default=True)
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
 
     # Relationships
     implementation_owner = relationship(
@@ -276,6 +278,7 @@ class ComplianceRequirement(Base):
         UniqueConstraint(
             "organization_id", "regulation_type", "requirement_code",
             name="uq_compliance_requirement"
+        ),
     )
 
 
@@ -349,8 +352,8 @@ class ImmutableAuditEntry(Base):
     involves_minor = Column(Boolean, default=False)
     involves_pii = Column(Boolean, default=False)
 
-    # Immutable timestamp, server_default=func.now(), nullable=False
-    )
+    # Immutable timestamp
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     actor = relationship("User", foreign_keys=[actor_id])
@@ -450,7 +453,9 @@ class ComplianceViolation(Base):
     evidence = Column(JSONB, default=dict)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
 
     # Relationships
     requirement = relationship(
@@ -528,7 +533,9 @@ class RetentionPolicyRule(Base):
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
 
     # Relationships
     approved_by = relationship("User", foreign_keys=[approved_by_id])
@@ -540,6 +547,7 @@ class RetentionPolicyRule(Base):
         UniqueConstraint(
             "organization_id", "rule_name", "state_code",
             name="uq_retention_rule"
+        ),
     )
 
 
@@ -640,7 +648,9 @@ class ComplianceIncident(Base):
     evidence_files = Column(JSONB, default=list)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
 
     # Relationships
     reported_by = relationship("User", foreign_keys=[reported_by_id])
@@ -809,7 +819,9 @@ class ComplianceReport(Base):
     report_file_path = Column(String(500), nullable=True)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])

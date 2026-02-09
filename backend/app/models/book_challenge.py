@@ -124,7 +124,9 @@ class BookChallenge(Base):
         nullable=True
     )
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])

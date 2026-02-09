@@ -96,6 +96,11 @@ from .found_items import (
     FoundItemStorageLocation, FoundItemClaimVerification, ClaimVerificationStatus,
     DisposalMethod, MatchConfidenceLevel
 )
+from .lost_damaged import (
+    LostItemStatus, LostItemType, DamagedItemStatus, DamageSeverity,
+    ClaimDisputeStatus, LostItemRecord, DamagedItemRecord, ClaimsReturnedDispute,
+    MendingQueue, LostDamagedSettings
+)
 from .multi_branch import (
     Branch, BranchType, BranchStatus, BranchHours, BranchClosure, BranchSettings,
     BranchStatistics, BranchItemCopy, LibrarySystem, Region, DayOfWeek,
@@ -123,7 +128,7 @@ from .import_job import (
     ImportRecordStatus, ImportFileFormat, DuplicateAction
 )
 from .notification import (
-    Notification, NotificationType as NotificationNotificationType,
+    NotificationType as NotificationNotificationType,
     NotificationStatus, NotificationPreferences, NotificationQueue,
     NotificationHistory
 )
