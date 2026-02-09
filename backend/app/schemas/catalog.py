@@ -9,7 +9,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from ..models.catalog import CatalogingStatus, ContentRating, ItemStatus, ItemType, MediaFormat
+from ..models.catalog import CatalogingStatus, ItemStatus, ItemType
+from ..models.indie_author import ContentRating
 
 
 class CatalogItemBase(BaseModel):
@@ -34,7 +35,7 @@ class CatalogItemBase(BaseModel):
     director: str | None = Field(None, max_length=255)
     actors: str | None = Field(None, max_length=1000)
     runtime_minutes: int | None = None
-    media_format: MediaFormat | None = None
+    media_format: str | None = Field(None, max_length=100)
     content_rating: ContentRating | None = None
     disc_count: int | None = None
     studio: str | None = Field(None, max_length=255)
@@ -84,7 +85,7 @@ class CatalogItemUpdate(BaseModel):
     director: str | None = Field(None, max_length=255)
     actors: str | None = Field(None, max_length=1000)
     runtime_minutes: int | None = None
-    media_format: MediaFormat | None = None
+    media_format: str | None = Field(None, max_length=100)
     content_rating: ContentRating | None = None
     disc_count: int | None = None
     studio: str | None = Field(None, max_length=255)
