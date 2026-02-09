@@ -5,13 +5,13 @@ set -e
 ENVIRONMENT="${ENVIRONMENT:-production}"
 
 # Retry logic for database initialization
-echo "🗄️  Initializing database schema with migrations..."
+echo "🗄️  Initializing database schema..."
 MAX_RETRIES=10
 RETRY_COUNT=0
 
 while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    if alembic upgrade heads 2>/dev/null; then
-        echo "✅ Database migrations applied successfully"
+    if python scripts/init_db.py 2>/dev/null; then
+        echo "✅ Database schema initialized successfully"
         break
     fi
     RETRY_COUNT=$((RETRY_COUNT + 1))
@@ -19,7 +19,7 @@ while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
         echo "⏳ Database not ready, retrying in 3 seconds (attempt $RETRY_COUNT/$MAX_RETRIES)..."
         sleep 3
     else
-        echo "⚠️  Database migrations failed, attempting to continue without schema..."
+        echo "⚠️  Database initialization failed, attempting to continue without schema..."
     fi
 done
 
