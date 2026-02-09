@@ -145,28 +145,7 @@ export * from './indie-api'
 export * from './organization-features-api'
 
 // Database Subscriptions domain (proxy configs, vendors, subscriptions, usage stats)
-export {
-  getDashboard,
-  getSubscriptions,
-  getProxyConfigs,
-  deleteSubscription,
-  getCategoryDisplayName,
-  getStatusColor,
-  listVendors,
-  createDatabaseVendor,
-  updateDatabaseVendor,
-  deleteDatabaseVendor,
-  getUsageStats,
-  type DatabaseSubscription,
-  type SubscriptionDashboard,
-  type SubscriptionStatus,
-  type DatabaseCategory,
-  type DatabaseVendor,
-  type DatabaseVendorCreate,
-  type DatabaseVendorUpdate,
-  type ProxyConfig,
-  type UsageStats,
-} from './database-subscriptions-api'
+export * from './database-subscriptions-api'
 
 // Public Reading Lists domain (discovery and browse)
 export * from './reading-lists-public-api'

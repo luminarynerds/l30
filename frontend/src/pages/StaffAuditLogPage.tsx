@@ -21,6 +21,8 @@ import {
   Globe,
   Clock,
   X,
+  ArrowRight,
+  RotateCcw,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
