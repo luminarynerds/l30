@@ -6,6 +6,8 @@ from pydantic import BaseModel, Field
 from ..models.fine import (
     FineStatus,
     FineType,
+    PaymentPlanFrequency,
+    PaymentPlanStatus,
 )
 from ..domain.finance.value_objects import PaymentMethod
 

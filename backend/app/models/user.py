@@ -15,6 +15,34 @@ class UserRole(str, Enum):
     HOMEBOND = "HOMEBOND"
 
 
+class PatronStatus(str, Enum):
+    """Status of a patron account"""
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    SUSPENDED = "suspended"
+    DELINQUENT = "delinquent"
+
+
+class AddressStatus(str, Enum):
+    """Status of patron address"""
+    CURRENT = "current"
+    PREVIOUS = "previous"
+    UNVERIFIED = "unverified"
+
+
+class NoticePreference(str, Enum):
+    """Patron's preference for library notices"""
+    EMAIL = "email"
+    PHONE = "phone"
+    SMS = "sms"
+    IN_PERSON = "in_person"
+    NO_CONTACT = "no_contact"
+
+
+# COPPA threshold for children's library accounts
+COPPA_AGE_THRESHOLD = 13
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -79,9 +107,33 @@ class User(Base):
         return datetime.now(timezone.utc) < self.locked_until
 
 
+class DeletedEmail(Base):
+    """Track deleted user emails for audit/recovery purposes."""
+    __tablename__ = "deleted_emails"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    email = Column(String(255), nullable=False, index=True)
+    deleted_at = Column(DateTime(timezone=True), server_default=func.now())
+    deleted_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+
+class PasswordHistory(Base):
+    """Track password history for security purposes."""
+    __tablename__ = "password_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    password_hash = Column(String(255), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    user = relationship("User")
+
+
 class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     token = Column(String(255), unique=True, nullable=False, index=True)
@@ -90,10 +142,11 @@ class RefreshToken(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=False)
     revoked_at = Column(DateTime(timezone=True), nullable=True)
-    
+    last_active_at = Column(DateTime(timezone=True), nullable=True)
+
     # Relationships
     user = relationship("User", back_populates="refresh_tokens")
-    
+
     def is_valid(self) -> bool:
         """Check if token is valid (not expired and not revoked)."""
         from datetime import datetime, timezone
