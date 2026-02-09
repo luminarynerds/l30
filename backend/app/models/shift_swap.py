@@ -294,8 +294,7 @@ class SwapperReliabilityScore(Base):
 
     # Dates
     last_swap_date = Column(Date, nullable=True)
-    score_calculated_at = Column(DateTime(timezone=True), server_default=func.now())
-    score_, onupdate=func.now())
+    score_calculated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Notes from admin
     flags = Column(Text, nullable=True)  # e.g., "Pattern of cancellations" or "Reliable swapper"
@@ -370,6 +369,7 @@ class ShiftSwapMatch(Base):
         UniqueConstraint(
             "giver_listing_id", "taker_listing_id",
             name="uq_giver_taker_match"
+        ),
     )
 
 
