@@ -22,7 +22,8 @@ class ShiftChecklistSession(Base):
     staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     shift_date = Column(DateTime, nullable=False, index=True)
     items_completed = Column(Integer, default=0)
-    total_items = Column(Integer, default=0), server_default=func.now())
+    total_items = Column(Integer, default=0)
+    created_at = Column(DateTime, default=func.now(), server_default=func.now())
     # Note: organization_id FK exists but no Organization model defined yet
     staff = relationship("User")
 

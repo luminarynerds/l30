@@ -85,7 +85,9 @@ class ContentFlag(Base):
         comment="Staff notes for AI model improvement"
     )
 
-    # Audit trail, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     analysis_results = relationship(
@@ -135,7 +137,9 @@ class FlagAnalysisResult(Base):
         comment="Detailed evidence for this category (patterns found, keywords, etc.)"
     )
 
-    # Audit trail, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     content_flag = relationship(

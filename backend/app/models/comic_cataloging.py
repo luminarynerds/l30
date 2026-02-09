@@ -140,7 +140,9 @@ class ComicSeries(Base):
     cover_image_url = Column(String(500), nullable=True)
     series_logo_url = Column(String(500), nullable=True)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     issues = relationship("ComicIssue", back_populates="series", cascade="all, delete-orphan")
@@ -215,6 +217,8 @@ class ComicIssue(Base):
     crossover_event = Column(String(500), nullable=True)  # Event name like "Crisis on Infinite Earths"
 
     # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     series = relationship("ComicSeries", back_populates="issues")
@@ -259,7 +263,9 @@ class VariantCover(Base):
     cover_image_url = Column(String(500), nullable=True)
     thumbnail_url = Column(String(500), nullable=True)
 
-    # Metadata, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     issue = relationship("ComicIssue", back_populates="variant_covers")
@@ -293,7 +299,9 @@ class ComicIssueCreator(Base):
     creator_authority_id = Column(String(255), nullable=True)  # e.g., VIAF or LCNAF ID
     creator_authority_source = Column(String(50), nullable=True)  # e.g., "viaf", "lcnaf"
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     issue = relationship("ComicIssue", back_populates="creators")
@@ -350,6 +358,8 @@ class StoryArc(Base):
     contains_major_spoilers_for = Column(ARRAY(String), nullable=True)  # Arc titles
 
     # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     series = relationship("ComicSeries", back_populates="story_arcs")
@@ -396,7 +406,9 @@ class ComicPublisherImprint(Base):
     target_audience = Column(String(100), nullable=True)  # e.g., "adult", "young_adult", "all_ages"
     founded_year = Column(Integer, nullable=True)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
 
 class ComicContentAdvisory(Base):
@@ -454,7 +466,9 @@ class ReadingOrderEvent(Base):
     start_date = Column(DateTime(timezone=True), nullable=True)
     end_date = Column(DateTime(timezone=True), nullable=True)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
 
 class ReadingOrderEventIssue(Base):
