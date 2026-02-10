@@ -10,10 +10,10 @@ import asyncio
 import os
 import sys
 from pathlib import Path
-from sqlalchemy import text, JSON, create_engine
+from sqlalchemy import text, JSON, LargeBinary, create_engine
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.dialects.postgresql import JSONB, ARRAY
+from sqlalchemy.dialects.postgresql import JSONB, ARRAY, BYTEA
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
@@ -70,13 +70,15 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
         # Convert async URL to sync URL for type replacement
         sync_url = database_url.replace("sqlite+aiosqlite://", "sqlite:///")
 
-        # Replace JSONB and ARRAY types with JSON
+        # Replace PostgreSQL-specific types with SQLite-compatible equivalents
         for table in Base.metadata.tables.values():
             for column in table.columns:
                 if isinstance(column.type, JSONB):
                     column.type = JSON()
                 elif isinstance(column.type, ARRAY):
                     column.type = JSON()
+                elif isinstance(column.type, BYTEA):
+                    column.type = LargeBinary()
 
         # Create tables using synchronous engine
         try:

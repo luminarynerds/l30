@@ -11,8 +11,8 @@ Tests REST API endpoints for:
 import pytest
 from httpx import AsyncClient
 
-from ...app.models.bibframe import BibframeWork, WorkType
-from ...app.models.work_relationships import RelationshipType
+from app.models.bibframe import BibframeWork, WorkType
+from app.models.work_relationships import RelationshipType
 
 
 @pytest.mark.asyncio
@@ -69,7 +69,7 @@ class TestWorkRelationshipsAPI:
         db_session.add(anime)
         await db_session.flush()
 
-        from ...app.models.work_relationships import WorkRelationship
+        from app.models.work_relationships import WorkRelationship
         rel = WorkRelationship(
             source_work_id=manga.id,
             target_work_id=anime.id,
@@ -103,7 +103,7 @@ class TestWorkRelationshipsAPI:
         db_session.add(anime)
         await db_session.flush()
 
-        from ...app.models.work_relationships import WorkRelationship
+        from app.models.work_relationships import WorkRelationship
         rel = WorkRelationship(
             source_work_id=manga.id,
             target_work_id=anime.id,
@@ -144,7 +144,7 @@ class TestWorkRelationshipsAPI:
         db_session.add_all([light_novel, manga, anime])
         await db_session.flush()
 
-        from ...app.models.work_relationships import WorkRelationship
+        from app.models.work_relationships import WorkRelationship
         rel1 = WorkRelationship(
             source_work_id=light_novel.id,
             target_work_id=manga.id,
@@ -216,7 +216,7 @@ class TestWorkRelationshipsAPI:
         db_session.add(manga)
         await db_session.flush()
 
-        from ...app.models.work_relationships import FormatSuggestion
+        from app.models.work_relationships import FormatSuggestion
         suggestion = FormatSuggestion(
             source_work_id=anime.id,
             target_work_id=manga.id,
@@ -255,7 +255,7 @@ class TestWorkRelationshipsAPI:
         db_session.add(anime)
         await db_session.flush()
 
-        from ...app.models.work_relationships import WorkRelationship, CrossFormatDiscovery
+        from app.models.work_relationships import WorkRelationship, CrossFormatDiscovery
         rel = WorkRelationship(
             source_work_id=primary.id,
             target_work_id=anime.id,
@@ -301,7 +301,7 @@ class TestWorkRelationshipsAPI:
         db_session.add(anime)
         await db_session.flush()
 
-        from ...app.models.work_relationships import WorkRelationship
+        from app.models.work_relationships import WorkRelationship
         rel = WorkRelationship(
             source_work_id=manga.id,
             target_work_id=anime.id,
@@ -338,7 +338,7 @@ class TestWorkRelationshipsAPI:
         db_session.add(anime)
         await db_session.flush()
 
-        from ...app.models.work_relationships import WorkRelationship
+        from app.models.work_relationships import WorkRelationship
         rel = WorkRelationship(
             source_work_id=manga.id,
             target_work_id=anime.id,
