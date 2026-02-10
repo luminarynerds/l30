@@ -1,6 +1,5 @@
 """
 Database Subscription Management Models.
-from app.models.mixins import TimestampMixin
 
 Models for managing licensed database subscriptions with:
 - Subscription tracking with expiration dates
@@ -33,7 +32,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ProxyType(str, PyEnum, TimestampMixin):
+class ProxyType(str, PyEnum):
     """Supported proxy authentication types."""
     EZPROXY = "ezproxy"
     OPENATHENS = "openathens"
