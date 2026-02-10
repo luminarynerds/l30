@@ -25,18 +25,18 @@ class PatronStatus(str, Enum):
 
 class AddressStatus(str, Enum):
     """Status of patron address"""
-    CURRENT = "current"
-    PREVIOUS = "previous"
+    VALID = "valid"
     UNVERIFIED = "unverified"
+    RETURNED_MAIL = "returned_mail"
+    INVALID = "invalid"
 
 
 class NoticePreference(str, Enum):
     """Patron's preference for library notices"""
     EMAIL = "email"
-    PHONE = "phone"
     SMS = "sms"
-    IN_PERSON = "in_person"
-    NO_CONTACT = "no_contact"
+    PRINT = "print"
+    NONE = "none"
 
 
 # COPPA threshold for children's library accounts
