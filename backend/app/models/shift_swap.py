@@ -176,11 +176,11 @@ class ShiftSwapClaim(Base):
         nullable=False, index=True
     )
 
-    # Status of the claim
+    # Status of the claim (index defined in __table_args__)
     status = Column(
         SQLEnum(ShiftSwapClaimStatus, name="shiftswapclaimstatus", create_type=False),
         default=ShiftSwapClaimStatus.pending,
-        nullable=False, index=True
+        nullable=False,
     )
 
     # If this is a swap (not just claiming), what shift is the claimer offering?
@@ -339,11 +339,11 @@ class ShiftSwapMatch(Base):
     # Match quality/compatibility score (0-100)
     compatibility_score = Column(Float, default=0.0, nullable=False)
 
-    # Match status
+    # Match status (index defined in __table_args__)
     status = Column(
         SQLEnum(SwapMatchStatus, name="swapmatchstatus", create_type=False),
         default=SwapMatchStatus.pending_notification,
-        nullable=False, index=True
+        nullable=False,
     )
 
     # Notification tracking
