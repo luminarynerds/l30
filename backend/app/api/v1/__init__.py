@@ -136,7 +136,7 @@ from . import (
     overdrive_staff,
     overdrive_webhooks,
     patron_claims_returned,
-    patron_communication,
+    # patron_communication,  # DISABLED: missing model dependencies
     patron_engagement,
     patron_segmentation,
     permissions,
@@ -156,7 +156,7 @@ from . import (
     roles,
     rooms,
     rubrics,
-    school_reading_partnerships,
+    # school_reading_partnerships,  # DISABLED: missing model dependencies
     series_management,
     sip2,
     sms,
@@ -305,7 +305,7 @@ __all__ = [
     "overdrive_staff",
     "overdrive_webhooks",
     "patron_claims_returned",
-    "patron_communication",
+    # "patron_communication",  # DISABLED
     "patron_engagement",
     "patron_segmentation",
     "permissions",
@@ -325,7 +325,7 @@ __all__ = [
     "roles",
     "rooms",
     "rubrics",
-    "school_reading_partnerships",
+    # "school_reading_partnerships",  # DISABLED
     "series_management",
     "sip2",
     "sms",
