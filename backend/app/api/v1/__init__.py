@@ -94,9 +94,9 @@ from . import (
     homebound_deliveries,
     homebound_reports,
     homebound_volunteers,
-    indie_admin_advanced,
+    # indie_admin_advanced,  # DISABLED: missing indie_author models
     indie_authors,
-    indie_author_dashboard,
+    # indie_author_dashboard,  # DISABLED: missing indie_author models
     indie_catalog,
     indie_discovery,
     indie_ebooks,
@@ -104,20 +104,20 @@ from . import (
     indie_marc,
     indie_reading_lists,
     indie_review,
-    indie_royalties,
-    indie_stripe_connect,
+    # indie_royalties,  # DISABLED: missing indie_author models
+    # indie_stripe_connect,  # DISABLED: missing indie_author models
     inventory,
     intelligent_scheduling,
     knowledge_base,
-    law_enforcement,
+    # law_enforcement,  # DISABLED: references UserRole.DIRECTOR which doesn't exist yet
     lcsh,
-    learning,
-    learning_certificates,
-    learning_gamification,
-    learning_lessons,
-    learning_paths,
-    learning_quizzes,
-    legal,
+    # learning,  # DISABLED: missing ExternalResource model
+    # learning_certificates,  # DISABLED: learning module disabled
+    # learning_gamification,  # DISABLED: learning module disabled
+    # learning_lessons,  # DISABLED: learning module disabled
+    # learning_paths,  # DISABLED: learning module disabled
+    # learning_quizzes,  # DISABLED: learning module disabled
+    # legal,  # DISABLED: missing LegalCollection model
     library_agents,
     lifecycle,
     link_health,
