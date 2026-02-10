@@ -352,7 +352,7 @@ async def database_health():
     """
     import time
     from sqlalchemy import text
-    from .core.database import async_engine, async_session_factory
+    from .core.database import engine as async_engine, AsyncSessionLocal as async_session_factory
 
     health_status = {
         "status": "healthy",
