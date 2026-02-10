@@ -120,16 +120,16 @@ from . import (
     # legal,  # DISABLED: missing LegalCollection model
     library_agents,
     lifecycle,
-    link_health,
+    # link_health,  # DISABLED: references non-existent ExternalResource model
     linked_data,
     comic_cataloging,
     manga_cataloging,
-    makerspace,
+    # makerspace,  # DISABLED: missing model dependencies
     marketing,
     material_cost,
     meta_tags,
-    monitoring,
-    notifications,
+    # monitoring,  # DISABLED: references non-existent ReviewModerationStatus
+    # notifications,  # DISABLED: missing PatronNotification model
     organization_features,
     outreach,
     overdrive,
