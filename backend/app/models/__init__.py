@@ -132,3 +132,16 @@ from .notification import (
     NotificationStatus, NotificationPreferences, NotificationQueue,
     NotificationHistory
 )
+from .emergency_operations import (
+    OfflineMode, OfflineModeStatus,
+    PaperBackupForm, PaperBackupSubmission,
+    DataSyncQueue,
+    EmergencyContactCascade, OperationContactCascade,
+    CascadeExecutionLog, CascadeContactNotification,
+    BuildingClosure, BuildingClosureReason, ServiceContinuityPriority,
+    CollectionRecoveryProject,
+    DamagedItem, DamageAssessmentStatus,
+    InsuranceDocumentation,
+    PostDisasterAssessment, DisasterAssessmentPhase,
+    CommunityResourceHub
+)

@@ -12,7 +12,7 @@ from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, RegistrationStatus
-from ...models.event_review import EventReview, ReviewModerationStatus
+from ...models.event_review import EventReview
 from ...models.user import User, UserRole
 from ...schemas.common import PaginatedResponse, PaginationInfo
 from ...schemas.event import (
