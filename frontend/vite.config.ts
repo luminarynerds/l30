@@ -71,10 +71,9 @@ export default defineConfig({
           if (id.includes('node_modules/react-hot-toast')) {
             return 'vendor-toast'
           }
-          // Focus trap - only used by modals/dialogs
-          if (id.includes('node_modules/focus-trap')) {
-            return 'vendor-a11y'
-          }
+          // Focus trap removed from manual chunking - let Vite handle dependency order
+          // to prevent "Cannot set properties of undefined (setting 'Children')" error
+
           // Staff/admin route group - split from public pages
           if (id.includes('/pages/Staff') || id.includes('/pages/Admin') || id.includes('/pages/staff/') || id.includes('/components/staff/') || id.includes('/components/admin/')) {
             return 'pages-staff'
