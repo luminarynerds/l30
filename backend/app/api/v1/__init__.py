@@ -163,7 +163,7 @@ from . import (
     social_sharing,
     sparql,
     state_compliance,
-    strategic,
+    # strategic,  # DISABLED: missing model dependencies
     streaming,
     support,
     teen_volunteer,
@@ -332,7 +332,7 @@ __all__ = [
     "social_sharing",
     "sparql",
     "state_compliance",
-    "strategic",
+    # "strategic",  # DISABLED
     "streaming",
     "support",
     "teen_volunteer",

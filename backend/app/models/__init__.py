@@ -55,6 +55,7 @@ from .release_tracker import (
     ProfileType,
 )
 from .favorite import Favorite
+from .social_sharing import ShareEvent, SharePlatform, ShareableResourceType, ShareStatistics
 from .reading_list import ReadingList, ListItem
 from .ai_tools import AITool
 from .knowledge_base import (
