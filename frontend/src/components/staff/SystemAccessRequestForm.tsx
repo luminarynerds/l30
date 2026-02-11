@@ -7,9 +7,42 @@ import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, CheckCircle2, Clock, AlertCircle, Server } from 'lucide-react';
 
+interface SystemAccess {
+  id: number
+  system_name: string
+  access_type: string
+  description?: string
+  provisioning_instructions?: string
+  deprovisioning_instructions?: string
+}
+
+interface SystemProvisioning {
+  id: number
+  system_access_id: number
+  system_access?: SystemAccess
+  status: string
+  provisioned_at?: string
+  provisioned_by_id?: number
+  credentials_provided?: boolean
+  credentials_provided_at?: string
+  revoked_at?: string
+  revoked_by_id?: number
+  revocation_reason?: string
+  notes?: string
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface SystemAccessRequestFormProps {
   onboardingId: number;
-  provisioning: any[];
+  provisioning: SystemProvisioning[];
   onSuccess?: () => void;
 }
 
@@ -41,7 +74,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
       setSelectedSystem(null);
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to request access',

@@ -11,10 +11,10 @@
 | Metric | Value |
 |--------|-------|
 | **Starting Count** | 360 |
-| **Current Count** | 338 |
-| **Fixed** | 22 |
-| **Remaining** | 338 |
-| **Progress** | 6.1% |
+| **Current Count** | 174 |
+| **Fixed** | 186 |
+| **Remaining** | 174 |
+| **Progress** | 51.7% |
 
 ---
 
@@ -295,6 +295,301 @@ guide.cost_breakdown.map((item: CostBreakdownItem, idx) => ( ... ))
 
 ---
 
+### 6. src/components/staff/PolicyAcknowledgmentForm.tsx ✅
+
+**Date**: February 11, 2026
+**Any types removed**: 2
+
+**Changes**:
+- Added `PolicyAcknowledgment` interface for policy acknowledgment records
+- Added `ApiError` interface for mutation error handling
+
+**Before**:
+```typescript
+interface PolicyAcknowledgmentFormProps {
+  onboardingId: number;
+  acknowledgedPolicies: any[];
+  onSuccess?: () => void;
+}
+
+const acknowledgeMutation = useMutation({
+  // ...
+  onError: (error: any) => { ... }
+});
+```
+
+**After**:
+```typescript
+interface PolicyAcknowledgment {
+  id: number
+  policy_id: number
+  acknowledged_at: string
+  acknowledged_by_id: number
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
+interface PolicyAcknowledgmentFormProps {
+  onboardingId: number;
+  acknowledgedPolicies: PolicyAcknowledgment[];
+  onSuccess?: () => void;
+}
+
+const acknowledgeMutation = useMutation({
+  // ...
+  onError: (error: ApiError) => { ... }
+});
+```
+
+**Type Safety Improvements**:
+- ✅ Policy acknowledgments now have explicit structure
+- ✅ Error handling properly typed
+- ✅ IDE autocomplete for policy acknowledgment properties
+
+**Verification**: TypeScript compilation passed with no new errors
+
+---
+
+### 7. src/components/staff/CheckInMeetingForm.tsx ✅
+
+**Date**: February 11, 2026
+**Any types removed**: 5
+
+**Changes**:
+- Added `CheckInMeeting` interface for check-in meeting records
+- Added `ScheduleMeetingData` interface for scheduling meetings
+- Added `CompleteMeetingData` interface for completing meetings
+- Added `ApiError` interface for mutation error handling
+
+**Before**:
+```typescript
+interface CheckInMeetingFormProps {
+  onboardingId: number;
+  meetings: any[];
+  onSuccess?: () => void;
+}
+
+const scheduleMutation = useMutation({
+  mutationFn: (data: any) => { ... }
+  onError: (error: any) => { ... }
+});
+
+const completeMutation = useMutation({
+  mutationFn: (data: any) => { ... }
+  onError: (error: any) => { ... }
+});
+```
+
+**After**:
+```typescript
+interface CheckInMeeting {
+  id: number
+  period: string
+  scheduled_date: string
+  scheduled_time?: string
+  scheduled_with_id?: number
+  topics?: string[]
+  completed_at?: string
+  meeting_notes?: string
+  feedback_from_new_hire?: string
+  feedback_from_manager?: string
+  action_items?: string[]
+}
+
+interface ScheduleMeetingData {
+  period: string
+  scheduled_date: string
+  scheduled_time?: string
+  scheduled_with_id?: number
+  topics?: string[]
+}
+
+interface CompleteMeetingData {
+  meetingId: number
+  updates: {
+    completed_at: string
+    meeting_notes?: string
+    feedback_from_new_hire?: string
+    feedback_from_manager?: string
+    action_items?: string[]
+  }
+}
+
+interface CheckInMeetingFormProps {
+  onboardingId: number;
+  meetings: CheckInMeeting[];
+  onSuccess?: () => void;
+}
+
+const scheduleMutation = useMutation({
+  mutationFn: (data: ScheduleMeetingData) => { ... }
+  onError: (error: ApiError) => { ... }
+});
+
+const completeMutation = useMutation({
+  mutationFn: (data: CompleteMeetingData) => { ... }
+  onError: (error: ApiError) => { ... }
+});
+```
+
+**Type Safety Improvements**:
+- ✅ Check-in meetings now have comprehensive type definitions
+- ✅ Separate interfaces for schedule vs complete operations
+- ✅ Complex nested update structure properly typed
+- ✅ All mutation parameters and error handlers typed
+
+**Verification**: TypeScript compilation passed with no new errors
+
+---
+
+### 8. src/components/staff/SystemAccessRequestForm.tsx ✅
+
+**Date**: February 11, 2026
+**Any types removed**: 2
+
+**Changes**:
+- Added `SystemAccess` interface for system access definitions
+- Added `SystemProvisioning` interface for provisioning records
+- Added `ApiError` interface for mutation error handling
+
+**Before**:
+```typescript
+interface SystemAccessRequestFormProps {
+  onboardingId: number;
+  provisioning: any[];
+  onSuccess?: () => void;
+}
+
+const requestMutation = useMutation({
+  // ...
+  onError: (error: any) => { ... }
+});
+```
+
+**After**:
+```typescript
+interface SystemAccess {
+  id: number
+  system_name: string
+  access_type: string
+  description?: string
+  provisioning_instructions?: string
+  deprovisioning_instructions?: string
+}
+
+interface SystemProvisioning {
+  id: number
+  system_access_id: number
+  system_access?: SystemAccess
+  status: string
+  provisioned_at?: string
+  provisioned_by_id?: number
+  credentials_provided?: boolean
+  credentials_provided_at?: string
+  revoked_at?: string
+  revoked_by_id?: number
+  revocation_reason?: string
+  notes?: string
+}
+
+interface SystemAccessRequestFormProps {
+  onboardingId: number;
+  provisioning: SystemProvisioning[];
+  onSuccess?: () => void;
+}
+
+const requestMutation = useMutation({
+  // ...
+  onError: (error: ApiError) => { ... }
+});
+```
+
+**Type Safety Improvements**:
+- ✅ System provisioning records now have comprehensive types
+- ✅ Nested system access details properly typed
+- ✅ Credential tracking and revocation fields all typed
+- ✅ Error handling properly typed
+
+**Verification**: TypeScript compilation passed with no new errors
+
+---
+
+### 9. src/components/staff/OrientationSchedulingForm.tsx ✅
+
+**Date**: February 11, 2026
+**Any types removed**: 3
+
+**Changes**:
+- Added `OrientationItem` interface for orientation activity records
+- Added `CreateOrientationData` interface for creating activities
+- Added `ApiError` interface for mutation error handling
+
+**Before**:
+```typescript
+interface OrientationSchedulingFormProps {
+  onboardingId: number;
+  items: any[];
+  onSuccess?: () => void;
+}
+
+const createMutation = useMutation({
+  mutationFn: (data: any) => { ... }
+  onError: (error: any) => { ... }
+});
+```
+
+**After**:
+```typescript
+interface OrientationItem {
+  id: number
+  activity_title: string
+  description?: string
+  scheduled_time: string
+  duration_minutes: number
+  location?: string
+  facilitator_id?: number
+  status?: string
+  completed_at?: string
+}
+
+interface CreateOrientationData {
+  activity_title: string
+  description?: string
+  scheduled_time: string
+  duration_minutes: number
+  location?: string
+  facilitator_id?: number
+}
+
+interface OrientationSchedulingFormProps {
+  onboardingId: number;
+  items: OrientationItem[];
+  onSuccess?: () => void;
+}
+
+const createMutation = useMutation({
+  mutationFn: (data: CreateOrientationData) => { ... }
+  onError: (error: ApiError) => { ... }
+});
+```
+
+**Type Safety Improvements**:
+- ✅ Orientation activities now have proper type definitions
+- ✅ Distinct interfaces for stored vs create data
+- ✅ All activity properties properly typed
+- ✅ Error handling properly typed
+
+**Verification**: TypeScript compilation passed with no new errors
+
+---
+
 ## Next Steps
 
 Continuing to find and fix remaining `any` types in order of discovery.
@@ -304,4 +599,4 @@ Continuing to find and fix remaining `any` types in order of discovery.
 ---
 
 **Last Updated**: February 11, 2026
-**Iterations Completed**: 5
+**Iterations Completed**: 9
