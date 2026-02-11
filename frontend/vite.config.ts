@@ -35,6 +35,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: (id) => {
+          // Only chunk node_modules into vendor chunks
+          // Avoid manual chunking of application code to prevent circular dependencies
+
           // React core - cached long-term, rarely changes
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
             return 'vendor-react'
@@ -51,10 +54,9 @@ export default defineConfig({
           if (id.includes('node_modules/@tanstack/react-virtual')) {
             return 'vendor-virtual'
           }
-          // Recharts - heavy charting lib, only needed by analytics/dashboard pages
-          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-') || id.includes('node_modules/victory-')) {
-            return 'vendor-charts'
-          }
+          // Recharts chunking removed - causes circular dependency with vendor-react
+          // Vite will automatically code-split recharts via dynamic imports
+
           // Lucide icons - tree-shaken but still significant
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons'
@@ -71,41 +73,9 @@ export default defineConfig({
           if (id.includes('node_modules/react-hot-toast')) {
             return 'vendor-toast'
           }
-          // Focus trap removed from manual chunking - let Vite handle dependency order
-          // to prevent "Cannot set properties of undefined (setting 'Children')" error
 
-          // Staff/admin route group - split from public pages
-          if (id.includes('/pages/Staff') || id.includes('/pages/Admin') || id.includes('/pages/staff/') || id.includes('/components/staff/') || id.includes('/components/admin/')) {
-            return 'pages-staff'
-          }
-          // Board pages - rarely accessed
-          if (id.includes('/pages/board/') || id.includes('/components/board/')) {
-            return 'pages-board'
-          }
-          // Indie author pages
-          if (id.includes('/pages/Indie') || id.includes('/components/indie/')) {
-            return 'pages-indie'
-          }
-          // Learning/course pages
-          if (id.includes('/pages/Learn') || id.includes('/pages/Course') || id.includes('/pages/Lesson') || id.includes('/pages/labs/')) {
-            return 'pages-learn'
-          }
-          // Heavy hooks - split into separate chunk for lazy loading
-          if (id.includes('useNeurodivergentUX') || id.includes('useServiceWorker') || id.includes('useReconnectingWebSocket')) {
-            return 'heavy-hooks'
-          }
-          // Neurodivergent components - can be lazy loaded
-          if (id.includes('neurodivergent/')) {
-            return 'neurodivergent-components'
-          }
-          // Accessibility feature module
-          if (id.includes('features/accessibility/')) {
-            return 'feature-accessibility'
-          }
-          // i18n translations
-          if (id.includes('/i18n/') && id.includes('translations')) {
-            return 'i18n'
-          }
+          // Application code chunking removed to prevent circular dependencies
+          // Vite's automatic code-splitting handles this better via dynamic imports
         },
       },
     },
