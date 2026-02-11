@@ -11,10 +11,10 @@
 | Metric | Value |
 |--------|-------|
 | **Starting Count** | 360 |
-| **Current Count** | 174 |
-| **Fixed** | 186 |
-| **Remaining** | 174 |
-| **Progress** | 51.7% |
+| **Current Count** | 151 |
+| **Fixed** | 209 |
+| **Remaining** | 151 |
+| **Progress** | 58.1% |
 
 ---
 
@@ -590,6 +590,87 @@ const createMutation = useMutation({
 
 ---
 
+### 10. src/components/staff/StaffOnboardingDetailsModal.tsx ✅
+
+**Date**: February 11, 2026
+**Any types removed**: 8
+
+**Changes**:
+- Added comprehensive `OnboardingDetails` interface for full onboarding records
+- Added 7 supporting interfaces for all nested data structures:
+  - `CheckInMeeting` - Check-in meeting records
+  - `PreArrivalChecklistItem` - Pre-arrival tasks
+  - `OrientationItem` - Orientation activities
+  - `TrainingModule` & `TrainingAssignment` - Training data
+  - `Policy` & `PolicyAcknowledgment` - Policy tracking
+  - `SystemAccess` & `SystemProvisioning` - System access
+- Added `ApiError` interface for error handling
+- Removed all `any` annotations from map functions (TypeScript now infers correct types)
+
+**Before**:
+```typescript
+interface StaffOnboardingDetailsModalProps {
+  onboarding: any;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+catch (error: any) { ... }
+
+onboarding.check_in_meetings.map((meeting: any) => ...)
+onboarding.pre_arrival_checklist.map((item: any) => ...)
+onboarding.orientation_schedule.map((item: any) => ...)
+onboarding.training_assignments.map((assignment: any) => ...)
+onboarding.policy_acknowledgments.map((ack: any) => ...)
+onboarding.system_access_provisioning.map((access: any) => ...)
+```
+
+**After**:
+```typescript
+interface OnboardingDetails {
+  id: number
+  user_id: number
+  user_name?: string
+  position: string
+  department: string
+  start_date: string
+  status: string
+  buddy_mentor_id?: number
+  check_in_meetings?: CheckInMeeting[]
+  pre_arrival_checklist?: PreArrivalChecklistItem[]
+  orientation_schedule?: OrientationItem[]
+  training_assignments?: TrainingAssignment[]
+  policy_acknowledgments?: PolicyAcknowledgment[]
+  system_access_provisioning?: SystemProvisioning[]
+}
+
+interface StaffOnboardingDetailsModalProps {
+  onboarding: OnboardingDetails;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+catch (error: unknown) {
+  const apiError = error as ApiError;
+  ...
+}
+
+onboarding.check_in_meetings.map((meeting) => ...) // TypeScript infers CheckInMeeting
+onboarding.pre_arrival_checklist.map((item) => ...) // TypeScript infers PreArrivalChecklistItem
+// etc. - all map functions now have type inference!
+```
+
+**Type Safety Improvements**:
+- ✅ Complete onboarding object structure now fully typed
+- ✅ All nested arrays have proper interface definitions
+- ✅ TypeScript can infer types in map functions automatically
+- ✅ Comprehensive modal displaying all onboarding aspects is now type-safe
+- ✅ Error handling uses proper type narrowing (unknown → ApiError)
+
+**Verification**: TypeScript compilation passed with no new errors
+
+---
+
 ## Next Steps
 
 Continuing to find and fix remaining `any` types in order of discovery.
@@ -599,4 +680,4 @@ Continuing to find and fix remaining `any` types in order of discovery.
 ---
 
 **Last Updated**: February 11, 2026
-**Iterations Completed**: 9
+**Iterations Completed**: 15
