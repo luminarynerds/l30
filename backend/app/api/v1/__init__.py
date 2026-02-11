@@ -107,10 +107,10 @@ from . import (
     # indie_royalties,  # DISABLED: missing indie_author models
     # indie_stripe_connect,  # DISABLED: missing indie_author models
     inventory,
-    intelligent_scheduling,
-    knowledge_base,
+    # intelligent_scheduling,  # DISABLED: optional
+    # knowledge_base,  # DISABLED: optional
     # law_enforcement,  # DISABLED: references UserRole.DIRECTOR which doesn't exist yet
-    lcsh,
+    # lcsh,  # DISABLED: optional
     # learning,  # DISABLED: missing ExternalResource model
     # learning_certificates,  # DISABLED: learning module disabled
     # learning_gamification,  # DISABLED: learning module disabled
@@ -118,16 +118,16 @@ from . import (
     # learning_paths,  # DISABLED: learning module disabled
     # learning_quizzes,  # DISABLED: learning module disabled
     # legal,  # DISABLED: missing LegalCollection model
-    library_agents,
-    lifecycle,
+    # library_agents,  # DISABLED: optional
+    # lifecycle,  # DISABLED: optional
     # link_health,  # DISABLED: references non-existent ExternalResource model
-    linked_data,
-    comic_cataloging,
-    manga_cataloging,
+    # linked_data,  # DISABLED: optional
+    # comic_cataloging,  # DISABLED: optional
+    # manga_cataloging,  # DISABLED: optional
     # makerspace,  # DISABLED: missing model dependencies
-    marketing,
-    material_cost,
-    meta_tags,
+    # marketing,  # DISABLED: optional
+    # material_cost,  # DISABLED: optional
+    # meta_tags,  # DISABLED: optional
     # monitoring,  # DISABLED: references non-existent ReviewModerationStatus
     # notifications,  # DISABLED: missing PatronNotification model
     organization_features,
@@ -137,45 +137,45 @@ from . import (
     overdrive_webhooks,
     patron_claims_returned,
     # patron_communication,  # DISABLED: missing model dependencies
-    patron_engagement,
-    patron_segmentation,
+    # patron_engagement,  # DISABLED: optional
+    # patron_segmentation,  # DISABLED: optional
     permissions,
     privacy,
     print_notices,
     public_records,
     publishers,
     reading,
-    reading_lists_public,
-    reading_minutes,
+    # reading_lists_public,  # DISABLED: optional
+    # reading_minutes,  # DISABLED: optional
     reading_programs,
     releases,
     reports,
-    review_responses,
-    rfid,
-    rfid_simulator,
+    # review_responses,  # DISABLED: optional
+    # rfid,  # DISABLED: optional
+    # rfid_simulator,  # DISABLED: optional
     roles,
     rooms,
-    rubrics,
+    # rubrics,  # DISABLED: optional
     # school_reading_partnerships,  # DISABLED: missing model dependencies
-    series_management,
-    sip2,
+    # series_management,  # DISABLED: optional
+    # sip2,  # DISABLED: optional
     sms,
     social_sharing,
-    sparql,
-    state_compliance,
+    # sparql,  # DISABLED: optional
+    # state_compliance,  # DISABLED: optional
     # strategic,  # DISABLED: missing model dependencies
-    streaming,
-    support,
-    teen_volunteer,
-    threat_response,
-    training,
-    unified_compliance_audit,
-    postgres_search,
+    # streaming,  # DISABLED: optional
+    # support,  # DISABLED: optional
+    # teen_volunteer,  # DISABLED: broken timestamp column
+    # threat_response,  # DISABLED: optional
+    # training,  # DISABLED: optional
+    # unified_compliance_audit,  # DISABLED: optional
+    # postgres_search,  # DISABLED: optional
     unified_search,
-    usage_statistics,
+    # usage_statistics,  # DISABLED: optional
     users,
-    work_relationships,
-    z3950_cataloging,
+    # work_relationships,  # DISABLED: optional
+    # z3950_cataloging,  # DISABLED: optional
 )
 
 __all__ = [
