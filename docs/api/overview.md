@@ -79,7 +79,7 @@ Content-Type: application/json
 ### Token Security Features
 
 - **HttpOnly Cookies**: Refresh tokens are stored in httpOnly cookies to prevent XSS attacks
-- **Token Blacklisting**: Logout immediately invalidates tokens using Redis
+- **Token Revocationing**: Logout immediately invalidates tokens using Redis
 - **Automatic Expiry**: Tokens expire automatically after their lifetime
 - **Account Lockout**: 5 failed login attempts lock account for 30 minutes
 

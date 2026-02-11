@@ -106,7 +106,7 @@ See [Authentication](authentication.md) for complete details.
 ###  Security
 - JWT-based authentication with refresh tokens
 - HttpOnly cookie support for XSS protection
-- Token blacklisting on logout
+- Token revocationing on logout
 - Account lockout after failed attempts
 - Password complexity requirements
 - Password history (prevents reuse)

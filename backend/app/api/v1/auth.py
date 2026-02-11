@@ -13,12 +13,12 @@ from ...core.database import get_db
 from ...core.email import send_password_reset_email, send_verification_email
 from ...core.rate_limit import limiter
 from ...core.security import (PASSWORD_HISTORY_COUNT, PasswordValidationError,
-                              blacklist_token, create_access_token,
+                              revoke_token, create_access_token,
                               create_refresh_token, create_reset_token,
                               create_verification_token, decode_token,
                               get_refresh_token_expiry, get_reset_token_expiry,
                               get_verification_token_expiry, hash_password,
-                              hash_reset_token, is_token_blacklisted,
+                              hash_reset_token, is_token_revoked,
                               validate_password, verify_password,
                               verify_reset_token, verify_token)
 from ...models.user import PasswordHistory, RefreshToken, User, UserRole
@@ -119,9 +119,9 @@ async def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-    # Verify token using comprehensive validation including blacklist check
+    # Verify token using comprehensive validation including revocation check
     try:
-        payload = verify_token(token, check_blacklist=True)
+        payload = verify_token(token, check_revocation=True)
         user_id = payload.get("sub")
         if user_id is None:
             log_security_event(
@@ -157,8 +157,8 @@ async def get_optional_user(
         return None
 
     try:
-        # Use verify_token instead of decode_token to check blacklist
-        payload = verify_token(token, check_blacklist=True)
+        # Use verify_token instead of decode_token to check revocation
+        payload = verify_token(token, check_revocation=True)
         user_id = payload.get("sub")
         if user_id is None:
             return None
@@ -401,7 +401,7 @@ async def logout(
 ):
     """Logout and revoke tokens.
 
-    Blacklists both the access token (used to authenticate this request) and
+    Revokes both the access token (used to authenticate this request) and
     the refresh token for immediate session invalidation.
 
     Supports both cookie-based and body-based refresh token for backwards compatibility.
@@ -411,15 +411,15 @@ async def logout(
     """
     ip_address = request.client.host if request.client else None
 
-    # Blacklist the access token used for this request
+    # Revoke the access token used for this request
     # Extract from Authorization header
     auth_header = request.headers.get("Authorization", "")
     if auth_header.startswith("Bearer "):
         access_token = auth_header[7:]  # Remove "Bearer " prefix
-        # Blacklist for remaining token lifetime (max 15 minutes typical)
-        # Use configured access token expiry as max blacklist duration
-        blacklist_token(access_token, settings.access_token_expire_minutes * 60)
-        logger.debug("Access token blacklisted on logout")
+        # Revoke for remaining token lifetime (max 15 minutes typical)
+        # Use configured access token expiry as max revocation duration
+        revoke_token(access_token, settings.access_token_expire_minutes * 60)
+        logger.debug("Access token revoked on logout")
 
     # Get refresh token from cookie or body (backwards compatibility)
     refresh_token_value = refresh_token_cookie
@@ -439,11 +439,11 @@ async def logout(
             token.revoked_at = datetime.now(timezone.utc)
             await db.commit()
 
-            # Blacklist the refresh token by adding it to Redis
+            # Revoke the refresh token by adding it to Redis
             now = datetime.now(timezone.utc)
             if token.expires_at > now:
                 expiry_seconds = int((token.expires_at - now).total_seconds())
-                blacklist_token(
+                revoke_token(
                     refresh_token_value, min(expiry_seconds, 86400)
                 )  # Max 24 hours
 
@@ -456,7 +456,7 @@ async def logout(
         email=current_user.email,
         ip_address=ip_address,
         severity="INFO",
-        details={"access_token_blacklisted": True},
+        details={"access_token_revoked": True},
     )
 
     return MessageResponse(message="Successfully logged out")

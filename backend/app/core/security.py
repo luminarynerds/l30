@@ -71,12 +71,12 @@ COMMON_PASSWORDS = {
     "welcome",
 }
 
-# Redis client for token blacklist
+# Redis client for token revocation list
 _redis_client: Optional[redis.Redis] = None
 
 
 def get_redis_client() -> Optional[redis.Redis]:
-    """Get or create Redis client for token blacklist.
+    """Get or create Redis client for token revocation list.
 
     Returns:
         redis.Redis: Redis client instance or None if Redis not available
@@ -90,27 +90,27 @@ def get_redis_client() -> Optional[redis.Redis]:
             _redis_client = redis.from_url(settings.redis_url, decode_responses=True)
             _redis_client.ping()
         except Exception as e:
-            logger.warning(f"Failed to connect to Redis for token blacklist: {str(e)}")
+            logger.warning(f"Failed to connect to Redis for token revocation list: {str(e)}")
             _redis_client = None
 
     return _redis_client
 
 
-def is_token_blacklisted(token: str) -> bool:
-    """Check if token is in the blacklist with fallback to JWT signature validation.
+def is_token_revoked(token: str) -> bool:
+    """Check if token is in the revocation list with fallback to JWT signature validation.
 
     When Redis is unavailable, falls back to verifying only the JWT signature
-    without blacklist checking. This allows service continuity while maintaining
+    without revocation checking. This allows service continuity while maintaining
     security through signature validation.
 
     Args:
         token: JWT token to check
 
     Returns:
-        True if token is blacklisted or Redis validation fails, False otherwise
+        True if token is revoked or Redis validation fails, False otherwise
 
     Security Notes:
-        - When Redis is available: checks blacklist for logout enforcement
+        - When Redis is available: checks revocation list for logout enforcement
         - When Redis is unavailable: allows token validation via JWT signature only
         - Logs warnings when Redis unavailability is detected
         - Returns False for valid JWT signatures even if Redis is down (fail-open for availability)
@@ -122,20 +122,20 @@ def is_token_blacklisted(token: str) -> bool:
         if redis_client is None:
             # Redis unavailable - allow token validation to proceed with JWT signature only
             logger.warning(
-                "Redis unavailable for token blacklist check - proceeding with JWT signature validation only. "
+                "Redis unavailable for token revocation check - proceeding with JWT signature validation only. "
                 "Logged-out users may retain temporary access until Redis recovers."
             )
             # Return False to allow JWT signature validation to proceed
             # This is fail-open for availability (user tokens remain valid)
             return False
 
-        blacklist_key = f"token_blacklist:{token}"
-        is_blacklisted = redis_client.exists(blacklist_key) > 0
-        return is_blacklisted
+        revocation_key = f"token_revocation:{token}"
+        is_revoked = redis_client.exists(revocation_key) > 0
+        return is_revoked
     except Exception as e:
         # Redis error occurred - log and fall back to JWT signature validation
         logger.warning(
-            f"Error checking token blacklist (Redis unavailable): {str(e)} - "
+            f"Error checking token revocation (Redis unavailable): {str(e)} - "
             f"proceeding with JWT signature validation only"
         )
         # Return False to allow JWT signature validation to proceed
@@ -143,37 +143,37 @@ def is_token_blacklisted(token: str) -> bool:
         return False
 
 
-def blacklist_token(token: str, expiry_seconds: int) -> None:
-    """Add token to blacklist with expiry matching token expiry.
+def revoke_token(token: str, expiry_seconds: int) -> None:
+    """Add token to revocation list with expiry matching token expiry.
 
     Args:
-        token: JWT token to blacklist
+        token: JWT token to revoke
         expiry_seconds: Time in seconds until token expires
 
     Raises:
-        Exception: If Redis is unavailable or blacklisting fails
+        Exception: If Redis is unavailable or revocation fails
 
     Security Note:
         This function raises exceptions on failure to ensure logout operations
         fail visibly when Redis is unavailable. This prevents the security risk
         of users believing they are logged out when their tokens are not actually
-        blacklisted.
+        revoked.
     """
     redis_client = get_redis_client()
     if redis_client is None:
-        logger.error("Redis not available for token blacklisting - logout failed")
-        raise Exception("Token blacklisting failed: Redis unavailable")
+        logger.error("Redis not available for token revocation - logout failed")
+        raise Exception("Token revocation failed: Redis unavailable")
 
     try:
-        blacklist_key = f"token_blacklist:{token}"
+        revocation_key = f"token_revocation:{token}"
         # Set with expiry so Redis automatically removes it
-        redis_client.setex(blacklist_key, expiry_seconds, "1")
-        logger.debug(f"Token blacklisted with {expiry_seconds}s expiry")
+        redis_client.setex(revocation_key, expiry_seconds, "1")
+        logger.debug(f"Token revoked with {expiry_seconds}s expiry")
     except Exception as e:
-        logger.error(f"Error blacklisting token: {str(e)}")
+        logger.error(f"Error revoking token: {str(e)}")
         # SECURITY: Raise exception to ensure logout fails visibly
         # Better to fail logout than silently allow continued access
-        raise Exception(f"Token blacklisting failed: {str(e)}")
+        raise Exception(f"Token revocation failed: {str(e)}")
 
 
 class PasswordValidationError(Exception):
@@ -370,7 +370,7 @@ def decode_token(token: str) -> str | None:
         return None
 
 
-def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
+def verify_token(token: str, check_revocation: bool = True) -> dict[str, Any]:
     """Verify and validate JWT token with comprehensive security checks.
 
     This function performs strict validation of JWT tokens including:
@@ -378,12 +378,12 @@ def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
     - Signature validation with the correct key
     - Token expiry verification (exp claim)
     - Required claims validation (sub, email)
-    - Algorithm whitelisting (HS256 only, rejects "none" algorithm)
-    - Token blacklist check (if enabled)
+    - Algorithm allowlisting (HS256 only, rejects "none" algorithm)
+    - Token revocation check (if enabled)
 
     Args:
         token: The JWT token string to verify
-        check_blacklist: Whether to check if token is blacklisted (default: True)
+        check_revocation: Whether to check if token is revoked (default: True)
 
     Returns:
         dict: The decoded token payload containing all claims
@@ -399,7 +399,7 @@ def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
         - Requires both 'sub' and 'email' claims to be present
         - Rejects "none" algorithm and unsigned tokens
         - Does not accept tokens without expiry
-        - Checks token blacklist when check_blacklist=True
+        - Checks token revocation when check_revocation=True
 
     Example:
         >>> payload = verify_token(access_token)
@@ -414,18 +414,18 @@ def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
     if len(token_parts) != 3:
         raise JWTError("Invalid token format. Expected 3 parts separated by dots.")
 
-    # Check if token is blacklisted (logout)
+    # Check if token is revoked (logout)
     # SECURITY: Check after format validation so malformed tokens fail first
-    if check_blacklist and is_token_blacklisted(token):
+    if check_revocation and is_token_revoked(token):
         raise JWTError("Token has been revoked (logged out)")
 
     # Decode with strict algorithm validation
-    # Only allow HS256 to prevent algorithm confusion attacks
+    # Only allow HS256 to prevent algorithm confusion attacks (allowlist approach)
     try:
         payload = jwt.decode(
             token,
             settings.secret_key,
-            algorithms=[settings.algorithm],  # Only accept configured algorithm (HS256)
+            algorithms=[settings.algorithm],  # Only accept configured algorithm (HS256 allowlist)
             options={
                 "verify_exp": True
             },  # SECURITY: Explicitly enforce expiry validation
@@ -451,6 +451,7 @@ def verify_token(token: str, check_blacklist: bool = True) -> dict[str, Any]:
     # SECURITY: At this point, token expiry has been verified by jwt.decode()
     # with verify_exp=True option. Expired tokens will raise ExpiredSignatureError
     # before reaching this code. All security validations have passed.
+    # Algorithm is restricted to HS256 only to prevent algorithm confusion attacks.
 
     return payload
 

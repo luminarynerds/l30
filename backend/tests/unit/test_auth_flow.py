@@ -16,7 +16,7 @@ from jwt.exceptions import PyJWTError as JWTError
 from app.core.config import get_settings
 from app.core.security import (
     PasswordValidationError,
-    blacklist_token,
+    revoke_token,
     create_access_token,
     create_refresh_token,
     create_reset_token,
@@ -28,7 +28,7 @@ from app.core.security import (
     get_verification_token_expiry,
     hash_password,
     hash_reset_token,
-    is_token_blacklisted,
+    is_token_revoked,
     validate_password,
     verify_password,
     verify_reset_token,
@@ -45,7 +45,7 @@ class TestLoginTokenGeneration:
         subject = "user-123"
         email = "patron@library.local"
         token = create_access_token(subject, email=email)
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
 
         assert payload["sub"] == subject
         assert payload["email"] == email
@@ -62,7 +62,7 @@ class TestLoginTokenGeneration:
             role="patron",
             permissions=["read", "borrow"],
         )
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
 
         assert payload["sub"] == subject
         assert payload["role"] == "patron"
@@ -72,7 +72,7 @@ class TestLoginTokenGeneration:
         """Access token generates default email if not provided."""
         subject = "user-123"
         token = create_access_token(subject)
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
 
         assert payload["email"] == f"user-{subject}@library.local"
 
@@ -84,7 +84,7 @@ class TestLoginTokenGeneration:
             "role": "patron",
         }
         token = create_access_token(subject_dict)
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
 
         assert payload["sub"] == "user-456"
         assert payload["email"] == "dict@library.local"
@@ -95,7 +95,7 @@ class TestLoginTokenGeneration:
         subject = "user-123"
         custom_expiry = timedelta(minutes=5)
         token = create_access_token(subject, expires_delta=custom_expiry)
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
 
         exp_time = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
         now = datetime.now(timezone.utc)
@@ -133,7 +133,7 @@ class TestLoginVerification:
     def test_verify_token_valid(self):
         """Valid token should be verified successfully."""
         token = create_access_token("user-123", email="test@library.local")
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
 
         assert payload["sub"] == "user-123"
         assert payload["email"] == "test@library.local"
@@ -146,7 +146,7 @@ class TestLoginVerification:
         )
 
         with pytest.raises(jwt.ExpiredSignatureError):
-            verify_token(token, check_blacklist=False)
+            verify_token(token, check_revocation=False)
 
     def test_verify_token_invalid_signature(self):
         """Token with invalid signature should raise JWTError."""
@@ -163,7 +163,7 @@ class TestLoginVerification:
         )
 
         with pytest.raises(JWTError):
-            verify_token(wrong_key_token, check_blacklist=False)
+            verify_token(wrong_key_token, check_revocation=False)
 
     def test_verify_token_tampered_payload(self):
         """Tampered token should fail verification."""
@@ -174,18 +174,18 @@ class TestLoginVerification:
         tampered = ".".join(parts)
 
         with pytest.raises(JWTError):
-            verify_token(tampered, check_blacklist=False)
+            verify_token(tampered, check_revocation=False)
 
     def test_verify_token_empty_string(self):
         """Empty string token should raise JWTError."""
         with pytest.raises(JWTError) as exc:
-            verify_token("", check_blacklist=False)
+            verify_token("", check_revocation=False)
         assert "non-empty string" in str(exc.value)
 
     def test_verify_token_none_value(self):
         """None token should raise JWTError."""
         with pytest.raises(JWTError) as exc:
-            verify_token(None, check_blacklist=False)
+            verify_token(None, check_revocation=False)
         assert "non-empty string" in str(exc.value)
 
     def test_verify_token_malformed_structure(self):
@@ -199,69 +199,69 @@ class TestLoginVerification:
 
         for token in malformed_tokens:
             with pytest.raises(JWTError):
-                verify_token(token, check_blacklist=False)
+                verify_token(token, check_revocation=False)
 
 
 @pytest.mark.unit
 class TestLogoutTokenBlacklist:
-    """Tests for token blacklisting during logout."""
+    """Tests for token revocationing during logout."""
 
-    def test_blacklist_token_without_redis(self):
+    def test_revoke_token_without_redis(self):
         """Blacklisting should handle missing Redis gracefully."""
         with patch("app.core.security.get_redis_client", return_value=None):
             try:
-                blacklist_token("test-token", 3600)
+                revoke_token("test-token", 3600)
                 assert False, "Expected exception when Redis is unavailable"
             except Exception as e:
                 assert "Redis unavailable" in str(e)
 
-    def test_is_token_blacklisted_without_redis(self):
+    def test_is_token_revoked_without_redis(self):
         """Without Redis, tokens fall back to JWT validation (fail-open for availability)."""
         with patch("app.core.security.get_redis_client", return_value=None):
-            result = is_token_blacklisted("test-token")
+            result = is_token_revoked("test-token")
             # Returns False to allow JWT signature validation when Redis is down
             # This is fail-open for availability (prioritizes service availability)
             assert result is False
 
-    def test_blacklist_token_with_mock_redis(self):
+    def test_revoke_token_with_mock_redis(self):
         """Blacklisting should work with Redis available."""
         mock_redis = MagicMock()
         mock_redis.setex = MagicMock(return_value=True)
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
-            result = blacklist_token("test-token", 3600)
+            result = revoke_token("test-token", 3600)
             # Function returns None on success
             assert result is None
             mock_redis.setex.assert_called_once_with(
-                "token_blacklist:test-token", 3600, "1"
+                "token_revocation:test-token", 3600, "1"
             )
 
-    def test_is_token_blacklisted_returns_true_when_exists(self):
-        """Token in blacklist should return True."""
+    def test_is_token_revoked_returns_true_when_exists(self):
+        """Token in revocation should return True."""
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(return_value=1)
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
-            result = is_token_blacklisted("blacklisted-token")
+            result = is_token_revoked("revocationed-token")
             assert result is True
             mock_redis.exists.assert_called_once_with(
-                "token_blacklist:blacklisted-token"
+                "token_revocation:revocationed-token"
             )
 
-    def test_is_token_blacklisted_returns_false_when_not_exists(self):
-        """Token not in blacklist should return False."""
+    def test_is_token_revoked_returns_false_when_not_exists(self):
+        """Token not in revocation should return False."""
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(return_value=0)
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
-            result = is_token_blacklisted("valid-token")
+            result = is_token_revoked("valid-token")
             assert result is False
 
-    def test_verify_token_checks_blacklist_by_default(self):
-        """verify_token should check blacklist by default."""
+    def test_verify_token_checks_revocation_by_default(self):
+        """verify_token should check revocation by default."""
         token = create_access_token("user-123")
 
-        # Mock Redis to return token as blacklisted
+        # Mock Redis to return token as revocationed
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(return_value=1)
 
@@ -270,38 +270,38 @@ class TestLogoutTokenBlacklist:
                 verify_token(token)
             assert "revoked" in str(exc.value).lower()
 
-    def test_verify_token_skips_blacklist_when_disabled(self):
-        """verify_token should skip blacklist check when disabled."""
+    def test_verify_token_skips_revocation_when_disabled(self):
+        """verify_token should skip revocation check when disabled."""
         token = create_access_token("user-123")
 
-        # Even if Redis says blacklisted, check_blacklist=False should skip
+        # Even if Redis says revocationed, check_revocation=False should skip
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(return_value=1)
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
-            # Should succeed with check_blacklist=False
-            payload = verify_token(token, check_blacklist=False)
+            # Should succeed with check_revocation=False
+            payload = verify_token(token, check_revocation=False)
             assert payload["sub"] == "user-123"
 
-    def test_blacklist_handles_redis_exception(self):
+    def test_revocation_handles_redis_exception(self):
         """Blacklisting should handle Redis exceptions by raising them."""
         mock_redis = MagicMock()
         mock_redis.setex = MagicMock(side_effect=Exception("Connection refused"))
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
             try:
-                blacklist_token("test-token", 3600)
+                revoke_token("test-token", 3600)
                 assert False, "Expected exception when Redis fails"
             except Exception as e:
-                assert "blacklisting failed" in str(e).lower()
+                assert "revocationing failed" in str(e).lower()
 
-    def test_is_blacklisted_handles_redis_exception(self):
-        """is_token_blacklisted should handle Redis exceptions gracefully."""
+    def test_is_revocationed_handles_redis_exception(self):
+        """is_token_revoked should handle Redis exceptions gracefully."""
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(side_effect=Exception("Connection timeout"))
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
-            result = is_token_blacklisted("test-token")
+            result = is_token_revoked("test-token")
             # On Redis error, returns False to allow JWT signature validation
             # This maintains service availability while ensuring signature integrity
             assert result is False
@@ -326,14 +326,14 @@ class TestTokenRefreshFlow:
         """New access token should have fresh expiry."""
         # Simulate refresh by creating new access token
         old_token = create_access_token("user-123")
-        old_payload = verify_token(old_token, check_blacklist=False)
+        old_payload = verify_token(old_token, check_revocation=False)
 
         # Wait to ensure time passes (JWTs have 1-second precision)
         time.sleep(1.1)
 
         # Create new token (simulating refresh)
         new_token = create_access_token("user-123")
-        new_payload = verify_token(new_token, check_blacklist=False)
+        new_payload = verify_token(new_token, check_revocation=False)
 
         # New token should have later or equal expiry (may be same second due to precision)
         assert new_payload["exp"] >= old_payload["exp"]
@@ -348,7 +348,7 @@ class TestTokenRefreshFlow:
         )
 
         # Should be valid immediately
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
         assert payload["sub"] == "user-123"
 
         # Wait past expiry (give extra margin to account for timing variations)
@@ -356,7 +356,7 @@ class TestTokenRefreshFlow:
 
         # Should now be expired
         with pytest.raises(jwt.ExpiredSignatureError):
-            verify_token(token, check_blacklist=False)
+            verify_token(token, check_revocation=False)
 
 
 @pytest.mark.unit
@@ -383,7 +383,7 @@ class TestJWTSecurityEdgeCases:
         none_alg_token = f"{header.decode()}.{payload.decode()}."
 
         with pytest.raises(JWTError):
-            verify_token(none_alg_token, check_blacklist=False)
+            verify_token(none_alg_token, check_revocation=False)
 
     def test_algorithm_confusion_hs256_required(self):
         """Only HS256 algorithm should be accepted."""
@@ -392,7 +392,7 @@ class TestJWTSecurityEdgeCases:
 
         # Token signed with HS256 should work
         valid_token = create_access_token("user-123")
-        payload = verify_token(valid_token, check_blacklist=False)
+        payload = verify_token(valid_token, check_revocation=False)
         assert payload["sub"] == "user-123"
 
     def test_missing_sub_claim(self):
@@ -408,7 +408,7 @@ class TestJWTSecurityEdgeCases:
         )
 
         with pytest.raises(jwt.MissingRequiredClaimError) as exc:
-            verify_token(token, check_blacklist=False)
+            verify_token(token, check_revocation=False)
         assert "sub" in str(exc.value)
 
     def test_missing_email_claim(self):
@@ -424,7 +424,7 @@ class TestJWTSecurityEdgeCases:
         )
 
         with pytest.raises(jwt.MissingRequiredClaimError) as exc:
-            verify_token(token, check_blacklist=False)
+            verify_token(token, check_revocation=False)
         assert "email" in str(exc.value)
 
     def test_missing_exp_claim(self):
@@ -441,7 +441,7 @@ class TestJWTSecurityEdgeCases:
         )
 
         with pytest.raises((JWTError, jwt.MissingRequiredClaimError)):
-            verify_token(token, check_blacklist=False)
+            verify_token(token, check_revocation=False)
 
     def test_token_signature_stripping_attack(self):
         """Token with stripped signature should be rejected."""
@@ -451,7 +451,7 @@ class TestJWTSecurityEdgeCases:
         stripped_token = f"{parts[0]}.{parts[1]}."
 
         with pytest.raises(JWTError):
-            verify_token(stripped_token, check_blacklist=False)
+            verify_token(stripped_token, check_revocation=False)
 
     def test_token_with_modified_header(self):
         """Token with modified header should be rejected."""
@@ -468,10 +468,10 @@ class TestJWTSecurityEdgeCases:
         modified_token = f"{modified_header.decode()}.{parts[1]}.{parts[2]}"
 
         with pytest.raises(JWTError):
-            verify_token(modified_token, check_blacklist=False)
+            verify_token(modified_token, check_revocation=False)
 
-    def test_token_replay_after_blacklist(self):
-        """Token should be rejected after blacklisting."""
+    def test_token_replay_after_revocation(self):
+        """Token should be rejected after revocationing."""
         token = create_access_token("user-123")
 
         # Verify token works initially
@@ -482,7 +482,7 @@ class TestJWTSecurityEdgeCases:
             payload = verify_token(token)
             assert payload["sub"] == "user-123"
 
-        # Now blacklist the token
+        # Now revocation the token
         mock_redis.exists = MagicMock(return_value=1)
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
@@ -496,7 +496,7 @@ class TestJWTSecurityEdgeCases:
         long_expiry = timedelta(days=365 * 100)
         token = create_access_token("user-123", expires_delta=long_expiry)
 
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
         assert payload["sub"] == "user-123"
 
     def test_token_with_unicode_claims(self):
@@ -504,7 +504,7 @@ class TestJWTSecurityEdgeCases:
         unicode_email = "用户@图书馆.local"
         token = create_access_token("用户-123", email=unicode_email)
 
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
         assert payload["sub"] == "用户-123"
         assert payload["email"] == unicode_email
 
@@ -622,12 +622,12 @@ class TestSessionTokenManagement:
 
         # All tokens should be valid
         for token in tokens:
-            payload = verify_token(token, check_blacklist=False)
+            payload = verify_token(token, check_revocation=False)
             assert payload["sub"] == user_id
 
         # Tokens created at different times should have different exp values
         # (Note: some might still be identical if rounded to same second)
-        payloads = [verify_token(t, check_blacklist=False) for t in tokens]
+        payloads = [verify_token(t, check_revocation=False) for t in tokens]
         exp_values = [p["exp"] for p in payloads]
         # At least some should be different
         assert len(set(exp_values)) >= 1  # At minimum, tokens should be created
@@ -635,7 +635,7 @@ class TestSessionTokenManagement:
     def test_token_type_claim(self):
         """Access token should have type claim set to 'access'."""
         token = create_access_token("user-123")
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
 
         assert payload["type"] == "access"
 
@@ -671,14 +671,14 @@ class TestEdgeCaseInputs:
 
         for subject in subjects:
             token = create_access_token(subject)
-            payload = verify_token(token, check_blacklist=False)
+            payload = verify_token(token, check_revocation=False)
             assert payload["sub"] == subject
 
     def test_access_token_with_very_long_subject(self):
         """Token should handle very long subject."""
         long_subject = "user-" + "x" * 1000
         token = create_access_token(long_subject)
-        payload = verify_token(token, check_blacklist=False)
+        payload = verify_token(token, check_revocation=False)
         assert payload["sub"] == long_subject
 
     def test_password_with_null_bytes(self):
