@@ -17,6 +17,20 @@ import { api } from './api';
 
 const BASE_URL = '/api/v1/onboarding';
 
+// Type definitions
+export interface OnboardingUpdate {
+  department?: string
+  position?: string
+  start_date?: string
+  expected_completion_date?: string
+  manager_id?: number
+  buddy_mentor_id?: number
+  probation_end_date?: string
+  status?: string
+  actual_completion_date?: string
+  completion_notes?: string
+}
+
 export const onboardingApi = {
   // ========================================================================
   // Staff Onboarding Profile Management
@@ -58,7 +72,7 @@ export const onboardingApi = {
   /**
    * Update onboarding record
    */
-  updateOnboarding: async (onboardingId: number, data: any) => {
+  updateOnboarding: async (onboardingId: number, data: OnboardingUpdate) => {
     const response = await api.patch(`${BASE_URL}/${onboardingId}`, data);
     return response.data;
   },

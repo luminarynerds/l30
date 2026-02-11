@@ -11,10 +11,10 @@
 | Metric | Value |
 |--------|-------|
 | **Starting Count** | 360 |
-| **Current Count** | 340 |
-| **Fixed** | 20 |
-| **Remaining** | 340 |
-| **Progress** | 5.6% |
+| **Current Count** | 338 |
+| **Fixed** | 22 |
+| **Remaining** | 338 |
+| **Progress** | 6.1% |
 
 ---
 
@@ -230,6 +230,71 @@ recordRecognition: async (volunteerId: number, recognitionData: VolunteerRecogni
 
 ---
 
+### 5. Multiple Files - Onboarding and Legal ✅
+
+**Date**: February 11, 2026
+**Any types removed**: 2
+
+**Files Changed**:
+
+#### src/api/onboarding-api.ts
+- Added `OnboardingUpdate` interface for onboarding record updates
+
+**Before**:
+```typescript
+updateOnboarding: async (onboardingId: number, data: any) => { ... }
+```
+
+**After**:
+```typescript
+export interface OnboardingUpdate {
+  department?: string
+  position?: string
+  start_date?: string
+  expected_completion_date?: string
+  manager_id?: number
+  buddy_mentor_id?: number
+  probation_end_date?: string
+  status?: string
+  actual_completion_date?: string
+  completion_notes?: string
+}
+
+updateOnboarding: async (onboardingId: number, data: OnboardingUpdate) => { ... }
+```
+
+#### src/components/legal/ExpandableGuideCard.tsx
+- Added `CostBreakdownItem` interface for legal guide cost breakdown
+
+**Before**:
+```typescript
+cost_breakdown?: Record<string, unknown>[]
+// ...
+guide.cost_breakdown.map((item: any, idx) => ( ... ))
+```
+
+**After**:
+```typescript
+interface CostBreakdownItem {
+  name?: string
+  amount?: number | string
+  [key: string]: unknown
+}
+
+cost_breakdown?: CostBreakdownItem[]
+// ...
+guide.cost_breakdown.map((item: CostBreakdownItem, idx) => ( ... ))
+```
+
+**Type Safety Improvements**:
+- ✅ Onboarding updates now have explicit field types
+- ✅ Legal guide cost breakdown properly typed
+- ✅ Better autocomplete for nested object properties
+
+**Verification**: TypeScript compilation passed with no new errors
+
+---
+
 ## Next Steps
 
 Continuing to find and fix remaining `any` types in order of discovery.
@@ -239,4 +304,4 @@ Continuing to find and fix remaining `any` types in order of discovery.
 ---
 
 **Last Updated**: February 11, 2026
-**Iterations Completed**: 4
+**Iterations Completed**: 5
