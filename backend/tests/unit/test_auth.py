@@ -9,10 +9,10 @@ import jwt
 from jwt.exceptions import PyJWTError as JWTError
 
 from app.core.config import get_settings
-from app.core.security import (PasswordValidationError, blacklist_token,
+from app.core.security import (PasswordValidationError, revoke_token,
                                create_access_token, create_refresh_token,
                                decode_token, hash_password,
-                               is_token_blacklisted, validate_password,
+                               is_token_revoked, validate_password,
                                verify_password, verify_token)
 from app.core.datetime_utils import utc_now
 

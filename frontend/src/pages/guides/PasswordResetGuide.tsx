@@ -333,7 +333,7 @@ Save Your Password Safely:
 Option 1: Password Manager (Recommended)
 • Use: Bitwarden, 1Password, LastPass, or Apple Keychain
 • They remember passwords for you
-• You only need to remember one master password
+• You only need to remember one primary password
 • Very secure and convenient
 
 Option 2: Write It Down
