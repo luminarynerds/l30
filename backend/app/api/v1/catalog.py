@@ -110,11 +110,11 @@ async def _execute_catalog_search(
             CatalogItem.title.ilike(search),
             CatalogItem.author.ilike(search),
             CatalogItem.description.ilike(search),
-            CatalogItem.artist.ilike(search),
-            CatalogItem.director.ilike(search),
+            # CatalogItem.artist.ilike(search),  # Column not in v0.1 schema
+            # CatalogItem.director.ilike(search),  # Column not in v0.1 schema
             CatalogItem.isbn.ilike(search),
             CatalogItem.subjects.ilike(search),
-            CatalogItem.brand.ilike(search),
+            # CatalogItem.brand.ilike(search),  # Column not in v0.1 schema
         )
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)
