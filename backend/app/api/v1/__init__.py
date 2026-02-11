@@ -55,7 +55,7 @@ from .staff import rooms as staff_rooms
 # Other modules (non-consolidated, kept as individual files)
 from . import (
     admin,
-    admin_analytics,
+    # admin_analytics,  # DISABLED for v0.1: depends on ReadingList and social sharing models
     ai_settings,
     ai_tools,
     announcements,
@@ -85,7 +85,7 @@ from . import (
     end_of_day,
     equipment,
     events,
-    favorites,
+    # favorites,  # DISABLED for v0.1: depends on ReadingList model
     financial_reports,
     genealogy,
     gutenberg,
