@@ -23,8 +23,110 @@ import {
 import { onboardingApi } from '@/api/onboarding-api';
 import { useToast } from '@/hooks/use-toast';
 
+interface CheckInMeeting {
+  id: number
+  period: string
+  scheduled_date: string
+  scheduled_time?: string
+  completed_at?: string
+  topics?: string[]
+}
+
+interface PreArrivalChecklistItem {
+  id: number
+  title: string
+  category: string
+  status: string
+  completed_at?: string
+  description?: string
+}
+
+interface OrientationItem {
+  id: number
+  activity_title: string
+  description?: string
+  scheduled_time: string
+  duration_minutes: number
+  location?: string
+  status?: string
+}
+
+interface TrainingModule {
+  id: number
+  title: string
+  duration_minutes: number
+  category?: string
+}
+
+interface TrainingAssignment {
+  id: number
+  training_module_id: number
+  training_module?: TrainingModule
+  due_date: string
+  status: string
+  score?: number
+  passed?: boolean
+  completed_at?: string
+}
+
+interface Policy {
+  id: number
+  title: string
+  version?: string
+}
+
+interface PolicyAcknowledgment {
+  id: number
+  policy_id: number
+  policy?: Policy
+  acknowledged_at: string
+  acknowledged_by_id: number
+}
+
+interface SystemAccess {
+  id: number
+  system_name: string
+  access_type: string
+  description?: string
+}
+
+interface SystemProvisioning {
+  id: number
+  system_access_id: number
+  system_access?: SystemAccess
+  status: string
+  provisioned_at?: string
+  credentials_provided?: boolean
+}
+
+interface OnboardingDetails {
+  id: number
+  user_id: number
+  user_name?: string
+  position: string
+  department: string
+  start_date: string
+  status: string
+  buddy_mentor_id?: number
+  check_in_meetings?: CheckInMeeting[]
+  pre_arrival_checklist?: PreArrivalChecklistItem[]
+  orientation_schedule?: OrientationItem[]
+  training_assignments?: TrainingAssignment[]
+  policy_acknowledgments?: PolicyAcknowledgment[]
+  system_access_provisioning?: SystemProvisioning[]
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface StaffOnboardingDetailsModalProps {
-  onboarding: any;
+  onboarding: OnboardingDetails;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -46,10 +148,11 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
         description: 'Policy acknowledged successfully',
       });
       // Refresh onboarding data
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const apiError = error as ApiError;
       toast({
         title: 'Error',
-        description: error.response?.data?.detail || 'Failed to acknowledge policy',
+        description: apiError.response?.data?.detail || 'Failed to acknowledge policy',
         variant: 'destructive',
       });
     } finally {
@@ -108,7 +211,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
               </h3>
               {onboarding.check_in_meetings && onboarding.check_in_meetings.length > 0 ? (
                 <div className="space-y-2">
-                  {onboarding.check_in_meetings.map((meeting: any) => (
+                  {onboarding.check_in_meetings.map((meeting) => (
                     <div
                       key={meeting.id}
                       className="flex items-center justify-between p-2 bg-earth-50 rounded"
@@ -150,7 +253,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
             <h3 className="font-semibold">Pre-Arrival Checklist</h3>
             {onboarding.pre_arrival_checklist && onboarding.pre_arrival_checklist.length > 0 ? (
               <div className="space-y-2">
-                {onboarding.pre_arrival_checklist.map((item: any) => (
+                {onboarding.pre_arrival_checklist.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 p-2 border rounded">
                     {item.status === 'completed' ? (
                       <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
@@ -173,7 +276,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
               <h3 className="font-semibold mb-3">Orientation Schedule</h3>
               {onboarding.orientation_schedule && onboarding.orientation_schedule.length > 0 ? (
                 <div className="space-y-2">
-                  {onboarding.orientation_schedule.map((item: any) => (
+                  {onboarding.orientation_schedule.map((item) => (
                     <div key={item.id} className="p-3 border rounded bg-earth-50">
                       <p className="font-medium">{item.activity_title}</p>
                       <p className="text-sm text-earth-600 mt-1">{item.description}</p>
@@ -196,7 +299,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
           <TabsContent value="training" className="space-y-3">
             {onboarding.training_assignments && onboarding.training_assignments.length > 0 ? (
               <div className="space-y-3">
-                {onboarding.training_assignments.map((assignment: any) => (
+                {onboarding.training_assignments.map((assignment) => (
                   <div key={assignment.id} className="p-4 border rounded">
                     <div className="flex justify-between items-start mb-2">
                       <h4 className="font-semibold">{assignment.training_module?.title}</h4>
@@ -242,7 +345,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
           <TabsContent value="policies" className="space-y-3">
             {onboarding.policy_acknowledgments && onboarding.policy_acknowledgments.length > 0 ? (
               <div className="space-y-2">
-                {onboarding.policy_acknowledgments.map((ack: any) => (
+                {onboarding.policy_acknowledgments.map((ack) => (
                   <div key={ack.id} className="flex items-center justify-between p-3 border rounded">
                     <div className="flex items-center gap-3">
                       <CheckCircle2 className="w-5 h-5 text-green-600" />
@@ -265,7 +368,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
           <TabsContent value="systems" className="space-y-3">
             {onboarding.system_access_provisioning && onboarding.system_access_provisioning.length > 0 ? (
               <div className="space-y-2">
-                {onboarding.system_access_provisioning.map((access: any) => (
+                {onboarding.system_access_provisioning.map((access) => (
                   <div key={access.id} className="p-3 border rounded">
                     <div className="flex justify-between items-start mb-2">
                       <p className="font-semibold">{access.system_access?.system_name}</p>

@@ -17,9 +17,47 @@ import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle } from 'lucide-react';
 
+interface ChecklistItem {
+  id: number
+  title: string
+  category: string
+  description?: string
+  status: string
+  assigned_to_id?: number
+  notes?: string
+  completed_at?: string
+}
+
+interface CreateChecklistData {
+  title: string
+  category: string
+  description?: string
+  assigned_to_id?: number
+  notes?: string
+}
+
+interface UpdateChecklistData {
+  itemId: number
+  updates: {
+    status?: string
+    completed_at?: string
+    notes?: string
+    evidence_url?: string
+  }
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface PreArrivalChecklistFormProps {
   onboardingId: number;
-  items: any[];
+  items: ChecklistItem[];
   onSuccess?: () => void;
 }
 
@@ -41,7 +79,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
   const categories = ['office', 'equipment', 'accounts', 'keys', 'paperwork', 'other'];
 
   const createMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: CreateChecklistData) =>
       onboardingApi.createChecklistItem(onboardingId, data),
     onSuccess: () => {
       toast({
@@ -58,7 +96,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
       setShowNewForm(false);
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to create item',
@@ -68,7 +106,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: UpdateChecklistData) =>
       onboardingApi.updateChecklistItem(onboardingId, data.itemId, data.updates),
     onSuccess: () => {
       toast({
@@ -77,7 +115,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
       });
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to update item',

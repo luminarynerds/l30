@@ -133,8 +133,15 @@ VirtualizedList.displayName = 'VirtualizedList'
 /**
  * Example: Patron List with Virtualization
  */
+
+interface Patron {
+  id: number | string
+  name: string
+  email: string
+}
+
 export const VirtualizedPatronList = React.memo(
-  ({ patrons, onSelectPatron }: { patrons: any[]; onSelectPatron: (p: any) => void }) => (
+  ({ patrons, onSelectPatron }: { patrons: Patron[]; onSelectPatron: (p: Patron) => void }) => (
     <VirtualizedList
       items={patrons}
       itemHeight={80}
