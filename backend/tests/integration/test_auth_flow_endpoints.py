@@ -264,10 +264,10 @@ class TestLogoutFlow:
         )
         assert response1.status_code == 200
 
-        # Second logout with same token - should fail (token blacklisted)
-        # With mocked Redis that returns token as blacklisted
+        # Second logout with same token - should fail (token revocationed)
+        # With mocked Redis that returns token as revocationed
         mock_redis = MagicMock()
-        mock_redis.exists = MagicMock(return_value=1)  # Token in blacklist
+        mock_redis.exists = MagicMock(return_value=1)  # Token in revocation
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
             response2 = client.post(
@@ -439,15 +439,15 @@ class TestProtectedEndpointsFlow:
         )
         assert response.status_code == 401
 
-    def test_protected_endpoint_with_blacklisted_token(
+    def test_protected_endpoint_with_revocationed_token(
         self, client, test_patron, test_user_data
     ):
-        """Protected endpoint should reject blacklisted token."""
+        """Protected endpoint should reject revocationed token."""
         from app.core.security import create_access_token
 
         token = create_access_token(str(test_patron.id))
 
-        # Mock Redis to return token as blacklisted
+        # Mock Redis to return token as revocationed
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(return_value=1)
 
@@ -621,10 +621,10 @@ class TestSessionManagementFlow:
 
         # All tokens should be valid
         for token in tokens:
-            # Skip blacklist check in validation
+            # Skip revocation check in validation
             from app.core.security import verify_token
 
-            payload = verify_token(token, check_blacklist=False)
+            payload = verify_token(token, check_revocation=False)
             assert payload["sub"] is not None
 
 

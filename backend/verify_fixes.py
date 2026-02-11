@@ -23,12 +23,12 @@ def verify_imports():
     try:
         from app.core.security import (
             PasswordValidationError,
-            blacklist_token,
+            revoke_token,
             create_access_token,
             create_refresh_token,
             decode_token,
             hash_password,
-            is_token_blacklisted,
+            is_token_revoked,
             validate_password,  # NOT validate_password_strength
             verify_password,
             verify_token
