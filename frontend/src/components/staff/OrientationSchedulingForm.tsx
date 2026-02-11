@@ -10,9 +10,39 @@ import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, Calendar, Clock, MapPin } from 'lucide-react';
 
+interface OrientationItem {
+  id: number
+  activity_title: string
+  description?: string
+  scheduled_time: string
+  duration_minutes: number
+  location?: string
+  facilitator_id?: number
+  status?: string
+  completed_at?: string
+}
+
+interface CreateOrientationData {
+  activity_title: string
+  description?: string
+  scheduled_time: string
+  duration_minutes: number
+  location?: string
+  facilitator_id?: number
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface OrientationSchedulingFormProps {
   onboardingId: number;
-  items: any[];
+  items: OrientationItem[];
   onSuccess?: () => void;
 }
 
@@ -33,7 +63,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: CreateOrientationData) =>
       onboardingApi.createOrientationItem(onboardingId, data),
     onSuccess: () => {
       toast({
@@ -51,7 +81,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
       setShowNewForm(false);
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to schedule activity',

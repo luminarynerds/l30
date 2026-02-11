@@ -18,9 +18,51 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
+interface CheckInMeeting {
+  id: number
+  period: string
+  scheduled_date: string
+  scheduled_time?: string
+  scheduled_with_id?: number
+  topics?: string[]
+  completed_at?: string
+  meeting_notes?: string
+  feedback_from_new_hire?: string
+  feedback_from_manager?: string
+  action_items?: string[]
+}
+
+interface ScheduleMeetingData {
+  period: string
+  scheduled_date: string
+  scheduled_time?: string
+  scheduled_with_id?: number
+  topics?: string[]
+}
+
+interface CompleteMeetingData {
+  meetingId: number
+  updates: {
+    completed_at: string
+    meeting_notes?: string
+    feedback_from_new_hire?: string
+    feedback_from_manager?: string
+    action_items?: string[]
+  }
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface CheckInMeetingFormProps {
   onboardingId: number;
-  meetings: any[];
+  meetings: CheckInMeeting[];
   onSuccess?: () => void;
 }
 
@@ -57,7 +99,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   ];
 
   const scheduleMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: ScheduleMeetingData) =>
       onboardingApi.scheduleCheckInMeeting(onboardingId, data),
     onSuccess: () => {
       toast({
@@ -74,7 +116,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
       setShowNewForm(false);
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to schedule meeting',
@@ -84,7 +126,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   });
 
   const completeMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: CompleteMeetingData) =>
       onboardingApi.completeCheckInMeeting(onboardingId, data.meetingId, data.updates),
     onSuccess: () => {
       toast({
@@ -100,7 +142,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
       });
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to complete meeting',
