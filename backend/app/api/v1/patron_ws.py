@@ -41,7 +41,7 @@ async def patron_websocket_endpoint(
     """
     # --- Authenticate via JWT ---
     try:
-        payload = verify_token(token, check_blacklist=True)
+        payload = verify_token(token, check_revocation=True)
         user_id_str = payload.get("sub")
         if not user_id_str:
             await websocket.close(code=4001, reason="Invalid token: missing subject")

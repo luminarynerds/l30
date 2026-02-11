@@ -1042,7 +1042,7 @@ def generate_verification_report(suites: List[TestSuite]) -> str:
         "   - Public notification when notices are posted",
         "",
         "5. SECURITY ENHANCEMENTS",
-        "   - Add IP whitelisting for sensitive operations",
+        "   - Add IP allowlisting for sensitive operations",
         "   - Implement rate limiting on voting and comment submission",
         "   - Add CSRF protection for all state-changing operations",
         "   - Implement API request signing for external integrations",

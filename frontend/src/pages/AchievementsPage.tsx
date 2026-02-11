@@ -49,10 +49,10 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   course: 'Complete courses to earn these badges',
   exploration: 'Discover new content and features',
   streak: 'Maintain learning consistency',
-  lab: 'Master AI literacy skills in interactive labs',
+  lab: 'Develop AI literacy skills in interactive labs',
   secret: 'Hidden achievements for special accomplishments',
   milestone: 'Reach important learning milestones',
-  mastery: 'Demonstrate deep understanding',
+  mastery: 'Develop deep expertise and skill proficiency',
   community: 'Engage with fellow learners',
   completionist: 'Complete everything in a category',
 };

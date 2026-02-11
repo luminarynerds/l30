@@ -480,7 +480,7 @@ async def get_analytics_dashboard(
         patron_engagement=patron_engagement,
         collection_health=collection_health,
         fines=fines,
-        metadata=circulation.metadata,  # Use circulation's metadata as master
+        metadata=circulation.metadata,  # Use circulation's metadata as source
     )
 
 

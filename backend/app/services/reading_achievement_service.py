@@ -65,8 +65,8 @@ BADGE_DEFINITIONS: Dict[str, Dict] = {
         "threshold": 600,
     },
     "reading-master-1200": {
-        "name": "Reading Master",
-        "description": "20 hours of reading - truly masterful!",
+        "name": "Reading Expert",
+        "description": "20 hours of reading - you're an expert!",
         "type": "minutes",
         "threshold": 1200,
     },
@@ -84,7 +84,7 @@ BADGE_DEFINITIONS: Dict[str, Dict] = {
         "threshold": 500,
     },
     "page-master-1000": {
-        "name": "Page Master",
+        "name": "Page Expert",
         "description": "1000 pages read - legendary achievement!",
         "type": "pages",
         "threshold": 1000,

@@ -413,8 +413,8 @@ describe("Achievement Categories", () => {
     },
     {
       id: 4,
-      slug: "lab-master",
-      name: "Lab Master",
+      slug: "lab-expert",
+      name: "Lab Expert",
       category: "lab",
       isSecret: false,
       xpValue: 100,
