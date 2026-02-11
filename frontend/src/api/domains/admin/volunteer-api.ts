@@ -8,6 +8,83 @@ import { api } from '@/api/client';
 
 const BASE_URL = '/api/v1/volunteers';
 
+// ========================================================================
+// Type Definitions
+// ========================================================================
+
+export interface VolunteerProfileUpdate {
+  phone?: string
+  email?: string
+  address?: string
+  emergency_contact_name?: string
+  emergency_contact_phone?: string
+  interests?: string[]
+  availability_notes?: string
+}
+
+export interface VolunteerApplication {
+  first_name: string
+  last_name: string
+  email: string
+  phone: string
+  address?: string
+  interests: string[]
+  skills?: string[]
+  why_volunteer: string
+  background_check_consent: boolean
+  availability?: string
+}
+
+export interface ApplicationApprovalData {
+  start_date?: string
+  assigned_coordinator_id?: number
+  initial_roles?: string[]
+  orientation_scheduled?: string
+}
+
+export interface VolunteerAvailability {
+  day_of_week: number
+  start_time: string
+  end_time: string
+  frequency?: string
+  notes?: string
+}
+
+export interface VolunteerShift {
+  role_category: string
+  shift_date: string
+  start_time: string
+  end_time: string
+  location?: string
+  description?: string
+  max_volunteers?: number
+  required_skills?: string[]
+}
+
+export interface HourLog {
+  shift_date: string
+  hours_worked: number
+  activity_description: string
+  supervisor_name?: string
+  notes?: string
+}
+
+export interface VolunteerSkill {
+  skill_name: string
+  proficiency_level?: string
+  years_experience?: number
+  notes?: string
+}
+
+export interface VolunteerRecognition {
+  recognition_type: string
+  title: string
+  description?: string
+  awarded_date: string
+  awarded_by?: number
+  certificate_url?: string
+}
+
 export const volunteerApi = {
   // ========================================================================
   // Volunteer Profile Management
@@ -32,7 +109,7 @@ export const volunteerApi = {
   /**
    * Update volunteer profile
    */
-  updateVolunteerProfile: async (volunteerId: number, data: any) => {
+  updateVolunteerProfile: async (volunteerId: number, data: VolunteerProfileUpdate) => {
     const response = await api.patch(`${BASE_URL}/${volunteerId}`, data);
     return response.data;
   },
@@ -44,7 +121,7 @@ export const volunteerApi = {
   /**
    * Submit a volunteer application
    */
-  submitApplication: async (applicationData: any) => {
+  submitApplication: async (applicationData: VolunteerApplication) => {
     const response = await api.post(`${BASE_URL}/apply`, applicationData);
     return response.data;
   },
@@ -82,7 +159,7 @@ export const volunteerApi = {
     applicationId: number,
     status: string,
     reviewNotes?: string,
-    approvalData?: any
+    approvalData?: ApplicationApprovalData
   ) => {
     const response = await api.post(
       `${BASE_URL}/applications/${applicationId}/review`,
@@ -176,7 +253,7 @@ export const volunteerApi = {
   /**
    * Set volunteer availability preferences
    */
-  setAvailability: async (volunteerId: number, availabilityData: any) => {
+  setAvailability: async (volunteerId: number, availabilityData: VolunteerAvailability) => {
     const response = await api.post(
       `${BASE_URL}/${volunteerId}/availability`,
       availabilityData
@@ -191,7 +268,7 @@ export const volunteerApi = {
   /**
    * Create a volunteer shift (staff only)
    */
-  createShift: async (shiftData: any) => {
+  createShift: async (shiftData: VolunteerShift) => {
     const response = await api.post(`${BASE_URL}/shifts`, shiftData);
     return response.data;
   },
@@ -248,7 +325,7 @@ export const volunteerApi = {
   /**
    * Log volunteer hours
    */
-  logHours: async (volunteerId: number, logData: any) => {
+  logHours: async (volunteerId: number, logData: HourLog) => {
     const response = await api.post(
       `${BASE_URL}/${volunteerId}/hours/log`,
       logData
@@ -305,7 +382,7 @@ export const volunteerApi = {
   /**
    * Add skill to volunteer profile
    */
-  addSkill: async (volunteerId: number, skillData: any) => {
+  addSkill: async (volunteerId: number, skillData: VolunteerSkill) => {
     const response = await api.post(
       `${BASE_URL}/${volunteerId}/skills`,
       skillData
@@ -353,7 +430,7 @@ export const volunteerApi = {
   /**
    * Record volunteer recognition/award (staff only)
    */
-  recordRecognition: async (volunteerId: number, recognitionData: any) => {
+  recordRecognition: async (volunteerId: number, recognitionData: VolunteerRecognition) => {
     const response = await api.post(
       `${BASE_URL}/${volunteerId}/recognition`,
       recognitionData

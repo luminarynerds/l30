@@ -11,10 +11,10 @@
 | Metric | Value |
 |--------|-------|
 | **Starting Count** | 360 |
-| **Current Count** | 348 |
-| **Fixed** | 12 |
-| **Remaining** | 348 |
-| **Progress** | 3.3% |
+| **Current Count** | 340 |
+| **Fixed** | 20 |
+| **Remaining** | 340 |
+| **Progress** | 5.6% |
 
 ---
 
@@ -180,6 +180,56 @@ export interface YoYComparison {
 
 ---
 
+### 4. src/api/domains/admin/volunteer-api.ts ✅
+
+**Date**: February 11, 2026
+**Any types removed**: 8
+
+**Changes**:
+- Added 8 comprehensive interfaces for volunteer management
+- `VolunteerProfileUpdate` - Profile update data
+- `VolunteerApplication` - Application submission
+- `ApplicationApprovalData` - Application review
+- `VolunteerAvailability` - Availability preferences
+- `VolunteerShift` - Shift creation
+- `HourLog` - Hour logging
+- `VolunteerSkill` - Skill tracking
+- `VolunteerRecognition` - Recognition/awards
+
+**Before**:
+```typescript
+updateVolunteerProfile: async (volunteerId: number, data: any) => { ... }
+submitApplication: async (applicationData: any) => { ... }
+reviewApplication: async (..., approvalData?: any) => { ... }
+setAvailability: async (volunteerId: number, availabilityData: any) => { ... }
+createShift: async (shiftData: any) => { ... }
+logHours: async (volunteerId: number, logData: any) => { ... }
+addSkill: async (volunteerId: number, skillData: any) => { ... }
+recordRecognition: async (volunteerId: number, recognitionData: any) => { ... }
+```
+
+**After**:
+```typescript
+updateVolunteerProfile: async (volunteerId: number, data: VolunteerProfileUpdate) => { ... }
+submitApplication: async (applicationData: VolunteerApplication) => { ... }
+reviewApplication: async (..., approvalData?: ApplicationApprovalData) => { ... }
+setAvailability: async (volunteerId: number, availabilityData: VolunteerAvailability) => { ... }
+createShift: async (shiftData: VolunteerShift) => { ... }
+logHours: async (volunteerId: number, logData: HourLog) => { ... }
+addSkill: async (volunteerId: number, skillData: VolunteerSkill) => { ... }
+recordRecognition: async (volunteerId: number, recognitionData: VolunteerRecognition) => { ... }
+```
+
+**Type Safety Improvements**:
+- ✅ Complete volunteer management API now fully typed
+- ✅ 8 distinct interfaces for different operations
+- ✅ Clear documentation of required vs optional fields
+- ✅ Better IDE support for complex volunteer workflows
+
+**Verification**: TypeScript compilation passed with no new errors
+
+---
+
 ## Next Steps
 
 Continuing to find and fix remaining `any` types in order of discovery.
@@ -189,4 +239,4 @@ Continuing to find and fix remaining `any` types in order of discovery.
 ---
 
 **Last Updated**: February 11, 2026
-**Iterations Completed**: 3
+**Iterations Completed**: 4
