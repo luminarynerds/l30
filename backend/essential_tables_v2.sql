@@ -11,7 +11,7 @@ CREATE TYPE noticepreference AS ENUM ('email', 'sms', 'print', 'none');
 CREATE TYPE addressstatus AS ENUM ('valid', 'unverified', 'returned_mail', 'invalid');
 
 -- Item type enum (values match Python ItemType.value which are lowercase)
-CREATE TYPE itemtype AS ENUM ('book', 'audiobook', 'ebook', 'dvd', 'cd', 'magazine', 'game', 'other');
+CREATE TYPE itemtype AS ENUM ('book', 'audiobook', 'ebook', 'dvd', 'bluray', 'cd', 'vinyl', 'magazine', 'game', 'equipment', 'kit', 'other');
 
 -- Item status enum (values match Python ItemStatus.value which are lowercase)
 CREATE TYPE itemstatus AS ENUM ('available', 'checked_out', 'on_hold', 'in_transit', 'lost', 'damaged', 'lost_by_patron', 'lost_in_transit', 'claims_returned', 'damaged_repairable', 'damaged_withdrawn', 'in_mending');

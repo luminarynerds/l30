@@ -8,6 +8,8 @@ from ..core.database import Base
 class UserRole(str, Enum):
     SUPER_ADMIN = "SUPER_ADMIN"
     ADMIN = "ADMIN"
+    DIRECTOR = "DIRECTOR"
+    LEGAL = "LEGAL"
     STAFF = "STAFF"
     PATRON = "PATRON"
     CHILD = "CHILD"
