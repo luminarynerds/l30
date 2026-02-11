@@ -41,9 +41,9 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# Rate limiting
-app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+# Rate limiting (DISABLED for minimal v0.1 - no Redis available)
+# app.state.limiter = limiter
+# app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 # Global exception handlers for consistent error responses
