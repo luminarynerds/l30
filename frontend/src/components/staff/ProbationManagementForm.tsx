@@ -17,8 +17,29 @@ import {
   FileText,
 } from 'lucide-react';
 
+interface OnboardingForProbation {
+  id: number
+  probation_status?: string
+  probation_end_date?: string
+  notes?: string
+}
+
+interface ProbationUpdateData {
+  probation_status: string
+  notes?: string
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface ProbationManagementFormProps {
-  onboarding: any;
+  onboarding: OnboardingForProbation;
   onSuccess?: () => void;
 }
 
@@ -32,7 +53,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
   const [notes, setNotes] = useState('');
 
   const updateMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: ProbationUpdateData) =>
       onboardingApi.updateOnboarding(onboarding.id, data),
     onSuccess: () => {
       toast({
@@ -44,7 +65,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
       setNotes('');
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to update probation',

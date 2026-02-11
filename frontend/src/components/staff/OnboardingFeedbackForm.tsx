@@ -10,9 +10,34 @@ import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, MessageCircle, Star } from 'lucide-react';
 
+interface FeedbackItem {
+  id: number
+  feedback_type: string
+  rating?: number
+  comments?: string
+  is_anonymous?: boolean
+  submitted_at: string
+}
+
+interface SubmitFeedbackData {
+  feedback_type: string
+  rating: number
+  comments: string
+  is_anonymous: boolean
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface OnboardingFeedbackFormProps {
   onboardingId: number;
-  feedback: any[];
+  feedback: FeedbackItem[];
   onSuccess?: () => void;
 }
 
@@ -39,7 +64,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
   ];
 
   const submitMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: SubmitFeedbackData) =>
       onboardingApi.submitFeedback(onboardingId, data),
     onSuccess: () => {
       toast({
@@ -55,7 +80,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
       setShowForm(false);
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to submit feedback',
