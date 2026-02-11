@@ -70,6 +70,11 @@ class CatalogItem(Base):
     title = Column(String(500), nullable=False, index=True)
     author = Column(String(255), nullable=True, index=True)
 
+    # Additional contributors for media items
+    artist = Column(String(255), nullable=True, index=True)  # For music/audio items
+    director = Column(String(255), nullable=True, index=True)  # For video items
+    brand = Column(String(255), nullable=True)  # For equipment/kit items
+
     item_type = Column(SQLEnum(ItemType, name="itemtype", create_type=False), default=ItemType.book, nullable=False)
     status = Column(SQLEnum(ItemStatus, name="itemstatus", create_type=False), default=ItemStatus.available, nullable=False)
 
@@ -99,6 +104,14 @@ class CatalogItem(Base):
     )
     cataloged_at = Column(DateTime(timezone=True), nullable=True)
     cataloged_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    # Access control
+    sensitivity_level = Column(
+        SQLEnum(SensitivityLevel, name="sensitivitylevel", create_type=False),
+        default=SensitivityLevel.PUBLIC,
+        nullable=False,
+        index=True
+    )
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
