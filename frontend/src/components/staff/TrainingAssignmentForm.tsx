@@ -16,9 +16,44 @@ import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle, BookOpen } from 'lucide-react';
 
+interface TrainingModule {
+  id: number
+  title: string
+  duration_minutes: number
+  category?: string
+}
+
+interface TrainingAssignment {
+  id: number
+  training_module_id: number
+  training_module?: TrainingModule
+  due_date: string
+  status: string
+  score?: number
+  passed?: boolean
+  completed_at?: string
+  verified_by_id?: number
+  verified_at?: string
+  notes?: string
+}
+
+interface AssignTrainingData {
+  training_module_id: number
+  due_date: string
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface TrainingAssignmentFormProps {
   onboardingId: number;
-  assignments: any[];
+  assignments: TrainingAssignment[];
   onSuccess?: () => void;
 }
 
@@ -45,7 +80,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
   });
 
   const assignMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: AssignTrainingData) =>
       onboardingApi.assignTrainingModule(onboardingId, data),
     onSuccess: () => {
       toast({
@@ -57,7 +92,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
       setShowNewForm(false);
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to assign training',

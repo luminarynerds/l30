@@ -8,9 +8,25 @@ import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, CheckCircle2, AlertCircle, FileText } from 'lucide-react';
 
+interface PolicyAcknowledgment {
+  id: number
+  policy_id: number
+  acknowledged_at: string
+  acknowledged_by_id: number
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface PolicyAcknowledgmentFormProps {
   onboardingId: number;
-  acknowledgedPolicies: any[];
+  acknowledgedPolicies: PolicyAcknowledgment[];
   onSuccess?: () => void;
 }
 
@@ -42,7 +58,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
       });
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to acknowledge policy',
