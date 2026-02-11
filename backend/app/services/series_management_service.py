@@ -365,12 +365,15 @@ class SeriesManagementService:
         if not history:
             return recommendations
 
-        # Get genres and authors from read books
-        read_works = []
-        for h in history:
-            work = await self.db.get(BibframeWork, h.bibframe_work_id)
-            if work:
-                read_works.append(work)
+        # Get genres and authors from read books (with eager loading to avoid N+1)
+        work_ids = [h.bibframe_work_id for h in history if h.bibframe_work_id]
+        if work_ids:
+            result = await self.db.execute(
+                select(BibframeWork).where(BibframeWork.id.in_(work_ids))
+            )
+            read_works = result.scalars().all()
+        else:
+            read_works = []
 
         # Get completed series
         result = await self.db.execute(
