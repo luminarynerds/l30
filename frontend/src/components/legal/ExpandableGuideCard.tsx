@@ -7,6 +7,12 @@ import SaveButton from './SaveButton'
 import GlossaryTermLink from './GlossaryTermLink'
 import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
 
+interface CostBreakdownItem {
+  name?: string
+  amount?: number | string
+  [key: string]: unknown
+}
+
 interface ExpandableGuideCardProps {
   guide: LegalGuideSummary & {
     content?: string
@@ -14,7 +20,7 @@ interface ExpandableGuideCardProps {
     reading_level?: string
     video_url?: string | null
     timeline_description?: string | null
-    cost_breakdown?: Record<string, unknown>[]
+    cost_breakdown?: CostBreakdownItem[]
   }
   onFeedback?: (guideId: number, wasHelpful: boolean) => void
 }
@@ -151,7 +157,7 @@ export default function ExpandableGuideCard({
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
             >
               <div className="space-y-2 text-sm">
-                {guide.cost_breakdown.map((item: any, idx) => (
+                {guide.cost_breakdown.map((item: CostBreakdownItem, idx) => (
                   <div key={idx} className="flex justify-between items-start">
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{item.name || item}</span>
                     {typeof item === 'object' && item.amount && (
