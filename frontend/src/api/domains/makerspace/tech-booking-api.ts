@@ -117,6 +117,16 @@ export interface TechVolunteerTutor {
   updated_at: string
 }
 
+export interface TechFollowUp {
+  id: number
+  original_booking_id: number
+  follow_up_booking_id: number
+  suggested_timing?: string
+  staff_recommendation?: string
+  status: string
+  created_at: string
+}
+
 export interface TechBookingCreate {
   start_time: string
   end_time: string
@@ -133,7 +143,7 @@ export interface BookingDetailResponse extends TechAssistanceBooking {
   assigned_staff?: TechAssistanceStaff
   session_notes?: TechSessionNote[]
   resources?: TechResourceHandout[]
-  follow_ups?: any[]
+  follow_ups?: TechFollowUp[]
   impact_tracking?: TechSkillImpact
 }
 
