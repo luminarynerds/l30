@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { SendNotificationModal } from '../../../components/staff/SendNotificationModal'
+import SendNotificationModal from '../../../components/staff/SendNotificationModal'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({

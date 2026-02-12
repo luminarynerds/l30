@@ -32,7 +32,7 @@ from .templates import DomainTemplateProvider
 
 # For backward compatibility, import from unified service and re-export
 try:
-    from ..unified_notification_service import (
+    from ..notifications import (
         UnifiedNotificationService,
         notification_service,
         notification_factory,

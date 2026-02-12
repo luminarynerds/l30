@@ -518,7 +518,7 @@ class TestIntegrationWithScheduler:
         self, test_db: AsyncSession
     ):
         """Test that fine calculation job uses JobExecutionContext."""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         # Run the job (it will find no overdue checkouts in test DB)
         with patch('app.services.job_failure_service.send_email', new_callable=AsyncMock):
