@@ -9,10 +9,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ...core.database import get_db
-from ...core.shortcuts import get_or_404
-from ...models.strategic import GoalStatus, PlanStatus, StrategicGoal, StrategicPlan, StrategicMilestone
-from ...models.user import User
+from ....core.database import get_db
+from ....core.shortcuts import get_or_404
+from ....models.strategic import GoalStatus, PlanStatus, StrategicGoal, StrategicPlan, StrategicMilestone
+from ....models.user import User
 from ..auth import get_current_user, get_current_user_optional
 
 router = APIRouter()
