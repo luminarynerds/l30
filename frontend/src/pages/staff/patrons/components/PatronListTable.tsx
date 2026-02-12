@@ -1,0 +1,354 @@
+import { useRef } from "react"
+import { useVirtualizer } from "@tanstack/react-virtual"
+import {
+  Users,
+  Loader2,
+  User,
+  Ban,
+  BookOpen,
+  Bookmark,
+  CheckSquare,
+  Square,
+} from "lucide-react"
+import type { Patron } from "../../../../api/api"
+import type { PatronDetail } from "../types"
+import { BulkOperationsPanel, type BulkAction, type BulkOperationResult } from "../../../../components/staff"
+
+interface PatronListTableProps {
+  patrons: Patron[]
+  totalPatrons: number
+  filteredPatrons: Patron[]
+  selectedPatron: PatronDetail | null
+  isSearching: boolean
+  isBulkMode: boolean
+  onBulkModeToggle: () => void
+  bulkSelectedIds: number[]
+  onSelectPatron: (patron: Patron) => void
+  onBulkSelectionToggle: (id: number, index: number, allIds: number[], shiftKey: boolean) => void
+  isBulkSelected: (id: number) => boolean
+  bulkActions: BulkAction[]
+  bulkOperationResult: BulkOperationResult | null
+  onBulkResultDismiss: () => void
+  onBulkSelectedIdsChange: (ids: number[]) => void
+  clearBulkSelection: () => void
+  activeAlertFilter: "none" | "overdue" | "fines" | "inactive"
+  onClearAlertFilter: () => void
+}
+
+export function PatronListTable({
+  patrons,
+  totalPatrons,
+  filteredPatrons,
+  selectedPatron,
+  isSearching,
+  isBulkMode,
+  onBulkModeToggle,
+  bulkSelectedIds,
+  onSelectPatron,
+  onBulkSelectionToggle,
+  isBulkSelected,
+  bulkActions,
+  bulkOperationResult,
+  onBulkResultDismiss,
+  onBulkSelectedIdsChange,
+  clearBulkSelection,
+  activeAlertFilter,
+  onClearAlertFilter,
+}: PatronListTableProps) {
+  const patronListRef = useRef<HTMLDivElement>(null)
+
+  // Virtualization for large patron lists
+  const shouldVirtualizePatrons = filteredPatrons.length > 50
+  const patronVirtualizer = useVirtualizer({
+    count: filteredPatrons.length,
+    getScrollElement: () => patronListRef.current,
+    estimateSize: () => 76,
+    overscan: 5,
+    enabled: shouldVirtualizePatrons,
+  })
+
+  const allPatronIds = filteredPatrons.map((p) => p.id)
+  const pagePatronIds = filteredPatrons.slice(0, 10).map((p) => p.id)
+
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+      <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+        <div className="flex items-center justify-between">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Patrons</h2>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                onBulkModeToggle()
+                if (isBulkMode) {
+                  clearBulkSelection()
+                  onBulkResultDismiss()
+                }
+              }}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
+                isBulkMode
+                  ? "bg-lsc-orange text-white"
+                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80"
+              }`}
+            >
+              {isBulkMode ? "Exit Bulk" : "Bulk Mode"}
+            </button>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              {activeAlertFilter !== "none" ? (
+                <span className="flex items-center gap-1">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      activeAlertFilter === "overdue"
+                        ? "bg-red-500"
+                        : activeAlertFilter === "fines"
+                        ? "bg-amber-500"
+                        : "bg-earth-500"
+                    }`}
+                  />
+                  {filteredPatrons.length} filtered
+                </span>
+              ) : (
+                <>{totalPatrons} total</>
+              )}
+            </span>
+          </div>
+        </div>
+
+        {/* Bulk Operations Panel */}
+        {isBulkMode && (
+          <div className="mt-4">
+            <BulkOperationsPanel
+              selectedIds={bulkSelectedIds}
+              totalItems={filteredPatrons.length}
+              actions={bulkActions}
+              onSelectionChange={onBulkSelectedIdsChange}
+              allItemIds={allPatronIds}
+              pageItemIds={pagePatronIds}
+              itemLabel="patrons"
+              lastResult={bulkOperationResult}
+              onResultDismiss={onBulkResultDismiss}
+              compact
+            />
+          </div>
+        )}
+      </div>
+
+      {isSearching && filteredPatrons.length === 0 ? (
+        <div className="p-8 flex items-center justify-center">
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        </div>
+      ) : filteredPatrons.length === 0 ? (
+        <div className="p-8 text-center">
+          <Users aria-hidden="true" className="w-12 h-12 text-lsc-border dark:text-lsc-cream/70 mx-auto mb-3" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            {activeAlertFilter !== "none" ? "No matching at-risk patrons in current view" : "No patrons found"}
+          </p>
+          {activeAlertFilter !== "none" && (
+            <button
+              onClick={onClearAlertFilter}
+              className="mt-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            >
+              Clear filter
+            </button>
+          )}
+        </div>
+      ) : shouldVirtualizePatrons ? (
+        /* Virtualized patron list for large datasets */
+        <div ref={patronListRef} className="h-[400px] overflow-auto" role="list" aria-label="Patron list">
+          <div
+            style={{
+              height: `${patronVirtualizer.getTotalSize()}px`,
+              width: "100%",
+              position: "relative",
+            }}
+          >
+            {patronVirtualizer.getVirtualItems().map((virtualRow) => {
+              const patron = filteredPatrons[virtualRow.index]
+              const index = virtualRow.index
+              return (
+                <div
+                  key={patron.id}
+                  role="listitem"
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: `${virtualRow.size}px`,
+                    transform: `translateY(${virtualRow.start}px)`,
+                  }}
+                  className={`w-full flex items-center gap-3 p-4 text-left transition-colors border-b border-lsc-border dark:border-earth-700 ${
+                    selectedPatron?.id === patron.id
+                      ? "bg-lsc-cream dark:bg-lsc-brown/30"
+                      : isBulkSelected(patron.id)
+                      ? "bg-lsc-orange/10 dark:bg-lsc-orange/20"
+                      : "hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                  }`}
+                >
+                  {isBulkMode && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onBulkSelectionToggle(patron.id, index, allPatronIds, e.shiftKey)
+                      }}
+                      className="flex-shrink-0 p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+                      aria-label={
+                        isBulkSelected(patron.id)
+                          ? "Deselect patron"
+                          : "Select patron. Hold Shift to select range"
+                      }
+                    >
+                      {isBulkSelected(patron.id) ? (
+                        <CheckSquare
+                          className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Square className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                      )}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => !isBulkMode && onSelectPatron(patron)}
+                    className="flex-1 flex items-center gap-3 min-w-0"
+                    disabled={isBulkMode}
+                  >
+                    <div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+                        patron.is_active ? "bg-lsc-cream dark:bg-lsc-brown/30" : "bg-red-100 dark:bg-red-900/30"
+                      }`}
+                    >
+                      <User
+                        className={`w-5 h-5 ${
+                          patron.is_active
+                            ? "text-lsc-orange dark:text-lsc-orange-light"
+                            : "text-red-600 dark:text-red-400"
+                        }`}
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          {patron.first_name} {patron.last_name}
+                        </p>
+                        {!patron.is_active && (
+                          <Ban
+                            aria-hidden="true"
+                            className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0"
+                          />
+                        )}
+                      </div>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">{patron.email}</p>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <span className="flex items-center gap-1">
+                          <BookOpen aria-hidden="true" className="w-3.5 h-3.5" />
+                          {patron.current_checkouts || 0}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Bookmark aria-hidden="true" className="w-3.5 h-3.5" />
+                          {patron.current_holds || 0}
+                        </span>
+                      </div>
+                      {patron.fines_balance > 0 && (
+                        <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
+                          ${patron.fines_balance.toFixed(2)}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ) : (
+        /* Standard patron list for small datasets */
+        <div className="divide-y divide-lsc-border dark:divide-earth-700">
+          {filteredPatrons.map((patron, index) => (
+            <div
+              key={patron.id}
+              className={`w-full flex items-center gap-3 p-4 text-left transition-colors ${
+                selectedPatron?.id === patron.id
+                  ? "bg-lsc-cream dark:bg-lsc-brown/30"
+                  : isBulkSelected(patron.id)
+                  ? "bg-lsc-orange/10 dark:bg-lsc-orange/20"
+                  : "hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+              }`}
+            >
+              {isBulkMode && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onBulkSelectionToggle(patron.id, index, allPatronIds, e.shiftKey)
+                  }}
+                  className="flex-shrink-0 p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+                  aria-label={
+                    isBulkSelected(patron.id) ? "Deselect patron" : "Select patron. Hold Shift to select range"
+                  }
+                >
+                  {isBulkSelected(patron.id) ? (
+                    <CheckSquare
+                      className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Square className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+
+              <button
+                onClick={() => !isBulkMode && onSelectPatron(patron)}
+                className="flex-1 flex items-center gap-3 min-w-0"
+                disabled={isBulkMode}
+              >
+                <div
+                  className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+                    patron.is_active ? "bg-lsc-cream dark:bg-lsc-brown/30" : "bg-red-100 dark:bg-red-900/30"
+                  }`}
+                >
+                  <User
+                    className={`w-5 h-5 ${
+                      patron.is_active
+                        ? "text-lsc-orange dark:text-lsc-orange-light"
+                        : "text-red-600 dark:text-red-400"
+                    }`}
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                      {patron.first_name} {patron.last_name}
+                    </p>
+                    {!patron.is_active && (
+                      <Ban aria-hidden="true" className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0" />
+                    )}
+                  </div>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">{patron.email}</p>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <span className="flex items-center gap-1">
+                      <BookOpen aria-hidden="true" className="w-3.5 h-3.5" />
+                      {patron.current_checkouts || 0}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Bookmark aria-hidden="true" className="w-3.5 h-3.5" />
+                      {patron.current_holds || 0}
+                    </span>
+                  </div>
+                  {patron.fines_balance > 0 && (
+                    <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
+                      ${patron.fines_balance.toFixed(2)}
+                    </span>
+                  )}
+                </div>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
