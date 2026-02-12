@@ -29,7 +29,9 @@ from .cannabis import (
     StrainService,
     generate_slug,
 )
-from .cannabis.strain_service import CannabisStrain, ReviewStatus, TerpeneEducation, User
+from .cannabis.strain_service import generate_slug as _generate_slug
+from ..models.cannabis_strain import CannabisStrain, ReviewStatus, TerpeneEducation
+from ..models.user import User
 
 __all__ = [
     "CannabisStrainService",
