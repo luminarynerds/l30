@@ -196,9 +196,17 @@ export function useRecentPatrons(): UseRecentPatronsReturn {
 
       if (pinnedIndex !== -1) {
         // Unpin: move to recent list
-        const patron = prev.pinnedPatrons[pinnedIndex]
+        const patron = prev.pinnedPatrons[pinnedIndex]!
         const updatedPinned = prev.pinnedPatrons.filter(p => p.id !== patronId)
-        const unpinnedPatron = { ...patron, isPinned: false, viewedAt: Date.now() }
+        const unpinnedPatron: RecentPatron = {
+          id: patron.id,
+          first_name: patron.first_name,
+          last_name: patron.last_name,
+          library_card: patron.library_card,
+          is_active: patron.is_active,
+          isPinned: false,
+          viewedAt: Date.now(),
+        }
         const updatedRecent = [unpinnedPatron, ...prev.recentPatrons.filter(p => p.id !== patronId)].slice(0, MAX_RECENT)
 
         saveToStorage(PINNED_STORAGE_KEY, updatedPinned)
@@ -209,8 +217,16 @@ export function useRecentPatrons(): UseRecentPatronsReturn {
         // Pin: move from recent to pinned
         const recentIndex = prev.recentPatrons.findIndex(p => p.id === patronId)
         if (recentIndex !== -1 && prev.pinnedPatrons.length < MAX_PINNED) {
-          const patron = prev.recentPatrons[recentIndex]
-          const pinnedPatron = { ...patron, isPinned: true, viewedAt: Date.now() }
+          const patron = prev.recentPatrons[recentIndex]!
+          const pinnedPatron: RecentPatron = {
+            id: patron.id,
+            first_name: patron.first_name,
+            last_name: patron.last_name,
+            library_card: patron.library_card,
+            is_active: patron.is_active,
+            isPinned: true,
+            viewedAt: Date.now(),
+          }
           const updatedRecent = prev.recentPatrons.filter(p => p.id !== patronId)
           const updatedPinned = [...prev.pinnedPatrons, pinnedPatron]
 

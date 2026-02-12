@@ -66,7 +66,7 @@ export function useSystemAutoSave({
       if (token) {
         await autoSave(token, {
           context_type: contextType,
-          context_id: contextId,
+          ...(contextId && { context_id: contextId }),
           saved_data: dataRef.current,
         })
       }

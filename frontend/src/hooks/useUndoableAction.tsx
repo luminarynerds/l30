@@ -26,12 +26,14 @@ import {
   UndoActionError,
 } from '../types/undo-actions'
 import { useNeurodivergentUX } from './useNeurodivergentUX'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 
 export function useUndoableAction(): UseUndoableActionReturn {
   const [lastAction, setLastAction] = useState<UndoableAction | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const toastIdRef = useRef<string | null>(null)
-  const { undoEnabled, undoWindowSeconds } = useNeurodivergentUX()
+  const { undoEnabled } = useNeurodivergentUX()
+  const { undoWindowSeconds } = useUnifiedAccessibility()
 
   const executeUndoable = useCallback(
     async <T,>(
@@ -95,7 +97,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
                 <button
                   onClick={async () => {
                     toast.dismiss(t.id)
-                    await executeUndo(newAction, config)
+                    await executeUndo(config)
                   }}
                   className="px-3 py-1 bg-lsc-orange text-lsc-dark rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors flex-shrink-0"
                 >
@@ -129,7 +131,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
   )
 
   const executeUndo = useCallback(
-    async (action: UndoableAction, config: UndoConfig) => {
+    async (config: UndoConfig) => {
       setIsLoading(true)
       try {
         if (config.onUndo) {
@@ -154,7 +156,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
       return
     }
 
-    await executeUndo(lastAction, {})
+    await executeUndo({})
   }, [lastAction, executeUndo])
 
   return {

@@ -158,14 +158,6 @@ export function useLibraryEvents(
   const isManualDisconnectRef = useRef(false)
   const toastTimerRefs = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
 
-  // Build WebSocket URL
-  const wsUrl = useMemo(() => {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const token = getAccessToken()
-    const channelParam = channels.join(',')
-    return `${protocol}//${window.location.host}/api/v1/ws/patron?token=${encodeURIComponent(token || '')}&channels=${channelParam}`
-  }, [channels])
-
   // Dismiss a toast
   const dismissToast = useCallback((id: string) => {
     setToasts(prev => prev.filter(t => t.id !== id))
