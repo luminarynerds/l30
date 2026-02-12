@@ -82,7 +82,7 @@ from ...schemas.cannabis_strain import (
     TolerancePreferencesUpdate,
     UsageReportResponse,
 )
-from ...services.cannabis_strain_service import CannabisStrainService
+from ...services.cannabis import CannabisService as CannabisStrainService
 from ...services.organization_features_service import OrganizationFeaturesService
 from ...services.privacy_audit import PrivacyAuditLogger
 from ...utils.pagination_utils import PaginationHelper
