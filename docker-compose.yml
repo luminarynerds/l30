@@ -57,9 +57,9 @@ services:
       - CORS_ORIGINS=${CORS_ORIGINS}
       - PII_ENCRYPTION_ENABLED=${PII_ENCRYPTION_ENABLED:-false}
       - PII_ENCRYPTION_KEY=${PII_ENCRYPTION_KEY}
-    volumes:
-      - ./backend/app:/app/app
-      - ./backend/alembic:/app/alembic
+    # volumes:
+    #   - ./backend/app:/app/app
+    #   - ./backend/alembic:/app/alembic
     depends_on:
       database:
         condition: service_healthy
