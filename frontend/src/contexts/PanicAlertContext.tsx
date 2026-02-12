@@ -11,6 +11,7 @@ import {
   PanicAlertSource,
 } from '@/api/panic-alert-api'
 import { usePanicAlertServiceWorker } from '@/hooks/usePanicAlertServiceWorker'
+import { useAuth } from './AuthContext'
 
 export interface PanicAlertContextType {
   // Current alert state
@@ -47,6 +48,7 @@ export const PanicAlertContext = createContext<PanicAlertContextType | undefined
 export const PanicAlertProvider: React.FC<{
   children: React.ReactNode
 }> = ({ children }) => {
+  const { isAuthenticated } = useAuth()
   const [lastAlertTriggered, setLastAlertTriggered] = useState<PanicAlert | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -183,10 +185,12 @@ export const PanicAlertProvider: React.FC<{
     }
   }, [])
 
-  // Load preferences on mount
+  // Load preferences only when authenticated
   useEffect(() => {
-    void loadPreferences()
-  }, [loadPreferences])
+    if (isAuthenticated) {
+      void loadPreferences()
+    }
+  }, [isAuthenticated, loadPreferences])
 
   const value: PanicAlertContextType = {
     lastAlertTriggered,

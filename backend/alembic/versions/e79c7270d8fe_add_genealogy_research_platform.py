@@ -1,8 +1,8 @@
 """
 add_genealogy_research_platform
 
-Revision ID: d4e5f6a7b8c9
-Revises: cac407a9437b
+Revision ID: e79c7270d8fe
+Revises: d4e5f6a7b8c9
 Create Date: 2026-02-07 12:00:00.000000
 
 Adds comprehensive genealogy research platform tables:
@@ -22,8 +22,8 @@ from alembic import op
 import sqlalchemy as sa
 
 
-revision: str = 'd4e5f6a7b8c9'
-down_revision: Union[str, None] = 'cac407a9437b'
+revision: str = 'e79c7270d8fe'
+down_revision: Union[str, None] = 'd4e5f6a7b8c9'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

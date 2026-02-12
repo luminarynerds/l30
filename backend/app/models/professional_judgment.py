@@ -263,7 +263,7 @@ class StaffCommittee(Base):
 
     # Relationships
     proposed_by = relationship("User", foreign_keys=[proposed_by_id])
-    members = relationship("CommitteeMember", back_populates="committee", cascade="all, delete-orphan")
+    members = relationship("StaffCommitteeMember", back_populates="committee", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("ix_committee_org", "organization_id"),
@@ -307,7 +307,7 @@ class StaffCommitteeMember(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
-    committee = relationship("Committee", back_populates="members")
+    committee = relationship("StaffCommittee", back_populates="members")
     staff = relationship("User", foreign_keys=[staff_id])
 
     __table_args__ = (
