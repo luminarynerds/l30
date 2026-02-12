@@ -14,7 +14,7 @@ from ..core.database import Base
 COPPA_AGE_THRESHOLD = 13
 
 
-class UserRole(str, Enum, TimestampMixin):
+class UserRole(str, Enum):
     SUPER_ADMIN = "SUPER_ADMIN"
     ADMIN = "ADMIN"
     DIRECTOR = "DIRECTOR"  # Library Director - access to sensitive operations

@@ -31,7 +31,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class SharedEventType(str, Enum, TimestampMixin):
+class SharedEventType(str, Enum):
     """Types of events on the shared calendar."""
     program = "program"
     workshop = "workshop"

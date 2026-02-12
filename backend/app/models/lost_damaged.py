@@ -24,7 +24,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class LostItemStatus(str, enum.Enum, TimestampMixin):
+class LostItemStatus(str, enum.Enum):
     """Status of a lost item record."""
     REPORTED = "reported"  # Initial report of lost item
     CONFIRMED = "confirmed"  # Staff confirmed item is lost

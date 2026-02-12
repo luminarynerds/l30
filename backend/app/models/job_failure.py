@@ -28,7 +28,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class FailedJobStatus(str, Enum, TimestampMixin):
+class FailedJobStatus(str, Enum):
     """Status of a failed job record."""
     PENDING = "pending"  # Awaiting manual review
     RETRYING = "retrying"  # Being retried automatically

@@ -30,7 +30,7 @@ from app.core.database import Base
 # ENUMS
 # =============================================================================
 
-class ShiftType(str, enum.Enum, TimestampMixin):
+class ShiftType(str, enum.Enum):
     """Type of shift"""
     OPENING = "opening"          # Early shift, opens branch
     CLOSING = "closing"          # Late shift, closes branch

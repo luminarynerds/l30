@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AccessLevel(str, Enum, TimestampMixin):
+class AccessLevel(str, Enum):
     PATRON = "patron"
     STAFF = "staff"
     ADMIN = "admin"

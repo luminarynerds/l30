@@ -37,7 +37,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SignageDisplayType(str, Enum, TimestampMixin):
+class SignageDisplayType(str, Enum):
     """Types of signage displays."""
 
     wall_mounted = "wall_mounted"

@@ -27,7 +27,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class LinkStatus(str, Enum, TimestampMixin):
+class LinkStatus(str, Enum):
     """Status of a link health check."""
     healthy = "healthy"
     degraded = "degraded"  # Slow response but accessible

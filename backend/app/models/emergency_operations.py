@@ -25,7 +25,7 @@ from ..core.database import Base
 
 # ============ OFFLINE MODE & DATA SYNC ============
 
-class OfflineModeStatus(str, Enum, TimestampMixin):
+class OfflineModeStatus(str, Enum):
     """Offline mode activation status"""
     ONLINE = "online"  # Normal operations
     DEGRADED = "degraded"  # Partial service degradation

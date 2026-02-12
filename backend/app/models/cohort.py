@@ -11,7 +11,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class CohortMemberRole(str, Enum, TimestampMixin):
+class CohortMemberRole(str, Enum):
     MEMBER = "member"
     LEAD = "lead"
     ADMIN = "admin"

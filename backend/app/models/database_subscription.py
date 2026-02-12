@@ -33,7 +33,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ProxyType(str, PyEnum, TimestampMixin):
+class ProxyType(str, PyEnum):
     """Supported proxy authentication types."""
     EZPROXY = "ezproxy"
     OPENATHENS = "openathens"

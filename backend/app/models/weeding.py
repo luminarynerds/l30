@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class WeedingStatus(str, enum.Enum, TimestampMixin):
+class WeedingStatus(str, enum.Enum):
     """Status of items in the weeding workflow"""
 
     CANDIDATE = "candidate"

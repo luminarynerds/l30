@@ -42,12 +42,7 @@ class AITool(Base, TimestampMixin):
     category = Column(String(50), nullable=True)  # general, books, writing, etc
     sort_order = Column(Integer, default=0, nullable=False)
 
-    # Audit fields, server_default=func.now(), nullable=False
-    ),
-        server_default=func.now(),
-        onupdate=func.now(),
-        nullable=False,
-    )
+    # Audit fields (created_at and updated_at provided by TimestampMixin)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 

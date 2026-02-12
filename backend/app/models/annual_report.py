@@ -32,7 +32,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class ReportStatus(str, enum.Enum, TimestampMixin):
+class ReportStatus(str, enum.Enum):
     """Status of annual report generation and submission."""
     DRAFT = "draft"
     GENERATED = "generated"

@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class ItemCondition(str, enum.Enum, TimestampMixin):
+class ItemCondition(str, enum.Enum):
     NEW = "new"
     GOOD = "good"
     FAIR = "fair"

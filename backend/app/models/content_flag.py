@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class FlagType(str, Enum, TimestampMixin):
+class FlagType(str, Enum):
     """Types of content flags detected by AI."""
     SPAM = "SPAM"
     HATE_SPEECH = "HATE_SPEECH"
