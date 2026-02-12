@@ -10,11 +10,11 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...core.database import get_db
-from ...core.exceptions import ResourceNotFoundError
-from ...core.error_codes import ErrorCode
-from ...models.user import User
-from ...schemas.legal import (
+from ....core.database import get_db
+from ....core.exceptions import ResourceNotFoundError
+from ....core.error_codes import ErrorCode
+from ....models.user import User
+from ....schemas.legal import (
     LegalFormCreate, LegalFormUpdate, LegalFormResponse,
     LegalFormSummaryResponse, LegalFormListResponse, LegalFormSearchRequest,
     LegalFormPacketCreate, LegalFormPacketUpdate, LegalFormPacketResponse,
