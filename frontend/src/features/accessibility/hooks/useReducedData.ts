@@ -78,9 +78,9 @@ type ResourceType =
 function getNetworkInfo(): NetworkInformation | null {
   if (typeof navigator === 'undefined') return null;
 
-  const connection = (navigator as unknown).connection ||
-    (navigator as unknown).mozConnection ||
-    (navigator as unknown).webkitConnection;
+  const connection = (navigator as any).connection ||
+    (navigator as any).mozConnection ||
+    (navigator as any).webkitConnection;
 
   if (!connection) return null;
 

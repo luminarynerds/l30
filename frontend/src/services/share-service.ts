@@ -231,7 +231,7 @@ export async function trackShare(
   platform: SharePlatform
 ): Promise<{ success: boolean; message?: string }> {
   try {
-    const response = await fetchApi('/v1/sharing/track', {
+    const response = await fetchApi<Response>('/v1/sharing/track', {
       method: 'POST',
       body: JSON.stringify({
         resource_type: resourceType,
@@ -264,7 +264,7 @@ export async function getShareStats(
   resourceId: number
 ): Promise<ShareStats | null> {
   try {
-    const response = await fetchApi(
+    const response = await fetchApi<Response>(
       `/sharing/stats/${resourceType}/${resourceId}`,
       { method: 'GET' }
     )
