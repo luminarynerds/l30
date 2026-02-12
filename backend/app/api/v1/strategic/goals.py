@@ -9,13 +9,13 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ...core.database import get_db
-from ...core.shortcuts import get_or_404
-from ...models.strategic import (GoalStatus, StrategicGoal, StrategicMilestone,
+from ....core.database import get_db
+from ....core.shortcuts import get_or_404
+from ....models.strategic import (GoalStatus, StrategicGoal, StrategicMilestone,
                                  StrategicPlan)
-from ...models.user import User
+from ....models.user import User
 from ..auth import get_current_user
-from ...services.strategic_service import (
+from ....services.strategic_service import (
     create_goal as create_goal_svc,
     update_goal_progress,
     update_goal_status,

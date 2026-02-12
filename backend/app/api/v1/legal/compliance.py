@@ -11,11 +11,11 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...core.database import get_db
-from ...core.exceptions import ResourceNotFoundError
-from ...core.error_codes import ErrorCode
-from ...models.user import User
-from ...schemas.legal import (
+from ....core.database import get_db
+from ....core.exceptions import ResourceNotFoundError
+from ....core.error_codes import ErrorCode
+from ....models.user import User
+from ....schemas.legal import (
     CourtLocationCreate, CourtLocationUpdate, CourtLocationResponse,
     CourtLocationSummaryResponse, CourtLocationListResponse,
     DeadlineRuleResponse, DeadlineCalculationRequest, DeadlineCalculationResponse,
