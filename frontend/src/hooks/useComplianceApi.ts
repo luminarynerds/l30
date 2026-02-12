@@ -35,9 +35,7 @@ export function useComplianceDashboard() {
   return useQuery({
     queryKey: ['compliance', 'dashboard'],
     queryFn: async () => {
-      const response = await fetchApi(`${API_BASE}/dashboard`);
-      if (!response.ok) throw new Error('Failed to fetch dashboard');
-      return (await response.json()) as ComplianceDashboardOverview;
+      return await fetchApi<ComplianceDashboardOverview>(`${API_BASE}/dashboard`);
     },
     refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
   });
@@ -47,9 +45,7 @@ export function useComplianceAlerts() {
   return useQuery({
     queryKey: ['compliance', 'alerts'],
     queryFn: async () => {
-      const response = await fetchApi(`${API_BASE}/alerts`);
-      if (!response.ok) throw new Error('Failed to fetch alerts');
-      const data = await response.json();
+      const data = await fetchApi<DeadlineAlert[] | { alerts: DeadlineAlert[] }>(`${API_BASE}/alerts`);
       return (Array.isArray(data) ? data : data.alerts || []) as DeadlineAlert[];
     },
     refetchInterval: 10 * 60 * 1000, // Refetch every 10 minutes
@@ -62,9 +58,7 @@ export function useADACompliance() {
   return useQuery({
     queryKey: ['compliance', 'ada'],
     queryFn: async () => {
-      const response = await fetchApi(`${API_BASE}/ada`);
-      if (!response.ok) throw new Error('Failed to fetch ADA compliance');
-      const data = await response.json();
+      const data = await fetchApi<ADACompliance[] | { ada: ADACompliance[] }>(`${API_BASE}/ada`);
       return (Array.isArray(data) ? data : data.ada || []) as ADACompliance[];
     },
   });
@@ -81,13 +75,10 @@ export function useUpdateADACompliance() {
       id: string;
       data: ADAComplianceUpdate;
     }) => {
-      const response = await fetchApi(`${API_BASE}/ada`, {
+      return await fetchApi<ADACompliance>(`${API_BASE}/ada`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, ...data }),
+        body: { id, ...data },
       });
-      if (!response.ok) throw new Error('Failed to update ADA compliance');
-      return (await response.json()) as ADACompliance;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'ada'] });
@@ -108,9 +99,7 @@ export function useInsurancePolicies() {
   return useQuery({
     queryKey: ['compliance', 'insurance'],
     queryFn: async () => {
-      const response = await fetchApi(`${API_BASE}/insurance`);
-      if (!response.ok) throw new Error('Failed to fetch insurance policies');
-      const data = await response.json();
+      const data = await fetchApi<InsurancePolicy[] | { policies: InsurancePolicy[] }>(`${API_BASE}/insurance`);
       return (Array.isArray(data) ? data : data.policies || []) as InsurancePolicy[];
     },
   });
@@ -121,13 +110,10 @@ export function useCreateInsurancePolicy() {
 
   return useMutation({
     mutationFn: async (data: InsurancePolicyCreate) => {
-      const response = await fetchApi(`${API_BASE}/insurance`, {
+      return await fetchApi<InsurancePolicy>(`${API_BASE}/insurance`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: data,
       });
-      if (!response.ok) throw new Error('Failed to create insurance policy');
-      return (await response.json()) as InsurancePolicy;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'insurance'] });
@@ -154,13 +140,10 @@ export function useUpdateInsurancePolicy() {
       id: string;
       data: Partial<InsurancePolicyCreate>;
     }) => {
-      const response = await fetchApi(`${API_BASE}/insurance/${id}`, {
+      return await fetchApi<InsurancePolicy>(`${API_BASE}/insurance/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: data,
       });
-      if (!response.ok) throw new Error('Failed to update insurance policy');
-      return (await response.json()) as InsurancePolicy;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'insurance'] });
@@ -180,10 +163,10 @@ export function useDeleteInsurancePolicy() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const response = await fetchApi(`${API_BASE}/insurance/${id}`, {
+      await fetchApi<void>(`${API_BASE}/insurance/${id}`, {
         method: 'DELETE',
+        skipJsonParse: true,
       });
-      if (!response.ok) throw new Error('Failed to delete insurance policy');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'insurance'] });
@@ -204,9 +187,7 @@ export function useSafetyInspections() {
   return useQuery({
     queryKey: ['compliance', 'inspections'],
     queryFn: async () => {
-      const response = await fetchApi(`${API_BASE}/inspections`);
-      if (!response.ok) throw new Error('Failed to fetch inspections');
-      const data = await response.json();
+      const data = await fetchApi<SafetyInspection[] | { inspections: SafetyInspection[] }>(`${API_BASE}/inspections`);
       return (Array.isArray(data) ? data : data.inspections || []) as SafetyInspection[];
     },
   });
@@ -217,13 +198,10 @@ export function useCreateSafetyInspection() {
 
   return useMutation({
     mutationFn: async (data: SafetyInspectionCreate) => {
-      const response = await fetchApi(`${API_BASE}/inspections`, {
+      return await fetchApi<SafetyInspection>(`${API_BASE}/inspections`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: data,
       });
-      if (!response.ok) throw new Error('Failed to create inspection');
-      return (await response.json()) as SafetyInspection;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'inspections'] });
@@ -245,9 +223,7 @@ export function useStaffCertifications() {
   return useQuery({
     queryKey: ['compliance', 'certifications'],
     queryFn: async () => {
-      const response = await fetchApi(`${API_BASE}/certifications`);
-      if (!response.ok) throw new Error('Failed to fetch certifications');
-      const data = await response.json();
+      const data = await fetchApi<StaffCertification[] | { certifications: StaffCertification[] }>(`${API_BASE}/certifications`);
       return (Array.isArray(data) ? data : data.certifications || []) as StaffCertification[];
     },
   });
@@ -257,9 +233,7 @@ export function useExpiringCertifications() {
   return useQuery({
     queryKey: ['compliance', 'certifications', 'expiring-soon'],
     queryFn: async () => {
-      const response = await fetchApi(`${API_BASE}/certifications/expiring-soon`);
-      if (!response.ok) throw new Error('Failed to fetch expiring certifications');
-      const data = await response.json();
+      const data = await fetchApi<ExpiringCertification[] | { certifications: ExpiringCertification[] }>(`${API_BASE}/certifications/expiring-soon`);
       return (Array.isArray(data) ? data : data.certifications || []) as ExpiringCertification[];
     },
     refetchInterval: 60 * 60 * 1000, // Refetch every hour
@@ -271,13 +245,10 @@ export function useCreateStaffCertification() {
 
   return useMutation({
     mutationFn: async (data: StaffCertificationCreate) => {
-      const response = await fetchApi(`${API_BASE}/certifications`, {
+      return await fetchApi<StaffCertification>(`${API_BASE}/certifications`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: data,
       });
-      if (!response.ok) throw new Error('Failed to create certification');
-      return (await response.json()) as StaffCertification;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'certifications'] });
@@ -299,9 +270,7 @@ export function useIncidents() {
   return useQuery({
     queryKey: ['compliance', 'incidents'],
     queryFn: async () => {
-      const response = await fetchApi(`${API_BASE}/incidents`);
-      if (!response.ok) throw new Error('Failed to fetch incidents');
-      const data = await response.json();
+      const data = await fetchApi<Incident[] | { incidents: Incident[] }>(`${API_BASE}/incidents`);
       return (Array.isArray(data) ? data : data.incidents || []) as Incident[];
     },
   });
@@ -312,13 +281,10 @@ export function useCreateIncident() {
 
   return useMutation({
     mutationFn: async (data: IncidentCreate) => {
-      const response = await fetchApi(`${API_BASE}/incidents`, {
+      return await fetchApi<Incident>(`${API_BASE}/incidents`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: data,
       });
-      if (!response.ok) throw new Error('Failed to create incident report');
-      return (await response.json()) as Incident;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'incidents'] });
@@ -345,13 +311,10 @@ export function useUpdateIncident() {
       id: string;
       data: Partial<IncidentCreate>;
     }) => {
-      const response = await fetchApi(`${API_BASE}/incidents/${id}`, {
+      return await fetchApi<Incident>(`${API_BASE}/incidents/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: data,
       });
-      if (!response.ok) throw new Error('Failed to update incident');
-      return (await response.json()) as Incident;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'incidents'] });
@@ -372,9 +335,7 @@ export function usePolicyReviews() {
   return useQuery({
     queryKey: ['compliance', 'policies'],
     queryFn: async () => {
-      const response = await fetchApi(`${API_BASE}/policies`);
-      if (!response.ok) throw new Error('Failed to fetch policy reviews');
-      const data = await response.json();
+      const data = await fetchApi<PolicyReview[] | { policies: PolicyReview[] }>(`${API_BASE}/policies`);
       return (Array.isArray(data) ? data : data.policies || []) as PolicyReview[];
     },
   });
@@ -385,13 +346,10 @@ export function useCreatePolicyReview() {
 
   return useMutation({
     mutationFn: async (data: PolicyReviewCreate) => {
-      const response = await fetchApi(`${API_BASE}/policies`, {
+      return await fetchApi<PolicyReview>(`${API_BASE}/policies`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: data,
       });
-      if (!response.ok) throw new Error('Failed to create policy review');
-      return (await response.json()) as PolicyReview;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'policies'] });
@@ -413,9 +371,7 @@ export function useAuditChecklist(type: string) {
   return useQuery({
     queryKey: ['compliance', 'audit', type],
     queryFn: async () => {
-      const response = await fetchApi(`${API_BASE}/audit/${type}`);
-      if (!response.ok) throw new Error('Failed to fetch audit checklist');
-      return (await response.json()) as AuditChecklist;
+      return await fetchApi<AuditChecklist>(`${API_BASE}/audit/${type}`);
     },
     enabled: !!type,
   });
@@ -426,13 +382,10 @@ export function useCreateAuditChecklist() {
 
   return useMutation({
     mutationFn: async (data: AuditChecklistCreate) => {
-      const response = await fetchApi(`${API_BASE}/audit`, {
+      return await fetchApi<AuditChecklist>(`${API_BASE}/audit`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: data,
       });
-      if (!response.ok) throw new Error('Failed to create audit checklist');
-      return (await response.json()) as AuditChecklist;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'audit'] });
@@ -460,16 +413,13 @@ export function useUpdateAuditChecklistItem() {
       itemId: string;
       data: Partial<AuditChecklistItem>;
     }) => {
-      const response = await fetchApi(
+      return await fetchApi<AuditChecklistItem>(
         `${API_BASE}/audit/${auditId}/item/${itemId}`,
         {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
+          body: data,
         }
       );
-      if (!response.ok) throw new Error('Failed to update checklist item');
-      return (await response.json()) as AuditChecklistItem;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['compliance', 'audit'] });
