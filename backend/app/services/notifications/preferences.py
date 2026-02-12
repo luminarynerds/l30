@@ -10,7 +10,7 @@ from typing import Dict, Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.notification import NotificationPreferences
+from ...models.notification import NotificationPreferences
 
 logger = logging.getLogger(__name__)
 
