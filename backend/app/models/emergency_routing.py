@@ -1,6 +1,5 @@
 """
 After-Hours Emergency Routing Models
-from app.models.mixins import TimestampMixin
 
 Provides comprehensive emergency incident management:
 - Building open/closed status tracking
@@ -103,10 +102,14 @@ class BuildingStatusLog(Base):
     # Reason for status change
     reason = Column(Text)
 
-    # Timestamps,
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -186,10 +189,14 @@ class EmergencyIncident(Base):
     resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
-    # Timeline tracking,
+    # Timeline tracking
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -249,7 +256,10 @@ class EmergencyContact(Base):
     notes = Column(Text)
     external_system_id = Column(String(100))  # ID in external dispatch system
 
-    # Timestamps, server_default=func.now()),
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -289,7 +299,10 @@ class OnCallSchedule(Base):
     # Notes for this rotation
     notes = Column(Text)
 
-    # Timestamps, server_default=func.now()),
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -348,7 +361,9 @@ class EmergencyNotification(Base):
     retry_count = Column(Integer, default=0)
     next_retry_at = Column(DateTime(timezone=True))
 
-    # Timestamps,
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         index=True
     )
@@ -407,10 +422,14 @@ class IncidentFollowUp(Base):
     estimated_hours = Column(Float)
     actual_hours = Column(Float)
 
-    # Timestamps,
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -458,10 +477,14 @@ class SystemSecurityCheck(Base):
     camera_review_url = Column(String(500))
     access_log_url = Column(String(500))
 
-    # Timestamps,
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )

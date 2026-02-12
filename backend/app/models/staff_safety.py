@@ -1,6 +1,5 @@
 """
 Staff Safety and Panic System Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive staff protection features including:
 - Panic button alerts with confidentiality
@@ -187,7 +186,9 @@ class StaffIncidentReport(Base):
     # Confidentiality tracking
     accessed_by_ids = Column(JSON, nullable=True)  # Audit trail of who viewed this
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now(), nullable=True)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
 
     # Data retention
     data_retention_expires_at = Column(DateTime(timezone=True), nullable=True)
@@ -232,7 +233,9 @@ class AnonymousIncidentPattern(Base):
     # Recommended actions (director/admin only)
     recommended_actions = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now(), nullable=True)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
 
 
 class RetaliationPreventionPolicy(Base):
@@ -270,7 +273,9 @@ class RetaliationPreventionPolicy(Base):
     # Authority
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Audit, server_default=func.now(), nullable=False), onupdate=func.now(), nullable=True)
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -312,7 +317,9 @@ class StaffProtectionMeasure(Base):
     # Authority
     approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now(), nullable=True)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -350,7 +357,9 @@ class StaffSupportResource(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     is_union_resource = Column(Boolean, default=False, nullable=False)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now(), nullable=True)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
 
 
 class DataRetentionPolicy(Base):
@@ -386,7 +395,9 @@ class DataRetentionPolicy(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     effective_date = Column(DateTime(timezone=True), nullable=False)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now(), nullable=True)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

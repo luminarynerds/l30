@@ -1,6 +1,5 @@
 """
 EDI (Electronic Data Interchange) models for automated vendor ordering.
-from app.models.mixins import TimestampMixin
 Supports EDIFACT message generation and parsing for library acquisitions.
 """
 
@@ -126,8 +125,11 @@ class VendorEDIProfile(Base):
     # Test mode
     is_test_mode = Column(Boolean, default=True, nullable=False)
 
-    # Metadata, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Metadata
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     last_transmission_at = Column(DateTime(timezone=True))
     last_successful_transmission_at = Column(DateTime(timezone=True))
 
@@ -190,7 +192,9 @@ class EDITransaction(Base):
     next_retry_at = Column(DateTime(timezone=True))
     last_error = Column(Text)
 
-    # Timestamps, server_default=func.now(), nullable=False
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     sent_at = Column(DateTime(timezone=True))
     received_at = Column(DateTime(timezone=True))
@@ -281,8 +285,11 @@ class EDIInvoice(Base):
     # Raw line items (JSON)
     line_items = Column(Text)
 
-    # Timestamps, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     edi_transaction = relationship("EDITransaction", back_populates="invoices")
@@ -345,7 +352,9 @@ class EDIShipmentNotice(Base):
     is_processed = Column(Boolean, default=False, nullable=False)
     processed_at = Column(DateTime(timezone=True))
 
-    # Timestamps, server_default=func.now(), nullable=False
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
     # Relationships
@@ -410,7 +419,9 @@ class EDIOrderResponse(Base):
     is_processed = Column(Boolean, default=False, nullable=False)
     processed_at = Column(DateTime(timezone=True))
 
-    # Timestamps, server_default=func.now(), nullable=False
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
     # Relationships

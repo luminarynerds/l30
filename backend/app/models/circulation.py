@@ -1,6 +1,5 @@
 from enum import Enum
 
-from app.models.mixins import TimestampMixin
 from sqlalchemy import Column, DateTime, Index, text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer
@@ -64,7 +63,8 @@ class Checkout(Base):
     # Track overdue days already processed for reading minutes (prevents duplicate additions)
     last_overdue_days_processed = Column(Integer, default=0, nullable=False)
 
-    # Timestamps, onupdate=func.now())
+    # Timestamps
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", back_populates="checkouts")
@@ -115,7 +115,10 @@ class Hold(Base):
         nullable=False,
     )
 
-    position = Column(Integer, default=1)  # Position in hold queue, server_default=func.now()), onupdate=func.now())
+    position = Column(Integer, default=1)  # Position in hold queue
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     notified_at = Column(DateTime(timezone=True), nullable=True)
     expires_at = Column(DateTime(timezone=True), nullable=True)
     reminder_sent_at = Column(DateTime(timezone=True), nullable=True)

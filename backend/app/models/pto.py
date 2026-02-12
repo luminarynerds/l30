@@ -1,6 +1,5 @@
 """
 PTO (Paid Time Off) Management Models
-from app.models.mixins import TimestampMixin
 
 This module handles PTO requests, approvals, accruals, and balance tracking.
 Emphasizes positive messaging: time off is essential, not weakness.
@@ -67,7 +66,9 @@ class PTORequest(Base):
     gradual_return_enabled = Column(Boolean, default=True)
     return_inbox_date = Column(Date, nullable=True)
 
-    # Track created/updated, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Track created/updated
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="pto_requests")
@@ -96,7 +97,8 @@ class PTOApproval(Base):
     approver_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     status = Column(SQLEnum(PTORequestStatus), nullable=False)
     notes = Column(Text, nullable=True)
-    coverage_assessment = Column(Text, nullable=True), server_default=func.now(), nullable=False)
+    coverage_assessment = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     pto_request = relationship("PTORequest", backref="approvals")

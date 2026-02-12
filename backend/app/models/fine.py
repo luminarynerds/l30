@@ -1,6 +1,5 @@
 from decimal import Decimal
 from enum import Enum
-from app.models.mixins import TimestampMixin
 
 from sqlalchemy import Boolean, Column, DateTime
 from sqlalchemy import Enum as SQLEnum
@@ -61,7 +60,10 @@ class Fine(Base):
     amount_paid = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
 
     description = Column(Text, nullable=True)
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     paid_at = Column(DateTime(timezone=True), nullable=True)
     waived_at = Column(DateTime(timezone=True), nullable=True)
     waived_by_id = Column(
@@ -127,7 +129,9 @@ class FinePaymentHistory(Base):
     # Staff who processed the payment
     processed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now())
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     fine = relationship("Fine", backref="payment_history")
@@ -178,7 +182,10 @@ class PaymentPlan(Base):
     # Staff who created the plan
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="payment_plans")
@@ -251,7 +258,9 @@ class FinePolicy(Base):
     applies_on_weekends = Column(Boolean, default=True, nullable=False)
     applies_on_holidays = Column(Boolean, default=False, nullable=False)
 
-    # Tracking, server_default=func.now()), onupdate=func.now())
+    # Tracking
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )

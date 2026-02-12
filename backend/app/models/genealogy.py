@@ -1,6 +1,5 @@
 """
 Genealogy Management Models.
-from app.models.mixins import TimestampMixin
 
 Models for managing:
 - Genealogy research training courses and enrollment
@@ -79,8 +78,10 @@ class GenealogyInquiry(Base):
     response_from_genealogist = Column(Text, nullable=True)
     responded_by = Column(Integer, ForeignKey("users.id"), nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True)
-    responded_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    responded_at = Column(DateTime(timezone=True), nullable=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])
@@ -122,7 +123,9 @@ class GenealogyTrainingCourse(Base):
     is_virtual = Column(Boolean, default=False)
     max_enrollment = Column(Integer, nullable=True)
 
-    # Timestamps, server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     enrollments = relationship("CourseEnrollment", back_populates="course")
@@ -215,8 +218,10 @@ class CommunityArchiveSubmission(Base):
     reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True)
-    published_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    published_at = Column(DateTime(timezone=True), nullable=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])

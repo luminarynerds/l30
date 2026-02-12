@@ -1,6 +1,5 @@
 """
 Job Failure Tracking Models for background job failure handling.
-from app.models.mixins import TimestampMixin
 
 This module provides:
 - FailedJobRecord: Dead letter queue for tracking failed job items
@@ -99,7 +98,9 @@ class FailedJobRecord(Base):
     resolved_by = Column(String(255), nullable=True)  # "system" or user email
     resolution_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Composite indexes for common queries
     __table_args__ = (
@@ -159,7 +160,8 @@ class JobExecutionLog(Base):
     # Instance tracking (for horizontal scaling)
     instance_id = Column(String(100), nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Composite indexes for analytics
     __table_args__ = (
@@ -209,7 +211,9 @@ class JobAlertThreshold(Base):
     # Enable/disable alerts for this job
     alerts_enabled = Column(Boolean, nullable=False, default=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     def __repr__(self) -> str:
         return (

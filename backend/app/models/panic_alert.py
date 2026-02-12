@@ -1,6 +1,5 @@
 """
 Staff Panic Alert System
-from app.models.mixins import TimestampMixin
 
 Discreet panic alert system for staff safety. Allows staff to silently request
 immediate assistance without visible indication to patrons.
@@ -81,9 +80,11 @@ class PanicAlert(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Metadata (device info, GPS coordinates if available, etc.)
-    metadata = Column(JSON, nullable=True)
+    alert_metadata = Column(JSON, nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     triggered_by = relationship("User", foreign_keys=[triggered_by_user_id])
@@ -117,7 +118,10 @@ class PanicAlertNotificationPreferences(Base):
 
     # Sound/vibration on alert notification
     sound_enabled = Column(Boolean, default=False, nullable=False)
-    vibration_enabled = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    vibration_enabled = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User")

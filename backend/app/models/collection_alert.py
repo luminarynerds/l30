@@ -1,6 +1,5 @@
 """
 Collection Management Alerts Model
-from app.models.mixins import TimestampMixin
 
 Tracks alerts for staff regarding collection health and inventory management:
 - Last available copy checkout alerts
@@ -79,7 +78,8 @@ class CollectionAlert(Base):
     # Location-specific alerts (for low_inventory and branch-specific alerts)
     location = Column(String(100), nullable=True, index=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     dismissed_at = Column(DateTime(timezone=True), nullable=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     dismissed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

@@ -1,6 +1,5 @@
 """
 Staff Picks Lists Model
-from app.models.mixins import TimestampMixin
 Allows staff to curate featured reading lists for patrons
 """
 from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean, ForeignKey, UniqueConstraint
@@ -9,7 +8,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class StaffPicksList(Base, TimestampMixin):
+class StaffPicksList(Base):
     """A curated reading list created by staff for patron discovery"""
     __tablename__ = "staff_picks_lists"
 
@@ -18,7 +17,9 @@ class StaffPicksList(Base, TimestampMixin):
     description = Column(Text, nullable=True)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
-    display_order = Column(Integer, default=0, nullable=False), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    display_order = Column(Integer, default=0, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

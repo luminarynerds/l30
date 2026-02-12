@@ -378,6 +378,12 @@ from .shift_swap import (
     ShiftSwapAudit,
     ShiftType
 )
+from .staff_schedule_fairness import (
+    StaffShift, ShiftStatus, PreferenceType,
+    StaffShiftPreference, FairnessPolicy, FairnessPolicyType,
+    PolicyException, ConstraintViolation, ViolationType,
+    ScheduleBalanceMetrics
+)
 from .fair_scheduling import (
     ScheduleGeneration, ScheduleGenerationStatus,
     ScheduleExplanation, ScheduleExplanationType,
@@ -453,7 +459,7 @@ from .professional_judgment import (
     ProjectStatus, PolicyFeedbackType, PolicyFeedbackStatus,
     ExpertiseLevel, DevelopmentCategory, DevelopmentActivityType,
     RecognitionType,
-    PolicyOverride, Committee, CommitteeMember, StaffProject,
+    PolicyOverride, StaffCommittee, StaffCommitteeMember, StaffProject,
     PolicyFeedback, StaffExpertise, ExpertiseRecognition,
     ProfessionalDevelopmentPlan, ProfessionalDevelopmentActivity
 )
