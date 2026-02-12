@@ -25,7 +25,7 @@ from . import (
     learning_gamification, learning_lessons, learning_paths, learning_quizzes,
     legal, library_agents, lifecycle, link_health, linked_data, comic_cataloging, manga_cataloging,
     marketing, material_cost, meta_tags, monitoring, notifications,
-    organization_features, outreach, partner_collaboration, patron_boundaries,
+    organization_features, outreach, panic_alert, partner_collaboration, patron_boundaries,
     patron_communication, patron_segmentation, permissions, postgres_search, privacy, public_records,
     publishers, reading, reading_lists_public, reading_minutes, reading_programs,
     releases, reports, review_responses, rfid, roles, rubrics,
@@ -249,6 +249,7 @@ def register_content_routers(app: FastAPI) -> None:
     app.include_router(marketing.router, prefix="/api/v1")
     app.include_router(material_cost.router, prefix="/api/v1")
     app.include_router(organization_features.router, prefix="/api/v1")
+    app.include_router(panic_alert.router, prefix="/api/v1")
     app.include_router(releases.router, prefix="/api/v1")
     app.include_router(reports.router, prefix="/api/v1")
     app.include_router(review_responses.router, prefix="/api/v1")
