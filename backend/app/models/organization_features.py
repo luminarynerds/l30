@@ -1,6 +1,5 @@
 """Organization-wide feature toggles model."""
 
-from app.models.mixins import TimestampMixin
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
                         Text)
 from sqlalchemy.dialects.postgresql import JSONB
@@ -10,7 +9,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class OrganizationFeatures(Base, TimestampMixin):
+class OrganizationFeatures(Base):
     """
     Singleton model for organization-wide feature toggles.
     Only one row should exist in this table.
@@ -47,5 +46,7 @@ class OrganizationFeatures(Base, TimestampMixin):
     # Extensible configuration JSON
     configuration = Column(JSONB, nullable=True, default=dict)
 
-    # Audit fields, server_default=func.now()), onupdate=func.now(), nullable=True)
+    # Audit fields
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
     updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)

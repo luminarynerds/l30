@@ -1,6 +1,5 @@
 """
 Law Enforcement Request Models for handling government data requests.
-from app.models.mixins import TimestampMixin
 
 This module provides secure, auditable tracking of law enforcement requests
 for patron data, including subpoenas, warrants, and national security letters.
@@ -192,7 +191,9 @@ class LawEnforcementRequest(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="law_enforcement_requests")
@@ -264,7 +265,9 @@ class LawEnforcementAuditLog(Base):
     ip_address = Column(String(45), nullable=True)
     user_agent = Column(String(500), nullable=True)
 
-    # Timestamp (immutable - set once at creation),
+    # Timestamp (immutable - set once at creation)
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         nullable=False
     )
@@ -323,7 +326,8 @@ class LawEnforcementChecklist(Base):
     # Order for display
     sort_order = Column(Integer, default=0, nullable=False)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     request = relationship("LawEnforcementRequest", back_populates="checklist_items")
@@ -376,7 +380,9 @@ class LawEnforcementResponseTemplate(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

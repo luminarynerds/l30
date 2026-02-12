@@ -1,6 +1,5 @@
 """Technology assistance booking models for one-on-one tech help sessions."""
 
-from app.models.mixins import TimestampMixin
 from datetime import datetime
 from enum import Enum
 
@@ -98,7 +97,9 @@ class TechAssistanceStaff(Base):
     # Status
     is_active = Column(Boolean, default=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     staff_user = relationship("User", foreign_keys=[staff_id], backref="tech_expertise")
@@ -174,7 +175,9 @@ class TechAssistanceBooking(Base):
     confirmation_sent_at = Column(DateTime(timezone=True), nullable=True)
     reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="tech_bookings")
@@ -231,7 +234,9 @@ class TechSessionNote(Base):
         nullable=True
     )
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     booking = relationship("TechAssistanceBooking", back_populates="session_notes")
@@ -278,7 +283,9 @@ class TechFollowUpBooking(Base):
     patron_agreed = Column(Boolean, default=False)
     patron_agreed_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Created/updated timestamps, server_default=func.now()), onupdate=func.now())
+    # Created/updated timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     original_booking = relationship(
@@ -324,7 +331,8 @@ class TechResourceHandout(Base):
     sent_at = Column(DateTime(timezone=True), nullable=True)
     sent_method = Column(String(50), nullable=True)  # e.g., "email", "printed"
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     booking = relationship("TechAssistanceBooking", back_populates="resources")
@@ -369,7 +377,9 @@ class TechSkillImpact(Base):
     # Follow-up recommendation from staff
     staff_recommendation = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     booking = relationship("TechAssistanceBooking", back_populates="impact_tracking")
@@ -423,7 +433,9 @@ class TechVolunteerTutor(Base):
     total_sessions = Column(Integer, default=0)
     average_rating = Column(Float, default=0.0)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     volunteer_user = relationship("User", foreign_keys=[volunteer_id], backref="tech_volunteer_profile")

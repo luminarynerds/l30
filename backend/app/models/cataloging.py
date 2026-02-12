@@ -1,6 +1,5 @@
 """
 Cataloging models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 CatalogingQueue
 """
 
@@ -68,8 +67,11 @@ class CatalogingQueue(Base):
     # Notes for cataloger
     notes = Column(Text)
 
-    # Timestamps, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     started_at = Column(DateTime(timezone=True))  # When cataloging started
     completed_at = Column(DateTime(timezone=True))  # When cataloging completed
 

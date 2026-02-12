@@ -1,6 +1,5 @@
 """
 Weeding models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 WeedingCandidate
 """
 
@@ -112,8 +111,11 @@ class WeedingCandidate(Base):
     disposal_notes = Column(Text)
     disposal_recipient = Column(Text)  # Who received it (donation, sale, etc.)
 
-    # Metadata, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Metadata
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships

@@ -1,6 +1,5 @@
 """
 Publisher and Imprint Models for LSC
-from app.models.mixins import TimestampMixin
 
 Comprehensive publisher management supporting:
 - Publisher/Imprint hierarchies (Viz Media > Shonen Jump)
@@ -148,7 +147,9 @@ class Publisher(Base):
     # Administrative
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     imprints = relationship(
@@ -226,7 +227,9 @@ class MangaMagazine(Base):
     issn = Column(String(10), nullable=True)
     wikidata_id = Column(String(20), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     publisher = relationship("Publisher", back_populates="magazines")
@@ -286,7 +289,9 @@ class MangaSerialization(Base):
     # Additional notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     work = relationship("BibframeWork")
@@ -335,7 +340,9 @@ class PublisherSeries(Base):
     total_published_books = Column(Integer, nullable=True)
     books_in_library = Column(Integer, default=0, nullable=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     publisher = relationship("Publisher", back_populates="series")
@@ -402,7 +409,9 @@ class MangaMetadata(Base):
     original_publication_date = Column(String(50), nullable=True)  # Original JP date
     english_publication_date = Column(String(50), nullable=True)  # English date
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     work = relationship("BibframeWork")

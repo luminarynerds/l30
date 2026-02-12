@@ -1,6 +1,5 @@
 """
 End-of-Day (EOD) Automation Models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 
 This module provides models for:
 - EOD closing checklists and task templates
@@ -93,7 +92,9 @@ class EODTemplate(Base):
     # ]
     task_configs = Column(JSON, default=[])
 
-    # Audit, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -238,7 +239,9 @@ class EODTask(Base):
     skip_reason = Column(String(255))
     error_message = Column(Text)
 
-    # Audit, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     session = relationship("EODSession", back_populates="tasks")
@@ -334,7 +337,8 @@ class EODStatistics(Base):
     tomorrow_events_count = Column(Integer, default=0)
     tomorrow_holds_to_process = Column(Integer, default=0)
 
-    # Audit, server_default=func.now(), nullable=False)
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     __table_args__ = (
         UniqueConstraint(

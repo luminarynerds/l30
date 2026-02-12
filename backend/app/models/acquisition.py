@@ -14,7 +14,6 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
-from app.models.mixins import TimestampMixin
 
 
 class FundStatus(str, enum.Enum):
@@ -69,6 +68,12 @@ class Fund(Base):
         nullable=False,
     )
 
+    # Metadata
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="fund")
 
@@ -96,6 +101,12 @@ class Vendor(Base):
     account_number = Column(String(100))
     notes = Column(Text)
     is_active = Column(Boolean, default=True, nullable=False)
+
+    # Metadata
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="vendor")
@@ -132,6 +143,10 @@ class SelectionListItem(Base):
     requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     notes = Column(Text)
 
+    # Metadata
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
     # Relationships
     requested_by = relationship("User")
@@ -176,6 +191,10 @@ class PurchaseOrder(Base):
 
     # Metadata
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     vendor = relationship("Vendor", back_populates="purchase_orders")
@@ -234,6 +253,10 @@ class PurchaseOrderItem(Base):
     # Link to catalog on receipt
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True)
 
+    # Metadata
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
     # Relationships
     purchase_order = relationship("PurchaseOrder", back_populates="items")
@@ -268,6 +291,12 @@ class OrderTemplate(Base):
     # Template items stored as JSON array
     # Each item: {"title": str, "author": str|null, "isbn": str|null, "quantity": int, "unit_price": Decimal|null, "notes": str|null}
     template_items = Column(Text)  # JSON stored as text for SQLite compatibility
+
+    # Metadata
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     vendor = relationship("Vendor")

@@ -1,6 +1,5 @@
 """
 Patron Communication Models
-from app.models.mixins import TimestampMixin
 
 Models for staff-patron communication:
 - PatronNote: Staff notes on patron accounts (internal use only)
@@ -109,7 +108,10 @@ class PatronNote(Base):
     deleted_at = Column(DateTime(timezone=True), nullable=True)
     deleted_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="patron_notes")
@@ -165,7 +167,9 @@ class PatronMessage(Base):
     # Status tracking
     sent_at = Column(DateTime(timezone=True), server_default=func.now())
     delivered = Column(Boolean, default=True, nullable=False)
-    delivery_error = Column(Text, nullable=True), server_default=func.now())
+    delivery_error = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="patron_messages")
@@ -199,7 +203,8 @@ class NoteAudit(Base):
     new_category = Column(String(50), nullable=True)
 
     # Audit metadata
-    change_reason = Column(Text, nullable=True)  # Why the change was made, server_default=func.now(), nullable=False)
+    change_reason = Column(Text, nullable=True)  # Why the change was made
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     note = relationship("PatronNote", back_populates="note_audits")
@@ -242,7 +247,9 @@ class NoteTemplate(Base):
     # Audit
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now(), nullable=False), onupdate=func.now())
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User")
@@ -288,7 +295,9 @@ class PatronPreference(Base):
     # Metadata
     set_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now(), nullable=False), onupdate=func.now())
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="preferences")

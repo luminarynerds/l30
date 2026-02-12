@@ -1,6 +1,5 @@
 """
 Equipment Lending Models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 
 Manages equipment inventory (laptops, hotspots, projectors, etc.) with:
 - Equipment-specific attributes (serial numbers, maintenance schedules)
@@ -196,7 +195,9 @@ class Equipment(Base):
     total_checkouts = Column(Integer, default=0, nullable=False)
     is_high_demand = Column(Boolean, default=False, nullable=False)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     retired_at = Column(DateTime(timezone=True), nullable=True)
 
     # Created by (SET NULL: preserve equipment audit trail if user deleted)
@@ -308,7 +309,9 @@ class EquipmentCheckout(Base):
     deposit_refund_amount = Column(Numeric(10, 2), nullable=True)  # May differ if damage deducted
     deposit_deduction_reason = Column(Text, nullable=True)  # Reason for partial/no refund
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     equipment = relationship("Equipment", back_populates="checkouts")
@@ -367,7 +370,9 @@ class EquipmentAgreement(Base):
     # Notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="equipment_agreements")
@@ -447,7 +452,9 @@ class EquipmentMaintenance(Base):
     followup_notes = Column(Text, nullable=True)
     followup_date = Column(Date, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     equipment = relationship("Equipment", back_populates="maintenance_records")
@@ -517,7 +524,9 @@ class EquipmentReservation(Base):
     # Notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     equipment = relationship("Equipment", back_populates="reservations")
@@ -562,7 +571,8 @@ class EquipmentConditionLog(Base):
     # Recorded by (SET NULL: preserve condition log history)
     recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     equipment = relationship("Equipment", back_populates="condition_logs")
@@ -654,7 +664,9 @@ class EquipmentAlert(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolution_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     equipment = relationship("Equipment")

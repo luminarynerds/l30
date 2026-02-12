@@ -1,6 +1,5 @@
 from sqlalchemy import Boolean, Column, DateTime
 from sqlalchemy import Enum as SQLEnum
-from app.models.mixins import TimestampMixin
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -9,7 +8,7 @@ from ..core.database import Base
 from .user import UserRole
 
 
-class Permission(Base, TimestampMixin):
+class Permission(Base):
     """Individual permissions that can be assigned to roles."""
 
     __tablename__ = "permissions"
@@ -20,7 +19,9 @@ class Permission(Base, TimestampMixin):
     description = Column(Text, nullable=True)
     category = Column(String(50), nullable=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     role_permissions = relationship("RolePermission", back_populates="permission")
 
@@ -36,7 +37,9 @@ class RolePermission(Base):
         Integer, ForeignKey("permissions.id", ondelete="CASCADE"), nullable=False
     )
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     permission = relationship("Permission", back_populates="role_permissions")
 
@@ -77,4 +80,6 @@ class RoleSettings(Base):
     requires_guardian = Column(Boolean, default=False, nullable=False)
     home_delivery_eligible = Column(Boolean, default=False, nullable=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
