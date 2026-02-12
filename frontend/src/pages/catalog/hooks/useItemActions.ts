@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect } from 'react'
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useState, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
   getMyFavorites,
@@ -10,7 +10,6 @@ import {
   createList,
   type CatalogItem,
   type Favorite,
-  type ReadingList,
 } from '@/api/api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 
@@ -18,7 +17,7 @@ import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifi
  * Hook for managing item actions: favorites, lists, and holds
  * Handles state and API calls for user interactions with catalog items
  */
-export function useItemActions(token: string | null, itemId: number | undefined, item: CatalogItem | undefined) {
+export function useItemActions(token: string | null, item: CatalogItem | undefined) {
   const { announceToScreenReader } = useUnifiedAccessibility()
 
   const [isFavorited, setIsFavorited] = useState(false)

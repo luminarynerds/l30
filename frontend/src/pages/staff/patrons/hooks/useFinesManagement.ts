@@ -55,7 +55,7 @@ interface UseFinesManagementReturn {
   setPlanFrequency: (freq: PaymentPlanFrequency) => void
   setPlanReminders: (reminders: boolean) => void
   setPlanNotes: (notes: string) => void
-  loadFinesData: () => Promise<void>
+  loadFinesData: (token: string, patronId: number) => Promise<void>
   handlePayment: (token: string, selectedPatron: PatronDetail | null) => Promise<void>
   handleCreatePaymentPlan: (token: string, selectedPatron: PatronDetail | null) => Promise<void>
 }
@@ -116,7 +116,7 @@ export function useFinesManagement(): UseFinesManagementReturn {
         const result = await makePartialPayment(token, selectedFineForPayment.id, {
           amount,
           payment_method: paymentMethod,
-          notes: paymentNotes || undefined,
+          ...(paymentNotes && { notes: paymentNotes }),
         })
         toast.success(`Payment of $${amount.toFixed(2)} processed successfully`)
         setSelectedFineForPayment(null)
@@ -129,7 +129,7 @@ export function useFinesManagement(): UseFinesManagementReturn {
         // Reload fines data
         if (selectedPatron) {
           await loadFinesData(token, selectedPatron.id)
-          const updatedPatron = await getPatron(token, selectedPatron.id)
+          await getPatron(token, selectedPatron.id)
         }
       } catch (_err) {
         toast.error(_err instanceof Error ? _err.message : "Payment failed")
@@ -164,7 +164,7 @@ export function useFinesManagement(): UseFinesManagementReturn {
           installment_amount: installmentAmt,
           frequency: planFrequency,
           reminder_enabled: planReminders,
-          notes: planNotes || undefined,
+          ...(planNotes && { notes: planNotes }),
         })
         setPaymentPlan(plan)
         setShowPaymentPlanModal(false)

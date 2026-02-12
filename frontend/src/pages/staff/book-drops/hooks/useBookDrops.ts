@@ -6,6 +6,7 @@ import {
   deleteBookDrop,
   BookDrop,
   BookDropCreate,
+  BookDropUpdate,
   BookDropStatus,
 } from "@/api/book-drop-api"
 import toast from "react-hot-toast"
@@ -29,12 +30,9 @@ export function useBookDrops() {
     physical_location: "",
     backdate_mode: "none",
     backdate_fixed_time: "",
-    backdate_hours: undefined,
-    backdate_days: undefined,
     processing_start_time: "",
     processing_end_time: "",
     exempt_overnight_fines: false,
-    max_backdate_hours: undefined,
   }
 
   const [bookDropForm, setBookDropForm] = useState<BookDropFormState>(defaultFormState)
@@ -46,7 +44,8 @@ export function useBookDrops() {
     setIsLoading(true)
     try {
       const status = bookDropFilter === "all" ? undefined : bookDropFilter
-      const drops = await listBookDrops(token, { status })
+      const options = status ? { status } : {}
+      const drops = await listBookDrops(token, options)
       setBookDrops(drops)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to load book drops")
@@ -64,10 +63,11 @@ export function useBookDrops() {
     setIsSaving(true)
     try {
       if (isEditing && selectedItem) {
-        await updateBookDrop(token, selectedItem.id, {
-          ...bookDropForm,
-          status: bookDropForm.status,
-        })
+        const updateData: BookDropUpdate = { ...bookDropForm }
+        if (bookDropForm.status) {
+          updateData.status = bookDropForm.status
+        }
+        await updateBookDrop(token, selectedItem.id, updateData)
         toast.success("Book drop updated successfully")
       } else {
         await createBookDrop(token, bookDropForm)
@@ -109,7 +109,7 @@ export function useBookDrops() {
 
   // Open edit mode
   const openEditBookDrop = useCallback((bookDrop: BookDrop) => {
-    setBookDropForm({
+    const formData: BookDropFormState = {
       name: bookDrop.name,
       code: bookDrop.code,
       branch_location: bookDrop.branch_location,
@@ -117,14 +117,21 @@ export function useBookDrops() {
       physical_location: bookDrop.physical_location || "",
       backdate_mode: bookDrop.backdate_mode,
       backdate_fixed_time: bookDrop.backdate_fixed_time || "",
-      backdate_hours: bookDrop.backdate_hours || undefined,
-      backdate_days: bookDrop.backdate_days || undefined,
       processing_start_time: bookDrop.processing_start_time || "",
       processing_end_time: bookDrop.processing_end_time || "",
       exempt_overnight_fines: bookDrop.exempt_overnight_fines,
-      max_backdate_hours: bookDrop.max_backdate_hours || undefined,
       status: bookDrop.status,
-    })
+    }
+    if (bookDrop.backdate_hours !== null) {
+      formData.backdate_hours = bookDrop.backdate_hours
+    }
+    if (bookDrop.backdate_days !== null) {
+      formData.backdate_days = bookDrop.backdate_days
+    }
+    if (bookDrop.max_backdate_hours !== null) {
+      formData.max_backdate_hours = bookDrop.max_backdate_hours
+    }
+    setBookDropForm(formData)
     setSelectedItem(bookDrop)
     setIsEditing(true)
   }, [])

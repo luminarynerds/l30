@@ -58,7 +58,7 @@ function processWord(
     return { bold: '', regular: word, original: word };
   }
 
-  const [, leadingPunct, letters, trailingPunct] = punctuationMatch;
+  const [, leadingPunct = '', letters = '', trailingPunct = ''] = punctuationMatch;
 
   // Skip if word is too short
   if (letters.length < minWordLength) {

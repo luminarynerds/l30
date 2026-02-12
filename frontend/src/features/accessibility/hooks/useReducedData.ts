@@ -174,9 +174,9 @@ export function useReducedData(): ReducedDataState {
 
     updateNetworkInfo();
 
-    const connection = (navigator as unknown).connection ||
-      (navigator as unknown).mozConnection ||
-      (navigator as unknown).webkitConnection;
+    const connection = (navigator as any).connection ||
+      (navigator as any).mozConnection ||
+      (navigator as any).webkitConnection;
 
     if (connection) {
       connection.addEventListener('change', updateNetworkInfo);
@@ -252,7 +252,6 @@ export function useReducedData(): ReducedDataState {
       const {
         maxWidth = 800,
         quality = 60,
-        format = 'auto',
       } = options;
 
       // If it's already a data URL or blob, return as-is
