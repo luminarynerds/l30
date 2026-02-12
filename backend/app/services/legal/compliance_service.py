@@ -611,7 +611,7 @@ async def check_form_links(
 ) -> list[LegalFormLinkCheck]:
     """Check all links for a form and record results."""
     import aiohttp
-    from . import get_form_by_id
+    from .document_service import get_form_by_id
 
     form = await get_form_by_id(db, form_id)
     if not form:

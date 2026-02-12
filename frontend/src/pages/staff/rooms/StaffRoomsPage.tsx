@@ -23,9 +23,9 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useLanguage } from '../../../i18n/I18nContext'
 import { getLocale } from '../../../i18n/localization'
-import { StaffSidebar } from '../StaffDashboardPage'
+import { StaffSidebar } from '../../../pages/StaffDashboardPage'
 import {
-  DoorOpen, Loader2, Calendar, Monitor, CalendarDays, BarChart3, Settings, RefreshCw,
+  DoorOpen, Loader2, Calendar, Monitor, CalendarDays, BarChart3, Settings, RefreshCw, Plus, Edit2,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -457,7 +457,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                   }}
                   className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
                 >
-                  <Loader2 className="w-4 h-4" /> Add Equipment
+                  <Plus className="w-4 h-4" /> Add Equipment
                 </button>
               </div>
 

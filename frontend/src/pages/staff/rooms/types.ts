@@ -2,7 +2,7 @@
  * Type definitions for Staff Room Management Page
  */
 
-import { StaffRoom, StaffReservation, StaffReservationDetail, StaffEquipment } from '../../../api/staff-rooms-api'
+import { StaffRoom, StaffEquipment } from '../../../../api/staff-rooms-api'
 
 export type TabId = 'rooms' | 'reservations' | 'equipment' | 'schedule' | 'reports' | 'settings'
 

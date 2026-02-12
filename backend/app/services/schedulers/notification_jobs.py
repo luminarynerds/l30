@@ -1,0 +1,777 @@
+"""Scheduled jobs for Patron notification delivery."""
+
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
+from typing import Optional
+
+from apscheduler.triggers.cron import CronTrigger
+from sqlalchemy import and_, or_, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
+
+from ..core.config import get_settings
+from ..core.database import AsyncSessionLocal, engine
+from ..core.email import send_email, COLORS
+from ..core.logging import get_logger
+from ..models.audit_log import AuditAction, AuditLog
+from ..models.catalog import CatalogItem
+from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ..models.event import Event
+from ..models.event_registration import EventRegistration, RegistrationStatus
+from ..models.event_review import EventReview
+from ..models.fine import Fine, FineStatus, FineType
+from ..models.job_failure import JobSeverity
+from ..models.multi_branch import BranchClosure, SystemSettings
+from ..models.notification import NotificationPreferences, NotificationType
+from ..models.permission import RoleSettings
+from ..models.reading import ReadingAchievement
+from ..models.sms import SMSNotificationType
+from ..models.room import Room, RoomReservation, ReservationStatus
+from ..models.user import User, UserRole
+from .job_failure_service import (
+    JobExecutionContext,
+    cleanup_old_job_logs,
+    process_retry_queue,
+)
+
+settings = get_settings()
+logger = get_logger(__name__)
+
+
+def get_overdue_fine_per_day() -> Decimal:
+    """Get the overdue fine amount per day from settings."""
+    return Decimal(settings.overdue_fine_per_day)
+
+async def _send_hold_expired_notification(
+    user: User, item: CatalogItem, db: Optional[AsyncSession] = None
+) -> bool:
+    """Send notification that a hold has expired.
+
+    Sends email notification and optionally SMS if user has SMS enabled
+    and a database session is provided.
+
+    Args:
+        user: User whose hold expired
+        item: The item the hold was for
+        db: Optional database session for SMS notification
+
+    Returns:
+        True if email was sent successfully, False otherwise
+    """
+    from .sms_service import SMSService
+
+    subject = f"Your hold has expired: {item.title}"
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Hold Expired</h2>
+        <p>Hi {user.first_name},</p>
+        <p>Unfortunately, your hold has expired because it was not picked up within the allowed timeframe.</p>
+        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <strong style="color: {COLORS['heading']};">{item.title}</strong>
+            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
+        </div>
+        <p>The item is now available to other patrons. If you would like to request this item again,
+           you can place a new hold from your account.</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{settings.frontend_url}/account/holds"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                Place a New Hold
+            </a>
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name} - Little Schitt Creek Library
+        </p>
+    </div>
+    """
+
+    try:
+        email_sent = await send_email(user.email, subject, html_content)
+    except Exception as e:
+        logger.error(
+            f"Failed to send hold expired notification email",
+            extra={
+                "user_id": user.id,
+                "item_id": item.id,
+                "error": str(e),
+            },
+            exc_info=True,
+        )
+        email_sent = False
+
+    # Send SMS notification if db session provided and user has SMS enabled
+    if db is not None:
+        try:
+            prefs = await SMSService.get_sms_preferences(user.id, db)
+            if (
+                prefs
+                and prefs.sms_notifications_enabled
+                and prefs.sms_hold_expired
+                and prefs.sms_phone_number
+                and prefs.sms_phone_verified
+            ):
+                # Get or render the SMS template
+                template = await SMSService.get_or_create_template(
+                    SMSNotificationType.HOLD_EXPIRED, db
+                )
+                message = SMSService.render_template(
+                    template.template_body,
+                    {
+                        "title": item.title[:50],  # Truncate long titles
+                    },
+                )
+
+                # Queue the SMS
+                await SMSService.queue_sms(
+                    user_id=user.id,
+                    phone_number=prefs.sms_phone_number,
+                    notification_type=SMSNotificationType.HOLD_EXPIRED,
+                    message=message,
+                    context_data={"item_id": item.id, "item_title": item.title},
+                    db=db,
+                )
+                logger.info(
+                    "SMS queued for hold expired notification",
+                    extra={
+                        "user_id": user.id,
+                        "item_id": item.id,
+                    },
+                )
+        except Exception as e:
+            # SMS failure should not affect email notification success
+            logger.warning(
+                "Failed to queue SMS for hold expired notification",
+                extra={
+                    "user_id": user.id,
+                    "item_id": item.id,
+                    "error": str(e),
+                },
+            )
+
+    return email_sent
+
+
+async def _send_hold_ready_notification(
+    user: User, item: CatalogItem, db: Optional[AsyncSession] = None
+) -> bool:
+    """Send notification that a hold is ready for pickup.
+
+    Sends email notification and optionally SMS if user has SMS enabled
+    and a database session is provided.
+
+    Args:
+        user: User whose hold is ready
+        item: The item that is ready for pickup
+        db: Optional database session for SMS notification
+
+    Returns:
+        True if email was sent successfully, False otherwise
+    """
+    from .sms_service import SMSService
+
+    subject = f"Your hold is ready: {item.title}"
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Your Hold is Ready!</h2>
+        <p>Hi {user.first_name},</p>
+        <p>Great news! The item you placed on hold is now available for pickup:</p>
+        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <strong style="color: {COLORS['heading']};">{item.title}</strong>
+            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
+        </div>
+        <p>Please pick up your item within <strong>{settings.hold_expiry_days} days</strong>
+           or your hold will expire and the item will be made available to other patrons.</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{settings.frontend_url}/account/holds"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                View My Holds
+            </a>
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name} - Little Schitt Creek Library
+        </p>
+    </div>
+    """
+
+    email_sent = await send_email(user.email, subject, html_content)
+
+    # Send SMS notification if db session provided and user has SMS enabled
+    if db is not None:
+        try:
+            prefs = await SMSService.get_sms_preferences(user.id, db)
+            if (
+                prefs
+                and prefs.sms_notifications_enabled
+                and prefs.sms_hold_ready
+                and prefs.sms_phone_number
+                and prefs.sms_phone_verified
+            ):
+                # Calculate expiry date for the SMS message
+                expires_date = (
+                    datetime.now(timezone.utc)
+                    + timedelta(days=settings.hold_expiry_days)
+                ).strftime("%B %d")
+
+                # Get or render the SMS template
+                template = await SMSService.get_or_create_template(
+                    SMSNotificationType.HOLD_READY, db
+                )
+                message = SMSService.render_template(
+                    template.template_body,
+                    {
+                        "title": item.title[:50],  # Truncate long titles
+                        "expires_date": expires_date,
+                        "phone": getattr(settings, "library_phone", ""),
+                    },
+                )
+
+                # Queue the SMS
+                await SMSService.queue_sms(
+                    user_id=user.id,
+                    phone_number=prefs.sms_phone_number,
+                    notification_type=SMSNotificationType.HOLD_READY,
+                    message=message,
+                    context_data={"item_id": item.id, "item_title": item.title},
+                    db=db,
+                )
+                logger.info(
+                    "SMS queued for hold ready notification",
+                    extra={
+                        "user_id": user.id,
+                        "item_id": item.id,
+                    },
+                )
+        except Exception as e:
+            # SMS failure should not affect email notification success
+            logger.warning(
+                "Failed to queue SMS for hold ready notification",
+                extra={
+                    "user_id": user.id,
+                    "item_id": item.id,
+                    "error": str(e),
+                },
+            )
+
+    return email_sent
+
+
+async def send_hold_expiration_reminders() -> None:
+    """Send reminder notifications for holds expiring in 2 days.
+
+    This job runs daily at 8 AM and:
+    1. Finds all holds with status='ready' that expire within 2 days
+    2. Skips holds that have already received a reminder (reminder_sent_at set)
+    3. Sends email notification with hold details and pickup location
+    4. Updates reminder_sent_at to prevent duplicate reminders
+
+    Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
+    multiple scheduler instances run concurrently.
+    """
+    logger.info("Starting hold expiration reminder job")
+    reminders_sent = 0
+    holds_checked = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            now = datetime.now(timezone.utc)
+            # Find holds expiring within 2 days (48 hours from now)
+            reminder_threshold = now + timedelta(days=2)
+
+            # Find ready holds that:
+            # 1. Have an expires_at date within 2 days
+            # 2. Have NOT already received a reminder (reminder_sent_at is NULL)
+            stmt = (
+                select(Hold)
+                .options(
+                    joinedload(Hold.item),
+                    joinedload(Hold.user),
+                )
+                .where(
+                    and_(
+                        Hold.status == HoldStatus.ready,
+                        Hold.expires_at.isnot(None),
+                        Hold.expires_at <= reminder_threshold,
+                        Hold.expires_at > now,  # Not already expired
+                        Hold.reminder_sent_at.is_(None),  # No reminder sent yet
+                    )
+                )
+                .with_for_update(skip_locked=True)
+            )
+
+            result = await db.execute(stmt)
+            holds_to_remind = result.unique().scalars().all()
+
+            logger.info(
+                f"Found {len(holds_to_remind)} holds needing expiration reminders"
+            )
+
+            for hold in holds_to_remind:
+                holds_checked += 1
+                try:
+                    if not hold.user or not hold.item:
+                        logger.warning(
+                            f"Skipping hold {hold.id}: missing user or item",
+                            extra={"hold_id": hold.id},
+                        )
+                        continue
+
+                    if not hold.user.email:
+                        logger.warning(
+                            f"Skipping hold {hold.id}: user has no email",
+                            extra={"hold_id": hold.id, "user_id": hold.user_id},
+                        )
+                        continue
+
+                    # Send reminder notification
+                    notification_sent = (
+                        await _send_hold_expiration_reminder_notification(
+                            user=hold.user,
+                            item=hold.item,
+                            expires_at=hold.expires_at,
+                        )
+                    )
+
+                    if notification_sent:
+                        # Mark reminder as sent
+                        hold.reminder_sent_at = now
+                        reminders_sent += 1
+                        logger.debug(
+                            f"Sent hold expiration reminder for hold {hold.id}",
+                            extra={
+                                "hold_id": hold.id,
+                                "user_id": hold.user_id,
+                                "item_id": hold.item_id,
+                                "expires_at": hold.expires_at.isoformat(),
+                            },
+                        )
+                    else:
+                        logger.warning(
+                            f"Failed to send hold expiration reminder",
+                            extra={
+                                "hold_id": hold.id,
+                                "user_id": hold.user_id,
+                            },
+                        )
+
+                except Exception as e:
+                    logger.error(
+                        f"Error processing hold expiration reminder: {e}",
+                        extra={"hold_id": hold.id},
+                        exc_info=True,
+                    )
+                    continue
+
+            await db.commit()
+
+        logger.info(
+            "Hold expiration reminder job completed",
+            extra={
+                "holds_checked": holds_checked,
+                "reminders_sent": reminders_sent,
+            },
+        )
+    except Exception as e:
+        logger.error(f"Error in hold expiration reminder job: {e}", exc_info=True)
+        raise
+
+
+async def send_smart_automated_communications() -> None:
+    """Send personalized, lifecycle-based patron communications.
+
+    This daily morning job powers the "set it and forget it" communication layer:
+    - Pre-due reminders (3 days before due date)
+    - Due-today reminders
+    - Overdue escalation notices (day 1/7/14/30)
+    - Hold pickup expiry reminders (tomorrow)
+    - Library card expiration prompts (next month)
+    - Win-back campaigns for inactive patrons (6+ months)
+    - Post-event feedback requests (day after event)
+    - Reading achievement milestone celebrations (newly unlocked)
+    """
+    logger.info("Starting smart automated communications job")
+    notifications_sent = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            now = datetime.now(timezone.utc)
+            today = now.date()
+
+            notifications_sent += await _send_due_date_communications(db, now)
+            notifications_sent += await _send_hold_expiring_tomorrow_communications(
+                db, now
+            )
+            notifications_sent += await _send_card_expiry_next_month_communications(
+                db, today
+            )
+            notifications_sent += await _send_inactive_patron_winback_communications(
+                db, now
+            )
+            notifications_sent += await _send_post_event_feedback_communications(
+                db, now
+            )
+            notifications_sent += await _send_reading_milestone_communications(db, now)
+
+        logger.info(
+            "Smart automated communications job completed",
+            extra={"notifications_sent": notifications_sent},
+        )
+    except Exception as e:
+        logger.error(f"Error in smart automated communications job: {e}", exc_info=True)
+        raise
+
+
+async def _send_due_date_communications(db: AsyncSession, now: datetime) -> int:
+    sent = 0
+    stmt = (
+        select(Checkout)
+        .options(
+            joinedload(Checkout.user),
+            joinedload(Checkout.item),
+            joinedload(Checkout.item_copy),
+        )
+        .where(
+            and_(
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+                Checkout.returned_at.is_(None),
+            )
+        )
+    )
+    checkouts = (await db.execute(stmt)).scalars().all()
+
+    grouped: dict[tuple[int, str], list[Checkout]] = {}
+    for checkout in checkouts:
+        if not checkout.user or not checkout.user.email or not checkout.due_date:
+            continue
+
+        days_delta = (checkout.due_date.date() - now.date()).days
+        template = None
+        if checkout.status == CheckoutStatus.active and days_delta == 3:
+            template = "predue_3_days"
+        elif checkout.status == CheckoutStatus.active and days_delta == 0:
+            template = "due_today"
+        elif checkout.status == CheckoutStatus.overdue:
+            overdue_days = max((now.date() - checkout.due_date.date()).days, 0)
+            if overdue_days in {1, 7, 14, 30}:
+                template = f"overdue_day_{overdue_days}"
+
+        if template:
+            grouped.setdefault((checkout.user_id, template), []).append(checkout)
+
+    for (_, template), patron_checkouts in grouped.items():
+        if await _send_due_date_email(
+            patron_checkouts[0].user, patron_checkouts, template, now
+        ):
+            sent += 1
+
+    return sent
+
+
+async def _send_due_date_email(
+    user: User, checkouts: list[Checkout], template: str, now: datetime
+) -> bool:
+    if template == "predue_3_days":
+        subject = "Friendly reminder: items due in 3 days"
+        intro = "Just a heads-up: these items are due in 3 days."
+    elif template == "due_today":
+        subject = "Reminder: your library items are due today"
+        intro = (
+            "These items are due today. Return or renew now to avoid overdue notices."
+        )
+    else:
+        day = template.split("_")[-1]
+        subject = f"Overdue notice (Day {day}) - please return your library items"
+        intro = (
+            f"This is your day {day} overdue notice. "
+            "Please return these items as soon as possible."
+        )
+
+    rows = ""
+    for checkout in checkouts:
+        title = checkout.item.title if checkout.item else "Library item"
+        due_str = checkout.due_date.strftime("%B %d, %Y")
+        rows += f"<li><strong>{title}</strong> (due {due_str})</li>"
+
+    html = f"""
+    <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
+        <h2 style=\"color: {COLORS['heading']};\">{settings.app_name} Reminder</h2>
+        <p>Hi {user.first_name},</p>
+        <p>{intro}</p>
+        <ul>{rows}</ul>
+        <p style=\"text-align: center; margin: 24px 0;\">
+            <a href=\"{settings.frontend_url}/account/checkouts\"
+               style=\"background-color: {COLORS['button']}; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;\">Manage My Items</a>
+        </p>
+        <p style=\"color: {COLORS['text_light']}; font-size: 12px;\">Sent {now.strftime('%B %d, %Y')} by {settings.app_name}.</p>
+    </div>
+    """
+    return await send_email(user.email, subject, html)
+
+
+async def _send_hold_expiring_tomorrow_communications(
+    db: AsyncSession, now: datetime
+) -> int:
+    sent = 0
+    tomorrow_start = datetime.combine(
+        now.date() + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc
+    )
+    tomorrow_end = tomorrow_start + timedelta(days=1)
+
+    stmt = (
+        select(Hold)
+        .options(joinedload(Hold.user), joinedload(Hold.item))
+        .where(
+            and_(
+                Hold.status == HoldStatus.ready,
+                Hold.expires_at.isnot(None),
+                Hold.expires_at >= tomorrow_start,
+                Hold.expires_at < tomorrow_end,
+                Hold.reminder_sent_at.is_(None),
+            )
+        )
+        .with_for_update(skip_locked=True)
+    )
+    holds = (await db.execute(stmt)).unique().scalars().all()
+
+    for hold in holds:
+        if not hold.user or not hold.user.email or not hold.item:
+            continue
+        if await _send_hold_expiration_reminder_notification(
+            hold.user, hold.item, hold.expires_at
+        ):
+            hold.reminder_sent_at = now
+            sent += 1
+
+    await db.commit()
+    return sent
+
+
+async def _send_card_expiry_next_month_communications(
+    db: AsyncSession, today: date
+) -> int:
+    # Send monthly on the first day to avoid duplicate notices.
+    if today.day != 1:
+        return 0
+
+    first_day_next_month = (today.replace(day=28) + timedelta(days=4)).replace(day=1)
+    second_month = (first_day_next_month.replace(day=28) + timedelta(days=4)).replace(
+        day=1
+    )
+
+    stmt = select(User).where(
+        and_(
+            User.is_active == True,
+            User.email.isnot(None),
+            User.card_expires_at.isnot(None),
+            User.card_expires_at >= first_day_next_month,
+            User.card_expires_at < second_month,
+            User.role.in_([UserRole.PATRON, UserRole.CHILD]),
+        )
+    )
+    users = (await db.execute(stmt)).scalars().all()
+
+    sent = 0
+    for user in users:
+        expires = user.card_expires_at.strftime("%B %d, %Y")
+        html = f"""
+        <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
+            <h2 style=\"color: {COLORS['heading']};\">Library Card Renewal Reminder</h2>
+            <p>Hi {user.first_name},</p>
+            <p>Your library card expires next month on <strong>{expires}</strong>.</p>
+            <p>Renew now so your borrowing, holds, and digital access stay uninterrupted.</p>
+        </div>
+        """
+        if await send_email(user.email, "Your library card expires next month", html):
+            sent += 1
+    return sent
+
+
+async def _send_inactive_patron_winback_communications(
+    db: AsyncSession, now: datetime
+) -> int:
+    # Send monthly to long-inactive patrons to avoid fatigue.
+    if now.day != 1:
+        return 0
+
+    inactivity_threshold = now - timedelta(days=180)
+    stmt = select(User).where(
+        and_(
+            User.is_active == True,
+            User.role.in_([UserRole.PATRON, UserRole.CHILD]),
+            User.email.isnot(None),
+            or_(User.last_login.is_(None), User.last_login <= inactivity_threshold),
+        )
+    )
+    users = (await db.execute(stmt)).scalars().all()
+    sent = 0
+    for user in users:
+        html = f"""
+        <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
+            <h2 style=\"color: {COLORS['heading']};\">We miss you at {settings.app_name}</h2>
+            <p>Hi {user.first_name},</p>
+            <p>It has been a while since your last visit. We’d love to welcome you back!</p>
+            <p>Check out new arrivals, upcoming programs, and fresh recommendations picked just for you.</p>
+        </div>
+        """
+        if await send_email(
+            user.email, "We miss you! Come back and see what's new", html
+        ):
+            sent += 1
+    return sent
+
+
+async def _send_post_event_feedback_communications(
+    db: AsyncSession, now: datetime
+) -> int:
+    yesterday_start = datetime.combine(
+        now.date() - timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc
+    )
+    today_start = datetime.combine(now.date(), datetime.min.time(), tzinfo=timezone.utc)
+
+    stmt = (
+        select(EventRegistration, Event)
+        .join(Event, Event.id == EventRegistration.event_id)
+        .where(
+            and_(
+                EventRegistration.status == RegistrationStatus.CONFIRMED.value,
+                Event.end_time.isnot(None),
+                Event.end_time >= yesterday_start,
+                Event.end_time < today_start,
+            )
+        )
+    )
+    rows = (await db.execute(stmt)).all()
+
+    sent = 0
+    for reg, event in rows:
+        existing_review = await db.execute(
+            select(EventReview.id).where(
+                and_(
+                    EventReview.event_id == event.id,
+                    EventReview.patron_email == reg.patron_email,
+                )
+            )
+        )
+        if existing_review.scalar_one_or_none() is not None:
+            continue
+
+        html = f"""
+        <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
+            <h2 style=\"color: {COLORS['heading']};\">How was {event.title}?</h2>
+            <p>Hi {reg.patron_name},</p>
+            <p>Thanks for attending! We’d love your feedback to make future events even better.</p>
+            <p>Please share a quick rating and comment when you have a moment.</p>
+        </div>
+        """
+        if await send_email(reg.patron_email, f"How was '{event.title}'?", html):
+            sent += 1
+
+    return sent
+
+
+async def _send_reading_milestone_communications(
+    db: AsyncSession, now: datetime
+) -> int:
+    window_start = now - timedelta(days=1)
+    stmt = (
+        select(ReadingAchievement, User)
+        .join(User, User.id == ReadingAchievement.user_id)
+        .where(
+            and_(
+                ReadingAchievement.unlocked_at >= window_start,
+                User.email.isnot(None),
+            )
+        )
+    )
+    rows = (await db.execute(stmt)).all()
+
+    sent = 0
+    for achievement, user in rows:
+        html = f"""
+        <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
+            <h2 style=\"color: {COLORS['heading']};\">🎉 Reading Milestone Unlocked!</h2>
+            <p>Hi {user.first_name},</p>
+            <p>You just earned <strong>{achievement.badge_name}</strong>.</p>
+            <p>{achievement.badge_description or 'Great work—keep reading!'}</p>
+        </div>
+        """
+        if await send_email(
+            user.email, f"🎉 You earned: {achievement.badge_name}", html
+        ):
+            sent += 1
+    return sent
+
+
+async def _send_hold_expiration_reminder_notification(
+    user: User, item: CatalogItem, expires_at: datetime
+) -> bool:
+    """Send reminder notification that a hold is expiring soon.
+
+    Args:
+        user: User whose hold is expiring
+        item: The item the hold is for
+        expires_at: When the hold expires
+
+    Returns:
+        True if email was sent successfully, False otherwise
+    """
+    subject = "Reminder: Your hold expires soon"
+
+    # Format expiration date nicely
+    expires_date_str = expires_at.strftime("%B %d, %Y")
+    days_until_expiry = (expires_at - datetime.now(timezone.utc)).days
+    if days_until_expiry <= 0:
+        days_message = "today"
+    elif days_until_expiry == 1:
+        days_message = "tomorrow"
+    else:
+        days_message = f"in {days_until_expiry} days"
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Hold Expiration Reminder</h2>
+        <p>Hi {user.first_name},</p>
+        <p>This is a friendly reminder that your hold is expiring <strong>{days_message}</strong>!</p>
+        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <strong style="color: {COLORS['heading']};">{item.title}</strong>
+            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
+        </div>
+        <div style="background-color: #FFF3E0; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #FF9800;">
+            <p style="margin: 0;">
+                <strong style="color: #E65100;">Expiration Date:</strong> {expires_date_str}
+            </p>
+        </div>
+        <p>Please visit the library to pick up your item before it expires.
+           If you're unable to pick it up, you may cancel your hold from your account.</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{settings.frontend_url}/account/holds"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                View My Holds
+            </a>
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name} - Little Schitt Creek Library
+        </p>
+    </div>
+    """
+
+    try:
+        return await send_email(user.email, subject, html_content)
+    except Exception as e:
+        logger.error(
+            f"Failed to send hold expiration reminder email",
+            extra={
+                "user_id": user.id,
+                "item_id": item.id,
+                "error": str(e),
+            },
+            exc_info=True,
+        )
+        return False
+
