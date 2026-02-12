@@ -22,7 +22,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class EntityType(str, Enum, TimestampMixin):
+class EntityType(str, Enum):
     """Types of entities that can have version history."""
     CHECKOUT = "CHECKOUT"
     HOLD = "HOLD"

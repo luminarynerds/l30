@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ContentType(str, Enum, TimestampMixin):
+class ContentType(str, Enum):
     """Types of content in the staff knowledge base."""
     POLICY = "policy"
     PROCEDURE = "procedure"

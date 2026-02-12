@@ -31,7 +31,7 @@ from app.core.database import Base
 # ENUMS
 # =============================================================================
 
-class ScheduleGenerationStatus(str, enum.Enum, TimestampMixin):
+class ScheduleGenerationStatus(str, enum.Enum):
     """Status of a constraint-solver schedule generation run."""
     PENDING = "pending"
     RUNNING = "running"

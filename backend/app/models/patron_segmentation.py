@@ -20,7 +20,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class TagColor(str, Enum, TimestampMixin):
+class TagColor(str, Enum):
     """Pre-defined tag colors for visual distinction."""
     BLUE = "blue"
     GREEN = "green"

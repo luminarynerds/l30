@@ -39,7 +39,7 @@ from ..core.database import Base
 # =============================================================================
 
 
-class NewsletterFrequency(str, Enum, TimestampMixin):
+class NewsletterFrequency(str, Enum):
     """Newsletter delivery frequency options"""
     WEEKLY = "weekly"
     BIWEEKLY = "biweekly"

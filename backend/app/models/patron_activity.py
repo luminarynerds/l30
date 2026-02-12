@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PatronActivityType(str, Enum, TimestampMixin):
+class PatronActivityType(str, Enum):
     """Types of patron activities that can be tracked."""
     checkout = "checkout"
     return_item = "return"

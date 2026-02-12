@@ -34,7 +34,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class FormDifficulty(str, Enum, TimestampMixin):
+class FormDifficulty(str, Enum):
     """Difficulty level for completing a legal form."""
     easy = "easy"
     moderate = "moderate"

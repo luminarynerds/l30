@@ -36,7 +36,7 @@ from pgvector.sqlalchemy import Vector
 from ..core.database import Base
 
 
-class EntityType(str, Enum, TimestampMixin):
+class EntityType(str, Enum):
     """Types of entities that can have embeddings."""
     CATALOG_ITEM_TITLE = "catalog_item_title"
     CATALOG_ITEM_AUTHOR = "catalog_item_author"

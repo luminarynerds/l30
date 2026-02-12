@@ -19,7 +19,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PanicAlertStatus(str, Enum, TimestampMixin):
+class PanicAlertStatus(str, Enum):
     """Status of a panic alert"""
     ACTIVATED = "activated"      # Just triggered
     ACKNOWLEDGED = "acknowledged"  # Responder received notification

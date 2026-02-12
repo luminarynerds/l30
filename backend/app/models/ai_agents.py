@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AgentDepartment(str, enum.Enum, TimestampMixin):
+class AgentDepartment(str, enum.Enum):
     """Library departments."""
     ADMINISTRATION = "Administration"
     YOUTH_SERVICES = "Youth Services"

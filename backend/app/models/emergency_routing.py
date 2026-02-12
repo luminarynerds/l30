@@ -25,7 +25,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class BuildingStatus(str, Enum, TimestampMixin):
+class BuildingStatus(str, Enum):
     """Building operational status."""
     OPEN = "open"                    # Building is open and staffed
     CLOSING = "closing"              # Building closing procedures in progress

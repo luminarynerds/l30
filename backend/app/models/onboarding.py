@@ -31,7 +31,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class OnboardingStatus(str, Enum, TimestampMixin):
+class OnboardingStatus(str, Enum):
     """Overall status of staff onboarding process."""
     pending = "pending"
     in_progress = "in_progress"

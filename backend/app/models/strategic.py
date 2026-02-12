@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PlanStatus(str, enum.Enum, TimestampMixin):
+class PlanStatus(str, enum.Enum):
     """Strategic plan status."""
 
     DRAFT = "draft"
