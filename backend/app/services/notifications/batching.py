@@ -11,7 +11,7 @@ from typing import Dict, Optional
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..core.email import send_email
+from ...core.email import send_email
 
 logger = logging.getLogger(__name__)
 

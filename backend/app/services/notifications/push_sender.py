@@ -9,7 +9,7 @@ from typing import Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..core.config import get_settings
+from ...core.config import get_settings
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
