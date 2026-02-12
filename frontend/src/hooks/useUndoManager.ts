@@ -9,7 +9,7 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 interface UndoAction {
   id: string;
@@ -40,7 +40,7 @@ interface UndoManagerOptions {
  * Hook for managing undo operations
  */
 export function useUndoManager(options: UndoManagerOptions = {}) {
-  const { autoRefreshSeconds = 30, maxHistoryItems = 50 } = options;
+  const { maxHistoryItems = 50 } = options;
 
   const [undoHistory, setUndoHistory] = useState<UndoAction[]>([]);
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
@@ -58,8 +58,8 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
   /**
    * Perform undo for checkout
    */
-  const undoCheckout = useMutation(
-    async (checkoutId: number) => {
+  const undoCheckout = useMutation({
+    mutationFn: async (checkoutId: number) => {
       const response = await fetch(`/api/v1/undo/checkout/${checkoutId}`, {
         method: 'POST',
       });
@@ -68,19 +68,17 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
       }
       return response.json() as Promise<UndoResult>;
     },
-    {
-      onSuccess: (result) => {
-        setShowConfirmation(false);
-        setSelectedAction(null);
-      },
-    }
-  );
+    onSuccess: () => {
+      setShowConfirmation(false);
+      setSelectedAction(null);
+    },
+  });
 
   /**
    * Perform undo for return
    */
-  const undoReturn = useMutation(
-    async (checkoutId: number) => {
+  const undoReturn = useMutation({
+    mutationFn: async (checkoutId: number) => {
       const response = await fetch(`/api/v1/undo/return/${checkoutId}`, {
         method: 'POST',
       });
@@ -88,14 +86,14 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
         throw new Error(await response.text());
       }
       return response.json() as Promise<UndoResult>;
-    }
-  );
+    },
+  });
 
   /**
    * Perform undo for hold
    */
-  const undoHold = useMutation(
-    async (holdId: number) => {
+  const undoHold = useMutation({
+    mutationFn: async (holdId: number) => {
       const response = await fetch(`/api/v1/undo/hold/${holdId}`, {
         method: 'POST',
       });
@@ -103,14 +101,14 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
         throw new Error(await response.text());
       }
       return response.json() as Promise<UndoResult>;
-    }
-  );
+    },
+  });
 
   /**
    * Perform undo for renewal
    */
-  const undoRenewal = useMutation(
-    async (checkoutId: number) => {
+  const undoRenewal = useMutation({
+    mutationFn: async (checkoutId: number) => {
       const response = await fetch(`/api/v1/undo/renewal/${checkoutId}`, {
         method: 'POST',
       });
@@ -118,14 +116,14 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
         throw new Error(await response.text());
       }
       return response.json() as Promise<UndoResult>;
-    }
-  );
+    },
+  });
 
   /**
    * Perform undo for fine payment
    */
-  const undoFinePayment = useMutation(
-    async (fineId: number) => {
+  const undoFinePayment = useMutation({
+    mutationFn: async (fineId: number) => {
       const response = await fetch(`/api/v1/undo/fine/${fineId}/payment`, {
         method: 'POST',
       });
@@ -133,14 +131,14 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
         throw new Error(await response.text());
       }
       return response.json() as Promise<UndoResult>;
-    }
-  );
+    },
+  });
 
   /**
    * Recover a deleted entity
    */
-  const recoverEntity = useMutation(
-    async (entityType: string, entityId: number, reason: string = 'Recovery requested') => {
+  const recoverEntity = useMutation({
+    mutationFn: async ({ entityType, entityId, reason = 'Recovery requested' }: { entityType: string; entityId: number; reason?: string }) => {
       const response = await fetch(`/api/v1/undo/recover/${entityType}/${entityId}?reason=${encodeURIComponent(reason)}`, {
         method: 'POST',
       });
@@ -148,8 +146,8 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
         throw new Error(await response.text());
       }
       return response.json() as Promise<UndoResult>;
-    }
-  );
+    },
+  });
 
   /**
    * Request undo with confirmation if needed

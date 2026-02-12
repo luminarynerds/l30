@@ -9,6 +9,33 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAccessibility } from './useAccessibility';
 
+// Type definitions for Web Speech API
+interface SpeechRecognitionEvent extends Event {
+  readonly resultIndex: number;
+  readonly results: SpeechRecognitionResultList;
+}
+
+interface SpeechRecognitionErrorEvent extends Event {
+  readonly error: string;
+  readonly message: string;
+}
+
+interface SpeechRecognition extends EventTarget {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  maxAlternatives: number;
+
+  onstart: ((this: SpeechRecognition, ev: Event) => void) | null;
+  onend: ((this: SpeechRecognition, ev: Event) => void) | null;
+  onerror: ((this: SpeechRecognition, ev: SpeechRecognitionErrorEvent) => void) | null;
+  onresult: ((this: SpeechRecognition, ev: SpeechRecognitionEvent) => void) | null;
+
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+
 interface VoiceCommand {
   /** Command phrases that trigger this action (lowercase) */
   phrases: string[];
@@ -42,11 +69,23 @@ interface VoiceControlState {
   error: string | null;
 }
 
+// Constructor type for SpeechRecognition
+type SpeechRecognitionConstructor = new () => SpeechRecognition;
+
+// Get browser's SpeechRecognition constructor
+const getBrowserSpeechRecognition = (): SpeechRecognitionConstructor | null => {
+  if (typeof window === 'undefined') return null;
+
+  const win = window as Window & {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  };
+
+  return win.SpeechRecognition || win.webkitSpeechRecognition || null;
+};
+
 // Check for browser support
-const SpeechRecognition =
-  typeof window !== 'undefined'
-    ? (window as unknown).SpeechRecognition || (window as unknown).webkitSpeechRecognition
-    : null;
+const SpeechRecognitionCtor = getBrowserSpeechRecognition();
 
 /**
  * Default navigation commands
@@ -221,12 +260,12 @@ export function useVoiceControl(options: UseVoiceControlOptions = {}) {
 
   const [state, setState] = useState<VoiceControlState>({
     isListening: false,
-    isSupported: !!SpeechRecognition,
+    isSupported: !!SpeechRecognitionCtor,
     lastCommand: null,
     error: null,
   });
 
-  const recognitionRef = useRef<unknown>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
   const commandsRef = useRef<VoiceCommand[]>([...DEFAULT_COMMANDS, ...customCommands]);
 
   // Update commands when custom commands change
@@ -277,10 +316,10 @@ export function useVoiceControl(options: UseVoiceControlOptions = {}) {
    * Start listening for voice commands
    */
   const startListening = useCallback(() => {
-    if (!SpeechRecognition || !enabled) return;
+    if (!SpeechRecognitionCtor || !enabled) return;
 
     try {
-      const recognition = new SpeechRecognition();
+      const recognition = new SpeechRecognitionCtor();
       recognition.continuous = continuous;
       recognition.interimResults = false;
       recognition.lang = language;
@@ -289,13 +328,16 @@ export function useVoiceControl(options: UseVoiceControlOptions = {}) {
         setState((prev) => ({ ...prev, isListening: true, error: null }));
       };
 
-      recognition.onresult = (event: unknown) => {
+      recognition.onresult = (event: SpeechRecognitionEvent) => {
         const last = event.results.length - 1;
-        const transcript = event.results[last][0].transcript;
-        processCommand(transcript);
+        const result = event.results[last];
+        if (result && result[0]) {
+          const transcript = result[0].transcript;
+          processCommand(transcript);
+        }
       };
 
-      recognition.onerror = (event: unknown) => {
+      recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
         const error = new Error(`Speech recognition error: ${event.error}`);
         setState((prev) => ({ ...prev, error: event.error }));
         onError?.(error);

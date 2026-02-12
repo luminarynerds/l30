@@ -139,22 +139,7 @@ export const PATRON_SHORTCUTS: KeyboardShortcut[] = [
 // ==================== Hook ====================
 
 export function usePatronKeyboardShortcuts(config: KeyboardShortcutsConfig): void {
-  const {
-    onFocusSearch,
-    onEscape,
-    onNavigateUp,
-    onNavigateDown,
-    onEnter,
-    onEdit,
-    onBlockToggle,
-    onAddNote,
-    onShowHelp,
-    onQuickCheckout,
-    onRenewAll,
-    onQuickCheckin,
-    onPrintReceipt,
-    enabled = true,
-  } = config
+  const { enabled = true } = config
 
   // Use refs to avoid stale closures
   const configRef = useRef(config)
