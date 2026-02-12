@@ -58,7 +58,7 @@ async def process_room_no_shows() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from . import room_service
+            from ..room_service import room_service
 
             no_shows_processed = await room_service.process_no_shows(db)
             await db.commit()
@@ -84,7 +84,7 @@ async def complete_room_reservations() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from . import room_service
+            from ..room_service import room_service
 
             reservations_completed = await room_service.complete_finished_reservations(
                 db
@@ -113,7 +113,7 @@ async def send_room_reservation_reminders() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from . import room_service
+            from ..room_service import room_service
             from sqlalchemy.orm import joinedload
 
             reminders = await room_service.get_upcoming_reminders(db, hours_ahead=24)
