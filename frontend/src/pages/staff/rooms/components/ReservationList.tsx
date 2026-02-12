@@ -4,7 +4,7 @@
 
 import React from 'react'
 import { AlertTriangle, Calendar, Eye, Loader2 } from 'lucide-react'
-import { StaffReservation } from '../../../api/staff-rooms-api'
+import { StaffReservation } from '../../../../api/staff-rooms-api'
 import { formatDateTime, formatStatus, getStatusColor } from '../utils'
 import { RESERVATION_STATUS_OPTIONS } from '../constants'
 
