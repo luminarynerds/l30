@@ -22,16 +22,15 @@
  * ```
  */
 
-import React, { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import toast from 'react-hot-toast'
 import {
   DestructiveActionConfig,
   UseDestructiveActionReturn,
   UndoableAction,
-  ConfirmationCancelledError,
-  UndoActionError,
 } from '../types/undo-actions'
 import { useNeurodivergentUX } from './useNeurodivergentUX'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 
 export function useDestructiveAction(): UseDestructiveActionReturn {
   const [lastAction, setLastAction] = useState<UndoableAction | null>(null)
@@ -42,8 +41,8 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
   const [confirmConfig, setConfirmConfig] = useState<DestructiveActionConfig | null>(null)
 
-  const { confirmActions, undoEnabled, undoWindowSeconds, shouldConfirm } =
-    useNeurodivergentUX()
+  const { confirmActions, undoEnabled, shouldConfirm } = useNeurodivergentUX()
+  const { undoWindowSeconds } = useUnifiedAccessibility()
 
   const executeDestructive = useCallback(
     async <T,>(
@@ -173,7 +172,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
   )
 
   const executeUndo = useCallback(
-    async (action: UndoableAction, config: DestructiveActionConfig) => {
+    async (_action: UndoableAction, config: DestructiveActionConfig) => {
       setIsLoading(true)
       try {
         if (config.onUndo) {
@@ -198,7 +197,10 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
       return
     }
 
-    await executeUndo(lastAction, {})
+    await executeUndo(lastAction, {
+      title: 'Undo',
+      message: 'Undoing action'
+    })
   }, [lastAction, executeUndo])
 
   const handleConfirm = useCallback(() => {

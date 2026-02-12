@@ -507,11 +507,11 @@ export default function AdminUsersPage(): React.ReactElement {
         setLoading(true)
         setError(null)
         const filters: UserSearchFilters = {
-          search: query || undefined,
-          role: role || undefined,
-          status: status || undefined,
-          sort_by: sortBy || undefined,
-          sort_order: sortBy ? sortOrder : undefined,
+          ...(query && { search: query }),
+          ...(role && { role }),
+          ...(status && { status }),
+          ...(sortBy && { sort_by: sortBy }),
+          ...(sortBy && { sort_order: sortOrder }),
         }
         const result = await searchUsers(token, filters, page, perPage)
         setUsers(result.users)
