@@ -3,7 +3,7 @@ import toast from "react-hot-toast"
 import {
   getPendingReservations, getAllReservations, getReservationDetails,
   approveReservation, cancelReservation, checkInReservation,
-} from "../../api/staff-rooms-api"
+} from "../../../api/staff-rooms-api"
 
 interface UseReservationsOptions {
   token: string | null
