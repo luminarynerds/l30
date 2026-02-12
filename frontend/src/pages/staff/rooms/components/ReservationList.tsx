@@ -1,5 +1,5 @@
 import { Loader2, Calendar, Eye } from "lucide-react"
-import type { Reservation } from "../../../api/staff-rooms-api"
+import type { Reservation } from "../../../../api/staff-rooms-api"
 import { getStatusColor, formatStatus, formatDateTime } from "../constants"
 
 interface ReservationListProps {
