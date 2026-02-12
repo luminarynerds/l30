@@ -66,27 +66,49 @@ report_statuses = (
 
 
 def upgrade() -> None:
-    # Create enum types
-    regulationtype = sa.Enum(*regulation_types, name='regulationtype')
-    requirementstatus = sa.Enum(*requirement_statuses, name='requirementstatus')
-    verificationmethod = sa.Enum(*verification_methods, name='verificationmethod')
-    violationseverity = sa.Enum(*violation_severities, name='violationseverity')
-    violationstatus = sa.Enum(*violation_statuses, name='violationstatus')
-    retentionaction = sa.Enum(*retention_actions, name='retentionaction')
-    incidentseverity = sa.Enum(*incident_severities, name='incidentseverity_comp')
-    incidentstatus = sa.Enum(*incident_statuses, name='incidentstatus_comp')
-    incidentcategory = sa.Enum(*incident_categories, name='incidentcategory')
-    accesstype = sa.Enum(*access_types, name='accesstype')
-    datacategory = sa.Enum(*data_categories, name='datacategory')
-    reporttype = sa.Enum(*report_types, name='comp_reporttype')
-    reportstatus = sa.Enum(*report_statuses, name='comp_reportstatus')
+    # Create enum types - using create_type=True but with manual checkfirst via raw SQL
+    conn = op.get_bind()
 
-    # Create enums in database
-    for enum in [regulationtype, requirementstatus, verificationmethod,
-                 violationseverity, violationstatus, retentionaction,
-                 incidentseverity, incidentstatus, incidentcategory,
-                 accesstype, datacategory, reporttype, reportstatus]:
-        enum.create(op.get_bind(), checkfirst=True)
+    # Create enums using IF NOT EXISTS (PostgreSQL 9.1+)
+    enum_definitions = [
+        ("regulationtype", regulation_types),
+        ("requirementstatus", requirement_statuses),
+        ("verificationmethod", verification_methods),
+        ("violationseverity", violation_severities),
+        ("violationstatus", violation_statuses),
+        ("retentionaction", retention_actions),
+        ("incidentseverity_comp", incident_severities),
+        ("incidentstatus_comp", incident_statuses),
+        ("incidentcategory", incident_categories),
+        ("accesstype", access_types),
+        ("datacategory", data_categories),
+        ("comp_reporttype", report_types),
+        ("comp_reportstatus", report_statuses),
+    ]
+
+    for enum_name, enum_values in enum_definitions:
+        values_str = "', '".join(enum_values)
+        conn.execute(sa.text(
+            f"DO $$ BEGIN "
+            f"CREATE TYPE {enum_name} AS ENUM ('{values_str}'); "
+            f"EXCEPTION WHEN duplicate_object THEN null; "
+            f"END $$;"
+        ))
+
+    # Now define the enum types for use in table definitions (create_type=False since they exist)
+    regulationtype = sa.Enum(*regulation_types, name='regulationtype', create_type=False)
+    requirementstatus = sa.Enum(*requirement_statuses, name='requirementstatus', create_type=False)
+    verificationmethod = sa.Enum(*verification_methods, name='verificationmethod', create_type=False)
+    violationseverity = sa.Enum(*violation_severities, name='violationseverity', create_type=False)
+    violationstatus = sa.Enum(*violation_statuses, name='violationstatus', create_type=False)
+    retentionaction = sa.Enum(*retention_actions, name='retentionaction', create_type=False)
+    incidentseverity = sa.Enum(*incident_severities, name='incidentseverity_comp', create_type=False)
+    incidentstatus = sa.Enum(*incident_statuses, name='incidentstatus_comp', create_type=False)
+    incidentcategory = sa.Enum(*incident_categories, name='incidentcategory', create_type=False)
+    accesstype = sa.Enum(*access_types, name='accesstype', create_type=False)
+    datacategory = sa.Enum(*data_categories, name='datacategory', create_type=False)
+    reporttype = sa.Enum(*report_types, name='comp_reporttype', create_type=False)
+    reportstatus = sa.Enum(*report_statuses, name='comp_reportstatus', create_type=False)
 
     # 1. compliance_requirements
     op.create_table(
