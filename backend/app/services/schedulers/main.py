@@ -1,0 +1,544 @@
+"""Main scheduler initialization and job registration.
+
+This module sets up the APScheduler scheduler and registers all jobs from the
+specialized job modules. It maintains backward compatibility by exposing the same
+public interface as the original scheduler_service module.
+"""
+
+from typing import Optional
+
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
+from apscheduler.triggers.cron import CronTrigger
+
+from ..core.config import get_settings
+from ..core.database import engine
+from ..core.logging import get_logger
+from ..unified_scheduler import (
+    ScheduleType,
+    SchedulingService,
+    get_scheduling_service,
+    set_scheduling_service,
+)
+
+# Import all job modules
+from .billing_jobs import (
+    generate_monthly_consortium_billing,
+    generate_quarterly_consortium_billing,
+    mark_overdue_consortium_invoices,
+    send_consortium_payment_reminders,
+)
+from .circulation_jobs import (
+    calculate_daily_overdue_fines,
+    expire_old_holds,
+    send_overdue_notifications,
+)
+from .notification_jobs import (
+    send_hold_expiration_reminders,
+    send_smart_automated_communications,
+    send_homebound_delivery_reminders,
+    send_homebound_feedback_requests,
+    send_database_renewal_notifications,
+)
+from .room_jobs import (
+    process_room_no_shows,
+    complete_room_reservations,
+    send_room_reservation_reminders,
+)
+from .patron_lifecycle_jobs import (
+    process_expired_suspensions,
+    process_child_to_adult_transitions,
+    process_expired_institutional_cards_job,
+)
+from .outreach_jobs import (
+    process_outreach_overdue_checkouts,
+    send_outreach_visit_reminders,
+    send_outreach_deposit_warnings,
+    aggregate_outreach_statistics,
+)
+from .maintenance_jobs import (
+    process_failed_job_retries,
+    cleanup_job_logs,
+    refresh_caches,
+)
+from .retention_jobs import (
+    run_data_retention_jobs,
+)
+from .misc_jobs import (
+    renew_annual_closures,
+    send_daily_operational_alerts,
+    process_eod_auto_logouts,
+    check_certificate_expiration,
+    update_database_subscription_statuses,
+)
+
+settings = get_settings()
+logger = get_logger(__name__)
+
+# Global scheduler instance
+scheduler: Optional[AsyncIOScheduler] = None
+unified_scheduling_service: Optional[SchedulingService] = None
+
+
+def init_scheduler() -> None:
+    """Initialize and start the background job scheduler.
+
+    Supports two job store modes:
+    - memory: Default, jobs lost on restart (suitable for development)
+    - sqlalchemy: Persistent storage, survives restarts (recommended for production)
+
+    Configure via SCHEDULER_JOB_STORE environment variable.
+
+    Also initializes the unified scheduling service for job registry and metrics.
+    """
+    global scheduler, unified_scheduling_service
+
+    if not settings.scheduler_enabled:
+        logger.info("Scheduler is disabled via configuration")
+        return
+
+    # Initialize the unified scheduling service
+    unified_scheduling_service = SchedulingService()
+    set_scheduling_service(unified_scheduling_service)
+    logger.info("Initialized unified scheduling service")
+
+    # Configure job stores based on settings
+    jobstores = {}
+    if settings.scheduler_job_store == "sqlalchemy" and engine is not None:
+        try:
+            # Use synchronous URL for APScheduler job store
+            # APScheduler's SQLAlchemyJobStore doesn't support async
+            sync_url = settings.database_url.replace(
+                "postgresql+asyncpg://", "postgresql://"
+            ).replace("sqlite+aiosqlite://", "sqlite://")
+            jobstores["default"] = SQLAlchemyJobStore(
+                url=sync_url,
+                tablename="apscheduler_jobs",
+            )
+            logger.info("Using SQLAlchemy job store for persistent job tracking")
+        except Exception as e:
+            logger.warning(
+                f"Failed to initialize SQLAlchemy job store, falling back to memory: {e}"
+            )
+
+    scheduler = AsyncIOScheduler(
+        timezone=settings.scheduler_timezone,
+        jobstores=jobstores if jobstores else None,
+    )
+
+    # Set scheduler in unified service for job registration
+    unified_scheduling_service.scheduler = scheduler
+
+    def _add_job_to_unified(
+        func,
+        trigger,
+        job_id,
+        job_type,
+        name,
+        misfire_grace_time=3600,
+    ):
+        """Add job to both native and unified scheduler."""
+        scheduler.add_job(
+            func,
+            trigger,
+            id=job_id,
+            name=name,
+            replace_existing=True,
+            misfire_grace_time=misfire_grace_time,
+        )
+        # Also register with unified scheduler for metrics and management
+        try:
+            unified_scheduling_service.add_job(
+                func,
+                trigger,
+                job_id,
+                job_type,
+                name,
+                misfire_grace_time=misfire_grace_time,
+            )
+        except Exception as e:
+            logger.warning(f"Failed to register job {job_id} with unified scheduler: {e}")
+
+    # === CIRCULATION JOBS ===
+
+    # Daily fine calculation at 2 AM
+    _add_job_to_unified(
+        calculate_daily_overdue_fines,
+        CronTrigger(hour=2, minute=0),
+        "daily_fine_calculation",
+        ScheduleType.FINE_CALCULATION,
+        "Daily Overdue Fine Calculation",
+        misfire_grace_time=3600,
+    )
+
+    # Hourly hold expiration check (at the top of each hour)
+    _add_job_to_unified(
+        expire_old_holds,
+        CronTrigger(minute=0),
+        "hourly_hold_expiration",
+        ScheduleType.HOLD_EXPIRATION,
+        "Hourly Hold Expiration Check",
+        misfire_grace_time=1800,
+    )
+
+    # Daily overdue notifications at 6 AM
+    _add_job_to_unified(
+        send_overdue_notifications,
+        CronTrigger(hour=6, minute=0),
+        "daily_overdue_notifications",
+        ScheduleType.OVERDUE_NOTIFICATIONS,
+        "Daily Overdue Notifications",
+        misfire_grace_time=3600,
+    )
+
+    # === RETENTION JOBS ===
+
+    # Daily data retention job at 3 AM
+    scheduler.add_job(
+        run_data_retention_jobs,
+        CronTrigger(hour=3, minute=0),
+        id="daily_data_retention",
+        name="Daily Data Retention Cleanup",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # === ROOM JOBS ===
+
+    # Room reservation no-show processing (every 5 minutes)
+    scheduler.add_job(
+        process_room_no_shows,
+        CronTrigger(minute="*/5"),
+        id="room_no_show_processing",
+        name="Room No-Show Processing",
+        replace_existing=True,
+        misfire_grace_time=300,
+    )
+
+    # Room reservation completion (every 15 minutes)
+    scheduler.add_job(
+        complete_room_reservations,
+        CronTrigger(minute="*/15"),
+        id="room_reservation_completion",
+        name="Room Reservation Completion",
+        replace_existing=True,
+        misfire_grace_time=600,
+    )
+
+    # Room reservation reminders at 7 AM
+    scheduler.add_job(
+        send_room_reservation_reminders,
+        CronTrigger(hour=7, minute=0),
+        id="room_reservation_reminders",
+        name="Room Reservation Reminders",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # === MISC JOBS ===
+
+    # Daily operational alerts for staff at 7 AM (after room reservation reminders)
+    scheduler.add_job(
+        send_daily_operational_alerts,
+        CronTrigger(hour=7, minute=5),
+        id="daily_operational_alerts",
+        name="Daily Operational Alerts for Staff",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Annual closure renewal on January 1st at 1 AM
+    scheduler.add_job(
+        renew_annual_closures,
+        CronTrigger(month=1, day=1, hour=1, minute=0),
+        id="annual_closure_renewal",
+        name="Annual Closure Renewal",
+        replace_existing=True,
+        misfire_grace_time=86400,
+    )
+
+    # === PATRON LIFECYCLE JOBS ===
+
+    # Child-to-adult account transitions at 4 AM
+    scheduler.add_job(
+        process_child_to_adult_transitions,
+        CronTrigger(hour=4, minute=0),
+        id="child_to_adult_transitions",
+        name="Child to Adult Account Transitions",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Expired suspension processing (every hour at :30)
+    scheduler.add_job(
+        process_expired_suspensions,
+        CronTrigger(minute=30),
+        id="expired_suspension_processing",
+        name="Expired Suspension Processing",
+        replace_existing=True,
+        misfire_grace_time=1800,
+    )
+
+    # SSL/TLS certificate expiration check at 6 AM
+    scheduler.add_job(
+        check_certificate_expiration,
+        CronTrigger(hour=6, minute=30),
+        id="certificate_expiration_check",
+        name="SSL Certificate Expiration Check",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Database subscription status update at 1 AM
+    scheduler.add_job(
+        update_database_subscription_statuses,
+        CronTrigger(hour=1, minute=0),
+        id="database_subscription_status_update",
+        name="Database Subscription Status Update",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # === NOTIFICATION JOBS ===
+
+    # Database subscription renewal notifications at 8 AM
+    scheduler.add_job(
+        send_database_renewal_notifications,
+        CronTrigger(hour=8, minute=0),
+        id="database_renewal_notifications",
+        name="Database Subscription Renewal Notifications",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Homebound delivery reminders at 8 AM (day before deliveries)
+    scheduler.add_job(
+        send_homebound_delivery_reminders,
+        CronTrigger(hour=8, minute=0),
+        id="homebound_delivery_reminders",
+        name="Homebound Delivery Reminders",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Hold expiration reminders at 8 AM (2 days before expiry)
+    scheduler.add_job(
+        send_hold_expiration_reminders,
+        CronTrigger(hour=8, minute=0),
+        id="hold_expiration_reminders",
+        name="Hold Expiration Reminders",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Smart automated patron communications at 9 AM
+    scheduler.add_job(
+        send_smart_automated_communications,
+        CronTrigger(hour=9, minute=0),
+        id="smart_automated_communications",
+        name="Smart Automated Patron Communications",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Homebound feedback requests at 10 AM (for deliveries completed 24+ hours ago)
+    scheduler.add_job(
+        send_homebound_feedback_requests,
+        CronTrigger(hour=10, minute=0),
+        id="homebound_feedback_requests",
+        name="Homebound Feedback Requests",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # === OUTREACH JOBS ===
+
+    # Outreach: Overdue bulk checkout notifications at 8 AM
+    scheduler.add_job(
+        process_outreach_overdue_checkouts,
+        CronTrigger(hour=8, minute=0),
+        id="outreach_overdue_checkouts",
+        name="Outreach Overdue Bulk Checkout Notifications",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Outreach: Visit reminders at 9 AM
+    scheduler.add_job(
+        send_outreach_visit_reminders,
+        CronTrigger(hour=9, minute=0),
+        id="outreach_visit_reminders",
+        name="Outreach Visit Reminders",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Outreach: Deposit expiry warnings at 10 AM
+    scheduler.add_job(
+        send_outreach_deposit_warnings,
+        CronTrigger(hour=10, minute=0),
+        id="outreach_deposit_warnings",
+        name="Outreach Deposit Expiry Warnings",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Outreach: Monthly statistics aggregation on 1st of month at 5 AM
+    scheduler.add_job(
+        aggregate_outreach_statistics,
+        CronTrigger(day=1, hour=5, minute=0),
+        id="outreach_monthly_statistics",
+        name="Outreach Monthly Statistics Aggregation",
+        replace_existing=True,
+        misfire_grace_time=86400,
+    )
+
+    # Outreach: Process expired institutional cards daily at 5:30 AM
+    scheduler.add_job(
+        process_expired_institutional_cards_job,
+        CronTrigger(hour=5, minute=30),
+        id="outreach_expired_cards",
+        name="Outreach Expired Institutional Cards Processing",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # === MAINTENANCE JOBS ===
+
+    # Failed job retry processing (every 10 minutes)
+    if settings.scheduler_retry_enabled:
+        scheduler.add_job(
+            process_failed_job_retries,
+            CronTrigger(minute="*/10"),
+            id="failed_job_retries",
+            name="Failed Job Retry Processing",
+            replace_existing=True,
+            misfire_grace_time=600,
+        )
+
+    # Job log cleanup at 4 AM
+    scheduler.add_job(
+        cleanup_job_logs,
+        CronTrigger(hour=4, minute=0),
+        id="job_log_cleanup",
+        name="Job Log Cleanup",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Cache refresh job (configurable interval, default 30 minutes)
+    if settings.cache_warming_enabled:
+        scheduler.add_job(
+            refresh_caches,
+            CronTrigger(minute=f"*/{settings.cache_refresh_interval_minutes}"),
+            id="cache_refresh",
+            name="Cache Refresh",
+            replace_existing=True,
+            misfire_grace_time=300,
+        )
+
+    # === BILLING JOBS ===
+
+    # Monthly billing generation at 1st of month, midnight
+    scheduler.add_job(
+        generate_monthly_consortium_billing,
+        CronTrigger(day=1, hour=0, minute=0),
+        id="generate_monthly_consortium_billing",
+        name="Generate Monthly Consortium Billing",
+        replace_existing=True,
+        misfire_grace_time=86400,
+    )
+
+    # Quarterly billing generation (1st, 4th, 7th, 10th month at midnight)
+    scheduler.add_job(
+        generate_quarterly_consortium_billing,
+        CronTrigger(month="1,4,7,10", day=1, hour=0, minute=0),
+        id="generate_quarterly_consortium_billing",
+        name="Generate Quarterly Consortium Billing",
+        replace_existing=True,
+        misfire_grace_time=86400,
+    )
+
+    # Mark overdue consortium invoices daily at 1 AM
+    scheduler.add_job(
+        mark_overdue_consortium_invoices,
+        CronTrigger(hour=1, minute=0),
+        id="mark_overdue_consortium_invoices",
+        name="Mark Overdue Consortium Invoices",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Send consortium payment reminders every Friday at 9 AM
+    scheduler.add_job(
+        send_consortium_payment_reminders,
+        CronTrigger(day_of_week=4, hour=9, minute=0),
+        id="send_consortium_payment_reminders",
+        name="Send Consortium Payment Reminders",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # === MISC JOBS (CONTINUED) ===
+
+    # End-of-Day auto-logout processing (every minute)
+    scheduler.add_job(
+        process_eod_auto_logouts,
+        CronTrigger(minute="*"),
+        id="eod_auto_logout_processing",
+        name="End-of-Day Auto-Logout Processing",
+        replace_existing=True,
+        misfire_grace_time=60,
+    )
+
+    # Compliance deadline check at 8 AM
+    from ..compliance_deadline_scheduler import check_compliance_deadlines
+    scheduler.add_job(
+        check_compliance_deadlines,
+        CronTrigger(hour=8, minute=0),
+        id="compliance_deadline_check",
+        name="Compliance Deadline Check",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Compliance escalation check (every Monday at 9 AM)
+    from ..compliance_deadline_scheduler import escalate_overdue_compliance_items
+    scheduler.add_job(
+        escalate_overdue_compliance_items,
+        CronTrigger(day_of_week=0, hour=9, minute=0),
+        id="compliance_escalation_check",
+        name="Compliance Escalation Check",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Initialize tech booking scheduled jobs
+    from ..tech_booking_scheduler import initialize_tech_booking_jobs
+    initialize_tech_booking_jobs(scheduler)
+
+    scheduler.start()
+    logger.info(
+        "Background job scheduler started",
+        extra={
+            "timezone": settings.scheduler_timezone,
+            "job_store": settings.scheduler_job_store,
+            "retry_enabled": settings.scheduler_retry_enabled,
+            "total_jobs": len(scheduler.get_jobs()),
+        },
+    )
+
+
+def shutdown_scheduler() -> None:
+    """Gracefully shutdown the background job scheduler."""
+    global scheduler
+
+    if scheduler and scheduler.running:
+        scheduler.shutdown(wait=True)
+        logger.info("Background job scheduler shut down")
+        scheduler = None
+
+
+def get_scheduler() -> Optional[AsyncIOScheduler]:
+    """Get the current scheduler instance (for testing/monitoring)."""
+    return scheduler

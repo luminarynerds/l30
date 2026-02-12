@@ -520,7 +520,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                           }}
                           className="flex items-center gap-1 px-2 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded"
                         >
-                          Edit
+                          <Edit2 className="w-3 h-3" /> Edit
                         </button>
                       </div>
                     </div>
