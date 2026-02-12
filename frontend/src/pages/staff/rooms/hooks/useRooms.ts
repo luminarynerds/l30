@@ -13,7 +13,7 @@ import {
   type StaffRoom,
   type StaffRoomCreate,
   type StaffRoomUpdate,
-} from '../../../api/staff-rooms-api'
+} from '../../../../api/staff-rooms-api'
 import { RoomFilterOptions } from '../types'
 
 interface UseRoomsOptions {
