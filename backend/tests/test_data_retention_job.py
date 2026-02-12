@@ -44,7 +44,7 @@ class TestDeletionRequestAcceptance:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that deletion request is properly recorded"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -80,7 +80,7 @@ class TestDeletionRequestAcceptance:
 
         with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
-            from app.services.scheduler_service import process_deletion_requests
+            from app.services.schedulers import process_deletion_requests
             await process_deletion_requests()
 
             # Verify email was called
@@ -100,7 +100,7 @@ class TestDeletionRequestAcceptance:
 
         with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
-            from app.services.scheduler_service import process_deletion_requests
+            from app.services.schedulers import process_deletion_requests
             await process_deletion_requests()
 
             if mock_email.called:
@@ -117,7 +117,7 @@ class TestGracePeriodEnforcement:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that account remains active during 30-day grace period"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -141,7 +141,7 @@ class TestGracePeriodEnforcement:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that deletion proceeds when grace period expires"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -181,7 +181,7 @@ class TestGracePeriodEnforcement:
         test_patron.deletion_scheduled_for = None
         await test_db.commit()
 
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
         with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
             await process_deletion_requests()
 
@@ -200,7 +200,7 @@ class TestPIIAnonymization:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that email address is anonymized"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         original_email = test_patron.email
         now = datetime.now(timezone.utc)
@@ -227,7 +227,7 @@ class TestPIIAnonymization:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that name fields are anonymized"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -253,7 +253,7 @@ class TestPIIAnonymization:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that phone and address are anonymized"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         test_patron.phone = "555-1234"
         test_patron.address = "123 Main St"
@@ -285,7 +285,7 @@ class TestReadingHistoryPurging:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that checkout history is removed or anonymized"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         # Create checkout history
         now = datetime.now(timezone.utc)
@@ -323,7 +323,7 @@ class TestReadingHistoryPurging:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that hold history is removed or anonymized"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -364,7 +364,7 @@ class TestFineRecordHandling:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that fine records are archived rather than deleted"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -403,7 +403,7 @@ class TestFineRecordHandling:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that accounts with unpaid fines may be restricted from deletion"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -442,7 +442,7 @@ class TestComplianceLogging:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that deletion events are logged for compliance audit"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -462,7 +462,7 @@ class TestComplianceLogging:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that PII anonymization is logged"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -488,7 +488,7 @@ class TestErrorHandlingAndRollback:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that transaction rolls back if deletion fails mid-process"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
         original_email = test_patron.email
@@ -516,7 +516,7 @@ class TestErrorHandlingAndRollback:
     @pytest.mark.asyncio
     async def test_missing_user_handled_gracefully(self, test_db: AsyncSession):
         """Test that deletion of non-existent user is handled"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -532,7 +532,7 @@ class TestErrorHandlingAndRollback:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that concurrent deletion requests are handled safely"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
