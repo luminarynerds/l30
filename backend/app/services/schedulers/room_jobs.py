@@ -58,9 +58,9 @@ async def process_room_no_shows() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from ..room_service import room_service
+            from ..room_service import process_no_shows
 
-            no_shows_processed = await room_service.process_no_shows(db)
+            no_shows_processed = await process_no_shows(db)
             await db.commit()
 
         logger.info(
@@ -84,11 +84,9 @@ async def complete_room_reservations() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from ..room_service import room_service
+            from ..room_service import complete_finished_reservations
 
-            reservations_completed = await room_service.complete_finished_reservations(
-                db
-            )
+            reservations_completed = await complete_finished_reservations(db)
             await db.commit()
 
         logger.info(
@@ -113,10 +111,10 @@ async def send_room_reservation_reminders() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from ..room_service import room_service
+            from ..room_service import get_upcoming_reminders, send_reservation_reminder
             from sqlalchemy.orm import joinedload
 
-            reminders = await room_service.get_upcoming_reminders(db, hours_ahead=24)
+            reminders = await get_upcoming_reminders(db, hours_ahead=24)
 
             for reservation in reminders:
                 try:
@@ -137,9 +135,7 @@ async def send_room_reservation_reminders() -> None:
                         patron = patron_result.scalar_one_or_none()
 
                     # Send reminder
-                    success = await room_service.send_reservation_reminder(
-                        reservation, room, patron
-                    )
+                    success = await send_reservation_reminder(reservation, room, patron)
 
                     if success:
                         reservation.reminder_sent_at = datetime.now(timezone.utc)

@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useContext } from 'react';
-import { AccessibilityContext } from '../context/AccessibilityContext';
+import { UnifiedAccessibilityContext } from '../context/UnifiedAccessibilityContext';
 import type {
   UpdateSetting,
   AccessibilityContextType,
@@ -42,7 +42,7 @@ export function useAccessibility(): AccessibilityContextType &
   AccessibilitySettings & {
     announceToScreenReader: (message: string) => void;
   } {
-  const context = useContext(AccessibilityContext);
+  const context = useContext(UnifiedAccessibilityContext);
 
   if (!context) {
     throw new Error(
