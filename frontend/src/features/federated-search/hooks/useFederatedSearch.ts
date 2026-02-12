@@ -7,14 +7,15 @@
 
 import { useCallback, useState, useRef, useEffect } from 'react'
 import { useQuery, UseQueryResult } from '@tanstack/react-query'
-import * as api from '../api/federatedSearchApi'
+import * as api from '../services/federatedSearchApi'
 import type {
   FederatedSearchQuery,
   FederatedSearchResponse,
   FederatedSearchState,
-  SourceSearchStatus,
   FederatedSearchError,
   SearchSource,
+  FederatedSearchResult,
+  ResultAttribution,
 } from '../types/federated-search.types'
 
 // ==================== Types ====================
@@ -108,8 +109,8 @@ export function useFederatedSearch(options: UseFederatedSearchOptions = {}): Use
 
   // Create query key for caching
   const queryKey = currentQuery
-    ? ['federatedSearch', currentQuery.q, currentQuery.sources, currentQuery.filters, currentQuery.page]
-    : null
+    ? (['federatedSearch', currentQuery.q, currentQuery.sources, currentQuery.filters, currentQuery.page] as const)
+    : (['federatedSearch'] as const)
 
   // React Query hook for fetching
   const queryResult = useQuery<FederatedSearchResponse, FederatedSearchError>({
@@ -135,11 +136,11 @@ export function useFederatedSearch(options: UseFederatedSearchOptions = {}): Use
           results: response.results,
           total: response.total,
           page: response.page,
-          sourceStatus: response.queriedSources.map(source => ({
+          sourceStatus: response.queriedSources.map((source: SearchSource) => ({
             source,
             status: 'success' as const,
-            resultCount: response.results.filter(r =>
-              r.attribution.some(attr => attr.source === source)
+            resultCount: response.results.filter((r: FederatedSearchResult) =>
+              r.attribution.some((attr: ResultAttribution) => attr.source === source)
             ).length,
             timeMs: response.executionTimeMs,
           })),
@@ -184,12 +185,12 @@ export function useFederatedSearch(options: UseFederatedSearchOptions = {}): Use
 
       setCurrentQuery(fullQuery)
       // Query will be executed automatically via React Query
-      return new Promise((resolve, reject) => {
+      return new Promise<FederatedSearchResponse>((resolve, reject) => {
         // Wait for query to complete
         const checkQuery = setInterval(() => {
           if (queryResult.status === 'success' && queryResult.data) {
             clearInterval(checkQuery)
-            resolve(queryResult.data)
+            resolve(queryResult.data as FederatedSearchResponse)
           } else if (queryResult.status === 'error') {
             clearInterval(checkQuery)
             reject(queryResult.error)
@@ -245,7 +246,7 @@ export function useFederatedSearch(options: UseFederatedSearchOptions = {}): Use
 
       const updatedQuery: FederatedSearchQuery = {
         ...currentQuery,
-        filters,
+        ...(filters !== undefined && { filters }),
         page: 1, // Reset to first page when filters change
       }
 
@@ -284,7 +285,7 @@ export function useFederatedSearch(options: UseFederatedSearchOptions = {}): Use
 
   return {
     state,
-    query: queryResult,
+    query: queryResult as UseQueryResult<FederatedSearchResponse, FederatedSearchError>,
     search,
     cancel,
     clear,

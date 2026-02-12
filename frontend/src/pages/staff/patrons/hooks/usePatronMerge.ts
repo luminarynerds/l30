@@ -13,6 +13,7 @@ import {
   MergePreview,
   MergeHistoryResponse,
   MergeAuditDetails,
+  MergeRequest,
 } from "../../../../api/staff-api"
 import toast from "react-hot-toast"
 
@@ -52,6 +53,7 @@ export function usePatronMerge(): UsPatronMergeReturn {
   const [showDuplicatesModal, setShowDuplicatesModal] = useState(false)
   const [duplicates, setDuplicates] = useState<DuplicatePatron[]>([])
   const [isLoadingDuplicates, setIsLoadingDuplicates] = useState(false)
+  const [primaryPatronId, setPrimaryPatronId] = useState<number | null>(null)
   const [selectedDuplicate, setSelectedDuplicate] = useState<DuplicatePatron | null>(null)
   const [showMergePreviewModal, setShowMergePreviewModal] = useState(false)
   const [mergePreview, setMergePreview] = useState<MergePreview | null>(null)
@@ -72,8 +74,9 @@ export function usePatronMerge(): UsPatronMergeReturn {
   const handleFindDuplicates = useCallback(async (token: string, patronId: number) => {
     setIsLoadingDuplicates(true)
     try {
-      const dups = await findDuplicatePatrons(token, patronId)
-      setDuplicates(dups)
+      const response = await findDuplicatePatrons(token, patronId)
+      setDuplicates(response.duplicates)
+      setPrimaryPatronId(response.patron_id)
       setShowDuplicatesModal(true)
     } catch (_err) {
       toast.error("Failed to find duplicate patrons")
@@ -84,9 +87,14 @@ export function usePatronMerge(): UsPatronMergeReturn {
 
   const handleSelectDuplicateForMerge = useCallback(
     async (token: string, duplicate: DuplicatePatron) => {
+      if (!primaryPatronId) return
       setIsLoadingMergePreview(true)
       try {
-        const preview = await previewPatronMerge(token, duplicate.id)
+        const request: MergeRequest = {
+          primary_patron_id: primaryPatronId,
+          secondary_patron_id: duplicate.id,
+        }
+        const preview = await previewPatronMerge(token, request)
         setMergePreview(preview)
         setSelectedDuplicate(duplicate)
         setShowMergePreviewModal(true)
@@ -96,13 +104,18 @@ export function usePatronMerge(): UsPatronMergeReturn {
         setIsLoadingMergePreview(false)
       }
     },
-    []
+    [primaryPatronId]
   )
 
   const handleExecuteMerge = useCallback(async (token: string, primaryId: number, duplicateId: number) => {
     setIsMerging(true)
     try {
-      await mergePatronRecords(token, primaryId, duplicateId, mergeOptions)
+      const request: MergeRequest = {
+        primary_patron_id: primaryId,
+        secondary_patron_id: duplicateId,
+        ...mergeOptions,
+      }
+      await mergePatronRecords(token, request)
       toast.success("Patrons merged successfully")
       setShowMergePreviewModal(false)
       setShowDuplicatesModal(false)
