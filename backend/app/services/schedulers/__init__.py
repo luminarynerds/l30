@@ -45,9 +45,6 @@ from .circulation_jobs import (
 from .notification_jobs import (
     send_hold_expiration_reminders,
     send_smart_automated_communications,
-    send_homebound_delivery_reminders,
-    send_homebound_feedback_requests,
-    send_database_renewal_notifications,
 )
 
 from .room_jobs import (
@@ -59,7 +56,9 @@ from .room_jobs import (
 from .patron_lifecycle_jobs import (
     process_expired_suspensions,
     process_child_to_adult_transitions,
-    process_expired_institutional_cards_job,
+    send_homebound_delivery_reminders,
+    send_homebound_feedback_requests,
+    # process_expired_institutional_cards_job,  # TODO: Function does not exist yet
 )
 
 from .outreach_jobs import (
