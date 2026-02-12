@@ -5,7 +5,7 @@ import {
   getRoomUtilizationReport,
   getPopularTimesReport,
   getNoShowReport,
-} from "../../../api/staff-rooms-api"
+} from "../../../../api/staff-rooms-api"
 
 interface UseRoomStatsOptions {
   token: string | null
