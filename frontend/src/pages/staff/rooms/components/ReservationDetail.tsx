@@ -6,7 +6,7 @@ import React from 'react'
 import {
   DoorOpen, Clock, Users, FileText, Loader2, Check, X, LogIn, XCircle,
 } from 'lucide-react'
-import { StaffReservationDetail } from '../../../api/staff-rooms-api'
+import { StaffReservationDetail } from '../../../../api/staff-rooms-api'
 import { formatDateTime, formatStatus, getStatusColor } from '../utils'
 
 interface ReservationDetailProps {

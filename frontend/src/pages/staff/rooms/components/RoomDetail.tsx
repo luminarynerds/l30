@@ -97,7 +97,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
                 type="number"
                 value={formData.capacity}
                 onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, capacity: parseInt(e.target.value) || 1 }))
+                  setFormData((prev: StaffRoomCreate) => ({ ...prev, capacity: parseInt(e.target.value) || 1 }))
                 }
                 min={1}
                 max={500}
@@ -113,7 +113,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="text"
                 value={formData.location}
-                onChange={(e) => setFormData((prev) => ({ ...prev, location: e.target.value }))}
+                onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, location: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., Main Floor, West Wing"
               />
@@ -126,7 +126,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="text"
                 value={formData.building}
-                onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))}
+                onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, building: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., Main Library"
               />
@@ -139,7 +139,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="text"
                 value={formData.floor}
-                onChange={(e) => setFormData((prev) => ({ ...prev, floor: e.target.value }))}
+                onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, floor: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., 2nd Floor"
               />
@@ -153,7 +153,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
             </label>
             <textarea
               value={formData.description}
-              onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
+              onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, description: e.target.value }))}
               rows={3}
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder="Describe the room and its features..."
@@ -200,7 +200,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
                   type="number"
                   value={formData.max_booking_hours}
                   onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, max_booking_hours: parseInt(e.target.value) || 2 }))
+                    setFormData((prev: StaffRoomCreate) => ({ ...prev, max_booking_hours: parseInt(e.target.value) || 2 }))
                   }
                   min={1}
                   max={24}
@@ -216,7 +216,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
                   type="number"
                   value={formData.advance_booking_days}
                   onChange={(e) =>
-                    setFormData((prev) => ({
+                    setFormData((prev: StaffRoomCreate) => ({
                       ...prev,
                       advance_booking_days: parseInt(e.target.value) || 14,
                     }))
@@ -235,7 +235,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
                   type="number"
                   value={formData.min_notice_hours}
                   onChange={(e) =>
-                    setFormData((prev) => ({
+                    setFormData((prev: StaffRoomCreate) => ({
                       ...prev,
                       min_notice_hours: parseInt(e.target.value) || 1,
                     }))
@@ -255,7 +255,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
                 type="checkbox"
                 checked={formData.requires_approval}
                 onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, requires_approval: e.target.checked }))
+                  setFormData((prev: StaffRoomCreate) => ({ ...prev, requires_approval: e.target.checked }))
                 }
                 className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
               />
@@ -266,7 +266,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="checkbox"
                 checked={formData.is_active}
-                onChange={(e) => setFormData((prev) => ({ ...prev, is_active: e.target.checked }))}
+                onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, is_active: e.target.checked }))}
                 className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">Active</span>

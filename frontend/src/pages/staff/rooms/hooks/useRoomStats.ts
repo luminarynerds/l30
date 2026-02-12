@@ -10,7 +10,7 @@ import {
   type StaffRoom,
   type StaffReservation,
 } from '../../../../api/staff-rooms-api'
-import { RoomStats } from '../types'
+import { RoomStats, RoomUtilizationReport, PopularTimesReport, NoShowReport } from '../types'
 import { useMemo } from 'react'
 
 interface UseRoomStatsOptions {

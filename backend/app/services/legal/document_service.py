@@ -169,7 +169,7 @@ async def update_form(
     updated_by_id: Optional[int] = None
 ) -> LegalForm:
     """Update an existing legal form."""
-    from . import _log_content_change  # Import logging function
+    from ._utils import log_content_change
 
     form = await get_form_by_id(db, form_id)
     if not form:
@@ -189,7 +189,7 @@ async def update_form(
     await db.refresh(form)
 
     # Log update
-    await _log_content_change(
+    await log_content_change(
         db, "form", form.id, "update",
         {"old": old_values, "new": form_data},
         updated_by_id
@@ -448,7 +448,7 @@ async def create_guide(
     created_by_id: Optional[int] = None
 ) -> LegalGuide:
     """Create a new legal guide."""
-    from . import _log_content_change  # Import logging function
+    from ._utils import log_content_change
 
     guide = LegalGuide(**guide_data, created_by_id=created_by_id)
     db.add(guide)
@@ -456,7 +456,7 @@ async def create_guide(
     await db.refresh(guide)
 
     # Log creation
-    await _log_content_change(db, "guide", guide.id, "create", None, created_by_id)
+    await log_content_change(db, "guide", guide.id, "create", None, created_by_id)
 
     return guide
 
@@ -468,7 +468,7 @@ async def update_guide(
     updated_by_id: Optional[int] = None
 ) -> LegalGuide:
     """Update an existing legal guide."""
-    from . import _log_content_change  # Import logging function
+    from ._utils import log_content_change
 
     guide = await get_guide_by_id(db, guide_id)
     if not guide:
@@ -485,7 +485,7 @@ async def update_guide(
     await db.refresh(guide)
 
     # Log update
-    await _log_content_change(db, "guide", guide.id, "update", guide_data, updated_by_id)
+    await log_content_change(db, "guide", guide.id, "update", guide_data, updated_by_id)
 
     return guide
 
@@ -497,7 +497,7 @@ async def publish_guide(
 ) -> LegalGuide:
     """Publish a legal guide."""
     from datetime import datetime, timezone
-    from . import _log_content_change  # Import logging function
+    from ._utils import log_content_change
 
     guide = await get_guide_by_id(db, guide_id)
     if not guide:
@@ -512,7 +512,7 @@ async def publish_guide(
     await db.refresh(guide)
 
     # Log publish
-    await _log_content_change(db, "guide", guide.id, "publish", None, published_by_id)
+    await log_content_change(db, "guide", guide.id, "publish", None, published_by_id)
 
     return guide
 

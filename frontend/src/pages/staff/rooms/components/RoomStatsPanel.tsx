@@ -11,11 +11,9 @@ import { RoomStats, RoomUtilizationReport, PopularTimesReport, NoShowReport } fr
 interface RoomStatsPanelProps {
   stats: RoomStats
   utilizationReport?: RoomUtilizationReport[]
-  popularTimesReport?: PopularTimesReport | null
-  noShowReport?: NoShowReport | null
+  popularTimesReport?: any
+  noShowReport?: any
   isLoadingUtilization?: boolean
-  isLoadingPopularTimes?: boolean
-  isLoadingNoShow?: boolean
   reportStartDate: string
   reportEndDate: string
   onReportStartDateChange: (value: string) => void
