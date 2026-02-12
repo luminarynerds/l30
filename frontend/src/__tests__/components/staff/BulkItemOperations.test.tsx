@@ -8,6 +8,11 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import BulkItemOperations from '../../../components/staff/BulkItemOperations'
+import {
+  createMockLostItems,
+  createMockToken,
+  createMockCallback,
+} from '../../helpers/testHelpers'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -22,38 +27,13 @@ vi.mock('react-hot-toast', () => ({
 global.fetch = vi.fn()
 
 describe('BulkItemOperations', () => {
-  const mockItems = [
-    {
-      id: 1,
-      item_title: 'The Great Gatsby',
-      status: 'lost',
-      item_copy_id: 101,
-      catalog_item_id: 201,
-      lost_type: 'lost_by_patron',
-      replacement_cost: 15.99,
-    },
-    {
-      id: 2,
-      item_title: 'To Kill a Mockingbird',
-      status: 'lost',
-      item_copy_id: 102,
-      catalog_item_id: 202,
-      lost_type: 'missing',
-      replacement_cost: 12.50,
-    },
-    {
-      id: 3,
-      item_title: '1984',
-      status: 'lost',
-      item_copy_id: 103,
-      catalog_item_id: 203,
-      lost_type: 'lost_in_transit',
-      replacement_cost: 18.00,
-    },
-  ]
+  const mockItems = createMockLostItems(3)
+  mockItems[0]!.item_title = 'The Great Gatsby'
+  mockItems[1]!.item_title = 'To Kill a Mockingbird'
+  mockItems[2]!.item_title = '1984'
 
-  const mockOnOperationComplete = vi.fn()
-  const mockToken = 'test-token-123'
+  const mockOnOperationComplete = createMockCallback<() => void>()
+  const mockToken = createMockToken()
   const defaultProps = {
     itemType: 'lost' as const,
     items: mockItems,
@@ -91,7 +71,9 @@ describe('BulkItemOperations', () => {
       )
 
       mockItems.forEach((item) => {
-        expect(screen.getByText(item.item_title)).toBeInTheDocument()
+        if (item.item_title) {
+          expect(screen.getByText(item.item_title)).toBeInTheDocument()
+        }
       })
     })
 
