@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.user import User, UserRole
-from ...services.cannabis_strain_service import CannabisStrainService
+from ...services.cannabis import CannabisService as CannabisStrainService
 
 # Try to import from auth, fallback to dummy if it fails
 try:

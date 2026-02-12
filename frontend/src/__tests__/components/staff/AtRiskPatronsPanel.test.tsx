@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { AtRiskPatronsPanel } from '../../../components/staff/AtRiskPatronsPanel'
+import AtRiskPatronsPanel from '../../../components/staff/AtRiskPatronsPanel'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({

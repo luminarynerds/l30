@@ -97,7 +97,7 @@ class HoldExpirationStrategy(StrategyBase):
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
         """Execute hold expiration check."""
         try:
-            from .scheduler_service import expire_old_holds
+            from .schedulers import expire_old_holds
 
             await expire_old_holds()
             return (True, None)
@@ -317,7 +317,7 @@ class ConsortiumBillingStrategy(StrategyBase):
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
         """Execute consortium billing generation."""
         try:
-            from .scheduler_service import (
+            from .schedulers import (
                 generate_monthly_consortium_billing,
                 generate_quarterly_consortium_billing,
             )
