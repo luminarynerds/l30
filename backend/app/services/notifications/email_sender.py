@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..core.email import send_email, get_can_spam_footer, COLORS
-from .base import NotificationType, NotificationQueue
+from .base import NotificationType
 from .templates import DomainTemplateProvider
 
 settings = get_settings()
@@ -40,7 +40,7 @@ class EmailSenderService:
         user_id: Optional[int] = None,
         scheduled_for: Optional[datetime] = None,
         db: Optional[AsyncSession] = None,
-    ) -> Optional[NotificationQueue]:
+    ):
         """Send a notification through email."""
         if not recipient_email:
             logger.warning(f"No recipient email for {notification_type}")

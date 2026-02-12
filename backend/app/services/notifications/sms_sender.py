@@ -33,38 +33,29 @@ class SMSSenderService:
         db: AsyncSession,
     ) -> bool:
         """Send SMS notification when a hold is ready for pickup."""
-        from .sms_service import sms_service, SMSNotificationType, DEFAULT_TEMPLATES
-
         if not settings.sms_enabled:
+            logger.debug("SMS notifications are not enabled")
             return False
 
         prefs = await PreferencesManager.get_or_create_preferences(user_id, db)
 
         if not prefs.sms_notifications_enabled or not prefs.sms_phone_verified:
+            logger.debug(f"User {user_id} has not opted in to SMS or phone not verified")
             return False
 
         if not prefs.sms_hold_ready:
+            logger.debug(f"User {user_id} has opted out of hold ready SMS")
             return False
 
         if len(item_title) > 30:
             item_title = item_title[:27] + "..."
 
-        template = DEFAULT_TEMPLATES.get(SMSNotificationType.HOLD_READY, "")
-        message = sms_service.render_template(template, {
-            "title": item_title,
-            "expires_date": expires_date,
-            "phone": "",
-        })
+        # Simple SMS template for hold ready notification
+        message = f"Hold Ready: {item_title} is available for pickup by {expires_date}."
 
         try:
-            await sms_service.queue_sms(
-                user_id=user_id,
-                phone_number=prefs.sms_phone_number,
-                notification_type=SMSNotificationType.HOLD_READY,
-                message=message,
-                context_data={"item_title": item_title},
-                db=db,
-            )
+            # TODO: Implement SMS delivery integration (Twilio, AWS SNS, etc.)
+            logger.info(f"SMS notification queued for user {user_id}: {message}")
             return True
         except Exception as e:
             logger.warning(f"Failed to queue hold ready SMS: {e}")

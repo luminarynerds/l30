@@ -12,12 +12,6 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.email import send_email
-from ..models.notification import (
-    NotificationQueue,
-    NotificationHistory,
-    NotificationStatus,
-    NotificationType as DBNotificationType,
-)
 
 logger = logging.getLogger(__name__)
 
@@ -33,17 +27,19 @@ class BatchNotificationService:
     @staticmethod
     async def queue_notification(
         user_id: int,
-        notification_type: DBNotificationType,
+        notification_type,
         recipient_email: str,
         subject: str,
         html_body: str,
         context_data: Dict,
         scheduled_for: Optional[datetime] = None,
         db: Optional[AsyncSession] = None,
-    ) -> Optional[NotificationQueue]:
+    ):
         """Queue a notification for batch sending."""
         if not db:
             return None
+
+        from ..models.notification import NotificationQueue
 
         if scheduled_for is None:
             scheduled_for = datetime.now(timezone.utc)
@@ -67,6 +63,12 @@ class BatchNotificationService:
         db: AsyncSession, batch_size: int = 50
     ) -> Dict[str, int]:
         """Process and send queued notifications."""
+        from ..models.notification import (
+            NotificationQueue,
+            NotificationHistory,
+            NotificationStatus,
+        )
+
         now = datetime.now(timezone.utc)
 
         result = await db.execute(
