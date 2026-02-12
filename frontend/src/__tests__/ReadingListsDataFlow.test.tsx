@@ -198,7 +198,8 @@ describe('Reading Lists Data Flow', () => {
 
       // Login first
       const emailInput = screen.getByPlaceholderText(/your@email.com/i)
-      const passwordInput = screen.getAllByPlaceholderText(/password/i)[0]
+      const passwordInputs = screen.getAllByPlaceholderText(/password/i)
+      const passwordInput = passwordInputs[0]!
       const submitButton = screen.getByRole('button', { name: /sign in/i })
 
       await userEvent.type(emailInput, 'test@example.com')
@@ -303,7 +304,8 @@ describe('Reading Lists Data Flow', () => {
       // This would require a more complex component test
       // For now, we verify the hook behavior
       expect(mockReadingLists).toHaveLength(2)
-      expect(mockReadingLists[0].name).toBe('Summer Reading')
+      expect(mockReadingLists[0]).toBeDefined()
+      expect(mockReadingLists[0]?.name).toBe('Summer Reading')
     })
   })
 
@@ -315,7 +317,8 @@ describe('Reading Lists Data Flow', () => {
 
       // Login
       const emailInput = screen.getByPlaceholderText(/your@email.com/i)
-      const passwordInput = screen.getAllByPlaceholderText(/password/i)[0]
+      const passwordInputs = screen.getAllByPlaceholderText(/password/i)
+      const passwordInput = passwordInputs[0]!
       const submitButton = screen.getByRole('button', { name: /sign in/i })
 
       await userEvent.type(emailInput, 'test@example.com')
@@ -344,7 +347,8 @@ describe('Reading Lists Data Flow', () => {
 
       // Login
       const emailInput = screen.getByPlaceholderText(/your@email.com/i)
-      const passwordInput = screen.getAllByPlaceholderText(/password/i)[0]
+      const passwordInputs = screen.getAllByPlaceholderText(/password/i)
+      const passwordInput = passwordInputs[0]!
       const submitButton = screen.getByRole('button', { name: /sign in/i })
 
       await userEvent.type(emailInput, 'test@example.com')
@@ -376,7 +380,8 @@ describe('Reading Lists Data Flow', () => {
 
       // Login
       const emailInput = screen.getByPlaceholderText(/your@email.com/i)
-      const passwordInput = screen.getAllByPlaceholderText(/password/i)[0]
+      const passwordInputs = screen.getAllByPlaceholderText(/password/i)
+      const passwordInput = passwordInputs[0]!
       const submitButton = screen.getByRole('button', { name: /sign in/i })
 
       await userEvent.type(emailInput, 'test@example.com')
