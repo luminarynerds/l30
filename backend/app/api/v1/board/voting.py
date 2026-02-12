@@ -1,29 +1,23 @@
-"""Board voting system API endpoints."""
+"""Board voting API endpoints - vote management and tally."""
 
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....models.board import BoardMember, BoardVote, BoardVoteCast
 from ....models.user import User
-from ....schemas.board import (BoardVoteCreate, BoardVoteResponse,
-                              BoardVoteUpdate, VoteCastCreate,
-                              VoteCastResponse)
+from ....schemas.board import BoardVoteCreate, BoardVoteResponse, VoteCastCreate, VoteCastResponse
 from ..auth import get_current_user
 
-router = APIRouter()
+router = APIRouter(prefix="/board/votes", tags=["voting"])
 
 
-# ============ Voting Endpoints ============
-
-
-@router.post("/votes", response_model=BoardVoteResponse)
+@router.post("", response_model=BoardVoteResponse)
 async def create_vote(
     vote: BoardVoteCreate,
     current_user: User = Depends(get_current_user),
@@ -42,7 +36,7 @@ async def create_vote(
     return db_vote
 
 
-@router.get("/votes", response_model=List[BoardVoteResponse])
+@router.get("", response_model=List[BoardVoteResponse])
 async def get_votes(
     status: Optional[str] = None,
     current_user: User = Depends(get_current_user),
@@ -58,8 +52,7 @@ async def get_votes(
     return result.scalars().all()
 
 
-@router.get("/votes/{vote_id}/cast", response_model=VoteCastResponse)
-@router.post("/votes/{vote_id}/cast", response_model=VoteCastResponse)
+@router.post("/{vote_id}/cast", response_model=VoteCastResponse)
 async def cast_vote(
     vote_id: int,
     vote_cast: VoteCastCreate,
@@ -111,8 +104,7 @@ async def cast_vote(
     return db_cast
 
 
-@router.get("/votes/{vote_id}/open")
-@router.post("/votes/{vote_id}/open")
+@router.post("/{vote_id}/open")
 async def open_vote(
     vote_id: int,
     current_user: User = Depends(get_current_user),
@@ -147,8 +139,7 @@ async def open_vote(
     return {"message": "Vote opened"}
 
 
-@router.get("/votes/{vote_id}/close")
-@router.post("/votes/{vote_id}/close")
+@router.post("/{vote_id}/close")
 async def close_vote(
     vote_id: int,
     current_user: User = Depends(get_current_user),
@@ -218,8 +209,7 @@ async def close_vote(
     }
 
 
-@router.get("/votes/{vote_id}")
-@router.delete("/votes/{vote_id}")
+@router.delete("/{vote_id}")
 async def delete_vote(
     vote_id: int,
     current_user: User = Depends(get_current_user),

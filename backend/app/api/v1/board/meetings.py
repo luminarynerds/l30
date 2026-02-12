@@ -1,4 +1,4 @@
-"""Board meeting management API endpoints."""
+"""Board meetings API endpoints - CRUD, agenda, and attendance management."""
 
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -10,28 +10,39 @@ from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
-from ....models.board import (AgendaItem, BoardMeeting, BoardMember,
-                             MeetingActionItem, MeetingAttendance,
-                             BoardMeetingBrief)
+from ....models.board import (
+    AgendaItem,
+    BoardMeeting,
+    BoardMember,
+    MeetingAttendance,
+    BoardMeetingBrief,
+)
 from ....models.user import User
-from ....schemas.board import (AgendaItemBase, AgendaItemResponse,
-                              BoardMeetingCreate, BoardMeetingResponse,
-                              BoardMeetingUpdate, AttendanceCheckIn,
-                              AttendanceCreate, AttendanceResponse,
-                              AttendanceUpdate, ActionItemCreate,
-                              ActionItemResponse, ActionItemStatusUpdate,
-                              ActionItemUpdate, BriefResponse)
-from ....services.meeting_prep_service import (MeetingPrepService,
-                                              get_meeting_prep_service)
+from ....schemas.board import (
+    AgendaItemBase,
+    AgendaItemResponse,
+    AttendanceCheckIn,
+    AttendanceCreate,
+    AttendanceResponse,
+    AttendanceUpdate,
+    BoardMeetingCreate,
+    BoardMeetingResponse,
+    BoardMeetingUpdate,
+    BriefResponse,
+)
+from ....services.meeting_prep_service import (
+    MeetingPrepService,
+    get_meeting_prep_service,
+)
 from ..auth import get_current_user, get_current_user_optional
 
-router = APIRouter()
+router = APIRouter(prefix="/board/meetings", tags=["meetings"])
 
 
-# ============ Public Meeting Endpoints ============
+# ============ Public Endpoints ============
 
 
-@router.get("/meetings", response_model=List[BoardMeetingResponse])
+@router.get("", response_model=List[BoardMeetingResponse])
 async def get_public_meetings(
     upcoming_only: bool = Query(False, description="Only return upcoming meetings"),
     limit: int = Query(20, ge=1, le=100),
@@ -47,14 +58,14 @@ async def get_public_meetings(
     return result.scalars().all()
 
 
-@router.get("/meetings/{meeting_id}", response_model=BoardMeetingResponse)
+@router.get("/{meeting_id}", response_model=BoardMeetingResponse)
 async def get_public_meeting(meeting_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific meeting."""
     meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
     return meeting
 
 
-@router.get("/meetings/{meeting_id}/agenda", response_model=List[AgendaItemResponse])
+@router.get("/{meeting_id}/agenda", response_model=List[AgendaItemResponse])
 async def get_meeting_agenda(meeting_id: int, db: AsyncSession = Depends(get_db)):
     """Get agenda items for a meeting."""
     query = (
@@ -66,10 +77,10 @@ async def get_meeting_agenda(meeting_id: int, db: AsyncSession = Depends(get_db)
     return result.scalars().all()
 
 
-# ============ Authenticated Meeting Management ============
+# ============ Authenticated Endpoints (Board Members/Staff) ============
 
 
-@router.post("/meetings", response_model=BoardMeetingResponse)
+@router.post("", response_model=BoardMeetingResponse, status_code=status.HTTP_201_CREATED)
 async def create_meeting_endpoint(
     meeting: BoardMeetingCreate,
     current_user: User = Depends(get_current_user),
@@ -84,7 +95,7 @@ async def create_meeting_endpoint(
     return db_meeting
 
 
-@router.put("/meetings/{meeting_id}", response_model=BoardMeetingResponse)
+@router.put("/{meeting_id}", response_model=BoardMeetingResponse)
 async def update_meeting(
     meeting_id: int,
     meeting: BoardMeetingUpdate,
@@ -105,7 +116,7 @@ async def update_meeting(
     return db_meeting
 
 
-@router.post("/meetings/{meeting_id}/cancel")
+@router.post("/{meeting_id}/cancel")
 async def cancel_meeting(
     meeting_id: int,
     reason: str = Query(..., description="Cancellation reason"),
@@ -125,7 +136,7 @@ async def cancel_meeting(
     return {"message": "Meeting cancelled"}
 
 
-@router.delete("/meetings/{meeting_id}")
+@router.delete("/{meeting_id}")
 async def delete_meeting(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
@@ -142,10 +153,7 @@ async def delete_meeting(
     return {"message": "Meeting deleted"}
 
 
-# ============ Agenda Items ============
-
-
-@router.post("/meetings/{meeting_id}/agenda", response_model=AgendaItemResponse)
+@router.post("/{meeting_id}/agenda", response_model=AgendaItemResponse)
 async def add_agenda_item(
     meeting_id: int,
     item: AgendaItemBase,
@@ -172,10 +180,10 @@ async def add_agenda_item(
     return db_item
 
 
-# ============ AI Meeting Prep Endpoints ============
+# ============ Meeting Prep & Brief Endpoints ============
 
 
-@router.post("/meetings/{meeting_id}/brief", response_model=BriefResponse)
+@router.post("/{meeting_id}/brief", response_model=BriefResponse)
 async def generate_meeting_brief(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
@@ -214,7 +222,7 @@ async def generate_meeting_brief(
     return brief
 
 
-@router.get("/meetings/{meeting_id}/brief", response_model=Optional[BriefResponse])
+@router.get("/{meeting_id}/brief", response_model=Optional[BriefResponse])
 async def get_meeting_brief(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
@@ -237,7 +245,7 @@ async def get_meeting_brief(
     return brief
 
 
-@router.get("/meetings/{meeting_id}/checklist")
+@router.get("/{meeting_id}/checklist")
 async def get_meeting_checklist(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
@@ -260,7 +268,7 @@ async def get_meeting_checklist(
     return checklist
 
 
-@router.delete("/meetings/{meeting_id}/brief")
+@router.delete("/{meeting_id}/brief")
 async def delete_meeting_brief(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
@@ -277,10 +285,10 @@ async def delete_meeting_brief(
     return {"message": "Brief deleted"}
 
 
-# ============ Attendance Tracking ============
+# ============ Attendance Tracking Endpoints ============
 
 
-@router.get("/meetings/{meeting_id}/attendance", response_model=List[AttendanceResponse])
+@router.get("/{meeting_id}/attendance", response_model=List[AttendanceResponse])
 async def get_meeting_attendance(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
@@ -307,7 +315,7 @@ async def get_meeting_attendance(
     return result.scalars().all()
 
 
-@router.post("/meetings/{meeting_id}/attendance", response_model=AttendanceResponse)
+@router.post("/{meeting_id}/attendance", response_model=AttendanceResponse)
 async def add_attendance_record(
     meeting_id: int,
     attendance: AttendanceCreate,
@@ -350,7 +358,7 @@ async def add_attendance_record(
     return db_attendance
 
 
-@router.post("/meetings/{meeting_id}/attendance/{attendance_id}/checkin", response_model=AttendanceResponse)
+@router.post("/{meeting_id}/attendance/{attendance_id}/checkin", response_model=AttendanceResponse)
 async def check_in_attendee(
     meeting_id: int,
     attendance_id: int,
@@ -388,7 +396,7 @@ async def check_in_attendee(
     return db_attendance
 
 
-@router.post("/meetings/{meeting_id}/attendance/{attendance_id}/checkout", response_model=AttendanceResponse)
+@router.post("/{meeting_id}/attendance/{attendance_id}/checkout", response_model=AttendanceResponse)
 async def check_out_attendee(
     meeting_id: int,
     attendance_id: int,
@@ -427,7 +435,7 @@ async def check_out_attendee(
     return db_attendance
 
 
-@router.post("/meetings/{meeting_id}/attendance/{attendance_id}/absent")
+@router.post("/{meeting_id}/attendance/{attendance_id}/absent")
 async def mark_absent(
     meeting_id: int,
     attendance_id: int,
@@ -462,7 +470,7 @@ async def mark_absent(
     return {"message": f"Attendee marked as {'excused' if excused else 'absent'}"}
 
 
-@router.get("/meetings/{meeting_id}/quorum")
+@router.get("/{meeting_id}/quorum")
 async def check_meeting_quorum(
     meeting_id: int,
     current_user: User = Depends(get_current_user),
