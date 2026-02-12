@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
-import type { StaffEquipment, StaffEquipmentCreate } from "../../../api/staff-rooms-api"
+import type { StaffEquipment, StaffEquipmentCreate } from "../../../../api/staff-rooms-api"
 
 interface EquipmentModalProps {
   equipment: StaffEquipment | null | undefined
