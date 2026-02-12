@@ -1,6 +1,5 @@
 """
 Lifecycle tracking models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 ItemLifecycleEvent
 """
 
@@ -106,8 +105,11 @@ class ItemLifecycleEvent(Base):
     related_audit_id = Column(Integer, ForeignKey("inventory_audits.id"))
     related_weeding_id = Column(Integer, ForeignKey("weeding_candidates.id"))
 
-    # Timestamps, server_default=func.now(), nullable=False, index=True
-    ), onupdate=func.now())
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     item_copy = relationship("ItemCopy")

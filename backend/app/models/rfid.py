@@ -1,6 +1,5 @@
 """
 RFID models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 RFIDTag, RFIDReader, RFIDSession, SecurityAlert
 """
 
@@ -111,8 +110,11 @@ class RFIDReader(Base):
     config_metadata = Column(JSONB, default={})
 
     # Audit
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     tags = relationship("RFIDTag", back_populates="programmed_by_reader")
@@ -167,8 +169,11 @@ class RFIDTag(Base):
     deactivated_at = Column(DateTime(timezone=True))
     deactivation_reason = Column(String(255))
 
-    # Audit, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Audit
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     item_copy = relationship("ItemCopy", foreign_keys=[item_barcode], primaryjoin="RFIDTag.item_barcode == ItemCopy.barcode")
@@ -316,7 +321,9 @@ class SecurityAlert(Base):
     resolved_by_id = Column(Integer, ForeignKey("users.id"))
     resolution_notes = Column(Text)
 
-    # Timing, server_default=func.now(), nullable=False
+    # Timing
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
     # Relationships

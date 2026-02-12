@@ -1,6 +1,5 @@
 """Learning Path models for curated course sequences."""
 
-from app.models.mixins import TimestampMixin
 from enum import Enum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
@@ -46,7 +45,9 @@ class LearningPath(Base):
     # Prerequisites
     enforce_prerequisites = Column(Boolean, default=True, nullable=False)
 
-    # Audit, server_default=func.now()), onupdate=func.now(), nullable=True)
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
@@ -79,7 +80,9 @@ class PathCourse(Base):
 
     prerequisite_course_ids = Column(JSONB, default=list, nullable=False)
 
-    description = Column(Text, nullable=True), server_default=func.now())
+    description = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     learning_path = relationship("LearningPath", back_populates="path_courses")

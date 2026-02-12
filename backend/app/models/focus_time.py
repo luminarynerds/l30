@@ -1,6 +1,5 @@
 """
 Focus Time Management Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive focus time management system allowing staff to schedule protected
 deep work periods with manager approval workflows, emergency override capabilities,
@@ -95,7 +94,9 @@ class FocusTimeBlock(Base):
     batch_notifications = Column(Boolean, default=True)
     notification_method = Column(String(50), nullable=True)  # email, sms, slack, etc.
 
-    # Timestamps, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     cancelled_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
 
@@ -172,7 +173,8 @@ class FocusTimeOverride(Base):
     resolved_at = Column(DateTime, nullable=True)
     resolution_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     focus_block = relationship("FocusTimeBlock", back_populates="overrides")
@@ -210,7 +212,8 @@ class FocusTimeTracking(Base):
     would_schedule_again = Column(Boolean, nullable=True)
     optimal_time_of_day = Column(String(50), nullable=True)  # morning, afternoon, evening
 
-    # Updated timestamp, server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Updated timestamp
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     focus_block = relationship("FocusTimeBlock", back_populates="tracking")
@@ -245,7 +248,9 @@ class FocusTimeSettings(Base):
     notification_reminder_minutes = Column(Integer, default=15)
     batch_notification_interval_minutes = Column(Integer, default=30)
 
-    # Timestamps, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet

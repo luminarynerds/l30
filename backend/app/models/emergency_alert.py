@@ -1,6 +1,5 @@
 """
 Medical Emergency Alerts Model
-from app.models.mixins import TimestampMixin
 
 Tracks alerts for critical medical incidents requiring immediate staff response:
 - Medical emergencies (patron or staff)
@@ -100,7 +99,8 @@ class MedicalEmergencyAlert(Base):
     aed_location_id = Column(Integer, ForeignKey("aed_locations.id", ondelete="SET NULL"), nullable=True)
     first_aid_kit_location_id = Column(Integer, ForeignKey("first_aid_kit_locations.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False, index=True)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     emergency_services_called_at = Column(DateTime(timezone=True), nullable=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -143,7 +143,8 @@ class StaffMedicalTraining(Base):
     available_for_emergency_response = Column(Boolean, default=True)
     medical_response_notes = Column(Text, nullable=True)  # e.g., "Available evenings/weekends only"
 
-    # Timestamps, server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Timestamps
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     staff = relationship("User", backref="medical_training")
@@ -181,7 +182,8 @@ class PatronMedicalInfo(Base):
     medical_record_number = Column(String(50), nullable=True)
 
     # Privacy
-    visible_to_staff = Column(Boolean, default=False)  # Patron must opt-in to share with staff, server_default=func.now(), onupdate=func.now(), nullable=False)
+    visible_to_staff = Column(Boolean, default=False)  # Patron must opt-in to share with staff
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     patron = relationship("User", backref="medical_info")

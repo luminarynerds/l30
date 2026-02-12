@@ -1,6 +1,5 @@
 """
 Audit Log Model for tracking admin actions on users.
-from app.models.mixins import TimestampMixin
 """
 
 from enum import Enum
@@ -111,7 +110,9 @@ class AuditLog(Base):
     # User agent string for additional context
     user_agent = Column(String(500), nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     admin = relationship(

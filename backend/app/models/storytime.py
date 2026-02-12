@@ -1,6 +1,5 @@
 """
 Comprehensive Storytime Program Management System Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Storytime session scheduling and series management
@@ -173,7 +172,10 @@ class StorytimeSeries(Base):
     is_registration_required = Column(Boolean, default=False)
     is_virtual = Column(Boolean, default=False)
     virtual_link = Column(String(500), nullable=True)
-    image_url = Column(String(500), nullable=True), server_default=func.now()), onupdate=func.now())
+    image_url = Column(String(500), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     primary_leader = relationship("User", foreign_keys=[primary_leader_id], backref="led_storytime_series")
@@ -242,7 +244,10 @@ class StorytimeSession(Base):
 
     # Communications sent
     reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
-    cancellation_notification_sent_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    cancellation_notification_sent_at = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     theme = relationship("StorytimeTheme", backref="sessions")
@@ -301,7 +306,8 @@ class StorytimeAttendance(Base):
     feedback = Column(Text, nullable=True)
     rating = Column(Integer, nullable=True)  # 1-5 stars
 
-    checked_in_at = Column(DateTime(timezone=True), server_default=func.now()), server_default=func.now())
+    checked_in_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     user = relationship("User", backref="storytime_attendances")
@@ -347,7 +353,10 @@ class RepeatAttendee(Base):
 
     # Preferences
     prefers_contact = Column(Boolean, default=False)
-    theme_preferences = Column(ARRAY(String), default=[], nullable=False), server_default=func.now()), onupdate=func.now())
+    theme_preferences = Column(ARRAY(String), default=[], nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_repeat_attendees_status", "recognition_status"),
@@ -387,7 +396,10 @@ class StorytimeTheme(Base):
 
     # Usage tracking
     times_used = Column(Integer, default=0, nullable=False)
-    last_used_date = Column(Date, nullable=True), server_default=func.now()), onupdate=func.now())
+    last_used_date = Column(Date, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_storytime_themes_series", "series_id"),
@@ -424,7 +436,10 @@ class StorytimeBook(Base):
     average_rating = Column(Float, nullable=True)
     librarian_notes = Column(Text, nullable=True)
 
-    image_url = Column(String(500), nullable=True), server_default=func.now()), onupdate=func.now())
+    image_url = Column(String(500), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_storytime_books_title", "title"),
@@ -466,7 +481,10 @@ class StorytimeSong(Base):
 
     # Notes
     librarian_notes = Column(Text, nullable=True)
-    movement_suggestions = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    movement_suggestions = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_storytime_songs_title", "title"),
@@ -503,7 +521,10 @@ class StorytimeRhyme(Base):
     last_used_date = Column(Date, nullable=True)
 
     # Notes
-    librarian_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    librarian_notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_storytime_rhymes_title", "title"),
@@ -553,7 +574,10 @@ class StorytimeCraft(Base):
     # Notes
     librarian_notes = Column(Text, nullable=True)
     success_tips = Column(Text, nullable=True)
-    cleanup_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    cleanup_notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_storytime_crafts_title", "title"),
@@ -585,7 +609,10 @@ class CraftSupplyInventory(Base):
     average_usage_per_session = Column(Float, nullable=True)
 
     # Notes
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_craft_supplies_reorder", "quantity_on_hand", "reorder_level"),
@@ -631,7 +658,10 @@ class CaregiverContact(Base):
 
     # Tracking
     sessions_attended = Column(Integer, default=0, nullable=False)
-    last_contact_date = Column(Date, nullable=True), server_default=func.now()), onupdate=func.now())
+    last_contact_date = Column(Date, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_caregiver_contacts_email", "email"),
@@ -676,7 +706,10 @@ class CaregiverCommunication(Base):
     # Response
     responded = Column(Boolean, default=False)
     response_received_at = Column(DateTime(timezone=True), nullable=True)
-    response_text = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    response_text = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     caregiver_contact = relationship("CaregiverContact", backref="communications")
@@ -735,7 +768,10 @@ class StorytimeSubLeader(Base):
         SQLEnum(CommunicationType, name="communicationtype", create_type=False),
         default=CommunicationType.email,
         nullable=False
-    ), server_default=func.now()), onupdate=func.now())
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_sub_leaders_status", "status"),
@@ -769,7 +805,10 @@ class SubLeaderAssignment(Base):
     feedback = Column(Text, nullable=True)
 
     # Notes
-    special_instructions = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    special_instructions = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     session = relationship("StorytimeSession")
@@ -806,7 +845,10 @@ class StorytimeAnnualPlan(Base):
     estimated_budget = Column(Float, nullable=True)
 
     # Notes
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 class StorytimeMonthlyPlan(Base):
@@ -834,7 +876,10 @@ class StorytimeMonthlyPlan(Base):
     craft_supply_needs = Column(ARRAY(String), default=[], nullable=False)
 
     # Notes
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_monthly_plans_year_month", "year", "month"),
@@ -868,7 +913,10 @@ class WeatherAlert(Base):
     recommended_action = Column(Text, nullable=True)
 
     # Tracking
-    sessions_cancelled = Column(Integer, default=0), server_default=func.now()), onupdate=func.now())
+    sessions_cancelled = Column(Integer, default=0)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_weather_alerts_effective", "effective_from", "effective_until"),

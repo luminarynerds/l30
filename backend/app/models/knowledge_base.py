@@ -1,6 +1,5 @@
 """Knowledge Base models for library staff expertise sharing and staff knowledge base."""
 
-from app.models.mixins import TimestampMixin
 from enum import Enum
 from sqlalchemy import (JSON, Boolean, Column, DateTime, ForeignKey, Index,
                         Integer, String, Text)
@@ -62,8 +61,12 @@ class KnowledgeEntry(Base):
     tags = Column(String(500), nullable=True)  # comma-separated
     is_featured = Column(Boolean, default=False, nullable=False)
 
-    # Audit fields, server_default=func.now(), nullable=False
-    ),
+    # Audit fields
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
@@ -103,7 +106,9 @@ class StaffKnowledgeArticle(Base):
 
     # Author and audit
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
 
     # Engagement metrics
     view_count = Column(Integer, default=0, nullable=False)
@@ -156,7 +161,8 @@ class ArticleVersion(Base):
     change_notes = Column(Text, nullable=True)
 
     # Author and audit
-    changed_by_id = Column(Integer, ForeignKey("users.id"), nullable=False), server_default=func.now(), nullable=False)
+    changed_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     article = relationship("StaffKnowledgeArticle", back_populates="versions")
@@ -182,7 +188,9 @@ class DecisionTree(Base):
 
     is_published = Column(Boolean, default=True, nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
 
     view_count = Column(Integer, default=0, nullable=False)
 
@@ -212,7 +220,9 @@ class VideoTutorial(Base):
     related_article_ids = Column(JSON, default=[])  # Array of staff article IDs
 
     is_published = Column(Boolean, default=True, nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
 
     view_count = Column(Integer, default=0, nullable=False)
 
@@ -240,7 +250,10 @@ class OnboardingChecklist(Base):
     is_completed = Column(Boolean, default=False, nullable=False)
     start_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_date = Column(DateTime(timezone=True), nullable=True)
-    assigned_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    assigned_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<OnboardingChecklist(user_id={self.user_id}, title='{self.title}')>"
@@ -268,7 +281,9 @@ class StaffQA(Base):
 
     answer = Column(Text, nullable=True)
     answered_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    answer_upvotes = Column(Integer, default=0, nullable=False), server_default=func.now(), nullable=False)
+    answer_upvotes = Column(Integer, default=0, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     answered_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -290,7 +305,9 @@ class ArticleBookmark(Base):
     article_id = Column(
         Integer, ForeignKey("staff_knowledge_articles.id", ondelete="CASCADE"),
         nullable=False, index=True
-    ), server_default=func.now(), nullable=False)
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     article = relationship("StaffKnowledgeArticle", back_populates="bookmarks")
@@ -317,7 +334,9 @@ class KnowledgeContentFlag(Base):
 
     status = Column(String(20), default="pending", nullable=False)  # Uses FlagStatus enum
     flagged_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    reviewed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now(), nullable=False)
+    reviewed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     reviewer_notes = Column(Text, nullable=True)
 
@@ -357,7 +376,10 @@ class FAQChatbotConversation(Base):
 
     # Metadata
     device_type = Column(String(50), nullable=True)  # mobile, desktop, etc.
-    location = Column(String(100), nullable=True)  # "catalog", "homepage", etc., server_default=func.now(), nullable=False, index=True), onupdate=func.now(), nullable=False)
+    location = Column(String(100), nullable=True)  # "catalog", "homepage", etc.
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<FAQChatbotConversation(question='{self.original_question[:50]}...', helpful={self.was_helpful})>"
@@ -385,7 +407,9 @@ class FAQPattern(Base):
     # Tracking
     match_count = Column(Integer, default=0)  # How many times this pattern was matched
 
-    is_active = Column(Boolean, default=True), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<FAQPattern(pattern='{self.pattern_text}', match_type='{self.match_type}')>"
@@ -422,7 +446,10 @@ class FAQAnalytics(Base):
 
     # Insights
     suggested_signage = Column(Boolean, default=False)  # Should this be on signage?
-    signage_priority = Column(Integer, nullable=True)  # 1-5, 1=highest, server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    signage_priority = Column(Integer, nullable=True)  # 1-5, 1=highest
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<FAQAnalytics(question='{self.question_text[:50]}...', ask_count={self.ask_count})>"
@@ -453,7 +480,9 @@ class SeasonalFAQ(Base):
     custom_content = Column(Text, nullable=True)  # Override content for this season
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<SeasonalFAQ(entry_id={self.knowledge_entry_id}, season='{self.season}')>"
@@ -481,7 +510,9 @@ class PatronChatbotContext(Base):
 
     # Current issue (if escalated)
     current_unresolved_question = Column(Text, nullable=True)
-    escalation_count_today = Column(Integer, default=0), onupdate=func.now(), nullable=False)
+    escalation_count_today = Column(Integer, default=0)
+
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<PatronChatbotContext(user_id={self.user_id}, total_interactions={self.total_interactions})>"

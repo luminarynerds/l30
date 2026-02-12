@@ -1,6 +1,5 @@
 """Book challenge tracking models for intellectual freedom documentation."""
 
-from app.models.mixins import TimestampMixin
 from enum import Enum
 
 from sqlalchemy import (
@@ -124,7 +123,9 @@ class BookChallenge(Base):
         nullable=True
     )
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
@@ -151,7 +152,8 @@ class BookChallengeNote(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now())
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     challenge = relationship("BookChallenge", backref="notes")
@@ -175,4 +177,7 @@ class IntellectualFreedomResource(Base):
 
     resource_type = Column(String(50), nullable=False)  # 'article', 'video', 'external_link', 'policy'
     display_order = Column(Integer, default=0)
-    is_active = Column(Boolean, default=True, index=True), server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True, index=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())

@@ -1,6 +1,5 @@
 """
 Work Relationships Model
-from app.models.mixins import TimestampMixin
 
 Handles cross-format adaptations and relationships between works:
 - Manga linked to anime adaptations
@@ -154,7 +153,9 @@ class WorkRelationship(Base):
     # Linked data
     linked_data = Column(JSONB, nullable=True)  # Additional metadata as JSON
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     source_work = relationship(
@@ -286,7 +287,9 @@ class FormatSuggestion(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     source_work = relationship("BibframeWork", foreign_keys=[source_work_id])

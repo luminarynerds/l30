@@ -1,6 +1,5 @@
 """
 Building Security Systems Integration Models
-from app.models.mixins import TimestampMixin
 
 Manages integration with:
 - CCTV/Camera systems
@@ -75,7 +74,10 @@ class SecuritySystem(Base):
     connection_timeout_seconds = Column(Integer, default=30)
 
     # Configuration
-    config = Column(JSON, nullable=True)  # System-specific configuration, server_default=func.now()), onupdate=func.now())
+    config = Column(JSON, nullable=True)  # System-specific configuration
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     system_logs = relationship("SecuritySystemLog", back_populates="security_system", cascade="all, delete-orphan")
@@ -106,7 +108,10 @@ class CameraSystem(Base):
 
     # Recording settings for panic events
     auto_record_on_alert = Column(Boolean, default=True, nullable=False)
-    retention_days = Column(Integer, default=30, nullable=False), server_default=func.now()), onupdate=func.now())
+    retention_days = Column(Integer, default=30, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -135,7 +140,9 @@ class CameraRecording(Base):
     # Storage
     file_path = Column(String(500), nullable=True)
     file_size_mb = Column(Float, nullable=True)
-    storage_location = Column(String(200), nullable=True), server_default=func.now())
+    storage_location = Column(String(200), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     camera_system = relationship("CameraSystem", back_populates="recordings")
@@ -166,7 +173,10 @@ class DoorLock(Base):
     # Control settings
     can_control_remotely = Column(Boolean, default=True, nullable=False)
     lock_on_alert = Column(Boolean, default=True, nullable=False)
-    unlock_on_alert = Column(Boolean, default=False, nullable=False), server_default=func.now()), onupdate=func.now())
+    unlock_on_alert = Column(Boolean, default=False, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -195,7 +205,9 @@ class DoorLockEvent(Base):
     )
 
     succeeded = Column(Boolean, default=True, nullable=False)
-    error_message = Column(Text, nullable=True), server_default=func.now())
+    error_message = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     door_lock = relationship("DoorLock", back_populates="lock_events")
@@ -224,7 +236,10 @@ class AlarmSystemIntegration(Base):
     disarm_code = Column(String(50), nullable=True)  # Should be encrypted
 
     # Zone mapping
-    zones = Column(JSON, nullable=True)  # {"zone_id": "zone_name", ...}, server_default=func.now()), onupdate=func.now())
+    zones = Column(JSON, nullable=True)  # {"zone_id": "zone_name", ...}
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -253,7 +268,10 @@ class EmergencyLight(Base):
 
     # Control settings
     activate_on_alert = Column(Boolean, default=True, nullable=False)
-    strobe_enabled = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    strobe_enabled = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -280,7 +298,10 @@ class PASystem(Base):
 
     # Settings
     auto_broadcast_on_alert = Column(Boolean, default=True, nullable=False)
-    broadcast_zones = Column(JSON, nullable=True)  # Default zones to broadcast to, server_default=func.now()), onupdate=func.now())
+    broadcast_zones = Column(JSON, nullable=True)  # Default zones to broadcast to
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -311,7 +332,10 @@ class HVACControl(Base):
     emergency_temperature_celsius = Column(Float, nullable=True)
 
     # Damper control
-    close_intake_dampers_on_alert = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    close_intake_dampers_on_alert = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -336,7 +360,10 @@ class VisitorManagement(Base):
     # Lockout settings
     lockout_on_alert = Column(Boolean, default=True, nullable=False)
     lockout_duration_minutes = Column(Integer, default=30, nullable=False)
-    quarantine_check_in_on_alert = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    quarantine_check_in_on_alert = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -357,7 +384,9 @@ class SecuritySystemLog(Base):
     event_type = Column(String(100), nullable=False)
     event_data = Column(JSON, nullable=True)
     success = Column(Boolean, default=True, nullable=False)
-    error_message = Column(Text, nullable=True), server_default=func.now())
+    error_message = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     security_system = relationship("SecuritySystem", back_populates="system_logs")
@@ -386,7 +415,10 @@ class SecurityIntegrationLog(Base):
 
     # Error tracking
     error_message = Column(Text, nullable=True)
-    retry_count = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
+    retry_count = Column(Integer, default=0, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     panic_alert = relationship("PanicAlert", back_populates="security_integrations")

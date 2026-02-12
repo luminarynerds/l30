@@ -1,6 +1,5 @@
 """Strategic Planning models for board governance."""
 
-from app.models.mixins import TimestampMixin
 import enum
 
 from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Integer,
@@ -66,7 +65,9 @@ class StrategicPlan(Base):
     history_timeline = Column(JSONB, default=list)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -142,7 +143,9 @@ class StrategicGoal(Base):
     approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     plan = relationship("StrategicPlan", back_populates="goals")
@@ -216,7 +219,9 @@ class StrategicMilestone(Base):
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     plan = relationship("StrategicPlan", back_populates="milestones")
@@ -248,7 +253,9 @@ class StrategicComment(Base):
         Integer, ForeignKey("strategic_comments.id", ondelete="CASCADE"), nullable=True
     )
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     goal = relationship("StrategicGoal", back_populates="comments")
@@ -300,7 +307,8 @@ class StrategicNotification(Base):
     # Status
     is_read = Column(Boolean, default=False, nullable=False)
 
-    # Audit, server_default=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])
@@ -333,7 +341,8 @@ class StrategicAttachment(Base):
     # Audit
     uploaded_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now())
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     goal = relationship("StrategicGoal", back_populates="attachments")
@@ -448,7 +457,8 @@ class StrategicAuditLog(Base):
     )
     ip_address = Column(String(45))  # IPv4 or IPv6
 
-    # Audit, server_default=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])

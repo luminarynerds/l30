@@ -1,6 +1,5 @@
 """
 Homebound Patron Delivery Service Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Homebound patron enrollment and applications
@@ -158,7 +157,10 @@ class HomeboundApplication(Base):
     )
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)
-    denial_reason = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    denial_reason = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="homebound_applications")
@@ -228,7 +230,10 @@ class HomeboundEnrollment(Base):
 
     # Statistics
     total_deliveries = Column(Integer, default=0, nullable=False)
-    last_delivery_date = Column(Date, nullable=True), server_default=func.now()), onupdate=func.now())
+    last_delivery_date = Column(Date, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="homebound_enrollment")
@@ -294,7 +299,10 @@ class ReadingPreferenceProfile(Base):
     notes = Column(Text, nullable=True)
 
     # Series tracking
-    current_series = Column(JSONB, default=[])  # [{series_name, last_read_book, next_book}], server_default=func.now()), onupdate=func.now())
+    current_series = Column(JSONB, default=[])  # [{series_name, last_read_book, next_book}]
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     enrollment = relationship("HomeboundEnrollment", back_populates="reading_preferences")
@@ -365,7 +373,10 @@ class DeliveryVolunteer(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
-    last_active_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    last_active_at = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
@@ -393,7 +404,9 @@ class VolunteerSchedule(Base):
     time_end = Column(String(10), nullable=True)
 
     # Notes (e.g., "only morning" or "leaving early")
-    notes = Column(Text, nullable=True), server_default=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     volunteer = relationship("DeliveryVolunteer", backref="schedules")
@@ -436,7 +449,9 @@ class VolunteerHourLog(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
-    verified_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now())
+    verified_at = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     volunteer = relationship("DeliveryVolunteer", backref="hour_logs")
@@ -500,7 +515,10 @@ class DeliveryRoute(Base):
         nullable=True
     )
 
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     volunteer = relationship("DeliveryVolunteer", backref="routes")
@@ -579,7 +597,10 @@ class Delivery(Base):
     # Notes
     staff_notes = Column(Text, nullable=True)
     patron_notes = Column(Text, nullable=True)  # Patron requests/comments
-    volunteer_notes = Column(Text, nullable=True)  # Notes from volunteer, server_default=func.now()), onupdate=func.now())
+    volunteer_notes = Column(Text, nullable=True)  # Notes from volunteer
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     enrollment = relationship("HomeboundEnrollment", backref="deliveries")
@@ -650,7 +671,10 @@ class DeliveryItem(Base):
         nullable=True
     )
     selection_reason = Column(Text, nullable=True)  # Why this item was selected
-    patron_requested = Column(Boolean, default=False)  # Patron specifically requested this item, server_default=func.now()), onupdate=func.now())
+    patron_requested = Column(Boolean, default=False)  # Patron specifically requested this item
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     delivery = relationship("Delivery", back_populates="items")
@@ -747,7 +771,10 @@ class HomeboundItemRequest(Base):
     )
 
     # Notes
-    staff_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    staff_notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     enrollment = relationship("HomeboundEnrollment", backref="item_requests")

@@ -1,6 +1,5 @@
 """
 Book Drop and Automated Check-in Models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
 
 This module provides models for:
 - Book drop locations and configurations
@@ -155,7 +154,9 @@ class BookDrop(Base):
     # SIP2 integration
     sip2_device_id = Column(Integer, ForeignKey("sip2_devices.id", ondelete="SET NULL"), nullable=True)
 
-    # Audit (SET NULL: preserve book drop creation history), server_default=func.now(), nullable=False), onupdate=func.now())
+    # Audit (SET NULL: preserve book drop creation history)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -213,7 +214,9 @@ class SIP2Device(Base):
     # e.g., {"hold": "bin_1", "transit": "bin_2", "reshelve": "bin_3"}
     sort_bin_mapping = Column(JSONB, default={})
 
-    # Audit, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     book_drops = relationship("BookDrop", back_populates="sip2_device")
@@ -457,7 +460,9 @@ class CheckInStatistic(Base):
             kwargs['avg_processing_time'] = 0
         super().__init__(**kwargs)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     book_drop = relationship("BookDrop", back_populates="statistics")
@@ -509,7 +514,8 @@ class CheckInException(Base):
     resolved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     resolved_at = Column(DateTime(timezone=True))
 
-    # Audit, server_default=func.now(), nullable=False)
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     check_in_result = relationship("CheckInResult")

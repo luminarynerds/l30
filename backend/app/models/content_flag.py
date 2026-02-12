@@ -1,6 +1,5 @@
 """Content Flag Model for AI-powered review analysis.
 
-from app.models.mixins import TimestampMixin
 Stores flagged content and analysis results for staff review.
 """
 
@@ -91,7 +90,9 @@ class ContentFlag(Base):
         comment="Staff notes for AI model improvement"
     )
 
-    # Audit trail, server_default=func.now()), onupdate=func.now())
+    # Audit trail
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     analysis_results = relationship(
@@ -145,7 +146,8 @@ class FlagAnalysisResult(Base):
         comment="Detailed evidence for this category (patterns found, keywords, etc.)"
     )
 
-    # Audit trail, server_default=func.now())
+    # Audit trail
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     content_flag = relationship(
