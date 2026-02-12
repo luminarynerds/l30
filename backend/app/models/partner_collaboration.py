@@ -1,6 +1,5 @@
 """
 Comprehensive Partner Collaboration System Models
-from app.models.mixins import TimestampMixin
 
 Provides enhanced partnership management features including:
 - Shared event calendar and coordination
@@ -198,7 +197,9 @@ class SharedEvent(Base):
     follow_up_actions = Column(JSONB, default=list)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     organizing_partner = relationship("OutreachPartner")
@@ -277,7 +278,9 @@ class ResourceSharingRequest(Base):
     completion_notes = Column(Text)
     satisfaction_rating = Column(Integer)  # 1-5 rating
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     requesting_partner = relationship(
@@ -350,7 +353,9 @@ class CoSponsoredProgram(Base):
     impact_summary = Column(Text)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     lead_partner = relationship("OutreachPartner", foreign_keys=[lead_partner_id])
@@ -401,7 +406,10 @@ class ProgramSession(Base):
 
     # Notes
     session_notes = Column(Text)
-    outcomes = Column(Text), server_default=func.now()), onupdate=func.now())
+    outcomes = Column(Text)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     program = relationship("CoSponsoredProgram", back_populates="sessions")
@@ -460,7 +468,9 @@ class PartnerContactDirectory(Base):
     # Address
     address = Column(String(500))
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner")
@@ -524,7 +534,9 @@ class PartnershipMeeting(Base):
     attachments = Column(JSONB, default=list)  # [{filename, url, type}]
 
     # Audit
-    recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner")
@@ -581,7 +593,7 @@ class PartnershipAgreement(Base):
     document_filename = Column(String(300))
 
     # Approval workflow
-    draft_)
+    draft_created_at = Column(DateTime(timezone=True))
     submitted_at = Column(DateTime(timezone=True))
     signed_at = Column(DateTime(timezone=True))
 
@@ -591,7 +603,9 @@ class PartnershipAgreement(Base):
     # Notes
     notes = Column(Text)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner")
@@ -633,7 +647,10 @@ class AgreementAmendment(Base):
 
     # Approval
     approved_at = Column(DateTime(timezone=True))
-    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     agreement = relationship("PartnershipAgreement", back_populates="amendments")
@@ -695,7 +712,9 @@ class JointGrantOpportunity(Base):
     lessons_learned = Column(Text)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     grant_lead = relationship("User", foreign_keys=[grant_lead_id])
@@ -754,7 +773,9 @@ class PartnerImpactReport(Base):
 
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner")
@@ -800,7 +821,9 @@ class ImpactMetric(Base):
 
     # Details
     notes = Column(Text)
-    data_source = Column(String(200)), server_default=func.now())
+    data_source = Column(String(200))
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     report = relationship("PartnerImpactReport", back_populates="metrics")
@@ -857,7 +880,9 @@ class PartnerRecognition(Base):
     photos_url = Column(String(500))
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner")
@@ -909,7 +934,10 @@ class ThankYouMessage(Base):
 
     # Follow-up
     requires_follow_up = Column(Boolean, default=False)
-    follow_up_date = Column(Date), server_default=func.now()), onupdate=func.now())
+    follow_up_date = Column(Date)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner")

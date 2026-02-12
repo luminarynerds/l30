@@ -1,6 +1,5 @@
 """
 Professional Judgment Models
-from app.models.mixins import TimestampMixin
 
 Supports staff as trusted professionals by providing:
 - Policy override tracking with reason-based (not permission-based) accountability
@@ -207,7 +206,9 @@ class PolicyOverride(Base):
     # Financial impact (if applicable)
     financial_impact = Column(Float, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -224,7 +225,7 @@ class PolicyOverride(Base):
 # Committee Management
 # ============================================================================
 
-class Committee(Base):
+class StaffCommittee(Base):
     """
     Library committees that staff may voluntarily join.
 
@@ -256,7 +257,9 @@ class Committee(Base):
     focus_areas = Column(JSONB, default=list)  # Array of focus area strings
     expected_outcomes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     proposed_by = relationship("User", foreign_keys=[proposed_by_id])
@@ -269,7 +272,7 @@ class Committee(Base):
     )
 
 
-class CommitteeMember(Base):
+class StaffCommitteeMember(Base):
     """
     Tracks voluntary committee membership.
 
@@ -299,7 +302,9 @@ class CommitteeMember(Base):
     # Contributions
     contributions_summary = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     committee = relationship("Committee", back_populates="members")
@@ -367,7 +372,9 @@ class StaffProject(Base):
     # Tags for categorization
     tags = Column(JSONB, default=list)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     lead = relationship("User", foreign_keys=[lead_id])
@@ -429,7 +436,9 @@ class PolicyFeedback(Base):
     led_to_change = Column(Boolean, default=False)
     change_description = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     submitted_by = relationship("User", foreign_keys=[submitted_by_id])
@@ -479,7 +488,9 @@ class StaffExpertise(Base):
     # Visibility
     is_public = Column(Boolean, default=True)  # Visible in staff directory
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -526,7 +537,8 @@ class ExpertiseRecognition(Base):
     event_date = Column(DateTime(timezone=True), nullable=True)
     external_url = Column(String(500), nullable=True)  # Link to publication, presentation, etc.
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -574,7 +586,9 @@ class ProfessionalDevelopmentPlan(Base):
     last_review_date = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)  # Staff's own notes from review
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -631,7 +645,9 @@ class ProfessionalDevelopmentActivity(Base):
     external_url = Column(String(500), nullable=True)
     certificate_earned = Column(Boolean, default=False)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     plan = relationship("ProfessionalDevelopmentPlan", back_populates="activities")

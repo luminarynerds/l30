@@ -1,6 +1,5 @@
 """End-of-Shift Checklist Models"""
 from enum import Enum
-from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.orm import relationship
 from ..core.database import Base
@@ -22,7 +21,8 @@ class ShiftChecklistSession(Base):
     staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     shift_date = Column(DateTime, nullable=False, index=True)
     items_completed = Column(Integer, default=0)
-    total_items = Column(Integer, default=0), server_default=func.now())
+    total_items = Column(Integer, default=0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     # Note: organization_id FK exists but no Organization model defined yet
     staff = relationship("User")
 

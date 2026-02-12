@@ -1,6 +1,5 @@
 """
 Shift Swap Board Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Shift swap listings (offering and requesting shifts)
@@ -134,7 +133,9 @@ class ShiftSwapListing(Base):
     # Expiration
     expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
 
-    # Metadata, server_default=func.now(), index=True), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     withdrawn_at = Column(DateTime(timezone=True), nullable=True)
     withdrawn_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
@@ -205,7 +206,9 @@ class ShiftSwapClaim(Base):
     # Completion tracking
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Metadata, server_default=func.now(), index=True), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     listing = relationship("ShiftSwapListing", back_populates="claims")
@@ -255,7 +258,9 @@ class StaffPreferenceProfile(Base):
     # Notes
     notes = Column(Text, nullable=True)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="shift_preference_profile", uselist=False)
@@ -295,7 +300,7 @@ class SwapperReliabilityScore(Base):
     # Dates
     last_swap_date = Column(Date, nullable=True)
     score_calculated_at = Column(DateTime(timezone=True), server_default=func.now())
-    score_, onupdate=func.now())
+    score_updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Notes from admin
     flags = Column(Text, nullable=True)  # e.g., "Pattern of cancellations" or "Reliable swapper"
@@ -345,7 +350,9 @@ class ShiftSwapMatch(Base):
     rejected_at = Column(DateTime(timezone=True), nullable=True)
     rejection_reason = Column(Text, nullable=True)
 
-    # Metadata, server_default=func.now(), index=True), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     listing = relationship(
@@ -412,7 +419,8 @@ class ShiftSwapNotification(Base):
     is_read = Column(Boolean, default=False, index=True)
     read_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Metadata, server_default=func.now(), index=True)
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="shift_swap_notifications")
@@ -444,7 +452,8 @@ class ShiftSwapAudit(Base):
     description = Column(Text, nullable=True)
     action_metadata = Column(String(1000), nullable=True)  # JSON string with additional data
 
-    # Timestamp, server_default=func.now(), index=True)
+    # Timestamp
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])

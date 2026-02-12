@@ -1,6 +1,5 @@
 """
 Database Subscription Management Models.
-from app.models.mixins import TimestampMixin
 
 Models for managing licensed database subscriptions with:
 - Subscription tracking with expiration dates
@@ -119,7 +118,9 @@ class ProxyConfiguration(Base):
     is_default = Column(Boolean, default=False, nullable=False)
 
     # Metadata
-    notes = Column(Text), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
@@ -185,7 +186,9 @@ class DatabaseVendor(Base):
     # Notes
     notes = Column(Text)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     subscriptions = relationship("DatabaseSubscription", back_populates="vendor")
@@ -273,7 +276,9 @@ class DatabaseSubscription(Base):
 
     # Metadata
     notes = Column(Text)
-    internal_notes = Column(Text)  # Staff-only notes, server_default=func.now()), onupdate=func.now())
+    internal_notes = Column(Text)  # Staff-only notes
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships

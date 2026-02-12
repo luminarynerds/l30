@@ -25,5 +25,5 @@ _storage_uri = settings.redis_url if settings.redis_url else "memory://"
 limiter = Limiter(
     key_func=get_remote_address,
     storage_uri=_storage_uri,
-    strategy="fixed-window-elastic-expiry",
+    strategy="fixed-window",
 )

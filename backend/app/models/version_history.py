@@ -1,6 +1,5 @@
 """
 Version History Model for tracking record changes over time.
-from app.models.mixins import TimestampMixin
 
 Provides:
 - Complete version history for any entity
@@ -100,7 +99,8 @@ class VersionHistory(Base):
     user_agent = Column(String(500), nullable=True)
     change_reason = Column(String(500), nullable=True)  # Why was this changed?
 
-    # Timestamps, server_default=func.now(), index=True)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
     # Relationships
     changed_by = relationship(

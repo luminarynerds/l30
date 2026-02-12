@@ -1,6 +1,5 @@
 """
 Unified Compliance Audit Platform Models
-from app.models.mixins import TimestampMixin
 
 Consolidates LSC's scattered compliance features into a unified audit platform:
 - ComplianceRequirement: Maps regulation → implementation → verification
@@ -255,7 +254,9 @@ class ComplianceRequirement(Base):
 
     # Metadata
     is_active = Column(Boolean, default=True)
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     implementation_owner = relationship(
@@ -350,7 +351,9 @@ class ImmutableAuditEntry(Base):
     involves_minor = Column(Boolean, default=False)
     involves_pii = Column(Boolean, default=False)
 
-    # Immutable timestamp, server_default=func.now(), nullable=False
+    # Immutable timestamp
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
     # Relationships
@@ -451,7 +454,9 @@ class ComplianceViolation(Base):
     evidence = Column(JSONB, default=dict)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     requirement = relationship(
@@ -529,7 +534,9 @@ class RetentionPolicyRule(Base):
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     approved_by = relationship("User", foreign_keys=[approved_by_id])
@@ -642,7 +649,9 @@ class ComplianceIncident(Base):
     evidence_files = Column(JSONB, default=list)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     reported_by = relationship("User", foreign_keys=[reported_by_id])
@@ -811,7 +820,9 @@ class ComplianceReport(Base):
     report_file_path = Column(String(500), nullable=True)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])

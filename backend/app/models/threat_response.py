@@ -1,6 +1,5 @@
 """
 Active Threat Response System Models
-from app.models.mixins import TimestampMixin
 
 Provides:
 - Threat alert management
@@ -116,10 +115,14 @@ class ThreatAlert(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     created_by = relationship("User", foreign_keys=[created_by_id], back_populates="threat_alerts_created")
 
-    # Timestamps,
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -164,7 +167,9 @@ class StaffCheckIn(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -200,7 +205,10 @@ class EvacuationRoute(Base):
 
     # Status
     is_active = Column(Boolean, default=True, index=True)
-    last_tested = Column(DateTime(timezone=True)), server_default=func.now()),
+    last_tested = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -235,7 +243,11 @@ class RallyPoint(Base):
     is_active = Column(Boolean, default=True, index=True)
 
     # Relationships
-    evacuation_routes = relationship("EvacuationRoute", back_populates="rally_point"), server_default=func.now()),
+    evacuation_routes = relationship("EvacuationRoute", back_populates="rally_point")
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -268,7 +280,8 @@ class EvacuationEvent(Base):
 
     # Timestamps
     evacuation_initiated_at = Column(DateTime(timezone=True), server_default=func.now())
-    last_confirmed_at = Column(DateTime(timezone=True), server_default=func.now()), server_default=func.now())
+    last_confirmed_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
         return (
@@ -313,7 +326,10 @@ class ReunificationEvent(Base):
     id_verified = Column(Boolean, default=False)
     authorization_verified = Column(Boolean, default=False)
 
-    # Timestamps, server_default=func.now()),
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -354,7 +370,10 @@ class MediaResponseProtocol(Base):
 
     # Status
     is_active = Column(Boolean, default=True, index=True)
-    last_reviewed = Column(DateTime(timezone=True)), server_default=func.now()),
+    last_reviewed = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -393,7 +412,8 @@ class AllClearAnnouncement(Base):
     patrons_notified_count = Column(Integer, default=0)
 
     # Timestamps
-    announced_at = Column(DateTime(timezone=True), server_default=func.now()), server_default=func.now())
+    announced_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
         return (
@@ -446,7 +466,11 @@ class ThreatResponsePlan(Base):
     # Configuration
     is_active = Column(Boolean, default=True, index=True)
     last_reviewed = Column(DateTime(timezone=True))
-    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()),
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )

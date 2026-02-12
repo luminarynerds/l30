@@ -1,6 +1,5 @@
 """
 Patron Activity Model - Tracks patron activities for activity timeline
-from app.models.mixins import TimestampMixin
 
 This module provides:
 - PatronActivity model for tracking various patron events
@@ -90,7 +89,9 @@ class PatronActivity(Base):
     # Additional metadata as JSON string
     metadata_json = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="activities")

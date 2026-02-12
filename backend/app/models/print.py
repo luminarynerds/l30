@@ -1,6 +1,5 @@
 """
 Print Management Models
-from app.models.mixins import TimestampMixin
 
 Manages print job submission, release, payment, quotas, and device integration
 for a complete printing ecosystem with device-agnostic job submission,
@@ -173,7 +172,9 @@ class PrintJob(Base):
     # Metadata
     ip_address = Column(String(45), nullable=True)  # IPv4 or IPv6
     user_agent = Column(String(500), nullable=True)
-    notes = Column(Text, nullable=True), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", back_populates="print_jobs")
@@ -261,7 +262,8 @@ class Printer(Base):
     is_enabled = Column(Boolean, default=True, nullable=False, index=True)
 
     # Timestamps
-    added_at = Column(DateTime(timezone=True), server_default=func.now()), onupdate=func.now())
+    added_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     jobs = relationship("PrintJob", back_populates="printer")
@@ -307,7 +309,8 @@ class PrintReleaseStation(Base):
     total_jobs_released = Column(Integer, default=0, nullable=False)
     total_payments_collected = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
 
-    added_at = Column(DateTime(timezone=True), server_default=func.now()), onupdate=func.now())
+    added_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     held_jobs = relationship("PrintJob", back_populates="release_station")
@@ -344,7 +347,10 @@ class PrintPricing(Base):
     effective_from = Column(DateTime(timezone=True), server_default=func.now())
     effective_to = Column(DateTime(timezone=True), nullable=True)
 
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
@@ -382,7 +388,10 @@ class PrintQuota(Base):
 
     # Enforcement
     enforce_quota = Column(Boolean, default=True, nullable=False)
-    allow_overage = Column(Boolean, default=False, nullable=False)  # Charge overage fees?, server_default=func.now()), onupdate=func.now())
+    allow_overage = Column(Boolean, default=False, nullable=False)  # Charge overage fees?
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User")
@@ -429,7 +438,8 @@ class PrintRefund(Base):
     description = Column(Text, nullable=True)
     photo_evidence_path = Column(String(500), nullable=True)  # Path to photo of failed print
 
-    # Processing, server_default=func.now(), index=True)
+    # Processing
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
     approved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
@@ -439,7 +449,9 @@ class PrintRefund(Base):
     completed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), onupdate=func.now())
+    )
+
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     print_job = relationship("PrintJob")
@@ -483,7 +495,9 @@ class ScanToEmail(Base):
     email_subject = Column(String(255), nullable=True)
     email_sent_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Status tracking, server_default=func.now(), index=True), onupdate=func.now())
+    # Status tracking
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     error_message = Column(Text, nullable=True)
 
     # Relationships
@@ -509,7 +523,8 @@ class PrinterAlert(Base):
     message = Column(String(500), nullable=False)
     resolved = Column(Boolean, default=False, nullable=False, index=True)
 
-    # Tracking, server_default=func.now(), index=True)
+    # Tracking
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
