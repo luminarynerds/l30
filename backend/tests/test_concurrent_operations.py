@@ -47,7 +47,7 @@ class TestConcurrentFineCalculation:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that running fine calculation concurrently doesn't duplicate fines"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
 
@@ -79,7 +79,7 @@ class TestConcurrentFineCalculation:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that concurrent recalculation doesn't over-accrue fines"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
 
@@ -111,7 +111,7 @@ class TestConcurrentFineCalculation:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test fine calculation safety with multiple checkouts"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
 
@@ -213,7 +213,7 @@ class TestConcurrentHoldOperations:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that only one hold is promoted when multiple expire concurrently"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
 
@@ -335,7 +335,7 @@ class TestConcurrentUserDeletion:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that concurrent deletion requests don't corrupt state"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -364,7 +364,7 @@ class TestConcurrentUserDeletion:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that fine payment during deletion doesn't cause conflicts"""
-        from app.services.scheduler_service import process_deletion_requests
+        from app.services.schedulers import process_deletion_requests
 
         now = datetime.now(timezone.utc)
 
@@ -411,7 +411,7 @@ class TestIdempotencyAndDedup:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that running hold expiration multiple times is safe"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
 
@@ -446,7 +446,7 @@ class TestIdempotencyAndDedup:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that fine calculation can be safely re-run"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
 
@@ -479,7 +479,7 @@ class TestIdempotencyAndDedup:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that notifications aren't duplicated on rerun"""
-        from app.services.scheduler_service import send_hold_ready_notifications
+        from app.services.schedulers import send_hold_ready_notifications
 
         now = datetime.now(timezone.utc)
 

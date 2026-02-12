@@ -90,7 +90,7 @@ async def check_scheduler_job():
     """Check if hold expiration job is registered."""
     print("\n[CHECKING SCHEDULER JOB]")
     try:
-        from app.services.scheduler_service import init_scheduler, get_scheduler, shutdown_scheduler
+        from app.services.schedulers import init_scheduler, get_scheduler, shutdown_scheduler
 
         # Initialize scheduler
         init_scheduler()
@@ -157,7 +157,7 @@ def check_notification_function():
     """Check if notification function is implemented."""
     print("\n[CHECKING NOTIFICATION FUNCTION]")
     try:
-        from app.services.scheduler_service import _send_hold_expired_notification
+        from app.services.schedulers import _send_hold_expired_notification
         print("  ✓ _send_hold_expired_notification function exists")
 
         # Check function signature

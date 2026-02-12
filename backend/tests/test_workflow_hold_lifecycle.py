@@ -358,7 +358,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that ready hold expires after grace period (typically 7 days)"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         # Ready hold, created 8 days ago, expires today
@@ -400,7 +400,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that item returns to available when last hold in queue expires"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -433,7 +433,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test queue advancement: when first hold expires, second promoted"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
 
