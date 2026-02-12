@@ -105,9 +105,6 @@ __all__ = [
     # Notification jobs
     "send_hold_expiration_reminders",
     "send_smart_automated_communications",
-    "send_homebound_delivery_reminders",
-    "send_homebound_feedback_requests",
-    "send_database_renewal_notifications",
     # Room jobs
     "process_room_no_shows",
     "complete_room_reservations",
@@ -115,7 +112,8 @@ __all__ = [
     # Patron lifecycle jobs
     "process_expired_suspensions",
     "process_child_to_adult_transitions",
-    "process_expired_institutional_cards_job",
+    "send_homebound_delivery_reminders",
+    "send_homebound_feedback_requests",
     # Outreach jobs
     "process_outreach_overdue_checkouts",
     "send_outreach_visit_reminders",
