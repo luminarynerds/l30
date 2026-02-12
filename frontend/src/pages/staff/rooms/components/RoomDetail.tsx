@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
-import type { StaffRoom, StaffRoomCreate, StaffRoomUpdate } from "../../api/staff-rooms-api"
+import type { StaffRoom, StaffRoomCreate, StaffRoomUpdate } from "../../../api/staff-rooms-api"
 import { ROOM_TYPES, AMENITIES } from "../constants"
 
 interface RoomDetailProps {

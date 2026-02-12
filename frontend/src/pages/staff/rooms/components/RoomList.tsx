@@ -1,5 +1,5 @@
 import { Loader2, Plus, Edit2, XCircle, Check, DoorOpen, Users, MapPin } from "lucide-react"
-import { StaffRoom } from "../../api/staff-rooms-api"
+import type { StaffRoom } from "../../../api/staff-rooms-api"
 import { ROOM_TYPES, AMENITIES } from "../constants"
 
 interface RoomListProps {

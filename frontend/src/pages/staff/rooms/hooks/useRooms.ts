@@ -4,7 +4,7 @@ import {
   getStaffRooms, createStaffRoom, updateStaffRoom,
   deactivateStaffRoom, activateStaffRoom,
   type StaffRoom, type StaffRoomCreate, type StaffRoomUpdate,
-} from "../../api/staff-rooms-api"
+} from "../../../api/staff-rooms-api"
 
 interface UseRoomsOptions {
   token: string | null
