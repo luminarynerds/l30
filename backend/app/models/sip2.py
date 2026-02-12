@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SIP2CommandType(str, Enum, TimestampMixin):
+class SIP2CommandType(str, Enum):
     """SIP2 command types for transaction logging."""
 
     # Requests (odd numbers, SC -> ACS)

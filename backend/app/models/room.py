@@ -14,7 +14,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RoomType(str, Enum, TimestampMixin):
+class RoomType(str, Enum):
     """Type of room - determines approval workflow."""
     study_room = "study_room"  # Auto-approved
     meeting_room = "meeting_room"  # Requires staff approval

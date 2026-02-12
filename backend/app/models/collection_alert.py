@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AlertType(str, Enum, TimestampMixin):
+class AlertType(str, Enum):
     """Types of collection management alerts"""
     LAST_COPY_CHECKOUT = "last_copy_checkout"  # Only 1 copy available
     HIGH_DEMAND_HOLD = "high_demand_hold"  # Placing hold on item with 3+ holds

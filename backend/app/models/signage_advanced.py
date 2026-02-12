@@ -29,7 +29,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class WeatherCondition(str, Enum, TimestampMixin):
+class WeatherCondition(str, Enum):
     """Weather conditions for triggering content."""
 
     sunny = "sunny"

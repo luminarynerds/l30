@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class CardApplicationStatus(str, Enum, TimestampMixin):
+class CardApplicationStatus(str, Enum):
     """Status of library card application."""
     pending = "pending"
     under_review = "under_review"

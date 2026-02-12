@@ -18,7 +18,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class AuthorVerificationStatus(str, Enum, TimestampMixin):
+class AuthorVerificationStatus(str, Enum):
     """Status of author verification process"""
     PENDING = "pending"
     VERIFIED = "verified"

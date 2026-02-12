@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class CatalogingStatus(str, enum.Enum, TimestampMixin):
+class CatalogingStatus(str, enum.Enum):
     """Status of items in the cataloging queue"""
 
     PENDING = "pending"

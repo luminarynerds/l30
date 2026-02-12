@@ -32,7 +32,7 @@ from app.core.database import Base
 # ENUMS
 # =============================================================================
 
-class BranchType(str, enum.Enum, TimestampMixin):
+class BranchType(str, enum.Enum):
     """Type of branch location"""
     MAIN = "main"
     BRANCH = "branch"

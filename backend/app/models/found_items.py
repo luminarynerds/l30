@@ -24,7 +24,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class FoundItemStatus(str, enum.Enum, TimestampMixin):
+class FoundItemStatus(str, enum.Enum):
     """Status of a found item record."""
     LOGGED = "logged"  # Staff logged the found item
     WAITING_CLAIM = "waiting_claim"  # Waiting for patron to claim

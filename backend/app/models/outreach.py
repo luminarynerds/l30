@@ -21,7 +21,7 @@ from ..core.database import Base
 # Enums
 # =============================================================================
 
-class PartnerType(str, Enum, TimestampMixin):
+class PartnerType(str, Enum):
     """Type of outreach partner organization."""
     SCHOOL = "school"
     DAYCARE = "daycare"

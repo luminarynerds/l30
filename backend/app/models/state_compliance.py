@@ -24,7 +24,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ConfidentialityStrength(str, Enum, TimestampMixin):
+class ConfidentialityStrength(str, Enum):
     """
     Classification of state confidentiality law strength.
 

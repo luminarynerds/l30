@@ -32,7 +32,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class OverDriveCheckoutStatus(str, Enum, TimestampMixin):
+class OverDriveCheckoutStatus(str, Enum):
     """Status of an OverDrive checkout."""
     active = "active"
     returned = "returned"
