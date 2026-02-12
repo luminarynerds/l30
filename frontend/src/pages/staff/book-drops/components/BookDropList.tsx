@@ -1,6 +1,6 @@
 import React from "react"
 import { Loader2, Inbox, Plus, Play, Edit3, Trash2 } from "lucide-react"
-import { BookDrop, BookDropStatus, BOOK_DROP_STATUSES, getBookDropStatusLabel, getBackdateModeLabel } from "../../api/book-drop-api"
+import { BookDrop, BookDropStatus, BOOK_DROP_STATUSES, getBookDropStatusLabel, getBackdateModeLabel } from "@/api/book-drop-api"
 
 interface BookDropListProps {
   bookDrops: BookDrop[]

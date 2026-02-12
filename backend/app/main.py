@@ -19,7 +19,7 @@ from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.memory_profiler import MemoryProfilerMiddleware
 from .middleware.rate_limit_middleware import CategoryRateLimitMiddleware
-from .services.scheduler_service import init_scheduler, shutdown_scheduler
+from .services.schedulers import init_scheduler, shutdown_scheduler
 from .services.sip2.server import init_sip2_server, shutdown_sip2_server
 from .services.rfid_websocket import rfid_ws_manager
 from .core.websocket import patron_ws_manager

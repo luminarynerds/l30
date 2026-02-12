@@ -66,7 +66,7 @@ class FineCalculationStrategy(StrategyBase):
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
         """Execute fine calculation."""
         try:
-            from .scheduler_service import calculate_daily_overdue_fines
+            from .schedulers import calculate_daily_overdue_fines
 
             await calculate_daily_overdue_fines()
             return (True, None)
