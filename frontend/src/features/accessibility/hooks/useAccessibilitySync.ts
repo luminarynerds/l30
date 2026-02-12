@@ -7,7 +7,7 @@ import { useEffect, useCallback, useRef } from 'react';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
 import { validateAndMergeSettings } from '../utils/cssApplicator';
-import { rawApi } from '../../../utils/api';
+import { getAccessToken } from '@/utils/tokenStore';
 import { logger } from '@/utils/logger';
 
 const API_BASE = '/api/v1';
@@ -44,7 +44,10 @@ export function useAccessibilitySync({
     if (!userId) return null;
 
     try {
-      const response = await rawApi.get(`${API_BASE}/preferences`);
+      const token = getAccessToken();
+      const response = await fetch(`${API_BASE}/preferences`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
 
       if (!response.ok) {
         if (response.status === 404) {
@@ -81,7 +84,13 @@ export function useAccessibilitySync({
     isSyncingRef.current = true;
 
     try {
-      const response = await rawApi.patch(`${API_BASE}/preferences/accessibility`, {
+      const token = getAccessToken();
+      const response = await fetch(`${API_BASE}/preferences/accessibility`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(settingsToSave),
       });
 
@@ -185,7 +194,10 @@ export function useMergePreferencesOnLogin(
 
     // Fetch API settings
     try {
-      const response = await rawApi.get(`${API_BASE}/preferences`);
+      const token = getAccessToken();
+      const response = await fetch(`${API_BASE}/preferences`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
 
       if (response.ok) {
         const data = await response.json();
@@ -208,7 +220,13 @@ export async function saveMergedSettings(
   mergedSettings: AccessibilitySettings
 ): Promise<boolean> {
   try {
-    const response = await rawApi.patch(`${API_BASE}/preferences/accessibility`, {
+    const token = getAccessToken();
+    const response = await fetch(`${API_BASE}/preferences/accessibility`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify(mergedSettings),
     });
 

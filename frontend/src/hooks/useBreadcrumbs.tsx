@@ -27,6 +27,8 @@ export function useBreadcrumbs(): Breadcrumb[] {
 
     for (let i = 0; i < pathSegments.length; i++) {
       const segment = pathSegments[i]
+      if (!segment) continue
+
       currentPath += `/${segment}`
       const isLast = i === pathSegments.length - 1
 
