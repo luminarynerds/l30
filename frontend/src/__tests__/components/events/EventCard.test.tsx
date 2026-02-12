@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import EventCard from '../../../components/events/EventCard'
-import type { Event } from '../../../api/events-api'
+import { createMockEvent } from '../../helpers/testHelpers'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -18,34 +18,20 @@ vi.mock('react-hot-toast', () => ({
   },
 }))
 
-// Helper function to create mock Event objects with all required fields
-const createMockEvent = (overrides: Partial<Event> = {}): Event => ({
-  id: 1,
-  title: 'Book Club Meeting',
-  description: 'Monthly book club discussion',
-  start_time: '2026-02-15T18:00:00Z',
-  end_time: '2026-02-15T20:00:00Z',
-  location: 'Main Library',
-  is_virtual: false,
-  audience: 'adults',
-  category: 'book-club',
-  tags: ['books', 'community'],
-  max_attendees: 30,
-  registration_required: true,
-  registration_count: 15,
-  spots_remaining: 15,
-  image_url: '/images/book-club.jpg',
-  is_featured: false,
-  series_id: null,
-  series_name: null,
-  created_at: '2026-01-01T00:00:00Z',
-  average_rating: null,
-  review_count: 0,
-  ...overrides
-})
-
 describe('EventCard', () => {
-  const mockEvent = createMockEvent()
+  const mockEvent = createMockEvent({
+    title: 'Book Club Meeting',
+    description: 'Monthly book club discussion',
+    start_time: '2026-02-15T18:00:00Z',
+    end_time: '2026-02-15T20:00:00Z',
+    location: 'Main Library',
+    category: 'book-club',
+    tags: ['books', 'community'],
+    max_attendees: 30,
+    registration_count: 15,
+    spots_remaining: 15,
+    image_url: '/images/book-club.jpg',
+  })
   const mockOnRegister = vi.fn()
   const mockOnClick = vi.fn()
 
