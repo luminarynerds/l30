@@ -124,7 +124,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     if (!token) return
     setProcessingHoldId(holdId)
     try {
-      const response = await fetchApi(
+      const response = await fetchApi<Response>(
         `/api/v1/circulation/holds/${holdId}/mark-not-picked-up`,
         {
           method: "POST",
