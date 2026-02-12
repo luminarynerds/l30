@@ -96,3 +96,6 @@ frontend/dist/
 
 # Generated reports and validation outputs
 page-validation-report.json
+
+# Git worktrees
+.worktrees/
