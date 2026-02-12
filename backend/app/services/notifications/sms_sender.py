@@ -10,7 +10,7 @@ from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
-from ..models.notification import NotificationPreferences
+from ...models.notification import NotificationPreferences
 from .preferences import PreferencesManager
 
 settings = get_settings()
