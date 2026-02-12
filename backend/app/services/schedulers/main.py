@@ -317,15 +317,15 @@ def init_scheduler() -> None:
     #     misfire_grace_time=3600,
     # )
 
-    # Homebound delivery reminders at 8 AM (day before deliveries)
-    scheduler.add_job(
-        send_homebound_delivery_reminders,
-        CronTrigger(hour=8, minute=0),
-        id="homebound_delivery_reminders",
-        name="Homebound Delivery Reminders",
-        replace_existing=True,
-        misfire_grace_time=3600,
-    )
+    #     # Homebound delivery reminders at 8 AM (day before deliveries)
+    #     scheduler.add_job(
+    #         send_homebound_delivery_reminders,
+    #         CronTrigger(hour=8, minute=0),
+    #         id="homebound_delivery_reminders",
+    #         name="Homebound Delivery Reminders",
+    #         replace_existing=True,
+    #         misfire_grace_time=3600,
+    #     )
 
     # Hold expiration reminders at 8 AM (2 days before expiry)
     scheduler.add_job(
@@ -347,15 +347,15 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,
     )
 
-    # Homebound feedback requests at 10 AM (for deliveries completed 24+ hours ago)
-    scheduler.add_job(
-        send_homebound_feedback_requests,
-        CronTrigger(hour=10, minute=0),
-        id="homebound_feedback_requests",
-        name="Homebound Feedback Requests",
-        replace_existing=True,
-        misfire_grace_time=3600,
-    )
+    #     # Homebound feedback requests at 10 AM (for deliveries completed 24+ hours ago)
+    #     scheduler.add_job(
+    #         send_homebound_feedback_requests,
+    #         CronTrigger(hour=10, minute=0),
+    #         id="homebound_feedback_requests",
+    #         name="Homebound Feedback Requests",
+    #         replace_existing=True,
+    #         misfire_grace_time=3600,
+    #     )
 
     # === OUTREACH JOBS ===
 
