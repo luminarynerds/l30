@@ -35,7 +35,7 @@ class TestHoldExpirationReminderBasics:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that reminder is sent for hold expiring within 2 days"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         # Create ready hold expiring in 1.5 days
@@ -73,7 +73,7 @@ class TestHoldExpirationReminderBasics:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that reminder is sent for hold expiring tomorrow"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         # Create ready hold expiring tomorrow
@@ -103,7 +103,7 @@ class TestNoDuplicateReminders:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that holds with reminder_sent_at don't receive another reminder"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         # Create ready hold with reminder already sent
@@ -130,7 +130,7 @@ class TestNoDuplicateReminders:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that running job twice doesn't send duplicate reminders"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -168,7 +168,7 @@ class TestPendingHoldsNoReminder:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that pending status holds don't receive expiration reminders"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         # Create pending hold (not ready for pickup yet)
@@ -194,7 +194,7 @@ class TestPendingHoldsNoReminder:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that already expired holds don't receive reminders"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         # Create hold with expired status
@@ -219,7 +219,7 @@ class TestPendingHoldsNoReminder:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that fulfilled holds don't receive reminders"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -247,7 +247,7 @@ class TestReminderTiming:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that holds expiring more than 2 days out don't get reminders"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         # Create hold expiring in 5 days
@@ -272,7 +272,7 @@ class TestReminderTiming:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that holds past their expiry date don't receive reminders"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         # Create ready hold that's already past expiry (but status not updated yet)
@@ -301,7 +301,7 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that job doesn't crash if user was deleted"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         # Create hold with non-existent user
@@ -328,7 +328,7 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that job doesn't crash if item was deleted"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -352,7 +352,7 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that email failure doesn't crash job or set reminder_sent_at"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -380,7 +380,7 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that job handles multiple holds for different users"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
         from app.core.security import hash_password
 
         now = datetime.now(timezone.utc)
@@ -443,7 +443,7 @@ class TestEmailContent:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that reminder email contains item title and author"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -471,7 +471,7 @@ class TestEmailContent:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that reminder email contains the expiration date"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         expires_at = now + timedelta(days=1)
@@ -500,7 +500,7 @@ class TestEmailContent:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that reminder email contains link to account holds page"""
-        from app.services.scheduler_service import send_hold_expiration_reminders
+        from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
         hold = Hold(
