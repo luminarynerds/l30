@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import BulkPatronOperations from '../../../components/staff/BulkPatronOperations'
-import type { Patron } from '../../../api/domains/staff/staff-api'
+import { createMockPatron, createMockToken } from '../../helpers/testHelpers'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -22,25 +22,6 @@ vi.mock('react-hot-toast', () => ({
 // Mock fetch API
 global.fetch = vi.fn()
 
-// Helper to create mock Patron objects
-const createMockPatron = (overrides: Partial<Patron> = {}): Patron => ({
-  id: 1,
-  email: 'john@example.com',
-  first_name: 'John',
-  last_name: 'Smith',
-  role: 'PATRON',
-  is_active: true,
-  library_card: 'LC001',
-  phone: '555-0100',
-  address: '123 Main St',
-  created_at: '2025-01-01T00:00:00Z',
-  fines_balance: 0,
-  total_checkouts: 10,
-  current_checkouts: 2,
-  current_holds: 1,
-  ...overrides
-})
-
 describe('BulkPatronOperations', () => {
   const mockPatrons = [
     createMockPatron({ id: 1, first_name: 'John', last_name: 'Smith', email: 'john@example.com' }),
@@ -49,7 +30,7 @@ describe('BulkPatronOperations', () => {
   ]
 
   const mockOnOperationComplete = vi.fn()
-  const mockToken = 'test-token-123'
+  const mockToken = createMockToken()
   const defaultProps = {
     patrons: mockPatrons,
     allPatronIds: [1, 2, 3],
