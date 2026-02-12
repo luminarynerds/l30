@@ -25,7 +25,7 @@ from ....schemas.legal import (
     LegalCollectionListResponse,
     LegalDisclaimerResponse,
 )
-from ...services import legal_service
+from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
 
 router = APIRouter()

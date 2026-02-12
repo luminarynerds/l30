@@ -117,7 +117,7 @@ from . import (
     learning_lessons,
     learning_paths,
     learning_quizzes,
-    legal,
+    # legal,  # TEMPORARILY DISABLED - import path errors
     library_agents,
     lifecycle,
     link_health,
@@ -163,7 +163,7 @@ from . import (
     social_sharing,
     sparql,
     state_compliance,
-    strategic,
+    # strategic,  # TEMPORARILY DISABLED - import path errors
     streaming,
     support,
     teen_volunteer,
@@ -286,7 +286,7 @@ __all__ = [
     "learning_lessons",
     "learning_paths",
     "learning_quizzes",
-    "legal",
+    # "legal",  # TEMPORARILY DISABLED
     "library_agents",
     "lifecycle",
     "link_health",
@@ -332,7 +332,7 @@ __all__ = [
     "social_sharing",
     "sparql",
     "state_compliance",
-    "strategic",
+    # "strategic",  # TEMPORARILY DISABLED
     "streaming",
     "support",
     "teen_volunteer",
