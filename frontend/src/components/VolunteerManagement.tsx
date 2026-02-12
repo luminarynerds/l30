@@ -31,6 +31,77 @@ import { volunteerApi } from '@/api/volunteerApi';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 // ============================================================================
+// TypeScript Interfaces
+// ============================================================================
+
+interface Milestone {
+  id: number
+  milestone_type: string
+  achieved_at?: string
+}
+
+interface VolunteerProfile {
+  user?: {
+    name: string
+  }
+  primary_role_category: string
+  status: string
+  phone?: string
+  max_hours_per_week: number
+  created_at: string
+  total_hours?: number
+  total_shifts?: number
+}
+
+interface Shift {
+  id: number
+  title: string
+  description?: string
+  shift_date: string
+  start_time: string
+  end_time?: string
+  location?: string
+  spots_available?: number
+  status?: string
+}
+
+interface HourLog {
+  id: number
+  activity_type: string
+  date: string
+  hours: number
+  status: string
+}
+
+interface Training {
+  id: number
+  training_type: string
+  status: string
+  completed_at?: string
+  due_at?: string
+}
+
+interface Skill {
+  id: number
+  skill_name: string
+  proficiency_level: string
+}
+
+interface SkillMatch {
+  id: number
+  match_score: number
+  matched_skills: string[]
+}
+
+interface Appreciation {
+  id: number
+  appreciation_type: string
+  description?: string
+  given_at: string
+  made_public?: boolean
+}
+
+// ============================================================================
 // Volunteer Dashboard Component
 // ============================================================================
 
@@ -101,7 +172,7 @@ export const VolunteerDashboard: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
-              {milestones.map((milestone: any) => (
+              {milestones.map((milestone: Milestone) => (
                 <Badge key={milestone.id} className="bg-amber-600">
                   🎉 {milestone.milestone_type}
                 </Badge>
@@ -154,7 +225,7 @@ export const VolunteerDashboard: React.FC = () => {
 // Overview Tab
 // ============================================================================
 
-const OverviewTab: React.FC<{ profile: any }> = ({ profile }) => {
+const OverviewTab: React.FC<{ profile: VolunteerProfile }> = ({ profile }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <Card>
@@ -244,7 +315,7 @@ const ShiftsTab: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {myShifts.map((shift: any) => (
+              {myShifts.map((shift: Shift) => (
                 <div key={shift.id} className="flex justify-between items-center p-2 border rounded">
                   <div>
                     <p className="font-medium">{shift.title}</p>
@@ -265,10 +336,10 @@ const ShiftsTab: React.FC = () => {
   );
 };
 
-const ShiftList: React.FC<{ shifts: any[] }> = ({ shifts }) => {
+const ShiftList: React.FC<{ shifts: Shift[] }> = ({ shifts }) => {
   return (
     <div className="grid grid-cols-1 gap-3">
-      {shifts.map((shift: any) => (
+      {shifts.map((shift: Shift) => (
         <Card key={shift.id}>
           <CardContent className="pt-4">
             <div className="flex justify-between items-start">
@@ -378,7 +449,7 @@ const HoursTab: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {hourLogs.logs.map((log: any) => (
+              {hourLogs.logs.map((log: HourLog) => (
                 <div key={log.id} className="flex justify-between items-center p-2 border rounded">
                   <div>
                     <p className="font-medium">{log.activity_type}</p>
@@ -487,7 +558,7 @@ const TrainingTab: React.FC = () => {
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
-          {trainings?.map((training: any) => (
+          {trainings?.map((training: Training) => (
             <div key={training.id} className="flex items-center justify-between p-3 border rounded">
               <div className="flex-1">
                 <p className="font-medium">{training.training_type}</p>
@@ -536,7 +607,7 @@ const SkillsTab: React.FC = () => {
         <Card>
           <CardContent className="pt-4">
             <div className="flex flex-wrap gap-2">
-              {skills.map((skill: any) => (
+              {skills.map((skill: Skill) => (
                 <Badge key={skill.id} variant="outline">
                   {skill.skill_name} ({skill.proficiency_level})
                 </Badge>
@@ -553,7 +624,7 @@ const SkillsTab: React.FC = () => {
             <CardDescription>Opportunities that match your skills</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {matches.map((match: any) => (
+            {matches.map((match: SkillMatch) => (
               <div key={match.id} className="p-3 border rounded">
                 <div className="flex justify-between items-start">
                   <div>
@@ -628,7 +699,7 @@ const RecognitionTab: React.FC = () => {
         <CardContent>
           {appreciation && appreciation.length > 0 ? (
             <div className="space-y-3">
-              {appreciation.map((record: any) => (
+              {appreciation.map((record: Appreciation) => (
                 <div key={record.id} className="p-3 border rounded">
                   <div className="flex justify-between items-start">
                     <div>
