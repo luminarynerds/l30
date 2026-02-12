@@ -1,6 +1,6 @@
 import React from "react"
 import { Loader2, X, Save } from "lucide-react"
-import { BookDropStatus, BOOK_DROP_STATUSES, BACKDATE_MODES, BackdateMode } from "../../api/book-drop-api"
+import { BookDropStatus, BOOK_DROP_STATUSES, BACKDATE_MODES, BackdateMode } from "@/api/book-drop-api"
 import { BookDropFormState } from "../hooks/useBookDrops"
 
 interface BookDropDetailProps {

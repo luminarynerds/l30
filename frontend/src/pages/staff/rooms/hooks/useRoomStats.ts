@@ -1,104 +1,75 @@
-/**
- * Hook for managing room statistics and reports
- */
-
-import { useQuery } from '@tanstack/react-query'
+import { useQuery } from "@tanstack/react-query"
+import { useMemo } from "react"
 import {
+  getStaffEquipment,
   getRoomUtilizationReport,
   getPopularTimesReport,
   getNoShowReport,
-  type StaffRoom,
-  type StaffReservation,
-} from '../../../../api/staff-rooms-api'
-import { RoomStats, RoomUtilizationReport, PopularTimesReport, NoShowReport } from '../types'
-import { useMemo } from 'react'
+} from "../../api/staff-rooms-api"
 
 interface UseRoomStatsOptions {
   token: string | null
-  enabled?: boolean
-  rooms?: StaffRoom[]
-  allReservations?: StaffReservation[]
-  pendingReservations?: StaffReservation[]
-  reportStartDate?: string
-  reportEndDate?: string
+  reportStartDate: string
+  reportEndDate: string
+  enabled: boolean
 }
 
-export function useRoomStats(options: UseRoomStatsOptions) {
-  const {
-    token,
-    enabled = true,
-    rooms = [],
-    allReservations = [],
-    pendingReservations = [],
-    reportStartDate = '',
-    reportEndDate = '',
-  } = options
+/**
+ * Hook for room statistics and reporting data
+ */
+export function useRoomStats({
+  token,
+  reportStartDate,
+  reportEndDate,
+  enabled,
+}: UseRoomStatsOptions) {
+  // Fetch equipment
+  const { data: equipmentData, isLoading: equipmentLoading, refetch: refetchEquipment } = useQuery({
+    queryKey: ["staff-equipment"],
+    queryFn: async () => {
+      if (!token) return []
+      return await getStaffEquipment(token, false)
+    },
+    enabled: !!token,
+  })
 
   // Fetch utilization report
-  const utilizationQuery = useQuery({
-    queryKey: ['room-utilization', reportStartDate, reportEndDate],
+  const { data: utilizationReport, isLoading: utilizationLoading } = useQuery({
+    queryKey: ["room-utilization", reportStartDate, reportEndDate],
     queryFn: async () => {
       if (!token) return []
       return await getRoomUtilizationReport(token, reportStartDate, reportEndDate)
     },
-    enabled: !!token && enabled && !!reportStartDate && !!reportEndDate,
+    enabled: !!token && enabled,
   })
 
   // Fetch popular times report
-  const popularTimesQuery = useQuery({
-    queryKey: ['room-popular-times', reportStartDate, reportEndDate],
+  const { data: popularTimesReport } = useQuery({
+    queryKey: ["room-popular-times", reportStartDate, reportEndDate],
     queryFn: async () => {
       if (!token) return null
       return await getPopularTimesReport(token, reportStartDate, reportEndDate)
     },
-    enabled: !!token && enabled && !!reportStartDate && !!reportEndDate,
+    enabled: !!token && enabled,
   })
 
   // Fetch no-show report
-  const noShowQuery = useQuery({
-    queryKey: ['room-no-shows', reportStartDate, reportEndDate],
+  const { data: noShowReport } = useQuery({
+    queryKey: ["room-no-shows", reportStartDate, reportEndDate],
     queryFn: async () => {
       if (!token) return null
       return await getNoShowReport(token, reportStartDate, reportEndDate)
     },
-    enabled: !!token && enabled && !!reportStartDate && !!reportEndDate,
+    enabled: !!token && enabled,
   })
 
-  // Calculate quick stats from local data
-  const quickStats = useMemo((): RoomStats => {
-    const activeRooms = rooms.filter((r) => r.is_active).length
-    const todayReservations = allReservations.filter((r) => {
-      const date = new Date(r.start_time).toDateString()
-      return date === new Date().toDateString()
-    }).length
-
-    return {
-      totalRooms: rooms.length,
-      activeRooms,
-      pendingApprovals: pendingReservations.length,
-      todayReservations,
-    }
-  }, [rooms, allReservations, pendingReservations])
-
   return {
-    // Quick stats (calculated from current data)
-    quickStats,
-
-    // Utilization data
-    utilizationReport: utilizationQuery.data || [],
-    isLoadingUtilization: utilizationQuery.isLoading,
-
-    // Popular times data
-    popularTimesReport: popularTimesQuery.data || null,
-    isLoadingPopularTimes: popularTimesQuery.isLoading,
-
-    // No-show data
-    noShowReport: noShowQuery.data || null,
-    isLoadingNoShow: noShowQuery.isLoading,
-
-    // Refetch functions
-    refetchUtilization: utilizationQuery.refetch,
-    refetchPopularTimes: popularTimesQuery.refetch,
-    refetchNoShow: noShowQuery.refetch,
+    equipmentData,
+    equipmentLoading,
+    refetchEquipment,
+    utilizationReport,
+    utilizationLoading,
+    popularTimesReport,
+    noShowReport,
   }
 }

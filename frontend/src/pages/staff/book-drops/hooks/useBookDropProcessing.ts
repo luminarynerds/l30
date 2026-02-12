@@ -10,7 +10,7 @@ import {
   CheckInSession,
   CheckInSessionSummary,
   CheckInResult,
-} from "../../api/book-drop-api"
+} from "@/api/book-drop-api"
 import toast from "react-hot-toast"
 
 export interface SessionFormState {
