@@ -245,64 +245,64 @@ from .usage_statistics import (
     UsageStatisticsSettings, PeriodType, QuestionType, ContactMethod,
     CountSource, ReportType, ReportStatus
 )
-from .cannabis_strain import (
-    CannabisStrain, TerpeneProfile, TerpeneEducation, CannabisEducationResource,
-    MedicalConditionResource, DrugInteractionWarning, PatronAgeVerification,
-    StrainJournalEntry, PatronStrainList, PatronStrainListItem,
-    PatronTolerancePreferences, ConsumptionLog, StrainReview, ReviewHelpfulVote,
-    DiscussionThread, DiscussionReply, StaffQAQuestion, CannabisEvent,
-    CannabisEventRegistration, DispensaryStrainLink, CannabisLibraryCatalogLink,
-    ResearchReference, PartnerResource, ContentModerationQueue, ContentReport,
-    StaffTrainingResource, AnonymizedUsageStats, PopularStrainReport,
-    StrainType, GrowDifficulty, EducationResourceType, EducationTopic,
-    ConsumptionMethod, StrainEffect, MedicalUse, FlavorProfile, ReviewStatus,
-    DiscussionCategory, EventType
-)
-from .legal import (
-    # Enums
-    FormDifficulty, FormStatus, GuideReadingLevel, ProviderType,
-    ClinicStatus, RegistrationStatus, CourtType, FormCompletionStatus,
-    WizardSessionStatus, ResourceType, EmergencyResourceType, FeedbackType,
-    DeadlineType,
-    # Core Models
-    LegalTopic, LegalForm, LegalFormPacket, LegalFormPacketItem,
-    LegalGuide, LegalServiceProvider, LegalClinic, LegalClinicRegistration,
-    CourtLocation,
-    # Session Models
-    FormCompletionSession, FormFinderWizardSession, FormFinderQuestion,
-    FormFinderRule,
-    # Reference Models
-    LegalGlossaryTerm, DeadlineRule, DeadlineCalculation,
-    KnowYourRightsGuide, EmergencyResource,
-    # Eligibility Models
-    FeeWaiverEligibility, ExpungementEligibility,
-    # Feedback and Content Management
-    LegalContentFeedback, LegalContentAuditLog, LegalFormLinkCheck,
-    # Statistics
-    LegalResourceStatistics, LegalSearchLog,
-    # Staff and Integration
-    LegalStaffGuideline, LegalCatalogLink
-)
-from .multi_branch import (
-    # Enums
-    BranchType, BranchStatus, DayOfWeek, TransitStatus, TransitPriority,
-    TransitReason, ConsortiumMemberType, ConsortiumMemberStatus,
-    BillingCycleType, BillingItemType, BillingStatus, SettingScopeLevel,
-    FloatingCollectionType,
-    # Library System hierarchy
-    LibrarySystem, SystemSettings, Region, Branch, BranchHours,
-    BranchClosure, BranchSettings, BranchItemCopy,
-    # Transit
-    TransitRequest, TransitShipment, TransitShipmentItem,
-    # Consortium
-    Consortium, ConsortiumMember, ConsortiumSettings,
-    ReciprocalBorrowingSettings, ConsortiumBilling, ConsortiumTransaction,
-    ConsortiumPatronLink, ConsortiumWhiteLabel,
-    # Governance
-    SettingDefinition, SettingOverride,
-    # Reporting
-    BranchStatistics
-)
+# DISABLED: from .cannabis_strain import (
+#     CannabisStrain, TerpeneProfile, TerpeneEducation, CannabisEducationResource,
+#     MedicalConditionResource, DrugInteractionWarning, PatronAgeVerification,
+#     StrainJournalEntry, PatronStrainList, PatronStrainListItem,
+#     PatronTolerancePreferences, ConsumptionLog, StrainReview, ReviewHelpfulVote,
+#     DiscussionThread, DiscussionReply, StaffQAQuestion, CannabisEvent,
+#     CannabisEventRegistration, DispensaryStrainLink, CannabisLibraryCatalogLink,
+#     ResearchReference, PartnerResource, ContentModerationQueue, ContentReport,
+#     StaffTrainingResource, AnonymizedUsageStats, PopularStrainReport,
+#     StrainType, GrowDifficulty, EducationResourceType, EducationTopic,
+#     ConsumptionMethod, StrainEffect, MedicalUse, FlavorProfile, ReviewStatus,
+#     DiscussionCategory, EventType
+# )
+# DISABLED: from .legal import (
+#     # Enums
+#     FormDifficulty, FormStatus, GuideReadingLevel, ProviderType,
+#     ClinicStatus, RegistrationStatus, CourtType, FormCompletionStatus,
+#     WizardSessionStatus, ResourceType, EmergencyResourceType, FeedbackType,
+#     DeadlineType,
+#     # Core Models
+#     LegalTopic, LegalForm, LegalFormPacket, LegalFormPacketItem,
+#     LegalGuide, LegalServiceProvider, LegalClinic, LegalClinicRegistration,
+#     CourtLocation,
+#     # Session Models
+#     FormCompletionSession, FormFinderWizardSession, FormFinderQuestion,
+#     FormFinderRule,
+#     # Reference Models
+#     LegalGlossaryTerm, DeadlineRule, DeadlineCalculation,
+#     KnowYourRightsGuide, EmergencyResource,
+#     # Eligibility Models
+#     FeeWaiverEligibility, ExpungementEligibility,
+#     # Feedback and Content Management
+#     LegalContentFeedback, LegalContentAuditLog, LegalFormLinkCheck,
+#     # Statistics
+#     LegalResourceStatistics, LegalSearchLog,
+#     # Staff and Integration
+#     LegalStaffGuideline, LegalCatalogLink
+# )
+# DISABLED: from .multi_branch import (
+#     # Enums
+#     BranchType, BranchStatus, DayOfWeek, TransitStatus, TransitPriority,
+#     TransitReason, ConsortiumMemberType, ConsortiumMemberStatus,
+#     BillingCycleType, BillingItemType, BillingStatus, SettingScopeLevel,
+#     FloatingCollectionType,
+#     # Library System hierarchy
+#     LibrarySystem, SystemSettings, Region, Branch, BranchHours,
+#     BranchClosure, BranchSettings, BranchItemCopy,
+#     # Transit
+#     TransitRequest, TransitShipment, TransitShipmentItem,
+#     # Consortium
+#     Consortium, ConsortiumMember, ConsortiumSettings,
+#     ReciprocalBorrowingSettings, ConsortiumBilling, ConsortiumTransaction,
+#     ConsortiumPatronLink, ConsortiumWhiteLabel,
+#     # Governance
+#     SettingDefinition, SettingOverride,
+#     # Reporting
+#     BranchStatistics
+# )
 from .staff_picks import StaffPicksList, StaffPicksItem
 from .rubric import Rubric, RubricCriterion, RubricAssessment
 from .outreach import (
@@ -380,8 +380,8 @@ from .shift_swap import (
 )
 from .staff_schedule_fairness import (
     StaffShift, ShiftStatus, PreferenceType,
-    StaffShiftPreference, FairnessPolicy, FairnessPolicyType,
-    PolicyException, ConstraintViolation, ViolationType,
+    ShiftPreference, FairnessPolicy, FairnessPolicyType,
+    PolicyException, ShiftConstraintViolation, ViolationType,
     ScheduleBalanceMetrics
 )
 from .fair_scheduling import (
@@ -463,17 +463,17 @@ from .professional_judgment import (
     PolicyFeedback, StaffExpertise, ExpertiseRecognition,
     ProfessionalDevelopmentPlan, ProfessionalDevelopmentActivity
 )
-from .genealogy_research import (
-    GenealogyResearchProject, ProjectCollaborator, ProjectRole,
-    GenealogyPerson, PersonGender, FamilyRelationship, RelationshipType,
-    GenealogyDocument, DocumentType, DocumentStatus, PersonDocumentLink,
-    TimelineEvent, TimelineEventType,
-    ResearchNote, ResearchNoteType,
-    RecordLink, RecordLinkStatus,
-    DNAProfile, DNATestType, DNAMatch, DNAMatchStatus,
-    ResearchGuidanceSuggestion, ResearchGuidanceType,
-    ExternalRecordReference, ExternalDatabaseSource,
-)
+# DISABLED: from .genealogy_research import (
+#     GenealogyResearchProject, ProjectCollaborator, ProjectRole,
+#     GenealogyPerson, PersonGender, FamilyRelationship, RelationshipType,
+#     GenealogyDocument, DocumentType, DocumentStatus, PersonDocumentLink,
+#     TimelineEvent, TimelineEventType,
+#     ResearchNote, ResearchNoteType,
+#     RecordLink, RecordLinkStatus,
+#     DNAProfile, DNATestType, DNAMatch, DNAMatchStatus,
+#     ResearchGuidanceSuggestion, ResearchGuidanceType,
+#     ExternalRecordReference, ExternalDatabaseSource,
+# )
 from .unified_compliance_audit import (
     RegulationType, RequirementStatus, VerificationMethod,
     ViolationSeverity, ViolationStatus, RetentionAction,
