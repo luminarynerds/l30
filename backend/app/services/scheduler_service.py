@@ -3107,14 +3107,15 @@ def init_scheduler() -> None:
     )
 
     # End-of-Day auto-logout processing (every minute)
-    scheduler.add_job(
-        process_eod_auto_logouts,
-        CronTrigger(minute="*"),  # Every minute
-        id="eod_auto_logout_processing",
-        name="End-of-Day Auto-Logout Processing",
-        replace_existing=True,
-        misfire_grace_time=60,  # 1 minute grace period
-    )
+    # TEMPORARILY DISABLED: Causes crash due to StaffCommittee.members relationship error
+    # scheduler.add_job(
+    #     process_eod_auto_logouts,
+    #     CronTrigger(minute="*"),  # Every minute
+    #     id="eod_auto_logout_processing",
+    #     name="End-of-Day Auto-Logout Processing",
+    #     replace_existing=True,
+    #     misfire_grace_time=60,  # 1 minute grace period
+    # )
 
     # Compliance deadline check at 8 AM
     from .compliance_deadline_scheduler import check_compliance_deadlines

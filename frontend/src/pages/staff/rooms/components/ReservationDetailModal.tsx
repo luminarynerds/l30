@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Loader2, DoorOpen, Clock, Users, FileText, Check, X, LogIn, XCircle } from "lucide-react"
-import { getReservationDetails } from "../../../api/staff-rooms-api"
+import { getReservationDetails } from "../../../../api/staff-rooms-api"
 import { getStatusColor, formatStatus, formatDateTime } from "../constants"
 
 interface ReservationDetailModalProps {
