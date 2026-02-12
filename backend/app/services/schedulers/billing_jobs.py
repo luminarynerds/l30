@@ -28,7 +28,7 @@ from ...models.reading import ReadingAchievement
 from ...models.sms import SMSNotificationType
 from ...models.room import Room, RoomReservation, ReservationStatus
 from ...models.user import User, UserRole
-from .job_failure_service import (
+from ..job_failure_service import (
     JobExecutionContext,
     cleanup_old_job_logs,
     process_retry_queue,
