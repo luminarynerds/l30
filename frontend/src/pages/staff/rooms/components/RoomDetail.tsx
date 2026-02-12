@@ -1,28 +1,29 @@
-/**
- * RoomDetail Component - Room form modal for creating/editing
- */
-
-import React, { useState } from 'react'
-import { Loader2 } from 'lucide-react'
-import { StaffRoom, StaffRoomCreate, StaffRoomUpdate } from '../../../../api/staff-rooms-api'
-import { ROOM_TYPES, AMENITIES } from '../constants'
+import { useState } from "react"
+import { Loader2 } from "lucide-react"
+import type { StaffRoom, StaffRoomCreate, StaffRoomUpdate } from "../../api/staff-rooms-api"
+import { ROOM_TYPES, AMENITIES } from "../constants"
 
 interface RoomDetailProps {
-  room?: StaffRoom | null
+  room: StaffRoom | null | undefined
   onClose: () => void
   onSave: (data: StaffRoomCreate | StaffRoomUpdate) => void
   isLoading: boolean
 }
 
-export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps): React.ReactElement {
+export function RoomDetail({
+  room,
+  onClose,
+  onSave,
+  isLoading,
+}: RoomDetailProps) {
   const [formData, setFormData] = useState<StaffRoomCreate>({
-    name: room?.name || '',
-    room_type: room?.room_type || 'study_room',
+    name: room?.name || "",
+    room_type: room?.room_type || "study_room",
     capacity: room?.capacity || 4,
-    description: room?.description || '',
-    location: room?.location || '',
-    floor: room?.floor || '',
-    building: room?.building || '',
+    description: room?.description || "",
+    location: room?.location || "",
+    floor: room?.floor || "",
+    building: room?.building || "",
     amenities: room?.amenities || [],
     photos: room?.photos || [],
     is_active: room?.is_active ?? true,
@@ -38,11 +39,11 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
   }
 
   const toggleAmenity = (amenityId: string) => {
-    setFormData((prev: StaffRoomCreate) => ({
+    setFormData(prev => ({
       ...prev,
       amenities: prev.amenities?.includes(amenityId)
-        ? prev.amenities.filter((a: string) => a !== amenityId)
-        : [...(prev.amenities || []), amenityId],
+        ? prev.amenities.filter(a => a !== amenityId)
+        : [...(prev.amenities || []), amenityId]
     }))
   }
 
@@ -51,7 +52,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
-            {room ? 'Edit Room' : 'Add New Room'}
+            {room ? "Edit Room" : "Add New Room"}
           </h2>
         </div>
 
@@ -65,7 +66,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="text"
                 value={formData.name}
-                onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, name: e.target.value }))}
+                onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
                 required
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., Study Room A"
@@ -78,13 +79,11 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               </label>
               <select
                 value={formData.room_type}
-                onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, room_type: e.target.value }))}
+                onChange={e => setFormData(prev => ({ ...prev, room_type: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               >
-                {ROOM_TYPES.map((type) => (
-                  <option key={type.value} value={type.value}>
-                    {type.label}
-                  </option>
+                {ROOM_TYPES.map(type => (
+                  <option key={type.value} value={type.value}>{type.label}</option>
                 ))}
               </select>
             </div>
@@ -96,9 +95,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="number"
                 value={formData.capacity}
-                onChange={(e) =>
-                  setFormData((prev: StaffRoomCreate) => ({ ...prev, capacity: parseInt(e.target.value) || 1 }))
-                }
+                onChange={e => setFormData(prev => ({ ...prev, capacity: parseInt(e.target.value) || 1 }))}
                 min={1}
                 max={500}
                 required
@@ -113,7 +110,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="text"
                 value={formData.location}
-                onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, location: e.target.value }))}
+                onChange={e => setFormData(prev => ({ ...prev, location: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., Main Floor, West Wing"
               />
@@ -126,7 +123,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="text"
                 value={formData.building}
-                onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, building: e.target.value }))}
+                onChange={e => setFormData(prev => ({ ...prev, building: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., Main Library"
               />
@@ -139,7 +136,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="text"
                 value={formData.floor}
-                onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, floor: e.target.value }))}
+                onChange={e => setFormData(prev => ({ ...prev, floor: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., 2nd Floor"
               />
@@ -153,7 +150,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
             </label>
             <textarea
               value={formData.description}
-              onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, description: e.target.value }))}
+              onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
               rows={3}
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder="Describe the room and its features..."
@@ -166,9 +163,9 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               Amenities
             </label>
             <div className="flex flex-wrap gap-2">
-              {AMENITIES.map((amenity) => {
-                const isSelected = formData.amenities?.includes(amenity.id)
+              {AMENITIES.map(amenity => {
                 const Icon = amenity.icon
+                const isSelected = formData.amenities?.includes(amenity.id)
                 return (
                   <button
                     key={amenity.id}
@@ -176,8 +173,8 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
                     onClick={() => toggleAmenity(amenity.id)}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors ${
                       isSelected
-                        ? 'bg-lsc-orange text-white'
-                        : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600'
+                        ? "bg-lsc-orange text-white"
+                        : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600"
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -199,9 +196,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
                 <input
                   type="number"
                   value={formData.max_booking_hours}
-                  onChange={(e) =>
-                    setFormData((prev: StaffRoomCreate) => ({ ...prev, max_booking_hours: parseInt(e.target.value) || 2 }))
-                  }
+                  onChange={e => setFormData(prev => ({ ...prev, max_booking_hours: parseInt(e.target.value) || 2 }))}
                   min={1}
                   max={24}
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -215,12 +210,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
                 <input
                   type="number"
                   value={formData.advance_booking_days}
-                  onChange={(e) =>
-                    setFormData((prev: StaffRoomCreate) => ({
-                      ...prev,
-                      advance_booking_days: parseInt(e.target.value) || 14,
-                    }))
-                  }
+                  onChange={e => setFormData(prev => ({ ...prev, advance_booking_days: parseInt(e.target.value) || 14 }))}
                   min={1}
                   max={365}
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -234,12 +224,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
                 <input
                   type="number"
                   value={formData.min_notice_hours}
-                  onChange={(e) =>
-                    setFormData((prev: StaffRoomCreate) => ({
-                      ...prev,
-                      min_notice_hours: parseInt(e.target.value) || 1,
-                    }))
-                  }
+                  onChange={e => setFormData(prev => ({ ...prev, min_notice_hours: parseInt(e.target.value) || 1 }))}
                   min={0}
                   max={168}
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -254,9 +239,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="checkbox"
                 checked={formData.requires_approval}
-                onChange={(e) =>
-                  setFormData((prev: StaffRoomCreate) => ({ ...prev, requires_approval: e.target.checked }))
-                }
+                onChange={e => setFormData(prev => ({ ...prev, requires_approval: e.target.checked }))}
                 className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">Requires Staff Approval</span>
@@ -266,7 +249,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               <input
                 type="checkbox"
                 checked={formData.is_active}
-                onChange={(e) => setFormData((prev: StaffRoomCreate) => ({ ...prev, is_active: e.target.checked }))}
+                onChange={e => setFormData(prev => ({ ...prev, is_active: e.target.checked }))}
                 className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">Active</span>
@@ -288,7 +271,7 @@ export function RoomDetail({ room, onClose, onSave, isLoading }: RoomDetailProps
               className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
             >
               {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {room ? 'Update Room' : 'Create Room'}
+              {room ? "Update Room" : "Create Room"}
             </button>
           </div>
         </form>

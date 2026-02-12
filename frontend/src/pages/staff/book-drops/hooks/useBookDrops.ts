@@ -7,7 +7,7 @@ import {
   BookDrop,
   BookDropCreate,
   BookDropStatus,
-} from "../../api/book-drop-api"
+} from "@/api/book-drop-api"
 import toast from "react-hot-toast"
 
 export interface BookDropFormState extends BookDropCreate {

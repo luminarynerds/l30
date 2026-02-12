@@ -1,6 +1,6 @@
 import React from "react"
 import { Loader2, Activity, Square, Package, Play, History, ArrowRight } from "lucide-react"
-import { CheckInSession } from "../../api/book-drop-api"
+import { CheckInSession } from "@/api/book-drop-api"
 
 interface BookDropProcessingPanelProps {
   currentSession: CheckInSession | null
