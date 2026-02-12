@@ -6,7 +6,7 @@ import React from 'react'
 import {
   DoorOpen, Check, Clock, Calendar, TrendingUp, AlertTriangle, Activity, Loader2,
 } from 'lucide-react'
-import { RoomStats, RoomUtilizationReport, PopularTimesReport, NoShowReport } from '../types'
+import { RoomStats, RoomUtilizationReport } from '../types'
 
 interface RoomStatsPanelProps {
   stats: RoomStats
@@ -14,6 +14,8 @@ interface RoomStatsPanelProps {
   popularTimesReport?: any
   noShowReport?: any
   isLoadingUtilization?: boolean
+  isLoadingPopularTimes?: boolean
+  isLoadingNoShow?: boolean
   reportStartDate: string
   reportEndDate: string
   onReportStartDateChange: (value: string) => void
@@ -183,7 +185,7 @@ export function RoomStatsPanel({
                   Bookings by Day
                 </p>
                 <div className="space-y-2">
-                  {Object.entries(popularTimesReport.day_of_week || {}).map(([day, count]) => (
+                  {Object.entries(popularTimesReport.day_of_week || {}).map(([day, count]: [string, any]) => (
                     <div key={day} className="flex items-center gap-2">
                       <span className="w-24 text-sm text-lsc-dark dark:text-lsc-cream">{day}</span>
                       <div className="flex-1 h-4 bg-lsc-cream dark:bg-earth-700 rounded overflow-hidden">
@@ -192,7 +194,7 @@ export function RoomStatsPanel({
                           style={{
                             width: `${Math.min(
                               100,
-                              (count / Math.max(...Object.values(popularTimesReport.day_of_week || {}))) *
+                              (Number(count) / Math.max(...Object.values(popularTimesReport.day_of_week || {}).map(Number))) *
                                 100
                             )}%`,
                           }}
