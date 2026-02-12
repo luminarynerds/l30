@@ -217,10 +217,10 @@ export default function StaffRoomsPage(): React.ReactElement {
   const [reportStartDate, setReportStartDate] = useState<string>(() => {
     const d = new Date()
     d.setMonth(d.getMonth() - 1)
-    return d.toISOString().split('T')[0]
+    return d.toISOString().split('T')[0]!
   })
   const [reportEndDate, setReportEndDate] = useState<string>(() => {
-    return new Date().toISOString().split('T')[0]
+    return new Date().toISOString().split('T')[0]!
   })
 
   // Check auth

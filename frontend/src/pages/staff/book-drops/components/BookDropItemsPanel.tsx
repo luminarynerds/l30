@@ -1,7 +1,6 @@
 import React from "react"
 import { CheckCircle, Users, ArrowRight, XCircle } from "lucide-react"
-import { CheckInResult } from "../../api/book-drop-api"
-import { getResultStatusLabel } from "../../api/book-drop-api"
+import { CheckInResult, getResultStatusLabel } from "@/api/book-drop-api"
 
 interface BookDropItemsPanelProps {
   results: CheckInResult[]

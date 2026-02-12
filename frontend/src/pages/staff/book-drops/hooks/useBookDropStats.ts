@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react"
-import { getStatisticsSummary, StatisticsSummary } from "../../api/book-drop-api"
+import { getStatisticsSummary, StatisticsSummary } from "@/api/book-drop-api"
 import toast from "react-hot-toast"
 
 export interface StatsDateRange {

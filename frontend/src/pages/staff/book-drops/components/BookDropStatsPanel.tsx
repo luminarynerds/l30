@@ -1,6 +1,6 @@
 import React from "react"
 import { Loader2, BarChart3, TrendingUp, Users, DollarSign, AlertCircle } from "lucide-react"
-import { StatisticsSummary, formatCurrency } from "../../api/book-drop-api"
+import { StatisticsSummary, formatCurrency } from "@/api/book-drop-api"
 
 interface BookDropStatsPanelProps {
   summary: StatisticsSummary | null
