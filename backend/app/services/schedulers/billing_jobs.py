@@ -9,25 +9,25 @@ from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from ..core.config import get_settings
-from ..core.database import AsyncSessionLocal, engine
-from ..core.email import send_email, COLORS
-from ..core.logging import get_logger
-from ..models.audit_log import AuditAction, AuditLog
-from ..models.catalog import CatalogItem
-from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from ..models.event import Event
-from ..models.event_registration import EventRegistration, RegistrationStatus
-from ..models.event_review import EventReview
-from ..models.fine import Fine, FineStatus, FineType
-from ..models.job_failure import JobSeverity
-from ..models.multi_branch import BranchClosure, SystemSettings
-from ..models.notification import NotificationPreferences, NotificationType
-from ..models.permission import RoleSettings
-from ..models.reading import ReadingAchievement
-from ..models.sms import SMSNotificationType
-from ..models.room import Room, RoomReservation, ReservationStatus
-from ..models.user import User, UserRole
+from ...core.config import get_settings
+from ...core.database import AsyncSessionLocal, engine
+from ...core.email import send_email, COLORS
+from ...core.logging import get_logger
+from ...models.audit_log import AuditAction, AuditLog
+from ...models.catalog import CatalogItem
+from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ...models.event import Event
+from ...models.event_registration import EventRegistration, RegistrationStatus
+from ...models.event_review import EventReview
+from ...models.fine import Fine, FineStatus, FineType
+from ...models.job_failure import JobSeverity
+from ...models.multi_branch import BranchClosure, SystemSettings
+from ...models.notification import NotificationPreferences, NotificationType
+from ...models.permission import RoleSettings
+from ...models.reading import ReadingAchievement
+from ...models.sms import SMSNotificationType
+from ...models.room import Room, RoomReservation, ReservationStatus
+from ...models.user import User, UserRole
 from .job_failure_service import (
     JobExecutionContext,
     cleanup_old_job_logs,
@@ -216,7 +216,7 @@ async def send_consortium_payment_reminders() -> None:
     """
     try:
         async with AsyncSessionLocal() as db:
-            from ..models.multi_branch import BillingStatus
+            from ...models.multi_branch import BillingStatus
 
             today = date.today()
             due_soon_date = today + timedelta(days=7)
