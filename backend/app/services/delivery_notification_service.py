@@ -7,7 +7,7 @@ This module re-exports delivery-related types and classes from the unified servi
 
 from typing import Optional
 
-from .unified_notification_service import (
+from .notifications import (
     UnifiedNotificationService,
     NotificationType,
     NotificationTemplate,

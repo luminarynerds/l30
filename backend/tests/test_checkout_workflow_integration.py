@@ -331,7 +331,7 @@ class TestCheckoutReturn:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that late return creates fine"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
 
