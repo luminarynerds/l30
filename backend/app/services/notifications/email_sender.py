@@ -10,8 +10,8 @@ from typing import Dict, List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..core.config import get_settings
-from ..core.email import send_email, get_can_spam_footer, COLORS
+from ...core.config import get_settings
+from ...core.email import send_email, get_can_spam_footer, COLORS
 from .base import NotificationType
 from .templates import DomainTemplateProvider
 

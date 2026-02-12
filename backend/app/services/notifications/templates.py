@@ -6,8 +6,8 @@ Provides templates for all notification types across different domains.
 
 from typing import Dict
 
-from ..core.config import get_settings
-from ..core.email import COLORS
+from ...core.config import get_settings
+from ...core.email import COLORS
 from .base import NotificationType, NotificationTemplate
 
 settings = get_settings()
