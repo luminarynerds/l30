@@ -20,7 +20,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SMSDeliveryStatus(str, Enum, TimestampMixin):
+class SMSDeliveryStatus(str, Enum):
     """Status of an SMS message in the delivery pipeline"""
     PENDING = "pending"          # Queued for sending
     SENT = "sent"                # Sent to provider (Twilio)

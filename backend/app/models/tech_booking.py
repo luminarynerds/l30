@@ -14,7 +14,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class TechTopic(str, Enum, TimestampMixin):
+class TechTopic(str, Enum):
     """Technology topics available for assistance."""
     email = "email"
     smartphone = "smartphone"

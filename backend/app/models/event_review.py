@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ReviewModerationStatus(str, Enum, TimestampMixin):
+class ReviewModerationStatus(str, Enum):
     """Status of event review moderation."""
     PENDING = "PENDING"
     APPROVED = "APPROVED"

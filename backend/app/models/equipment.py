@@ -26,7 +26,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class EquipmentType(str, enum.Enum, TimestampMixin):
+class EquipmentType(str, enum.Enum):
     """Types of equipment available for lending."""
     LAPTOP = "laptop"
     HOTSPOT = "hotspot"

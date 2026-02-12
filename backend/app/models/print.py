@@ -25,7 +25,7 @@ from ..core.database import Base
 # ENUMS
 # ============================================================================
 
-class PrintJobStatus(str, Enum, TimestampMixin):
+class PrintJobStatus(str, Enum):
     """Status of a print job"""
     submitted = "submitted"       # Job received from device
     queued = "queued"             # Queued for printer

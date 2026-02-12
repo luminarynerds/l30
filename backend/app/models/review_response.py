@@ -19,7 +19,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ResponseModerationStatus(str, Enum, TimestampMixin):
+class ResponseModerationStatus(str, Enum):
     """Status of review response moderation."""
     PENDING = "PENDING"
     APPROVED = "APPROVED"

@@ -35,7 +35,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class RegulationType(str, Enum, TimestampMixin):
+class RegulationType(str, Enum):
     """Federal and state regulation categories."""
     CIPA = "cipa"
     COPPA = "coppa"

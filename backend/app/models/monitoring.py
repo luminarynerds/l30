@@ -23,7 +23,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class AlertSeverity(str, Enum, TimestampMixin):
+class AlertSeverity(str, Enum):
     """Alert severity levels."""
     LOW = "low"              # Yellow - monitor but not urgent
     MEDIUM = "medium"        # Orange - needs attention soon

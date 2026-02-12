@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AnnouncementPriority(str, Enum, TimestampMixin):
+class AnnouncementPriority(str, Enum):
     """Priority levels for announcements."""
 
     NORMAL = "normal"
