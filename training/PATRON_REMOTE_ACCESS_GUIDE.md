@@ -8,7 +8,7 @@ This guide explains how to access the library's digital resources, databases, an
 
 ## Table of Contents
 1. [What You'll Need](#what-youll-need)
-2. [Accessing eBooks and Audiobooks (OverDrive/Libby)](#accessing-ebooks-and-audiobooks)
+2. [Accessing eBooks and Audiobooks (Open Source Alternatives)](#accessing-ebooks-and-audiobooks)
 3. [Streaming Movies and TV (Hoopla)](#streaming-movies-and-tv-hoopla)
 4. [Streaming Films (Kanopy)](#streaming-films-kanopy)
 5. [Research Databases](#research-databases)
@@ -43,46 +43,55 @@ You can sign up for a free library card:
 
 ## Accessing eBooks and Audiobooks
 
-### Using OverDrive/Libby
+We've switched to free, open source alternatives for ebooks and audiobooks. No subscription needed—these services are free for everyone!
 
-The Libby app is the easiest way to borrow eBooks and audiobooks.
+### Using Open Library for eBooks
 
-#### Step 1: Download the Libby App
+**Open Library** is a free, open source library with millions of ebooks you can read online or download.
 
-| Device | Where to Get It |
-|--------|-----------------|
-| iPhone/iPad | App Store |
-| Android | Google Play Store |
-| Amazon Fire | Amazon App Store |
-| Computer | Visit libbyapp.com |
+#### Getting Started with Open Library
 
-#### Step 2: Set Up Your Library
+1. Go to **openlibrary.org**
+2. Search for a book
+3. Click **"Read"** or **"Borrow"** (for available titles)
+4. Start reading immediately—no library card needed!
 
-1. Open the Libby app
-2. Tap **"Find My Library"**
-3. Search for **"Little Schitt Creek Library"**
-4. Tap our library name when it appears
-5. Tap **"Enter Library Card"**
-6. Enter your **14-digit library card number**
-7. Enter your **PIN**
-8. Tap **"Sign In"**
+**Optional: Create a free account** to track your reading and create a personal library.
 
-#### Step 3: Borrow a Book
+#### Open Library Features
 
-1. Browse or search for a title
-2. Tap the cover to see details
-3. Tap **"Borrow"**
-4. Choose your loan period (7, 14, or 21 days)
-5. Tap **"Borrow!"**
-6. The book is now in your **Shelf** - tap to start reading!
+- **Free forever** - No subscriptions or account required
+- **Millions of ebooks** - Classics, fiction, non-fiction, and more
+- **Multiple formats** - Read online, download as EPUB/PDF for your e-reader or app
+- **No waitlists** - Books are always available (that's the power of open source!)
+- **Works with e-readers** - Download and transfer to Kindle, Kobo, or any EPUB reader
 
-#### Tips for OverDrive/Libby
+### Using LibriVox for Audiobooks
 
-- **Holds**: If a book is checked out, tap "Place Hold" to get in line
-- **Renew**: Tap the book on your Shelf, then "Renew Loan" (if available)
-- **Return early**: Tap the book, then "Return Early" to free it for others
-- **Offline reading**: Download books via WiFi to read without internet
-- **Kindle**: You can send OverDrive books to your Kindle from libbyapp.com
+**LibriVox** is a free, open source collection of public domain audiobooks read by volunteers.
+
+#### Getting Started with LibriVox
+
+1. Go to **librivox.org**
+2. Search for a title or browse by category
+3. Listen online or download for offline listening
+4. No account needed—completely free!
+
+#### LibriVox Features
+
+- **Free forever** - All audiobooks are completely free
+- **Public domain classics** - Shakespeare, Austen, Twain, and thousands more
+- **Multiple audio formats** - MP3, OGG, Speex
+- **Mobile apps available** - Free apps for iPhone, Android
+- **No login or subscriptions** - Just download and listen
+- **Volunteer narrators** - Support independent readers from around the world
+
+#### Tips for eBook and Audiobook Reading
+
+- **E-reader compatibility**: EPUB format works with Kindle Paperwhite, Kobo, and most other e-readers
+- **Apps**: Download apps like Libby (for Open Library), Bookmobile, or Audible app to listen to LibriVox
+- **Offline access**: Download books to read or listen anytime without internet
+- **No expiration dates**: Unlike borrowed books, downloads are yours to keep (they're in the public domain)
 
 ---
 
@@ -221,7 +230,7 @@ When you access databases from outside the library:
 **Solution**:
 1. Wait until the 1st of next month for credits to reset
 2. Return items early if possible to free up space
-3. Try a different service (e.g., OverDrive instead of Hoopla)
+3. Try Open Library or LibriVox for unlimited free ebooks and audiobooks
 
 ### App Not Working
 
@@ -237,7 +246,7 @@ When you access databases from outside the library:
 **Cause**: Not all content is available on all platforms
 
 **Solution**:
-1. Check all our services - it may be on OverDrive but not Hoopla
+1. Try multiple services - it may be on Open Library but not Hoopla, or vice versa
 2. Search our catalog at https://littleschitt.com/catalog
 3. Place an interlibrary loan request for hard-to-find items
 4. Suggest a purchase at the Reference Desk
@@ -283,9 +292,10 @@ Our staff can help you:
 
 Print this section for easy reference!
 
-| Service | Website | Card + PIN? | Monthly Limit |
-|---------|---------|-------------|---------------|
-| **OverDrive/Libby** | libbyapp.com | Yes | 10 at a time |
+| Service | Website | Card + PIN? | Access |
+|---------|---------|-------------|---------|
+| **Open Library** | openlibrary.org | No | Unlimited ebooks |
+| **LibriVox** | librivox.org | No | Unlimited audiobooks |
 | **Hoopla** | hoopladigital.com | Yes | 5/month |
 | **Kanopy** | kanopy.com | Yes | 5/month |
 | **Databases** | littleschitt.com/databases | Yes | Unlimited |
@@ -298,8 +308,10 @@ Print this section for easy reference!
 
 ---
 
-**Version**: 1.0.0
-**Last Updated**: February 1, 2026
+**Version**: 1.1.0
+**Last Updated**: February 13, 2026
 **Status**: Ready for Patrons
+
+**Note**: We've transitioned to free, open source ebook and audiobook services (Open Library and LibriVox) to reduce costs and support the open source community.
 
 For staff documentation, see SYSTEM_ACCESS.md
