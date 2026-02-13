@@ -1,0 +1,146 @@
+"""
+Command-line interface for database seeding.
+
+This module provides CLI commands for managing database initialization:
+- Run all seeds
+- Run specific seed tasks
+- Dry-run mode for verification
+- Verbose logging for debugging
+
+Usage:
+    python -m app.seeds.cli seed
+    python -m app.seeds.cli seed --dry-run
+    python -m app.seeds.cli seed --verbose
+    python -m app.seeds.cli bootstrap
+"""
+
+import asyncio
+import logging
+import sys
+from argparse import ArgumentParser, Subparsers
+
+from app.core.database import AsyncSessionLocal
+from app.seeds.seeder import initialize_database
+from app.seeds.bootstrap_library_system import bootstrap
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.StreamHandler(sys.stdout),
+    ],
+)
+logger = logging.getLogger(__name__)
+
+
+async def run_all_seeds(dry_run: bool = False, verbose: bool = False) -> bool:
+    """
+    Run all seed operations.
+
+    Args:
+        dry_run: If True, simulate without committing
+        verbose: If True, enable detailed logging
+
+    Returns:
+        True if successful, False otherwise
+    """
+    async with AsyncSessionLocal() as session:
+        return await initialize_database(session, dry_run=dry_run, verbose=verbose)
+
+
+async def run_bootstrap_seed(dry_run: bool = False, verbose: bool = False) -> bool:
+    """
+    Run only the bootstrap library system seed.
+
+    Args:
+        dry_run: If True, simulate without committing
+        verbose: If True, enable detailed logging
+
+    Returns:
+        True if successful, False otherwise
+    """
+    return await bootstrap(dry_run=dry_run, verbose=verbose)
+
+
+def create_parser() -> ArgumentParser:
+    """Create the argument parser with all subcommands."""
+    parser = ArgumentParser(
+        description="Little Schitt Creek Regional Library - Database Seeding Tool",
+        prog="lsc-seed",
+    )
+
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable verbose logging output",
+    )
+
+    subparsers = parser.add_subparsers(
+        dest="command",
+        help="Seed command to execute",
+    )
+
+    # Seed all command
+    seed_parser = subparsers.add_parser(
+        "seed",
+        help="Run all seed operations",
+    )
+    seed_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Simulate seeding without committing changes",
+    )
+
+    # Bootstrap command
+    bootstrap_parser = subparsers.add_parser(
+        "bootstrap",
+        help="Run only bootstrap library system seed",
+    )
+    bootstrap_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Simulate seeding without committing changes",
+    )
+
+    # Default: show help if no command
+    if len(sys.argv) == 1:
+        parser.print_help()
+        sys.exit(0)
+
+    return parser
+
+
+async def main():
+    """Main CLI entry point."""
+    parser = create_parser()
+    args = parser.parse_args()
+
+    # Configure verbose logging
+    if args.verbose:
+        logging.getLogger().setLevel(logging.DEBUG)
+        logger.debug("Verbose mode enabled")
+
+    # Execute command
+    if args.command == "seed":
+        logger.info("Running all seed operations")
+        success = await run_all_seeds(
+            dry_run=args.dry_run,
+            verbose=args.verbose,
+        )
+    elif args.command == "bootstrap":
+        logger.info("Running bootstrap library system seed")
+        success = await run_bootstrap_seed(
+            dry_run=args.dry_run,
+            verbose=args.verbose,
+        )
+    else:
+        parser.print_help()
+        return
+
+    # Exit with appropriate code
+    sys.exit(0 if success else 1)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

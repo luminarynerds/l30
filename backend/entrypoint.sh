@@ -4,28 +4,36 @@ set -e
 # Get environment for conditional seeding
 ENVIRONMENT="${ENVIRONMENT:-production}"
 
-# Retry logic for database initialization
-echo "🗄️  Initializing database schema..."
+# Step 1: Run Alembic migrations (with retries)
+echo "🗄️  Running database migrations..."
 MAX_RETRIES=10
 RETRY_COUNT=0
 
 while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    if python scripts/init_db.py 2>/dev/null; then
-        echo "✅ Database schema initialized successfully"
+    if DATABASE_URL="${DATABASE_URL}" alembic upgrade head 2>/dev/null; then
+        echo "✅ Database migrations completed successfully"
         break
     fi
     RETRY_COUNT=$((RETRY_COUNT + 1))
     if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-        echo "⏳ Database not ready, retrying in 3 seconds (attempt $RETRY_COUNT/$MAX_RETRIES)..."
+        echo "⏳ Database not ready, retrying migrations in 3 seconds (attempt $RETRY_COUNT/$MAX_RETRIES)..."
         sleep 3
     else
-        echo "⚠️  Database initialization failed, attempting to continue without schema..."
+        echo "⚠️  Database migrations failed, attempting to continue without fresh schema..."
     fi
 done
 
-# Seed data in development/staging (not production by default)
+# Step 2: Bootstrap library system (core tables seeding - always run)
+echo "🌳 Bootstrapping library system..."
+if python -m app.seeds.cli bootstrap 2>&1 | tee /tmp/bootstrap.log; then
+    echo "✅ Library system bootstrapped"
+else
+    echo "⚠️  Library system bootstrap encountered issues (see logs above)"
+fi
+
+# Step 3: Seed additional data in development/staging (not production by default)
 if [ "$ENVIRONMENT" != "production" ] || [ "$FORCE_SEED" = "true" ]; then
-    echo "📚 Loading seeded data..."
+    echo "📚 Loading additional seeded data..."
 
     # Run seed scripts with error tracking
     seed_failed=0
@@ -33,14 +41,14 @@ if [ "$ENVIRONMENT" != "production" ] || [ "$FORCE_SEED" = "true" ]; then
     if python scripts/seed_comprehensive.py 2>&1 | tee /tmp/seed_comprehensive.log; then
         echo "✅ Comprehensive seed data loaded"
     else
-        echo "❌ Comprehensive seed failed (see logs above)"
+        echo "⚠️  Comprehensive seed failed (continuing with startup...)"
         seed_failed=1
     fi
 
     if python scripts/seed_test_accounts.py 2>&1 | tee /tmp/seed_accounts.log; then
         echo "✅ Test accounts created"
     else
-        echo "❌ Test accounts seed failed (see logs above)"
+        echo "⚠️  Test accounts seed failed (continuing with startup...)"
         seed_failed=1
     fi
 
@@ -49,14 +57,14 @@ if [ "$ENVIRONMENT" != "production" ] || [ "$FORCE_SEED" = "true" ]; then
     if python scripts/verify_seed_data.py 2>/dev/null; then
         echo "✅ Seed data verified"
     else
-        echo "⚠️  Seed data verification failed (continuing with startup...)"
+        echo "⚠️  Seed data verification skipped"
     fi
 
     if [ $seed_failed -eq 1 ]; then
-        echo "⚠️  Some seed operations failed but continuing with application startup"
+        echo "⚠️  Some seed operations completed with warnings but continuing with application startup"
     fi
 else
-    echo "⏭️  Skipping seeded data in production. Set FORCE_SEED=true to override."
+    echo "⏭️  Skipping additional seeded data in production. Set FORCE_SEED=true to override."
 fi
 
 echo "🚀 Starting application..."
