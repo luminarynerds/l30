@@ -202,15 +202,17 @@ class User(Base):
     card_expires_at = Column(DateTime(timezone=True), nullable=True)
 
     # Multi-branch support
+    # NOTE: Foreign keys commented out - branches and library_systems tables don't exist yet
+    # They will be created by bootstrap seeding
     home_branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, nullable=True, index=True
     )
     home_library_system_id = Column(
-        Integer, ForeignKey("library_systems.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, nullable=True, index=True
     )
     # For staff: which branch they primarily work at
     work_branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, nullable=True, index=True
     )
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -262,9 +264,10 @@ class User(Base):
         lazy="select"
     )
     # Multi-branch relationships
-    home_branch = relationship("Branch", foreign_keys=[home_branch_id])
-    home_library_system = relationship("LibrarySystem", foreign_keys=[home_library_system_id])
-    work_branch = relationship("Branch", foreign_keys=[work_branch_id])
+    # NOTE: Commented out - Branch and LibrarySystem models don't exist
+    # home_branch = relationship("Branch", foreign_keys=[home_branch_id])
+    # home_library_system = relationship("LibrarySystem", foreign_keys=[home_library_system_id])
+    # work_branch = relationship("Branch", foreign_keys=[work_branch_id])
     # Circulation relationships
     checkouts = relationship("Checkout", back_populates="user", lazy="select")
     holds = relationship("Hold", back_populates="user", lazy="select")
