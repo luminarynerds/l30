@@ -1,0 +1,339 @@
+================================================================================
+LSC RECORD VISIBILITY DEBUG - EXECUTIVE SUMMARY
+================================================================================
+
+Date: 2026-02-05
+Branch: claude/debug-lsc-records-aA18c
+Analysis Status: COMPLETE ✓
+
+
+KEY FINDINGS
+================================================================================
+
+🔴 CRITICAL ISSUE #1: Missing cataloging_status Filter
+─────────────────────────────────────────────────────
+Location: /backend/app/api/v1/catalog.py, lines 478-554
+Problem: API does NOT filter by cataloging_status, so UNCATALOGED records
+         (the default) are shown when they shouldn't be visible
+
+Impact: Users expect only fully cataloged items to show in public catalog,
+        but in-progress and uncataloged items appear
+
+Status: UNFIXED - Visible records include ALL cataloging_status values
+
+
+🔴 CRITICAL ISSUE #2: Missing sensitivity_level Filter
+──────────────────────────────────────────────────────
+Location: /backend/app/api/v1/catalog.py, lines 478-554
+Problem: API does NOT filter by sensitivity_level, so SENSITIVE and
+         CONFIDENTIAL records are shown to everyone
+
+Impact: Privacy violation - sensitive materials visible to all users
+        Compliance issue - GDPR/CCPA sensitive data exposed
+
+Status: UNFIXED - All sensitivity levels returned regardless of user role
+
+
+⚠️ SECONDARY ISSUE #3: No Role-Based Visibility
+────────────────────────────────────────────────
+Location: /backend/app/api/v1/catalog.py:433
+Problem: API endpoint doesn't check current_user.role for visibility control
+
+Impact: Admin-only content visible to patrons and public
+        No differentiation between staff and public access levels
+
+Status: UNFIXED - No authentication check in list_catalog_items()
+
+
+RECORD COMPARISON: VISIBLE VS INVISIBLE
+================================================================================
+
+VISIBLE RECORD (What Shows Up Now)
+──────────────────────────────────
+{
+  "id": 1,
+  "title": "The Ministry of Time",
+  "author": "Kaliane Bradley",
+  "status": "available",
+  "cataloging_status": "uncataloged",    ← NO FILTER
+  "sensitivity_level": "public",         ← NO FILTER
+  "location": "Main Stacks",
+  "publication_year": 2024,
+  "created_at": "2026-02-05T00:00:00Z"
+}
+
+✓ SHOWS UP: YES
+Reason: All filters optional - record matches all user-provided criteria
+
+
+INVISIBLE RECORD (Should NOT Show - But Does)
+──────────────────────────────────────────────
+{
+  "id": 2,
+  "title": "Staff Only Resources",
+  "author": "Library Staff",
+  "status": "available",
+  "cataloging_status": "uncataloged",    ← Should filter this!
+  "sensitivity_level": "confidential",   ← Should filter this!
+  "location": "Staff Only",
+  "publication_year": 2024,
+  "created_at": "2026-02-05T00:00:00Z"
+}
+
+✗ SHOULD SHOW: NO (due to sensitivity_level)
+✗ CURRENTLY SHOWS: YES (no filter!)
+Reason: Missing sensitivity_level filter + no role check
+
+
+FIELD-BY-FIELD COMPARISON TABLE
+================================================================================
+
+Field Name              | Visible Record | Invisible Record | Filtered?
+────────────────────────┼────────────────┼──────────────────┼──────────
+id                      | 1              | 2                | ✓ (by ID)
+title                   | Text field     | Text field       | ✓ (search)
+status                  | available      | available        | ✓ (optional)
+cataloging_status       | uncataloged    | uncataloged      | ✗ MISSING
+sensitivity_level       | public         | confidential      | ✗ MISSING
+item_type               | book           | book             | ✓ (optional)
+publication_year        | 2024           | 2024             | ✓ (range)
+location                | Main Stacks    | Staff Only       | ✓ (search)
+created_at              | 2026-02-05     | 2026-02-05       | ✓ (new only)
+author                  | Text field     | Text field       | ✓ (search)
+barcode                 | LSC1000001     | LSC1000002       | ✗ (none)
+isbn                    | Present        | NULL             | ✗ (none)
+share_count             | 0              | 0                | ✗ (none)
+
+
+THE DIFF: WHAT'S MISSING IN THE API
+================================================================================
+
+BEFORE (Current - Missing Filters):
+──────────────────────────────────
+async def list_catalog_items(...):
+    query = select(CatalogItem)
+
+    if q:           # Search filter
+        query = query.where(search_filter)
+    if title:       # Title filter
+        query = query.where(...)
+    if status:      # Status filter (only if provided)
+        query = query.where(...)
+    if item_type:   # Type filter
+        query = query.where(...)
+
+    # ❌ NO cataloging_status filter
+    # ❌ NO sensitivity_level filter
+    # ❌ NO current_user check
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+    return items  # ← Returns ALL records regardless of visibility
+
+
+AFTER (Proposed - With Visibility Filters):
+────────────────────────────────────────────
+async def list_catalog_items(
+    ...,
+    current_user: User | None = Depends(get_current_user_optional),  # ← ADD
+    cataloging_status: CatalogingStatus | None = Query(None),       # ← ADD
+):
+    query = select(CatalogItem)
+
+    # ... existing filters ...
+
+    # ✓ NEW: Cataloging status filter
+    if cataloging_status:
+        query = query.where(CatalogItem.cataloging_status == cataloging_status)
+    else:
+        # Default: only show cataloged and in_progress items
+        query = query.where(
+            CatalogItem.cataloging_status.in_([
+                CatalogingStatus.CATALOGED,
+                CatalogingStatus.IN_PROGRESS
+            ])
+        )
+
+    # ✓ NEW: Sensitivity level filter (role-based)
+    if not current_user or current_user.role == UserRole.PATRON:
+        query = query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+    elif current_user.role == UserRole.STAFF:
+        query = query.where(
+            CatalogItem.sensitivity_level.in_([
+                SensitivityLevel.PUBLIC,
+                SensitivityLevel.SENSITIVE
+            ])
+        )
+    # Admin sees everything
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+    return items  # ← Now filtered by visibility!
+
+
+ROOT CAUSE ANALYSIS
+================================================================================
+
+Why records aren't being filtered:
+1. No database-level visibility filter in API query
+2. No role-based access control implementation
+3. No default filtering for uncataloged items
+4. Frontend localStorage can override filters (secondary issue)
+
+Why this matters:
+1. Uncataloged items appear complete when they're in draft status
+2. Sensitive materials exposed to all user levels
+3. No compliance with GDPR/CCPA data sensitivity requirements
+4. Staff-only content visible to public
+
+Files affected:
+- /backend/app/api/v1/catalog.py (main issue - 11 filters but missing 2 critical ones)
+- /backend/app/models/catalog.py (defines the fields correctly)
+- /frontend/src/services/catalog-api.ts (no client-side filtering)
+
+
+DETAILED REPORTS
+================================================================================
+
+Three comprehensive reports have been created:
+
+1. LSC_VISIBLE_VS_INVISIBLE_RECORDS.md
+   ├─ Executive summary
+   ├─ What makes records visible vs invisible
+   ├─ Example comparisons with JSON field values
+   ├─ Root cause analysis
+   └─ Testing checklist
+
+2. RECORD_VISIBILITY_DIFF.md
+   ├─ Current implementation (missing filters)
+   ├─ What records are visible (with combinations table)
+   ├─ Solution 1: Add cataloging_status filter
+   ├─ Solution 2: Add sensitivity_level filter
+   ├─ Solution 3: Combined (recommended)
+   ├─ Diff view before/after
+   ├─ Frontend workaround (temporary)
+   └─ Testing procedures
+
+3. debug_lsc_records.py
+   ├─ Analysis script output
+   ├─ Field identification
+   ├─ API filter detection
+   ├─ Hidden filter analysis
+   └─ Recommendations
+
+View reports:
+  git show HEAD:LSC_VISIBLE_VS_INVISIBLE_RECORDS.md
+  git show HEAD:RECORD_VISIBILITY_DIFF.md
+  python3 debug_lsc_records.py
+
+
+IMMEDIATE ACTIONS NEEDED
+================================================================================
+
+Priority 1 - CRITICAL (This Week)
+─────────────────────────────────
+[ ] Decide: Should UNCATALOGED items be hidden in public catalog?
+    - YES → Add filter (Solution 1)
+    - NO  → Document this as intentional behavior
+
+[ ] Decide: How should SENSITIVE/CONFIDENTIAL items be handled?
+    - Hide from all → Add filter
+    - Role-based → Add authentication + filter
+    - Show all → Leave as-is
+
+[ ] Implement chosen solution in catalog.py:list_catalog_items()
+    - Option A (Quick): Add cataloging_status filter only
+    - Option B (Better): Add both filters
+    - Option C (Best): Add role-based visibility
+
+Priority 2 - HIGH (Next 2 Weeks)
+────────────────────────────────
+[ ] Add unit tests for visibility filtering
+[ ] Test with different user roles (admin, staff, patron, public)
+[ ] Clear frontend localStorage cache on visibility changes
+[ ] Update API documentation with new filters
+[ ] Add examples to OpenAPI schema
+
+Priority 3 - MEDIUM (This Month)
+────────────────────────────────
+[ ] Implement soft-delete (is_active flag) for complete visibility control
+[ ] Add audit logging for sensitive material access
+[ ] Create admin dashboard for visibility statistics
+[ ] Performance test filtering on large datasets
+
+
+TESTING THE FIX
+================================================================================
+
+Once implemented, verify:
+
+Test 1: Verify uncataloged items are hidden (if filtering enabled)
+  curl "http://localhost:8000/api/v1/catalog/items?per_page=100" \
+    | jq '.items[] | select(.cataloging_status == "uncataloged")'
+  → Should return empty array
+
+Test 2: Verify sensitivity filter works (non-authenticated)
+  curl "http://localhost:8000/api/v1/catalog/items" \
+    | jq '.items[] | select(.sensitivity_level != "public")'
+  → Should return empty array
+
+Test 3: Verify admin sees everything
+  curl -H "Authorization: Bearer $ADMIN_TOKEN" \
+    "http://localhost:8000/api/v1/catalog/items?per_page=100" \
+    | jq '.items[] | select(.sensitivity_level == "confidential") | length'
+  → Should return confidential items count
+
+Test 4: Verify staff sees public + sensitive
+  curl -H "Authorization: Bearer $STAFF_TOKEN" \
+    "http://localhost:8000/api/v1/catalog/items?per_page=100" \
+    | jq '.items[] | select(.sensitivity_level == "confidential") | length'
+  → Should return 0
+
+
+IMPLEMENTATION ESTIMATE
+================================================================================
+
+Effort: 30-45 minutes
+Complexity: Low (straightforward filter additions)
+Risk: Very Low (only adds filters, doesn't change existing behavior)
+Testing: 15-20 minutes
+Total: ~1 hour
+
+
+GIT INFORMATION
+================================================================================
+
+Branch: claude/debug-lsc-records-aA18c
+Commit: c9d0b649 (Debug LSC record visibility: identify filtering issues)
+Remote: https://github.com/luminarynerds/lsc
+
+Created Files:
+- LSC_VISIBLE_VS_INVISIBLE_RECORDS.md (comprehensive comparison)
+- RECORD_VISIBILITY_DIFF.md (code solutions)
+- debug_lsc_records.py (analysis script)
+- DEBUG_SUMMARY.txt (this file)
+
+Push Status: ✓ Successfully pushed to origin
+
+
+NEXT STEPS
+================================================================================
+
+1. Review the three detailed reports
+2. Decide which filtering strategy to implement
+3. Implement the fix in catalog.py
+4. Run tests to verify visibility filtering
+5. Consider adding soft-delete for future needs
+6. Update API documentation
+
+Questions or clarifications needed?
+Check the detailed reports for:
+- Field-by-field comparisons
+- Code diffs and solutions
+- Testing procedures
+- Recommendations
+
+
+================================================================================
+End of Summary
+================================================================================
