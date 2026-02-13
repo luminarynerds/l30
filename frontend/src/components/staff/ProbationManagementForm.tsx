@@ -87,7 +87,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
 
     updateMutation.mutate({
       probation_status: outcome,
-      notes: notes || undefined,
+      ...(notes ? { notes: notes } : {}),
     });
   };
 

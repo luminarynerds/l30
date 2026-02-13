@@ -139,8 +139,8 @@ export default function IndieFeedPage(): React.ReactElement {
       getDiscoveryFeed({
         cursor: pageParam,
         limit: 20,
-        genre: genre || undefined,
-        content_rating: contentRating || undefined,
+        ...(genre ? { genre: genre } : {}),
+        ...(contentRating ? { content_rating: contentRating } : {}),
       }),
     initialPageParam: undefined as number | undefined,
     getNextPageParam: (lastPage) => {

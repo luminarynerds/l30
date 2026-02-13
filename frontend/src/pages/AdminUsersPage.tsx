@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
   Shield,
@@ -16,25 +16,12 @@ import {
   UserX,
   UserCheck,
   UserPlus,
-  ArrowUp,
-  ArrowDown,
-  ArrowUpDown,
-  CheckSquare,
-  Square,
-  MinusSquare,
   X,
   Download,
-  Filter,
-  ChevronDown,
-  Keyboard,
-  ChevronUp,
   KeyRound,
   Key,
-  Settings,
   Check,
-  Info,
   Layers,
-  Copy,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -43,11 +30,6 @@ import {
   lockUser,
   unlockUser,
   getUserStats,
-  bulkLockUsers,
-  bulkUnlockUsers,
-  bulkActivateUsers,
-  bulkDeactivateUsers,
-  bulkDeleteUsers,
   exportUsersCSV,
   sendPasswordReset,
   listRoles,
@@ -68,32 +50,10 @@ import EditUserModal from '../components/EditUserModal'
 import AddRoleModal from '../components/AddRoleModal'
 import EditRoleModal from '../components/EditRoleModal'
 import ConfirmDialog from '../components/ConfirmDialog'
-import KeyboardShortcutsHelpModal, { type ShortcutGroup } from '../components/KeyboardShortcutsHelpModal'
-import { useKeyboardShortcuts, type KeyboardShortcut } from '../hooks/useKeyboardShortcuts'
 
 // Page size options
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const
 const PAGE_SIZE_STORAGE_KEY = 'admin-users-page-size'
-
-// Role options for filter
-const ROLE_OPTIONS = [
-  { value: '', label: 'All Roles' },
-  { value: 'SUPER_ADMIN', label: 'Super Admin' },
-  { value: 'ADMIN', label: 'Admin' },
-  { value: 'STAFF', label: 'Staff' },
-  { value: 'PATRON', label: 'Patron' },
-  { value: 'CHILD', label: 'Child' },
-  { value: 'BOOKMOBILE', label: 'Bookmobile' },
-  { value: 'HOMEBOUND', label: 'Homebound' },
-] as const
-
-// Status options for filter
-const STATUS_OPTIONS = [
-  { value: '', label: 'All Status' },
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' },
-  { value: 'locked', label: 'Locked' },
-] as const
 
 // Get stored page size or default
 const getStoredPageSize = (): number => {
@@ -178,7 +138,7 @@ const AVATAR_COLORS = [
 ]
 
 // Get user initials
-const getUserInitials = (firstName?: string | null, lastName?: string | null, email?: string): string => {
+const getUserInitials = (firstName: string | null | undefined, lastName: string | null | undefined, email: string): string => {
   if (firstName && lastName) {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()
   }
@@ -197,46 +157,6 @@ const getUserInitials = (firstName?: string | null, lastName?: string | null, em
 // Get consistent avatar color based on user ID
 const getAvatarColor = (userId: number): string => {
   return AVATAR_COLORS[userId % AVATAR_COLORS.length]
-}
-
-// Format relative time for last login display
-const formatRelativeTime = (dateString: string | null | undefined): string => {
-  if (!dateString) return 'Never'
-
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffSeconds = Math.floor(diffMs / 1000)
-  const diffMinutes = Math.floor(diffSeconds / 60)
-  const diffHours = Math.floor(diffMinutes / 60)
-  const diffDays = Math.floor(diffHours / 24)
-  const diffWeeks = Math.floor(diffDays / 7)
-  const diffMonths = Math.floor(diffDays / 30)
-  const diffYears = Math.floor(diffDays / 365)
-
-  if (diffSeconds < 60) return 'Just now'
-  if (diffMinutes === 1) return '1 minute ago'
-  if (diffMinutes < 60) return `${diffMinutes} minutes ago`
-  if (diffHours === 1) return '1 hour ago'
-  if (diffHours < 24) return `${diffHours} hours ago`
-  if (diffDays === 1) return 'Yesterday'
-  if (diffDays < 7) return `${diffDays} days ago`
-  if (diffWeeks === 1) return '1 week ago'
-  if (diffWeeks < 4) return `${diffWeeks} weeks ago`
-  if (diffMonths === 1) return '1 month ago'
-  if (diffMonths < 12) return `${diffMonths} months ago`
-  if (diffYears === 1) return '1 year ago'
-  return `${diffYears} years ago`
-}
-
-// Check if user hasn't logged in recently (> 30 days)
-const isInactiveLogin = (dateString: string | null | undefined): boolean => {
-  if (!dateString) return true // Never logged in is considered inactive
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
-  return diffDays > 30
 }
 
 // Role badge component
@@ -287,8 +207,8 @@ export default function AdminUsersPage(): React.ReactElement {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
-  const [roleFilter, setRoleFilter] = useState('')
-  const [statusFilter, setStatusFilter] = useState('')
+  const [roleFilter] = useState('')
+  const [statusFilter] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [totalUsers, setTotalUsers] = useState(0)
   const [pageSize, setPageSize] = useState<number>(getStoredPageSize)
@@ -310,25 +230,10 @@ export default function AdminUsersPage(): React.ReactElement {
   } | null>(null)
 
   // Bulk selection state
-  const [selectedUserIds, setSelectedUserIds] = useState<Set<number>>(new Set())
-  const [bulkActionConfirm, setBulkActionConfirm] = useState<{
-    action: 'lock' | 'unlock' | 'activate' | 'deactivate' | 'delete'
-    count: number
-  } | null>(null)
-  const [bulkActionLoading, setBulkActionLoading] = useState(false)
+  const [selectedUserIds] = useState<Set<number>>(new Set())
 
   // Export state
   const [exportLoading, setExportLoading] = useState(false)
-
-  // Keyboard shortcuts state
-  const [focusedRowIndex, setFocusedRowIndex] = useState<number>(-1)
-  const [expandedUserId, setExpandedUserId] = useState<number | null>(null)
-  const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
-
-  // Refs
-  const searchInputRef = useRef<HTMLInputElement>(null)
-  const tableContainerRef = useRef<HTMLDivElement>(null)
-  const rowRefs = useRef<Map<number, HTMLTableRowElement>>(new Map())
 
   // Sort state
   const [sortField, setSortField] = useState<'name' | 'email' | 'role' | 'created_at' | 'last_login' | null>(null)
@@ -349,10 +254,6 @@ export default function AdminUsersPage(): React.ReactElement {
   const [applyingTemplate, setApplyingTemplate] = useState(false)
   const [showAddRoleModal, setShowAddRoleModal] = useState(false)
   const [editingRole, setEditingRole] = useState<Role | null>(null)
-  const [selectedRoleIds, setSelectedRoleIds] = useState<Set<string>>(new Set())
-
-  // Check if any filters are active
-  const hasActiveFilters = roleFilter !== '' || statusFilter !== ''
 
   // Fetch user stats
   const fetchStats = useCallback(async () => {
@@ -528,45 +429,6 @@ export default function AdminUsersPage(): React.ReactElement {
     [token, pageSize, sortField, sortDirection]
   )
 
-  // Handle page size change
-  const handlePageSizeChange = (newSize: number) => {
-    setPageSize(newSize)
-    try {
-      localStorage.setItem(PAGE_SIZE_STORAGE_KEY, String(newSize))
-    } catch {
-      // Ignore localStorage errors
-    }
-    // Reset to page 1 when page size changes
-    fetchUsers(1, searchQuery, newSize)
-  }
-
-  // Handle sort column click
-  const handleSort = (field: 'name' | 'email' | 'role' | 'created_at' | 'last_login') => {
-    let newDirection: 'asc' | 'desc' = 'asc'
-
-    if (sortField === field) {
-      // Toggle direction if clicking the same column
-      newDirection = sortDirection === 'asc' ? 'desc' : 'asc'
-    }
-
-    setSortField(field)
-    setSortDirection(newDirection)
-    // Reset to page 1 when sort changes
-    fetchUsers(1, searchQuery, pageSize, field, newDirection)
-  }
-
-  // Get sort icon for column header
-  const getSortIcon = (field: 'name' | 'email' | 'role' | 'created_at' | 'last_login') => {
-    if (sortField !== field) {
-      return <ArrowUpDown className="w-4 h-4 opacity-50" />
-    }
-    return sortDirection === 'asc' ? (
-      <ArrowUp className="w-4 h-4" />
-    ) : (
-      <ArrowDown className="w-4 h-4" />
-    )
-  }
-
   // Initial load
   useEffect(() => {
     fetchUsers(1, searchQuery)
@@ -660,7 +522,7 @@ export default function AdminUsersPage(): React.ReactElement {
       setExportLoading(true)
       // Export based on current filters and selection
       const options = {
-        search: searchQuery || undefined,
+        ...(searchQuery ? { search: searchQuery } : {}),
         // If users are selected, export only those, otherwise export all with current filters
         userIds: selectedUserIds.size > 0 ? Array.from(selectedUserIds) : undefined,
       }
@@ -1457,7 +1319,7 @@ export default function AdminUsersPage(): React.ReactElement {
                                 <div className="divide-y divide-lsc-200 dark:divide-lsc-700">
                                   {categoryPermissions.map((permission) => {
                                     const hasPermission = selectedRole.permissions.some(
-                                      (p) => p.id === permission.id
+                                      (p) => (typeof p === 'string' ? false : p.id === permission.id)
                                     )
                                     const isChanging =
                                       permissionChanging?.roleId === selectedRole.id &&

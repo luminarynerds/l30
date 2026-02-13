@@ -47,9 +47,9 @@ export default function DatabasesPage(): React.ReactElement {
     queryKey: ['public-databases', selectedCategory, searchQuery, showFeaturedOnly],
     queryFn: () =>
       getPublicDatabaseList({
-        category: selectedCategory || undefined,
-        search: searchQuery || undefined,
-        featured_only: showFeaturedOnly || undefined,
+        ...(selectedCategory ? { category: selectedCategory } : {}),
+        ...(searchQuery ? { search: searchQuery } : {}),
+        ...(showFeaturedOnly ? { featured_only: showFeaturedOnly } : {}),
       }),
     staleTime: 5 * 60 * 1000, // 5 minutes
   })

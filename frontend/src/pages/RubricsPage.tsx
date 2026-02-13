@@ -29,9 +29,9 @@ export default function RubricsPage() {
     try {
       setLoading(true);
       const data = await rubricsApi.list({
-        category: selectedCategory || undefined,
+        ...(selectedCategory ? { category: selectedCategory } : {}),
         is_featured: showFeaturedOnly ? true : undefined,
-        search: search || undefined,
+        ...(search ? { search: search } : {}),
       });
       setRubrics(data);
     } catch (_err) {
