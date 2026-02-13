@@ -110,21 +110,23 @@ Little Schitt Creek Library is proud to announce the official release of version
 
 ## January 30, 2026 - Post-Release Updates
 
-### OverDrive Webhook Notifications Implementation
+### Digital Resource Strategy Update
 
-Following the initial v1.0.0 release, we have implemented automated webhook notifications for OverDrive integration:
+**OverDrive Integration Sunset**: As of February 2026, we've transitioned away from OverDrive and proprietary digital content services in favor of free, open source alternatives (Open Library, LibriVox, Project Gutenberg). The OverDrive webhook system is no longer active.
 
-**Features Added**:
-- **Hold Ready Notifications**: Automatic notifications sent when patron holds become available for pickup
-- **Checkout Expiring Reminders**: Proactive reminders sent before item due dates
-- **SMS Notifications**: Hold-ready and expiration alerts available via SMS (when SMS provider is configured)
-- **User Preference Controls**: Patrons can control notification preferences for all notification types
-- **Queue-Based Delivery**: Webhook processing uses background queue to ensure non-blocking notification delivery
+**New Notification System** focuses on:
+- Patron holds and item availability for **physical materials**
+- Overdue reminders for **all item types**
+- Email and SMS notification preferences
 
-**Technical Improvements**:
-- Enhanced error handling and retry logic in webhook processing
-- Comprehensive logging for all notification delivery events
-- GDPR-compliant user preference respecting with audit trails
+**Current Digital Services**:
+- **Open Library** (openlibrary.org) - Free unlimited ebook access
+- **LibriVox** (librivox.org) - Free unlimited audiobook access
+- **Project Gutenberg** (gutenberg.org) - 70,000+ free titles
+- **Hoopla** (with library card) - Movies, TV, music
+- **Kanopy** (with library card) - Educational films
+
+**User Preference Controls**: Patrons can manage notification preferences for all notification types in their account settings.
 
 ### Code Cleanup and Maintenance
 
@@ -146,8 +148,9 @@ Following the initial v1.0.0 release, we have implemented automated webhook noti
 1. **Single Location**: No multi-branch support yet
    - Expected in v1.1 (Q2 2026)
 
-2. **Limited eBook Integration**: Basic eBook support only
-   - Full OverDrive/Hoopla integration in v1.1
+2. **Digital Resource Integration**: OverDrive sunset complete
+   - Now using free/open source services (Open Library, LibriVox, Project Gutenberg)
+   - Hoopla and Kanopy still available with library card
 
 3. **No Automatic Email Reminders**: Manual notification only
    - Automated email system coming in v1.1
@@ -510,6 +513,7 @@ We welcome your feedback!
 |---------|------|--------|-------|
 | 1.0.0 | Jan 21, 2026 | Production | Initial release |
 | 1.0.0+ | Jan 30, 2026 | Production | OverDrive webhook notifications, code cleanup |
+| 1.0.1 | Feb 13, 2026 | Production | Transitioned to open source digital resources, OverDrive sunset |
 | 0.9.5 | Jan 14, 2026 | Archived | Final beta |
 | 0.9.0 | Jan 1, 2026 | Archived | Beta release |
 | 0.1.0 | Jun 1, 2025 | Archived | Development |

@@ -14,7 +14,7 @@ Complete guide for administrative functions: staff management, permissions, repo
 5. [Board Management](#board-management)
 6. [Financial Tracking](#financial-tracking)
 7. [Acquisition Management](#acquisition-management)
-8. [OverDrive Operations and Notifications](#overdrive-operations-and-notifications)
+8. [Digital Resources Strategy](#digital-resources-strategy)
 9. [System Settings](#system-settings)
 10. [Backup and Recovery](#backup-and-recovery)
 
@@ -707,31 +707,37 @@ Process of removing outdated items from collection:
 
 ---
 
-## OverDrive Operations and Notifications
+## Digital Resources Strategy
 
-### Understanding OverDrive in the System
+### Moving to Open Source Digital Collections
 
-OverDrive is an external digital content provider integrated with the library's catalog and circulation system. Patrons can place holds on OverDrive items and receive automatic notifications throughout the checkout process.
+As of February 2026, we've transitioned away from OverDrive due to rising licensing costs and proprietary practices. We now support free, open source alternatives that provide unlimited access at no cost to our patrons.
 
-### Hold Notifications
+### Current Digital Services
 
-When patrons place holds on OverDrive items:
+**Free, Open Source Services:**
+- **Open Library** (openlibrary.org) - Millions of free ebooks
+- **LibriVox** (librivox.org) - Free public domain audiobooks
+- **Project Gutenberg** (gutenberg.org) - 70,000+ free ebooks
 
-1. **Hold Ready Notifications**: When a hold becomes available, patrons automatically receive email notifications (if they have email notifications enabled in their preferences)
-2. **Automatic Processing**: These notifications are sent by the system without staff intervention
-3. **Patron Control**: Patrons can enable or disable email notifications in their account preferences
+These services require no library card and have no borrowing limits.
 
-### Checkout Expiration Reminders
+**Subscription Services (Still Active):**
+- **Hoopla** - Movies, TV, music, and comics with library card
+- **Kanopy** - Independent and educational films with library card
 
-OverDrive items have checkout periods that automatically expire:
+### Staff Guidance for Patrons
 
-1. **Automatic Reminders**: Before checkouts expire, patrons receive automatic reminder emails
-2. **Timing**: Reminders are sent according to system settings (typically 1-3 days before expiration)
-3. **No Staff Action Needed**: These reminders happen automatically without staff involvement
+When helping patrons find digital content:
 
-### Managing Patron Notification Preferences
+1. **First suggest free services** - Open Library and LibriVox have no limits
+2. **Then suggest Hoopla/Kanopy** - Good for movies, TV, and streaming content
+3. **Library card access** - Free services work without a card; Hoopla/Kanopy require one
+4. **Physical collection** - Remind patrons we have extensive physical books available
 
-Staff can help patrons control their notification settings:
+### Notification Preferences
+
+Patrons can manage notification settings for physical items:
 
 1. **Navigation**: Click **Admin** > **Patron Management** > **Search Patron**
 2. **Open patron account**:
@@ -754,11 +760,10 @@ Staff can help patrons control their notification settings:
 
 ### What Staff Should Know
 
-- Patrons will see notifications as automatic system behavior, not staff action
-- Notification emails contain relevant information (hold status, due date, etc.)
-- If patrons report not receiving notifications, check their preferences are enabled
-- Email notifications require a valid email address in the patron account
-- Notification preferences are per-patron, not system-wide overrides
+- Digital resource guidance should prioritize free options first
+- Hoopla/Kanopy still require active library cards with valid email
+- Physical book collection remains our core service
+- Patrons appreciate knowing about unlimited free options
 
 ---
 
@@ -834,7 +839,7 @@ Connect with external services:
 4. **External catalog sources**:
    - Library of Congress
    - ISBN databases
-   - eBook providers (OverDrive, Hoopla)
+   - Streaming services (Hoopla, Kanopy)
 5. **Backup and restore**:
    - Backup location
    - Backup frequency
