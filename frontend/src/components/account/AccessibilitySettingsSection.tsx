@@ -89,49 +89,6 @@ function SettingToggle({ label, description, checked, onChange, icon, disabled }
   )
 }
 
-interface SettingSliderProps {
-  label: string
-  description: string
-  value: number
-  onChange: (value: number) => void
-  min: number
-  max: number
-  step?: number
-  unit?: string
-  icon?: React.ReactNode
-}
-
-function SettingSlider({ label, description, value, onChange, min, max, step = 1, unit = '', icon }: SettingSliderProps) {
-  return (
-    <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
-      <div className="flex items-center gap-2 mb-2">
-        {icon && <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{icon}</span>}
-        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
-        <span className="ml-auto text-sm font-mono bg-cream dark:bg-lsc-dark px-2 py-0.5 rounded">
-          {value}{unit}
-        </span>
-      </div>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-        {description}
-      </p>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-2 bg-earth-200 dark:bg-earth-700 rounded-lg appearance-none cursor-pointer accent-lsc-orange"
-        aria-label={label}
-      />
-      <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-        <span>{min}{unit}</span>
-        <span>{max}{unit}</span>
-      </div>
-    </div>
-  )
-}
-
 interface CollapsibleSectionProps {
   title: string
   description: string
@@ -182,12 +139,14 @@ export const AccessibilitySettingsSection: React.FC = () => {
   const { preferences, updatePreferences, loading } = usePreferences()
   const {
     settings,
-    updateCategory,
+    updateSetting,
     applyLegacyPreset,
     resetSettings,
     announceToScreenReader,
+    getCurrentPreset,
   } = useUnifiedAccessibility()
   const [saving, setSaving] = useState(false)
+  const currentPreset = getCurrentPreset()
 
   const handlePreferenceChange = async (key: string, value: boolean | string) => {
     setSaving(true)
@@ -252,16 +211,16 @@ export const AccessibilitySettingsSection: React.FC = () => {
               onClick={() => handlePresetSelect(preset.id)}
               className={`
                 flex items-start gap-3 p-4 rounded-xl border-2 transition-all text-left
-                ${settings.presetName === preset.id
+                ${currentPreset === preset.id
                   ? 'border-lsc-orange bg-lsc-orange/10 dark:bg-lsc-orange/20'
                   : 'border-sage/20 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
                 }
               `}
-              aria-pressed={settings.presetName === preset.id}
+              aria-pressed={currentPreset === preset.id}
             >
               <div className={`
                 flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center
-                ${settings.presetName === preset.id
+                ${currentPreset === preset.id
                   ? 'bg-lsc-orange text-white'
                   : 'bg-cream dark:bg-lsc-dark text-lsc-dark/70 dark:text-lsc-cream/70'
                 }
@@ -273,7 +232,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
                   <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                     {preset.name}
                   </span>
-                  {settings.presetName === preset.id && (
+                  {currentPreset === preset.id && (
                     <Check className="w-4 h-4 text-lsc-orange" aria-label="Currently active" />
                   )}
                 </div>
@@ -343,42 +302,75 @@ export const AccessibilitySettingsSection: React.FC = () => {
           </div>
         </div>
 
-        <SettingSlider
-          label="Line Spacing"
-          description="More space between lines can make reading easier and reduce visual crowding."
-          value={settings.sensory.lineHeight}
-          onChange={(value) => updateCategory('sensory', { lineHeight: value })}
-          min={1.0}
-          max={2.5}
-          step={0.1}
-          icon={<Type className="w-4 h-4" />}
-        />
+        <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+          <div className="flex items-center gap-2 mb-3">
+            <Type className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <span className="font-medium text-lsc-dark dark:text-lsc-cream">Line Spacing</span>
+          </div>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+            More space between lines can make reading easier and reduce visual crowding.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {(['normal', 'relaxed', 'loose'] as const).map((spacing) => (
+              <button
+                key={spacing}
+                onClick={() => updateSetting('lineSpacing', spacing)}
+                className={`
+                  flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors whitespace-nowrap
+                  ${settings.lineSpacing === spacing
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
+                  }
+                `}
+                aria-pressed={settings.lineSpacing === spacing}
+              >
+                {spacing.charAt(0).toUpperCase() + spacing.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
 
-        <SettingSlider
-          label="Letter Spacing"
-          description="Add extra space between letters to make words easier to distinguish."
-          value={settings.sensory.letterSpacing}
-          onChange={(value) => updateCategory('sensory', { letterSpacing: value })}
-          min={0}
-          max={10}
-          step={1}
-          unit="px"
-          icon={<Type className="w-4 h-4" />}
-        />
+        <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+          <div className="flex items-center gap-2 mb-3">
+            <Type className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <span className="font-medium text-lsc-dark dark:text-lsc-cream">Letter Spacing</span>
+          </div>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+            Add extra space between letters to make words easier to distinguish.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {(['normal', 'wide', 'wider'] as const).map((spacing) => (
+              <button
+                key={spacing}
+                onClick={() => updateSetting('letterSpacing', spacing)}
+                className={`
+                  flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors whitespace-nowrap
+                  ${settings.letterSpacing === spacing
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
+                  }
+                `}
+                aria-pressed={settings.letterSpacing === spacing}
+              >
+                {spacing.charAt(0).toUpperCase() + spacing.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <SettingToggle
           label="Reading Ruler"
           description="Highlight the line you are reading to help you keep your place. The ruler follows your cursor or focus."
-          checked={settings.sensory.readingRuler}
-          onChange={(checked) => updateCategory('sensory', { readingRuler: checked })}
+          checked={settings.lineFocusGuide}
+          onChange={(checked) => updateSetting('lineFocusGuide', checked)}
           icon={<Eye className="w-4 h-4" />}
         />
 
         <SettingToggle
           label="Bionic Reading"
           description="Bold the first few letters of each word to help guide your eyes through text more quickly."
-          checked={settings.sensory.bionicReading}
-          onChange={(checked) => updateCategory('sensory', { bionicReading: checked })}
+          checked={settings.bionicReading}
+          onChange={(checked) => updateSetting('bionicReading', checked)}
           icon={<Zap className="w-4 h-4" />}
         />
       </CollapsibleSection>
@@ -387,7 +379,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
       <CollapsibleSection
         title="Motion & Animation"
         description="Control movement and animations on the page"
-        icon={settings.sensory.reducedMotion ? <ZapOff className="w-5 h-5" /> : <Zap className="w-5 h-5" />}
+        icon={settings.reduceMotion ? <ZapOff className="w-5 h-5" /> : <Zap className="w-5 h-5" />}
       >
         <SettingToggle
           label="Reduce Motion"
@@ -399,18 +391,18 @@ export const AccessibilitySettingsSection: React.FC = () => {
         />
 
         <SettingToggle
-          label="Stop Auto-Playing Videos"
-          description="Videos will not play automatically. You decide when to start them."
-          checked={!settings.sensory.autoplayVideos}
-          onChange={(checked) => updateCategory('sensory', { autoplayVideos: !checked })}
+          label="Quiet Mode"
+          description="Reduce visual noise by collapsing carousels, hiding animations, and using muted colors."
+          checked={settings.quietMode}
+          onChange={(checked) => updateSetting('quietMode', checked)}
           icon={<VolumeX className="w-4 h-4" />}
         />
 
         <SettingToggle
-          label="Slow Animations"
-          description="When animations are shown, they will move more slowly so they are easier to follow."
-          checked={settings.processing.slowAnimations}
-          onChange={(checked) => updateCategory('processing', { slowAnimations: checked })}
+          label="Quiet Mode Lite"
+          description="A lighter version of quiet mode that keeps functional animations but reduces visual intensity."
+          checked={settings.quietModeLite}
+          onChange={(checked) => updateSetting('quietModeLite', checked)}
           icon={<Zap className="w-4 h-4" />}
         />
       </CollapsibleSection>
@@ -424,32 +416,32 @@ export const AccessibilitySettingsSection: React.FC = () => {
         <SettingToggle
           label="Focus Mode"
           description="Hide extra elements on the page so you can concentrate on what matters. Only the main content will be shown."
-          checked={settings.focus.focusMode}
-          onChange={(checked) => updateCategory('focus', { focusMode: checked })}
+          checked={settings.focusMode}
+          onChange={(checked) => updateSetting('focusMode', checked)}
           icon={<Focus className="w-4 h-4" />}
         />
 
         <SettingToggle
-          label="Distraction-Free"
-          description="Hide notifications and sounds while you are browsing. You can check them when you are ready."
-          checked={settings.focus.distractionFree}
-          onChange={(checked) => updateCategory('focus', { distractionFree: checked })}
-          icon={<VolumeX className="w-4 h-4" />}
+          label="Enhanced Focus"
+          description="Highlight the active element and dim the background to help you concentrate on one thing at a time."
+          checked={settings.enhancedFocus}
+          onChange={(checked) => updateSetting('enhancedFocus', checked)}
+          icon={<Focus className="w-4 h-4" />}
         />
 
         <SettingToggle
           label="Break Reminders"
           description="Get a gentle reminder to take a break every 30 minutes. This helps prevent hyperfocus and eye strain."
-          checked={settings.focus.hyperfocusProtection}
-          onChange={(checked) => updateCategory('focus', { hyperfocusProtection: checked })}
+          checked={settings.breakReminders}
+          onChange={(checked) => updateSetting('breakReminders', checked)}
           icon={<Heart className="w-4 h-4" />}
         />
 
         <SettingToggle
-          label="One Task at a Time"
-          description="Show only one action or decision at a time. This reduces overwhelm and makes it easier to complete tasks."
-          checked={settings.focus.singleTask}
-          onChange={(checked) => updateCategory('focus', { singleTask: checked })}
+          label="Reduced Cognitive Load"
+          description="Simplify layouts and remove decorative elements to make it easier to process information."
+          checked={settings.reducedCognitiveLoad}
+          onChange={(checked) => updateSetting('reducedCognitiveLoad', checked)}
           icon={<Check className="w-4 h-4" />}
         />
       </CollapsibleSection>
@@ -463,48 +455,48 @@ export const AccessibilitySettingsSection: React.FC = () => {
         <SettingToggle
           label="Muted Colors"
           description="Use softer, less intense colors throughout the page. Bright colors can be overwhelming or distracting."
-          checked={settings.sensory.mutedColors}
-          onChange={(checked) => updateCategory('sensory', { mutedColors: checked })}
+          checked={settings.mutedColors}
+          onChange={(checked) => updateSetting('mutedColors', checked)}
           icon={<Moon className="w-4 h-4" />}
         />
 
         <SettingToggle
           label="Plain Language"
           description="Use simpler words and shorter sentences. Technical terms will be explained or replaced with everyday language."
-          checked={settings.processing.plainLanguage}
-          onChange={(checked) => updateCategory('processing', { plainLanguage: checked })}
+          checked={settings.plainLanguage}
+          onChange={(checked) => updateSetting('plainLanguage', checked)}
           icon={<Type className="w-4 h-4" />}
         />
 
         <SettingToggle
           label="Gentle Reminders"
           description="Use soft, encouraging language for reminders instead of urgent or alarming wording."
-          checked={settings.anxiety.gentleReminders}
-          onChange={(checked) => updateCategory('anxiety', { gentleReminders: checked })}
+          checked={settings.noUrgentLanguage}
+          onChange={(checked) => updateSetting('noUrgentLanguage', checked)}
           icon={<Heart className="w-4 h-4" />}
         />
 
         <SettingToggle
           label="Hide Pressure Messages"
           description='Remove messages like "3 others are viewing this" that can create a sense of urgency or FOMO.'
-          checked={settings.anxiety.noFOMO}
-          onChange={(checked) => updateCategory('anxiety', { noFOMO: checked })}
+          checked={settings.noFOMO}
+          onChange={(checked) => updateSetting('noFOMO', checked)}
           icon={<Shield className="w-4 h-4" />}
         />
 
         <SettingToggle
           label="Confirm Actions"
           description="Ask for confirmation before important actions like cancelling holds or changing settings. This prevents accidental changes."
-          checked={settings.processing.confirmActions}
-          onChange={(checked) => updateCategory('processing', { confirmActions: checked })}
+          checked={settings.explicitConfirmations}
+          onChange={(checked) => updateSetting('explicitConfirmations', checked)}
           icon={<Check className="w-4 h-4" />}
         />
 
         <SettingToggle
           label="Undo Available"
           description="Show an undo option after actions so you can easily reverse changes if you change your mind."
-          checked={settings.anxiety.undoEnabled}
-          onChange={(checked) => updateCategory('anxiety', { undoEnabled: checked })}
+          checked={settings.undoEnabled}
+          onChange={(checked) => updateSetting('undoEnabled', checked)}
           icon={<RotateCcw className="w-4 h-4" />}
         />
       </CollapsibleSection>
@@ -516,26 +508,26 @@ export const AccessibilitySettingsSection: React.FC = () => {
         icon={<Volume2 className="w-5 h-5" />}
       >
         <SettingToggle
-          label="Sounds"
-          description="Play sounds for notifications and feedback. Turn off if sounds are distracting or overwhelming."
-          checked={settings.soundsEnabled}
-          onChange={() => {/* Toggle sound setting */}}
+          label="Whisper Mode"
+          description="Use subtle, non-intrusive notifications instead of bold or loud alerts."
+          checked={settings.whisperMode}
+          onChange={(checked) => updateSetting('whisperMode', checked)}
           icon={<Volume2 className="w-4 h-4" />}
         />
 
         <SettingToggle
-          label="Large Touch Targets"
-          description="Make buttons and interactive elements bigger so they are easier to tap or click."
-          checked={settings.practical.largeButtons}
-          onChange={(checked) => updateCategory('practical', { largeButtons: checked })}
+          label="Spacious Layout"
+          description="Make buttons and interactive elements bigger with more spacing so they are easier to tap or click."
+          checked={settings.contentDensity === 'spacious'}
+          onChange={(checked) => updateSetting('contentDensity', checked ? 'spacious' : 'comfortable')}
           icon={<Focus className="w-4 h-4" />}
         />
 
         <SettingToggle
-          label="Keyboard Shortcuts"
-          description="Enable keyboard shortcuts for common actions. Press ? to see available shortcuts."
-          checked={settings.control.keyboardShortcuts}
-          onChange={(checked) => updateCategory('control', { keyboardShortcuts: checked })}
+          label="Voice Control"
+          description="Enable voice commands for common actions like searching and navigation."
+          checked={settings.voiceControlEnabled}
+          onChange={(checked) => updateSetting('voiceControlEnabled', checked)}
           icon={<Zap className="w-4 h-4" />}
         />
       </CollapsibleSection>
