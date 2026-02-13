@@ -76,8 +76,8 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
 
     try {
       const response = await listCardApplications(token, {
-        status: statusFilter || undefined,
-        search: searchQuery || undefined,
+        ...(statusFilter ? { status: statusFilter } : {}),
+        ...(searchQuery ? { search: searchQuery } : {}),
         limit,
         offset,
       })
@@ -132,7 +132,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
     try {
       const review: CardApplicationReview = {
         status,
-        review_notes: reviewNotes || undefined,
+        ...(reviewNotes ? { review_notes: reviewNotes } : {}),
       }
       if (status === 'denied') {
         if (!denialReason.trim()) {

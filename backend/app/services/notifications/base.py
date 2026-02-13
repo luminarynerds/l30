@@ -1,0 +1,171 @@
+"""
+Base notification classes and interfaces.
+
+Core types and data structures for the notification system.
+"""
+
+import logging
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Dict, List, Optional, Tuple
+
+logger = logging.getLogger(__name__)
+
+
+# =============================================================================
+# Notification Types
+# =============================================================================
+
+
+class NotificationType(str, Enum):
+    """Unified notification types across all domains."""
+
+    # Library Patron Circulation
+    CHECKOUT_RECEIPT = "checkout_receipt"
+    DUE_DATE_REMINDER = "due_date_reminder"
+    OVERDUE_NOTICE = "overdue_notice"
+    HOLD_READY = "hold_ready"
+    HOLD_EXPIRING = "hold_expiring"
+
+    # Makerspace Reservations
+    RESERVATION_CREATED = "reservation_created"
+    RESERVATION_REMINDER = "reservation_reminder"
+    RESERVATION_CANCELLED = "reservation_cancelled"
+
+    # Makerspace Jobs
+    JOB_SUBMITTED = "job_submitted"
+    JOB_APPROVED = "job_approved"
+    JOB_REJECTED = "job_rejected"
+    JOB_READY_PICKUP = "job_ready_pickup"
+
+    # Makerspace Waitlist & Workshops
+    WAITLIST_JOINED = "waitlist_joined"
+    WAITLIST_SLOT_AVAILABLE = "waitlist_slot_available"
+    WORKSHOP_REGISTERED = "workshop_registered"
+    WORKSHOP_REMINDER = "workshop_reminder"
+
+    # Makerspace Certifications
+    CERTIFICATION_EXPIRING = "certification_expiring"
+    CERTIFICATION_COMPLETED = "certification_completed"
+
+    # Homebound Delivery
+    DELIVERY_REMINDER = "delivery_reminder"
+    DELIVERY_SCHEDULED = "delivery_scheduled"
+    DELIVERY_RESCHEDULED = "delivery_rescheduled"
+    DELIVERY_OUT_FOR_DELIVERY = "delivery_out_for_delivery"
+    DELIVERY_COMPLETED = "delivery_completed"
+    DELIVERY_FAILED = "delivery_failed"
+    FEEDBACK_REQUEST = "feedback_request"
+    VOLUNTEER_ASSIGNED = "volunteer_assigned"
+    ENROLLMENT_APPROVED = "enrollment_approved"
+    ENROLLMENT_PAUSED = "enrollment_paused"
+
+    # Alerts
+    PRIVACY_ALERT = "privacy_alert"
+    MODERATION_ALERT = "moderation_alert"
+    DAILY_DIGEST = "daily_digest"
+
+    # Emergency
+    POLICE_911 = "police_911"
+    SECURITY_ALERT = "security_alert"
+    BUILDING_STAFF_ALERT = "building_staff_alert"
+    FIRE_ALERT = "fire_alert"
+    MEDICAL_ALERT = "medical_alert"
+
+    # Review Responses
+    REVIEW_RESPONSE = "review_response"
+
+    # Payouts
+    PAYOUT_SENT = "payout_sent"
+    EARNINGS_SUMMARY = "earnings_summary"
+    PAYOUT_FAILED = "payout_failed"
+
+
+class NotificationChannel(str, Enum):
+    """Notification delivery channels."""
+    EMAIL = "email"
+    SMS = "sms"
+    IN_APP = "in_app"
+    PUSH = "push"
+
+
+# =============================================================================
+# Data Classes
+# =============================================================================
+
+
+@dataclass
+class NotificationTemplate:
+    """Template for rendering notification content."""
+    subject: str
+    body: str
+    html_body: Optional[str] = None
+    sms_body: Optional[str] = None
+
+    def render(self, context: Dict) -> Tuple[str, str, Optional[str], Optional[str]]:
+        """Render template with context variables."""
+        try:
+            subject = self.subject.format(**context)
+            body = self.body.format(**context)
+            html = self.html_body.format(**context) if self.html_body else None
+            sms = self.sms_body.format(**context) if self.sms_body else None
+            return subject, body, html, sms
+        except KeyError as e:
+            logger.warning(f"Missing template variable: {e}")
+            return self.subject, self.body, self.html_body, self.sms_body
+
+
+@dataclass
+class NotificationContent:
+    """Content structure for notifications."""
+    user_id: Optional[int] = None
+    recipient_email: Optional[str] = None
+    recipient_phone: Optional[str] = None
+    subject: str = ""
+    body: str = ""
+    html_body: Optional[str] = None
+    sms_body: Optional[str] = None
+    context_data: Dict = None
+    channels: List[str] = None
+    scheduled_for: Optional[datetime] = None
+
+    def __post_init__(self):
+        if self.context_data is None:
+            self.context_data = {}
+        if self.channels is None:
+            self.channels = ["email"]
+
+
+@dataclass
+class NotificationRecipient:
+    """Recipient of a notification."""
+    user_id: int
+    email: Optional[str]
+    phone: Optional[str]
+    name: str
+    preferred_channel: NotificationChannel = NotificationChannel.EMAIL
+
+
+@dataclass
+class NotificationResult:
+    """Result of sending a notification."""
+    success: bool
+    channel: NotificationChannel
+    recipient_id: int
+    error_message: Optional[str] = None
+    sent_at: Optional[datetime] = None
+
+
+@dataclass
+class NotificationConfig:
+    """Configuration for notification service."""
+    email_enabled: bool = True
+    sms_enabled: bool = False
+    push_enabled: bool = False
+    email_from: str = "library@example.com"
+    email_from_name: str = "Library Homebound Services"
+    sms_provider: Optional[str] = None
+    sms_from_number: Optional[str] = None
+    reminder_days_before: int = 1
+    feedback_delay_hours: int = 24

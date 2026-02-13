@@ -57,7 +57,7 @@ export default function EditRoleModal({
     try {
       await updateRole(token, role.id, {
         name: formData.name,
-        description: formData.description || undefined,
+        ...(formData.description ? { description: formData.description } : {}),
       })
       toast.success('Role updated successfully')
       setErrors({})

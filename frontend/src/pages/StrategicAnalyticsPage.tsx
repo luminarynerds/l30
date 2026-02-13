@@ -354,8 +354,8 @@ function ProgressLineChart({ data }: { data: { date: string; progress: number }[
         </svg>
       </div>
       <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-        <span>{data[0]?.date ? new Date(data[0].date).toLocaleDateString() : ""}</span>
-        <span>{data[data.length - 1]?.date ? new Date(data[data.length - 1].date).toLocaleDateString() : ""}</span>
+        <span>{data[0]?.date ? new Date(data[0]!.date).toLocaleDateString() : ""}</span>
+        <span>{data[data.length - 1]?.date ? new Date(data[data.length - 1]!.date).toLocaleDateString() : ""}</span>
       </div>
     </div>
   );
@@ -388,7 +388,7 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
         <tbody>
           {goals.map((goal) => {
             const daysOverdue = goal.target_date ? -getDaysFromNow(goal.target_date) : 0;
-            const statusStyle = statusColors[goal.status] || statusColors.not_started;
+            const statusStyle = statusColors[goal.status]! || statusColors.not_started;
 
             return (
               <tr key={goal.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/50">

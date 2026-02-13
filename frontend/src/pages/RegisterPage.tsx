@@ -108,7 +108,7 @@ export default function RegisterPage(): React.ReactElement {
     const parts = email.split('@')
     if (parts.length !== 2) return null
 
-    const domain = parts[1].toLowerCase()
+    const domain = parts[1]!.toLowerCase()
     const correction = EMAIL_TYPO_CORRECTIONS[domain]
 
     if (correction) {
@@ -251,8 +251,8 @@ export default function RegisterPage(): React.ReactElement {
     const fieldOrder = ['first_name', 'last_name', 'email', 'password', 'confirm_password']
     for (const field of fieldOrder) {
       if (errors[field] && fieldRefs[field as keyof typeof fieldRefs]?.current) {
-        fieldRefs[field as keyof typeof fieldRefs].current?.focus()
-        fieldRefs[field as keyof typeof fieldRefs].current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        fieldRefs[field as keyof typeof fieldRefs]!.current?.focus()
+        fieldRefs[field as keyof typeof fieldRefs]!.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
         break
       }
     }

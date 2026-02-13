@@ -8,6 +8,83 @@ import { api } from '@/api/client';
 
 const BASE_URL = '/api/v1/volunteers';
 
+// ========================================================================
+// Type Definitions
+// ========================================================================
+
+export interface VolunteerProfileUpdate {
+  phone?: string
+  email?: string
+  address?: string
+  emergency_contact_name?: string
+  emergency_contact_phone?: string
+  interests?: string[]
+  availability_notes?: string
+}
+
+export interface VolunteerApplication {
+  first_name: string
+  last_name: string
+  email: string
+  phone: string
+  address?: string
+  interests: string[]
+  skills?: string[]
+  why_volunteer: string
+  background_check_consent: boolean
+  availability?: string
+}
+
+export interface ApplicationApprovalData {
+  start_date?: string
+  assigned_coordinator_id?: number
+  initial_roles?: string[]
+  orientation_scheduled?: string
+}
+
+export interface VolunteerAvailability {
+  day_of_week: number
+  start_time: string
+  end_time: string
+  frequency?: string
+  notes?: string
+}
+
+export interface VolunteerShift {
+  role_category: string
+  shift_date: string
+  start_time: string
+  end_time: string
+  location?: string
+  description?: string
+  max_volunteers?: number
+  required_skills?: string[]
+}
+
+export interface HourLog {
+  shift_date: string
+  hours_worked: number
+  activity_description: string
+  supervisor_name?: string
+  notes?: string
+}
+
+export interface VolunteerSkill {
+  skill_name: string
+  proficiency_level?: string
+  years_experience?: number
+  notes?: string
+}
+
+export interface VolunteerRecognition {
+  recognition_type: string
+  title: string
+  description?: string
+  awarded_date: string
+  awarded_by?: number
+  certificate_url?: string
+}
+
 export const volunteerApi = {
   // ========================================================================
   // Volunteer Profile Management
@@ -17,24 +94,21 @@ export const volunteerApi = {
    * Get current user's volunteer profile
    */
   getVolunteerProfile: async () => {
-    const response = await api.get(`${BASE_URL}/me`);
-    return response.data;
+    return await api.get(`${BASE_URL}/me`);
   },
 
   /**
    * Get volunteer profile by ID
    */
   getVolunteerById: async (volunteerId: number) => {
-    const response = await api.get(`${BASE_URL}/${volunteerId}`);
-    return response.data;
+    return await api.get(`${BASE_URL}/${volunteerId}`);
   },
 
   /**
    * Update volunteer profile
    */
-  updateVolunteerProfile: async (volunteerId: number, data: any) => {
-    const response = await api.patch(`${BASE_URL}/${volunteerId}`, data);
-    return response.data;
+  updateVolunteerProfile: async (volunteerId: number, data: VolunteerProfileUpdate) => {
+    return await api.patch(`${BASE_URL}/${volunteerId}`, data);
   },
 
   // ========================================================================
@@ -44,25 +118,22 @@ export const volunteerApi = {
   /**
    * Submit a volunteer application
    */
-  submitApplication: async (applicationData: any) => {
-    const response = await api.post(`${BASE_URL}/apply`, applicationData);
-    return response.data;
+  submitApplication: async (applicationData: VolunteerApplication) => {
+    return await api.post(`${BASE_URL}/apply`, applicationData);
   },
 
   /**
    * Submit application for review
    */
   submitApplicationForReview: async (applicationId: number) => {
-    const response = await api.post(`${BASE_URL}/apply/submit/${applicationId}`);
-    return response.data;
+    return await api.post(`${BASE_URL}/apply/submit/${applicationId}`);
   },
 
   /**
    * Get my application status (staff only)
    */
   getApplicationStatus: async (applicationId: number) => {
-    const response = await api.get(`${BASE_URL}/applications/${applicationId}`);
-    return response.data;
+    return await api.get(`${BASE_URL}/applications/${applicationId}`);
   },
 
   /**
@@ -71,8 +142,7 @@ export const volunteerApi = {
   listApplications: async (status?: string) => {
     const params = new URLSearchParams();
     if (status) params.append('status', status);
-    const response = await api.get(`${BASE_URL}/applications?${params}`);
-    return response.data;
+    return await api.get(`${BASE_URL}/applications?${params}`);
   },
 
   /**
@@ -82,9 +152,9 @@ export const volunteerApi = {
     applicationId: number,
     status: string,
     reviewNotes?: string,
-    approvalData?: any
+    approvalData?: ApplicationApprovalData
   ) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/applications/${applicationId}/review`,
       {
         status,
@@ -92,7 +162,6 @@ export const volunteerApi = {
         approval_data: approvalData,
       }
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -107,22 +176,20 @@ export const volunteerApi = {
     checkType: string,
     providerName?: string
   ) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/background-checks/${volunteerId}`,
       {
         check_type: checkType,
         provider_name: providerName,
       }
     );
-    return response.data;
   },
 
   /**
    * Get background check status
    */
   getBackgroundCheckStatus: async (volunteerId: number) => {
-    const response = await api.get(`${BASE_URL}/${volunteerId}/background-check`);
-    return response.data;
+    return await api.get(`${BASE_URL}/${volunteerId}/background-check`);
   },
 
   // ========================================================================
@@ -136,18 +203,16 @@ export const volunteerApi = {
     const url = volunteerId
       ? `${BASE_URL}/${volunteerId}/training`
       : `${BASE_URL}/me/training`;
-    const response = await api.get(url);
-    return response.data;
+    return await api.get(url);
   },
 
   /**
    * Assign training to volunteer (staff only)
    */
   assignTraining: async (volunteerId: number, trainingTypeId: number) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${volunteerId}/training/${trainingTypeId}`
     );
-    return response.data;
   },
 
   /**
@@ -159,14 +224,13 @@ export const volunteerApi = {
     trainerId?: number,
     completionNotes?: string
   ) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${volunteerId}/training/${trainingId}/complete`,
       {
         trainer_id: trainerId,
         completion_notes: completionNotes,
       }
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -176,12 +240,11 @@ export const volunteerApi = {
   /**
    * Set volunteer availability preferences
    */
-  setAvailability: async (volunteerId: number, availabilityData: any) => {
-    const response = await api.post(
+  setAvailability: async (volunteerId: number, availabilityData: VolunteerAvailability) => {
+    return await api.post(
       `${BASE_URL}/${volunteerId}/availability`,
       availabilityData
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -191,9 +254,8 @@ export const volunteerApi = {
   /**
    * Create a volunteer shift (staff only)
    */
-  createShift: async (shiftData: any) => {
-    const response = await api.post(`${BASE_URL}/shifts`, shiftData);
-    return response.data;
+  createShift: async (shiftData: VolunteerShift) => {
+    return await api.post(`${BASE_URL}/shifts`, shiftData);
   },
 
   /**
@@ -203,42 +265,37 @@ export const volunteerApi = {
     const params = new URLSearchParams();
     if (roleCategory) params.append('role_category', roleCategory);
     if (fromDate) params.append('from_date', fromDate);
-    const response = await api.get(`${BASE_URL}/shifts?${params}`);
-    return response.data;
+    return await api.get(`${BASE_URL}/shifts?${params}`);
   },
 
   /**
    * Get my signed up shifts
    */
   getMyShifts: async () => {
-    const response = await api.get(`${BASE_URL}/me/shifts`);
-    return response.data;
+    return await api.get(`${BASE_URL}/me/shifts`);
   },
 
   /**
    * Sign up for a shift
    */
   signupForShift: async (shiftId: number) => {
-    const response = await api.post(`${BASE_URL}/shifts/${shiftId}/signup`);
-    return response.data;
+    return await api.post(`${BASE_URL}/shifts/${shiftId}/signup`);
   },
 
   /**
    * Confirm shift signup (staff only)
    */
   confirmShiftSignup: async (signupId: number) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/signups/${signupId}/confirm`
     );
-    return response.data;
   },
 
   /**
    * Cancel shift signup
    */
   cancelShiftSignup: async (signupId: number) => {
-    const response = await api.delete(`${BASE_URL}/signups/${signupId}`);
-    return response.data;
+    return await api.delete(`${BASE_URL}/signups/${signupId}`);
   },
 
   // ========================================================================
@@ -248,35 +305,32 @@ export const volunteerApi = {
   /**
    * Log volunteer hours
    */
-  logHours: async (volunteerId: number, logData: any) => {
-    const response = await api.post(
+  logHours: async (volunteerId: number, logData: HourLog) => {
+    return await api.post(
       `${BASE_URL}/${volunteerId}/hours/log`,
       logData
     );
-    return response.data;
   },
 
   /**
    * Submit hour log for verification
    */
   submitHourLog: async (logId: number) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/hour-logs/${logId}/submit`
     );
-    return response.data;
   },
 
   /**
    * Verify hours (staff only)
    */
   verifyHours: async (logId: number, verificationNotes?: string) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/hour-logs/${logId}/verify`,
       {
         verification_notes: verificationNotes,
       }
     );
-    return response.data;
   },
 
   /**
@@ -286,16 +340,14 @@ export const volunteerApi = {
     const url = volunteerId
       ? `${BASE_URL}/${volunteerId}/hours`
       : `${BASE_URL}/me/hours`;
-    const response = await api.get(url);
-    return response.data;
+    return await api.get(url);
   },
 
   /**
    * Get hours summary
    */
   getHoursSummary: async () => {
-    const response = await api.get(`${BASE_URL}/me/hours/summary`);
-    return response.data;
+    return await api.get(`${BASE_URL}/me/hours/summary`);
   },
 
   // ========================================================================
@@ -305,12 +357,11 @@ export const volunteerApi = {
   /**
    * Add skill to volunteer profile
    */
-  addSkill: async (volunteerId: number, skillData: any) => {
-    const response = await api.post(
+  addSkill: async (volunteerId: number, skillData: VolunteerSkill) => {
+    return await api.post(
       `${BASE_URL}/${volunteerId}/skills`,
       skillData
     );
-    return response.data;
   },
 
   /**
@@ -320,8 +371,7 @@ export const volunteerApi = {
     const url = volunteerId
       ? `${BASE_URL}/${volunteerId}/skills`
       : `${BASE_URL}/me/skills`;
-    const response = await api.get(url);
-    return response.data;
+    return await api.get(url);
   },
 
   /**
@@ -331,8 +381,7 @@ export const volunteerApi = {
     const url = volunteerId
       ? `${BASE_URL}/${volunteerId}/skill-matches`
       : `${BASE_URL}/me/skill-matches`;
-    const response = await api.get(url);
-    return response.data;
+    return await api.get(url);
   },
 
   // ========================================================================
@@ -346,19 +395,17 @@ export const volunteerApi = {
     const url = volunteerId
       ? `${BASE_URL}/${volunteerId}/milestones`
       : `${BASE_URL}/me/milestones`;
-    const response = await api.get(url);
-    return response.data;
+    return await api.get(url);
   },
 
   /**
    * Record volunteer recognition/award (staff only)
    */
-  recordRecognition: async (volunteerId: number, recognitionData: any) => {
-    const response = await api.post(
+  recordRecognition: async (volunteerId: number, recognitionData: VolunteerRecognition) => {
+    return await api.post(
       `${BASE_URL}/${volunteerId}/recognition`,
       recognitionData
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -375,7 +422,7 @@ export const volunteerApi = {
     communicationType: string,
     category?: string
   ) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${volunteerId}/communicate`,
       {
         subject,
@@ -384,7 +431,6 @@ export const volunteerApi = {
         category,
       }
     );
-    return response.data;
   },
 
   /**
@@ -394,8 +440,7 @@ export const volunteerApi = {
     const url = volunteerId
       ? `${BASE_URL}/${volunteerId}/communications`
       : `${BASE_URL}/me/communications`;
-    const response = await api.get(url);
-    return response.data;
+    return await api.get(url);
   },
 
   // ========================================================================
@@ -411,7 +456,7 @@ export const volunteerApi = {
     recipientName?: string,
     recipientOrganization?: string
   ) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${volunteerId}/reference-letter`,
       {
         purpose,
@@ -419,7 +464,6 @@ export const volunteerApi = {
         recipient_organization: recipientOrganization,
       }
     );
-    return response.data;
   },
 
   /**
@@ -429,18 +473,16 @@ export const volunteerApi = {
     const url = volunteerId
       ? `${BASE_URL}/${volunteerId}/reference-letters`
       : `${BASE_URL}/me/reference-letters`;
-    const response = await api.get(url);
-    return response.data;
+    return await api.get(url);
   },
 
   /**
    * Share reference letter with volunteer (staff only)
    */
   shareReferenceLetter: async (letterId: number) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/reference-letters/${letterId}/share`
     );
-    return response.data;
   },
 
   /**
@@ -450,13 +492,12 @@ export const volunteerApi = {
     letterId: number,
     recipientEmail: string
   ) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/reference-letters/${letterId}/send`,
       {
         recipient_email: recipientEmail,
       }
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -474,7 +515,7 @@ export const volunteerApi = {
     occasion?: string,
     madePublic?: boolean
   ) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${volunteerId}/appreciation`,
       {
         appreciation_type: appreciationType,
@@ -484,7 +525,6 @@ export const volunteerApi = {
         made_public: madePublic,
       }
     );
-    return response.data;
   },
 
   /**
@@ -494,8 +534,7 @@ export const volunteerApi = {
     const url = volunteerId
       ? `${BASE_URL}/${volunteerId}/appreciation`
       : `${BASE_URL}/me/appreciation`;
-    const response = await api.get(url);
-    return response.data;
+    return await api.get(url);
   },
 
   // ========================================================================
@@ -506,18 +545,16 @@ export const volunteerApi = {
    * Get volunteer statistics (staff only)
    */
   getVolunteerStats: async (volunteerId: number) => {
-    const response = await api.get(
+    return await api.get(
       `${BASE_URL}/${volunteerId}/stats`
     );
-    return response.data;
   },
 
   /**
    * Get volunteer program overview (staff only)
    */
   getVolunteerProgramOverview: async () => {
-    const response = await api.get(`${BASE_URL}/program/overview`);
-    return response.data;
+    return await api.get(`${BASE_URL}/program/overview`);
   },
 
   /**
@@ -527,7 +564,6 @@ export const volunteerApi = {
     const url = volunteerId
       ? `${BASE_URL}/${volunteerId}/hours/export?format=${format}`
       : `${BASE_URL}/hours/export?format=${format}`;
-    const response = await api.get(url);
-    return response.data;
+    return await api.get(url);
   },
 };

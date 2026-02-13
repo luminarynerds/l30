@@ -171,11 +171,11 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
         series_title: seriesTitle,
         volume_number: quickAddForm.volume_number,
         title: quickAddForm.title,
-        author: quickAddForm.author || undefined,
-        isbn: quickAddForm.isbn || undefined,
-        publisher: quickAddForm.publisher || undefined,
-        original_language: quickAddForm.original_language || undefined,
-        publication_date: quickAddForm.publication_date || undefined,
+        ...(quickAddForm.author ? { author: quickAddForm.author } : {}),
+        ...(quickAddForm.isbn ? { isbn: quickAddForm.isbn } : {}),
+        ...(quickAddForm.publisher ? { publisher: quickAddForm.publisher } : {}),
+        ...(quickAddForm.original_language ? { original_language: quickAddForm.original_language } : {}),
+        ...(quickAddForm.publication_date ? { publication_date: quickAddForm.publication_date } : {}),
         template_id: quickAddForm.template_id,
         auto_fetch_cover: quickAddForm.auto_fetch_cover,
       })
@@ -207,13 +207,13 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
       await createMangaTemplate({
         name: templateForm.name,
         series_title: templateForm.series_title,
-        author: templateForm.author || undefined,
-        publisher: templateForm.publisher || undefined,
+        ...(templateForm.author ? { author: templateForm.author } : {}),
+        ...(templateForm.publisher ? { publisher: templateForm.publisher } : {}),
         original_language: templateForm.original_language,
         genre: templateForm.genre,
         subjects: templateForm.subjects,
         format: templateForm.format,
-        isbn_pattern: templateForm.isbn_pattern || undefined,
+        ...(templateForm.isbn_pattern ? { isbn_pattern: templateForm.isbn_pattern } : {}),
         page_count_average: templateForm.page_count_average ? Number(templateForm.page_count_average) : undefined,
         auto_increment_volume: templateForm.auto_increment_volume,
         auto_fetch_cover: templateForm.auto_fetch_cover,
@@ -251,7 +251,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
       await copyAndIncrementVolume({
         source_volume_id: Number(copySourceId),
         new_volume_number: Number(copyNewVolNum),
-        isbn: copyNewIsbn || undefined,
+        ...(copyNewIsbn ? { isbn: copyNewIsbn } : {}),
       })
       toast.success(`Volume ${copyNewVolNum} created from copy`)
       setCopySourceId("")
@@ -277,7 +277,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
         volumes: batchVolumes.map(v => ({
           volume_number: v.volume_number,
           title: v.title || `${batchSeriesTitle} Vol. ${v.volume_number}`,
-          isbn: v.isbn || undefined,
+          ...(v.isbn ? { isbn: v.isbn } : {}),
         })),
       })
       toast.success(`Batch created: ${result.created}/${result.total_volumes} volumes`)

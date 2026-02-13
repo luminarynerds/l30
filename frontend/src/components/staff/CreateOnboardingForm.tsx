@@ -16,6 +16,26 @@ import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2 } from 'lucide-react';
 
+interface CreateOnboardingData {
+  user_id: number
+  position: string
+  department: string
+  start_date: string
+  expected_completion_date: string
+  manager_id?: number
+  buddy_mentor_id?: number
+  probation_end_date?: string
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface CreateOnboardingFormProps {
   onSuccess?: () => void;
 }
@@ -36,7 +56,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: any) => onboardingApi.createOnboarding(data),
+    mutationFn: (data: CreateOnboardingData) => onboardingApi.createOnboarding(data),
     onSuccess: (data) => {
       toast({
         title: 'Success',
@@ -45,7 +65,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
       onSuccess?.();
       navigate(`/staff-onboarding/${data.id}`);
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to create onboarding',
@@ -74,7 +94,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
       expected_completion_date: formData.expected_completion_date,
       manager_id: formData.manager_id ? parseInt(formData.manager_id) : undefined,
       buddy_mentor_id: formData.buddy_mentor_id ? parseInt(formData.buddy_mentor_id) : undefined,
-      probation_end_date: formData.probation_end_date || undefined,
+      ...(formData.probation_end_date ? { probation_end_date: formData.probation_end_date } : {}),
     });
   };
 

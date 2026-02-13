@@ -124,7 +124,7 @@ export function TaskBreakdownForm({
     onStepChange?.(index);
   }, [controlledStep, onStepChange]);
 
-  const currentStepData = steps[currentStepIndex];
+  const currentStepData = steps[currentStepIndex]!;
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === steps.length - 1;
 
@@ -132,7 +132,7 @@ export function TaskBreakdownForm({
    * Validate current step
    */
   const validateCurrentStep = useCallback(async (): Promise<boolean> => {
-    const step = steps[currentStepIndex];
+    const step = steps[currentStepIndex]!;
 
     if (!step.validate) {
       return true; // No validation required
@@ -234,7 +234,7 @@ export function TaskBreakdownForm({
    * Announce step change to screen readers
    */
   const announceStepChange = (stepIndex: number) => {
-    const step = steps[stepIndex];
+    const step = steps[stepIndex]!;
     const announcement = `Step ${stepIndex + 1} of ${steps.length}: ${step.title}`;
 
     // Create temporary live region for announcement

@@ -45,7 +45,7 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
     },
   ];
 
-  const currentPhase = phases[selectedPhase - 1];
+  const currentPhase = phases[selectedPhase - 1]!;
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">

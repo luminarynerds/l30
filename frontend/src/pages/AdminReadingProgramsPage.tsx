@@ -6,6 +6,7 @@ import {
   createReadingProgram,
   updateReadingProgram,
   deleteReadingProgram,
+  type ReadingProgram,
   type ReadingProgramCreateData,
 } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
@@ -16,7 +17,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   const { user, token } = useAuth()
   const queryClient = useQueryClient()
   const [showForm, setShowForm] = useState(false)
-  const [editingProgram, setEditingProgram] = useState<unknown>(null)
+  const [editingProgram, setEditingProgram] = useState<ReadingProgram | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null)
 
   // Check authorization
@@ -48,7 +49,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
 
   // Create mutation
   const createMutation = useMutation({
-    mutationFn: (data: ReadingProgramCreateData) => createReadingProgram(token!, data),
+    mutationFn: async (data: ReadingProgramCreateData) => createReadingProgram(token!, data),
     onSuccess: () => {
       toast.success('Program created successfully')
       queryClient.invalidateQueries({ queryKey: ['admin-reading-programs'] })
@@ -61,7 +62,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
 
   // Update mutation
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: ReadingProgramCreateData }) =>
+    mutationFn: async ({ id, data }: { id: number; data: ReadingProgramCreateData }) =>
       updateReadingProgram(token!, id, data),
     onSuccess: () => {
       toast.success('Program updated successfully')
@@ -76,7 +77,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
 
   // Delete mutation
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => deleteReadingProgram(token!, id),
+    mutationFn: async (id: number) => deleteReadingProgram(token!, id),
     onSuccess: () => {
       toast.success('Program deleted successfully')
       queryClient.invalidateQueries({ queryKey: ['admin-reading-programs'] })
@@ -245,7 +246,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <AdminProgramForm
-          program={editingProgram}
+          {...(editingProgram && { program: editingProgram })}
           onSubmit={editingProgram ? handleUpdateProgram : handleCreateProgram}
           onCancel={() => {
             setShowForm(false)
@@ -263,8 +264,8 @@ function ProgramsTable({
   onEdit,
   onDelete,
 }: {
-  programs: unknown[]
-  onEdit: (program: unknown) => void
+  programs: ReadingProgram[]
+  onEdit: (program: ReadingProgram) => void
   onDelete: (id: number) => void
 }): React.ReactElement {
   return (

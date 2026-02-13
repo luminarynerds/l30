@@ -116,7 +116,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
     setIsLoading(true)
     try {
       const response = await listTags(token, {
-        search: tagSearch || undefined,
+        ...(tagSearch ? { search: tagSearch } : {}),
         include_inactive: includeInactiveTags,
       })
       setTags(response.tags)
@@ -133,7 +133,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
     setIsLoading(true)
     try {
       const response = await listGroups(token, {
-        search: groupSearch || undefined,
+        ...(groupSearch ? { search: groupSearch } : {}),
         include_inactive: includeInactiveGroups,
       })
       setGroups(response.groups)
@@ -217,7 +217,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           name: groupForm.name.trim(),
           description: groupForm.description.trim() || undefined,
           allow_self_join: groupForm.allow_self_join,
-          max_members: groupForm.max_members || undefined,
+          ...(groupForm.max_members ? { max_members: groupForm.max_members } : {}),
           is_active: groupForm.is_active,
         })
         toast.success("Group updated successfully")
@@ -226,7 +226,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           name: groupForm.name.trim(),
           description: groupForm.description.trim() || undefined,
           allow_self_join: groupForm.allow_self_join,
-          max_members: groupForm.max_members || undefined,
+          ...(groupForm.max_members ? { max_members: groupForm.max_members } : {}),
         })
         toast.success("Group created successfully")
       }

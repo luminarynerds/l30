@@ -668,7 +668,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   Cancel
                 </button>
                 <button
-                  onClick={() => conditionMutation.mutate({ copyId: selectedCopy.id, data: { new_condition: newCondition, notes: conditionNotes || undefined } })}
+                  onClick={() => conditionMutation.mutate({ copyId: selectedCopy.id, data: { new_condition: newCondition, ...(conditionNotes ? { notes: conditionNotes } : {}),} })}
                   disabled={conditionMutation.isPending || newCondition === selectedCopy.condition}
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
@@ -716,7 +716,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   Cancel
                 </button>
                 <button
-                  onClick={() => startAuditMutation.mutate({ name: newAuditName, location: newAuditLocation || undefined })}
+                  onClick={() => startAuditMutation.mutate({ name: newAuditName, ...(newAuditLocation ? { location: newAuditLocation } : {}),})}
                   disabled={startAuditMutation.isPending || !newAuditName.trim()}
                   className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
                 >

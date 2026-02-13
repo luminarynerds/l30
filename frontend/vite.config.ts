@@ -35,66 +35,47 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: (id) => {
-          // Granular vendor chunking strategy per PERFORMANCE_OPTIMIZATION.md
-          // Only chunk node_modules to avoid circular dependencies in app code
+          // Only chunk node_modules into vendor chunks
+          // Avoid manual chunking of application code to prevent circular dependencies
 
           // React core - cached long-term, rarely changes
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
             return 'vendor-react'
           }
-
           // Router - separate from React core for independent caching
           if (id.includes('node_modules/react-router-dom') || id.includes('node_modules/react-router/') || id.includes('node_modules/@remix-run/')) {
             return 'vendor-router'
           }
-
           // React Query - state management, updates more frequently
           if (id.includes('node_modules/@tanstack/react-query')) {
             return 'vendor-query'
           }
-
           // Virtual list - only loaded by catalog/list pages
           if (id.includes('node_modules/@tanstack/react-virtual')) {
             return 'vendor-virtual'
           }
-
-          // Recharts - ~200KB bundle, only needed by analytics/dashboards
-          // Separate chunk ensures public users never download chart libraries
-          // Note: Recharts has React as peer dependency - keep separate from vendor-react
-          // to allow lazy loading without circular dependencies
-          if (id.includes('node_modules/recharts')) {
-            return 'vendor-charts'
-          }
+          // Recharts chunking removed - causes circular dependency with vendor-react
+          // Vite will automatically code-split recharts via dynamic imports
 
           // Lucide icons - tree-shaken but still significant
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons'
           }
-
-          // Date utilities - moderate size, used across app
+          // Date utilities
           if (id.includes('node_modules/date-fns')) {
             return 'vendor-date'
           }
-
-          // Small utility libs - clsx, tailwind-merge, dompurify
-          if (id.includes('node_modules/clsx') || id.includes('node_modules/dompurify') || id.includes('node_modules/tailwind-merge')) {
+          // Small utility libs - clsx, dompurify
+          if (id.includes('node_modules/clsx') || id.includes('node_modules/dompurify')) {
             return 'vendor-utils'
           }
-
-          // Toast notifications - loaded globally but small
+          // Toast notifications
           if (id.includes('node_modules/react-hot-toast')) {
             return 'vendor-toast'
           }
 
-          // Focus trap - accessibility, only loaded when modals open
-          // Note: focus-trap-react has peer dependency on react, may cause circular refs
-          // Let Vite handle automatically to avoid circular chunk warnings
-          // if (id.includes('node_modules/focus-trap-react')) {
-          //   return 'vendor-a11y'
-          // }
-
           // Application code chunking removed to prevent circular dependencies
-          // Vite's automatic code-splitting handles this via dynamic imports in routes
+          // Vite's automatic code-splitting handles this better via dynamic imports
         },
       },
     },

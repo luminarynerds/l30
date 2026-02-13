@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, ReactNode } from "react"
+import { useState, useEffect, useCallback, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import toast from "react-hot-toast"
@@ -21,8 +21,6 @@ import {
   exportPatrons,
 } from "../api/staff-api"
 import {
-  BulkOperationsPanel,
-  useBulkSelection,
   type BulkAction,
   type BulkOperationResult,
 } from "../components/staff"
@@ -39,7 +37,7 @@ import {
 import type {
   PatronManagementContextType,
 } from "../components/staff/PatronManagement"
-import { Patron, PatronCheckout, Hold, PatronStatistics } from "../api/api"
+import { Patron, PatronStatistics } from "../api/api"
 
 /**
  * Refactored StaffPatronsPage - reduced from 4,320 to ~250 lines
@@ -95,7 +93,6 @@ function StaffPatronsPageContent() {
     setIsCardScanOpen,
   } = usePatronManagement()
 
-  const { token } = useAuth()
   const handleSearch = useSearchHandler()
   const handleSelectPatron = useSelectPatronHandler()
   const handleSaveProfile = useSaveProfileHandler()
@@ -213,10 +210,6 @@ function StaffPatronsPageContent() {
         <CardScanModal
           isOpen={isCardScanOpen}
           onClose={() => setIsCardScanOpen(false)}
-          onScan={(barcode) => {
-            setIsCardScanOpen(false)
-            // Handle barcode scan
-          }}
         />
       )}
     </div>
@@ -233,9 +226,9 @@ function usePatronManagementContextValue(
   // Search and filtering state
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "blocked">("all")
-  const [isSearching, setIsSearching] = useState(false)
-  const [patrons, setPatrons] = useState<Patron[]>([])
-  const [totalPatrons, setTotalPatrons] = useState(0)
+  const [isSearching] = useState(false)
+  const [patrons] = useState<Patron[]>([])
+  const [totalPatrons] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const perPage = 10
 
@@ -613,7 +606,7 @@ function usePatronManagementContextValue(
  * Custom hook for search handler
  */
 function useSearchHandler() {
-  const { searchQuery, setCurrentPage, setIsSearching, token, setPatrons, setTotalPatrons, statusFilter } = usePatronManagement()
+  const { searchQuery, setCurrentPage, token, statusFilter } = usePatronManagement()
 
   return useCallback(
     async (e: React.FormEvent) => {
@@ -621,24 +614,14 @@ function useSearchHandler() {
       setCurrentPage(1)
       if (!token) return
 
-      setIsSearching(true)
       try {
-        const result = await searchPatrons(token, searchQuery, 1)
-        let filteredPatrons = result.patrons
-        if (statusFilter === "active") {
-          filteredPatrons = filteredPatrons.filter((p) => p.is_active)
-        } else if (statusFilter === "blocked") {
-          filteredPatrons = filteredPatrons.filter((p) => !p.is_active)
-        }
-        setPatrons(filteredPatrons)
-        setTotalPatrons(result.total)
+        await searchPatrons(token, searchQuery, 1)
+        // Results will be handled by PatronSearch component
       } catch {
         toast.error("Failed to load patrons")
-      } finally {
-        setIsSearching(false)
       }
     },
-    [token, searchQuery, statusFilter, setCurrentPage, setIsSearching, setPatrons, setTotalPatrons]
+    [token, searchQuery, statusFilter, setCurrentPage]
   )
 }
 
@@ -720,7 +703,7 @@ function useToggleBlockHandler() {
     if (!token || !selectedPatron) return
     setIsTogglingBlock(true)
     try {
-      await togglePatronBlock(token, selectedPatron.id)
+      await togglePatronBlock(token, selectedPatron.id, !selectedPatron.is_active)
       toast.success(`Patron ${selectedPatron.is_active ? "blocked" : "unblocked"} successfully`)
     } catch {
       toast.error("Failed to update patron status")
@@ -737,7 +720,7 @@ function useHandleAlertClick() {
   const { activeAlertFilter, setActiveAlertFilter } = usePatronManagement()
 
   return useCallback(
-    (filterType: "overdue" | "fines" | "inactive") => {
+    (filterType: "none" | "overdue" | "fines" | "inactive") => {
       if (activeAlertFilter === filterType) {
         setActiveAlertFilter("none")
       } else {
@@ -753,7 +736,6 @@ function useHandleAlertClick() {
  */
 function useBulkActionsSetup() {
   const { token } = usePatronManagement()
-  const { selectedIds } = useBulkSelection()
   const [bulkOperationResult, setBulkOperationResult] = useState<BulkOperationResult | null>(null)
 
   const bulkActions: BulkAction[] = useMemo(() => {
@@ -765,12 +747,22 @@ function useBulkActionsSetup() {
         label: "Block",
         icon: "Ban",
         color: "red",
-        handler: async (ids: number[]) => {
+        onExecute: async (ids: number[]) => {
           try {
-            await bulkBlockPatrons(token, ids)
-            return { success: true, message: `${ids.length} patron(s) blocked` }
+            await bulkBlockPatrons(token, { patron_ids: ids, blocked: true })
+            return {
+              success: true,
+              message: `${ids.length} patron(s) blocked`,
+              successCount: ids.length,
+              failureCount: 0
+            }
           } catch {
-            return { success: false, message: "Failed to block patrons" }
+            return {
+              success: false,
+              message: "Failed to block patrons",
+              successCount: 0,
+              failureCount: ids.length
+            }
           }
         },
       },
@@ -779,12 +771,22 @@ function useBulkActionsSetup() {
         label: "Unblock",
         icon: "CheckCircle",
         color: "green",
-        handler: async (ids: number[]) => {
+        onExecute: async (ids: number[]) => {
           try {
-            await bulkBlockPatrons(token, ids)
-            return { success: true, message: `${ids.length} patron(s) unblocked` }
+            await bulkBlockPatrons(token, { patron_ids: ids, blocked: false })
+            return {
+              success: true,
+              message: `${ids.length} patron(s) unblocked`,
+              successCount: ids.length,
+              failureCount: 0
+            }
           } catch {
-            return { success: false, message: "Failed to unblock patrons" }
+            return {
+              success: false,
+              message: "Failed to unblock patrons",
+              successCount: 0,
+              failureCount: ids.length
+            }
           }
         },
       },
@@ -793,12 +795,22 @@ function useBulkActionsSetup() {
         label: "Waive Fines",
         icon: "DollarSign",
         color: "amber",
-        handler: async (ids: number[]) => {
+        onExecute: async (ids: number[]) => {
           try {
-            await bulkWaiveFines(token, ids)
-            return { success: true, message: `Fines waived for ${ids.length} patron(s)` }
+            await bulkWaiveFines(token, { patron_ids: ids })
+            return {
+              success: true,
+              message: `Fines waived for ${ids.length} patron(s)`,
+              successCount: ids.length,
+              failureCount: 0
+            }
           } catch {
-            return { success: false, message: "Failed to waive fines" }
+            return {
+              success: false,
+              message: "Failed to waive fines",
+              successCount: 0,
+              failureCount: ids.length
+            }
           }
         },
       },
@@ -807,12 +819,22 @@ function useBulkActionsSetup() {
         label: "Export",
         icon: "Download",
         color: "blue",
-        handler: async (ids: number[]) => {
+        onExecute: async (ids: number[]) => {
           try {
-            await exportPatrons(token, ids)
-            return { success: true, message: `Exported ${ids.length} patron(s)` }
+            await exportPatrons(token, { patronIds: ids })
+            return {
+              success: true,
+              message: `Exported ${ids.length} patron(s)`,
+              successCount: ids.length,
+              failureCount: 0
+            }
           } catch {
-            return { success: false, message: "Failed to export patrons" }
+            return {
+              success: false,
+              message: "Failed to export patrons",
+              successCount: 0,
+              failureCount: ids.length
+            }
           }
         },
       },

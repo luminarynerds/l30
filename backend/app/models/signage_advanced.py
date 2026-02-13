@@ -1,6 +1,5 @@
 """
 Advanced Signage Features Models
-from app.models.mixins import TimestampMixin
 
 Extends base signage system with:
 - Weather-based content triggers
@@ -83,9 +82,9 @@ class SignageWeatherTrigger(Base):
 
     # Control flags
     is_enabled = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 class SignageWeatherData(Base):
@@ -116,7 +115,8 @@ class SignageWeatherData(Base):
 
     # Tracking
     last_updated = Column(DateTime(timezone=True), server_default=func.now())
-    data_source = Column(String(100), nullable=True)  # "openweathermap", etc., server_default=func.now())
+    data_source = Column(String(100), nullable=True)  # "openweathermap", etc.
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
 class SignageOccupancySensor(Base):
@@ -157,9 +157,9 @@ class SignageOccupancySensor(Base):
 
     # Control flags
     is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 class SignageOccupancyTrigger(Base):
@@ -190,9 +190,9 @@ class SignageOccupancyTrigger(Base):
 
     # Control flags
     is_enabled = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 class SignageContentOptimization(Base):
@@ -229,4 +229,7 @@ class SignageContentOptimization(Base):
 
     # Optimization AI insights
     insights = Column(JSON, nullable=True)  # {"best_display": 5, "peak_hours": "9-12"}
-    confidence_score = Column(Float, nullable=True)  # 0-1, server_default=func.now()), onupdate=func.now())
+    confidence_score = Column(Float, nullable=True)  # 0-1
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())

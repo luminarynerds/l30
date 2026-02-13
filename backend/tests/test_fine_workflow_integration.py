@@ -50,7 +50,7 @@ class TestFineCreation:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that fine is created when item becomes overdue"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
 
@@ -81,7 +81,7 @@ class TestFineCreation:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that fine amount matches days overdue * daily rate"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         days_overdue = 10
@@ -111,7 +111,7 @@ class TestFineCreation:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that each overdue item gets its own fine record"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
 
@@ -159,7 +159,7 @@ class TestFineAccrual:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that fine amount increases on subsequent days"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
 
@@ -204,7 +204,7 @@ class TestFineAccrual:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that fine respects maximum cap setting"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         # Create fine policy with maximum cap
         now = datetime.now(timezone.utc)
@@ -245,7 +245,7 @@ class TestFineAccrual:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that grace period delays fine accrual"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
 
@@ -365,7 +365,7 @@ class TestFinePayment:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that payment confirmation is sent"""
-        from app.services.scheduler_service import send_payment_confirmations
+        from app.services.schedulers import send_payment_confirmations
 
         now = datetime.now(timezone.utc)
 
@@ -467,7 +467,7 @@ class TestFineExemptions:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that fine-exempt users don't get fined"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         # Create fine-exempt patron
         exempt_patron = User(
@@ -508,7 +508,7 @@ class TestFineExemptions:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that children accrue reading minutes instead of fines"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         # Create child patron
         child = User(
@@ -551,7 +551,7 @@ class TestFineNotifications:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that notification is sent when fine accrues"""
-        from app.services.scheduler_service import notify_new_fines
+        from app.services.schedulers import notify_new_fines
 
         now = datetime.now(timezone.utc)
 
@@ -577,7 +577,7 @@ class TestFineNotifications:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that reminder sent before fine accrues"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         now = datetime.now(timezone.utc)
 

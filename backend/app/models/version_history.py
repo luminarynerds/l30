@@ -1,6 +1,5 @@
 """
 Version History Model for tracking record changes over time.
-from app.models.mixins import TimestampMixin
 
 Provides:
 - Complete version history for any entity
@@ -73,6 +72,7 @@ class VersionHistory(Base):
     changed_by_user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
         index=True
     )
 
@@ -90,6 +90,7 @@ class VersionHistory(Base):
     deleted_by_user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     deletion_reason = Column(String(500), nullable=True)
 
@@ -98,6 +99,8 @@ class VersionHistory(Base):
     user_agent = Column(String(500), nullable=True)
     change_reason = Column(String(500), nullable=True)  # Why was this changed?
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
     # Relationships
     changed_by = relationship(
@@ -143,6 +146,7 @@ class SoftDeleteMixin:
     deleted_by_user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     deletion_reason = Column(String(500), nullable=True)
 

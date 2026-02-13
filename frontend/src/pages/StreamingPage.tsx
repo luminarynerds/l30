@@ -188,8 +188,8 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
     try {
       const response = await searchStreaming(token, {
         query: query.trim(),
-        content_type: contentTypeFilter || undefined,
-        service: serviceFilter || undefined,
+        ...(contentTypeFilter ? { content_type: contentTypeFilter } : {}),
+        ...(serviceFilter ? { service: serviceFilter } : {}),
         page_size: 50,
       })
       setResults(response.items)

@@ -138,8 +138,6 @@ export default function AdminCourseFormPage() {
     title: '',
     lesson_type: 'article',
     content: {},
-    estimated_minutes: undefined,
-    sensory_notes: '',
     sort_order: 0,
   });
 
@@ -164,25 +162,25 @@ export default function AdminCourseFormPage() {
       // Map modules and lessons
       if (data.modules && Array.isArray(data.modules)) {
         setModules(
-          data.modules.map((m: unknown) => ({
+          data.modules.map((m: any) => ({
             id: m.id,
             title: m.title,
             description: m.description || '',
             sort_order: m.sort_order,
             isExpanded: false,
-            lessons: (m.lessons || []).map((l: unknown) => ({
+            lessons: (m.lessons || []).map((l: any) => ({
               id: l.id,
               title: l.title,
               lesson_type: l.lesson_type,
               content: l.content || {},
-              estimated_minutes: l.estimated_minutes,
-              sensory_notes: l.sensory_notes || '',
+              ...(l.estimated_minutes && { estimated_minutes: l.estimated_minutes }),
+              ...(l.sensory_notes && { sensory_notes: l.sensory_notes }),
               sort_order: l.sort_order,
             })),
           }))
         );
       }
-    } catch (err: unknown) {
+    } catch (err: any) {
       console.error('Error fetching course:', err);
       toast.error(err.message || 'Failed to load course');
       navigate('/admin/courses');
@@ -204,8 +202,8 @@ export default function AdminCourseFormPage() {
       const data = await api.get('/api/v1/learning/courses');
       // Filter out current course when editing
       const courses = (data.items || data || [])
-        .filter((c: AvailableCourse) => !id || c.id !== parseInt(id))
-        .map((c: unknown) => ({
+        .filter((c: any) => !id || c.id !== parseInt(id))
+        .map((c: any) => ({
           id: c.id,
           title: c.title,
           difficulty: c.difficulty || 'beginner',
@@ -283,8 +281,10 @@ export default function AdminCourseFormPage() {
     if (!validateForm()) {
       // Focus first error field
       const firstErrorField = Object.keys(errors)[0];
-      const element = document.getElementById(firstErrorField);
-      element?.focus();
+      if (firstErrorField) {
+        const element = document.getElementById(firstErrorField);
+        element?.focus();
+      }
       return;
     }
 
@@ -313,7 +313,7 @@ export default function AdminCourseFormPage() {
       }
 
       navigate('/admin/courses');
-    } catch (err: unknown) {
+    } catch (err: any) {
       toast.error(err.message || 'Failed to save course');
     } finally {
       setSaving(false);
@@ -336,7 +336,10 @@ export default function AdminCourseFormPage() {
   const updateModule = (index: number, field: keyof Module, value: unknown) => {
     setModules((prev) => {
       const updated = [...prev];
-      updated[index] = { ...updated[index], [field]: value };
+      const module = updated[index];
+      if (module) {
+        updated[index] = { ...module, [field]: value };
+      }
       return updated;
     });
   };
@@ -344,12 +347,15 @@ export default function AdminCourseFormPage() {
   const deleteModule = (index: number) => {
     setModules((prev) => {
       const updated = [...prev];
-      if (updated[index].id) {
-        // Mark existing module for deletion
-        updated[index] = { ...updated[index], isDeleted: true };
-      } else {
-        // Remove new module
-        updated.splice(index, 1);
+      const module = updated[index];
+      if (module) {
+        if (module.id) {
+          // Mark existing module for deletion
+          updated[index] = { ...module, isDeleted: true };
+        } else {
+          // Remove new module
+          updated.splice(index, 1);
+        }
       }
       return updated;
     });
@@ -357,7 +363,10 @@ export default function AdminCourseFormPage() {
   };
 
   const toggleModule = (index: number) => {
-    updateModule(index, 'isExpanded', !modules[index].isExpanded);
+    const module = modules[index];
+    if (module) {
+      updateModule(index, 'isExpanded', !module.isExpanded);
+    }
   };
 
   const moveModule = (index: number, direction: 'up' | 'down') => {
@@ -366,31 +375,43 @@ export default function AdminCourseFormPage() {
 
     setModules((prev) => {
       const updated = [...prev];
-      [updated[index], updated[newIndex]] = [updated[newIndex], updated[index]];
-      // Update sort orders
-      updated.forEach((m, i) => {
-        m.sort_order = i;
-      });
+      const moduleA = updated[index];
+      const moduleB = updated[newIndex];
+      if (moduleA && moduleB) {
+        [updated[index], updated[newIndex]] = [moduleB, moduleA];
+        // Update sort orders
+        updated.forEach((m, i) => {
+          m.sort_order = i;
+        });
+      }
       return updated;
     });
   };
 
   // Lesson management
   const openLessonForm = (moduleIndex: number, lessonIndex: number | null = null) => {
+    const module = modules[moduleIndex];
+    if (!module) return;
+
     if (lessonIndex !== null) {
-      const lesson = modules[moduleIndex].lessons[lessonIndex];
-      setLessonForm({
-        ...lesson,
-        content: lesson.content || {},
-      });
+      const lesson = module.lessons[lessonIndex];
+      if (lesson) {
+        setLessonForm({
+          title: lesson.title,
+          lesson_type: lesson.lesson_type,
+          content: lesson.content || {},
+          sort_order: lesson.sort_order,
+          ...(lesson.id && { id: lesson.id }),
+          ...(lesson.estimated_minutes && { estimated_minutes: lesson.estimated_minutes }),
+          ...(lesson.sensory_notes && { sensory_notes: lesson.sensory_notes }),
+        });
+      }
     } else {
       setLessonForm({
         title: '',
         lesson_type: 'article',
         content: {},
-        estimated_minutes: undefined,
-        sensory_notes: '',
-        sort_order: modules[moduleIndex].lessons.length,
+        sort_order: module.lessons.length,
       });
     }
     setEditingLesson({ moduleIndex, lessonIndex });
@@ -402,8 +423,6 @@ export default function AdminCourseFormPage() {
       title: '',
       lesson_type: 'article',
       content: {},
-      estimated_minutes: undefined,
-      sensory_notes: '',
       sort_order: 0,
     });
   };
@@ -419,7 +438,10 @@ export default function AdminCourseFormPage() {
 
     setModules((prev) => {
       const updated = [...prev];
-      const moduleLessons = [...updated[moduleIndex].lessons];
+      const module = updated[moduleIndex];
+      if (!module) return updated;
+
+      const moduleLessons = [...module.lessons];
 
       if (lessonIndex !== null) {
         // Update existing lesson
@@ -429,7 +451,7 @@ export default function AdminCourseFormPage() {
         moduleLessons.push({ ...lessonForm, isNew: true });
       }
 
-      updated[moduleIndex] = { ...updated[moduleIndex], lessons: moduleLessons };
+      updated[moduleIndex] = { ...module, lessons: moduleLessons };
       return updated;
     });
 
@@ -440,17 +462,23 @@ export default function AdminCourseFormPage() {
   const deleteLesson = (moduleIndex: number, lessonIndex: number) => {
     setModules((prev) => {
       const updated = [...prev];
-      const moduleLessons = [...updated[moduleIndex].lessons];
+      const module = updated[moduleIndex];
+      if (!module) return updated;
 
-      if (moduleLessons[lessonIndex].id) {
-        // Mark existing lesson for deletion
-        moduleLessons[lessonIndex] = { ...moduleLessons[lessonIndex], isDeleted: true };
-      } else {
-        // Remove new lesson
-        moduleLessons.splice(lessonIndex, 1);
+      const moduleLessons = [...module.lessons];
+      const lesson = moduleLessons[lessonIndex];
+
+      if (lesson) {
+        if (lesson.id) {
+          // Mark existing lesson for deletion
+          moduleLessons[lessonIndex] = { ...lesson, isDeleted: true };
+        } else {
+          // Remove new lesson
+          moduleLessons.splice(lessonIndex, 1);
+        }
       }
 
-      updated[moduleIndex] = { ...updated[moduleIndex], lessons: moduleLessons };
+      updated[moduleIndex] = { ...module, lessons: moduleLessons };
       return updated;
     });
     setDeleteLessonConfirm(null);
@@ -533,7 +561,7 @@ export default function AdminCourseFormPage() {
               id="title"
               label="Course Title"
               required
-              error={errors.title}
+              {...(errors.title && { error: errors.title })}
             >
               <input
                 type="text"
@@ -614,7 +642,7 @@ export default function AdminCourseFormPage() {
               <AccessibleFormField
                 id="estimated_minutes"
                 label="Estimated Duration (minutes)"
-                error={errors.estimated_minutes}
+                {...(errors.estimated_minutes && { error: errors.estimated_minutes })}
               >
                 <input
                   type="number"
@@ -631,7 +659,7 @@ export default function AdminCourseFormPage() {
                 id="quiz_passing_threshold"
                 label="Quiz Passing Score (%)"
                 helpText="Minimum percentage to pass quizzes."
-                error={errors.quiz_passing_threshold}
+                {...(errors.quiz_passing_threshold && { error: errors.quiz_passing_threshold })}
               >
                 <input
                   type="number"
@@ -1221,12 +1249,15 @@ export default function AdminCourseFormPage() {
                   <input
                     type="number"
                     value={lessonForm.estimated_minutes || ''}
-                    onChange={(e) =>
-                      setLessonForm({
-                        ...lessonForm,
-                        estimated_minutes: e.target.value ? parseInt(e.target.value) : undefined,
-                      })
-                    }
+                    onChange={(e) => {
+                      const newForm = { ...lessonForm };
+                      if (e.target.value) {
+                        newForm.estimated_minutes = parseInt(e.target.value);
+                      } else {
+                        delete newForm.estimated_minutes;
+                      }
+                      setLessonForm(newForm);
+                    }}
                     className={inputClasses}
                     placeholder="10"
                     min="0"

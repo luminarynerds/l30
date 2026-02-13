@@ -1,6 +1,5 @@
 """
 State Annual Report Models for LSC Library.
-from app.models.mixins import TimestampMixin
 
 Comprehensive models for generating state-required annual reports including:
 - Pre-populated statistical fields from multiple modules
@@ -321,10 +320,9 @@ class AnnualReport(Base):
     last_modified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     last_modified_at = Column(DateTime(timezone=True), onupdate=func.now())
 
-    # Timestamps
+    # Standard metadata
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
 
     # =======================
     # RELATIONSHIPS
@@ -336,6 +334,7 @@ class AnnualReport(Base):
     __table_args__ = (
         Index("ix_annual_reports_fiscal_year_state", "fiscal_year", "state_code"),
         Index("ix_annual_reports_status", "status"),
+        Index("ix_annual_reports_created_at", "created_at"),
     )
 
 
@@ -367,6 +366,9 @@ class AnnualReportValidationRule(Base):
 
     # Configuration
     is_active = Column(Boolean, nullable=False, default=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 class AnnualReportHistory(Base):

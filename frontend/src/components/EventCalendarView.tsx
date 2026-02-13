@@ -256,19 +256,19 @@ const CalendarExportMenu = React.memo(function CalendarExportMenu({
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault()
-        items[(currentIndex + 1) % items.length].focus()
+        items[(currentIndex + 1) % items.length]!.focus()
         break
       case 'ArrowUp':
         e.preventDefault()
-        items[(currentIndex - 1 + items.length) % items.length].focus()
+        items[(currentIndex - 1 + items.length) % items.length]!.focus()
         break
       case 'Home':
         e.preventDefault()
-        items[0].focus()
+        items[0]!.focus()
         break
       case 'End':
         e.preventDefault()
-        items[items.length - 1].focus()
+        items[items.length - 1]!.focus()
         break
       case 'Escape':
         e.preventDefault()
@@ -399,7 +399,7 @@ const MonthView = React.memo(function MonthView({
           if (eventDate.getFullYear() === year && eventDate.getMonth() === month) {
             const day = eventDate.getDate()
             if (!acc[day]) acc[day] = []
-            acc[day].push(event)
+            acc[day]!.push(event)
           }
           return acc
         },
@@ -617,7 +617,7 @@ const WeekView = React.memo(function WeekView({
       if (eventDate >= weekStart && eventDate <= weekEnd) {
         const key = formatDateKey(eventDate)
         if (!map[key]) map[key] = []
-        map[key].push(event)
+        map[key]!.push(event)
       }
     })
 

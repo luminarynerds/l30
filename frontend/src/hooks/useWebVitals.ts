@@ -146,7 +146,7 @@ export function useWebVitals(): {
       if (navEntries.length > 0) {
         setMetrics(prev => ({
           ...prev,
-          ttfb: Math.round(navEntries[0].responseStart),
+          ttfb: Math.round(navEntries[0]!.responseStart),
         }))
       }
     } catch { /* Not supported */ }

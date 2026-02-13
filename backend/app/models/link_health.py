@@ -1,6 +1,5 @@
 """
 Link Health Monitoring Models.
-from app.models.mixins import TimestampMixin
 
 These models track the health status of external digital resource links:
 - LinkHealthCheck: Individual check results for URLs
@@ -106,7 +105,9 @@ class LinkHealthCheck(Base):
     __table_args__ = (
         # Index for finding latest checks per URL
         Index("ix_link_health_checks_url_hash_checked", "url_hash", "checked_at"),
+        # Index for finding broken links
         Index("ix_link_health_checks_status_checked", "status", "checked_at"),
+        # Index for source-based queries
         Index("ix_link_health_checks_source_status", "source", "status"),
     )
 
@@ -168,8 +169,10 @@ class LinkHealthSummary(Base):
     alert_acknowledged_by = Column(Integer, nullable=True)  # user_id
 
     # Timestamps
-    first_checked_at = Column(DateTime(timezone=True))
+    first_checked_at = Column(DateTime(timezone=True), server_default=func.now())
     last_checked_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Monitoring configuration
     is_monitored = Column(Boolean, default=True, index=True)
@@ -179,6 +182,7 @@ class LinkHealthSummary(Base):
     __table_args__ = (
         # Index for monitoring queries
         Index("ix_link_health_summaries_monitored_status", "is_monitored", "current_status"),
+        # Index for alert queries
         Index("ix_link_health_summaries_alert", "alert_sent", "consecutive_failures"),
     )
 
@@ -220,6 +224,8 @@ class LinkHealthConfig(Base):
     delay_between_checks_ms = Column(Integer, default=100)
 
     # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
 class LinkHealthAlert(Base):
@@ -251,8 +257,8 @@ class LinkHealthAlert(Base):
     resolution_notes = Column(Text, nullable=True)
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_link_health_alerts_status_created", "status", "created_at"),

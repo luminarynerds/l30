@@ -20,21 +20,21 @@ function levenshteinDistance(a: string, b: string): number {
 
   const matrix = Array.from({ length: b.length + 1 }, () => Array(a.length + 1).fill(0))
 
-  for (let i = 0; i <= b.length; i += 1) matrix[i][0] = i
-  for (let j = 0; j <= a.length; j += 1) matrix[0][j] = j
+  for (let i = 0; i <= b.length; i += 1) matrix[i]![0] = i
+  for (let j = 0; j <= a.length; j += 1) matrix[0]![j] = j
 
   for (let i = 1; i <= b.length; i += 1) {
     for (let j = 1; j <= a.length; j += 1) {
       const cost = b[i - 1] === a[j - 1] ? 0 : 1
-      matrix[i][j] = Math.min(
-        matrix[i - 1][j] + 1,
-        matrix[i][j - 1] + 1,
-        matrix[i - 1][j - 1] + cost
+      matrix[i]![j] = Math.min(
+        matrix[i - 1]![j]! + 1,
+        matrix[i]![j - 1]! + 1,
+        matrix[i - 1]![j - 1]! + cost
       )
     }
   }
 
-  return matrix[b.length][a.length]
+  return matrix[b.length]![a.length]!
 }
 
 export function fuzzyScore(query: string, candidate: string): number {
@@ -76,7 +76,7 @@ export function rankStaffSearchResults(query: string, results: StaffSearchResult
 
 export function buildDidYouMean(query: string, results: StaffSearchResult[]): string | null {
   if (!query || results.length === 0) return null
-  const best = results[0]
+  const best = results[0]!
   if (!best.score || best.score >= 0.9) return null
   return best.title
 }

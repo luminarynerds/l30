@@ -9,7 +9,7 @@ from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .unified_notification_service import notification_service as _unified
+from .notifications import notification_service as _unified
 
 
 class EmergencyNotificationService:

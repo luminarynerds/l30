@@ -1,6 +1,5 @@
 """Book challenge tracking models for intellectual freedom documentation."""
 
-from app.models.mixins import TimestampMixin
 from enum import Enum
 
 from sqlalchemy import (
@@ -94,7 +93,7 @@ class BookChallenge(Base):
     challenger_contact = Column(String(255), nullable=True)
 
     # Review process
-    date_received = Column(DateTime(timezone=True))
+    date_received = Column(DateTime(timezone=True), server_default=func.now())
     date_resolved = Column(DateTime(timezone=True), nullable=True)
     outcome = Column(
         SQLEnum(ChallengeOutcome),
@@ -124,9 +123,9 @@ class BookChallenge(Base):
         nullable=True
     )
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
@@ -154,6 +153,7 @@ class BookChallengeNote(Base):
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     challenge = relationship("BookChallenge", backref="notes")
@@ -178,3 +178,6 @@ class IntellectualFreedomResource(Base):
     resource_type = Column(String(50), nullable=False)  # 'article', 'video', 'external_link', 'policy'
     display_order = Column(Integer, default=0)
     is_active = Column(Boolean, default=True, index=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())

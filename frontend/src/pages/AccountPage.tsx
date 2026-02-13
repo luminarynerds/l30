@@ -11,22 +11,15 @@ import {
   User, LogIn, UserPlus, LogOut, ScanBarcode,
   Loader2, AlertCircle, Settings, Bell, Shield, History,
   Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor, Laptop,
-  CheckCircle, XCircle, MapPin, BookOpen, Accessibility, Book, Clock, Key, RefreshCw, DollarSign,
+  CheckCircle, XCircle, MapPin, BookOpen, Accessibility, Book, Clock, Key, RefreshCw,
   Calendar, Trash2,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   OverviewSection,
-  CheckoutsSection,
-  HoldsSection,
-  FavoritesSection,
-  ListsSection,
-  HistorySection,
-  NotificationsSection,
-  SecuritySection,
-  SettingsSection,
   AccessibilitySettingsSection,
 } from '../components/account'
+import { ListsSection } from '../components/account/ListsSection'
 import { EquipmentCheckoutsSection } from '../components/account/EquipmentCheckoutsSection'
 import { OnboardingSettings } from '../components/onboarding'
 import {
@@ -42,7 +35,6 @@ import { EMPTY_STATE_MESSAGES } from '../constants/brandMessages'
 import {
   useSessions,
   usePasswordChange,
-  PasswordFormData,
 } from '../hooks/useSecurity'
 import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
 import { useDestructiveAction } from '../hooks/useDestructiveAction'
@@ -68,11 +60,10 @@ export default function AccountPage(): React.ReactElement {
   const favorites = useFavorites(token)
   const lists = useReadingLists(token)
   const finesSummary = useFinesSummary(token)
-  const notificationPrefs = useNotificationPreferences(token)
+  const notificationPrefs = useNotificationPreferences()
   const sessions = useSessions(token)
   const passwordChange = usePasswordChange(token)
   const {
-    executeDestructive,
     showConfirmDialog,
     confirmConfig,
     handleConfirm,
@@ -119,11 +110,7 @@ export default function AccountPage(): React.ReactElement {
     }
   }, [isAuthenticated, token, activeTab])
 
-  useEffect(() => {
-    if (isAuthenticated && token && activeTab === 'notifications') {
-      notificationPrefs.fetch()
-    }
-  }, [isAuthenticated, token, activeTab])
+  // Notification preferences are loaded automatically via PreferencesContext
 
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'security') {
@@ -197,9 +184,10 @@ export default function AccountPage(): React.ReactElement {
     }
   }
 
-  const handleUpdateNotificationPreference = async (field: string, value: boolean | number | number[]) => {
-    const success = await notificationPrefs.update(field, value)
-    if (!success) {
+  const handleUpdateNotificationPreference = async (field: string, value: boolean | number) => {
+    try {
+      await notificationPrefs.updateNotificationType(field, { enabled: typeof value === 'boolean' ? value : true })
+    } catch (_err) {
       toast.error('Failed to update notification preference')
     }
   }
@@ -396,10 +384,13 @@ export default function AccountPage(): React.ReactElement {
     }
 
     if (newIndex !== tabIndex) {
-      setActiveTab(tabs[newIndex].id)
-      // Focus the new tab button
-      const buttons = document.querySelectorAll('[role="tab"]')
-      ;(buttons[newIndex] as HTMLElement)?.focus()
+      const selectedTab = tabs[newIndex]
+      if (selectedTab) {
+        setActiveTab(selectedTab.id)
+        // Focus the new tab button
+        const buttons = document.querySelectorAll('[role="tab"]')
+        ;(buttons[newIndex] as HTMLElement)?.focus()
+      }
     }
   }
 
@@ -433,6 +424,7 @@ export default function AccountPage(): React.ReactElement {
                 {tabs.map((tab, index) => {
                   const Icon = tab.icon
                   const isActive = activeTab === tab.id
+                  const tabBadge = tab.badge
                   return (
                     <button
                       key={tab.id}
@@ -454,7 +446,7 @@ export default function AccountPage(): React.ReactElement {
                       <Icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
                       <span className="flex-1 text-left">{tab.label}</span>
                       {/* Badge with count */}
-                      {tab.badge !== undefined && (
+                      {tabBadge !== undefined && (
                         <span
                           className={`
                             min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold flex items-center justify-center
@@ -465,13 +457,13 @@ export default function AccountPage(): React.ReactElement {
                               : 'bg-lsc-orange/20 text-lsc-orange'
                             }
                           `}
-                          aria-label={`${tab.badge} items`}
+                          aria-label={`${tabBadge} items`}
                         >
-                          {tab.badge}
+                          {tabBadge}
                         </span>
                       )}
                       {/* Urgent indicator (green dot for ready holds) */}
-                      {!tab.badge && tab.urgent && (
+                      {!tabBadge && tab.urgent && (
                         <span
                           className="w-2 h-2 rounded-full bg-green-500"
                           aria-label="Items ready"
@@ -505,7 +497,7 @@ export default function AccountPage(): React.ReactElement {
                   onRenewAll={async () => {
                     // Renew all eligible checkouts
                     const renewableCheckouts = checkouts.checkouts.filter(
-                      (c) => c.status === 'active' && c.renewals_remaining > 0
+                      (c) => c.status === 'active'
                     )
                     let renewed = 0
                     for (const checkout of renewableCheckouts) {
@@ -1122,16 +1114,7 @@ export default function AccountPage(): React.ReactElement {
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Notification Preferences</h2>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">Manage how you receive updates from the library.</p>
 
-                  {notificationPrefs.loading ? (
-                    <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    </div>
-                  ) : !notificationPrefs.preferences ? (
-                    <div className="text-center py-12">
-                      <Bell className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Unable to load notification preferences</p>
-                    </div>
-                  ) : (
+                  {(
                     <div className="space-y-4">
                       {/* Email Notifications Section */}
                       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
@@ -1140,9 +1123,8 @@ export default function AccountPage(): React.ReactElement {
                           <label className="flex items-center space-x-3 cursor-pointer">
                             <input
                               type="checkbox"
-                              checked={notificationPrefs.preferences.email_checkout_receipt}
+                              checked={notificationPrefs.isNotificationEnabled('email_checkout_receipt')}
                               onChange={(e) => handleUpdateNotificationPreference('email_checkout_receipt', e.target.checked)}
-                              disabled={notificationPrefs.saving}
                               className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                             />
                             <div className="flex-1">
@@ -1154,9 +1136,8 @@ export default function AccountPage(): React.ReactElement {
                           <label className="flex items-center space-x-3 cursor-pointer">
                             <input
                               type="checkbox"
-                              checked={notificationPrefs.preferences.email_due_date_reminder}
+                              checked={notificationPrefs.isNotificationEnabled('email_due_date_reminder')}
                               onChange={(e) => handleUpdateNotificationPreference('email_due_date_reminder', e.target.checked)}
-                              disabled={notificationPrefs.saving}
                               className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                             />
                             <div className="flex-1">
@@ -1168,9 +1149,8 @@ export default function AccountPage(): React.ReactElement {
                           <label className="flex items-center space-x-3 cursor-pointer">
                             <input
                               type="checkbox"
-                              checked={notificationPrefs.preferences.email_overdue_notice}
+                              checked={notificationPrefs.isNotificationEnabled('email_overdue_notice')}
                               onChange={(e) => handleUpdateNotificationPreference('email_overdue_notice', e.target.checked)}
-                              disabled={notificationPrefs.saving}
                               className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                             />
                             <div className="flex-1">
@@ -1182,9 +1162,8 @@ export default function AccountPage(): React.ReactElement {
                           <label className="flex items-center space-x-3 cursor-pointer">
                             <input
                               type="checkbox"
-                              checked={notificationPrefs.preferences.email_hold_ready}
+                              checked={notificationPrefs.isNotificationEnabled('email_hold_ready')}
                               onChange={(e) => handleUpdateNotificationPreference('email_hold_ready', e.target.checked)}
-                              disabled={notificationPrefs.saving}
                               className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                             />
                             <div className="flex-1">
@@ -1196,9 +1175,8 @@ export default function AccountPage(): React.ReactElement {
                           <label className="flex items-center space-x-3 cursor-pointer">
                             <input
                               type="checkbox"
-                              checked={notificationPrefs.preferences.email_hold_expiring}
+                              checked={notificationPrefs.isNotificationEnabled('email_hold_expiring')}
                               onChange={(e) => handleUpdateNotificationPreference('email_hold_expiring', e.target.checked)}
-                              disabled={notificationPrefs.saving}
                               className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                             />
                             <div className="flex-1">
@@ -1210,9 +1188,8 @@ export default function AccountPage(): React.ReactElement {
                           <label className="flex items-center space-x-3 cursor-pointer">
                             <input
                               type="checkbox"
-                              checked={notificationPrefs.preferences.email_hold_cancelled}
+                              checked={notificationPrefs.isNotificationEnabled('email_hold_cancelled')}
                               onChange={(e) => handleUpdateNotificationPreference('email_hold_cancelled', e.target.checked)}
-                              disabled={notificationPrefs.saving}
                               className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                             />
                             <div className="flex-1">
@@ -1224,9 +1201,8 @@ export default function AccountPage(): React.ReactElement {
                           <label className="flex items-center space-x-3 cursor-pointer">
                             <input
                               type="checkbox"
-                              checked={notificationPrefs.preferences.email_fine_notice}
+                              checked={notificationPrefs.isNotificationEnabled('email_fine_notice')}
                               onChange={(e) => handleUpdateNotificationPreference('email_fine_notice', e.target.checked)}
-                              disabled={notificationPrefs.saving}
                               className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                             />
                             <div className="flex-1">
@@ -1237,54 +1213,41 @@ export default function AccountPage(): React.ReactElement {
                         </div>
                       </div>
 
-                      {/* Reminder Timing Section */}
+                      {/* Email Digest Settings */}
                       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Reminder Timing</h3>
+                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Email Digest</h3>
                         <div className="space-y-4">
-                          <div>
-                            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                              Due Date Reminder (days before due date)
-                            </label>
+                          <label className="flex items-center space-x-3 cursor-pointer">
                             <input
-                              type="number"
-                              min="0"
-                              max="14"
-                              value={notificationPrefs.preferences.due_date_reminder_days}
-                              onChange={(e) => handleUpdateNotificationPreference('due_date_reminder_days', parseInt(e.target.value) || 0)}
-                              disabled={notificationPrefs.saving}
-                              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                              type="checkbox"
+                              checked={notificationPrefs.emailDigestsEnabled}
+                              onChange={(e) => notificationPrefs.updateEmailDigests(e.target.checked)}
+                              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                             />
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                              How many days before the due date should we remind you?
-                            </p>
-                          </div>
+                            <div className="flex-1">
+                              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enable Email Digests</div>
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Receive a summary of notifications via email</div>
+                            </div>
+                          </label>
 
-                          <div>
-                            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                              Hold Expiring Reminder (days before expiration)
-                            </label>
-                            <input
-                              type="number"
-                              min="0"
-                              max="7"
-                              value={notificationPrefs.preferences.hold_expiring_reminder_days}
-                              onChange={(e) => handleUpdateNotificationPreference('hold_expiring_reminder_days', parseInt(e.target.value) || 0)}
-                              disabled={notificationPrefs.saving}
-                              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                            />
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                              How many days before a hold expires should we remind you to pick it up?
-                            </p>
-                          </div>
+                          {notificationPrefs.emailDigestsEnabled && (
+                            <div>
+                              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                                Digest Frequency
+                              </label>
+                              <select
+                                value={notificationPrefs.digestFrequency}
+                                onChange={(e) => notificationPrefs.updateDigestFrequency(e.target.value as 'daily' | 'weekly' | 'monthly')}
+                                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                              >
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                              </select>
+                            </div>
+                          )}
                         </div>
                       </div>
-
-                      {notificationPrefs.saving && (
-                        <div className="flex items-center justify-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
-                          <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                          <span className="text-sm">Saving preferences...</span>
-                        </div>
-                      )}
                     </div>
                   )}
                 </div>
@@ -1516,9 +1479,9 @@ export default function AccountPage(): React.ReactElement {
             isOpen={showConfirmDialog}
             title={confirmConfig.title}
             message={confirmConfig.message}
-            type={confirmConfig.type}
-            isDangerous={confirmConfig.isDangerous}
-            isLoading={isDestructiveLoading}
+            {...(confirmConfig.type && { type: confirmConfig.type })}
+            {...(confirmConfig.isDangerous !== undefined && { isDangerous: confirmConfig.isDangerous })}
+            {...(isDestructiveLoading !== undefined && { isLoading: isDestructiveLoading })}
             onConfirm={handleConfirm}
             onCancel={handleCancel}
           />

@@ -7,7 +7,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { BulkItemOperations } from '../../../components/staff/BulkItemOperations'
+import BulkItemOperations from '../../../components/staff/BulkItemOperations'
+import {
+  createMockLostItems,
+  createMockToken,
+  createMockCallback,
+} from '../../helpers/testHelpers'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -22,35 +27,20 @@ vi.mock('react-hot-toast', () => ({
 global.fetch = vi.fn()
 
 describe('BulkItemOperations', () => {
-  const mockItems = [
-    {
-      id: 1,
-      title: 'The Great Gatsby',
-      author: 'F. Scott Fitzgerald',
-      isbn: '978-0743273565',
-      status: 'available',
-      condition: 'good',
-    },
-    {
-      id: 2,
-      title: 'To Kill a Mockingbird',
-      author: 'Harper Lee',
-      isbn: '978-0061120084',
-      status: 'checked_out',
-      condition: 'fair',
-    },
-    {
-      id: 3,
-      title: '1984',
-      author: 'George Orwell',
-      isbn: '978-0451524935',
-      status: 'in_repair',
-      condition: 'poor',
-    },
-  ]
+  const mockItems = createMockLostItems(3)
+  mockItems[0]!.item_title = 'The Great Gatsby'
+  mockItems[1]!.item_title = 'To Kill a Mockingbird'
+  mockItems[2]!.item_title = '1984'
 
-  const mockOnClose = vi.fn()
-  const mockOnSuccess = vi.fn()
+  const mockOnOperationComplete = createMockCallback<() => void>()
+  const mockToken = createMockToken()
+  const defaultProps = {
+    itemType: 'lost' as const,
+    items: mockItems,
+    allItemIds: [1, 2, 3],
+    token: mockToken,
+    onOperationComplete: mockOnOperationComplete,
+  }
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -69,11 +59,7 @@ describe('BulkItemOperations', () => {
   describe('Rendering', () => {
     it('renders bulk item operations panel', () => {
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       expect(screen.getByText(/bulk item operations/i)).toBeInTheDocument()
@@ -81,25 +67,19 @@ describe('BulkItemOperations', () => {
 
     it('displays item list', () => {
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       mockItems.forEach((item) => {
-        expect(screen.getByText(item.title)).toBeInTheDocument()
+        if (item.item_title) {
+          expect(screen.getByText(item.item_title)).toBeInTheDocument()
+        }
       })
     })
 
     it('shows operation options', () => {
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       expect(screen.getByRole('button', { name: /update condition/i })).toBeInTheDocument()
@@ -113,11 +93,7 @@ describe('BulkItemOperations', () => {
   describe('Selection', () => {
     it('has select all checkbox', () => {
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       expect(screen.getByRole('checkbox', { name: /select all/i })).toBeInTheDocument()
@@ -126,11 +102,7 @@ describe('BulkItemOperations', () => {
     it('selects all items', async () => {
       const user = userEvent.setup()
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -145,11 +117,7 @@ describe('BulkItemOperations', () => {
     it('selects individual item', async () => {
       const user = userEvent.setup()
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const checkbox = screen.getByRole('checkbox', { name: /the great gatsby/i })
@@ -161,11 +129,7 @@ describe('BulkItemOperations', () => {
     it('shows selection count', async () => {
       const user = userEvent.setup()
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -181,11 +145,7 @@ describe('BulkItemOperations', () => {
     it('shows condition selection dialog', async () => {
       const user = userEvent.setup()
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -200,11 +160,7 @@ describe('BulkItemOperations', () => {
     it('updates item condition', async () => {
       const user = userEvent.setup()
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -214,7 +170,7 @@ describe('BulkItemOperations', () => {
       await user.click(updateConditionBtn)
 
       const conditionSelect = screen.getByRole('combobox', { name: /new condition/i })
-      await user.selectOption(conditionSelect, 'excellent')
+      await user.selectOptions(conditionSelect, 'excellent')
 
       const confirmBtn = screen.getByRole('button', { name: /confirm/i })
       await user.click(confirmBtn)
@@ -231,11 +187,7 @@ describe('BulkItemOperations', () => {
     it('shows status selection dialog', async () => {
       const user = userEvent.setup()
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -250,11 +202,7 @@ describe('BulkItemOperations', () => {
     it('changes item status', async () => {
       const user = userEvent.setup()
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -264,7 +212,7 @@ describe('BulkItemOperations', () => {
       await user.click(changeStatusBtn)
 
       const statusSelect = screen.getByRole('combobox', { name: /new status/i })
-      await user.selectOption(statusSelect, 'available')
+      await user.selectOptions(statusSelect, 'available')
 
       const confirmBtn = screen.getByRole('button', { name: /confirm/i })
       await user.click(confirmBtn)
@@ -281,11 +229,7 @@ describe('BulkItemOperations', () => {
     it('shows collection list selection', async () => {
       const user = userEvent.setup()
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -300,11 +244,7 @@ describe('BulkItemOperations', () => {
     it('adds items to collection', async () => {
       const user = userEvent.setup()
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -314,7 +254,7 @@ describe('BulkItemOperations', () => {
       await user.click(addToListBtn)
 
       const collectionSelect = screen.getByRole('combobox', { name: /select collection/i })
-      await user.selectOption(collectionSelect, 'classics')
+      await user.selectOptions(collectionSelect, 'classics')
 
       const confirmBtn = screen.getByRole('button', { name: /confirm/i })
       await user.click(confirmBtn)
@@ -334,11 +274,7 @@ describe('BulkItemOperations', () => {
 
       const { default: mockToast } = await import('react-hot-toast')
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -348,7 +284,7 @@ describe('BulkItemOperations', () => {
       await user.click(updateConditionBtn)
 
       const conditionSelect = screen.getByRole('combobox', { name: /new condition/i })
-      await user.selectOption(conditionSelect, 'excellent')
+      await user.selectOptions(conditionSelect, 'excellent')
 
       const confirmBtn = screen.getByRole('button', { name: /confirm/i })
       await user.click(confirmBtn)
@@ -371,11 +307,7 @@ describe('BulkItemOperations', () => {
       })
 
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -385,7 +317,7 @@ describe('BulkItemOperations', () => {
       await user.click(updateConditionBtn)
 
       const conditionSelect = screen.getByRole('combobox', { name: /new condition/i })
-      await user.selectOption(conditionSelect, 'excellent')
+      await user.selectOptions(conditionSelect, 'excellent')
 
       const confirmBtn = screen.getByRole('button', { name: /confirm/i })
       await user.click(confirmBtn)
@@ -402,11 +334,7 @@ describe('BulkItemOperations', () => {
   describe('Accessibility (WCAG AA)', () => {
     it('has proper heading hierarchy', () => {
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument()
@@ -414,11 +342,7 @@ describe('BulkItemOperations', () => {
 
     it('checkboxes have labels', () => {
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -428,11 +352,7 @@ describe('BulkItemOperations', () => {
     it('selection count is announced', async () => {
       const user = userEvent.setup()
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -444,11 +364,7 @@ describe('BulkItemOperations', () => {
 
     it('buttons have descriptive labels', () => {
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       const buttons = screen.getAllByRole('button')
@@ -466,11 +382,7 @@ describe('BulkItemOperations', () => {
       const { default: mockToast } = await import('react-hot-toast')
 
       render(
-        <BulkItemOperations
-          items={mockItems}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkItemOperations {...defaultProps} />
       )
 
       // Select all items
@@ -483,7 +395,7 @@ describe('BulkItemOperations', () => {
 
       // Select condition
       const conditionSelect = screen.getByRole('combobox', { name: /new condition/i })
-      await user.selectOption(conditionSelect, 'excellent')
+      await user.selectOptions(conditionSelect, 'excellent')
 
       // Confirm
       const confirmBtn = screen.getByRole('button', { name: /confirm/i })
@@ -492,7 +404,7 @@ describe('BulkItemOperations', () => {
       // Verify success
       await waitFor(() => {
         expect(mockToast.success).toHaveBeenCalled()
-        expect(mockOnSuccess).toHaveBeenCalled()
+        expect(mockOnOperationComplete).toHaveBeenCalled()
       })
     })
   })
