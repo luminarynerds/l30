@@ -1138,7 +1138,7 @@ export default function CatalogPage(): React.ReactElement {
                   }}
                 >
                   {virtualizer.getVirtualItems().map((virtualRow) => {
-                    const item = items[virtualRow.index]
+                    const item = items[virtualRow.index]!
                     return (
                       <div
                         key={item.id}

@@ -138,7 +138,7 @@ export function WhatsNewBanner({
   }
 
   if (variant === 'banner') {
-    const announcement = visibleAnnouncements[0];
+    const announcement = visibleAnnouncements[0]!;
     return (
       <div
         className="relative bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-4 border border-lsc-orange/20"
