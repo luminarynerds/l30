@@ -40,6 +40,13 @@ def get_effective_expiration(hold: Hold) -> datetime | None:
     return None
 
 
+def _ensure_utc(dt: datetime) -> datetime:
+    """Ensure datetime is UTC-aware. Assumes naive datetimes are UTC."""
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
 def is_hold_expired(hold: Hold, now: datetime | None = None) -> bool:
     """Check if a hold is expired based on its effective expiration time.
 
@@ -60,7 +67,7 @@ def is_hold_expired(hold: Hold, now: datetime | None = None) -> bool:
     if effective_expiration is None:
         return False
 
-    return effective_expiration < now
+    return _ensure_utc(effective_expiration) < _ensure_utc(now)
 
 
 async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:

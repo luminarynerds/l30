@@ -205,6 +205,7 @@ async def return_checkout(
     # Check for overdue and create fine if needed
     await check_and_create_overdue_fine(checkout, db)
 
+    was_overdue = checkout.status == CheckoutStatus.overdue
     checkout.status = CheckoutStatus.returned
     checkout.returned_at = utc_now()
 
@@ -241,7 +242,7 @@ async def return_checkout(
             description="Returned by patron",
             metadata={
                 "patron_id": user.id,
-                "was_overdue": checkout.status == CheckoutStatus.overdue,
+                "was_overdue": was_overdue,
             },
             performed_by_id=user.id,
             related_checkout_id=checkout.id,

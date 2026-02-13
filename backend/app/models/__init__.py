@@ -1,5 +1,5 @@
-# Minimal models init for v0.1 - only core library models
-# Non-core, complex models disabled to prevent SQLAlchemy mapper initialization errors
+# Core library models — all models referenced via SQLAlchemy relationships
+# must be imported here so the mapper can resolve string-based references.
 
 from .user import User, UserRole, RefreshToken
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
@@ -7,6 +7,10 @@ from .event import Event
 from .event_registration import EventRegistration, RegistrationStatus
 from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .fine import Fine, FineStatus, FineType
+from .favorite import Favorite
+from .reading_list import ReadingList, ListItem
+from .inventory import ItemCopy, ConditionChange
+from .acquisition import Vendor, Fund, PurchaseOrder, PurchaseOrderItem
 from .equipment import (
     Equipment, EquipmentType, EquipmentStatus, EquipmentCondition, EquipmentCheckout,
     EquipmentAgreement, AgreementStatus, EquipmentMaintenance, MaintenanceType,
@@ -27,6 +31,12 @@ __all__ = [
     'Checkout', 'Hold', 'CheckoutStatus', 'HoldStatus',
     # Fines
     'Fine', 'FineStatus', 'FineType',
+    # Favorites and Reading Lists
+    'Favorite', 'ReadingList', 'ListItem',
+    # Inventory
+    'ItemCopy', 'ConditionChange',
+    # Acquisitions
+    'Vendor', 'Fund', 'PurchaseOrder', 'PurchaseOrderItem',
     # Equipment
     'Equipment', 'EquipmentType', 'EquipmentStatus', 'EquipmentCondition',
     'EquipmentCheckout', 'EquipmentAgreement', 'AgreementStatus',
