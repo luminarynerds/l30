@@ -1,5 +1,6 @@
 """Review Response Models for authors and staff to respond to reviews.
 
+from app.models.mixins import TimestampMixin
 Supports responses on:
 - Event reviews (EventReviewResponse)
 - Cannabis strain reviews (StrainReviewResponse)
@@ -18,7 +19,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ResponseModerationStatus(str, Enum):
+class ResponseModerationStatus(str, Enum, TimestampMixin):
     """Status of review response moderation."""
     PENDING = "PENDING"
     APPROVED = "APPROVED"
@@ -60,9 +61,7 @@ class EventReviewResponse(Base):
     moderated_at = Column(DateTime(timezone=True), nullable=True)
     moderation_reason = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     review = relationship("EventReview", back_populates="responses")
@@ -105,9 +104,7 @@ class StrainReviewResponse(Base):
     moderated_at = Column(DateTime(timezone=True), nullable=True)
     moderation_reason = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     review = relationship("StrainReview", backref="responses")
@@ -150,9 +147,7 @@ class IndieEbookReviewResponse(Base):
     moderated_at = Column(DateTime(timezone=True), nullable=True)
     moderation_reason = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     borrow = relationship("IndieEbookBorrow", backref="responses")

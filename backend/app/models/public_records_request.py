@@ -1,5 +1,6 @@
 """
 Public Records Request Models for handling FOIA and state open records requests.
+from app.models.mixins import TimestampMixin
 
 This module provides tracking for Freedom of Information Act (FOIA) requests,
 state public records requests, and media inquiries regarding library operations.
@@ -37,7 +38,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PublicRecordsRequestType(str, Enum):
+class PublicRecordsRequestType(str, Enum, TimestampMixin):
     """Types of public records requests."""
     FOIA_FEDERAL = "foia_federal"  # Federal Freedom of Information Act
     STATE_OPEN_RECORDS = "state_open_records"  # State-level open records law
@@ -243,9 +244,7 @@ class PublicRecordsRequest(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    )
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     assigned_to = relationship("User", foreign_keys=[assigned_to_id])
@@ -325,10 +324,7 @@ class PublicRecordsAuditLog(Base):
     details = Column(JSON, nullable=True)
 
     ip_address = Column(String(45), nullable=True)
-    user_agent = Column(String(500), nullable=True)
-
-    created_at = Column(
-        DateTime(timezone=True),
+    user_agent = Column(String(500), nullable=True),
         server_default=func.now(),
         nullable=False
     )

@@ -1,5 +1,6 @@
 from enum import Enum
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
                         Text, UniqueConstraint)
 from sqlalchemy.dialects.postgresql import JSONB
@@ -9,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AccessLevel(str, Enum):
+class AccessLevel(str, Enum, TimestampMixin):
     PATRON = "patron"
     STAFF = "staff"
     ADMIN = "admin"
@@ -66,9 +67,7 @@ class Course(Base):
     sensory_warning = Column(Text)
     quiz_passing_threshold = Column(Integer, default=70)  # Minimum percentage to pass quizzes (default 70%)
     xp_reward = Column(Integer, default=100)  # XP earned for completing course
-    prerequisite_course_ids = Column(JSONB, default=[])  # Array of course IDs that must be completed first
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    prerequisite_course_ids = Column(JSONB, default=[])  # Array of course IDs that must be completed first, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     modules = relationship(
@@ -295,10 +294,7 @@ class UserPreferences(Base):
     focus_timer_duration = Column(Integer, default=25)  # minutes
     break_duration = Column(Integer, default=5)  # minutes
     enable_focus_timer = Column(Boolean, default=False)
-    enable_break_reminders = Column(Boolean, default=False)
-
-    updated_at = Column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    enable_break_reminders = Column(Boolean, default=False), server_default=func.now(), onupdate=func.now()
     )
 
 
@@ -361,8 +357,7 @@ class Skill(Base):
     name = Column(String(100), nullable=False, unique=True)
     description = Column(Text)
     category = Column(String(50), nullable=False, index=True)
-    is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_active = Column(Boolean, default=True), server_default=func.now())
 
     # Relationships
     user_skills = relationship(
@@ -388,9 +383,7 @@ class UserSkill(Base):
         Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False, index=True
     )
     current_level = Column(Integer, default=1)  # 1-5 proficiency
-    assessed_at = Column(DateTime(timezone=True))
-    updated_at = Column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    assessed_at = Column(DateTime(timezone=True)), server_default=func.now(), onupdate=func.now()
     )
 
     # Relationships
@@ -407,8 +400,7 @@ class RoleRequiredSkill(Base):
         Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False, index=True
     )
     required_level = Column(Integer, default=3)  # 1-5 proficiency required
-    is_mandatory = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_mandatory = Column(Boolean, default=True), server_default=func.now())
 
     # Relationships
     skill = relationship("Skill", back_populates="role_requirements")
@@ -451,9 +443,7 @@ class ExternalResource(Base):
     access_level = Column(String(20), default="patron")
     estimated_minutes = Column(Integer)
     is_featured = Column(Boolean, default=False, index=True)
-    source_organization = Column(String(200))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    source_organization = Column(String(200)), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     enrollments = relationship(
@@ -481,9 +471,7 @@ class ExternalResourceEnrollment(Base):
     completed = Column(Boolean, default=False)
     completion_date = Column(DateTime(timezone=True))
     rating = Column(Integer)  # 1-5 stars
-    notes = Column(Text)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     resource = relationship("ExternalResource", back_populates="enrollments")

@@ -1,5 +1,6 @@
 """
 Patron Activity Model - Tracks patron activities for activity timeline
+from app.models.mixins import TimestampMixin
 
 This module provides:
 - PatronActivity model for tracking various patron events
@@ -16,7 +17,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PatronActivityType(str, Enum):
+class PatronActivityType(str, Enum, TimestampMixin):
     """Types of patron activities that can be tracked."""
     checkout = "checkout"
     return_item = "return"
@@ -88,9 +89,7 @@ class PatronActivity(Base):
     # Additional metadata as JSON string
     metadata_json = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="activities")

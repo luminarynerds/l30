@@ -1,5 +1,6 @@
 """
 Comprehensive Compliance Tracking System Models
+from app.models.mixins import TimestampMixin
 
 Provides models for:
 - ADA accessibility status and requirements
@@ -32,7 +33,7 @@ from ..core.database import Base
 # Enums - Compliance Statuses
 # ============================================================================
 
-class ComplianceStatus(str, Enum):
+class ComplianceStatus(str, Enum, TimestampMixin):
     """General compliance status."""
     not_started = "not_started"
     in_progress = "in_progress"
@@ -185,9 +186,7 @@ class ADACompliance(Base):
     accessibility_statement = Column(Text, nullable=True)
 
     # Audit trail
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_ada_compliance_org", "organization_id"),
@@ -244,9 +243,7 @@ class CIPACompliance(Base):
     next_check_due = Column(Date, nullable=True)
 
     # Notes
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_cipa_org", "organization_id"),
@@ -303,9 +300,7 @@ class COPPACompliance(Base):
     ftc_notification_sent_date = Column(Date, nullable=True)
 
     # Notes
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_coppa_org", "organization_id"),
@@ -364,9 +359,7 @@ class PCICompliance(Base):
     breach_notification_procedures = Column(Text, nullable=True)
 
     # Notes
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_pci_org", "organization_id"),
@@ -415,9 +408,7 @@ class StateLibraryRequirement(Base):
     responsible_person_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Notes
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_state_req_org", "organization_id"),
@@ -481,9 +472,7 @@ class InsurancePolicy(Base):
     broker_contact = Column(String(200), nullable=True)
 
     # Notes
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_insurance_org", "organization_id"),
@@ -533,10 +522,7 @@ class LiabilityIncident(Base):
 
     # Follow-up
     follow_up_actions = Column(ARRAY(String), default=[])
-    follow_up_complete = Column(Boolean, default=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    follow_up_complete = Column(Boolean, default=False), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_incident_org", "organization_id"),
@@ -593,9 +579,7 @@ class SafetyInspection(Base):
     photos = Column(JSONB, default=dict)  # { issue: file_path, ... }
 
     # Notes
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_inspection_org", "organization_id"),
@@ -647,9 +631,7 @@ class StaffCertification(Base):
     verified_date = Column(Date, nullable=True)
 
     # Notes
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="certifications")
@@ -715,9 +697,7 @@ class PolicyReview(Base):
     reviewer_ids = Column(ARRAY(Integer), default=[])  # IDs of people to review
 
     # Notes
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     approved_by = relationship("User", foreign_keys=[approved_by_id])
@@ -781,9 +761,7 @@ class AuditReadinessChecklist(Base):
     follow_up_complete = Column(Boolean, default=False)
 
     # Notes
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_audit_org", "organization_id"),
@@ -834,9 +812,7 @@ class ComplianceDeadlineAlert(Base):
     completion_notes = Column(Text, nullable=True)
 
     # Metadata
-    notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_alert_org", "organization_id"),

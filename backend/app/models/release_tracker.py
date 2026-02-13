@@ -1,5 +1,6 @@
 """
 Release Tracker models for Little Schitt Creek Library.
+from app.models.mixins import TimestampMixin
 Tracks upcoming book releases and patron author follows.
 """
 
@@ -19,7 +20,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class AgeRating(str, enum.Enum):
+class AgeRating(str, enum.Enum, TimestampMixin):
     """Age rating for books"""
 
     ADULT = "adult"
@@ -60,11 +61,8 @@ class TrackerAuthor(Base):
     scan_frequency_days = Column(Integer, default=7)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Timestamps
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False
+    ), onupdate=func.now())
 
     # Relationships
     books = relationship(
@@ -136,11 +134,8 @@ class TrackerBook(Base):
     cover_url = Column(Text)
     thumbnail_url = Column(Text)
 
-    # Timestamps
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False
+    ), onupdate=func.now())
 
     # Relationships
     author = relationship("TrackerAuthor", back_populates="books")
@@ -181,9 +176,7 @@ class UserFollow(Base):
     notify_on_release = Column(Boolean, default=True)
     notify_days_before = Column(Integer, default=7)  # Days before release to notify
 
-    # Timestamps
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+    # Timestamps, server_default=func.now(), nullable=False
     )
 
     # Relationships

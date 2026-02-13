@@ -1,5 +1,6 @@
 """
 Manga Cataloging Models
+from app.models.mixins import TimestampMixin
 
 Efficient cataloging system for manga series with:
 - Templates for common manga formats and fields
@@ -29,7 +30,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class MangaCatalogingTemplate(Base):
+class MangaCatalogingTemplate(Base, TimestampMixin):
     """Template for manga series with common defaults"""
 
     __tablename__ = "manga_cataloging_templates"
@@ -76,9 +77,7 @@ class MangaCatalogingTemplate(Base):
     auto_fetch_cover = Column(Boolean, default=True)
     auto_populate_series_info = Column(Boolean, default=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
@@ -118,9 +117,7 @@ class MangaVolumeRecord(Base):
     # Relationship to previous volume for copy incrementing
     previous_volume_id = Column(Integer, ForeignKey("manga_volume_records.id"), nullable=True)
 
-    # Timestamp tracking
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamp tracking, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     catalog_item = relationship("CatalogItem")

@@ -1,5 +1,6 @@
 """
 Makerspace resource management models.
+from app.models.mixins import TimestampMixin
 
 Includes equipment/resources, reservations, 3D print job queue,
 patron certifications, safety incidents, and maintenance scheduling.
@@ -22,7 +23,7 @@ from ..core.database import Base
 # Enums
 # =============================================================================
 
-class ResourceType(str, Enum):
+class ResourceType(str, Enum, TimestampMixin):
     """Types of makerspace equipment/resources."""
     printer_3d = "3d_printer"
     laser_cutter = "laser_cutter"
@@ -225,9 +226,7 @@ class MakerspaceResource(Base):
     maintenance_interval_days = Column(Integer, default=30, nullable=False)
 
     # Audit
-    is_active = Column(Boolean, default=True, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
@@ -287,9 +286,7 @@ class MakerspaceCertificationType(Base):
     training_materials_url = Column(String(500), nullable=True)
     safety_video_url = Column(String(500), nullable=True)
 
-    is_active = Column(Boolean, default=True, nullable=False, index=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False, index=True), server_default=func.now()), onupdate=func.now())
 
     # Patron certifications
     patron_certifications = relationship("MakerspaceCertification", back_populates="certification_type")
@@ -341,10 +338,7 @@ class MakerspaceCertification(Base):
     renewal_count = Column(Integer, default=0, nullable=False)
     last_renewal_at = Column(DateTime(timezone=True), nullable=True)
 
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="makerspace_certifications")
@@ -430,10 +424,7 @@ class MakerspaceReservation(Base):
     staff_notes = Column(Text, nullable=True)
 
     # Reminders
-    reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    reminder_sent_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="makerspace_reservations")
@@ -553,10 +544,7 @@ class MakerspaceJob(Base):
     contact_phone = Column(String(20), nullable=True)
 
     notes = Column(Text, nullable=True)
-    staff_notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    staff_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="makerspace_jobs")
@@ -617,10 +605,7 @@ class MakerspacePayment(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
 
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="makerspace_payments")
@@ -673,9 +658,7 @@ class ConsumableItem(Base):
     # Compatible resources (JSON array of resource_ids)
     compatible_resources = Column(Text, nullable=True)
 
-    is_active = Column(Boolean, default=True, nullable=False, index=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False, index=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     usage_records = relationship("ConsumableUsage", back_populates="consumable")
@@ -715,9 +698,7 @@ class ConsumableUsage(Base):
 
     recorded_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    ), server_default=func.now())
 
     # Relationships
     consumable = relationship("ConsumableItem", back_populates="usage_records")
@@ -799,10 +780,7 @@ class SafetyIncident(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     resource = relationship("MakerspaceResource", back_populates="incidents")
@@ -874,9 +852,7 @@ class MakerspaceWaitlist(Base):
 
     notes = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="makerspace_waitlist_entries")
@@ -1002,9 +978,7 @@ class MakerspaceWorkshop(Base):
     # Audit
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     certification_type = relationship("MakerspaceCertificationType", backref="workshops")
@@ -1099,10 +1073,7 @@ class WorkshopRegistration(Base):
     confirmation_sent_at = Column(DateTime(timezone=True), nullable=True)
     reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
 
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     workshop = relationship("MakerspaceWorkshop", back_populates="registrations")
@@ -1174,10 +1145,7 @@ class MakerspaceEquipmentMaintenance(Base):
     # Next maintenance
     next_maintenance_date = Column(Date, nullable=True)
 
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     resource = relationship("MakerspaceResource", back_populates="maintenance_records")

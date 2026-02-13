@@ -1,5 +1,6 @@
 """
 Library Card Application Model
+from app.models.mixins import TimestampMixin
 
 Provides a workflow for patrons to apply for library cards with staff approval.
 """
@@ -16,7 +17,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class CardApplicationStatus(str, Enum):
+class CardApplicationStatus(str, Enum, TimestampMixin):
     """Status of library card application."""
     pending = "pending"
     under_review = "under_review"
@@ -74,9 +75,7 @@ class LibraryCardApplication(Base):
     # Generated card number (assigned upon approval)
     assigned_card_number = Column(String(50), nullable=True, unique=True, index=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="card_applications")

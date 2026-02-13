@@ -1,5 +1,6 @@
 """
 Law Enforcement Request Models for handling government data requests.
+from app.models.mixins import TimestampMixin
 
 This module provides secure, auditable tracking of law enforcement requests
 for patron data, including subpoenas, warrants, and national security letters.
@@ -30,7 +31,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RequestType(str, Enum):
+class RequestType(str, Enum, TimestampMixin):
     """Types of law enforcement requests for patron data."""
     SUBPOENA = "subpoena"
     WARRANT = "warrant"
@@ -191,9 +192,7 @@ class LawEnforcementRequest(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    )
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="law_enforcement_requests")
@@ -265,9 +264,7 @@ class LawEnforcementAuditLog(Base):
     ip_address = Column(String(45), nullable=True)
     user_agent = Column(String(500), nullable=True)
 
-    # Timestamp (immutable - set once at creation)
-    created_at = Column(
-        DateTime(timezone=True),
+    # Timestamp (immutable - set once at creation),
         server_default=func.now(),
         nullable=False
     )
@@ -326,8 +323,7 @@ class LawEnforcementChecklist(Base):
     # Order for display
     sort_order = Column(Integer, default=0, nullable=False)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     request = relationship("LawEnforcementRequest", back_populates="checklist_items")
@@ -380,9 +376,7 @@ class LawEnforcementResponseTemplate(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    )
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

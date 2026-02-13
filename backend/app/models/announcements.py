@@ -1,5 +1,6 @@
 """Announcements model for library-wide notifications."""
 
+from app.models.mixins import TimestampMixin
 from datetime import datetime, timezone
 from enum import Enum
 
@@ -11,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AnnouncementPriority(str, Enum):
+class AnnouncementPriority(str, Enum, TimestampMixin):
     """Priority levels for announcements."""
 
     NORMAL = "normal"
@@ -58,12 +59,8 @@ class Announcement(Base):
     # Targeting (optional)
     target_audience = Column(String(50), nullable=True)  # all, staff, patrons, students
 
-    # Audit fields
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(
-        DateTime(timezone=True),
+    # Audit fields, server_default=func.now(), nullable=False
+    ),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
