@@ -170,7 +170,12 @@ export default function Layout(): React.ReactElement {
       isAdminRoute ? "h-screen overflow-hidden" : "min-h-screen"
     )}>
       {/* Panic Alert System - discreet safety alert for staff */}
-      {isStaffUser && <PanicAlertSystem />}
+      {isStaffUser && (
+        <PanicAlertSystem
+          buttonPosition="bottom-right"
+          showButton={true}
+        />
+      )}
 
       {/* Skip links for accessibility — includes skip to navigation */}
       <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:top-4 focus-within:left-4 focus-within:z-[60] focus-within:flex focus-within:gap-2">
@@ -562,21 +567,31 @@ export default function Layout(): React.ReactElement {
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           aria-label={t('navigation.mobileNavigation')}
         >
-          <div className="flex justify-around items-stretch">
+          <div className="flex justify-around items-stretch gap-0.5">
             {bottomNavItems.map(({ to, label, icon: Icon, exact }) => (
               <Link
                 key={to}
                 to={to}
                 className={clsx(
-                  'flex flex-col items-center justify-center gap-1 px-3 py-3 min-w-[64px] min-h-[56px] flex-1 rounded-none transition-colors touch-manipulation active:scale-95',
+                  'flex flex-col items-center justify-center gap-1.5 px-4 py-2.5 min-w-[68px] min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation relative',
                   isActive(to, exact)
                     ? 'text-lsc-orange dark:text-lsc-orange-light'
-                    : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
+                    : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange active:bg-lsc-border/30 dark:active:bg-lsc-dark/30'
                 )}
                 aria-label={label}
                 aria-current={isActive(to, exact) ? 'page' : undefined}
               >
-                <Icon aria-hidden="true" className="w-6 h-6" />
+                {/* Active indicator bar */}
+                {isActive(to, exact) && (
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 bg-lsc-orange dark:bg-lsc-orange-light rounded-b-full motion-safe:animate-scale-in" aria-hidden="true" />
+                )}
+                <div className="relative">
+                  <Icon aria-hidden="true" className="w-6 h-6" />
+                  {/* Notification badge for Account tab */}
+                  {to === '/account' && isAuthenticated && (
+                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full ring-2 ring-lsc-cream dark:ring-lsc-brown" aria-hidden="true" />
+                  )}
+                </div>
                 <span className="text-xs whitespace-nowrap leading-tight">{label}</span>
               </Link>
             ))}
