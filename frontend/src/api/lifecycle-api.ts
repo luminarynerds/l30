@@ -219,7 +219,7 @@ export function getCurrentStage(events: LifecycleEvent[]): LifecycleStage | null
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   )
 
-  const mostRecentEvent = sortedEvents[0]
+  const mostRecentEvent = sortedEvents[0]!
 
   // Find which stage this event belongs to
   for (const [stage, stageInfo] of Object.entries(LIFECYCLE_STAGES)) {

@@ -16,22 +16,17 @@ import {
   Activity,
   AlertTriangle,
   Bell,
-  BellOff,
   CheckCircle,
   Clock,
   CloudOff,
   Database,
   FileText,
-  Gauge,
-  HardDrive,
   Printer,
-  RefreshCw,
   Server,
   Shield,
   WifiOff,
   Users,
   Wifi,
-  Wrench,
   Zap,
 } from 'lucide-react'
 import {
@@ -50,9 +45,6 @@ import {
 } from '../services/system-status-api'
 import type {
   SystemStatusLevel,
-  StaffNotification,
-  HealthMetric,
-  PaperBackupProcedure,
 } from '../services/system-status-api'
 import toast from 'react-hot-toast'
 
@@ -61,7 +53,6 @@ const STATUS_POLL_INTERVAL = 30_000
 export default function SystemStatusPage() {
   const { user, token } = useAuth()
   const isStaff = user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)
-  const queryClient = useQueryClient()
 
   // Public data
   const { data: status, isLoading } = useQuery({
@@ -179,8 +170,8 @@ function StatusOverview({
   )
 }
 
-function getStatusConfig(level: SystemStatusLevel) {
-  const configs: Record<string, { border: string; bg: string; dot: string; text: string; subtext: string; label: string }> = {
+function getStatusConfig(level: SystemStatusLevel): { border: string; bg: string; dot: string; text: string; subtext: string; label: string } {
+  const configs: Record<SystemStatusLevel, { border: string; bg: string; dot: string; text: string; subtext: string; label: string }> = {
     operational: { border: 'border-green-300', bg: 'bg-green-50', dot: 'bg-green-500', text: 'text-green-800', subtext: 'text-green-700', label: 'All Systems Operational' },
     slow: { border: 'border-yellow-300', bg: 'bg-yellow-50', dot: 'bg-yellow-500', text: 'text-yellow-800', subtext: 'text-yellow-700', label: 'Running Slow Today' },
     degraded: { border: 'border-orange-300', bg: 'bg-orange-50', dot: 'bg-orange-500', text: 'text-orange-800', subtext: 'text-orange-700', label: 'Degraded Performance' },
@@ -188,7 +179,7 @@ function getStatusConfig(level: SystemStatusLevel) {
     major_outage: { border: 'border-red-400', bg: 'bg-red-50', dot: 'bg-red-600', text: 'text-red-900', subtext: 'text-red-700', label: 'Major Outage' },
     maintenance: { border: 'border-blue-300', bg: 'bg-blue-50', dot: 'bg-blue-500', text: 'text-blue-800', subtext: 'text-blue-700', label: 'Scheduled Maintenance' },
   }
-  return configs[level] || configs.operational
+  return configs[level]
 }
 
 // ---------------------------------------------------------------------------
@@ -218,7 +209,7 @@ function ActiveIssuesSection({
   const [notes, setNotes] = useState('')
 
   const resolveMutation = useMutation({
-    mutationFn: (issueId: number) =>
+    mutationFn: async (issueId: number) =>
       resolveIssue(token, issueId, { resolution_notes: notes, send_recovery_alert: true }),
     onSuccess: () => {
       toast.success("Issue resolved - recovery alert sent")
@@ -365,7 +356,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
   })
 
   const ackMutation = useMutation({
-    mutationFn: (id: number) => acknowledgeNotification(token, id),
+    mutationFn: async (id: number) => acknowledgeNotification(token, id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff-status-notifications'] }),
   })
 
@@ -584,7 +575,7 @@ function OfflineModeSection({
   const [reason, setReason] = useState('')
 
   const startMutation = useMutation({
-    mutationFn: () => startOfflineMode(token, reason),
+    mutationFn: async () => startOfflineMode(token, reason || undefined),
     onSuccess: () => {
       toast.success('Offline mode activated - paper backup procedures ready')
       queryClient.invalidateQueries({ queryKey: ['offline-mode-status'] })
@@ -593,7 +584,7 @@ function OfflineModeSection({
   })
 
   const endMutation = useMutation({
-    mutationFn: () => endOfflineMode(token, offlineStatus?.session_id || 0),
+    mutationFn: async () => endOfflineMode(token, offlineStatus?.session_id || 0),
     onSuccess: (data) => {
       toast.success(`Offline mode ended (${data.duration_minutes} minutes). Time to enter paper transactions.`)
       queryClient.invalidateQueries({ queryKey: ['offline-mode-status'] })
@@ -720,11 +711,13 @@ function ReportIssueSection({ token }: { token: string }) {
   })
 
   const mutation = useMutation({
-    mutationFn: () =>
+    mutationFn: async () =>
       reportIssue(token, {
-        ...form,
-        component: form.component || undefined,
-        estimated_fix_time: form.estimated_fix_time || undefined,
+        status: form.status,
+        title: form.title,
+        description: form.description,
+        ...(form.component && { component: form.component }),
+        ...(form.estimated_fix_time && { estimated_fix_time: form.estimated_fix_time }),
       }),
     onSuccess: () => {
       toast.success('Issue reported - staff have been notified')

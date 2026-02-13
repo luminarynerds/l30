@@ -23,11 +23,12 @@ class IndieReadingList(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
         index=True
     )
     title = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
-    is_public = Column(Boolean, default=True, nullable=False)
+    is_public = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -51,11 +52,13 @@ class IndieReadingListItem(Base):
     list_id = Column(
         Integer,
         ForeignKey("indie_reading_lists.id", ondelete="CASCADE"),
+        nullable=False,
         index=True
     )
     ebook_id = Column(
         Integer,
         ForeignKey("indie_ebooks.id", ondelete="CASCADE"),
+        nullable=False,
         index=True
     )
     added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

@@ -163,8 +163,8 @@ describe('Circulation API', () => {
       const result = await getMyHolds(TEST_TOKEN)
 
       expect(result).toHaveLength(2)
-      expect(result[0].status).toBe('pending')
-      expect(result[1].status).toBe('ready')
+      expect(result[0]!.status).toBe('pending')
+      expect(result[1]!.status).toBe('ready')
     })
   })
 
@@ -389,8 +389,8 @@ describe('Circulation API', () => {
       const result = await getMyFines(TEST_TOKEN)
 
       expect(result).toHaveLength(2)
-      expect(result[0].paid_at).toBeDefined()
-      expect(result[1].paid_at).toBeUndefined()
+      expect(result[0]!.paid_at).toBeDefined()
+      expect(result[1]!.paid_at).toBeUndefined()
     })
 
     it('should show waived fines', async () => {
@@ -411,7 +411,7 @@ describe('Circulation API', () => {
 
       const result = await getMyFines(TEST_TOKEN)
 
-      expect(result[0].waived_at).toBeDefined()
+      expect(result[0]!.waived_at).toBeDefined()
     })
   })
 
@@ -494,9 +494,9 @@ describe('Circulation API', () => {
       const result = await getMyCheckouts(TEST_TOKEN)
 
       expect(result).toHaveLength(3)
-      expect(result[0].status).toBe('active')
-      expect(result[1].status).toBe('overdue')
-      expect(result[2].status).toBe('returned')
+      expect(result[0]!.status).toBe('active')
+      expect(result[1]!.status).toBe('overdue')
+      expect(result[2]!.status).toBe('returned')
     })
   })
 
@@ -524,7 +524,7 @@ describe('Circulation API', () => {
 
       const result = await getMyHolds(TEST_TOKEN)
 
-      expect(result[0].position).toBe(1)
+      expect(result[0]!.position).toBe(1)
     })
 
     it('should show when hold is ready (position 0)', async () => {
@@ -550,9 +550,9 @@ describe('Circulation API', () => {
 
       const result = await getMyHolds(TEST_TOKEN)
 
-      expect(result[0].status).toBe('ready')
-      expect(result[0].position).toBe(0)
-      expect(result[0].expires_at).toBeDefined()
+      expect(result[0]!.status).toBe('ready')
+      expect(result[0]!.position).toBe(0)
+      expect(result[0]!.expires_at).toBeDefined()
     })
   })
 })

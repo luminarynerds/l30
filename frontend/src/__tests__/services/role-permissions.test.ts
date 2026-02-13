@@ -135,7 +135,7 @@ describe('Role and Permission Services', () => {
 
       expect(result).toEqual(mockUpdatedRole)
       expect(result.permissions).toHaveLength(1)
-      expect(result.permissions[0].id).toBe(permissionId)
+      expect(result.permissions[0]!.id).toBe(permissionId)
     })
   })
 
@@ -235,7 +235,7 @@ describe('Role and Permission Services', () => {
   describe('applyPermissionTemplate', () => {
     it('should apply a template with multiple permissions', async () => {
       const roleId = '1'
-      const template = PERMISSION_TEMPLATES[0] // Get first template
+      const template = PERMISSION_TEMPLATES[0]! // Get first template
       const mockPermissions: Permission[] = [
         {
           id: 1,

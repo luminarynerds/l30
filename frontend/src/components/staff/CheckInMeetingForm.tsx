@@ -18,9 +18,51 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
+interface CheckInMeeting {
+  id: number
+  period: string
+  scheduled_date: string
+  scheduled_time?: string
+  scheduled_with_id?: number
+  topics?: string[]
+  completed_at?: string
+  meeting_notes?: string
+  feedback_from_new_hire?: string
+  feedback_from_manager?: string
+  action_items?: string[]
+}
+
+interface ScheduleMeetingData {
+  period: string
+  scheduled_date: string
+  scheduled_time?: string
+  scheduled_with_id?: number
+  topics?: string[]
+}
+
+interface CompleteMeetingData {
+  meetingId: number
+  updates: {
+    completed_at: string
+    meeting_notes?: string
+    feedback_from_new_hire?: string
+    feedback_from_manager?: string
+    action_items?: string[]
+  }
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface CheckInMeetingFormProps {
   onboardingId: number;
-  meetings: any[];
+  meetings: CheckInMeeting[];
   onSuccess?: () => void;
 }
 
@@ -57,7 +99,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   ];
 
   const scheduleMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: ScheduleMeetingData) =>
       onboardingApi.scheduleCheckInMeeting(onboardingId, data),
     onSuccess: () => {
       toast({
@@ -74,7 +116,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
       setShowNewForm(false);
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to schedule meeting',
@@ -84,7 +126,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   });
 
   const completeMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: CompleteMeetingData) =>
       onboardingApi.completeCheckInMeeting(onboardingId, data.meetingId, data.updates),
     onSuccess: () => {
       toast({
@@ -100,7 +142,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
       });
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to complete meeting',
@@ -123,7 +165,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
     scheduleMutation.mutate({
       period: formData.period,
       scheduled_date: formData.scheduled_date,
-      scheduled_time: formData.scheduled_time || undefined,
+      ...(formData.scheduled_time ? { scheduled_time: formData.scheduled_time } : {}),
       scheduled_with_id: formData.scheduled_with_id
         ? parseInt(formData.scheduled_with_id)
         : undefined,
@@ -136,9 +178,9 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
       meetingId,
       updates: {
         completed_at: new Date().toISOString(),
-        meeting_notes: completionData.meeting_notes || undefined,
-        feedback_from_new_hire: completionData.feedback_from_new_hire || undefined,
-        feedback_from_manager: completionData.feedback_from_manager || undefined,
+        ...(completionData.meeting_notes ? { meeting_notes: completionData.meeting_notes } : {}),
+        ...(completionData.feedback_from_new_hire ? { feedback_from_new_hire: completionData.feedback_from_new_hire } : {}),
+        ...(completionData.feedback_from_manager ? { feedback_from_manager: completionData.feedback_from_manager } : {}),
         action_items: completionData.action_items
           ? completionData.action_items.split('\n').filter((a) => a)
           : [],

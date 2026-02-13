@@ -28,7 +28,6 @@ import {
   BookText,
   Keyboard,
   ArrowUpDown,
-  Type,
 } from 'lucide-react'
 import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection, searchCatalog } from '@/api/api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
@@ -37,8 +36,6 @@ import { clsx } from '@/utils/helpers'
 import { CatalogItemSkeletonList } from '@/components/skeletons/CatalogItemSkeleton'
 import { useDebounce } from '@/hooks/useDebounce'
 import { StreamingBadge } from '@/components/StreamingAvailability'
-import { EmptyState } from '@/components/ui/EmptyState'
-import { EMPTY_STATE_MESSAGES } from '@/constants/brandMessages'
 
 // Debounce delay for filter inputs (in milliseconds)
 const FILTER_DEBOUNCE_DELAY = 400
@@ -225,13 +222,13 @@ function ItemCard({
   const sensoryWarnings = SENSORY_WARNINGS[item.item_type]
   const hasCover = item.cover_url && !imageError
 
-  const speakableText = `${item.title}${item.author ? `, by ${item.author}` : ''}. ${formatLabel}${item.is_large_print ? ', Large Print edition' : ''}. ${item.status === 'available' ? 'Available now' : `Currently ${item.status.replace('_', ' ')}`}. ${item.description || ''}`
+  const speakableText = `${item.title}${item.author ? `, by ${item.author}` : ''}. ${formatLabel}. ${item.status === 'available' ? 'Available now' : `Currently ${item.status.replace('_', ' ')}`}. ${item.description || ''}`
 
   return (
     <Link
       to={`/catalog/${item.id}`}
       className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
-      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}`}
+      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}, ${item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}`}
     >
       <div className="flex gap-4">
         {/* Cover Image - Hidden in simplified view or when images disabled */}
@@ -297,14 +294,6 @@ function ItemCard({
                 }[item.status] || item.status.replace('_', ' ')
               }
             </span>
-
-            {/* Large print badge */}
-            {item.is_large_print && (
-              <span className="text-xs px-2 py-1 bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 rounded flex items-center gap-1">
-                <Type className="w-3 h-3" aria-hidden="true" />
-                Large Print
-              </span>
-            )}
 
             {/* Reading time estimate */}
             {readingTime && !simplifiedView && (
@@ -419,7 +408,6 @@ export default function CatalogPage(): React.ReactElement {
   const [submittedQuery, setSubmittedQuery] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [showNewArrivals, setShowNewArrivals] = useState(false)
-  const [showLargePrintOnly, setShowLargePrintOnly] = useState(false)
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
   const [simplifiedView, setSimplifiedView] = useState(accessibilitySimplifiedView)
   const [speakingItemId, setSpeakingItemId] = useState<number | null>(null)
@@ -599,22 +587,20 @@ export default function CatalogPage(): React.ReactElement {
   }, [])
 
   // Check if any filters are active (must be defined before useEffect that uses it)
-  const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals || showLargePrintOnly
+  const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals
 
   const { data, isLoading, error } = useQuery({
     // Use debouncedFilters in query key to prevent excessive API calls
-    queryKey: ['catalog', submittedQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
+    queryKey: ['catalog', submittedQuery, debouncedFilters, showNewArrivals, currentPage, preferPagination, sortBy, sortDirection],
     queryFn: () => searchCatalog({
-      query: submittedQuery || undefined,
-      item_type: debouncedFilters.item_type || undefined,
-      status: debouncedFilters.status || undefined,
-      year_min: debouncedFilters.year_min || undefined,
-      year_max: debouncedFilters.year_max || undefined,
-      location: debouncedFilters.location || undefined,
-      is_new: showNewArrivals || undefined,
-      is_large_print: showLargePrintOnly || undefined,
-      page: preferPagination ? currentPage : undefined,
-      per_page: preferPagination ? 20 : undefined,
+      ...(submittedQuery ? { query: submittedQuery } : {}),
+      ...(debouncedFilters.item_type ? { item_type: debouncedFilters.item_type } : {}),
+      ...(debouncedFilters.status ? { status: debouncedFilters.status } : {}),
+      ...(debouncedFilters.year_min ? { year_min: debouncedFilters.year_min } : {}),
+      ...(debouncedFilters.year_max ? { year_max: debouncedFilters.year_max } : {}),
+      ...(debouncedFilters.location ? { location: debouncedFilters.location } : {}),
+      ...(showNewArrivals ? { is_new: showNewArrivals } : {}),
+      ...(preferPagination ? { page: currentPage, per_page: 20 } : {}),
       sort_by: sortBy,
       sort_direction: sortDirection,
     }),
@@ -660,7 +646,6 @@ export default function CatalogPage(): React.ReactElement {
       location: '',
     })
     setShowNewArrivals(false)
-    setShowLargePrintOnly(false)
     setCurrentPage(1)
     announceToScreenReader('All filters cleared')
   }
@@ -737,9 +722,6 @@ export default function CatalogPage(): React.ReactElement {
   }
   if (showNewArrivals) {
     activeFilterChips.push({ key: 'new', label: 'New Arrivals' })
-  }
-  if (showLargePrintOnly) {
-    activeFilterChips.push({ key: 'large_print', label: 'Large Print' })
   }
 
   return (
@@ -883,8 +865,6 @@ export default function CatalogPage(): React.ReactElement {
               onRemove={() => {
                 if (chip.key === 'new') {
                   setShowNewArrivals(false)
-                } else if (chip.key === 'large_print') {
-                  setShowLargePrintOnly(false)
                 } else {
                   setFilters(prev => ({ ...prev, [chip.key]: '' }))
                 }
@@ -988,26 +968,6 @@ export default function CatalogPage(): React.ReactElement {
                 <option value="restricted">Restricted</option>
               </select>
             </div>
-          </div>
-
-          {/* Large Print filter - prominent for accessibility */}
-          <div className="pt-2">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showLargePrintOnly}
-                onChange={(e) => {
-                  setShowLargePrintOnly(e.target.checked)
-                  setCurrentPage(1)
-                  announceToScreenReader(e.target.checked ? 'Showing large print editions only' : 'Large print filter removed')
-                }}
-                className="w-4 h-4 rounded text-lsc-orange focus:ring-lsc-orange"
-              />
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 flex items-center gap-2">
-                <Type className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-                Large print editions only
-              </span>
-            </label>
           </div>
 
           {/* Advanced filters - Progressive disclosure */}
@@ -1177,7 +1137,7 @@ export default function CatalogPage(): React.ReactElement {
                   }}
                 >
                   {virtualizer.getVirtualItems().map((virtualRow) => {
-                    const item = items[virtualRow.index]
+                    const item = items[virtualRow.index]!
                     return (
                       <div
                         key={item.id}
@@ -1251,21 +1211,24 @@ export default function CatalogPage(): React.ReactElement {
         )}
 
         {data && data.items.length === 0 && (submittedQuery || hasActiveFilters) && (
-          <div>
-            <EmptyState
-              icon={BookOpen}
-              title={hasActiveFilters ? EMPTY_STATE_MESSAGES.catalog.noResultsWithFilters.message : EMPTY_STATE_MESSAGES.catalog.noResults.message}
-              description={hasActiveFilters ? EMPTY_STATE_MESSAGES.catalog.noResultsWithFilters.suggestion : EMPTY_STATE_MESSAGES.catalog.noResults.suggestion}
-              primaryAction={{
-                label: hasActiveFilters ? EMPTY_STATE_MESSAGES.catalog.noResultsWithFilters.ctaText || 'Clear filters' : EMPTY_STATE_MESSAGES.catalog.noResults.ctaText || 'Clear search',
-                onClick: handleClearFilters,
-              }}
-              helpText={submittedQuery ? "Double-check your spelling, or try fewer or different keywords." : undefined}
-            />
+          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
+            <p className="mb-2">{getGentleResultsMessage(0, hasActiveFilters)}</p>
+            <p className="text-sm">
+              {t('catalog.tryDifferent')}{' '}
+              <button onClick={handleClearFilters} className="text-lsc-orange hover:underline">
+                {t('catalog.clearYourFilters')}
+              </button>
+            </p>
 
-            {/* Browse by format suggestions */}
-            <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700 max-w-2xl mx-auto">
-              <p className="text-sm text-center text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Or browse by format:</p>
+            {submittedQuery && (
+              <p className="text-sm mt-3">
+                Double-check your spelling, or try fewer or different keywords.
+              </p>
+            )}
+
+            <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
+              <p className="text-sm mb-3">Or browse by format:</p>
               <div className="flex flex-wrap justify-center gap-2">
                 {[
                   { type: 'book', icon: <BookOpen className="w-4 h-4" aria-hidden="true" /> },
@@ -1276,7 +1239,7 @@ export default function CatalogPage(): React.ReactElement {
                   <button
                     key={type}
                     onClick={() => handleBrowseFormat(type)}
-                    className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange transition-colors touch-manipulation"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange transition-colors"
                   >
                     {icon}
                     <span>{FORMAT_LABELS[type]}</span>
@@ -1289,12 +1252,11 @@ export default function CatalogPage(): React.ReactElement {
       </div>
 
       {!submittedQuery && !hasActiveFilters && !isLoading && (!data || data.items.length === 0) && (
-        <EmptyState
-          icon={Search}
-          title={EMPTY_STATE_MESSAGES.catalog.initial.message}
-          description={EMPTY_STATE_MESSAGES.catalog.initial.suggestion}
-          size="lg"
-        />
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
+          <p className="mb-2">{t('catalog.readyToExplore')}</p>
+          <p className="text-sm">{t('catalog.enterSearchTerm')}</p>
+        </div>
       )}
     </div>
   )

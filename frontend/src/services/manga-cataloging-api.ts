@@ -124,12 +124,12 @@ export interface MangaCatalogingStats {
 
 export async function listMangaTemplates(): Promise<MangaCatalogingTemplate[]> {
   const token = getAccessToken()
-  return fetchApi('/manga-cataloging/templates', { token: token || undefined })
+  return fetchApi('/manga-cataloging/templates', ...(token ? { token } : {}))
 }
 
 export async function getMangaTemplate(templateId: number): Promise<MangaCatalogingTemplate> {
   const token = getAccessToken()
-  return fetchApi(`/manga-cataloging/templates/${templateId}`, { token: token || undefined })
+  return fetchApi(`/manga-cataloging/templates/${templateId}`, ...(token ? { token } : {}))
 }
 
 export async function createMangaTemplate(
@@ -138,9 +138,7 @@ export async function createMangaTemplate(
   const token = getAccessToken()
   return fetchApi('/manga-cataloging/templates', {
     method: 'POST',
-    body: data,
-    token: token || undefined,
-  })
+    body: data, ...(token ? { token } : {}) })
 }
 
 export async function updateMangaTemplate(
@@ -150,16 +148,14 @@ export async function updateMangaTemplate(
   const token = getAccessToken()
   return fetchApi(`/manga-cataloging/templates/${templateId}`, {
     method: 'PUT',
-    body: data,
-    token: token || undefined,
-  })
+    body: data, ...(token ? { token } : {}) })
 }
 
 export async function deleteMangaTemplate(templateId: number): Promise<void> {
   const token = getAccessToken()
   return fetchApi(`/manga-cataloging/templates/${templateId}`, {
     method: 'DELETE',
-    token: token || undefined,
+    ...(token ? { token } : {}),
     skipJsonParse: true,
   })
 }
@@ -176,7 +172,7 @@ export async function listMangaVolumes(
   if (seriesTitle) params.set('series_title', seriesTitle)
   params.set('page', String(page))
   params.set('per_page', String(perPage))
-  return fetchApi(`/manga-cataloging/volumes?${params}`, { token: token || undefined })
+  return fetchApi(`/manga-cataloging/volumes?${params}`, ...(token ? { token } : {}))
 }
 
 // ==================== Efficiency Endpoints ====================
@@ -187,9 +183,7 @@ export async function quickAddMangaVolume(
   const token = getAccessToken()
   return fetchApi('/manga-cataloging/quick-add-volume', {
     method: 'POST',
-    body: data,
-    token: token || undefined,
-  })
+    body: data, ...(token ? { token } : {}) })
 }
 
 export async function copyAndIncrementVolume(
@@ -198,9 +192,7 @@ export async function copyAndIncrementVolume(
   const token = getAccessToken()
   return fetchApi('/manga-cataloging/copy-and-increment', {
     method: 'POST',
-    body: data,
-    token: token || undefined,
-  })
+    body: data, ...(token ? { token } : {}) })
 }
 
 export async function batchCreateMangaVolumes(
@@ -209,29 +201,27 @@ export async function batchCreateMangaVolumes(
   const token = getAccessToken()
   return fetchApi('/manga-cataloging/batch-create-volumes', {
     method: 'POST',
-    body: data,
-    token: token || undefined,
-  })
+    body: data, ...(token ? { token } : {}) })
 }
 
 export async function isbnLookup(isbn: string): Promise<ISBNLookupResult> {
   const token = getAccessToken()
-  return fetchApi(`/manga-cataloging/isbn/${isbn}/lookup`, { token: token || undefined })
+  return fetchApi(`/manga-cataloging/isbn/${isbn}/lookup`, ...(token ? { token } : {}))
 }
 
 export async function fetchCoverFromISBN(isbn: string): Promise<{ isbn: string; cover_url: string | null; source: string | null }> {
   const token = getAccessToken()
-  return fetchApi(`/manga-cataloging/isbn/${isbn}/cover`, { token: token || undefined })
+  return fetchApi(`/manga-cataloging/isbn/${isbn}/cover`, ...(token ? { token } : {}))
 }
 
 export async function getSeriesInfo(seriesTitle: string): Promise<SeriesInfo> {
   const token = getAccessToken()
-  return fetchApi(`/manga-cataloging/series/${encodeURIComponent(seriesTitle)}/info`, {
-    token: token || undefined,
-  })
+  return fetchApi(`/manga-cataloging/series/${encodeURIComponent(seriesTitle)}/info`,
+    ...(token ? { token } : {})
+  )
 }
 
 export async function getMangaCatalogingStats(): Promise<MangaCatalogingStats> {
   const token = getAccessToken()
-  return fetchApi('/manga-cataloging/stats', { token: token || undefined })
+  return fetchApi('/manga-cataloging/stats', ...(token ? { token } : {}))
 }

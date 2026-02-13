@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import {
   MessageSquare,
   AlertCircle,
@@ -19,12 +19,10 @@ import {
   Trash2,
   Reply,
   Filter,
-  ChevronDown,
   ChevronUp,
   Settings,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import ConfirmDialog from '../../components/ConfirmDialog'
 import {
   getPendingComments,
   getMeetingComments,
@@ -46,7 +44,7 @@ import {
   type PublicCommentSubmit,
   type CommentPeriodCreate,
 } from '../../api/board-public-comments-api'
-import api from '../../api/api'
+import api from '../../api/client'
 
 interface BoardMeeting {
   id: number
@@ -112,7 +110,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
     allow_written: true,
     allow_in_person: true,
     allow_virtual: true,
-    max_comments: undefined,
     max_comment_length: 2000,
     speaker_time_limit_seconds: 180,
   })
@@ -121,7 +118,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
   useEffect(() => {
     const fetchMeetings = async () => {
       try {
-        const data = await api.get('/api/v1/board/meetings?limit=50')
+        const data = await api.get('/api/v1/board/meetings?limit=50') as { meetings?: BoardMeeting[] } | BoardMeeting[]
         const meetingsList = Array.isArray(data) ? data : (data.meetings || [])
         setMeetings(meetingsList)
       } catch {
@@ -186,14 +183,14 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         toast.success('Comment deleted')
       } else if (moderationAction.type === 'read') {
         await markCommentReadIntoRecord(moderationAction.comment.id, {
-          reading_notes: moderationNotes || undefined,
+          ...(moderationNotes && { reading_notes: moderationNotes }),
         })
         toast.success('Comment marked as read into record')
       } else {
         await moderateComment(moderationAction.comment.id, {
           status: moderationAction.type === 'approve' ? 'approved' : 'rejected',
-          moderation_notes: moderationNotes || undefined,
-          rejection_reason: moderationAction.type === 'reject' ? rejectionReason : undefined,
+          ...(moderationNotes && { moderation_notes: moderationNotes }),
+          ...(moderationAction.type === 'reject' && rejectionReason && { rejection_reason: rejectionReason }),
         })
         toast.success(`Comment ${moderationAction.type === 'approve' ? 'approved' : 'rejected'}`)
       }
@@ -236,11 +233,11 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       setSubmitting(true)
       await registerSpeaker(selectedMeetingId, {
         commenter_name: speakerForm.commenter_name.trim(),
-        commenter_email: speakerForm.commenter_email?.trim() || undefined,
-        commenter_phone: speakerForm.commenter_phone?.trim() || undefined,
-        organization: speakerForm.organization?.trim() || undefined,
-        is_resident: speakerForm.is_resident,
-        subject: speakerForm.subject?.trim() || undefined,
+        ...(speakerForm.commenter_email?.trim() && { commenter_email: speakerForm.commenter_email.trim() }),
+        ...(speakerForm.commenter_phone?.trim() && { commenter_phone: speakerForm.commenter_phone.trim() }),
+        ...(speakerForm.organization?.trim() && { organization: speakerForm.organization.trim() }),
+        ...(typeof speakerForm.is_resident === 'boolean' && { is_resident: speakerForm.is_resident }),
+        ...(speakerForm.subject?.trim() && { subject: speakerForm.subject.trim() }),
         comment_text: speakerForm.comment_text?.trim() || '',
       }, speakerForm.type)
 
@@ -312,7 +309,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         allow_written: true,
         allow_in_person: true,
         allow_virtual: true,
-        max_comments: undefined,
         max_comment_length: 2000,
         speaker_time_limit_seconds: 180,
       })
@@ -558,7 +554,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   allow_written: true,
                   allow_in_person: true,
                   allow_virtual: true,
-                  max_comments: undefined,
                   max_comment_length: 2000,
                   speaker_time_limit_seconds: 180,
                 })
@@ -624,7 +619,10 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                     <input
                       type="number"
                       value={periodForm.max_comments || ''}
-                      onChange={(e) => setPeriodForm({ ...periodForm, max_comments: e.target.value ? parseInt(e.target.value) : undefined })}
+                      onChange={(e) => {
+                        const { max_comments, ...rest } = periodForm
+                        setPeriodForm(e.target.value ? { ...rest, max_comments: parseInt(e.target.value) } : rest)
+                      }}
                       className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                       placeholder="No limit"
                     />
@@ -634,7 +632,10 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                     <input
                       type="number"
                       value={periodForm.max_comment_length || ''}
-                      onChange={(e) => setPeriodForm({ ...periodForm, max_comment_length: e.target.value ? parseInt(e.target.value) : undefined })}
+                      onChange={(e) => {
+                        const { max_comment_length, ...rest } = periodForm
+                        setPeriodForm(e.target.value ? { ...rest, max_comment_length: parseInt(e.target.value) } : rest)
+                      }}
                       className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                       placeholder="2000"
                     />
@@ -789,9 +790,9 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                             allow_written: period.allow_written,
                             allow_in_person: period.allow_in_person,
                             allow_virtual: period.allow_virtual,
-                            max_comments: period.max_comments,
-                            max_comment_length: period.max_comment_length,
-                            speaker_time_limit_seconds: period.speaker_time_limit_seconds,
+                            ...(period.max_comments && { max_comments: period.max_comments }),
+                            ...(period.max_comment_length && { max_comment_length: period.max_comment_length }),
+                            ...(period.speaker_time_limit_seconds && { speaker_time_limit_seconds: period.speaker_time_limit_seconds }),
                           })
                           setShowPeriodForm(true)
                         }}
@@ -1130,36 +1131,35 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       )}
 
       {/* Moderation Dialog */}
-      <ConfirmDialog
-        isOpen={!!moderationAction}
-        title={
-          moderationAction?.type === 'approve' ? 'Approve Comment?' :
-          moderationAction?.type === 'reject' ? 'Reject Comment?' :
-          moderationAction?.type === 'read' ? 'Mark as Read into Record?' :
-          'Delete Comment?'
-        }
-        message={
-          <>
-            <p className="mb-4">
-              {moderationAction?.type === 'approve'
+      {moderationAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-xl max-w-md w-full p-6">
+            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+              {moderationAction.type === 'approve' ? 'Approve Comment?' :
+               moderationAction.type === 'reject' ? 'Reject Comment?' :
+               moderationAction.type === 'read' ? 'Mark as Read into Record?' :
+               'Delete Comment?'}
+            </h2>
+            <p className="mb-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+              {moderationAction.type === 'approve'
                 ? 'This comment will be approved and may be displayed publicly.'
-                : moderationAction?.type === 'reject'
+                : moderationAction.type === 'reject'
                 ? 'This comment will be rejected and will not be displayed.'
-                : moderationAction?.type === 'read'
+                : moderationAction.type === 'read'
                 ? 'This comment will be marked as having been read into the official record.'
                 : 'This comment will be permanently deleted. This action cannot be undone.'}
             </p>
-            {moderationAction?.type !== 'delete' && (
+            {moderationAction.type !== 'delete' && (
               <div className="mb-4">
-                <label className="block text-sm font-medium mb-2">
-                  {moderationAction?.type === 'reject' ? 'Rejection Reason' : 'Notes'} (optional)
+                <label className="block text-sm font-medium mb-2 text-lsc-dark dark:text-lsc-cream">
+                  {moderationAction.type === 'reject' ? 'Rejection Reason' : 'Notes'} (optional)
                 </label>
-                {moderationAction?.type === 'reject' && (
+                {moderationAction.type === 'reject' && (
                   <input
                     type="text"
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-sm mb-2"
+                    className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-2"
                     placeholder="Brief reason for rejection..."
                   />
                 )}
@@ -1167,36 +1167,51 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   value={moderationNotes}
                   onChange={(e) => setModerationNotes(e.target.value)}
                   rows={2}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
                   placeholder="Add any notes about this moderation decision..."
                 />
               </div>
             )}
-          </>
-        }
-        confirmText={
-          moderationAction?.type === 'approve' ? 'Approve' :
-          moderationAction?.type === 'reject' ? 'Reject' :
-          moderationAction?.type === 'read' ? 'Mark as Read' :
-          'Delete'
-        }
-        cancelText="Cancel"
-        confirmVariant={moderationAction?.type === 'reject' || moderationAction?.type === 'delete' ? 'danger' : 'primary'}
-        onConfirm={handleModerateComment}
-        onCancel={() => {
-          setModerationAction(null)
-          setModerationNotes('')
-          setRejectionReason('')
-        }}
-        loading={submitting}
-      />
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => {
+                  setModerationAction(null)
+                  setModerationNotes('')
+                  setRejectionReason('')
+                }}
+                disabled={submitting}
+                className="px-4 py-2 border border-lsc-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleModerateComment}
+                disabled={submitting}
+                className={`px-4 py-2 rounded-lg text-white disabled:opacity-50 ${
+                  moderationAction.type === 'reject' || moderationAction.type === 'delete'
+                    ? 'bg-red-600 hover:bg-red-700'
+                    : 'bg-lsc-orange hover:bg-lsc-orange/90'
+                }`}
+              >
+                {submitting ? 'Processing...' : (
+                  moderationAction.type === 'approve' ? 'Approve' :
+                  moderationAction.type === 'reject' ? 'Reject' :
+                  moderationAction.type === 'read' ? 'Mark as Read' :
+                  'Delete'
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Staff Response Dialog */}
-      <ConfirmDialog
-        isOpen={!!respondingTo}
-        title="Add Staff Response"
-        message={
-          <div>
+      {respondingTo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-xl max-w-md w-full p-6">
+            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+              Add Staff Response
+            </h2>
             <p className="mb-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Add an official staff response to this comment. This may be shared with the commenter and/or included in meeting records.
             </p>
@@ -1204,21 +1219,31 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
               value={staffResponse}
               onChange={(e) => setStaffResponse(e.target.value)}
               rows={4}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-4"
               placeholder="Enter your response..."
             />
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => {
+                  setRespondingTo(null)
+                  setStaffResponse('')
+                }}
+                disabled={submitting}
+                className="px-4 py-2 border border-lsc-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleStaffResponse}
+                disabled={submitting}
+                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+              >
+                {submitting ? 'Submitting...' : 'Submit Response'}
+              </button>
+            </div>
           </div>
-        }
-        confirmText="Submit Response"
-        cancelText="Cancel"
-        confirmVariant="primary"
-        onConfirm={handleStaffResponse}
-        onCancel={() => {
-          setRespondingTo(null)
-          setStaffResponse('')
-        }}
-        loading={submitting}
-      />
+        </div>
+      )}
     </div>
   )
 }

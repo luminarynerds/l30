@@ -263,7 +263,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
       {data.account_alerts.length > 0 && (
         <div className="space-y-2">
           {data.account_alerts.map((alert, idx) => {
-            const colors = severityColors[alert.severity]
+            const colors = severityColors[alert.severity]!
             return (
               <div
                 key={idx}

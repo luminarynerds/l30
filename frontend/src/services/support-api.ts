@@ -65,7 +65,7 @@ export async function createSupportTicket(
   return fetchApi<SupportTicketResponse>('/support/tickets', {
     method: 'POST',
     body: payload,
-    token,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -79,7 +79,7 @@ export async function getSupportTicket(ticketId: string): Promise<SupportTicket>
 
   return fetchApi<SupportTicket>(`/support/tickets/${ticketId}`, {
     method: 'GET',
-    token,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -92,7 +92,7 @@ export async function listUserSupportTickets(): Promise<SupportTicket[]> {
 
   const response = await fetchApi<{ tickets: SupportTicket[] }>('/support/tickets/user/me', {
     method: 'GET',
-    token,
+    ...(token ? { token } : {}),
   })
 
   return response.tickets
@@ -113,7 +113,7 @@ export async function updateSupportTicketStatus(
   return fetchApi<SupportTicket>(`/support/tickets/${ticketId}`, {
     method: 'PATCH',
     body: { status },
-    token,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -129,7 +129,7 @@ export async function addSupportTicketNote(ticketId: string, note: string): Prom
   return fetchApi<SupportTicket>(`/support/tickets/${ticketId}/notes`, {
     method: 'POST',
     body: { note },
-    token,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -143,6 +143,6 @@ export async function closeSupportTicket(ticketId: string): Promise<SupportTicke
 
   return fetchApi<SupportTicket>(`/support/tickets/${ticketId}/close`, {
     method: 'POST',
-    token,
+    ...(token ? { token } : {}),
   })
 }

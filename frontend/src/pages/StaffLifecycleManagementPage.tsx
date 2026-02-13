@@ -604,7 +604,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                     <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
                       {selectedTimeline.events.length > 0
                         ? Math.ceil(
-                            (new Date().getTime() - new Date(selectedTimeline.events[selectedTimeline.events.length - 1].created_at).getTime()) /
+                            (new Date().getTime() - new Date(selectedTimeline.events[selectedTimeline.events.length - 1]!.created_at).getTime()) /
                               (1000 * 60 * 60 * 24)
                           )
                         : 0}
@@ -677,7 +677,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                               {formatEventType(event.event_type)}
                             </span>
                             <span className={`px-2 py-0.5 rounded-full text-xs ${colors.bg} ${colors.text}`}>
-                              {LIFECYCLE_STAGES[stageKey].label}
+                              {LIFECYCLE_STAGES[stageKey]!.label}
                             </span>
                           </div>
                           {event.description && (

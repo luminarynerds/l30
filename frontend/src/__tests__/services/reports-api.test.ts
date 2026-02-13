@@ -476,8 +476,8 @@ describe('Reports API', () => {
       })
 
       expect(result).toEqual(mockResponse.data)
-      expect(result[0].checkouts_previous).toBe(40)
-      expect(result[0].checkouts_previous_year).toBe(35)
+      expect(result[0]!.checkouts_previous).toBe(40)
+      expect(result[0]!.checkouts_previous_year).toBe(35)
     })
 
     it('should return empty array when no data', async () => {

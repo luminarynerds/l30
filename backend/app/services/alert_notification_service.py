@@ -7,7 +7,7 @@ This module provides the AlertNotificationService class backed by the unified se
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .unified_notification_service import notification_service as _unified
+from .notifications import notification_service as _unified
 
 
 class AlertNotificationService:

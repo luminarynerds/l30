@@ -15,9 +15,6 @@ import {
   TrendingUp,
   TrendingDown,
   Layers,
-  Search,
-  BookOpen,
-  Shield,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -51,49 +48,6 @@ interface CacheClearResponse {
   keys_deleted: number
 }
 
-interface CacheTypeConfig {
-  id: string
-  name: string
-  description: string
-  icon: React.ReactNode
-  prefix: string
-  color: string
-}
-
-const CACHE_TYPES: CacheTypeConfig[] = [
-  {
-    id: "catalog",
-    name: "Catalog Search",
-    description: "Search results and catalog queries (Redis)",
-    icon: <Search className="w-5 h-5" />,
-    prefix: "catalog",
-    color: "blue",
-  },
-  {
-    id: "recommendations",
-    name: "Recommendations",
-    description: "Ebook recommendations (Redis + in-memory)",
-    icon: <BookOpen className="w-5 h-5" />,
-    prefix: "recommendations",
-    color: "purple",
-  },
-  {
-    id: "trending",
-    name: "Trending",
-    description: "Trending ebooks cache (Redis + in-memory)",
-    icon: <TrendingUp className="w-5 h-5" />,
-    prefix: "trending",
-    color: "orange",
-  },
-  {
-    id: "permissions",
-    name: "Permissions",
-    description: "Role permissions and settings (in-memory)",
-    icon: <Shield className="w-5 h-5" />,
-    prefix: "permissions",
-    color: "green",
-  },
-]
 
 export default function AdminCacheMetricsPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -215,7 +169,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="cache" />
+        <StaffSidebar activeTab="dashboard" />
 
         <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
@@ -390,7 +344,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                       Cache Performance by Service
                     </h3>
                     <div className="space-y-4">
-                      {[
+                      {stats && [
                         { name: "Catalog", data: stats.catalog, description: "Search, books, materials" },
                         { name: "Permissions", data: stats.permissions, description: "User authorization" },
                         { name: "Recommendations", data: stats.recommendations, description: "Book recommendations" },
@@ -438,7 +392,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                 </>
               )}
 
-              {viewMode === "catalog" && (
+              {viewMode === "catalog" && stats && (
                 <div className="space-y-6">
                   {/* Catalog Cache Summary */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -556,18 +510,6 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                               Frequently accessed catalog items are being served from cache effectively.
                             </p>
                           </div>
-                          <button
-                            onClick={() => handleClearCache("catalog")}
-                            disabled={clearingCache !== null}
-                            className="flex items-center gap-2 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors disabled:opacity-50"
-                          >
-                            {clearingCache === "catalog" ? (
-                              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                            ) : (
-                              <Trash2 className="w-4 h-4" />
-                            )}
-                            Clear
-                          </button>
                         </div>
                       ) : (stats.catalog?.hit_rate_percent || 0) >= 40 ? (
                         <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
@@ -611,7 +553,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                 </div>
               )}
 
-              {viewMode === "services" && (
+              {viewMode === "services" && stats && (
                 <div className="grid gap-6 md:grid-cols-2">
                   {[
                     { name: "Catalog", data: stats.catalog, icon: Database, description: "Search, books, materials, individual items" },

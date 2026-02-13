@@ -1,6 +1,5 @@
 """Content Flag Model for AI-powered review analysis.
 
-from app.models.mixins import TimestampMixin
 Stores flagged content and analysis results for staff review.
 """
 
@@ -53,15 +52,18 @@ class ContentFlag(Base):
     # Flag information
     flag_type = Column(
         SQLEnum(FlagType, name="flagtype", create_type=False),
+        nullable=False,
         index=True
     )
     confidence_score = Column(
         Integer,
+        nullable=False,
         index=True,
         comment="0-100 confidence score. Flag if > 70"
     )
     analysis_details = Column(
         JSON,
+        nullable=True,
         comment="Detailed analysis results from content flagging service"
     )
 
@@ -69,6 +71,7 @@ class ContentFlag(Base):
     status = Column(
         SQLEnum(FlagStatus, name="flagstatus", create_type=False),
         default=FlagStatus.PENDING,
+        nullable=False,
         index=True
     )
     resolved_by = Column(String(255), nullable=True, index=True)  # Staff email
@@ -78,16 +81,18 @@ class ContentFlag(Base):
     # Staff feedback for model improvement
     is_correct_flag = Column(
         Boolean,
+        nullable=True,
         comment="Whether staff confirmed this flag was correct"
     )
     staff_feedback = Column(
         Text,
+        nullable=True,
         comment="Staff notes for AI model improvement"
     )
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Audit trail
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     analysis_results = relationship(
@@ -120,26 +125,29 @@ class FlagAnalysisResult(Base):
     content_flag_id = Column(
         Integer,
         ForeignKey("content_flags.id", ondelete="CASCADE"),
+        nullable=False,
         index=True
     )
 
     # Category information
     flag_category = Column(
         SQLEnum(FlagType, name="flagtype", create_type=False),
+        nullable=False,
         index=True
     )
     category_score = Column(
         Integer,
+        nullable=False,
         comment="0-100 score for this specific category"
     )
     evidence = Column(
         JSON,
+        nullable=True,
         comment="Detailed evidence for this category (patterns found, keywords, etc.)"
     )
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Audit trail
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     content_flag = relationship(

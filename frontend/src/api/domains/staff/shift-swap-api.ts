@@ -6,7 +6,43 @@
 
 import { api } from '@/api/client'
 
-const buildQueryString = (params?: any): string => {
+// Type definitions for Shift Swap API
+interface QueryParams {
+  [key: string]: string | number | boolean | undefined | null
+}
+
+interface ShiftListing {
+  shift_id?: number
+  original_date?: string
+  original_start_time?: string
+  original_end_time?: string
+  reason?: string
+  notes?: string
+}
+
+interface ShiftListingUpdate {
+  notes?: string
+  status?: string
+}
+
+interface ClaimData {
+  message?: string
+  proposed_trade_shift_id?: number
+}
+
+interface ApprovalData {
+  approval_notes?: string
+}
+
+interface SwapPreferences {
+  auto_approve_trusted?: boolean
+  notification_email?: boolean
+  notification_sms?: boolean
+  min_reliability_score?: number
+  blacklist_user_ids?: number[]
+}
+
+const buildQueryString = (params?: QueryParams): string => {
   if (!params) return ''
   const searchParams = new URLSearchParams()
   Object.entries(params).forEach(([key, value]) => {
@@ -20,7 +56,7 @@ const buildQueryString = (params?: any): string => {
 
 export const shiftSwapApi = {
   // Listings
-  async getListings(params?: any) {
+  async getListings(params?: QueryParams) {
     return await api.get(`/api/v1/shift-swap/listings${buildQueryString(params)}`)
   },
 
@@ -28,11 +64,11 @@ export const shiftSwapApi = {
     return await api.get(`/api/v1/shift-swap/listings/${listingId}`)
   },
 
-  async createListing(data: any) {
+  async createListing(data: ShiftListing) {
     return await api.post(`/api/v1/shift-swap/listings`, data)
   },
 
-  async updateListing(listingId: number, data: any) {
+  async updateListing(listingId: number, data: ShiftListingUpdate) {
     return await api.put(`/api/v1/shift-swap/listings/${listingId}`, data)
   },
 
@@ -41,7 +77,7 @@ export const shiftSwapApi = {
   },
 
   // Claims
-  async claimShift(listingId: number, data: any) {
+  async claimShift(listingId: number, data: ClaimData) {
     return await api.post('/api/v1/shift-swap/claims', {
       listing_id: listingId,
       ...data,
@@ -52,7 +88,7 @@ export const shiftSwapApi = {
     return await api.get(`/api/v1/shift-swap/listings/${listingId}/claims`)
   },
 
-  async approveClaim(claimId: number, data?: any) {
+  async approveClaim(claimId: number, data?: ApprovalData) {
     return await api.post(
       `/api/v1/shift-swap/claims/${claimId}/approve`,
       data || {}
@@ -70,11 +106,11 @@ export const shiftSwapApi = {
     return await api.get('/api/v1/shift-swap/preferences')
   },
 
-  async createPreferences(data: any) {
+  async createPreferences(data: SwapPreferences) {
     return await api.post('/api/v1/shift-swap/preferences', data)
   },
 
-  async updatePreferences(data: any) {
+  async updatePreferences(data: Partial<SwapPreferences>) {
     return await api.put('/api/v1/shift-swap/preferences', data)
   },
 
@@ -85,7 +121,7 @@ export const shiftSwapApi = {
   },
 
   // Notifications
-  async getNotifications(params?: any) {
+  async getNotifications(params?: QueryParams) {
     return await api.get(`/api/v1/shift-swap/notifications${buildQueryString(params)}`)
   },
 

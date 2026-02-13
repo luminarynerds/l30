@@ -100,7 +100,7 @@ async function parseErrorResponse(res: Response): Promise<string | undefined> {
  *
  * @example
  * // GET request
- * const user = await fetchApi<User>('/auth/me', { token })
+ * const user = await fetchApi<User>('/auth/me', ...(token ? { token } : {}))
  *
  * @example
  * // POST request with body
@@ -172,27 +172,27 @@ export async function fetchApi<T>(
 
 /** GET request helper */
 export function get<T>(endpoint: string, token?: string): Promise<T> {
-  return fetchApi<T>(endpoint, { method: 'GET', token })
+  return fetchApi<T>(endpoint, { method: 'GET', ...(token ? { token } : {}) })
 }
 
 /** POST request helper */
 export function post<T>(endpoint: string, body?: unknown, token?: string): Promise<T> {
-  return fetchApi<T>(endpoint, { method: 'POST', body, token })
+  return fetchApi<T>(endpoint, { method: 'POST', body, ...(token ? { token } : {}) })
 }
 
 /** PUT request helper */
 export function put<T>(endpoint: string, body?: unknown, token?: string): Promise<T> {
-  return fetchApi<T>(endpoint, { method: 'PUT', body, token })
+  return fetchApi<T>(endpoint, { method: 'PUT', body, ...(token ? { token } : {}) })
 }
 
 /** PATCH request helper */
 export function patch<T>(endpoint: string, body?: unknown, token?: string): Promise<T> {
-  return fetchApi<T>(endpoint, { method: 'PATCH', body, token })
+  return fetchApi<T>(endpoint, { method: 'PATCH', body, ...(token ? { token } : {}) })
 }
 
 /** DELETE request helper */
 export function del<T = void>(endpoint: string, token?: string): Promise<T> {
-  return fetchApi<T>(endpoint, { method: 'DELETE', token, skipJsonParse: true })
+  return fetchApi<T>(endpoint, { method: 'DELETE', ...(token ? { token } : {}), skipJsonParse: true })
 }
 
 // ==================== Error Type Guards ====================

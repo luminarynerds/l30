@@ -94,31 +94,31 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
 
   // Memoize computed helpers
   const helpers = useMemo(() => {
-    // Extract key settings from both contexts
-    const focusMode = settings.focus?.focusMode || false
-    const quietMode = settings.control?.quietMode || false
-    const simplifiedView = settings.processing?.plainLanguage || false
-    const reduceMotion = settings.sensory?.reduceMotion || false
-    const mutedColors = settings.sensory?.mutedColors || false
-    const showImages = settings.sensory?.showImages ?? true
-    const preferPagination = settings.processing?.confirmActions || false
-    const noFOMO = settings.anxiety?.noFOMO || false
-    const blinders = settings.focus?.blinders || false
-    const breakReminders = settings.anxiety?.breakReminders || false
-    const undoEnabled = settings.anxiety?.undoEnabled || false
-    const bionicReading = settings.sensory?.bionicReading || false
+    // Extract key settings from unified accessibility settings
+    const focusMode = settings.focusMode || false
+    const quietMode = settings.quietMode || false
+    const simplifiedView = settings.plainLanguage || settings.simplifiedView || false
+    const reduceMotion = settings.reduceMotion || false
+    const mutedColors = settings.mutedColors || false
+    const showImages = settings.showImages ?? true
+    const preferPagination = settings.preferPagination || false
+    const noFOMO = settings.noFOMO || false
+    const blinders = settings.blinders || false
+    const breakReminders = settings.breakReminders || false
+    const undoEnabled = settings.undoEnabled || false
+    const bionicReading = settings.bionicReading || false
 
-    // Neurodivergent settings
-    const taskBreakdown = settings.executiveFunction?.taskBreakdown ?? false
-    const decisionHelp = settings.executiveFunction?.decisionHelp ?? false
-    const simplifiedChoices = settings.executiveFunction?.simplifiedChoices ?? false
-    const confirmActions = settings.processing?.confirmActions ?? false
-    const previewChanges = settings.processing?.previewChanges ?? false
-    const hideDeadlines = settings.anxiety?.hideDeadlines ?? false
-    const gentleReminders = settings.anxiety?.gentleReminders ?? false
-    const sessionResume = settings.executiveFunction?.sessionResume ?? false
-    const anonymousBrowsing = settings.anxiety?.anonymous ?? false
-    const calmAvailability = settings.anxiety?.calmAvailability ?? false
+    // Neurodivergent settings (mapped from flat structure)
+    const taskBreakdown = false // Not in AccessibilitySettings, default to false
+    const decisionHelp = false // Not in AccessibilitySettings, default to false
+    const simplifiedChoices = settings.simplifiedView || false
+    const confirmActions = settings.explicitConfirmations || false
+    const previewChanges = false // Not in AccessibilitySettings, default to false
+    const hideDeadlines = settings.removeTimePressure || false
+    const gentleReminders = settings.whisperMode || false
+    const sessionResume = settings.persistSession || false
+    const anonymousBrowsing = settings.anonymousMode || false
+    const calmAvailability = settings.whisperMode || false
 
     return {
       // Direct settings
@@ -159,11 +159,11 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
       shouldPreviewChanges: previewChanges || confirmActions,
       shouldUseGentleLanguage: gentleReminders || quietMode,
       shouldHideDeadlines: hideDeadlines || quietMode,
-      shouldShowProgress: settings.executiveFunction?.progressTracking ?? false,
-      shouldEnableKeyboardShortcuts: settings.control?.keyboardShortcuts ?? true,
-      shouldAutoSave: settings.control?.autoSave ?? false,
-      shouldLockLayout: settings.control?.layoutLock ?? false,
-      shouldUseExactSearch: settings.control?.exactMatch ?? false,
+      shouldShowProgress: false, // Not in AccessibilitySettings
+      shouldEnableKeyboardShortcuts: true, // Not in AccessibilitySettings, default to true
+      shouldAutoSave: false, // Not in AccessibilitySettings, default to false
+      shouldLockLayout: false, // Not in AccessibilitySettings, default to false
+      shouldUseExactSearch: false, // Not in AccessibilitySettings, default to false
 
       // Layout helpers
       getContentWidth: () => {

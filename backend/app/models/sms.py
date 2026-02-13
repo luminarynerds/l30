@@ -60,10 +60,12 @@ class SMSQueue(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
     )
 
     notification_type = Column(
         SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
+        nullable=False
     )
 
     status = Column(
@@ -107,6 +109,7 @@ class SMSQueue(Base):
     # Staff/admin who initiated (for ad-hoc messages)
     initiated_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -131,6 +134,7 @@ class SMSDeliveryLog(Base):
     id = Column(Integer, primary_key=True)
     sms_queue_id = Column(
         Integer, ForeignKey("sms_queue.id", ondelete="CASCADE"),
+        nullable=False
     )
 
     # Status change tracking
@@ -160,6 +164,7 @@ class SMSCostRecord(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
     )
 
     # Time period (monthly aggregation)
@@ -168,6 +173,7 @@ class SMSCostRecord(Base):
 
     notification_type = Column(
         SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
+        nullable=False
     )
 
     # Counts
@@ -201,6 +207,7 @@ class SMSTemplate(Base):
 
     notification_type = Column(
         SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
+        nullable=False,
         unique=True
     )
 
@@ -221,9 +228,11 @@ class SMSTemplate(Base):
     # Audit fields
     created_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     updated_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -247,6 +256,7 @@ class SMSOptOut(Base):
     # Associated user (may be null if phone changed)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Opt-out details
@@ -275,6 +285,7 @@ class DoNotDisturbHours(Base):
     # If user_id is null, this is the global/default configuration
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True
     )
 
     # DND time range (in user's local timezone or library timezone)
@@ -311,6 +322,7 @@ class PhoneVerification(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
     )
 
     # Phone number being verified (normalized E.164 format)

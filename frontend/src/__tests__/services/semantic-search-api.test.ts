@@ -61,7 +61,7 @@ describe('Semantic Search API', () => {
       const result = await semanticSearch({ query: 'space exploration' })
 
       expect(result).toEqual(mockResponse)
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('/search/semantic')
       expect(callUrl).toContain('q=space+exploration')
     })
@@ -78,7 +78,7 @@ describe('Semantic Search API', () => {
         minSimilarity: 0.5,
       })
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('limit=10')
       expect(callUrl).toContain('offset=20')
       expect(callUrl).toContain('entity_types=catalog_item_combined')
@@ -112,7 +112,7 @@ describe('Semantic Search API', () => {
 
       await hybridSearch({ query: 'time travel' })
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('/search/hybrid')
       expect(callUrl).toContain('q=time+travel')
     })
@@ -126,7 +126,7 @@ describe('Semantic Search API', () => {
         keywordWeight: 0.2,
       })
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('semantic_weight=0.8')
       expect(callUrl).toContain('keyword_weight=0.2')
     })
@@ -147,7 +147,7 @@ describe('Semantic Search API', () => {
 
       await crossCollectionSearch('classic novels')
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('/search/cross-collection')
       expect(callUrl).toContain('q=classic+novels')
     })
@@ -157,7 +157,7 @@ describe('Semantic Search API', () => {
 
       await crossCollectionSearch('test', 10, 5)
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('limit=10')
       expect(callUrl).toContain('offset=5')
     })
@@ -186,7 +186,7 @@ describe('Semantic Search API', () => {
 
       await autocomplete({ query: 'har' })
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('/search/autocomplete')
       expect(callUrl).toContain('q=har')
     })
@@ -207,7 +207,7 @@ describe('Semantic Search API', () => {
         includeGutenberg: false,
       })
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('limit=5')
       expect(callUrl).toContain('include_authors=false')
       expect(callUrl).toContain('include_gutenberg=false')
@@ -231,7 +231,7 @@ describe('Semantic Search API', () => {
 
       await findSimilarItems('local', '123')
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('/search/similar/local/123')
     })
 
@@ -240,7 +240,7 @@ describe('Semantic Search API', () => {
 
       await findSimilarItems('local', '123', 5)
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('limit=5')
     })
 
@@ -249,7 +249,7 @@ describe('Semantic Search API', () => {
 
       await findSimilarItems('source with space', '123')
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('source%20with%20space')
     })
 
@@ -274,7 +274,7 @@ describe('Semantic Search API', () => {
 
       await getHiddenGems()
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('/search/hidden-gems')
     })
 
@@ -294,7 +294,7 @@ describe('Semantic Search API', () => {
         minScore: 0.5,
       })
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('subject=science+fiction')
       expect(callUrl).toContain('source=gutenberg')
       expect(callUrl).toContain('limit=10')
@@ -320,7 +320,7 @@ describe('Semantic Search API', () => {
 
       await findSimilarAuthors('Isaac Asimov')
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('/search/similar-authors')
       expect(callUrl).toContain('author=Isaac+Asimov')
     })
@@ -330,7 +330,7 @@ describe('Semantic Search API', () => {
 
       await findSimilarAuthors('Test Author', 5)
 
-      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const callUrl = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(callUrl).toContain('limit=5')
     })
 

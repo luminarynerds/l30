@@ -21,21 +21,25 @@
  * ```
  */
 
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import toast from 'react-hot-toast'
 import {
   ConfirmationConfig,
-  ConfirmationResult,
   UseConfirmedActionReturn,
   ConfirmationCancelledError,
 } from '../types/undo-actions'
 import { useNeurodivergentUX } from './useNeurodivergentUX'
 
-export function useConfirmedAction(): UseConfirmedActionReturn {
+export function useConfirmedAction(): UseConfirmedActionReturn & {
+  showConfirm: boolean
+  confirmConfig: ConfirmationConfig | null
+  handleConfirm: () => void
+  handleCancel: () => void
+} {
   const [isLoading, setIsLoading] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [confirmConfig, setConfirmConfig] = useState<ConfirmationConfig | null>(null)
-  const resolveRef = useRef<(result: boolean) => void | null>(null)
+  const resolveRef = useRef<((result: boolean) => void) | null>(null)
   const { confirmActions } = useNeurodivergentUX()
 
   const executeWithConfirmation = useCallback(
@@ -109,6 +113,10 @@ export function useConfirmedAction(): UseConfirmedActionReturn {
   return {
     executeWithConfirmation,
     isLoading,
+    showConfirm,
+    confirmConfig,
+    handleConfirm,
+    handleCancel,
   }
 }
 

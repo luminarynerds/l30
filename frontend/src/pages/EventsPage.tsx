@@ -62,11 +62,14 @@ function groupEventsBySeries(events: Event[]): { standalone: Event[]; series: Se
   for (const [series_id, groupEvents] of seriesMap.entries()) {
     // Only group if there are 2+ events in the series
     if (groupEvents.length >= 2) {
-      series.push({
-        series_id,
-        series_name: groupEvents[0].series_name || 'Event Series',
-        events: groupEvents.sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime()),
-      })
+      const firstEvent = groupEvents[0]
+      if (firstEvent) {
+        series.push({
+          series_id,
+          series_name: firstEvent.series_name || 'Event Series',
+          events: groupEvents.sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime()),
+        })
+      }
     } else {
       // Single event in series treated as standalone
       standalone.push(...groupEvents)
@@ -156,22 +159,30 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
     const currentIndex = Array.from(items).indexOf(document.activeElement as HTMLElement)
 
     switch (e.key) {
-      case 'ArrowDown':
+      case 'ArrowDown': {
         e.preventDefault()
-        items[(currentIndex + 1) % items.length].focus()
+        const nextItem = items[(currentIndex + 1) % items.length]
+        nextItem?.focus()
         break
-      case 'ArrowUp':
+      }
+      case 'ArrowUp': {
         e.preventDefault()
-        items[(currentIndex - 1 + items.length) % items.length].focus()
+        const prevItem = items[(currentIndex - 1 + items.length) % items.length]
+        prevItem?.focus()
         break
-      case 'Home':
+      }
+      case 'Home': {
         e.preventDefault()
-        items[0].focus()
+        const firstItem = items[0]
+        firstItem?.focus()
         break
-      case 'End':
+      }
+      case 'End': {
         e.preventDefault()
-        items[items.length - 1].focus()
+        const lastItem = items[items.length - 1]
+        lastItem?.focus()
         break
+      }
       case 'Escape':
         e.preventDefault()
         setShowCalendarOptions(false)
@@ -1149,7 +1160,6 @@ export default function EventsPage(): React.ReactElement {
   const [showPastEvents, setShowPastEvents] = useState(false)
   const [showPrintModal, setShowPrintModal] = useState(false)
   const [showPreferencesModal, setShowPreferencesModal] = useState(false)
-  const [calendarMonth, setCalendarMonth] = useState(new Date())
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [showMiniCalendar, setShowMiniCalendar] = useState(false)
 
@@ -1262,7 +1272,7 @@ export default function EventsPage(): React.ReactElement {
         {/* Utility controls */}
         <div className="flex flex-wrap items-center gap-2 justify-center md:justify-end">
           {/* Export button */}
-          {data && data.data.length > 0 && <ExportEventsButton events={data.data} />}
+          {data && data.items.length > 0 && <ExportEventsButton events={data.items} />}
 
           {/* Print button */}
           <button
@@ -1332,7 +1342,7 @@ export default function EventsPage(): React.ReactElement {
           {/* My Events Section - shows registered events */}
           <MyEventsSection
             registrations={personalization.registrations}
-            events={data.data}
+            events={data.items}
             onCancelRegistration={handleCancelRegistration}
             onViewEvent={setDetailEvent}
             userEmail={personalization.userEmail}
@@ -1340,7 +1350,7 @@ export default function EventsPage(): React.ReactElement {
 
           {/* Recommended Events Section - based on preferences */}
           <RecommendedEventsSection
-            events={data.data}
+            events={data.items}
             preferences={personalization.preferences}
             matchesPreferences={personalization.matchesPreferences}
             onToggleBookmark={personalization.toggleBookmark}
@@ -1354,7 +1364,7 @@ export default function EventsPage(): React.ReactElement {
           {/* Saved Events Section - bookmarked events */}
           <SavedEventsSection
             bookmarkedEventIds={personalization.bookmarks}
-            events={data.data}
+            events={data.items}
             onToggleBookmark={personalization.toggleBookmark}
             onViewEvent={setDetailEvent}
             onRegister={setSelectedEvent}
@@ -1368,7 +1378,7 @@ export default function EventsPage(): React.ReactElement {
         {isLoading
           ? 'Loading events...'
           : data
-            ? `${data.data.length} ${data.data.length === 1 ? 'event' : 'events'} found`
+            ? `${data.items.length} ${data.items.length === 1 ? 'event' : 'events'} found`
             : ''}
       </div>
 
@@ -1386,7 +1396,7 @@ export default function EventsPage(): React.ReactElement {
         </div>
       )}
 
-      {!isLoading && data && data.data.length > 0 && (
+      {!isLoading && data && data.items.length > 0 && (
         <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
           {/* List View */}
           {viewMode === 'list' && (
@@ -1394,7 +1404,7 @@ export default function EventsPage(): React.ReactElement {
               {/* Featured Events Section - only for upcoming events */}
               {!showPastEvents && (
                 <FeaturedEventsSection
-                  events={data.data}
+                  events={data.items}
                   onEventClick={setDetailEvent}
                   onRegister={setSelectedEvent}
                 />
@@ -1403,7 +1413,7 @@ export default function EventsPage(): React.ReactElement {
               {/* Happening Today/This Week Section - only for upcoming events */}
               {!showPastEvents && (
                 <HappeningNowSection
-                  events={data.data}
+                  events={data.items}
                   onEventClick={setDetailEvent}
                   onRegister={setSelectedEvent}
                 />
@@ -1412,7 +1422,7 @@ export default function EventsPage(): React.ReactElement {
               {/* Series Groups and Standalone Events */}
               <div className="space-y-4">
                 {(() => {
-                  const { standalone, series } = groupEventsBySeries(data.data)
+                  const { standalone, series } = groupEventsBySeries(data.items)
                   // Filter out events already shown in featured for non-past view
                   const nonFeaturedStandalone = showPastEvents
                     ? standalone
@@ -1453,7 +1463,7 @@ export default function EventsPage(): React.ReactElement {
           {/* Calendar Views (Month & Week) */}
           {(viewMode === 'calendar-month' || viewMode === 'calendar-week') && (
             <EventCalendarView
-              events={data.data}
+              events={data.items}
               onEventClick={setDetailEvent}
               onRegister={setSelectedEvent}
               viewMode={calendarViewMode}
@@ -1466,7 +1476,7 @@ export default function EventsPage(): React.ReactElement {
           {/* Agenda View */}
           {viewMode === 'agenda' && (
             <EventAgendaView
-              events={data.data}
+              events={data.items}
               onEventClick={setDetailEvent}
               onRegister={setSelectedEvent}
               showPastEvents={showPastEvents}
@@ -1475,7 +1485,7 @@ export default function EventsPage(): React.ReactElement {
         </div>
       )}
 
-      {data && data.data.length === 0 && (
+      {data && data.items.length === 0 && (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <Calendar aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
@@ -1527,10 +1537,10 @@ export default function EventsPage(): React.ReactElement {
 
       {/* Printable Calendar Modal */}
       <PrintableCalendar
-        events={data?.data || []}
+        events={data?.items || []}
         isOpen={showPrintModal}
         onClose={() => setShowPrintModal(false)}
-        month={calendarMonth}
+        month={new Date()}
       />
 
       {/* Event Preferences Modal */}

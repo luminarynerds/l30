@@ -84,8 +84,8 @@ export default function StaffHomeboundPage(): React.ReactElement {
   const { data: applicationsData, isLoading: applicationsLoading, refetch: refetchApplications } = useQuery({
     queryKey: ["homebound-applications", appStatusFilter, searchQuery],
     queryFn: () => listApplications({
-      status: appStatusFilter || undefined,
-      search: searchQuery || undefined,
+      ...(appStatusFilter ? { status: appStatusFilter } : {}),
+      ...(searchQuery ? { search: searchQuery } : {}),
       limit: 100,
     }),
     enabled: !!token && activeTab === "applications",
@@ -94,8 +94,8 @@ export default function StaffHomeboundPage(): React.ReactElement {
   const { data: enrollmentsData, isLoading: enrollmentsLoading, refetch: refetchEnrollments } = useQuery({
     queryKey: ["homebound-enrollments", enrollmentStatusFilter, searchQuery],
     queryFn: () => listEnrollments({
-      status: enrollmentStatusFilter || undefined,
-      search: searchQuery || undefined,
+      ...(enrollmentStatusFilter ? { status: enrollmentStatusFilter } : {}),
+      ...(searchQuery ? { search: searchQuery } : {}),
       limit: 100,
     }),
     enabled: !!token && (activeTab === "patrons" || activeTab === "schedule"),
@@ -104,8 +104,8 @@ export default function StaffHomeboundPage(): React.ReactElement {
   const { data: deliveriesData, isLoading: deliveriesLoading, refetch: refetchDeliveries } = useQuery({
     queryKey: ["homebound-deliveries", deliveryStatusFilter, searchQuery],
     queryFn: () => listDeliveries({
-      status: deliveryStatusFilter || undefined,
-      search: searchQuery || undefined,
+      ...(deliveryStatusFilter ? { status: deliveryStatusFilter } : {}),
+      ...(searchQuery ? { search: searchQuery } : {}),
       limit: 100,
     }),
     enabled: !!token && (activeTab === "deliveries" || activeTab === "schedule"),
@@ -114,7 +114,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
   const { data: routesData, isLoading: routesLoading, refetch: refetchRoutes } = useQuery({
     queryKey: ["homebound-routes", routeStatusFilter],
     queryFn: () => listRoutes({
-      status: routeStatusFilter || undefined,
+      ...(routeStatusFilter ? { status: routeStatusFilter } : {}),
       limit: 100,
     }),
     enabled: !!token && (activeTab === "routes" || activeTab === "schedule"),
@@ -1264,7 +1264,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                 <button
                   onClick={() => {
                     if (newRouteName && newRouteDate) {
-                      createRouteMutation.mutate({ name: newRouteName, date: newRouteDate, volunteerId: newRouteVolunteerId || undefined })
+                      createRouteMutation.mutate({ name: newRouteName, date: newRouteDate, ...(newRouteVolunteerId ? { volunteerId: newRouteVolunteerId } : {}),})
                     } else {
                       toast.error("Please enter route name and date")
                     }

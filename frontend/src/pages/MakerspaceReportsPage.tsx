@@ -4,7 +4,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
   Loader2, RefreshCw, Download, Filter, Calendar, Tag, X,
-  TrendingUp, DollarSign, AlertTriangle, Wrench, Users,
+  TrendingUp, DollarSign, AlertTriangle, Wrench,
   BarChart3, PieChart, Clock, Activity
 } from "lucide-react"
 import toast from "react-hot-toast"
@@ -21,9 +21,6 @@ import {
 } from "recharts"
 import {
   AccessibleChartWrapper,
-  formatCurrency,
-  formatPercent,
-  formatDateValue,
 } from "../components/charts/AccessibleChartWrapper"
 import { useMakerspaceColors, useChartColors, useChartTooltipStyle, getColor } from "../hooks/useChartColors"
 
@@ -61,12 +58,16 @@ export default function MakerspaceReportsPage(): React.ReactElement {
 
   // Filter state
   const [showFilters, setShowFilters] = useState(false)
-  const [filters, setFilters] = useState<Filters>({
-    startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    endDate: new Date().toISOString().split('T')[0],
+  const [filters, setFilters] = useState<Filters>(() => ({
+    startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
+    endDate: new Date().toISOString().split('T')[0]!,
     resourceType: "",
-  })
-  const [appliedFilters, setAppliedFilters] = useState<Filters>({ ...filters })
+  }))
+  const [appliedFilters, setAppliedFilters] = useState<Filters>(() => ({
+    startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
+    endDate: new Date().toISOString().split('T')[0]!,
+    resourceType: "",
+  }))
 
   const fetchData = useCallback(async () => {
     if (!token) return
@@ -100,9 +101,9 @@ export default function MakerspaceReportsPage(): React.ReactElement {
   }
 
   const handleResetFilters = () => {
-    const defaultFilters = {
-      startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-      endDate: new Date().toISOString().split('T')[0],
+    const defaultFilters: Filters = {
+      startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
+      endDate: new Date().toISOString().split('T')[0]!,
       resourceType: "",
     }
     setFilters(defaultFilters)
@@ -150,18 +151,20 @@ export default function MakerspaceReportsPage(): React.ReactElement {
   if (!isAuthenticated) return <></>
 
   // Prepare chart data
-  const revenueBreakdownData = revenueData ? [
-    { name: "Reservations", value: revenueData.breakdown.reservations },
-    { name: "Jobs", value: revenueData.breakdown.jobs },
-    { name: "Consumables", value: revenueData.breakdown.consumables },
-  ] : []
+  const revenueBreakdownData = revenueData ? Object.entries(revenueData.revenue_by_category).map(([name, value]) => ({
+    name,
+    value
+  })) : []
 
-  const incidentSeverityData = incidentData?.by_severity || []
+  const incidentSeverityData = incidentData ? Object.entries(incidentData.incidents_by_severity).map(([severity, count]) => ({
+    severity,
+    count
+  })) : []
 
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="makerspace-reports" />
+        <StaffSidebar activeTab="reports" />
         <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -304,9 +307,9 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                   <DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Net Revenue</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Revenue</p>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                    {revenueData ? formatMoney(revenueData.net_revenue) : "$0.00"}
+                    {revenueData ? formatMoney(revenueData.total_revenue) : "$0.00"}
                   </p>
                 </div>
               </div>
@@ -385,12 +388,12 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                       cx="50%"
                       cy="50%"
                       labelLine={false}
-                      label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                      label={({ name, percent }) => `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`}
                       outerRadius={80}
                       fill={chartColors.primary[0]}
                       dataKey="value"
                     >
-                      {revenueBreakdownData.map((entry, index) => (
+                      {revenueBreakdownData.map((_entry, index) => (
                         <Cell key={`cell-${index}`} fill={getColor(CHART_COLORS, index)} />
                       ))}
                     </Pie>
@@ -442,7 +445,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                 Resource Utilization
               </h2>
               <button
-                onClick={() => exportToCSV(utilizationData, "resource-utilization.csv")}
+                onClick={() => exportToCSV(utilizationData as unknown as Record<string, unknown>[], "resource-utilization.csv")}
                 className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
                 aria-label="Export utilization data to CSV"
               >
@@ -453,7 +456,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
             <AccessibleChartWrapper
               title="Resource Utilization"
               description="Utilization rate and total hours for each makerspace resource"
-              data={utilizationData}
+              data={utilizationData as unknown as Record<string, unknown>[]}
               columns={[
                 { key: "resource_name", label: "Resource" },
                 { key: "utilization_rate", label: "Utilization %", format: (v) => `${Number(v).toFixed(1)}%` },
@@ -503,19 +506,18 @@ export default function MakerspaceReportsPage(): React.ReactElement {
               {popularEquipment.length > 0 ? (
                 <div className="space-y-3">
                   {popularEquipment.slice(0, 5).map((item, idx) => (
-                    <div key={item.resource_id} className="flex items-center gap-3">
+                    <div key={item.equipment_id} className="flex items-center gap-3">
                       <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-cream/70">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.resource_name}</p>
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.equipment_name}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
-                          {item.reservation_count} reservations • {item.total_hours.toFixed(1)} hours
+                          {item.checkout_count} checkouts • {item.total_hours.toFixed(1)} hours
                         </p>
                       </div>
                       <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
-                        <Users className="w-4 h-4 inline mr-1" aria-hidden="true" />
-                        {item.unique_users}
+                        Score: {item.popularity_score.toFixed(1)}
                       </span>
                     </div>
                   ))}
@@ -525,72 +527,72 @@ export default function MakerspaceReportsPage(): React.ReactElement {
               )}
             </div>
 
-            {/* Incident Trend */}
+            {/* Recent Incidents */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <BarChart3 aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                  Incident Trend
+                  Recent Incidents
                 </h2>
               </div>
-              {incidentData && incidentData.trend_data.length > 0 ? (
-                <ResponsiveContainer width="100%" height={250}>
-                  <LineChart data={incidentData.trend_data}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
-                    <XAxis
-                      dataKey="date"
-                      tickFormatter={(v) => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                      stroke={chartColors.axis}
-                      fontSize={12}
-                    />
-                    <YAxis stroke={chartColors.axis} fontSize={12} />
-                    <Tooltip labelFormatter={formatDate} contentStyle={tooltipStyle} />
-                    <Line type="monotone" dataKey="count" stroke={CHART_COLORS[2]} strokeWidth={2} dot={{ fill: CHART_COLORS[2], strokeWidth: 2, r: 4 }} />
-                  </LineChart>
-                </ResponsiveContainer>
+              {incidentData && incidentData.recent_incidents.length > 0 ? (
+                <div className="space-y-3">
+                  {incidentData.recent_incidents.slice(0, 5).map((incident) => (
+                    <div key={incident.incident_id} className="p-3 bg-lsc-cream dark:bg-earth-900 rounded-lg">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                            {incident.description}
+                          </p>
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                            {formatDate(incident.date)}
+                          </p>
+                        </div>
+                        <span className={`px-2 py-1 text-xs font-medium rounded ${
+                          incident.severity === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
+                          incident.severity === 'medium' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300' :
+                          'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                        }`}>
+                          {incident.severity}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               ) : (
                 <div className="h-[250px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                  No trend data available
+                  No recent incidents
                 </div>
               )}
             </div>
           </div>
 
-          {/* Revenue Details Table */}
-          {revenueData && revenueData.by_resource.length > 0 && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
-              <div className="p-6 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Revenue by Resource</h2>
+          {/* Monthly Revenue Trend */}
+          {revenueData && revenueData.monthly_trend.length > 0 && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                  <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                  Monthly Revenue Trend
+                </h2>
                 <button
-                  onClick={() => exportToCSV(revenueData.by_resource, "revenue-by-resource.csv")}
+                  onClick={() => exportToCSV(revenueData.monthly_trend as unknown as Record<string, unknown>[], "monthly-revenue.csv")}
                   className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export
                 </button>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-lsc-cream dark:bg-lsc-brown">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Resource</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Type</th>
-                      <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Revenue</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-                    {revenueData.by_resource.map((item) => (
-                      <tr key={item.resource_id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
-                        <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">{item.resource_name}</td>
-                        <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.resource_type}</td>
-                        <td className="px-4 py-3 text-sm text-right font-medium text-lsc-orange dark:text-lsc-orange-light">
-                          {formatMoney(item.revenue)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ResponsiveContainer width="100%" height={300}>
+                <LineChart data={revenueData.monthly_trend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                  <XAxis dataKey="month" stroke={chartColors.axis} fontSize={12} />
+                  <YAxis stroke={chartColors.axis} fontSize={12} />
+                  <Tooltip formatter={(value) => formatMoney(Number(value))} contentStyle={tooltipStyle} />
+                  <Legend />
+                  <Line type="monotone" dataKey="revenue" name="Revenue" stroke={CHART_COLORS[0]} strokeWidth={2} dot={{ fill: CHART_COLORS[0], strokeWidth: 2, r: 4 }} />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
           )}
         </section>

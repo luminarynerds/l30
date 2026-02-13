@@ -20,7 +20,7 @@ export const usePanicAlertShortcut = ({
   requireHold = true,
   holdDurationMs = 500,
 }: UsePanicAlertShortcutOptions = {}) => {
-  const { triggerAlert, isLoading } = usePanicAlert()
+  const { triggerAlert } = usePanicAlert()
 
   const keysHeldRef = useRef<Set<string>>(new Set())
   const holdStartTimeRef = useRef<number | null>(null)

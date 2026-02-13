@@ -1,6 +1,5 @@
 """
 System Status Monitoring Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive system status monitoring, transparent health reporting,
 offline mode tracking, paper backup procedures, and staff notification
@@ -196,7 +195,9 @@ class StaffStatusNotification(Base):
     # What manual workarounds are available
     workaround_instructions = Column(Text, nullable=True)
 
-    # Delivery tracking    sent_at = Column(DateTime, nullable=True)
+    # Delivery tracking
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    sent_at = Column(DateTime, nullable=True)
     channels = Column(JSON, nullable=True)  # ["dashboard", "email", "sms"]
 
     # Acknowledgment tracking
@@ -239,6 +240,9 @@ class PaperBackupProcedure(Base):
 
     # Version control
     version = Column(Integer, default=1)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, nullable=True)
+
     # Relationships
     reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
 

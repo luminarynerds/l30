@@ -26,6 +26,12 @@ class PrintNoticeType(str, Enum):
     ACCOUNT_BLOCKED = "account_blocked"
     WELCOME = "welcome"
     CUSTOM = "custom"
+    # CIPA compliance notice types
+    INTERNET_SAFETY_POLICY = "internet_safety_policy"
+    COMPUTER_USE_RULES = "computer_use_rules"
+    MINOR_SUPERVISION_NOTICE = "minor_supervision_notice"
+    FILTERING_DISCLOSURE = "filtering_disclosure"
+    AUP_VIOLATION = "aup_violation"
 
 
 class PrintNoticeStatus(str, Enum):
@@ -59,11 +65,13 @@ class PrintNotice(Base):
     # Patron who receives the notice
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False, index=True
     )
 
     # Notice type and status
     notice_type = Column(
         SQLEnum(PrintNoticeType, name="printnoticetype", create_type=False),
+        nullable=False, index=True
     )
     status = Column(
         SQLEnum(PrintNoticeStatus, name="printnoticestatus", create_type=False),
@@ -74,6 +82,7 @@ class PrintNotice(Base):
     # Batch reference (set when notice is batched)
     batch_id = Column(
         Integer, ForeignKey("print_notice_batches.id", ondelete="SET NULL"),
+        nullable=True, index=True
     )
 
     # Merge group: notices with same merge_key get combined into one mailing
@@ -98,12 +107,15 @@ class PrintNotice(Base):
     # Related records (for linking to specific items/fines/holds)
     checkout_id = Column(
         Integer, ForeignKey("checkouts.id", ondelete="SET NULL"),
+        nullable=True
     )
     hold_id = Column(
         Integer, ForeignKey("holds.id", ondelete="SET NULL"),
+        nullable=True
     )
     fine_id = Column(
         Integer, ForeignKey("fines.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # PDF storage (generated when batch is printed)
@@ -129,12 +141,15 @@ class PrintNotice(Base):
     # Staff who processed
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     printed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     mailed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -207,15 +222,19 @@ class PrintNoticeBatch(Base):
     # Staff tracking
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     closed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     printed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     mailed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Notes
@@ -269,6 +288,7 @@ class PrintNoticeCostConfig(Base):
 
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     created_by = relationship("User")
@@ -288,6 +308,7 @@ class PrintNoticeHistory(Base):
     # Patron (preserved even if user deleted)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True, index=True
     )
     patron_name = Column(String(200), nullable=False)
     patron_library_card = Column(String(50), nullable=True)
@@ -295,6 +316,7 @@ class PrintNoticeHistory(Base):
     # Notice details
     notice_type = Column(
         SQLEnum(PrintNoticeType, name="printnoticetype", create_type=False),
+        nullable=False, index=True
     )
     subject = Column(String(255), nullable=False)
 

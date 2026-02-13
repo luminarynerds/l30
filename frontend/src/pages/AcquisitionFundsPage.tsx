@@ -47,7 +47,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
     queryKey: ['acquisition', 'funds', fiscalYear, statusFilter],
     queryFn: () => getFunds({
       fiscal_year: fiscalYear,
-      status: statusFilter || undefined,
+      ...(statusFilter ? { status: statusFilter } : {}),
     }),
   })
 

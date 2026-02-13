@@ -464,7 +464,7 @@ function CampaignForm({
     e.preventDefault()
     onSubmit({
       ...formData,
-      scheduled_at: formData.scheduled_at || undefined,
+      ...(formData.scheduled_at ? { scheduled_at: formData.scheduled_at } : {}),
     })
   }
 
@@ -765,7 +765,7 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
     queryKey: ['marketing-subscribers', filterStatus, searchQuery],
     queryFn: () => getSubscribers(token, {
       status: filterStatus !== 'all' ? filterStatus as any : undefined,
-      search: searchQuery || undefined,
+      ...(searchQuery ? { search: searchQuery } : {}),
     }),
   })
 
