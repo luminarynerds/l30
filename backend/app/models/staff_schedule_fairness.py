@@ -90,7 +90,7 @@ class StaffShift(Base):
     __tablename__ = "staff_shifts"
 
     id = Column(Integer, primary_key=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=False, index=True)
+    branch_id = Column(Integer, nullable=False, index=True)
     staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
 
     # Shift details
@@ -138,7 +138,7 @@ class ShiftPreference(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True, index=True)  # Null = all branches
+    branch_id = Column(Integer, nullable=True, index=True)  # Null = all branches
 
     # Preference details
     day_of_week = Column(String(20), nullable=True)  # monday-sunday, null = all days
@@ -175,7 +175,7 @@ class FairnessPolicy(Base):
     __tablename__ = "fairness_policies"
 
     id = Column(Integer, primary_key=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True, index=True)  # Null = system-wide
+    branch_id = Column(Integer, nullable=True, index=True)  # Null = system-wide
 
     # Policy details
     policy_type = Column(SQLEnum(FairnessPolicyType), nullable=False, index=True)
@@ -263,7 +263,7 @@ class ShiftConstraintViolation(Base):
     __tablename__ = "shift_constraint_violations"
 
     id = Column(Integer, primary_key=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=False, index=True)
+    branch_id = Column(Integer, nullable=False, index=True)
     staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     policy_id = Column(Integer, ForeignKey("fairness_policies.id"), nullable=False, index=True)
 
@@ -309,7 +309,7 @@ class ScheduleBalanceMetrics(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True, index=True)
+    branch_id = Column(Integer, nullable=True, index=True)
 
     # Time period
     period_start = Column(Date, nullable=False)

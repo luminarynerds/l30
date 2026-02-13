@@ -110,7 +110,7 @@ signage_display_branch = Table(
     Base.metadata,
     Column("display_id", Integer, ForeignKey("signage_display.id", ondelete="CASCADE")),
     Column(
-        "branch_id", Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=True
+        "branch_id", Integer, nullable=True
     ),
 )
 
@@ -153,7 +153,7 @@ class SignageDisplay(Base):
     default_content_id = Column(Integer, ForeignKey("signage_content.id"), nullable=True)
 
     # Branch-specific content
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True)
+    branch_id = Column(Integer, nullable=True)
 
     # Metadata
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
@@ -254,7 +254,7 @@ class SignageContent(Base):
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Branch-specific content
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True)
+    branch_id = Column(Integer, nullable=True)
 
     # Metadata
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
@@ -443,7 +443,7 @@ class SignageBranchContent(Base):
     __tablename__ = "signage_branch_content"
 
     id = Column(Integer, primary_key=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=False)
+    branch_id = Column(Integer, nullable=False)
 
     content_id = Column(Integer, ForeignKey("signage_content.id"), nullable=False)
 

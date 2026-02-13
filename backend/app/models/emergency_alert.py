@@ -61,7 +61,7 @@ class MedicalEmergencyAlert(Base):
 
     # Where is the emergency
     location = Column(String(200), nullable=False, index=True)  # e.g., "Main Branch - Reading Room 3A"
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True)
+    branch_id = Column(Integer, nullable=True)
 
     # Emergency classification
     emergency_type = Column(
@@ -194,7 +194,7 @@ class AEDLocation(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="CASCADE"),
+        Integer,
         nullable=False, index=True
     )
 
@@ -228,7 +228,7 @@ class FirstAidKitLocation(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="CASCADE"),
+        Integer,
         nullable=False, index=True
     )
 

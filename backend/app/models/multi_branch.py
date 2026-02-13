@@ -413,7 +413,7 @@ class BranchHours(Base):
     __tablename__ = "branch_hours"
 
     id = Column(Integer, primary_key=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
+    branch_id = Column(Integer, nullable=False)
 
     day_of_week = Column(
         SQLEnum(DayOfWeek, name="day_of_week_enum", native_enum=False),
@@ -451,7 +451,7 @@ class BranchClosure(Base):
     __tablename__ = "branch_closures"
 
     id = Column(Integer, primary_key=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
+    branch_id = Column(Integer, nullable=False)
 
     # Closure period
     start_date = Column(Date, nullable=False)
@@ -515,7 +515,7 @@ class BranchSettings(Base):
     __tablename__ = "branch_settings"
 
     id = Column(Integer, primary_key=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, unique=True)
+    branch_id = Column(Integer, nullable=False, unique=True)
 
     # Override circulation policies (null means use system default)
     loan_period_days = Column(Integer)
@@ -575,10 +575,10 @@ class BranchItemCopy(Base):
     item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False)
 
     # Home branch (may be null for floating items)
-    home_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"))
+    home_branch_id = Column(Integer)
 
     # Current location
-    current_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=False)
+    current_branch_id = Column(Integer, nullable=False)
 
     # For floating collections
     is_floating = Column(Boolean, default=False)
@@ -589,7 +589,7 @@ class BranchItemCopy(Base):
 
     # Status tracking
     last_seen_at = Column(DateTime(timezone=True))
-    last_circulated_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"))
+    last_circulated_branch_id = Column(Integer)
 
     # Shelving location at this branch
     shelving_location = Column(String(100))  # e.g., "Adult Fiction A-3"
@@ -623,8 +623,8 @@ class TransitRequest(Base):
     item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False)
 
     # Source and destination
-    from_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
-    to_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
+    from_branch_id = Column(Integer, nullable=False)
+    to_branch_id = Column(Integer, nullable=False)
 
     # Request details
     reason = Column(
@@ -699,8 +699,8 @@ class TransitShipment(Base):
     shipment_number = Column(String(50), unique=True, nullable=False, index=True)
 
     # Route
-    from_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
-    to_branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
+    from_branch_id = Column(Integer, nullable=False)
+    to_branch_id = Column(Integer, nullable=False)
 
     # Shipment details
     item_count = Column(Integer, default=0)
@@ -1200,7 +1200,7 @@ class SettingOverride(Base):
     consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"))
     library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"))
     region_id = Column(Integer, ForeignKey("regions.id", ondelete="CASCADE"))
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"))
+    branch_id = Column(Integer)
 
     # The override value
     value = Column(Text, nullable=False)
@@ -1235,7 +1235,7 @@ class BranchStatistics(Base):
     __tablename__ = "branch_statistics"
 
     id = Column(Integer, primary_key=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
+    branch_id = Column(Integer, nullable=False)
 
     # Period
     period_start = Column(Date, nullable=False)

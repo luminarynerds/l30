@@ -110,7 +110,7 @@ class ScheduleGeneration(Base):
     __tablename__ = "schedule_generations"
 
     id = Column(Integer, primary_key=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=False, index=True)
+    branch_id = Column(Integer, nullable=False, index=True)
     generated_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Schedule period
@@ -333,7 +333,7 @@ class CalloutCoverageRequest(Base):
     __tablename__ = "callout_coverage_requests"
 
     id = Column(Integer, primary_key=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=False, index=True)
+    branch_id = Column(Integer, nullable=False, index=True)
     original_shift_id = Column(Integer, ForeignKey("staff_shifts.id"), nullable=False)
     callout_staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
 
@@ -443,7 +443,7 @@ class PayrollExportBatch(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     batch_id = Column(String(100), unique=True, nullable=False, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True)
+    branch_id = Column(Integer, nullable=True)
 
     pay_period_start = Column(Date, nullable=False)
     pay_period_end = Column(Date, nullable=False)
@@ -484,7 +484,7 @@ class StaffSchedulingProfile(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, unique=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True)
+    branch_id = Column(Integer, nullable=True)
 
     # Employment classification
     employment_type = Column(SQLEnum(EmploymentType), nullable=False)
