@@ -1,5 +1,6 @@
 """
 Print Notice Models
+from app.models.mixins import TimestampMixin
 
 Manages print notice queue, batches, costs, and history for patrons
 who prefer or require physical mail notices.
@@ -17,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PrintNoticeType(str, Enum):
+class PrintNoticeType(str, Enum, TimestampMixin):
     """Types of print notices"""
     OVERDUE = "overdue"
     FINE = "fine"
@@ -150,10 +151,7 @@ class PrintNotice(Base):
     mailed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    )
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id])
@@ -238,10 +236,7 @@ class PrintNoticeBatch(Base):
     )
 
     # Notes
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Relationships
     notices = relationship("PrintNotice", back_populates="batch")
@@ -281,10 +276,7 @@ class PrintNoticeCostConfig(Base):
     effective_from = Column(DateTime(timezone=True), server_default=func.now())
     effective_to = Column(DateTime(timezone=True), nullable=True)
 
-    notes = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
 
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
@@ -333,9 +325,7 @@ class PrintNoticeHistory(Base):
     total_cost = Column(Numeric(10, 2), nullable=False)
 
     # Context for record keeping
-    context_summary = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    context_summary = Column(Text, nullable=True), server_default=func.now())
 
     # Relationships
     patron = relationship("User")

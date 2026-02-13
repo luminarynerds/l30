@@ -1,5 +1,6 @@
 """
 Staff Panic Alert System
+from app.models.mixins import TimestampMixin
 
 Discreet panic alert system for staff safety. Allows staff to silently request
 immediate assistance without visible indication to patrons.
@@ -16,7 +17,7 @@ from ..core.database import Base
 from .mixins import TimestampMixin
 
 
-class PanicAlertStatus(str, Enum):
+class PanicAlertStatus(str, Enum, TimestampMixin):
     """Status of a panic alert"""
 
     ACTIVE = "active"  # Alert sent, awaiting response

@@ -1,5 +1,6 @@
 """Project Gutenberg integration models.
 
+from app.models.mixins import TimestampMixin
 Project Gutenberg is a digital library of free public domain ebooks.
 This module provides models for caching and tracking Gutenberg catalog items.
 """
@@ -24,7 +25,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class GutenbergFormat(str, PyEnum):
+class GutenbergFormat(str, PyEnum, TimestampMixin):
     """Available ebook formats from Project Gutenberg."""
     EPUB = "epub"
     KINDLE = "kindle"
@@ -95,9 +96,7 @@ class GutenbergBook(Base):
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True)
 
     # Sync tracking
-    last_synced_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    last_synced_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     catalog_item = relationship("CatalogItem", backref="gutenberg_books")
@@ -152,8 +151,7 @@ class GutenbergFavorite(Base):
     # Optional notes
     notes = Column(Text, nullable=True)
 
-    # Timestamp
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # Timestamp, server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", backref="gutenberg_favorites")
@@ -186,7 +184,4 @@ class GutenbergSyncStatus(Base):
     # Status
     is_syncing = Column(Boolean, default=False, nullable=False)
     sync_started_at = Column(DateTime, nullable=True)
-    sync_error = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    sync_error = Column(Text, nullable=True), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)

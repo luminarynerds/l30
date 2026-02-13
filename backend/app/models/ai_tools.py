@@ -1,5 +1,6 @@
 """AI Tools model for configurable AI personalities."""
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import (JSON, Boolean, Column, DateTime, Float, ForeignKey,
                         Integer, String, Text)
 from sqlalchemy.sql import func
@@ -7,7 +8,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AITool(Base):
+class AITool(Base, TimestampMixin):
     """
     AI Tool Configuration - stores personality and settings for each AI assistant.
 
@@ -41,12 +42,8 @@ class AITool(Base):
     category = Column(String(50), nullable=True)  # general, books, writing, etc
     sort_order = Column(Integer, default=0, nullable=False)
 
-    # Audit fields
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(
-        DateTime(timezone=True),
+    # Audit fields, server_default=func.now(), nullable=False
+    ),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,

@@ -1,5 +1,6 @@
 """Event Review Model for post-event feedback."""
 
+from app.models.mixins import TimestampMixin
 from enum import Enum
 from sqlalchemy import Column, DateTime, Integer, String, Text, CheckConstraint, ForeignKey
 from sqlalchemy import Enum as SQLEnum
@@ -9,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ReviewModerationStatus(str, Enum):
+class ReviewModerationStatus(str, Enum, TimestampMixin):
     """Status of event review moderation."""
     PENDING = "PENDING"
     APPROVED = "APPROVED"
@@ -46,10 +47,7 @@ class EventReview(Base):
     is_removed = Column(Integer, default=0, nullable=False)  # 1 if removed by staff, 0 otherwise
     removal_reason = Column(Text, nullable=True)  # Reason for removal
     removed_by = Column(String(255), nullable=True)  # Email of staff member who removed it
-    removed_at = Column(DateTime(timezone=True), nullable=True)  # When removal action was taken
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    removed_at = Column(DateTime(timezone=True), nullable=True)  # When removal action was taken, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     responses = relationship(

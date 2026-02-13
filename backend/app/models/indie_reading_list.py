@@ -1,5 +1,6 @@
 """
 Indie Reading List Models
+from app.models.mixins import TimestampMixin
 
 Patron-created reading lists specifically for indie ebooks.
 """
@@ -12,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class IndieReadingList(Base):
+class IndieReadingList(Base, TimestampMixin):
     """
     User-created reading list for indie ebooks.
     Patrons can organize their favorite indie books into themed lists.
@@ -28,9 +29,7 @@ class IndieReadingList(Base):
     )
     title = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
-    is_public = Column(Boolean, default=False, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_public = Column(Boolean, default=False, nullable=False), server_default=func.now(), nullable=False), onupdate=func.now())
 
     # Relationships
     user = relationship("User", backref="indie_reading_lists")

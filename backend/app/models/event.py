@@ -1,11 +1,12 @@
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text
 from sqlalchemy.dialects.postgresql import ARRAY
+from app.models.mixins import TimestampMixin
 from sqlalchemy.sql import func
 
 from ..core.database import Base
 
 
-class Event(Base):
+class Event(Base, TimestampMixin):
     __tablename__ = "events"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -44,7 +45,4 @@ class Event(Base):
     series_name = Column(String(255), nullable=True)  # Display name for the series
 
     # Social sharing metrics
-    share_count = Column(Integer, default=0, nullable=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    share_count = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())

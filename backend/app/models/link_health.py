@@ -1,5 +1,6 @@
 """
 Link Health Monitoring Models.
+from app.models.mixins import TimestampMixin
 
 These models track the health status of external digital resource links:
 - LinkHealthCheck: Individual check results for URLs
@@ -26,7 +27,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class LinkStatus(str, Enum):
+class LinkStatus(str, Enum, TimestampMixin):
     """Status of a link health check."""
     healthy = "healthy"
     degraded = "degraded"  # Slow response but accessible
@@ -170,9 +171,7 @@ class LinkHealthSummary(Base):
 
     # Timestamps
     first_checked_at = Column(DateTime(timezone=True), server_default=func.now())
-    last_checked_at = Column(DateTime(timezone=True), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    last_checked_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
 
     # Monitoring configuration
     is_monitored = Column(Boolean, default=True, index=True)
@@ -223,9 +222,7 @@ class LinkHealthConfig(Base):
     max_concurrent_checks = Column(Integer, default=10)
     delay_between_checks_ms = Column(Integer, default=100)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
 
 class LinkHealthAlert(Base):
@@ -256,9 +253,7 @@ class LinkHealthAlert(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolution_notes = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         Index("ix_link_health_alerts_status_created", "status", "created_at"),
