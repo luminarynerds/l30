@@ -27,9 +27,11 @@ from ..services.unified_notification_service import (
 )
 from ..core.config import get_settings
 from ..core.logging import get_logger
+from logging.panic_alert_logger import PanicAlertLogger
 
 settings = get_settings()
 logger = get_logger(__name__)
+panic_logger = PanicAlertLogger()
 
 
 class PanicAlertService:
@@ -54,24 +56,53 @@ class PanicAlertService:
         Returns:
             Created panic alert response
         """
-        db_alert = PanicAlert(
-            triggered_by_user_id=user_id,
-            branch_id=branch_id,
-            activation_source=alert_data.activation_source,
-            situation_notes=alert_data.situation_notes,
-            metadata=alert_data.metadata,
-            status=PanicAlertStatus.ACTIVE,
-        )
+        try:
+            db_alert = PanicAlert(
+                triggered_by_user_id=user_id,
+                branch_id=branch_id,
+                activation_source=alert_data.activation_source,
+                situation_notes=alert_data.situation_notes,
+                metadata=alert_data.metadata,
+                status=PanicAlertStatus.ACTIVE,
+            )
 
-        session.add(db_alert)
-        await session.flush()
-        await session.refresh(db_alert)  # Ensure created_at is loaded from DB
-        await session.commit()  # Commit FIRST to ensure alert exists in DB
+            session.add(db_alert)
+            await session.flush()
+            await session.refresh(db_alert)  # Ensure created_at is loaded from DB
+            await session.commit()  # Commit FIRST to ensure alert exists in DB
 
-        # Notify relevant managers/security staff AFTER successful commit
-        await PanicAlertService._notify_alert_recipients(session, db_alert)
+            # Get location info for logging
+            location = "Unknown Location"
+            if branch_id:
+                from ..models.branch import Branch
+                branch_result = await session.execute(
+                    select(Branch).where(Branch.id == branch_id)
+                )
+                branch = branch_result.scalar_one_or_none()
+                location = branch.name if branch else f"Branch ID {branch_id}"
 
-        return PanicAlertResponse.model_validate(db_alert)
+            # Log alert creation
+            panic_logger.log_alert_created(
+                alert_id=db_alert.id,
+                user_id=user_id,
+                branch_id=branch_id,
+                activation_source=str(alert_data.activation_source),
+                location=location,
+                has_notes=bool(alert_data.situation_notes),
+                metadata=alert_data.metadata,
+            )
+
+            # Notify relevant managers/security staff AFTER successful commit
+            await PanicAlertService._notify_alert_recipients(session, db_alert)
+
+            return PanicAlertResponse.model_validate(db_alert)
+        except Exception as e:
+            panic_logger.log_database_error(
+                operation="create_panic_alert",
+                error_message=str(e),
+                user_id=user_id,
+            )
+            raise
 
     @staticmethod
     async def acknowledge_alert(
@@ -94,11 +125,33 @@ class PanicAlertService:
         if not alert:
             raise ValueError(f"Panic alert {alert_id} not found")
 
+        old_status = alert.status
         alert.status = PanicAlertStatus.ACKNOWLEDGED
         alert.acknowledged_by_user_id = acknowledged_by_user_id
         alert.acknowledged_at = utc_now()
 
+        # Calculate response time
+        response_time_seconds = None
+        if alert.created_at:
+            response_time_seconds = (alert.acknowledged_at - alert.created_at).total_seconds()
+
         await session.commit()
+
+        # Log acknowledgment
+        panic_logger.log_alert_acknowledged(
+            alert_id=alert_id,
+            acknowledged_by_user_id=acknowledged_by_user_id,
+            response_time_seconds=response_time_seconds,
+        )
+
+        # Log status transition
+        panic_logger.log_status_transition(
+            alert_id=alert_id,
+            from_status=str(old_status),
+            to_status=str(PanicAlertStatus.ACKNOWLEDGED),
+            user_id=acknowledged_by_user_id,
+        )
+
         return PanicAlertResponse.model_validate(alert)
 
     @staticmethod
@@ -124,11 +177,39 @@ class PanicAlertService:
         if not alert:
             raise ValueError(f"Panic alert {alert_id} not found")
 
+        old_status = alert.status
         alert.status = PanicAlertStatus.RESOLVED
         alert.resolution_notes = resolution_notes
         alert.resolved_at = utc_now()
 
+        # Calculate resolution time
+        resolution_time_seconds = None
+        if alert.created_at:
+            resolution_time_seconds = (alert.resolved_at - alert.created_at).total_seconds()
+
         await session.commit()
+
+        # Detect false alert (quick resolution without acknowledgment)
+        false_alert = False
+        if resolution_time_seconds and resolution_time_seconds < 300:  # < 5 minutes
+            if not alert.acknowledged_at:
+                false_alert = True
+
+        # Log resolution
+        panic_logger.log_alert_resolved(
+            alert_id=alert_id,
+            resolution_time_seconds=resolution_time_seconds,
+            has_notes=bool(resolution_notes),
+            false_alert=false_alert,
+        )
+
+        # Log status transition
+        panic_logger.log_status_transition(
+            alert_id=alert_id,
+            from_status=str(old_status),
+            to_status=str(PanicAlertStatus.RESOLVED),
+        )
+
         return PanicAlertResponse.model_validate(alert)
 
     @staticmethod
@@ -275,6 +356,12 @@ class PanicAlertService:
         # Initialize notification service
         notification_service = UnifiedNotificationService()
 
+        # Track notification channels used
+        notification_channels = []
+        email_count = 0
+        sms_count = 0
+        in_app_count = 0
+
         # Send notifications to all recipients
         for pref in filtered_prefs:
             # Get user details
@@ -287,7 +374,18 @@ class PanicAlertService:
 
             # Send EMAIL notification (HIGH PRIORITY - bypasses DND)
             if pref.notify_via_email and user.email:
+                # Log email send attempt
+                panic_logger.log_email_send_attempt(
+                    alert_id=alert.id,
+                    recipient_email=user.email,
+                    recipient_user_id=user.id,
+                    notification_type="panic_alert",
+                )
+
                 try:
+                    import time
+                    start_time = time.time()
+
                     await notification_service.send_templated(
                         notification_type=UnifiedNotificationType.PANIC_ALERT,
                         recipient_email=user.email,
@@ -295,7 +393,28 @@ class PanicAlertService:
                         user_id=user.id,
                         db=session,
                     )
+
+                    send_duration = time.time() - start_time
+                    email_count += 1
+                    if "email" not in notification_channels:
+                        notification_channels.append("email")
+
+                    # Log email send success
+                    panic_logger.log_email_send_success(
+                        alert_id=alert.id,
+                        recipient_email=user.email,
+                        recipient_user_id=user.id,
+                        send_duration_seconds=send_duration,
+                    )
                 except Exception as e:
+                    # Log email send failure
+                    panic_logger.log_email_send_failure(
+                        alert_id=alert.id,
+                        recipient_email=user.email,
+                        recipient_user_id=user.id,
+                        error_message=str(e),
+                        error_type=type(e).__name__,
+                    )
                     logger.error(
                         f"Failed to send panic alert email to {user.email}: {e}",
                         extra={"alert_id": alert.id, "user_id": user.id}
@@ -306,6 +425,10 @@ class PanicAlertService:
                 try:
                     # SMS integration would go here
                     # For now, log the intent
+                    sms_count += 1
+                    if "sms" not in notification_channels:
+                        notification_channels.append("sms")
+
                     logger.info(
                         f"SMS panic alert notification queued for user {user.id}",
                         extra={
@@ -324,10 +447,22 @@ class PanicAlertService:
             # In-app notification marker
             if pref.notify_via_in_app:
                 # In-app push would go here
+                in_app_count += 1
+                if "in_app" not in notification_channels:
+                    notification_channels.append("in_app")
+
                 logger.info(
                     f"In-app panic alert notification for user {user.id}",
                     extra={"alert_id": alert.id, "alert_number": alert_number}
                 )
+
+        # Log overall notification broadcast
+        panic_logger.log_notification_sent(
+            alert_id=alert.id,
+            recipient_count=len(filtered_prefs),
+            notification_channels=notification_channels,
+            location=location,
+        )
 
         # Log notification attempt
         logger.warning(
@@ -336,7 +471,10 @@ class PanicAlertService:
                 "alert_id": alert.id,
                 "location": location,
                 "recipients": len(filtered_prefs),
-                "staff_name": staff_name
+                "staff_name": staff_name,
+                "email_count": email_count,
+                "sms_count": sms_count,
+                "in_app_count": in_app_count,
             }
         )
 
