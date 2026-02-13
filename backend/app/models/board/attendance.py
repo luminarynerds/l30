@@ -49,7 +49,7 @@ class MeetingAttendance(Base):
     excused_by_id = Column(Integer, ForeignKey("users.id"))
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
