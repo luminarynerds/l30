@@ -135,7 +135,7 @@ export async function getSkills(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: Skill[]; total: number }>(`/training/skills${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -147,7 +147,7 @@ export async function getSkill(id: number): Promise<Skill> {
   const token = getAccessToken()
   try {
     return await fetchApi<Skill>(`/training/skills/${id}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -163,7 +163,7 @@ export async function createSkill(data: SkillCreateData): Promise<Skill> {
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -179,7 +179,7 @@ export async function updateSkill(id: number, data: SkillUpdateData): Promise<Sk
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -195,7 +195,7 @@ export async function deleteSkill(id: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -207,7 +207,7 @@ export async function getSkillGapAnalysis(): Promise<SkillGapAnalysis[]> {
   const token = getAccessToken()
   try {
     return await fetchApi<SkillGapAnalysis[]>('/training/skills/gap-analysis', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -219,7 +219,7 @@ export async function getSkillAssessmentQuestions(skillId: number): Promise<Asse
   const token = getAccessToken()
   try {
     return await fetchApi<AssessmentQuestion[]>(`/training/skills/${skillId}/questions`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -235,7 +235,7 @@ export async function createAssessmentQuestion(skillId: number, data: Omit<Asses
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -251,7 +251,7 @@ export async function deleteAssessmentQuestion(skillId: number, questionId: numb
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -268,7 +268,7 @@ export async function reorderAssessmentQuestions(skillId: number, questionIds: n
       body: { question_ids: questionIds },
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -284,7 +284,7 @@ export async function getUsersBySkillLevel(skillId: number, params?: { min_level
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<UserSkillProgress[]>(`/training/skills/${skillId}/users${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -306,7 +306,7 @@ export async function getCohorts(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: Cohort[]; total: number }>(`/cohorts${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -318,7 +318,7 @@ export async function getCohort(id: number): Promise<Cohort & { members: CohortM
   const token = getAccessToken()
   try {
     return await fetchApi<Cohort & { members: CohortMember[]; trainings: CohortTraining[] }>(`/cohorts/${id}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -334,7 +334,7 @@ export async function createCohort(data: CohortCreateData): Promise<Cohort> {
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -350,7 +350,7 @@ export async function updateCohort(id: number, data: CohortUpdateData): Promise<
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -366,7 +366,7 @@ export async function deleteCohort(id: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -382,7 +382,7 @@ export async function addCohortMember(cohortId: number, data: { user_id: number;
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -398,7 +398,7 @@ export async function removeCohortMember(cohortId: number, userId: number): Prom
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -414,7 +414,7 @@ export async function addCohortTraining(cohortId: number, data: { training_id: n
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -430,7 +430,7 @@ export async function removeCohortTraining(cohortId: number, trainingId: number)
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }

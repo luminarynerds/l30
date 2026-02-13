@@ -199,7 +199,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         if (Array.isArray(response.items) && response.items.length > 0) {
           await fetchAvailability(response.items)
         }
-      } catch (err) {
+      } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Failed to search catalog'
         setError(message)
         setSearchResults(null)
@@ -242,7 +242,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
         await Promise.all(promises)
         setAvailability(availabilityData)
-      } catch (err) {
+      } catch (err: unknown) {
         // Log error for debugging - don't block UI if availability fails
         console.error('Failed to fetch availability batch:', err)
       }

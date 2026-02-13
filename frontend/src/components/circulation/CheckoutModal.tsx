@@ -151,7 +151,7 @@ export default function CheckoutModal({
           const result = await searchPatrons(token, query, 1)
           setSearchResults(result.patrons.slice(0, 10))
           setShowSearchResults(true)
-        } catch (error) {
+        } catch (error: unknown) {
           toast.error('Failed to search patrons')
           setSearchResults([])
         } finally {
@@ -185,7 +185,7 @@ export default function CheckoutModal({
           checkouts,
           loadingCheckouts: false,
         }))
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error('Failed to load patron checkouts')
         setPatronState(prev => ({
           ...prev,
@@ -201,7 +201,7 @@ export default function CheckoutModal({
           fines: fineHistory.outstanding_fines || [],
           loadingFines: false,
         }))
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error('Failed to load patron fines')
         setPatronState(prev => ({
           ...prev,
@@ -283,7 +283,7 @@ export default function CheckoutModal({
         const response: HoldResponse = await placeHold(token, itemId)
         toast.success('Hold placed successfully')
         setHoldItemId(null)
-      } catch (error) {
+      } catch (error: unknown) {
         const errorMessage = error instanceof Error ? error.message : 'Failed to place hold'
         toast.error(errorMessage)
       } finally {

@@ -141,7 +141,7 @@ export function FederatedSearchBox({
           setNoSuggestionsFound(results.length === 0)
           setSelectedSuggestionIndex(-1)
         }
-      } catch (error) {
+      } catch (error: unknown) {
         if (isMounted) {
           setSuggestions([])
           setNoSuggestionsFound(true)

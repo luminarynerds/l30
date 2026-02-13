@@ -53,7 +53,7 @@ export default function AnnualReportsPage(): React.ReactElement {
     try {
       const data = await listAnnualReports(token, filterFiscalYear, filterStateCode)
       setReports(data.reports || [])
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to load reports:', err)
       toast.error('Failed to load annual reports')
       setReports([])
@@ -85,7 +85,7 @@ export default function AnnualReportsPage(): React.ReactElement {
 
       // Refresh the list
       await loadReports()
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to generate report:', err)
       toast.error('Failed to generate annual report')
     } finally {

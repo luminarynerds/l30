@@ -192,7 +192,7 @@ export async function semanticSearch(
 
   try {
     return await fetchApi<SemanticSearchResponse>(`/search/semantic?${urlParams}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) throw new Error(error.detail || 'Semantic search failed')
     throw new Error('Failed to perform semantic search')
   }
@@ -217,7 +217,7 @@ export async function hybridSearch(
 
   try {
     return await fetchApi<HybridSearchResponse>(`/search/hybrid?${urlParams}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) throw new Error(error.detail || 'Hybrid search failed')
     throw new Error('Failed to perform hybrid search')
   }
@@ -238,7 +238,7 @@ export async function crossCollectionSearch(
 
   try {
     return await fetchApi<CrossCollectionResponse>(`/search/cross-collection?${urlParams}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) throw new Error(error.detail || 'Cross-collection search failed')
     throw new Error('Failed to perform cross-collection search')
   }
@@ -280,7 +280,7 @@ export async function findSimilarItems(
   const url = `/search/similar/${encodeURIComponent(source)}/${encodeURIComponent(sourceId)}?${urlParams}`
   try {
     return await fetchApi<SimilarItemsResponse>(url)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) throw new Error(error.detail || 'Similar items search failed')
     throw new Error('Failed to find similar items')
   }
@@ -319,7 +319,7 @@ export async function findSimilarAuthors(
 
   try {
     return await fetchApi<SimilarAuthorsResponse>(`/search/similar-authors?${urlParams}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) throw new Error(error.detail || 'Author similarity search failed')
     throw new Error('Failed to find similar authors')
   }

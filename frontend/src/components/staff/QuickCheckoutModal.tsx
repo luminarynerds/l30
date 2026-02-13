@@ -87,7 +87,7 @@ export default function QuickCheckoutModal({
       onCheckoutComplete()
       // Focus back to input for next scan
       inputRef.current?.focus()
-    } catch (error) {
+    } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Checkout failed'
       const result: CheckoutResult = {
         success: false,

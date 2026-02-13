@@ -64,7 +64,7 @@ export async function getAnnouncements(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: Announcement[]; total: number; page: number }>(`/announcements${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -76,7 +76,7 @@ export async function getAnnouncement(id: number): Promise<Announcement> {
   const token = getAccessToken()
   try {
     return await fetchApi<Announcement>(`/announcements/${id}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -93,7 +93,7 @@ export async function createAnnouncement(data: AnnouncementCreateData): Promise<
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -109,7 +109,7 @@ export async function updateAnnouncement(id: number, data: AnnouncementUpdateDat
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -125,7 +125,7 @@ export async function deleteAnnouncement(id: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -141,7 +141,7 @@ export async function publishAnnouncement(id: number): Promise<Announcement> {
       ...(token ? { token } : {}),
       body: { status: 'published' },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -157,7 +157,7 @@ export async function archiveAnnouncement(id: number): Promise<Announcement> {
       ...(token ? { token } : {}),
       body: { status: 'archived' },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -169,7 +169,7 @@ export async function getAnnouncementStats(): Promise<AnnouncementStats> {
   const token = getAccessToken()
   try {
     return await fetchApi<AnnouncementStats>('/announcements/admin/announcements/stats/summary', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }

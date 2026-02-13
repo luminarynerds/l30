@@ -123,7 +123,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       ])
       setTerminalStats(tStats)
       setTransactionStats(txStats)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch stats:", error)
     }
   }, [token])
@@ -142,7 +142,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       })
       setTerminals(response.terminals)
       setTerminalTotal(response.total)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to load terminals")
     } finally {
       setIsLoading(false)
@@ -163,7 +163,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       })
       setTransactions(response.transactions)
       setTransactionTotal(response.total)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to load transactions")
     } finally {
       setIsLoading(false)
@@ -228,7 +228,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       resetTerminalForm()
       fetchTerminals()
       fetchStats()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to save terminal")
     } finally {
       setIsSaving(false)
@@ -245,7 +245,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       setDeletingTerminal(null)
       fetchTerminals()
       fetchStats()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to delete terminal")
     } finally {
       setIsDeleting(false)
@@ -259,7 +259,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       toast.success(terminal.is_active ? "Terminal deactivated" : "Terminal activated")
       fetchTerminals()
       fetchStats()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to update terminal")
     }
   }

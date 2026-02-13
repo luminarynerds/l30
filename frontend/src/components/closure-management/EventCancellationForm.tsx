@@ -69,7 +69,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
       await onCancelEvents?.(selectedEvents, cancellationMessage)
       setCancelledEventIds([...cancelledEventIds, ...selectedEvents])
       setSelectedEvents([])
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to cancel events:', err)
     }
   }

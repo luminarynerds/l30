@@ -48,7 +48,7 @@ function ConsortiumsTab({
       setLoading(true)
       const data = await listConsortiums(false)
       setConsortiums(data)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load consortiums')
     } finally {
       setLoading(false)
@@ -76,7 +76,7 @@ function ConsortiumsTab({
       setEditingId(null)
       setFormData({ code: '', name: '' })
       loadConsortiums()
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to save consortium')
     } finally {
       setIsSubmitting(false)
@@ -104,7 +104,7 @@ function ConsortiumsTab({
     try {
       const details = await getConsortium(consortiumId)
       onSelectConsortium(details)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load consortium details')
     }
   }

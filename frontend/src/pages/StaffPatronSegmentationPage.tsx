@@ -120,7 +120,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
         include_inactive: includeInactiveTags,
       })
       setTags(response.tags)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to load tags")
     } finally {
       setIsLoading(false)
@@ -137,7 +137,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
         include_inactive: includeInactiveGroups,
       })
       setGroups(response.groups)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to load groups")
     } finally {
       setIsLoading(false)
@@ -181,7 +181,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       setModalType(null)
       resetTagForm()
       fetchTags()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to save tag")
     } finally {
       setIsSaving(false)
@@ -197,7 +197,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       setShowDeleteConfirm(false)
       setDeletingItem(null)
       fetchTags()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to delete tag")
     } finally {
       setIsDeleting(false)
@@ -233,7 +233,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       setModalType(null)
       resetGroupForm()
       fetchGroups()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to save group")
     } finally {
       setIsSaving(false)
@@ -252,7 +252,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
         setSelectedGroup(null)
       }
       fetchGroups()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to delete group")
     } finally {
       setIsDeleting(false)
@@ -266,7 +266,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       setSelectedGroup(detail)
       const stats = await getGroupStats(token, groupId)
       setGroupStats(stats)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to load group details")
     }
   }
@@ -285,7 +285,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       toast.success(`Message sent to ${response.recipient_count} members`)
       setModalType(null)
       setMessageForm({ subject: "", message: "" })
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to send message")
     } finally {
       setIsSaving(false)
@@ -304,7 +304,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       a.click()
       URL.revokeObjectURL(url)
       toast.success("Members exported successfully")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to export members")
     }
   }

@@ -45,7 +45,7 @@ function BillingTab({
       ])
       setBillingRecords(records)
       setFinancialSummary(summary)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load billing data')
     } finally {
       setLoading(false)
@@ -69,7 +69,7 @@ function BillingTab({
       toast.success(`Generated ${result.records_created} billing records`)
       setShowGenerateModal(false)
       loadData()
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to generate billing')
     } finally {
       setIsGenerating(false)
@@ -82,7 +82,7 @@ function BillingTab({
       await recordPayment(token, billingId)
       toast.success('Payment recorded')
       loadData()
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to record payment')
     }
   }

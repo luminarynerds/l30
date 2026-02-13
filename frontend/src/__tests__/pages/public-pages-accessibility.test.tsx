@@ -13,7 +13,8 @@
  */
 
 import { describe, it, vi, beforeEach, beforeAll, afterAll } from "vitest"
-import { render, screen, waitFor } from "@testing-library/react"
+import { render } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import { MemoryRouter, Routes, Route } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { testAccessibility } from "../utils/accessibility"

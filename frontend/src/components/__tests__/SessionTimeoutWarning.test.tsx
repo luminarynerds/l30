@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render } from "@testing-library/react"
+import { screen, within } from "@testing-library/react"
 import { axe } from 'jest-axe'
 import userEvent from '@testing-library/user-event'
 import { useState, useEffect } from 'react'

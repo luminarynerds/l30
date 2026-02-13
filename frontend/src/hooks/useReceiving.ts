@@ -211,7 +211,7 @@ export function useReceiving() {
 
       const allOrders = [...(data.items || []), ...partialOrders, ...approvedOrders]
       setOrders(allOrders)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error loading orders:', error)
       toast.error('Failed to load orders')
     } finally {
@@ -250,7 +250,7 @@ export function useReceiving() {
       }
 
       setCurrentSession(session)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error starting receiving:', error)
       toast.error('Failed to start receiving')
     } finally {
@@ -470,7 +470,7 @@ export function useReceiving() {
 
       toast.success('Receiving completed successfully!')
       return true
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error submitting receiving:', error)
       toast.error(error instanceof Error ? error.message : 'Failed to submit receiving')
       return false

@@ -98,7 +98,7 @@ export async function getClaimsReturnedPolicy(
       '/patron/claims-returned/policy',
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to view claims policy.')
@@ -131,7 +131,7 @@ export async function fileClaim(
         body: request,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to file a claim.')
@@ -182,7 +182,7 @@ export async function listMyClaims(
       `/patron/claims-returned${queryString ? '?' + queryString : ''}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to view your claims.')
@@ -207,7 +207,7 @@ export async function getClaimDetails(
       `/patron/claims-returned/${claimId}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to view claim details.')
@@ -238,7 +238,7 @@ export async function getEligibleCheckouts(
       '/patron/claims-returned/eligible-checkouts',
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to view eligible checkouts.')

@@ -372,7 +372,7 @@ export async function updatePatron(token: string, patronId: number, data: Partia
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Update failed')
     }
@@ -387,7 +387,7 @@ export async function togglePatronBlock(token: string, patronId: number, blocked
       token,
       body: { blocked },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Action failed')
     }
@@ -415,7 +415,7 @@ export async function blockPatron(
       token,
       body: { blocked: true, reason },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to block patron')
     }
@@ -449,7 +449,7 @@ export async function updatePatronStatus(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update patron status')
     }
@@ -940,7 +940,7 @@ export async function getPatronActivity(
     if (options?.perPage) params.set('per_page', options.perPage.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<PatronActivityListResponse>(`/staff/patrons/${patronId}/activity${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch patron activity')
     }
@@ -1073,7 +1073,7 @@ export async function quickCheckoutForPatron(
       token,
       body: { barcode },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Checkout failed')
     }
@@ -1087,7 +1087,7 @@ export async function renewAllEligible(token: string, patronId: number): Promise
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Renew all failed')
     }
@@ -1101,7 +1101,7 @@ export async function returnAllItems(token: string, patronId: number): Promise<R
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Return all failed')
     }
@@ -1120,7 +1120,7 @@ export async function placeHoldForPatron(
       token,
       body: { item_id: itemId },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to place hold')
     }
@@ -1141,7 +1141,7 @@ export async function updatePatronProfile(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update profile')
     }

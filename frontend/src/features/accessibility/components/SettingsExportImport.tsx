@@ -102,7 +102,7 @@ function parseSettingsFromUrl(): Partial<AccessibilitySettings> | null {
     }
 
     return decoded;
-  } catch (error) {
+  } catch (error: unknown) {
     console.warn('Failed to parse settings from URL:', error);
     return null;
   }
@@ -181,7 +181,7 @@ export function SettingsExportImport({
 
           // Clear success message after 3 seconds
           setTimeout(() => setImportSuccess(false), 3000);
-        } catch (error) {
+        } catch (error: unknown) {
           setImportError('Failed to parse settings file');
         }
       };
@@ -210,7 +210,7 @@ export function SettingsExportImport({
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
+    } catch (error: unknown) {
       // Fallback for older browsers
       const textArea = document.createElement('textarea');
       textArea.value = url;

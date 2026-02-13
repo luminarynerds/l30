@@ -123,7 +123,7 @@ export async function getLearningPaths(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<LearningPath[]>(`/learning-paths${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -135,7 +135,7 @@ export async function getLearningPath(id: number): Promise<LearningPathDetail> {
   const token = getAccessToken()
   try {
     return await fetchApi<LearningPathDetail>(`/learning-paths/${id}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -150,7 +150,7 @@ export async function enrollInLearningPath(pathId: number): Promise<LearningPath
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -162,7 +162,7 @@ export async function getMyLearningPathEnrollments(): Promise<LearningPathEnroll
   const token = getAccessToken()
   try {
     return await fetchApi<LearningPathEnrollmentDetail[]>('/learning-paths/enrollments/my', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -178,7 +178,7 @@ export async function updateLearningPathProgress(pathId: number, data: { course_
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -195,7 +195,7 @@ export async function createLearningPath(data: LearningPathCreateData): Promise<
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -211,7 +211,7 @@ export async function updateLearningPath(id: number, data: LearningPathUpdateDat
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -227,7 +227,7 @@ export async function deleteLearningPath(id: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -243,7 +243,7 @@ export async function addCourseToPath(pathId: number, data: PathCourseCreateData
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -259,7 +259,7 @@ export async function updatePathCourse(pathCourseId: number, data: PathCourseUpd
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -275,7 +275,7 @@ export async function removePathCourse(pathCourseId: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }

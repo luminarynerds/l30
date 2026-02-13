@@ -76,7 +76,7 @@ export default function AdminDashboardPage() {
       if (response && response.logs) {
         setRecentLogs(response.logs);
       }
-    } catch (error) {
+    } catch (error: unknown) {
       if (import.meta.env.DEV) {
         console.error('Failed to fetch audit logs:', error);
       }

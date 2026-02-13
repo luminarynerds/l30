@@ -196,7 +196,7 @@ export async function getPrivacyAlerts(
       `/admin/monitoring/privacy-alerts${queryString}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch privacy alerts')
     }
@@ -221,7 +221,7 @@ export async function acknowledgePrivacyAlert(
         body: request || {},
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to acknowledge privacy alert')
     }
@@ -240,7 +240,7 @@ export async function getModerationQueueStatus(
       `/admin/monitoring/moderation-queue-status`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch moderation queue status')
     }
@@ -263,7 +263,7 @@ export async function resolveModerationAlert(
         method: 'POST',
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resolve moderation alert')
     }
@@ -284,7 +284,7 @@ export async function getSystemHealth(
       `/admin/monitoring/system-health`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch system health')
     }
@@ -306,7 +306,7 @@ export async function checkPrivacyAlerts(
         method: 'POST',
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check privacy alerts')
     }
@@ -328,7 +328,7 @@ export async function checkModerationAlerts(
         method: 'POST',
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check moderation alerts')
     }
@@ -350,7 +350,7 @@ export async function sendDailyDigest(
         method: 'POST',
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send daily digest')
     }
@@ -372,7 +372,7 @@ export async function getAlertThresholds(
       `/admin/monitoring/thresholds${queryString}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch alert thresholds')
     }
@@ -397,7 +397,7 @@ export async function updateAlertThreshold(
         body: update,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update alert threshold')
     }

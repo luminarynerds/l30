@@ -190,7 +190,7 @@ export function useReconnectingWebSocket(
       for (const message of queue) {
         try {
           wsRef.current.send(JSON.stringify(message))
-        } catch (error) {
+        } catch (error: unknown) {
           console.error('[WebSocket] Failed to flush queued message:', error)
           // Re-queue failed message
           messageQueueRef.current.push(message)
@@ -271,7 +271,7 @@ export function useReconnectingWebSocket(
 
           // Forward other messages to callback
           onMessage?.(message)
-        } catch (error) {
+        } catch (error: unknown) {
           console.error('[WebSocket] Failed to parse message:', error)
         }
       }
@@ -306,7 +306,7 @@ export function useReconnectingWebSocket(
           setLastError(`Max reconnect attempts (${maxReconnectAttempts}) reached`)
         }
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('[WebSocket] Failed to create connection:', error)
       setLastError('Failed to create WebSocket connection')
       updateConnectionState('disconnected')
@@ -362,7 +362,7 @@ export function useReconnectingWebSocket(
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       try {
         wsRef.current.send(JSON.stringify(message))
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('[WebSocket] Failed to send message:', error)
         // Queue the message for retry
         messageQueueRef.current.push(message)

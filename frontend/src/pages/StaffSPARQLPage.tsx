@@ -63,7 +63,7 @@ LIMIT 10`)
       if (!response.ok) throw new Error("Failed to fetch prefixes")
       const data = await response.json()
       setPrefixes(data.prefixes || {})
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch prefixes:", error)
     }
   }, [])
@@ -74,7 +74,7 @@ LIMIT 10`)
       if (!response.ok) throw new Error("Failed to fetch examples")
       const data = await response.json()
       setExamples(data.examples || [])
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch examples:", error)
     }
   }, [])
@@ -112,7 +112,7 @@ LIMIT 10`)
 
       const data = await response.json()
       setResults(data)
-    } catch (err) {
+    } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Query execution failed"
       setError(message)
       toast.error(message)

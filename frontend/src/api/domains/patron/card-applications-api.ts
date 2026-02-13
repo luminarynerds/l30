@@ -82,7 +82,7 @@ export async function submitCardApplication(
       method: 'POST',
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to submit application')
     }
@@ -97,7 +97,7 @@ export async function submitCardApplication(
 export async function checkApplicationStatus(email: string): Promise<CardApplication> {
   try {
     return await fetchApi<CardApplication>(`/card-applications/check/${encodeURIComponent(email)}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('No application found with this email')
@@ -117,7 +117,7 @@ export async function checkApplicationStatus(email: string): Promise<CardApplica
 export async function getMyApplications(token: string): Promise<CardApplication[]> {
   try {
     return await fetchApi<CardApplication[]>('/card-applications/my', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch your applications')
     }
@@ -151,7 +151,7 @@ export async function listCardApplications(
 
   try {
     return await fetchApi<CardApplicationListResponse>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch applications')
     }
@@ -166,7 +166,7 @@ export async function listCardApplications(
 export async function getCardApplicationStats(token: string): Promise<CardApplicationStats> {
   try {
     return await fetchApi<CardApplicationStats>('/card-applications/staff/stats', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch statistics')
     }
@@ -184,7 +184,7 @@ export async function getCardApplication(
 ): Promise<CardApplication> {
   try {
     return await fetchApi<CardApplication>(`/card-applications/staff/${applicationId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Application not found')
@@ -210,7 +210,7 @@ export async function reviewCardApplication(
       token,
       body: review,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Application not found')

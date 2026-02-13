@@ -48,7 +48,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
             await config.onExecute()
           }
           return await action()
-        } catch (error) {
+        } catch (error: unknown) {
           console.error('Action execution failed:', error)
           toast.error('Action failed')
           return null
@@ -113,7 +113,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
         }
 
         return result
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Undo action failed:', error)
         toast.error(
           error instanceof Error
@@ -140,7 +140,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
         toast.success('Action undone')
         setLastAction(null)
         toastIdRef.current = null
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Undo failed:', error)
         toast.error('Failed to undo action')
       } finally {

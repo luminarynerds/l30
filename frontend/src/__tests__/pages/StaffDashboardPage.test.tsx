@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { render fireEvent } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from '../../contexts/AuthContext'
 import StaffDashboardPage from '../../pages/StaffDashboardPage'

@@ -42,7 +42,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
       setLoading(true)
       const data = await shiftSwapApi.getPreferences()
       setPreferences(data)
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load preferences')
     } finally {
       setLoading(false)
@@ -58,7 +58,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
       await shiftSwapApi.updatePreferences(preferences)
       alert('Preferences saved!')
       onClose()
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to save preferences')
     } finally {
       setSaving(false)

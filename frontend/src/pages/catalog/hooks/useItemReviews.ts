@@ -44,7 +44,7 @@ export function useItemReviews(item: CatalogItem | undefined) {
             const data = await res.json()
             return data.items
           }
-        } catch (err) {
+        } catch (err: unknown) {
           console.error(`Failed to fetch similar items by ${key}:`, err)
         }
         return []
@@ -147,7 +147,7 @@ function getSimilarItemsPreferences(): SimilarItemsPreferences {
     if (stored) {
       return { ...DEFAULT_SIMILAR_ITEMS_PREFS, ...JSON.parse(stored) }
     }
-  } catch (err) {
+  } catch (err: unknown) {
     console.error('Failed to load similar items preferences:', err)
   }
   return DEFAULT_SIMILAR_ITEMS_PREFS
@@ -156,7 +156,7 @@ function getSimilarItemsPreferences(): SimilarItemsPreferences {
 function saveSimilarItemsPreferences(prefs: SimilarItemsPreferences): void {
   try {
     localStorage.setItem('similarItemsPreferences', JSON.stringify(prefs))
-  } catch (err) {
+  } catch (err: unknown) {
     console.error('Failed to save similar items preferences:', err)
   }
 }

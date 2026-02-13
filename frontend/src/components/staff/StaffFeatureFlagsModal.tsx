@@ -101,7 +101,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
 
       // Clear success message after 3 seconds
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err) {
+    } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : 'Failed to update feature flag';
       setError(errorMessage);

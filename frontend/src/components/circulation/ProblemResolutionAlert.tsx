@@ -147,7 +147,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
       } else {
         toast.error(result.message || 'Action failed')
       }
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Action failed')
     } finally {
       setActionLoading(null)

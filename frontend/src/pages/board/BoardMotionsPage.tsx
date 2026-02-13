@@ -140,7 +140,7 @@ export default function BoardMotionsPage() {
           }
         }
         setMotions(allMotions);
-      } catch (err) {
+      } catch (err: unknown) {
         console.error(err);
         setError("Unable to load motions. Please ensure you have the required permissions.");
       } finally {

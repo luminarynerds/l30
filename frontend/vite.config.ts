@@ -28,6 +28,10 @@ export default defineConfig({
         drop_console: true,
         drop_debugger: true,
         passes: 2,
+        pure_funcs: ['console.log', 'console.debug', 'console.info'],
+      },
+      mangle: {
+        safari10: true,
       },
     },
     cssCodeSplit: true,
@@ -54,8 +58,6 @@ export default defineConfig({
           if (id.includes('node_modules/@tanstack/react-virtual')) {
             return 'vendor-virtual'
           }
-          // Recharts chunking removed - causes circular dependency with vendor-react
-          // Vite will automatically code-split recharts via dynamic imports
 
           // Lucide icons - tree-shaken but still significant
           if (id.includes('node_modules/lucide-react')) {
@@ -77,6 +79,10 @@ export default defineConfig({
           // Application code chunking removed to prevent circular dependencies
           // Vite's automatic code-splitting handles this better via dynamic imports
         },
+        // Optimize chunk generation
+        chunkFileNames: 'assets/[name]-[hash].js',
+        entryFileNames: 'assets/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash].[ext]',
       },
     },
   },

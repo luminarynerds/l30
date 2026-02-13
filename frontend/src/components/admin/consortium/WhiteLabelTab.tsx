@@ -44,7 +44,7 @@ function WhiteLabelTab({
         const data = await getWhiteLabel(selectedMemberId)
         setWhiteLabel(data)
         setFormData(data || {})
-      } catch (err) {
+      } catch (err: unknown) {
         // White label might not exist yet, which is fine
         setWhiteLabel(null)
         setFormData({})
@@ -63,7 +63,7 @@ function WhiteLabelTab({
       setWhiteLabel(updated)
       setIsEditing(false)
       toast.success('White label settings saved')
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to save settings')
     } finally {
       setIsSubmitting(false)

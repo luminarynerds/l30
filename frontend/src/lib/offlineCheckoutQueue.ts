@@ -345,7 +345,7 @@ async function syncOperation(
     }
     await updateOperation(operation)
     return { operation, success: false, error: errorText }
-  } catch (error) {
+  } catch (error: unknown) {
     const errorMsg = error instanceof Error ? error.message : 'Network error'
     if (operation.retryCount >= MAX_RETRIES) {
       operation.status = 'failed'

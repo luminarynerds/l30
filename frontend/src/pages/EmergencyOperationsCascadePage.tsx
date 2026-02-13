@@ -118,7 +118,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       setIsLoading(true)
       const data = await emergencyOperationsAPI.emergencyContact.getActiveCascades()
       setCascades(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error loading cascades:", error)
       toast.error("Failed to load cascades")
     } finally {
@@ -148,7 +148,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       setShowCreateCascadeModal(false)
       resetCascadeForm()
       loadCascades()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error creating cascade:", error)
       toast.error("Failed to create cascade")
     } finally {
@@ -184,7 +184,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       setShowAddContactModal(false)
       resetContactForm()
       // Reload contacts list would go here
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error adding contact:", error)
       toast.error("Failed to add contact")
     } finally {
@@ -208,7 +208,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       toast.success("Emergency cascade executed - contacting all levels...")
       setShowExecuteModal(false)
       setExecuteForm({ trigger_reason: "" })
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error executing cascade:", error)
       toast.error("Failed to execute cascade")
     } finally {

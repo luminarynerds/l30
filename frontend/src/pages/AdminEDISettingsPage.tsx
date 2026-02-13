@@ -67,7 +67,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
     try {
       const data = await ediApi.getEDIProfiles()
       setProfiles(data)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load EDI profiles")
     } finally {
       setIsLoading(false)
@@ -78,7 +78,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
     try {
       const data = await ediApi.getEDIStatistics()
       setStats(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load stats:", error)
     }
   }, [])
@@ -87,7 +87,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
     try {
       const data = await ediApi.getEDITransactions({ per_page: 20 })
       setTransactions(data.items)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load transactions:", error)
     }
   }, [])
@@ -133,7 +133,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
         is_test_mode: true,
       })
       fetchProfiles()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to save profile")
     }
   }
@@ -144,7 +144,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       await ediApi.deleteEDIProfile(profileId)
       toast.success("Profile deleted")
       fetchProfiles()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to delete profile")
     }
   }
@@ -158,7 +158,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       } else {
         toast.error(result.message)
       }
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Connection test failed")
     } finally {
       setIsTesting(null)
@@ -171,7 +171,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       toast.success(`Processed ${result.files_processed} files, created ${result.transactions_created} transactions`)
       fetchTransactions()
       fetchStats()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to process inbound messages")
     }
   }
@@ -185,7 +185,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       } else {
         toast.error(result.message)
       }
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to retry transaction")
     }
   }

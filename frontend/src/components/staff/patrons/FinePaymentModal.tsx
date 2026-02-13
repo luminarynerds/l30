@@ -67,7 +67,7 @@ export function FinePaymentModal({
         toast.success(`Payment of $${amount.toFixed(2)} recorded successfully`)
         onPaymentSuccess?.()
         onClose()
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error(error instanceof Error ? error.message : 'Failed to process payment')
       } finally {
         setIsProcessing(false)

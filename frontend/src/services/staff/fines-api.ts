@@ -175,7 +175,7 @@ export interface PaymentHistoryListResponse {
 export async function getPatronFineHistory(token: string, patronId: number): Promise<FineHistoryResponse> {
   try {
     return await fetchApi<FineHistoryResponse>(`/staff/patrons/${patronId}/fines/history`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch fine history')
     }
@@ -194,7 +194,7 @@ export async function makePartialPayment(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process payment')
     }
@@ -213,7 +213,7 @@ export async function createPaymentPlan(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create payment plan')
     }
@@ -224,7 +224,7 @@ export async function createPaymentPlan(
 export async function getPaymentPlan(token: string, patronId: number): Promise<PaymentPlan | null> {
   try {
     return await fetchApi<PaymentPlan | null>(`/staff/patrons/${patronId}/payment-plan`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       // 404 means no active plan, return null
       if (error.status === 404) return null
@@ -245,7 +245,7 @@ export async function updatePaymentPlan(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update payment plan')
     }
@@ -264,7 +264,7 @@ export async function recordPaymentPlanPayment(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record payment')
     }
@@ -276,7 +276,7 @@ export async function getReceipt(token: string, fineId: number, paymentId?: numb
   try {
     const params = paymentId ? `?payment_id=${paymentId}` : ''
     return await fetchApi<ReceiptData>(`/staff/fines/${fineId}/receipt${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to generate receipt')
     }
@@ -287,7 +287,7 @@ export async function getReceipt(token: string, fineId: number, paymentId?: numb
 export async function getPatronFineAnalytics(token: string, patronId: number): Promise<FineAnalyticsResponse> {
   try {
     return await fetchApi<FineAnalyticsResponse>(`/staff/patrons/${patronId}/fines/analytics`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch fine analytics')
     }
@@ -306,7 +306,7 @@ export async function getPatronPayments(
       `/staff/patrons/${patronId}/payments?limit=${limit}&offset=${offset}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch payment history')
     }

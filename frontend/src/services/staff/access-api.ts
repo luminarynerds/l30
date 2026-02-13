@@ -68,7 +68,7 @@ export interface UserStats {
 export async function getUserStats(token: string): Promise<UserStats> {
   try {
     return await fetchApi<UserStats>('/users/stats', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch user stats')
     }
@@ -92,7 +92,7 @@ export async function searchUsers(
     params.set('page', page.toString())
     params.set('limit', perPage.toString())
     return await fetchApi<UserSearchResult>(`/users?${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch users')
     }
@@ -103,7 +103,7 @@ export async function searchUsers(
 export async function getUser(token: string, userId: number): Promise<AdminUser> {
   try {
     return await fetchApi<AdminUser>(`/users/${userId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch user')
     }
@@ -118,7 +118,7 @@ export async function createUser(token: string, data: CreateUserData): Promise<A
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create user')
     }
@@ -133,7 +133,7 @@ export async function updateUser(token: string, userId: number, data: UpdateUser
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update user')
     }
@@ -148,7 +148,7 @@ export async function deleteUser(token: string, userId: number): Promise<void> {
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete user')
     }
@@ -162,7 +162,7 @@ export async function lockUser(token: string, userId: number): Promise<AdminUser
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to lock user')
     }
@@ -176,7 +176,7 @@ export async function unlockUser(token: string, userId: number): Promise<AdminUs
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to unlock user')
     }
@@ -195,7 +195,7 @@ export async function sendPasswordReset(token: string, userId: number): Promise<
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send password reset')
     }
@@ -220,7 +220,7 @@ export async function bulkLockUsers(token: string, userIds: number[]): Promise<B
       token,
       body: { user_ids: userIds },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to lock users')
     }
@@ -235,7 +235,7 @@ export async function bulkUnlockUsers(token: string, userIds: number[]): Promise
       token,
       body: { user_ids: userIds },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to unlock users')
     }
@@ -250,7 +250,7 @@ export async function bulkActivateUsers(token: string, userIds: number[]): Promi
       token,
       body: { user_ids: userIds },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to activate users')
     }
@@ -265,7 +265,7 @@ export async function bulkDeactivateUsers(token: string, userIds: number[]): Pro
       token,
       body: { user_ids: userIds },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to deactivate users')
     }
@@ -280,7 +280,7 @@ export async function bulkDeleteUsers(token: string, userIds: number[]): Promise
       token,
       body: { user_ids: userIds },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete users')
     }
@@ -511,7 +511,7 @@ export async function listStaff(token: string, page = 1, perPage = 20, filters?:
     if (filters?.role) params.set('role', filters.role)
     if (filters?.search) params.set('search', filters.search)
     return await fetchApi<StaffListResult>(`/staff?${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch staff')
     }
@@ -522,7 +522,7 @@ export async function listStaff(token: string, page = 1, perPage = 20, filters?:
 export async function getStaffMember(token: string, staffId: number): Promise<StaffMember> {
   try {
     return await fetchApi<StaffMember>(`/staff/${staffId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch staff member')
     }
@@ -537,7 +537,7 @@ export async function createStaffMember(token: string, data: Partial<StaffMember
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create staff member')
     }
@@ -552,7 +552,7 @@ export async function updateStaffMember(token: string, staffId: number, data: Pa
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update staff member')
     }
@@ -567,7 +567,7 @@ export async function deleteStaffMember(token: string, staffId: number): Promise
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete staff member')
     }
@@ -579,7 +579,7 @@ export async function deleteStaffMember(token: string, staffId: number): Promise
 export async function listRoles(token: string): Promise<Role[]> {
   try {
     return await fetchApi<Role[]>('/roles', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch roles')
     }
@@ -590,7 +590,7 @@ export async function listRoles(token: string): Promise<Role[]> {
 export async function getRole(token: string, roleId: string): Promise<Role> {
   try {
     return await fetchApi<Role>(`/roles/${roleId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch role')
     }
@@ -605,7 +605,7 @@ export async function createRole(token: string, data: Partial<Role>): Promise<Ro
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create role')
     }
@@ -620,7 +620,7 @@ export async function updateRole(token: string, roleId: string, data: Partial<Ro
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update role')
     }
@@ -635,7 +635,7 @@ export async function deleteRole(token: string, roleId: string): Promise<void> {
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete role')
     }
@@ -647,7 +647,7 @@ export async function deleteRole(token: string, roleId: string): Promise<void> {
 export async function listPermissions(token: string): Promise<Permission[]> {
   try {
     return await fetchApi<Permission[]>('/permissions', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch permissions')
     }
@@ -661,7 +661,7 @@ export async function assignPermissionToRole(token: string, roleId: string, perm
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to assign permission')
     }
@@ -675,7 +675,7 @@ export async function removePermissionFromRole(token: string, roleId: string, pe
       method: 'DELETE',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove permission')
     }
@@ -719,7 +719,7 @@ export async function listSchedules(token: string, staffId?: number, page = 1, p
     params.set('per_page', perPage.toString())
     if (staffId) params.set('staff_id', staffId.toString())
     return await fetchApi<{ schedules: ScheduleEntry[]; total: number; page: number; per_page: number }>(`/staff/schedules?${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch schedules')
     }
@@ -734,7 +734,7 @@ export async function createSchedule(token: string, data: Partial<ScheduleEntry>
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create schedule')
     }
@@ -749,7 +749,7 @@ export async function updateSchedule(token: string, scheduleId: number, data: Pa
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update schedule')
     }
@@ -764,7 +764,7 @@ export async function deleteSchedule(token: string, scheduleId: number): Promise
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete schedule')
     }
@@ -779,7 +779,7 @@ export async function listPerformanceMetrics(token: string, staffId: number, pag
     params.set('page', page.toString())
     params.set('per_page', perPage.toString())
     return await fetchApi<{ metrics: PerformanceMetric[]; total: number; page: number; per_page: number }>(`/staff/${staffId}/performance/metrics?${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch performance metrics')
     }
@@ -794,7 +794,7 @@ export async function createPerformanceMetric(token: string, staffId: number, da
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create performance metric')
     }
@@ -808,7 +808,7 @@ export async function listEvaluations(token: string, staffId: number, page = 1, 
     params.set('page', page.toString())
     params.set('per_page', perPage.toString())
     return await fetchApi<{ evaluations: PerformanceEvaluation[]; total: number; page: number; per_page: number }>(`/staff/${staffId}/performance/evaluations?${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch evaluations')
     }
@@ -823,7 +823,7 @@ export async function createEvaluation(token: string, staffId: number, data: Par
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create evaluation')
     }
@@ -838,7 +838,7 @@ export async function listTrainings(token: string, staffId: number, page = 1, pe
     params.set('page', page.toString())
     params.set('per_page', perPage.toString())
     return await fetchApi<TrainingCompletionResult>(`/staff/${staffId}/training?${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch training')
     }
@@ -853,7 +853,7 @@ export async function createTraining(token: string, staffId: number, data: Parti
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create training record')
     }
@@ -868,7 +868,7 @@ export async function updateTraining(token: string, staffId: number, trainingId:
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update training record')
     }
@@ -883,7 +883,7 @@ export async function deleteTraining(token: string, staffId: number, trainingId:
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete training record')
     }

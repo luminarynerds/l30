@@ -264,7 +264,7 @@ export default function StaffRoomsPage(): React.ReactElement {
     try {
       const data = await getStaffEquipment(token, includeInactive)
       setEquipmentData(data)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Failed to load equipment')
     } finally {
       setEquipmentLoading(false)
@@ -293,7 +293,7 @@ export default function StaffRoomsPage(): React.ReactElement {
         setShowEquipmentModal(false)
         setEditingEquipment(null)
         refetchEquipment()
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error(error instanceof Error ? error.message : 'Failed to save equipment')
       }
     },

@@ -216,7 +216,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     const success = document.execCommand('copy')
     document.body.removeChild(textArea)
     return success
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Failed to copy to clipboard:', getErrorMessage(error, 'Clipboard error'))
     return false
   }
@@ -245,7 +245,7 @@ export async function trackShare(
     }
 
     return await response.json()
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Error tracking share:', getErrorMessage(error, 'Failed to track share'))
     // Don't throw - just log the error. Sharing should work even if tracking fails
     return { success: false, message: 'Failed to track share' }
@@ -270,7 +270,7 @@ export async function getShareStats(
     }
 
     return await response.json()
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Error fetching share stats:', getErrorMessage(error, 'Failed to fetch share stats'))
     return null
   }

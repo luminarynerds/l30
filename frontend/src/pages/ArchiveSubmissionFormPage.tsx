@@ -81,7 +81,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
       setIsSubmitting(false)
       setStep('success')
       toast.success('Your submission has been received! We\'ll review it within 1-2 weeks.')
-    } catch (error) {
+    } catch (error: unknown) {
       setIsSubmitting(false)
       toast.error('Failed to submit your archive item. Please try again.')
       console.error('Error submitting archive:', error)

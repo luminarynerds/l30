@@ -314,7 +314,7 @@ export default function StaffDashboardPage(): React.ReactElement {
         setEnhancedStats(enhancedData)
         setShowEnhancedStats(true)
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load enhanced stats:", error)
     } finally {
       setIsLoadingEnhanced(false)

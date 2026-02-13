@@ -58,7 +58,7 @@ export default function ComplianceAlerts(): React.ReactElement {
     try {
       await refetch();
       toast.success('Alerts updated');
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error('Failed to refresh alerts');
     } finally {
       setIsRefreshing(false);

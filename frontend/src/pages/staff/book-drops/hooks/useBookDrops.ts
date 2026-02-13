@@ -47,7 +47,7 @@ export function useBookDrops() {
       const options = status ? { status } : {}
       const drops = await listBookDrops(token, options)
       setBookDrops(drops)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to load book drops")
     } finally {
       setIsLoading(false)
@@ -76,7 +76,7 @@ export function useBookDrops() {
       resetForm()
       await fetchBookDrops(token)
       return true
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to save book drop")
       return false
     } finally {
@@ -92,7 +92,7 @@ export function useBookDrops() {
       toast.success("Book drop deleted successfully")
       await fetchBookDrops(token)
       return true
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to delete book drop")
       return false
     } finally {

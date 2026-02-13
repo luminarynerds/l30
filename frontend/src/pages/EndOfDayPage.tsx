@@ -223,7 +223,7 @@ export default function EndOfDayPage(): React.ReactElement {
       const newSession: EODSession = await response.json()
       setSession(newSession)
       toast.success("EOD session started")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to start EOD session")
       console.error(error)
     } finally {
@@ -262,7 +262,7 @@ export default function EndOfDayPage(): React.ReactElement {
         }
 
         toast.success("Task completed")
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error("Failed to execute task")
         console.error(error)
       } finally {
@@ -311,7 +311,7 @@ export default function EndOfDayPage(): React.ReactElement {
           setSession(updatedSession)
         }
       }
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to complete quick close")
       console.error(error)
     } finally {
@@ -339,7 +339,7 @@ export default function EndOfDayPage(): React.ReactElement {
       const completedSession: EODSession = await response.json()
       setSession(completedSession)
       toast.success("EOD session completed!")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to complete session")
       console.error(error)
     } finally {
@@ -365,7 +365,7 @@ export default function EndOfDayPage(): React.ReactElement {
       }
 
       toast.success("Auto-logout scheduled for 5 minutes")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to schedule logout")
       console.error(error)
     }

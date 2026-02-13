@@ -12,8 +12,6 @@ import {
   mockCatalogItem,
   mockAudiobook,
   mockDVD,
-  mockUser,
-  mockOrganizationFeatures,
 } from '../utils/mock-helpers'
 
 // Mock API functions for seeded data
@@ -39,9 +37,40 @@ vi.mock('@/api/api', () => ({
   getOrganizationFeatures: () => mockGetOrganizationFeatures(),
 }))
 
+// Type definitions for mock data
+interface CatalogItem {
+  id: number
+  title: string
+  item_type: string
+}
+
+interface Event {
+  id: number
+  title: string
+  start_time: string
+}
+
+interface Program {
+  id: number
+  name: string
+}
+
+interface Room {
+  id: number
+  name: string
+  capacity: number
+  room_type: string
+}
+
+interface StaffMember {
+  id: number
+  name: string
+  title: string
+}
+
 // Mock Pages - simplified versions for testing
 const MockCatalogPage = () => {
-  const [items, setItems] = React.useState([])
+  const [items, setItems] = React.useState<CatalogItem[]>([])
 
   React.useEffect(() => {
     mockGetCatalog().then(setItems)
@@ -51,7 +80,7 @@ const MockCatalogPage = () => {
     <div data-testid="catalog-page">
       <h1>Catalog</h1>
       <ul data-testid="catalog-list">
-        {items.map((item: any) => (
+        {items.map((item) => (
           <li key={item.id} data-testid={`catalog-item-${item.id}`}>
             <span>{item.title}</span>
             <span data-testid={`item-type-${item.id}`}>{item.item_type}</span>
@@ -64,7 +93,7 @@ const MockCatalogPage = () => {
 }
 
 const MockEventsPage = () => {
-  const [events, setEvents] = React.useState([])
+  const [events, setEvents] = React.useState<Event[]>([])
 
   React.useEffect(() => {
     mockGetEvents().then(setEvents)
@@ -74,7 +103,7 @@ const MockEventsPage = () => {
     <div data-testid="events-page">
       <h1>Events</h1>
       <ul data-testid="events-list">
-        {events.map((event: any) => (
+        {events.map((event) => (
           <li key={event.id} data-testid={`event-${event.id}`}>
             <span>{event.title}</span>
             <span data-testid={`event-date-${event.id}`}>{event.start_time}</span>
@@ -87,7 +116,7 @@ const MockEventsPage = () => {
 }
 
 const MockReadingProgramsPage = () => {
-  const [programs, setPrograms] = React.useState([])
+  const [programs, setPrograms] = React.useState<Program[]>([])
 
   React.useEffect(() => {
     mockGetReadingPrograms().then(setPrograms)
@@ -97,7 +126,7 @@ const MockReadingProgramsPage = () => {
     <div data-testid="programs-page">
       <h1>Reading Programs</h1>
       <ul data-testid="programs-list">
-        {programs.map((program: any) => (
+        {programs.map((program) => (
           <li key={program.id} data-testid={`program-${program.id}`}>
             <span>{program.name}</span>
           </li>
@@ -109,7 +138,7 @@ const MockReadingProgramsPage = () => {
 }
 
 const MockRoomsPage = () => {
-  const [rooms, setRooms] = React.useState([])
+  const [rooms, setRooms] = React.useState<Room[]>([])
 
   React.useEffect(() => {
     mockGetRooms().then(setRooms)
@@ -119,7 +148,7 @@ const MockRoomsPage = () => {
     <div data-testid="rooms-page">
       <h1>Study Rooms</h1>
       <ul data-testid="rooms-list">
-        {rooms.map((room: any) => (
+        {rooms.map((room) => (
           <li key={room.id} data-testid={`room-${room.id}`}>
             <span>{room.name}</span>
             <span data-testid={`room-capacity-${room.id}`}>{room.capacity}</span>
@@ -133,7 +162,7 @@ const MockRoomsPage = () => {
 }
 
 const MockStaffPage = () => {
-  const [staff, setStaff] = React.useState([])
+  const [staff, setStaff] = React.useState<StaffMember[]>([])
 
   React.useEffect(() => {
     mockGetStaff().then(setStaff)
@@ -143,7 +172,7 @@ const MockStaffPage = () => {
     <div data-testid="staff-page">
       <h1>Staff Directory</h1>
       <ul data-testid="staff-list">
-        {staff.map((member: any) => (
+        {staff.map((member) => (
           <li key={member.id} data-testid={`staff-${member.id}`}>
             <span>{member.name}</span>
             <span data-testid={`staff-title-${member.id}`}>{member.title}</span>

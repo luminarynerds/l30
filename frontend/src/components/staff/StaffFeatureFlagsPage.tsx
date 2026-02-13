@@ -119,7 +119,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
 
       // Clear success message after 3 seconds
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err) {
+    } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : 'Failed to update feature flag';
       setError(errorMessage);
@@ -137,7 +137,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
       await refetch();
       setSuccess('Feature flags refreshed successfully');
       setTimeout(() => setSuccess(null), 3000);
-    } catch (err) {
+    } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : 'Failed to refresh feature flags'
       );

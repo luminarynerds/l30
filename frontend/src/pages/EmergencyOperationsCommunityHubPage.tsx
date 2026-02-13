@@ -112,7 +112,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       setIsLoading(true)
       const data = await emergencyOperationsAPI.communityResourceHub.getActiveHubs()
       setHubs(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error loading hubs:", error)
       toast.error("Failed to load community hubs")
     } finally {
@@ -152,7 +152,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       setShowCreateModal(false)
       resetForm()
       loadHubs()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error creating hub:", error)
       toast.error("Failed to create community hub")
     } finally {
@@ -177,7 +177,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       setShowActivateModal(false)
       setActivateForm({ activation_reason: "", activation_message: "" })
       loadHubs()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error activating hub:", error)
       toast.error("Failed to activate community hub")
     } finally {
@@ -191,7 +191,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       await emergencyOperationsAPI.communityResourceHub.deactivateHub(hubId)
       toast.success("Community hub deactivated")
       loadHubs()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error deactivating hub:", error)
       toast.error("Failed to deactivate hub")
     } finally {

@@ -191,7 +191,7 @@ export function UnifiedAccessibilityProvider({
 
             setIsInitialized(true);
             return migrated;
-          } catch (err) {
+          } catch (err: unknown) {
             logger.warn('Failed to parse legacy settings, falling back:', err);
           }
         }

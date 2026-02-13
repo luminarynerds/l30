@@ -84,7 +84,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
         reopeningDateTime.toISOString()
       )
       setIsCompleted(true)
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to schedule reopening:', err)
     }
   }

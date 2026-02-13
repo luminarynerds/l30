@@ -75,7 +75,7 @@ export default function StaffOperationsStatistics({
       setStats(data)
       setLastRefresh(new Date())
       onRefresh?.()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error fetching statistics:", error)
       toast.error("Failed to load statistics")
       // Set mock data for demonstration

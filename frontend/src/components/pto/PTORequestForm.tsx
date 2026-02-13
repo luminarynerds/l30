@@ -56,7 +56,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
 
     try {
       await onSubmit(formData);
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to submit request');
     }
   };

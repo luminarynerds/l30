@@ -220,7 +220,7 @@ export const MonitoringDashboard: React.FC = () => {
       }
 
       setLoading(false);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error fetching monitoring data:', error);
       setLoading(false);
     } finally {
@@ -255,7 +255,7 @@ export const MonitoringDashboard: React.FC = () => {
         setAcknowledgeNotes('');
         fetchData();
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error acknowledging alert:', error);
     }
   };

@@ -74,7 +74,7 @@ export async function getReadingBalance(): Promise<ReadingBalance> {
   const token = getAccessToken()
   try {
     return await fetchApi<ReadingBalance>('/reading/balance', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -90,7 +90,7 @@ export async function logReading(data: ReadingLogCreateData): Promise<ReadingLog
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -111,7 +111,7 @@ export async function getReadingLogs(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: ReadingLog[]; total: number }>(`/reading/logs${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -124,7 +124,7 @@ export async function getMyReadingStats(): Promise<ReadingStats> {
   const token = getAccessToken()
   try {
     return await fetchApi<ReadingStats>('/reading/my-stats', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -136,7 +136,7 @@ export async function getReadingAchievements(): Promise<ReadingAchievement[]> {
   const token = getAccessToken()
   try {
     return await fetchApi<ReadingAchievement[]>('/reading/achievements', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -149,7 +149,7 @@ export async function getCommunityReadingData(): Promise<CommunityReadingData> {
   const token = getAccessToken()
   try {
     return await fetchApi<CommunityReadingData>('/reading/community', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -168,7 +168,7 @@ export async function getReadingLeaderboard(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<LeaderboardEntry[]>(`/reading/leaderboard${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -200,7 +200,7 @@ export async function verifyReadingCode(code: string): Promise<{ valid: boolean;
   const token = getAccessToken()
   try {
     return await fetchApi<{ valid: boolean; minutes?: number; message: string }>(`/reading/verify/${encodeURIComponent(code)}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -220,7 +220,7 @@ export async function getPendingReadingLogs(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: (ReadingLog & { user_name: string })[]; total: number }>(`/reading/pending${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -236,7 +236,7 @@ export async function reviewReadingLog(logId: number, data: { status: 'approved'
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -262,7 +262,7 @@ export async function getReadingStatistics(): Promise<{
       total_minutes_logged: number
       avg_minutes_per_log: number
     }>('/reading/stats', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }

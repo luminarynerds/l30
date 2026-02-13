@@ -139,7 +139,7 @@ export async function getAgents(
     if (options?.is_active !== undefined) params.set('is_active', String(options.is_active))
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<LibraryAgent[]>(`/library-agents/${queryString}`, ...(token ? { token } : {}))
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch agents')
     }
@@ -150,7 +150,7 @@ export async function getAgents(
 export async function getAgent(agentId: number, token?: string): Promise<LibraryAgent> {
   try {
     return await fetchApi<LibraryAgent>(`/library-agents/${agentId}`, ...(token ? { token } : {}))
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch agent')
     }
@@ -161,7 +161,7 @@ export async function getAgent(agentId: number, token?: string): Promise<Library
 export async function getAgentByName(agentName: string, token?: string): Promise<LibraryAgent> {
   try {
     return await fetchApi<LibraryAgent>(`/library-agents/name/${encodeURIComponent(agentName)}`, ...(token ? { token } : {}))
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch agent')
     }
@@ -176,7 +176,7 @@ export async function createAgent(token: string, data: AgentCreateData): Promise
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create agent')
     }
@@ -195,7 +195,7 @@ export async function updateAgent(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update agent')
     }
@@ -230,7 +230,7 @@ export async function toggleAgentStatus(
         is_active: isActive,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to toggle agent status')
     }
@@ -257,7 +257,7 @@ export async function chatWithAgent(
         ...(context ? { context } : {}),
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send message')
     }
@@ -279,7 +279,7 @@ export async function submitAgentFeedback(
         note,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to submit feedback')
     }
@@ -305,7 +305,7 @@ export async function searchKnowledgeBase(
     if (options?.department) params.set('department', options.department)
     if (options?.limit) params.set('limit', String(options.limit))
     return await fetchApi<KnowledgeBaseEntry[]>(`/library-agents/knowledge/search?${params}`, ...(token ? { token } : {}))
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to search knowledge base')
     }
@@ -323,7 +323,7 @@ export async function createKnowledgeBaseEntry(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create knowledge base entry')
     }
@@ -342,7 +342,7 @@ export async function updateKnowledgeBaseEntry(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update knowledge base entry')
     }
@@ -357,7 +357,7 @@ export async function deleteKnowledgeBaseEntry(token: string, entryId: number): 
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete knowledge base entry')
     }
@@ -370,7 +370,7 @@ export async function deleteKnowledgeBaseEntry(token: string, entryId: number): 
 export async function getAgentStats(token: string): Promise<AgentStats> {
   try {
     return await fetchApi<AgentStats>('/library-agents/admin/stats', ...(token ? { token } : {}))
-  } catch (error) {
+  } catch (error: unknown) {
     // Return default stats if endpoint doesn't exist yet
     if (isApiError(error) && error.status === 404) {
       const agents = await getAgents(token)
@@ -400,7 +400,7 @@ export async function getAgentAnalytics(
     if (options?.days) params.set('days', String(options.days))
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<AgentAnalytics>(`/library-agents/admin/${agentId}/analytics${queryString}`, ...(token ? { token } : {}))
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch agent analytics')
     }
@@ -431,7 +431,7 @@ export async function getConversations(
     if (options?.end_date) params.set('end_date', options.end_date)
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<ConversationListResponse>(`/library-agents/admin/conversations${queryString}`, ...(token ? { token } : {}))
-  } catch (error) {
+  } catch (error: unknown) {
     // Return empty list if endpoint doesn't exist yet
     if (isApiError(error) && error.status === 404) {
       return { conversations: [], total: 0, page: 1, per_page: 20 }
@@ -449,7 +449,7 @@ export async function getConversation(
 ): Promise<AgentConversation> {
   try {
     return await fetchApi<AgentConversation>(`/library-agents/admin/conversations/${conversationId}`, ...(token ? { token } : {}))
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch conversation')
     }

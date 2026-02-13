@@ -50,7 +50,7 @@ export default function StreamingPage() {
     try {
       const data = await getPatronStreamingDashboard(token)
       setDashboard(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to fetch streaming dashboard:', error)
       toast.error('Failed to load streaming data')
     } finally {
@@ -193,7 +193,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
         page_size: 50,
       })
       setResults(response.items)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Search failed:', error)
       toast.error('Search failed. Please try again.')
     } finally {

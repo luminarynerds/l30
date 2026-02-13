@@ -123,7 +123,7 @@ export async function createFine(data: FineCreateRequest): Promise<Fine> {
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Patron or checkout not found')
@@ -146,7 +146,7 @@ export async function waiveFine(fineId: number, data: FineWaiveRequest): Promise
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Fine not found')
@@ -172,7 +172,7 @@ export async function payFine(fineId: number, data: FinePaymentRequest): Promise
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Fine not found')
@@ -201,7 +201,7 @@ export async function makePartialPayment(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Fine not found')
@@ -230,7 +230,7 @@ export async function createPaymentPlan(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Patron not found')
@@ -259,7 +259,7 @@ export async function makePaymentPlanPayment(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('No active payment plan found')

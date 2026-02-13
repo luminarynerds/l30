@@ -485,7 +485,7 @@ export default function LessonViewerPage() {
           data.variants.some((v: LessonVariant) => v.variant_type === preferences.preferred_content_variant)) {
         setActiveVariant(preferences.preferred_content_variant);
       }
-    } catch (err) {
+    } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Unable to load lesson';
       setError(errorMessage);
     } finally {
