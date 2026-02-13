@@ -99,6 +99,7 @@ class NotificationType(str, Enum):
     BUILDING_STAFF_ALERT = "building_staff_alert"
     FIRE_ALERT = "fire_alert"
     MEDICAL_ALERT = "medical_alert"
+    PANIC_ALERT = "panic_alert"
 
     # Review Responses
     REVIEW_RESPONSE = "review_response"
@@ -332,6 +333,16 @@ class DomainTemplateProvider:
             ),
 
             # ==================================================================
+            # EMERGENCY / PANIC ALERTS
+            # ==================================================================
+            NotificationType.PANIC_ALERT: NotificationTemplate(
+                subject="🚨 URGENT: Staff Panic Alert - {alert_number}",
+                body="PANIC ALERT triggered at {location}. Staff member {staff_name} needs immediate assistance. Alert #{alert_number} at {triggered_at}",
+                html_body=DomainTemplateProvider._render_panic_alert_email(),
+                sms_body="🚨 URGENT: Panic alert at {location}. Staff: {staff_name}. Check app NOW. Alert #{alert_number}"
+            ),
+
+            # ==================================================================
             # REVIEW RESPONSES
             # ==================================================================
             NotificationType.REVIEW_RESPONSE: NotificationTemplate(
@@ -433,6 +444,71 @@ class DomainTemplateProvider:
             <div style="background-color: #FFF9F0; padding: 20px; border-radius: 8px; margin: 20px 0;">
                 <h3>{{item_title}}</h3>
                 <p><strong>Expires:</strong> {{expires_at}}</p>
+            </div>
+        </div>
+        """
+
+    @staticmethod
+    def _render_panic_alert_email() -> str:
+        """Render urgent panic alert email with high priority styling."""
+        return f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #FFF5F5;">
+            <div style="background-color: #C0392B; color: white; padding: 20px; text-align: center;">
+                <h1 style="margin: 0; font-size: 28px;">🚨 URGENT PANIC ALERT 🚨</h1>
+            </div>
+
+            <div style="padding: 30px; background-color: white; margin: 20px; border: 3px solid #C0392B; border-radius: 8px;">
+                <h2 style="color: #C0392B; margin-top: 0;">Immediate Response Required</h2>
+
+                <div style="background-color: #FFE6E6; padding: 20px; border-radius: 8px; border-left: 4px solid #C0392B; margin: 20px 0;">
+                    <table style="width: 100%;">
+                        <tr>
+                            <td style="padding: 8px 0; font-weight: bold; color: #C0392B;">Alert Number:</td>
+                            <td style="padding: 8px 0; font-weight: bold;">{{{{alert_number}}}}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; font-weight: bold; color: #C0392B;">Location:</td>
+                            <td style="padding: 8px 0;">{{{{location}}}}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; font-weight: bold; color: #C0392B;">Time:</td>
+                            <td style="padding: 8px 0;">{{{{triggered_at}}}}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; font-weight: bold; color: #C0392B;">Triggered By:</td>
+                            <td style="padding: 8px 0;">{{{{staff_name}}}}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <p style="font-size: 16px; font-weight: bold; color: #C0392B;">
+                    A staff member has activated a panic alert and requires immediate assistance.
+                </p>
+
+                <p style="margin: 20px 0;">
+                    <strong>Action Required:</strong><br>
+                    1. Respond immediately to the location<br>
+                    2. Acknowledge alert in the system<br>
+                    3. Contact building security if needed
+                </p>
+
+                <p style="text-align: center; margin: 30px 0;">
+                    <a href="{{{{alert_url}}}}"
+                       style="background-color: #C0392B; color: white; padding: 15px 40px;
+                              text-decoration: none; border-radius: 5px; display: inline-block;
+                              font-weight: bold; font-size: 16px;">
+                        ACKNOWLEDGE ALERT
+                    </a>
+                </p>
+
+                {{{{situation_notes}}}}
+            </div>
+
+            <div style="padding: 20px; text-align: center; color: #666; font-size: 12px;">
+                <p style="margin: 0;">This is an automated emergency notification.</p>
+                <p style="margin: 5px 0 0 0; font-weight: bold; color: #C0392B;">
+                    DO NOT reply to this email. Take immediate action.
+                </p>
             </div>
         </div>
         """
