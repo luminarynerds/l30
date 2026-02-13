@@ -65,8 +65,8 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
   const positionStyles: Record<string, React.CSSProperties> = {
     'top-left': { top: '1rem', left: '1rem' },
     'top-right': { top: '1rem', right: '1rem' },
-    'bottom-left': { bottom: '1rem', left: '1rem' },
-    'bottom-right': { bottom: '1rem', right: '1rem' },
+    'bottom-left': { bottom: '5rem', left: '1rem' },
+    'bottom-right': { bottom: '5rem', right: '1.5rem' },
   }
 
   const handleMouseDown = async () => {
