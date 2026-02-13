@@ -1,6 +1,5 @@
 """
 Board Audit Log Model for tracking all board governance activities.
-from app.models.mixins import TimestampMixin
 
 This model provides comprehensive audit trails for board operations including:
 - Meeting creation, updates, cancellations
@@ -131,6 +130,7 @@ class BoardAuditLog(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
         index=True
     )
 
@@ -147,6 +147,7 @@ class BoardAuditLog(Base):
     meeting_id = Column(
         Integer,
         ForeignKey("board_meetings.id", ondelete="SET NULL"),
+        nullable=True,
         index=True
     )
 
@@ -168,6 +169,8 @@ class BoardAuditLog(Base):
     # Additional notes
     notes = Column(Text, nullable=True)
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
     # Relationships
     user = relationship(

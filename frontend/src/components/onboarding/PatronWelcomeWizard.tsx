@@ -127,7 +127,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
   const isOpen = controlledIsOpen !== undefined ? controlledIsOpen : (showWelcomeWizard && !welcomeWizardCompleted);
 
   const totalSteps = WIZARD_STEPS.length;
-  const step = WIZARD_STEPS[currentStep];
+  const step = WIZARD_STEPS[currentStep]!;
   const isFirstStep = currentStep === 0;
   const isLastStep = currentStep === totalSteps - 1;
 
@@ -293,7 +293,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
                 )}
                 role="tab"
                 aria-selected={index === currentStep}
-                aria-label={`Go to step ${index + 1}: ${WIZARD_STEPS[index].title}`}
+                aria-label={`Go to step ${index + 1}: ${WIZARD_STEPS[index]!.title}`}
               />
             ))}
           </div>

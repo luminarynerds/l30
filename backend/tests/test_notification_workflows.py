@@ -47,7 +47,7 @@ class TestOverdueReminders:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that 1-day-before-due reminder is sent"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         now = datetime.now(timezone.utc)
         # Item due tomorrow
@@ -75,7 +75,7 @@ class TestOverdueReminders:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that 3-day-before-due reminder is sent"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         now = datetime.now(timezone.utc)
         # Item due in 3 days
@@ -101,7 +101,7 @@ class TestOverdueReminders:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that overdue items get different treatment (not reminder)"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         now = datetime.now(timezone.utc)
         # Item already overdue
@@ -127,7 +127,7 @@ class TestOverdueReminders:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that reminder includes key details"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         now = datetime.now(timezone.utc)
         checkout = Checkout(
@@ -158,7 +158,7 @@ class TestHoldNotifications:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that hold ready notification is sent"""
-        from app.services.scheduler_service import send_hold_ready_notifications
+        from app.services.schedulers import send_hold_ready_notifications
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -187,7 +187,7 @@ class TestHoldNotifications:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that hold expiration warning is sent"""
-        from app.services.scheduler_service import send_hold_expiration_warnings
+        from app.services.schedulers import send_hold_expiration_warnings
 
         now = datetime.now(timezone.utc)
         # Hold expiring in 2 days
@@ -215,7 +215,7 @@ class TestHoldNotifications:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that hold notification includes pickup deadline"""
-        from app.services.scheduler_service import send_hold_ready_notifications
+        from app.services.schedulers import send_hold_ready_notifications
 
         now = datetime.now(timezone.utc)
         expires_at = now + timedelta(days=7)
@@ -246,7 +246,7 @@ class TestHoldNotifications:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that already-notified holds don't get duplicate notifications"""
-        from app.services.scheduler_service import send_hold_ready_notifications
+        from app.services.schedulers import send_hold_ready_notifications
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -277,7 +277,7 @@ class TestFineNotifications:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that notification is sent when fine accrues"""
-        from app.services.scheduler_service import notify_new_fines
+        from app.services.schedulers import notify_new_fines
 
         now = datetime.now(timezone.utc)
 
@@ -304,7 +304,7 @@ class TestFineNotifications:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that fine notification includes amount and reason"""
-        from app.services.scheduler_service import notify_new_fines
+        from app.services.schedulers import notify_new_fines
 
         now = datetime.now(timezone.utc)
 
@@ -332,7 +332,7 @@ class TestFineNotifications:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that payment confirmation is sent"""
-        from app.services.scheduler_service import send_payment_confirmations
+        from app.services.schedulers import send_payment_confirmations
 
         now = datetime.now(timezone.utc)
 
@@ -363,7 +363,7 @@ class TestNotificationPreferences:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that opt-out users don't receive notifications"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         # Mark patron as opted out (implementation dependent)
         # This assumes a notification preference flag exists
@@ -397,7 +397,7 @@ class TestNotificationPreferences:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that notifications are batched for efficiency"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         now = datetime.now(timezone.utc)
 
@@ -449,7 +449,7 @@ class TestEmailFailureHandling:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that email failure doesn't crash notification job"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         now = datetime.now(timezone.utc)
 
@@ -477,7 +477,7 @@ class TestEmailFailureHandling:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that failed notifications are retried"""
-        from app.services.scheduler_service import retry_failed_notifications
+        from app.services.schedulers import retry_failed_notifications
 
         now = datetime.now(timezone.utc)
 
@@ -501,7 +501,7 @@ class TestEmailFailureHandling:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that invalid email addresses are skipped"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         # Create patron with invalid email
         patron = User(
@@ -543,7 +543,7 @@ class TestNotificationTemplating:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that email templates are personalized with patron name"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         now = datetime.now(timezone.utc)
 
@@ -571,7 +571,7 @@ class TestNotificationTemplating:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that renewal link is included in reminder"""
-        from app.services.scheduler_service import send_overdue_reminders
+        from app.services.schedulers import send_overdue_reminders
 
         now = datetime.now(timezone.utc)
 
@@ -598,7 +598,7 @@ class TestNotificationTemplating:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that payment link is included in fine notification"""
-        from app.services.scheduler_service import notify_new_fines
+        from app.services.schedulers import notify_new_fines
 
         now = datetime.now(timezone.utc)
 
@@ -629,7 +629,7 @@ class TestSecurityNotifications:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test notification on failed login attempts"""
-        from app.services.scheduler_service import notify_security_events
+        from app.services.schedulers import notify_security_events
 
         # Simulate failed login
         test_patron.failed_login_attempts = 3
@@ -644,7 +644,7 @@ class TestSecurityNotifications:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that password reset email includes valid link"""
-        from app.services.scheduler_service import send_password_reset_email
+        from app.services.schedulers import send_password_reset_email
 
         test_patron.reset_token = "test-token-123"
         test_patron.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=1)

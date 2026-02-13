@@ -40,7 +40,7 @@ class TestChildToAdultTransitionBasics:
     @pytest.mark.asyncio
     async def test_transition_user_at_18(self, test_db: AsyncSession):
         """Test that a CHILD user who turned 18 gets transitioned to PATRON"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         # Create a child user who turned 18 today
         today = date.today()
@@ -73,7 +73,7 @@ class TestChildToAdultTransitionBasics:
     @pytest.mark.asyncio
     async def test_no_transition_user_under_18(self, test_db: AsyncSession):
         """Test that a CHILD user under 18 is not transitioned"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         # Create a child user who is 17
         today = date.today()
@@ -106,7 +106,7 @@ class TestChildToAdultTransitionBasics:
     @pytest.mark.asyncio
     async def test_transition_user_already_over_18(self, test_db: AsyncSession):
         """Test that a CHILD user who is 19 gets transitioned (catch-up)"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         # Create a child user who is 19 (missed previous transitions)
         today = date.today()
@@ -141,7 +141,7 @@ class TestParentalConsentClearing:
     @pytest.mark.asyncio
     async def test_parental_consent_fields_cleared(self, test_db: AsyncSession):
         """Test that all parental consent fields are cleared on transition"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         today = date.today()
         birth_date = date(today.year - 18, today.month, today.day)
@@ -187,7 +187,7 @@ class TestReadingMinutesHandling:
     @pytest.mark.asyncio
     async def test_reading_minutes_forgiven_by_default(self, test_db: AsyncSession):
         """Test that reading minutes are forgiven on transition (default behavior)"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         today = date.today()
         birth_date = date(today.year - 18, today.month, today.day)
@@ -222,7 +222,7 @@ class TestReadingMinutesHandling:
     @pytest.mark.asyncio
     async def test_reading_minutes_kept_when_configured(self, test_db: AsyncSession):
         """Test that reading minutes are kept when configured not to forgive"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         # Create system settings with forgive_reading_minutes=False
         library_system = LibrarySystem(
@@ -279,7 +279,7 @@ class TestAuditLogging:
     @pytest.mark.asyncio
     async def test_audit_log_created(self, test_db: AsyncSession):
         """Test that an audit log entry is created for each transition"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         today = date.today()
         birth_date = date(today.year - 18, today.month, today.day)
@@ -326,7 +326,7 @@ class TestNotifications:
     @pytest.mark.asyncio
     async def test_notification_sent_to_transitioned_user(self, test_db: AsyncSession):
         """Test that notification is sent to the transitioned user"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         today = date.today()
         birth_date = date(today.year - 18, today.month, today.day)
@@ -357,7 +357,7 @@ class TestNotifications:
     @pytest.mark.asyncio
     async def test_notification_sent_to_parent(self, test_db: AsyncSession):
         """Test that notification is sent to parent/guardian"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         today = date.today()
         birth_date = date(today.year - 18, today.month, today.day)
@@ -407,7 +407,7 @@ class TestConfigurableTransitionAge:
     @pytest.mark.asyncio
     async def test_custom_transition_age(self, test_db: AsyncSession):
         """Test transition with custom age threshold (e.g., 21)"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         # Create system settings with age threshold of 21
         library_system = LibrarySystem(
@@ -478,7 +478,7 @@ class TestDisabledTransitions:
     @pytest.mark.asyncio
     async def test_no_transitions_when_disabled(self, test_db: AsyncSession):
         """Test that no transitions occur when auto_transition_enabled=False"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         # Create system settings with transitions disabled
         library_system = LibrarySystem(
@@ -528,7 +528,7 @@ class TestEdgeCases:
     @pytest.mark.asyncio
     async def test_no_transition_without_date_of_birth(self, test_db: AsyncSession):
         """Test that users without date_of_birth are not transitioned"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         child = User(
             email="no_dob@test.com",
@@ -554,7 +554,7 @@ class TestEdgeCases:
     @pytest.mark.asyncio
     async def test_no_transition_for_inactive_users(self, test_db: AsyncSession):
         """Test that inactive users are not transitioned"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         today = date.today()
         child = User(
@@ -581,7 +581,7 @@ class TestEdgeCases:
     @pytest.mark.asyncio
     async def test_patron_type_updated(self, test_db: AsyncSession):
         """Test that patron_type is updated from 'child' to 'adult'"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         today = date.today()
         child = User(
@@ -613,7 +613,7 @@ class TestIdempotency:
     @pytest.mark.asyncio
     async def test_running_job_twice_no_double_processing(self, test_db: AsyncSession):
         """Test that running transition twice doesn't create duplicate audit logs"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         today = date.today()
         child = User(
@@ -665,7 +665,7 @@ class TestLogging:
     @pytest.mark.asyncio
     async def test_job_logs_summary_metrics(self, test_db: AsyncSession):
         """Test that job logs summary metrics on completion"""
-        from app.services.scheduler_service import process_child_to_adult_transitions
+        from app.services.schedulers import process_child_to_adult_transitions
 
         today = date.today()
         for i in range(3):

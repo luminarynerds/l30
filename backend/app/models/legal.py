@@ -178,6 +178,7 @@ class LegalTopic(Base):
     # Hierarchy (SET NULL: preserve topic hierarchy even if parent topic deleted)
     parent_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
+        nullable=True
     )
     display_order = Column(Integer, default=0)
 
@@ -205,13 +206,22 @@ class LegalTopic(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Relationships
+    # Self-referential relationship with lazy loading to prevent circular reference GC issues
     parent = relationship(
-        "LegalTopic", remote_side="LegalTopic.id", back_populates="children"
+        "LegalTopic",
+        remote_side="LegalTopic.id",
+        back_populates="children",
+        lazy="select"
     )
-    children = relationship("LegalTopic", back_populates="parent")
+    children = relationship(
+        "LegalTopic",
+        back_populates="parent",
+        lazy="select"
+    )
     created_by = relationship("User", foreign_keys=[created_by_id])
     forms = relationship("LegalForm", back_populates="topic")
     guides = relationship("LegalGuide", back_populates="topic")
@@ -238,6 +248,7 @@ class LegalForm(Base):
     # Classification
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
+        nullable=True
     )
     category = Column(String(100))  # High-level category
     subcategory = Column(String(100))  # More specific category
@@ -264,6 +275,7 @@ class LegalForm(Base):
     filing_fee = Column(Float)  # Filing fee in dollars
     fee_waiver_form_id = Column(
         Integer, ForeignKey("legal_forms.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Difficulty and requirements
@@ -297,6 +309,7 @@ class LegalForm(Base):
     )
     superseded_by_id = Column(
         Integer, ForeignKey("legal_forms.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Related forms - stored as JSON array of form IDs
@@ -319,10 +332,12 @@ class LegalForm(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     last_reviewed_at = Column(DateTime(timezone=True))
     last_reviewed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Relationships
@@ -357,6 +372,7 @@ class LegalFormPacket(Base):
     # Classification
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Description
@@ -400,6 +416,7 @@ class LegalFormPacket(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Relationships
@@ -420,9 +437,11 @@ class LegalFormPacketItem(Base):
 
     packet_id = Column(
         Integer, ForeignKey("legal_form_packets.id", ondelete="CASCADE"),
+        nullable=False
     )
     form_id = Column(
         Integer, ForeignKey("legal_forms.id", ondelete="CASCADE"),
+        nullable=False
     )
 
     # Order within packet
@@ -460,6 +479,7 @@ class LegalGuide(Base):
     # Classification
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Content
@@ -523,10 +543,12 @@ class LegalGuide(Base):
     published_at = Column(DateTime(timezone=True))
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     last_reviewed_at = Column(DateTime(timezone=True))
     last_reviewed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Relationships
@@ -552,6 +574,7 @@ class LegalServiceProvider(Base):
     # Type
     provider_type = Column(
         SQLEnum(ProviderType, name="providertype", create_type=False),
+        nullable=False
     )
 
     # Description
@@ -614,6 +637,7 @@ class LegalServiceProvider(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Relationships
@@ -637,12 +661,14 @@ class LegalClinic(Base):
     # Topic/focus
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
+        nullable=True
     )
     description = Column(Text)
 
     # Provider
     provider_id = Column(
         Integer, ForeignKey("legal_service_providers.id", ondelete="SET NULL"),
+        nullable=True, index=True
     )
 
     # Scheduling
@@ -709,6 +735,7 @@ class LegalClinic(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Relationships
@@ -729,11 +756,13 @@ class LegalClinicRegistration(Base):
 
     clinic_id = Column(
         Integer, ForeignKey("legal_clinics.id", ondelete="CASCADE"),
+        nullable=False
     )
 
     # Patron info (can be anonymous)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True, index=True
     )
 
     # Contact info (for non-patron or preferred contact)
@@ -806,6 +835,7 @@ class CourtLocation(Base):
     # Type
     court_type = Column(
         SQLEnum(CourtType, name="courttype", create_type=False),
+        nullable=False
     )
 
     # Jurisdiction
@@ -879,6 +909,7 @@ class CourtLocation(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Relationships
@@ -901,14 +932,17 @@ class FormCompletionSession(Base):
     # Optional patron link (NULL for anonymous)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True, index=True
     )
 
     # Form being completed
     form_id = Column(
         Integer, ForeignKey("legal_forms.id", ondelete="SET NULL"),
+        nullable=True
     )
     packet_id = Column(
         Integer, ForeignKey("legal_form_packets.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Mode
@@ -963,6 +997,7 @@ class FormFinderWizardSession(Base):
     # Optional patron link
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Status
@@ -1143,11 +1178,13 @@ class DeadlineRule(Base):
     # Deadline type
     deadline_type = Column(
         SQLEnum(DeadlineType, name="deadlinetype", create_type=False),
+        nullable=False
     )
 
     # Related topic
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Jurisdiction
@@ -1193,11 +1230,13 @@ class DeadlineCalculation(Base):
     session_token = Column(String(64), index=True)
     patron_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Rule used
     rule_id = Column(
         Integer, ForeignKey("deadline_rules.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Calculation inputs
@@ -1317,12 +1356,14 @@ class EmergencyResource(Base):
     # Type
     resource_type = Column(
         SQLEnum(EmergencyResourceType, name="emergencyresourcetype", create_type=False),
+        nullable=False
     )
 
     # Related situation/topic
     situation = Column(String(100))  # domestic_violence, immigration, etc.
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Contact
@@ -1388,6 +1429,7 @@ class FeeWaiverEligibility(Base):
     # Fee waiver form
     form_id = Column(
         Integer, ForeignKey("legal_forms.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # Partial waiver info
@@ -1477,6 +1519,7 @@ class LegalContentFeedback(Base):
     # Feedback type
     feedback_type = Column(
         SQLEnum(FeedbackType, name="feedbacktype", create_type=False),
+        nullable=False
     )
 
     # Was it helpful?
@@ -1500,6 +1543,7 @@ class LegalContentFeedback(Base):
     staff_notes = Column(Text)
     staff_reviewed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     staff_reviewed_at = Column(DateTime(timezone=True))
 
@@ -1543,6 +1587,7 @@ class LegalContentAuditLog(Base):
     # Who (SET NULL: preserve audit log history)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
 
     # When
@@ -1564,6 +1609,7 @@ class LegalFormLinkCheck(Base):
 
     form_id = Column(
         Integer, ForeignKey("legal_forms.id", ondelete="CASCADE"),
+        nullable=False
     )
 
     # Which link
@@ -1704,14 +1750,17 @@ class LegalCatalogLink(Base):
     # Legal resource
     topic_id = Column(
         Integer, ForeignKey("legal_topics.id", ondelete="CASCADE"),
+        nullable=True
     )
     guide_id = Column(
         Integer, ForeignKey("legal_guides.id", ondelete="CASCADE"),
+        nullable=True
     )
 
     # Catalog item
     catalog_item_id = Column(
         Integer, ForeignKey("catalog_items.id", ondelete="CASCADE"),
+        nullable=False
     )
 
     # Relevance/display
@@ -1732,4 +1781,83 @@ class LegalCatalogLink(Base):
     __table_args__ = (
         Index("ix_legal_catalog_topic", "topic_id"),
         Index("ix_legal_catalog_guide", "guide_id"),
+    )
+
+
+# ============================================================================
+# Scenario-Based Collections (Phase 1 Expansion)
+# ============================================================================
+
+class LegalCollection(Base):
+    """Scenario-based curated journey bundles for legal self-help.
+
+    Collections combine related forms, guides, clinics, and providers
+    into a guided path for specific legal situations (e.g., "Facing Eviction").
+    """
+    __tablename__ = "legal_collections"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Collection identification
+    title = Column(String(300), nullable=False, index=True)
+    slug = Column(String(150), nullable=False, unique=True, index=True)
+    description = Column(Text, nullable=False)
+
+    # Situation categorization
+    situation = Column(String(100), nullable=False, index=True)  # "eviction", "immigration", etc.
+
+    # Resource relationships (stored as JSONB arrays of IDs)
+    guide_ids = Column(JSONB, default=list)
+    form_ids = Column(JSONB, default=list)
+    clinic_ids = Column(JSONB, default=list)
+    provider_ids = Column(JSONB, default=list)
+    glossary_term_ids = Column(JSONB, default=list)
+
+    # Journey metadata
+    estimated_time_minutes = Column(Integer)
+    complexity_level = Column(String(50))  # "beginner", "intermediate", "advanced"
+    success_outcomes = Column(JSONB, default=list)  # What user should accomplish
+    reading_level = Column(String(50), default="college")  # Reading level of content
+
+    # Cost information (Librarian recommendation - Priority 1)
+    estimated_cost_min = Column(Integer, default=0)  # Min cost in dollars
+    estimated_cost_max = Column(Integer)  # Max cost in dollars (null = no cost)
+    cost_description = Column(String(255))  # e.g., "Court filing fee only"
+    fee_waiver_available = Column(Boolean, default=True)  # Can costs be waived?
+
+    # Content fields
+    step_by_step_summary = Column(JSONB, default=list)  # Array of step summaries
+    icon = Column(String(50))  # Icon identifier (e.g., "home", "briefcase")
+    color_code = Column(String(20))  # CSS color class
+
+    # Accessibility
+    available_languages = Column(JSONB, default=list)
+
+    # Statistics
+    view_count = Column(Integer, default=0)
+    click_through_count = Column(Integer, default=0)
+    completion_count = Column(Integer, default=0)
+    helpful_count = Column(Integer, default=0)
+    unhelpful_count = Column(Integer, default=0)
+
+    # Resource details (Librarian recommendation - Priority 1)
+    resource_details = Column(JSONB, default=list)  # Detailed list of what's inside
+
+    # Trust & maintenance (Librarian recommendation - Priority 1)
+    last_reviewed_date = Column(DateTime(timezone=True))  # When content was last verified
+
+    # Status & publishing
+    is_published = Column(Boolean, default=False, nullable=False)
+    is_featured = Column(Boolean, default=False, nullable=False)
+    display_order = Column(Integer, default=0)
+
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    __table_args__ = (
+        Index("ix_legal_collection_situation", "situation"),
+        Index("ix_legal_collection_featured", "is_featured", "display_order"),
+        Index("ix_legal_collection_published", "is_published"),
     )

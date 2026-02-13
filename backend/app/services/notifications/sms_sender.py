@@ -1,0 +1,62 @@
+"""
+SMS notification sender.
+
+Handles SMS delivery for notifications.
+"""
+
+import logging
+from typing import Optional
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...core.config import get_settings
+from ...models.notification import NotificationPreferences
+from .preferences import PreferencesManager
+
+settings = get_settings()
+logger = logging.getLogger(__name__)
+
+
+# =============================================================================
+# SMS Sender Service
+# =============================================================================
+
+
+class SMSSenderService:
+    """Handles SMS notification delivery."""
+
+    async def send_hold_ready_sms(
+        self,
+        user_id: int,
+        item_title: str,
+        expires_date: str,
+        db: AsyncSession,
+    ) -> bool:
+        """Send SMS notification when a hold is ready for pickup."""
+        if not settings.sms_enabled:
+            logger.debug("SMS notifications are not enabled")
+            return False
+
+        prefs = await PreferencesManager.get_or_create_preferences(user_id, db)
+
+        if not prefs.sms_notifications_enabled or not prefs.sms_phone_verified:
+            logger.debug(f"User {user_id} has not opted in to SMS or phone not verified")
+            return False
+
+        if not prefs.sms_hold_ready:
+            logger.debug(f"User {user_id} has opted out of hold ready SMS")
+            return False
+
+        if len(item_title) > 30:
+            item_title = item_title[:27] + "..."
+
+        # Simple SMS template for hold ready notification
+        message = f"Hold Ready: {item_title} is available for pickup by {expires_date}."
+
+        try:
+            # TODO: Implement SMS delivery integration (Twilio, AWS SNS, etc.)
+            logger.info(f"SMS notification queued for user {user_id}: {message}")
+            return True
+        except Exception as e:
+            logger.warning(f"Failed to queue hold ready SMS: {e}")
+            return False

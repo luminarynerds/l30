@@ -17,18 +17,19 @@ import {
   Moon,
   Check,
   RotateCcw,
-  ChevronDown,
   ChevronUp,
   Info,
+  type LucideIcon,
 } from 'lucide-react';
 import { useAccessibility } from '../hooks/useAccessibility';
 import {
   ACCESSIBILITY_PRESETS,
   type AccessibilityPreset,
 } from '../config/presets.config';
+import type { AccessibilitySettings } from '../types/accessibility.types';
 
 // Icon mapping
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+const ICON_MAP: Record<string, LucideIcon> = {
   Focus,
   BookOpen,
   Heart,
@@ -82,7 +83,7 @@ interface PresetCardProps {
 function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
   const [showDetails, setShowDetails] = useState(false);
   const Icon = ICON_MAP[preset.icon] || Focus;
-  const colors = COLOR_MAP[preset.color] || COLOR_MAP.blue;
+  const colors = (COLOR_MAP[preset.color] || COLOR_MAP.blue)!;
 
   return (
     <div
@@ -180,7 +181,7 @@ export function AccessibilityPresetSelector({
   variant = 'grid',
   className = '',
 }: AccessibilityPresetSelectorProps) {
-  const { settings, updateSetting, resetSettings } = useAccessibility();
+  const { updateSetting, resetSettings } = useAccessibility();
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -189,7 +190,7 @@ export function AccessibilityPresetSelector({
     (preset: AccessibilityPreset) => {
       // Apply each setting from the preset
       Object.entries(preset.settings).forEach(([key, value]) => {
-        updateSetting(key as unknown, value as unknown);
+        updateSetting(key as keyof AccessibilitySettings, value);
       });
 
       setActivePresetId(preset.id);

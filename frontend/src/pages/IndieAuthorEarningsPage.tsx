@@ -29,13 +29,12 @@ import { useAuth } from '@/contexts/AuthContext'
 // } from '@/services/indie-api'
 
 // Stub types for now
-type AuthorEarningsSummary = any
 type EarningsByEbook = any
 type RoyaltyTransaction = any
 
-const getAuthorEarnings = () => Promise.resolve(null)
-const getEarningsByEbook = () => Promise.resolve(null)
-const getAuthorTransactions = () => Promise.resolve(null)
+const getAuthorEarnings = (): Promise<any> => Promise.resolve(null)
+const getEarningsByEbook = (): Promise<any> => Promise.resolve(null)
+const getAuthorTransactions = (_limit: number, _offset: number): Promise<any> => Promise.resolve(null)
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200',
@@ -271,7 +270,7 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
                 </div>
               ) : earningsByEbook.length > 0 ? (
                 <div className="grid grid-cols-1 gap-3 max-h-96 overflow-y-auto">
-                  {earningsByEbook.map((ebook) => (
+                  {earningsByEbook.map((ebook: EarningsByEbook) => (
                     <EarningsByBookCard key={ebook.ebook_id} ebook={ebook} />
                   ))}
                 </div>
@@ -351,7 +350,7 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
                     </tr>
                   </thead>
                   <tbody>
-                    {transactions.map((transaction) => (
+                    {transactions.map((transaction: RoyaltyTransaction) => (
                       <TransactionRow key={transaction.id} transaction={transaction} />
                     ))}
                   </tbody>

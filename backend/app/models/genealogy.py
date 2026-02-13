@@ -79,7 +79,9 @@ class GenealogyInquiry(Base):
     responded_by = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     responded_at = Column(DateTime(timezone=True), nullable=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])
@@ -122,8 +124,8 @@ class GenealogyTrainingCourse(Base):
     max_enrollment = Column(Integer, nullable=True)
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     enrollments = relationship("CourseEnrollment", back_populates="course")
@@ -151,7 +153,7 @@ class CourseEnrollment(Base):
     completion_percentage = Column(Integer, default=0)
 
     # Timestamps
-    enrolled_at = Column(DateTime(timezone=True))
+    enrolled_at = Column(DateTime(timezone=True), server_default=func.now())
     attended_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -217,9 +219,9 @@ class CommunityArchiveSubmission(Base):
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now(), index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     published_at = Column(DateTime(timezone=True), nullable=True)
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])

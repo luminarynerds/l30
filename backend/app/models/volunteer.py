@@ -1,6 +1,5 @@
 """
 Comprehensive Volunteer Management System Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Volunteer application and onboarding
@@ -203,6 +202,9 @@ class Volunteer(Base):
         nullable=True
     )
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
     approved_by = relationship("User", foreign_keys=[approved_by_id])
@@ -263,6 +265,9 @@ class VolunteerApplication(Base):
     review_notes = Column(Text, nullable=True)
     denial_reason = Column(Text, nullable=True)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="volunteer_applications")
     reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
@@ -298,6 +303,8 @@ class VolunteerReference(Base):
     invited_at = Column(DateTime(timezone=True), nullable=True)
     responded_at = Column(DateTime(timezone=True), nullable=True)
     response_content = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     application = relationship("VolunteerApplication", back_populates="volunteer_references")
@@ -348,6 +355,9 @@ class BackgroundCheck(Base):
     approved_at = Column(DateTime(timezone=True), nullable=True)
     approval_notes = Column(Text, nullable=True)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     volunteer = relationship("Volunteer", backref="background_checks")
     approved_by = relationship("User")
@@ -371,7 +381,8 @@ class TrainingType(Base):
     description = Column(Text, nullable=True)
     required_for_roles = Column(ARRAY(String), default=[], nullable=False)
     duration_hours = Column(Float, nullable=False)
-    recurrence_months = Column(Integer, nullable=True)  # NULL = one-time training, server_default=func.now())
+    recurrence_months = Column(Integer, nullable=True)  # NULL = one-time training
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     training_records = relationship("TrainingRecord", backref="training_type")
@@ -399,7 +410,7 @@ class TrainingRecord(Base):
     )
 
     # Dates
-    assigned_at = Column(DateTime(timezone=True))
+    assigned_at = Column(DateTime(timezone=True), server_default=func.now())
     started_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
     due_at = Column(DateTime(timezone=True), nullable=True)
@@ -416,6 +427,9 @@ class TrainingRecord(Base):
     # Renewal
     renewal_required = Column(Boolean, default=False)
     last_renewal_date = Column(Date, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     volunteer = relationship("Volunteer", backref="training_records")
@@ -468,6 +482,9 @@ class AvailabilityPreference(Base):
     prefers_recurring_shifts = Column(Boolean, default=True)
     prefers_flexible_shifts = Column(Boolean, default=False)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     volunteer = relationship("Volunteer", backref="availability_preference")
 
@@ -519,6 +536,9 @@ class VolunteerShift(Base):
     notes = Column(Text, nullable=True)
     cancelled = Column(Boolean, default=False)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     created_by = relationship("User")
     signups = relationship("ShiftSignup", back_populates="shift", cascade="all, delete-orphan")
@@ -551,7 +571,7 @@ class ShiftSignup(Base):
     )
 
     # Signup timing
-    signed_up_at = Column(DateTime(timezone=True))
+    signed_up_at = Column(DateTime(timezone=True), server_default=func.now())
     confirmed_at = Column(DateTime(timezone=True), nullable=True)
     cancelled_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -564,6 +584,9 @@ class ShiftSignup(Base):
     # Notes
     cancellation_reason = Column(Text, nullable=True)
     staff_notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     shift = relationship("VolunteerShift", back_populates="signups")
@@ -595,6 +618,8 @@ class VolunteerSkill(Base):
     years_of_experience = Column(Float, nullable=True)
     description = Column(Text, nullable=True)
     verified = Column(Boolean, default=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     volunteer = relationship("Volunteer", backref="skills")
@@ -628,6 +653,9 @@ class SkillOpportunity(Base):
 
     active = Column(Boolean, default=True)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     skill_matches = relationship("SkillMatch", back_populates="opportunity")
 
@@ -654,6 +682,8 @@ class SkillMatch(Base):
     # Interest
     interested = Column(Boolean, default=False)
     interested_at = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     volunteer = relationship("Volunteer", backref="skill_matches")
@@ -707,6 +737,9 @@ class GeneralVolunteerHourLog(Base):
     verification_notes = Column(Text, nullable=True)
     rejected_reason = Column(Text, nullable=True)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     volunteer = relationship("Volunteer", backref="hour_logs")
     shift_signup = relationship("ShiftSignup", backref="hour_logs")
@@ -748,6 +781,8 @@ class VolunteerMilestone(Base):
     public_recognition = Column(Boolean, default=False)
     featured_on_social_media = Column(Boolean, default=False)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
     # Relationships
     volunteer = relationship("Volunteer", backref="milestones")
 
@@ -784,6 +819,8 @@ class RecognitionAward(Base):
     presentation_details = Column(Text, nullable=True)
     public_announcement = Column(Boolean, default=False)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
     # Relationships
     volunteer = relationship("Volunteer", backref="recognition_awards")
     awarded_by = relationship("User")
@@ -816,7 +853,7 @@ class VolunteerCommunication(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
-    sent_at = Column(DateTime(timezone=True))
+    sent_at = Column(DateTime(timezone=True), server_default=func.now())
     read_at = Column(DateTime(timezone=True), nullable=True)
 
     # Category
@@ -826,6 +863,8 @@ class VolunteerCommunication(Base):
     response_required = Column(Boolean, default=False)
     responded_at = Column(DateTime(timezone=True), nullable=True)
     response_content = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     volunteer = relationship("Volunteer", backref="communications")
@@ -870,7 +909,7 @@ class ReferenceLetter(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
-    generated_at = Column(DateTime(timezone=True))
+    generated_at = Column(DateTime(timezone=True), server_default=func.now())
     approved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -880,6 +919,8 @@ class ReferenceLetter(Base):
     # Delivery
     shared_with_volunteer_at = Column(DateTime(timezone=True), nullable=True)
     sent_to_recipient_at = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     volunteer = relationship("Volunteer", backref="reference_letters")
@@ -918,7 +959,7 @@ class AppreciationRecord(Base):
     occasion_date = Column(Date, nullable=True)
 
     # Recognition
-    given_at = Column(DateTime(timezone=True))
+    given_at = Column(DateTime(timezone=True), server_default=func.now())
     given_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -930,6 +971,8 @@ class AppreciationRecord(Base):
     gift_description = Column(Text, nullable=True)
     certificate_title = Column(String(255), nullable=True)
     badge_name = Column(String(255), nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     volunteer = relationship("Volunteer", backref="appreciation_records")

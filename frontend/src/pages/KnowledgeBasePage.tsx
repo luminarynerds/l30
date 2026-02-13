@@ -60,9 +60,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
   const { data: entriesData, isLoading: loadingEntries } = useQuery({
     queryKey: ['knowledge-base', 'entries', page, searchQuery, categoryFilter, typeFilter],
     queryFn: () => getKnowledgeBaseEntries({
-      q: searchQuery || undefined,
-      category: categoryFilter || undefined,
-      entry_type: typeFilter || undefined,
+      ...(searchQuery ? { q: searchQuery } : {}),
+      ...(categoryFilter ? { category: categoryFilter } : {}),
+      ...(typeFilter ? { entry_type: typeFilter } : {}),
       page,
       per_page: 12,
     }),
@@ -71,7 +71,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
   const { data: faqsData, isLoading: loadingFaqs } = useQuery({
     queryKey: ['knowledge-base', 'faqs', categoryFilter],
-    queryFn: () => getFAQs({ category: categoryFilter || undefined }),
+    queryFn: () => getFAQs({ ...(categoryFilter ? { category: categoryFilter } : {}),}),
     enabled: activeTab === 'faqs',
   })
 

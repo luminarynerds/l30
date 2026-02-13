@@ -1,10 +1,9 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffShell } from "../components/shells"
 import {
   Loader2,
-  RefreshCw,
   BarChart3,
   TrendingUp,
   DollarSign,
@@ -21,7 +20,6 @@ import {
   AlertTriangle,
   CheckCircle,
   CreditCard,
-  Banknote,
   FileText,
   ArrowUpRight,
   ArrowDownRight,
@@ -48,8 +46,6 @@ import {
 } from "recharts"
 import {
   AccessibleChartWrapper,
-  formatCurrency as formatCurrencyAccessible,
-  formatPercent,
   formatDateValue,
 } from "../components/charts/AccessibleChartWrapper"
 import { useChartColors, useChartTooltipStyle, getColor } from "../hooks/useChartColors"
@@ -256,7 +252,7 @@ function CirculationTab({
         <AccessibleChartWrapper
           title="Circulation Trends"
           description="Daily checkouts and returns over the selected period"
-          data={data.trends}
+          data={data.trends as unknown as Record<string, unknown>[]}
           columns={[
             { key: "date", label: "Date", format: formatDateValue },
             { key: "checkouts", label: "Checkouts" },
@@ -310,7 +306,7 @@ function CirculationTab({
         <AccessibleChartWrapper
           title="Activity by Day of Week"
           description="Average checkouts and returns grouped by day of week"
-          data={data.byDayOfWeek}
+          data={data.byDayOfWeek as unknown as Record<string, unknown>[]}
           columns={[
             { key: "day", label: "Day" },
             { key: "checkouts", label: "Checkouts" },
@@ -445,7 +441,7 @@ function PopularItemsTab({
           <AccessibleChartWrapper
             title="Items by Category"
             description="Distribution of popular items across categories"
-            data={data.byCategory}
+            data={data.byCategory as unknown as Record<string, unknown>[]}
             columns={[
               { key: "category", label: "Category" },
               { key: "count", label: "Count" },
@@ -462,7 +458,7 @@ function PopularItemsTab({
                   outerRadius={100}
                   dataKey="count"
                   nameKey="category"
-                  label={(entry) => entry.category}
+                  label={((entry: { category: string }) => entry.category) as any}
                 >
                   {data.byCategory.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={getColor(chartColors.primary, index)} />
@@ -641,7 +637,7 @@ function FinesTab({
               <YAxis stroke={chartColors.axis} fontSize={12} tickFormatter={(v) => `$${v}`} />
               <Tooltip
                 labelFormatter={(value) => formatShortDate(value as string)}
-                formatter={(value: number) => formatCurrency(value)}
+                formatter={(value) => formatCurrency(value as number)}
                 contentStyle={tooltipStyle}
               />
               <Legend />
@@ -676,7 +672,7 @@ function FinesTab({
                 <XAxis type="number" stroke={chartColors.axis} fontSize={12} tickFormatter={(v) => `$${v}`} />
                 <YAxis type="category" dataKey="bracket" stroke={chartColors.axis} fontSize={12} width={80} />
                 <Tooltip
-                  formatter={(value: number) => formatCurrency(value)}
+                  formatter={(value) => formatCurrency(value as number)}
                   contentStyle={tooltipStyle}
                 />
                 <Bar dataKey="amount" fill={chartColors.primary[0]} radius={[0, 4, 4, 0]} />
@@ -704,7 +700,7 @@ function FinesTab({
                   outerRadius={90}
                   dataKey="amount"
                   nameKey="method"
-                  label={(entry) => `${entry.method}: ${formatCurrency(entry.amount)}`}
+                  label={((entry: { method: string; amount: number }) => `${entry.method}: ${formatCurrency(entry.amount)}`) as any}
                   labelLine={false}
                 >
                   {payments.methods.map((_, index) => (
@@ -712,7 +708,7 @@ function FinesTab({
                   ))}
                 </Pie>
                 <Tooltip
-                  formatter={(value: number) => formatCurrency(value)}
+                  formatter={(value) => formatCurrency(value as number)}
                   contentStyle={tooltipStyle}
                 />
               </RechartsPieChart>
@@ -1041,7 +1037,7 @@ function CollectionTab({
                 outerRadius={100}
                 dataKey="checkouts"
                 nameKey="category"
-                label={(entry) => entry.category}
+                label={((entry: { category: string }) => entry.category) as any}
               >
                 {data.byCategory.map((_, index) => (
                   <Cell key={`cell-${index}`} fill={getColor(chartColors.primary, index)} />
@@ -1148,8 +1144,8 @@ export default function StaffAnalyticsPage(): React.ReactElement {
     const start = new Date()
     start.setDate(start.getDate() - 30)
     return {
-      startDate: start.toISOString().split("T")[0],
-      endDate: end.toISOString().split("T")[0],
+      startDate: start.toISOString().split("T")[0] || "",
+      endDate: end.toISOString().split("T")[0] || "",
     }
   })
 
@@ -1159,8 +1155,8 @@ export default function StaffAnalyticsPage(): React.ReactElement {
     const start = new Date()
     start.setDate(start.getDate() - days)
     setDateRange({
-      startDate: start.toISOString().split("T")[0],
-      endDate: end.toISOString().split("T")[0],
+      startDate: start.toISOString().split("T")[0] || "",
+      endDate: end.toISOString().split("T")[0] || "",
     })
   }
 

@@ -423,6 +423,7 @@ class BranchHours(Base):
 
     day_of_week = Column(
         SQLEnum(DayOfWeek, name="day_of_week_enum", native_enum=False),
+        nullable=False
     )
 
     # Regular hours
@@ -478,16 +479,44 @@ class BranchClosure(Base):
     # Recurring annual (e.g., Christmas)
     is_annual = Column(Boolean, default=False)
 
+    # =========================================================================
+    # CLOSURE MANAGEMENT STATUS TRACKING
+    # =========================================================================
+
+    # Notification status
+    patrons_with_holds_notified = Column(Boolean, default=False)
+    staff_notified = Column(Boolean, default=False)
+    partner_organizations_notified = Column(Boolean, default=False)
+
+    # External service update status
+    website_updated = Column(Boolean, default=False)
+    phone_message_updated = Column(Boolean, default=False)
+    social_media_updated = Column(Boolean, default=False)
+    google_maps_updated = Column(Boolean, default=False)
+    apple_maps_updated = Column(Boolean, default=False)
+
+    # Event and program management
+    events_canceled = Column(Boolean, default=False)
+    programs_rescheduled = Column(Boolean, default=False)
+
+    # Details and documentation
+    closure_documentation = Column(Text)  # Detailed reason/impact documentation
+    reopening_announcement = Column(Text)  # Message for reopening announcement
+
     # Metadata (SET NULL: preserve audit trail)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     branch = relationship("Branch", back_populates="closures")
-    created_by = relationship("User")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
 
     __table_args__ = (
         Index("ix_branch_closure_dates", "branch_id", "start_date", "end_date"),
+        Index("ix_branch_closure_status", "branch_id", "staff_notified", "website_updated"),
     )
 
 
@@ -522,6 +551,10 @@ class BranchSettings(Base):
 
     # Notification settings
     default_pickup_branch = Column(Boolean, default=True)  # Default pickup for web holds
+
+    # Hold shelf capacity management
+    hold_shelf_capacity = Column(Integer, default=500)  # Max items that can be on hold shelf
+    hold_shelf_warning_threshold = Column(Integer, default=80)  # Percentage: warn when shelf is 80% full
 
     # Custom messaging
     checkout_message = Column(Text)  # Displayed at checkout
@@ -608,6 +641,7 @@ class TransitRequest(Base):
     # Request details
     reason = Column(
         SQLEnum(TransitReason, name="transit_reason_enum", native_enum=False),
+        nullable=False
     )
     priority = Column(
         SQLEnum(TransitPriority, name="transit_priority_enum", native_enum=False),
@@ -938,6 +972,7 @@ class ConsortiumBilling(Base):
 
     item_type = Column(
         SQLEnum(BillingItemType, name="billing_item_type_enum", native_enum=False),
+        nullable=False
     )
 
     # Amount
@@ -1152,6 +1187,7 @@ class SettingDefinition(Base):
     # What level can configure this
     min_scope_level = Column(
         SQLEnum(SettingScopeLevel, name="setting_scope_level_enum", native_enum=False),
+        nullable=False
     )
 
     # Can lower levels override?
@@ -1183,6 +1219,7 @@ class SettingOverride(Base):
     # Scope level
     scope_level = Column(
         SQLEnum(SettingScopeLevel, name="setting_override_scope_enum", native_enum=False),
+        nullable=False
     )
 
     # Scope entity (one of these will be set based on scope_level)

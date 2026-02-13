@@ -22,7 +22,7 @@ export interface AnnualReportMetrics {
   total_staff_fte?: number | null
   total_operating_revenue?: number
   total_operating_expenditure?: number
-  [key: string]: any
+  [key: string]: number | string | boolean | null | undefined
 }
 
 export interface AnnualReportValidationError {
@@ -44,8 +44,8 @@ export interface AnnualReport {
   updated_at?: string
   submitted_to_state_at?: string
   submission_status?: string
-  // All metrics
-  [key: string]: any
+  // All metrics - allow any additional metric fields
+  [key: string]: number | string | boolean | null | undefined | AnnualReportValidationError[]
 }
 
 export interface GenerateReportRequest {
@@ -78,8 +78,8 @@ export interface ValidationResponse {
 
 export interface YoYComparison {
   report_id: number
-  current_year: Record<string, any>
-  prior_year: Record<string, any>
+  current_year: Record<string, number | string | boolean | null | undefined>
+  prior_year: Record<string, number | string | boolean | null | undefined>
   growth_percent: Record<string, number | null>
 }
 

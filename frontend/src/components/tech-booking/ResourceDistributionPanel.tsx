@@ -118,9 +118,9 @@ export function ResourceDistributionPanel({
 
     addResourceMutation.mutate({
       title: newResource.title,
-      description: newResource.description || undefined,
-      resource_url: newResource.resource_url || undefined,
-      resource_type: newResource.resource_type || undefined,
+      ...(newResource.description ? { description: newResource.description } : {}),
+      ...(newResource.resource_url ? { resource_url: newResource.resource_url } : {}),
+      ...(newResource.resource_type ? { resource_type: newResource.resource_type } : {}),
       topics: [booking.topic],
     })
   }

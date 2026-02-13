@@ -88,8 +88,8 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
     queryKey: ['admin-strains', searchQuery, strainTypeFilter],
     queryFn: () =>
       searchStrains({
-        query: searchQuery || undefined,
-        strain_type: strainTypeFilter || undefined,
+        ...(searchQuery ? { query: searchQuery } : {}),
+        ...(strainTypeFilter ? { strain_type: strainTypeFilter } : {}),
         per_page: 50,
         sort_by: 'name',
         sort_order: 'asc',

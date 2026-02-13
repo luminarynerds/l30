@@ -81,16 +81,19 @@ class SIP2Transaction(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
         index=True,
     )
     catalog_item_id = Column(
         Integer,
         ForeignKey("catalog_items.id", ondelete="SET NULL"),
+        nullable=True,
         index=True,
     )
     checkout_id = Column(
         Integer,
         ForeignKey("checkouts.id", ondelete="SET NULL"),
+        nullable=True,
         index=True,
     )
 
@@ -113,6 +116,8 @@ class SIP2Transaction(Base):
     # Timestamps
     created_at = Column(
         DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
     )
     response_at = Column(DateTime(timezone=True), nullable=True)
 

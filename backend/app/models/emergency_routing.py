@@ -1,6 +1,5 @@
 """
 After-Hours Emergency Routing Models
-from app.models.mixins import TimestampMixin
 
 Provides comprehensive emergency incident management:
 - Building open/closed status tracking
@@ -104,8 +103,16 @@ class BuildingStatusLog(Base):
     reason = Column(Text)
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        index=True
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now()
+    )
 
     # Index for efficient status lookups
     __table_args__ = (
@@ -183,8 +190,16 @@ class EmergencyIncident(Base):
     resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
     # Timeline tracking
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        index=True
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now()
+    )
 
     # Relationships
     notifications = relationship("EmergencyNotification", back_populates="incident")
@@ -242,8 +257,12 @@ class EmergencyContact(Base):
     external_system_id = Column(String(100))  # ID in external dispatch system
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now()
+    )
 
     def __repr__(self) -> str:
         return (
@@ -281,8 +300,12 @@ class OnCallSchedule(Base):
     notes = Column(Text)
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now()
+    )
 
     # Index for active schedule lookups
     __table_args__ = (
@@ -339,8 +362,11 @@ class EmergencyNotification(Base):
     next_retry_at = Column(DateTime(timezone=True))
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        index=True
+    )
 
     # Index for follow-up queries
     __table_args__ = (
@@ -397,8 +423,16 @@ class IncidentFollowUp(Base):
     actual_hours = Column(Float)
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        index=True
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now()
+    )
 
     # Index for dashboard queries
     __table_args__ = (
@@ -444,8 +478,16 @@ class SystemSecurityCheck(Base):
     access_log_url = Column(String(500))
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        index=True
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now()
+    )
 
     def __repr__(self) -> str:
         return (

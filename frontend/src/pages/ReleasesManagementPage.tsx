@@ -114,7 +114,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
     setIsLoading(true)
     try {
       const data = await getStaffAuthors({
-        q: authorSearch || undefined,
+        ...(authorSearch ? { q: authorSearch } : {}),
         active_only: activeOnly,
         page: authorsPage,
         per_page: 25,

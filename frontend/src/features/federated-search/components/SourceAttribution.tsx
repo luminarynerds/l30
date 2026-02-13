@@ -57,7 +57,7 @@ export function SourceAttribution({
     return <div className="text-sm text-earth-500">No source attribution available</div>
   }
 
-  const primaryAttribution = attributions.find(attr => attr.isPrimary) || attributions[0]
+  const primaryAttribution = attributions.find(attr => attr.isPrimary)! || attributions[0]
   const secondaryAttributions = attributions.filter(attr => !attr.isPrimary)
 
   return (

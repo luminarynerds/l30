@@ -202,7 +202,7 @@ export function transformToPlainLanguage(
         // Preserve original capitalization
         if (preserveCase) {
           if (match === match.toUpperCase()) return plain.toUpperCase();
-          if (match[0] === match[0].toUpperCase()) {
+          if (match[0] === match[0]!.toUpperCase()) {
             return plain.charAt(0).toUpperCase() + plain.slice(1);
           }
         }
@@ -258,8 +258,8 @@ function shortenLongSentences(text: string): string {
       if (sentence.includes(', and ')) {
         // Only split if both parts are substantial
         const parts = sentence.split(', and ');
-        if (parts.length === 2 && parts[0].split(/\s+/).length > 8) {
-          return parts[0] + '. ' + parts[1].charAt(0).toUpperCase() + parts[1].slice(1);
+        if (parts.length === 2 && parts[0]!.split(/\s+/).length > 8) {
+          return parts[0] + '. ' + parts[1]!.charAt(0).toUpperCase() + parts[1]!.slice(1);
         }
       }
     }

@@ -1,6 +1,5 @@
 """
 Monitoring and Alerting Models for Privacy Changes and Moderation Issues.
-from app.models.mixins import TimestampMixin
 
 Provides:
 - Alert definitions for privacy anomalies
@@ -85,6 +84,7 @@ class PrivacyAlert(Base):
         server_default=func.now(),
         index=True
     )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -139,6 +139,7 @@ class ModerationAlert(Base):
         server_default=func.now(),
         index=True
     )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -173,8 +174,12 @@ class AlertThreshold(Base):
     enabled = Column(Boolean, default=True)
 
     # Metadata
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now()
+    )
 
     def __repr__(self) -> str:
         return (
@@ -216,7 +221,8 @@ class SystemHealth(Base):
     # Cache metrics
     cache_hit_rate_percent = Column(Float, default=0.0)
 
-    # Timestamp, server_default=func.now())
+    # Timestamp
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
         return f"<SystemHealth(status={self.status}, created_at={self.created_at})>"

@@ -1,6 +1,5 @@
 """
 Fair Scheduling System Models
-from app.models.mixins import TimestampMixin
 
 Extends the staff scheduling system with:
 - Constraint-based schedule generation tracking
@@ -154,6 +153,9 @@ class ScheduleGeneration(Base):
     published_at = Column(DateTime(timezone=True), nullable=True)
     published_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
     # Relationships
     branch = relationship("Branch", backref="schedule_generations")
     generated_by = relationship("User", foreign_keys=[generated_by_id], backref="schedule_generations")
@@ -198,6 +200,8 @@ class ScheduleExplanation(Base):
 
     # Impact on fairness score
     fairness_impact = Column(Float, default=0.0, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     generation = relationship("ScheduleGeneration", backref="explanations")
@@ -252,7 +256,9 @@ class LearnedPreference(Base):
     # Whether staff confirmed or overrode this learned preference
     is_confirmed = Column(Boolean, nullable=True)
     confirmed_at = Column(DateTime(timezone=True), nullable=True)
+
     calculated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     staff = relationship("User", backref="learned_preferences")
@@ -363,6 +369,9 @@ class CalloutCoverageRequest(Base):
     # Manager handling
     handled_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
     # Relationships
     branch = relationship("Branch", backref="callout_requests")
     original_shift = relationship("StaffShift", foreign_keys=[original_shift_id], backref="callout_request")
@@ -424,6 +433,9 @@ class PayrollRecord(Base):
     approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id], backref="payroll_records")
     shift = relationship("StaffShift", backref="payroll_record")
@@ -458,6 +470,8 @@ class PayrollExportBatch(Base):
     exported_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     error_message = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     branch = relationship("Branch", backref="payroll_batches")
@@ -511,6 +525,9 @@ class StaffSchedulingProfile(Base):
     desirable_shift_score = Column(Float, default=50.0, nullable=False)  # 0-100, equity score
 
     is_active = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     staff = relationship("User", backref="scheduling_profile", uselist=False)

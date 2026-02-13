@@ -1,6 +1,5 @@
 """
 Unified Compliance Audit Platform Models
-from app.models.mixins import TimestampMixin
 
 Consolidates LSC's scattered compliance features into a unified audit platform:
 - ComplianceRequirement: Maps regulation → implementation → verification
@@ -256,8 +255,8 @@ class ComplianceRequirement(Base):
     # Metadata
     is_active = Column(Boolean, default=True)
     notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     implementation_owner = relationship(
@@ -353,7 +352,9 @@ class ImmutableAuditEntry(Base):
     involves_pii = Column(Boolean, default=False)
 
     # Immutable timestamp
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
     # Relationships
     actor = relationship("User", foreign_keys=[actor_id])
@@ -454,8 +455,8 @@ class ComplianceViolation(Base):
 
     # Metadata
     notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     requirement = relationship(
@@ -534,8 +535,8 @@ class RetentionPolicyRule(Base):
 
     # Metadata
     notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     approved_by = relationship("User", foreign_keys=[approved_by_id])
@@ -649,8 +650,8 @@ class ComplianceIncident(Base):
 
     # Metadata
     notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     reported_by = relationship("User", foreign_keys=[reported_by_id])
@@ -820,8 +821,8 @@ class ComplianceReport(Base):
 
     # Metadata
     notes = Column(Text, nullable=True)
-    created_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), default=func.now(), onupdate=func.now(), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])

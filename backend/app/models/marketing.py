@@ -1,6 +1,5 @@
 """
 Marketing Communication Models
-from app.models.mixins import TimestampMixin
 
 Handles:
 - Newsletter subscriptions with patron account integration
@@ -159,9 +158,9 @@ class NewsletterSubscription(Base):
     mailchimp_last_synced = Column(DateTime(timezone=True), nullable=True)
     mailchimp_error = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Tracking
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     user = relationship("User", back_populates="newsletter_subscription")
@@ -233,6 +232,9 @@ class InterestCategory(Base):
     is_active = Column(Boolean, default=True, nullable=False, index=True)
     display_order = Column(Integer, default=0, nullable=False)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     parent = relationship("InterestCategory", remote_side=[id])
     subscribers = relationship("SubscriberInterest", back_populates="category")
@@ -260,7 +262,7 @@ class SubscriberInterest(Base):
     )
 
     # When they subscribed to this interest
-    subscribed_at = Column(DateTime(timezone=True))
+    subscribed_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     subscription = relationship("NewsletterSubscription", back_populates="interests")
@@ -325,6 +327,9 @@ class NewArrivalAlert(Base):
     # Unsubscribe token for this specific alert
     unsubscribe_token = Column(String(64), nullable=False, unique=True, index=True)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
     # Relationships
     user = relationship("User")
     category = relationship("InterestCategory")
@@ -375,8 +380,8 @@ class EmailUnsubscribeToken(Base):
     email_type = Column(String(50), nullable=False)  # newsletter, alert, notification
     email_category = Column(String(100), nullable=True)  # Specific category if applicable
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # Tracking
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     used_at = Column(DateTime(timezone=True), nullable=True)
 
     # Expiry (optional - tokens can be long-lived for CAN-SPAM)
@@ -444,6 +449,8 @@ class MarketingCampaign(Base):
 
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     created_by = relationship("User")
@@ -482,6 +489,8 @@ class CampaignRecipient(Base):
 
     # Unsubscribe token for this specific send
     unsubscribe_token = Column(String(64), nullable=False, index=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
         UniqueConstraint("campaign_id", "email", name="uq_campaign_recipient"),

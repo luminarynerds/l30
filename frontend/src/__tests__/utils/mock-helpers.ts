@@ -14,9 +14,13 @@ export const mockUser = {
   email: 'test@example.com',
   first_name: 'Test',
   last_name: 'User',
-  card_number: 'LSC000001',
-  role: 'patron' as const,
-  is_verified: true,
+  library_card: 'LSC000001',
+  role: 'PATRON' as const,
+  is_active: true,
+  phone: null,
+  address: null,
+  email_verified: true,
+  track_reading_history: true,
   created_at: '2024-01-01T00:00:00Z',
 }
 
@@ -24,14 +28,14 @@ export const mockAdminUser = {
   ...mockUser,
   id: 2,
   email: 'admin@example.com',
-  role: 'admin' as const,
+  role: 'ADMIN' as const,
 }
 
 export const mockStaffUser = {
   ...mockUser,
   id: 3,
   email: 'staff@example.com',
-  role: 'staff' as const,
+  role: 'STAFF' as const,
 }
 
 // ==================== Mock Catalog Items ====================
@@ -102,6 +106,7 @@ export const mockLoginResponse = {
 
 export const mockRefreshResponse = {
   access_token: 'mock-refreshed-token',
+  token_type: 'bearer',
 }
 
 // ==================== Mock API Functions ====================

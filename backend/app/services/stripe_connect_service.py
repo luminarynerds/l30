@@ -20,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.indie_author import IndieAuthor, RoyaltyTransaction, RoyaltyTransactionStatus, AuthorBalance, AuthorPayoutHistory
-from .unified_notification_service import notification_factory, NotificationType
+from .notifications import notification_factory, NotificationType
 
 logger = logging.getLogger(__name__)
 

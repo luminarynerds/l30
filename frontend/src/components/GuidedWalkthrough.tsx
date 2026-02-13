@@ -33,7 +33,7 @@ export default function GuidedWalkthrough({
   const [_showEscalation, _setShowEscalation] = useState(false)
   const [needsHelp, setNeedsHelp] = useState(false)
 
-  const currentStep = steps[currentStepIndex]
+  const currentStep = steps[currentStepIndex]!
   const progress = ((currentStepIndex + 1) / steps.length) * 100
   const isLastStep = currentStepIndex === steps.length - 1
 

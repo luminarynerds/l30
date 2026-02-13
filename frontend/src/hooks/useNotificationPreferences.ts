@@ -1,4 +1,4 @@
-import { usePreferences } from '../contexts/PreferencesContext';
+import { usePreferences, UserPreferences } from '../contexts/PreferencesContext';
 import { useCallback } from 'react';
 
 interface NotificationType {
@@ -27,11 +27,11 @@ export function useNotificationPreferences() {
 
   const isInQuietHours = useCallback((): boolean => {
     if (!preferences.quiet_hours_start || !preferences.quiet_hours_end) return false;
-    
+
     const now = new Date();
     const currentTime = now.getHours() * 60 + now.getMinutes();
-    const [startHour, startMin] = preferences.quiet_hours_start.split(':').map(Number);
-    const [endHour, endMin] = preferences.quiet_hours_end.split(':').map(Number);
+    const [startHour = 0, startMin = 0] = preferences.quiet_hours_start.split(':').map(Number);
+    const [endHour = 0, endMin = 0] = preferences.quiet_hours_end.split(':').map(Number);
     const startTime = startHour * 60 + startMin;
     const endTime = endHour * 60 + endMin;
 
@@ -43,10 +43,14 @@ export function useNotificationPreferences() {
   }, [preferences.quiet_hours_start, preferences.quiet_hours_end]);
 
   const updateQuietHours = useCallback(async (start: string | undefined, end: string | undefined) => {
-    await updatePreferences({
-      quiet_hours_start: start,
-      quiet_hours_end: end,
-    });
+    const updates: Partial<UserPreferences> = {};
+    if (start !== undefined) {
+      updates.quiet_hours_start = start;
+    }
+    if (end !== undefined) {
+      updates.quiet_hours_end = end;
+    }
+    await updatePreferences(updates);
   }, [updatePreferences]);
 
   return {
@@ -60,7 +64,7 @@ export function useNotificationPreferences() {
     updateEmailDigests: async (enabled: boolean) => {
       await updatePreferences({ email_digests_enabled: enabled });
     },
-    updateDigestFrequency: async (frequency: string) => {
+    updateDigestFrequency: async (frequency: 'daily' | 'weekly' | 'monthly') => {
       await updatePreferences({ digest_frequency: frequency });
     },
   };

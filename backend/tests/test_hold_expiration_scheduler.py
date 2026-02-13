@@ -36,7 +36,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that ready holds past expiry date are marked as expired"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         # Create a ready hold that expired yesterday
         now = datetime.now(timezone.utc)
@@ -70,7 +70,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that pending holds past expiry date are also marked as expired"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         # Create a pending hold with expiry (edge case scenario)
@@ -100,7 +100,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that holds before expiry date are NOT marked as expired"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         # Create a ready hold that expires tomorrow
@@ -131,7 +131,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that next pending hold is promoted when ready hold expires"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         # Create first patron and expired ready hold
         patron1 = test_patron
@@ -199,7 +199,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that item is released to available when last hold in queue expires"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         # Set item to on_hold
         test_catalog_item.status = ItemStatus.on_hold
@@ -239,7 +239,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that expiration notification is sent to patron"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -274,7 +274,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that ready notification is sent when promoting pending hold"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
 
@@ -336,7 +336,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that expired holds with missing user don't crash the job"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         # Create hold with non-existent user_id
@@ -369,7 +369,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that expired holds with missing item don't crash the job"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         # Create hold with non-existent item_id
@@ -402,7 +402,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that already expired holds are not reprocessed"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         # Create already expired hold
@@ -433,7 +433,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that holds with NULL expires_at but recent notified_at are not expired"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         # Create ready hold without expires_at but with recent notified_at
         # This should NOT be expired because notified_at + HOLD_EXPIRY_DAYS > now
@@ -465,7 +465,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that holds with NULL expires_at but old notified_at ARE expired"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
         from app.services.hold_service import HOLD_EXPIRY_DAYS
 
         now = datetime.now(timezone.utc)
@@ -500,7 +500,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that holds with NULL expires_at AND NULL notified_at are skipped"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         # Create ready hold without expires_at AND without notified_at
         # This edge case should be skipped (no way to determine expiration)
@@ -532,7 +532,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that fulfilled holds are not reprocessed"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         # Create fulfilled hold (should be in terminal state)
@@ -562,7 +562,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that cancelled holds are not reprocessed"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         # Create cancelled hold
@@ -592,7 +592,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test queue advancement with multiple holds on same item"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
 
@@ -674,7 +674,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that job metrics are properly logged"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         hold = Hold(
@@ -706,7 +706,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that hold is still marked expired even if email fails"""
-        from app.services.scheduler_service import expire_old_holds
+        from app.services.schedulers import expire_old_holds
 
         now = datetime.now(timezone.utc)
         hold = Hold(

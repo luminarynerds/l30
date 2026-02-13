@@ -4,8 +4,24 @@
  * Interactive documentation for all accessibility components.
  */
 
-import type { Meta, StoryObj } from '@storybook/react';
-import { useState } from 'react';
+import type React from 'react';
+
+// Define minimal Storybook-compatible types for documentation purposes
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+type Meta<T> = {
+  title: string;
+  component: T;
+  tags?: string[];
+  parameters?: Record<string, unknown>;
+  decorators?: Array<(Story: React.ComponentType) => React.ReactElement>;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+type StoryObj<T> = {
+  args?: Record<string, unknown>;
+  render?: (args: Record<string, unknown>) => React.ReactElement;
+  parameters?: Record<string, unknown>;
+};
 
 // Components
 import { AccessibilityPresetSelector } from './AccessibilityPresetSelector';
@@ -42,7 +58,7 @@ Anxiety, and other accessibility needs.
       },
     },
   },
-  decorators: [(Story) => <MockAccessibilityProvider><Story /></MockAccessibilityProvider>],
+  decorators: [(Story: React.ComponentType) => <MockAccessibilityProvider><Story /></MockAccessibilityProvider>],
 };
 
 export default presetMeta;
@@ -73,7 +89,7 @@ export const PresetSelectorList: PresetStory = {
    KEYBOARD SHORTCUTS STORIES
    =============================================== */
 
-const keyboardMeta: Meta<typeof KeyboardShortcutsOverlay> = {
+export const keyboardMeta: Meta<typeof KeyboardShortcutsOverlay> = {
   title: 'Accessibility/Keyboard Shortcuts',
   component: KeyboardShortcutsOverlay,
   tags: ['autodocs'],
@@ -94,7 +110,7 @@ export const KeyboardShortcuts: StoryObj<typeof KeyboardShortcutsOverlay> = {
   args: {
     isOpen: true,
   },
-  render: (args) => (
+  render: (args: Record<string, unknown>) => (
     <div className="min-h-screen bg-earth-100 dark:bg-earth-900 p-8">
       <KeyboardShortcutsOverlay {...args} />
     </div>
@@ -105,7 +121,7 @@ export const KeyboardShortcuts: StoryObj<typeof KeyboardShortcutsOverlay> = {
    CONTRAST CHECKER STORIES
    =============================================== */
 
-const contrastMeta: Meta<typeof ContrastChecker> = {
+export const contrastMeta: Meta<typeof ContrastChecker> = {
   title: 'Accessibility/Contrast Checker',
   component: ContrastChecker,
   tags: ['autodocs'],
@@ -164,7 +180,7 @@ export const ContrastCheckerBrandColors: StoryObj<typeof ContrastChecker> = {
    SETTINGS EXPORT/IMPORT STORIES
    =============================================== */
 
-const exportMeta: Meta<typeof SettingsExportImport> = {
+export const exportMeta: Meta<typeof SettingsExportImport> = {
   title: 'Accessibility/Settings Export Import',
   component: SettingsExportImport,
   tags: ['autodocs'],
@@ -179,7 +195,7 @@ import settings from a file or shareable link.
       },
     },
   },
-  decorators: [(Story) => <MockAccessibilityProvider><Story /></MockAccessibilityProvider>],
+  decorators: [(Story: React.ComponentType) => <MockAccessibilityProvider><Story /></MockAccessibilityProvider>],
 };
 
 export const SettingsExportImportPanel: StoryObj<typeof SettingsExportImport> = {
@@ -205,7 +221,7 @@ export const SettingsExportImportButtons: StoryObj<typeof SettingsExportImport> 
    ONBOARDING WIZARD STORIES
    =============================================== */
 
-const onboardingMeta: Meta<typeof AccessibilityOnboarding> = {
+export const onboardingMeta: Meta<typeof AccessibilityOnboarding> = {
   title: 'Accessibility/Onboarding Wizard',
   component: AccessibilityOnboarding,
   tags: ['autodocs'],
@@ -220,14 +236,14 @@ Helps users discover features they might benefit from.
       },
     },
   },
-  decorators: [(Story) => <MockAccessibilityProvider><Story /></MockAccessibilityProvider>],
+  decorators: [(Story: React.ComponentType) => <MockAccessibilityProvider><Story /></MockAccessibilityProvider>],
 };
 
 export const OnboardingModal: StoryObj<typeof AccessibilityOnboarding> = {
   args: {
     variant: 'modal',
   },
-  render: (args) => (
+  render: (args: Record<string, unknown>) => (
     <div className="min-h-screen bg-earth-100 dark:bg-earth-900">
       <AccessibilityOnboarding {...args} />
     </div>
@@ -238,7 +254,7 @@ export const OnboardingInline: StoryObj<typeof AccessibilityOnboarding> = {
   args: {
     variant: 'inline',
   },
-  render: (args) => (
+  render: (args: Record<string, unknown>) => (
     <div className="max-w-2xl mx-auto p-8">
       <AccessibilityOnboarding {...args} />
     </div>
@@ -249,7 +265,7 @@ export const OnboardingInline: StoryObj<typeof AccessibilityOnboarding> = {
    CONTENT COMPLEXITY INDICATOR STORIES
    =============================================== */
 
-const complexityMeta: Meta<typeof ContentComplexityIndicator> = {
+export const complexityMeta: Meta<typeof ContentComplexityIndicator> = {
   title: 'Accessibility/Content Complexity',
   component: ContentComplexityIndicator,
   tags: ['autodocs'],
@@ -316,7 +332,7 @@ export const ComplexityWithWarnings: StoryObj<typeof ContentComplexityIndicator>
    BIONIC TEXT STORIES
    =============================================== */
 
-const bionicMeta: Meta<typeof BionicText> = {
+export const bionicMeta: Meta<typeof BionicText> = {
   title: 'Accessibility/Bionic Text',
   component: BionicText,
   tags: ['autodocs'],
@@ -331,7 +347,7 @@ is bolded to help guide the eye and improve reading speed.
       },
     },
   },
-  decorators: [(Story) => <MockAccessibilityProvider><Story /></MockAccessibilityProvider>],
+  decorators: [(Story: React.ComponentType) => <MockAccessibilityProvider><Story /></MockAccessibilityProvider>],
 };
 
 export const BionicTextParagraph: StoryObj<typeof BionicText> = {
@@ -356,7 +372,7 @@ export const BionicTextHeading: StoryObj<typeof BionicText> = {
    QUICK WIDGET STORIES
    =============================================== */
 
-const widgetMeta: Meta<typeof QuickAccessibilityWidget> = {
+export const widgetMeta: Meta<typeof QuickAccessibilityWidget> = {
   title: 'Accessibility/Quick Widget',
   component: QuickAccessibilityWidget,
   tags: ['autodocs'],
@@ -371,7 +387,7 @@ accessibility settings without leaving the current page.
       },
     },
   },
-  decorators: [(Story) => <MockAccessibilityProvider><Story /></MockAccessibilityProvider>],
+  decorators: [(Story: React.ComponentType) => <MockAccessibilityProvider><Story /></MockAccessibilityProvider>],
 };
 
 export const QuickWidget: StoryObj<typeof QuickAccessibilityWidget> = {

@@ -10,14 +10,13 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from ..core.database import Base
-from .mixins import TimestampMixin
 
 
 # ============================================================================
 # Association Models
 # ============================================================================
 
-class IndieAuthorFollow(Base, TimestampMixin):
+class IndieAuthorFollow(Base):
     """
     Represents a patron following an indie author
     """
@@ -26,6 +25,7 @@ class IndieAuthorFollow(Base, TimestampMixin):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
     author_id = Column(Integer, ForeignKey('indie_authors.id', ondelete='CASCADE'), nullable=False, index=True)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
 
     # Relationships - using lazy="select" to prevent circular reference GC issues
     user = relationship('User', backref='indie_author_follows', lazy='select')
