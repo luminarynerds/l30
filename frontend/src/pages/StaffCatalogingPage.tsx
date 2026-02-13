@@ -138,9 +138,9 @@ export default function StaffCatalogingPage(): React.ReactElement {
     setIsCheckingDuplicates(true)
     try {
       const result = await checkDuplicates(token, {
-        isbn: formData.isbn || undefined,
-        title: formData.title || undefined,
-        author: formData.author || undefined,
+        ...(formData.isbn ? { isbn: formData.isbn } : {}),
+        ...(formData.title ? { title: formData.title } : {}),
+        ...(formData.author ? { author: formData.author } : {}),
         exclude_id: editingItem?.id,
       })
       setDuplicates(result.duplicates)
@@ -178,9 +178,9 @@ export default function StaffCatalogingPage(): React.ReactElement {
     setIsSearchingZ3950(true)
     try {
       const result = await searchZ3950({
-        isbn: formData.isbn || undefined,
-        title: formData.title || undefined,
-        author: formData.author || undefined,
+        ...(formData.isbn ? { isbn: formData.isbn } : {}),
+        ...(formData.title ? { title: formData.title } : {}),
+        ...(formData.author ? { author: formData.author } : {}),
         source: 'loc',
         max_results: 5,
       })

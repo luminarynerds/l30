@@ -94,7 +94,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
       expected_completion_date: formData.expected_completion_date,
       manager_id: formData.manager_id ? parseInt(formData.manager_id) : undefined,
       buddy_mentor_id: formData.buddy_mentor_id ? parseInt(formData.buddy_mentor_id) : undefined,
-      probation_end_date: formData.probation_end_date || undefined,
+      ...(formData.probation_end_date ? { probation_end_date: formData.probation_end_date } : {}),
     });
   };
 

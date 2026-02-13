@@ -9,8 +9,6 @@ import {
   DollarSign,
   Clock,
   Award,
-  Calendar,
-  ChevronDown,
   RefreshCw,
 } from 'lucide-react'
 import {
@@ -22,16 +20,6 @@ import {
   getReadingAnalytics,
   getFineAnalytics,
   getPopularItems,
-  getCirculationTrends,
-  type CirculationAnalytics,
-  type CollectionHealth,
-  type DriftingItem,
-  type PatronEngagement,
-  type TopReader,
-  type ReadingAnalytics,
-  type FineAnalytics,
-  type PopularItem,
-  type CirculationTrend,
 } from '@/api/api'
 import { StatCard } from '@/components/ui/StatCard'
 import { StatGrid } from '@/components/ui/StatGrid'
@@ -94,11 +82,6 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
   const { data: popularItems } = useQuery({
     queryKey: ['analytics', 'popular-items'],
     queryFn: () => getPopularItems({ limit: 10 }),
-  })
-
-  const { data: trends } = useQuery({
-    queryKey: ['analytics', 'trends'],
-    queryFn: () => getCirculationTrends({ days: 30, include_forecast: true }),
   })
 
   const isLoading = loadingCirculation || loadingCollection || loadingPatrons || loadingReading || loadingFines

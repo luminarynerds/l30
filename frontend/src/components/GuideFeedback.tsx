@@ -47,7 +47,7 @@ export default function GuideFeedback({
       const feedbackData = {
         guideId,
         helpful: helpful ?? false,
-        comment: comment || undefined,
+        ...(comment ? { comment } : {}),
       }
       onSubmitFeedback?.(feedbackData)
 

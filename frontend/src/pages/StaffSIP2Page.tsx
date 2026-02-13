@@ -137,7 +137,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       const response = await listTerminals(token, {
         page: terminalPage,
         limit: pageSize,
-        search: terminalSearch || undefined,
+        ...(terminalSearch ? { search: terminalSearch } : {}),
         is_active: isActive,
       })
       setTerminals(response.terminals)
@@ -157,8 +157,8 @@ export default function StaffSIP2Page(): React.ReactElement {
       const response = await listTransactions(token, {
         page: transactionPage,
         limit: pageSize,
-        terminal_id: transactionFilters.terminal_id || undefined,
-        command: transactionFilters.command || undefined,
+        ...(transactionFilters.terminal_id ? { terminal_id: transactionFilters.terminal_id } : {}),
+        ...(transactionFilters.command ? { command: transactionFilters.command } : {}),
         success: transactionFilters.success === "" ? undefined : transactionFilters.success === "true",
       })
       setTransactions(response.transactions)
