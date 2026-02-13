@@ -230,13 +230,12 @@ class User(Base):
         cascade="all, delete-orphan",
         lazy="select"
     )
-    # NOTE: Commented out - Favorite model doesn't exist
-    # favorites = relationship(
-    #     "Favorite",
-    #     back_populates="user",
-    #     cascade="all, delete-orphan",
-    #     lazy="select"
-    # )
+    favorites = relationship(
+        "Favorite",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
     # NOTE: Commented out - ReadingList model doesn't exist
     # reading_lists = relationship(
     #     "ReadingList",
