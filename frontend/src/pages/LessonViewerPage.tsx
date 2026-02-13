@@ -5,8 +5,7 @@ import {
   ArrowLeft, CheckCircle, Clock, AlertTriangle,
   FileText, Puzzle, Volume2, Eye, Type,
   ChevronLeft, ChevronRight, Bookmark, BookmarkCheck,
-  ThumbsUp, ThumbsDown, Flag, MessageSquare, Keyboard,
-  ArrowRight
+  ThumbsUp, ThumbsDown, Flag, MessageSquare, Keyboard
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
@@ -65,6 +64,29 @@ interface CourseStructure {
   modules: CourseModule[];
 }
 
+interface QuizResultFeedback {
+  question_id: number;
+  correct: boolean;
+}
+
+interface QuizResult {
+  passed: boolean;
+  score: number;
+  total_questions: number;
+  percentage: number;
+  feedback: QuizResultFeedback[];
+}
+
+interface ArticleContent {
+  body?: string;
+  text?: string;
+}
+
+interface VideoContent {
+  video_url?: string;
+  transcript?: string;
+}
+
 // Bookmark storage helpers
 const BOOKMARKS_KEY = 'lsc_lesson_bookmarks';
 const getBookmarks = (): number[] => {
@@ -86,7 +108,7 @@ const toggleBookmark = (lessonId: number): boolean => {
   return index === -1; // returns true if added, false if removed
 };
 
-const VARIANT_ICONS: Record<string, unknown> = {
+const VARIANT_ICONS: Record<string, React.ElementType> = {
   audio: Volume2,
   visual: Eye,
   text_only: Type,
@@ -260,7 +282,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
       )}
 
       {/* Matching */}
-      {sandboxType === 'matching' && content.pairs && (
+      {sandboxType === 'matching' && content.pairs && content.pairs.length > 0 && (
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Match these:</span>
@@ -272,7 +294,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
           </div>
           <div className="space-y-2">
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">With:</span>
-            {content.pairs.map(pair => (
+            {content.pairs && content.pairs.map(pair => (
               <select
                 key={pair.left}
                 value={matchingSelections[pair.left] || ''}
@@ -280,7 +302,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="">Select match...</option>
-                {content.pairs.map(p => (
+                {content.pairs!.map(p => (
                   <option key={p.right} value={p.right}>{p.right}</option>
                 ))}
               </select>
@@ -360,7 +382,7 @@ export default function LessonViewerPage() {
   // Quiz state
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
-  const [quizResult, setQuizResult] = useState<unknown>(null);
+  const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
 
   // Calculate navigation
   const allLessons = courseStructure?.modules.flatMap(m => m.lessons) || [];
@@ -459,12 +481,13 @@ export default function LessonViewerPage() {
       const data = await api.get(`/api/v1/learning/lessons/${lessonId}`);
       setLesson(data);
       // Set preferred variant if available
-      if (preferences?.preferred_content_variant && 
+      if (preferences?.preferred_content_variant &&
           data.variants.some((v: LessonVariant) => v.variant_type === preferences.preferred_content_variant)) {
         setActiveVariant(preferences.preferred_content_variant);
       }
-    } catch (err: unknown) {
-      setError(err.message || 'Unable to load lesson');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Unable to load lesson';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -501,14 +524,14 @@ export default function LessonViewerPage() {
 
   const handleQuizSubmit = async () => {
     if (!lesson) return;
-    
+
     const answers = Object.entries(quizAnswers).map(([qId, optIdx]) => ({
       question_id: Number(qId),
       selected_option_index: optIdx,
     }));
 
     try {
-      const result = await api.post(`/api/v1/learning/lessons/${lessonId}/quiz/submit`, { answers });
+      const result = await api.post<QuizResult>(`/api/v1/learning/lessons/${lessonId}/quiz/submit`, { answers });
       setQuizResult(result);
       setQuizSubmitted(true);
       if (result.passed) {
@@ -519,13 +542,13 @@ export default function LessonViewerPage() {
     }
   };
 
-  const getActiveContent = () => {
+  const getActiveContent = (): ArticleContent | VideoContent | SandboxContent | null => {
     if (!lesson) return null;
     if (activeVariant === 'default') {
-      return lesson.content;
+      return lesson.content as ArticleContent | VideoContent | SandboxContent | null;
     }
     const variant = lesson.variants.find(v => v.variant_type === activeVariant);
-    return variant?.content || lesson.content;
+    return (variant?.content || lesson.content) as ArticleContent | VideoContent | SandboxContent | null;
   };
 
   if (!isAuthenticated) {
@@ -743,10 +766,10 @@ export default function LessonViewerPage() {
           {/* Article content */}
           {lesson.lesson_type === 'article' && (
             <div className="p-6 md:p-8 prose dark:prose-invert max-w-none">
-              {content?.body ? (
-                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content.body, DOMPURIFY_CONFIG) }} />
-              ) : content?.text ? (
-                <div className="whitespace-pre-wrap">{content.text}</div>
+              {(content as ArticleContent)?.body ? (
+                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize((content as ArticleContent).body!, DOMPURIFY_CONFIG) }} />
+              ) : (content as ArticleContent)?.text ? (
+                <div className="whitespace-pre-wrap">{(content as ArticleContent).text}</div>
               ) : (
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No content available.</p>
               )}
@@ -756,10 +779,10 @@ export default function LessonViewerPage() {
           {/* Video content */}
           {lesson.lesson_type === 'video' && (
             <div className="p-6 md:p-8">
-              {content?.video_url ? (
+              {(content as VideoContent)?.video_url ? (
                 <div className="aspect-video bg-black rounded-xl overflow-hidden">
                   <iframe
-                    src={content.video_url}
+                    src={(content as VideoContent).video_url}
                     className="w-full h-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -769,13 +792,13 @@ export default function LessonViewerPage() {
               ) : (
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Video not available.</p>
               )}
-              {content?.transcript && (
+              {(content as VideoContent)?.transcript && (
                 <details className="mt-6">
                   <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium">
                     View Transcript
                   </summary>
                   <div className="mt-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl text-sm whitespace-pre-wrap">
-                    {content.transcript}
+                    {(content as VideoContent).transcript}
                   </div>
                 </details>
               )}
@@ -787,8 +810,8 @@ export default function LessonViewerPage() {
             <div className="p-6 md:p-8">
               <div className="space-y-8">
                 {lesson.quiz_questions.map((question, qIndex) => {
-                  const feedback = quizResult?.feedback?.find((f: unknown) => f.question_id === question.id);
-                  
+                  const feedback = quizResult?.feedback?.find((f) => f.question_id === question.id);
+
                   return (
                     <div key={question.id} className="border-b border-lsc-border dark:border-earth-700 pb-6 last:border-0">
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">
@@ -876,7 +899,7 @@ export default function LessonViewerPage() {
 
           {/* Sandbox content */}
           {lesson.lesson_type === 'sandbox' && (
-            <SandboxPlayer content={content} onComplete={handleComplete} />
+            <SandboxPlayer content={content as SandboxContent | null} onComplete={handleComplete} />
           )}
         </div>
 

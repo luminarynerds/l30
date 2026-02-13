@@ -17,7 +17,6 @@ import {
   TrendingUp,
   TrendingDown,
   AlertOctagon,
-  MessageSquare,
   X,
   Check,
   Info,
@@ -69,6 +68,26 @@ const FLAG_TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   OFF_TOPIC: { label: "Off Topic", color: "bg-blue-500" },
   DUPLICATE: { label: "Duplicate", color: "bg-slate-500" },
   other: { label: "Other", color: "bg-earth-500" },
+}
+
+// Default configs
+const DEFAULT_STATUS_CONFIG = {
+  bg: "bg-amber-100 dark:bg-amber-900/30",
+  text: "text-amber-700 dark:text-amber-400",
+  icon: <AlertTriangle className="w-4 h-4" />,
+}
+
+const DEFAULT_FLAG_TYPE_CONFIG = {
+  label: "Other",
+  color: "bg-earth-500",
+}
+
+// Helper functions to get config with guaranteed non-undefined values
+const getStatusConfig = (status: string): { bg: string; text: string; icon: React.ReactNode } => {
+  return STATUS_CONFIG[status] ?? DEFAULT_STATUS_CONFIG
+}
+const getFlagTypeConfig = (flagType: string): { label: string; color: string } => {
+  return FLAG_TYPE_CONFIG[flagType] ?? DEFAULT_FLAG_TYPE_CONFIG
 }
 
 // Status options for filtering
@@ -127,8 +146,8 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
       await onResolve(flag.id, {
         status: resolution,
         is_correct_flag: isCorrectFlag,
-        resolution_notes: resolutionNotes || undefined,
-        staff_feedback: staffFeedback || undefined,
+        ...(resolutionNotes && { resolution_notes: resolutionNotes }),
+        ...(staffFeedback && { staff_feedback: staffFeedback }),
       })
       onClose()
     } catch (error) {
@@ -138,8 +157,8 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
     }
   }
 
-  const statusConfig = STATUS_CONFIG[flag.status] || STATUS_CONFIG.PENDING
-  const flagTypeConfig = FLAG_TYPE_CONFIG[flag.flag_type] || FLAG_TYPE_CONFIG.other
+  const statusConfig = getStatusConfig(flag.status)
+  const flagTypeConfig = getFlagTypeConfig(flag.flag_type)
   const hasEventReview = flag.review_type === "event_review" && flag.review_content
   const analysisSummary =
     typeof flag.analysis_details?.summary === "string" ? flag.analysis_details.summary : null
@@ -148,7 +167,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
     if (!flag.review_id || !hasEventReview) return
     setIsActionSubmitting(true)
     try {
-      await onModerateReview(flag.review_id, action, actionReason || undefined)
+      await onModerateReview(flag.review_id, action, actionReason ? actionReason : undefined)
       setIsEditing(false)
     } catch (error) {
       // Error handled in parent
@@ -161,7 +180,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
     if (!flag.review_id || !hasEventReview) return
     setIsActionSubmitting(true)
     try {
-      await onEditReview(flag.review_id, editedComment, actionReason || undefined)
+      await onEditReview(flag.review_id, editedComment, actionReason ? actionReason : undefined)
       setIsEditing(false)
     } catch (error) {
       // Error handled in parent
@@ -575,8 +594,8 @@ export default function StaffContentFlagsPage(): React.ReactElement {
         currentPage,
         perPage,
         {
-          status: statusFilter || undefined,
-          review_type: reviewTypeFilter || undefined,
+          ...(statusFilter && { status: statusFilter }),
+          ...(reviewTypeFilter && { review_type: reviewTypeFilter }),
           min_score: minScoreFilter,
         }
       )
@@ -640,7 +659,10 @@ export default function StaffContentFlagsPage(): React.ReactElement {
 
   const handleEditReview = async (reviewId: number, comment: string, reason?: string) => {
     try {
-      await contentFlagService.editEventReview(reviewId, { comment, reason })
+      await contentFlagService.editEventReview(reviewId, {
+        comment,
+        ...(reason && { reason }),
+      })
       toast.success("Review updated successfully")
       await fetchFlags()
       await fetchStats()
@@ -673,8 +695,6 @@ export default function StaffContentFlagsPage(): React.ReactElement {
   if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
     return <></>
   }
-
-  const pendingCount = stats ? stats.total_flags - (stats.false_positives + stats.false_negatives) : 0
 
   return (
     <div className="min-h-screen">
@@ -874,8 +894,8 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                     </thead>
                     <tbody>
                       {flags.map((flag, idx) => {
-                        const statusConfig = STATUS_CONFIG[flag.status] || STATUS_CONFIG.PENDING
-                        const flagTypeConfig = FLAG_TYPE_CONFIG[flag.flag_type] || FLAG_TYPE_CONFIG.other
+                        const statusConfig = getStatusConfig(flag.status)
+                        const flagTypeConfig = getFlagTypeConfig(flag.flag_type)
                         return (
                           <tr
                             key={flag.id}
@@ -939,8 +959,8 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 {/* Mobile Cards */}
                 <div className="md:hidden divide-y divide-lsc-border dark:divide-earth-700">
                   {flags.map((flag) => {
-                    const statusConfig = STATUS_CONFIG[flag.status] || STATUS_CONFIG.PENDING
-                    const flagTypeConfig = FLAG_TYPE_CONFIG[flag.flag_type] || FLAG_TYPE_CONFIG.other
+                    const statusConfig = getStatusConfig(flag.status)
+                    const flagTypeConfig = getFlagTypeConfig(flag.flag_type)
                     return (
                       <div key={flag.id} className="p-4 space-y-3">
                         <div className="flex items-center justify-between">

@@ -50,6 +50,19 @@ export interface BoardMeeting {
   is_cancelled: boolean
 }
 
+interface MinutesFormData {
+  meeting_id: number | string
+  status: string
+  sections?: unknown[]
+  members_present?: string[]
+  members_absent?: string[]
+  members_excused?: string[]
+  guests_present?: string[]
+  notes?: string
+  quorum_met?: boolean
+  quorum_count?: string
+}
+
 interface MinutesSectionProps {
   token: string | null
   userRole: string
@@ -120,7 +133,7 @@ export default function MinutesSection({
     fetchMeetings()
   }, [fetchMinutes, fetchMeetings])
 
-  const handleAddMinutes = async (formData: unknown) => {
+  const handleAddMinutes = async (formData: MinutesFormData) => {
     if (!token || !formData.meeting_id) {
       toast.error('Please select a meeting')
       return
@@ -131,26 +144,26 @@ export default function MinutesSection({
       await api.post(`/api/v1/board/minutes`, {
         meeting_id: formData.meeting_id,
         status: formData.status || 'not_started',
-        sections: formData.sections || [],
-        members_present: formData.members_present || [],
-        members_absent: formData.members_absent || [],
-        guests_present: formData.guests_present || [],
-        notes: formData.notes || '',
-        quorum_met: formData.quorum_met,
-        quorum_count: formData.quorum_count,
+        ...(formData.sections && { sections: formData.sections }),
+        ...(formData.members_present && { members_present: formData.members_present }),
+        ...(formData.members_absent && { members_absent: formData.members_absent }),
+        ...(formData.guests_present && { guests_present: formData.guests_present }),
+        ...(formData.notes && { notes: formData.notes }),
+        ...(formData.quorum_met !== undefined && { quorum_met: formData.quorum_met }),
+        ...(formData.quorum_count && { quorum_count: formData.quorum_count }),
       })
       toast.success('Meeting minutes created successfully')
       setShowForm(false)
       await fetchMinutes()
     } catch (err: unknown) {
-      const message = err?.message || 'Failed to create minutes'
+      const message = err instanceof Error ? err.message : 'Failed to create minutes'
       toast.error(message)
     } finally {
       setSubmitting(false)
     }
   }
 
-  const handleUpdateMinutes = async (formData: unknown) => {
+  const handleUpdateMinutes = async (formData: MinutesFormData) => {
     if (!token || !editingMinutes) return
 
     try {
@@ -158,19 +171,19 @@ export default function MinutesSection({
       await api.post(`/api/v1/board/minutes`, {
         meeting_id: editingMinutes.meeting_id,
         status: formData.status,
-        sections: formData.sections || [],
-        members_present: formData.members_present || [],
-        members_absent: formData.members_absent || [],
-        guests_present: formData.guests_present || [],
-        notes: formData.notes || '',
-        quorum_met: formData.quorum_met,
-        quorum_count: formData.quorum_count,
+        ...(formData.sections && { sections: formData.sections }),
+        ...(formData.members_present && { members_present: formData.members_present }),
+        ...(formData.members_absent && { members_absent: formData.members_absent }),
+        ...(formData.guests_present && { guests_present: formData.guests_present }),
+        ...(formData.notes && { notes: formData.notes }),
+        ...(formData.quorum_met !== undefined && { quorum_met: formData.quorum_met }),
+        ...(formData.quorum_count && { quorum_count: formData.quorum_count }),
       })
       toast.success('Meeting minutes updated successfully')
       setEditingMinutes(null)
       await fetchMinutes()
     } catch (err: unknown) {
-      const message = err?.message || 'Failed to update minutes'
+      const message = err instanceof Error ? err.message : 'Failed to update minutes'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -192,7 +205,7 @@ export default function MinutesSection({
       setVoteResult('Approved unanimously')
       await fetchMinutes()
     } catch (err: unknown) {
-      const message = err?.message || 'Failed to approve minutes'
+      const message = err instanceof Error ? err.message : 'Failed to approve minutes'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -209,7 +222,7 @@ export default function MinutesSection({
       setDeleteConfirm(null)
       await fetchMinutes()
     } catch (err: unknown) {
-      const message = err?.message || 'Failed to delete minutes'
+      const message = err instanceof Error ? err.message : 'Failed to delete minutes'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -418,7 +431,6 @@ export default function MinutesSection({
         <MinutesDetailModal
           minutes={selectedMinutes}
           onClose={() => setSelectedMinutes(null)}
-          userRole={userRole}
         />
       )}
 
