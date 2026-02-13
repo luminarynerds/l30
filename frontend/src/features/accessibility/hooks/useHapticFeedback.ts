@@ -131,7 +131,7 @@ export function useHapticFeedback(
         const vibrationPattern = VIBRATION_PATTERNS[pattern];
         const adjustedPattern = applyIntensity([...vibrationPattern]);
         navigator.vibrate(adjustedPattern);
-      } catch (error) {
+      } catch (error: unknown) {
         // Silently fail - vibration is non-essential
         console.debug('Haptic feedback failed:', error);
       }
@@ -150,7 +150,7 @@ export function useHapticFeedback(
         const patternArray = Array.isArray(pattern) ? pattern : [pattern];
         const adjustedPattern = applyIntensity(patternArray);
         navigator.vibrate(adjustedPattern);
-      } catch (error) {
+      } catch (error: unknown) {
         console.debug('Haptic feedback failed:', error);
       }
     },
@@ -165,7 +165,7 @@ export function useHapticFeedback(
 
     try {
       navigator.vibrate(0);
-    } catch (error) {
+    } catch (error: unknown) {
       console.debug('Failed to stop vibration:', error);
     }
   }, [isSupported]);

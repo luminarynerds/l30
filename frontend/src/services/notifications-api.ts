@@ -62,7 +62,7 @@ export interface UpdateNotificationPreferencesData {
 export async function getNotificationPreferences(token: string): Promise<NotificationPreferences> {
   try {
     return await fetchApi<NotificationPreferences>('/notifications/preferences', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get notification preferences')
     }
@@ -80,7 +80,7 @@ export async function updateNotificationPreferences(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update notification preferences')
     }

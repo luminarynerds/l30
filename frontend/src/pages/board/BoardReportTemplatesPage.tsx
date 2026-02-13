@@ -31,7 +31,7 @@ export default function BoardReportTemplatesPage() {
       setLoading(true);
       const response = await api.get("/api/v1/board/reports/templates?active_only=false");
       setTemplates(response);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch templates:", error);
       toast.error("Failed to load templates");
     } finally {
@@ -47,7 +47,7 @@ export default function BoardReportTemplatesPage() {
       await api.delete(`/api/v1/board/reports/templates/${id}`);
       toast.success("Template deleted");
       fetchTemplates();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to delete template:", error);
       toast.error("Failed to delete template");
     } finally {
@@ -238,7 +238,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
     try {
       const response = await api.get(`/api/v1/board/reports/templates/${templateId}`);
       setFormData(response);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch template:", error);
       toast.error("Failed to load template");
     }
@@ -258,7 +258,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
       }
 
       onSuccess();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to save template:", error);
       toast.error("Failed to save template");
     } finally {

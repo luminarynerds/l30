@@ -213,7 +213,7 @@ export async function authenticateWithOverDrive(
       token,
       body: { library_card: libraryCard, pin },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       return {
         success: false,
@@ -295,7 +295,7 @@ export async function checkoutOverDriveTitle(
         lending_period_days: lendingPeriodDays,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       // Check for auth required header
       if (error.status === 401) {
@@ -319,7 +319,7 @@ export async function returnOverDriveTitle(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Return failed')
     }
@@ -337,7 +337,7 @@ export async function getOverDriveDownloadLink(
       `/overdrive/checkouts/${checkoutId}/download?format_type=${encodeURIComponent(formatType)}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get download link')
     }
@@ -370,7 +370,7 @@ export async function placeOverDriveHold(
         auto_checkout: true,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('AUTH_REQUIRED')
@@ -390,7 +390,7 @@ export async function cancelOverDriveHold(
       method: 'DELETE',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to cancel hold')
     }
@@ -415,7 +415,7 @@ export async function suspendOverDriveHold(
         },
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to suspend hold')
     }
@@ -633,7 +633,7 @@ export async function testWebhook(token: string): Promise<{ success: boolean; me
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       return { success: false, message: error.detail || 'Test failed' }
     }
@@ -653,7 +653,7 @@ export async function retryWebhookEvent(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Retry failed')
     }
@@ -673,7 +673,7 @@ export async function deleteWebhookEvent(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Delete failed')
     }

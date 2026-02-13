@@ -227,7 +227,7 @@ export function waitFor(callback: () => void | boolean, timeout = 1000): Promise
           resolve()
           return
         }
-      } catch (error) {
+      } catch (error: unknown) {
         if (Date.now() - startTime >= timeout) {
           reject(error)
           return

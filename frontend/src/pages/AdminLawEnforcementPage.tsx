@@ -92,7 +92,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       const data = await response.json()
       setRequests(data.items || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load law enforcement requests")
     } finally {
       setIsLoading(false)
@@ -108,7 +108,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch stats")
       const data = await response.json()
       setStats(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load stats:", error)
     }
   }, [token])
@@ -154,7 +154,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       })
       fetchRequests()
       fetchStats()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to create request")
     }
   }

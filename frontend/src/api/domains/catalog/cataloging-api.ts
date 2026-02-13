@@ -84,7 +84,7 @@ export async function searchZ3950(params: Z3950SearchParams): Promise<Z3950Searc
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 503) {
         throw new Error('Z39.50 service is unavailable. Please contact your administrator.')
@@ -108,7 +108,7 @@ export async function getZ3950Sources(): Promise<Z3950SourcesResponse> {
     return await fetchApi<Z3950SourcesResponse>('/cataloging/z3950/sources', {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 503) {
         throw new Error('Z39.50 service is unavailable')
@@ -135,7 +135,7 @@ export async function getZ3950Record(
       `/cataloging/z3950/record/${encodeURIComponent(controlNumber)}?${searchParams}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Record not found')

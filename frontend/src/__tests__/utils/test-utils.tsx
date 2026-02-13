@@ -422,6 +422,8 @@ function customRender(ui: ReactElement, options?: CustomRenderOptions) {
 
 // Re-export everything from testing-library
 export * from "@testing-library/react"
+export { default as userEvent } from "@testing-library/user-event"
+export { screen, waitFor, within } from "@testing-library/react"
 export { customRender as render }
 
 /**

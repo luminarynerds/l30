@@ -105,7 +105,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch services")
       const data = await response.json()
       setServices(data.services || [])
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load API services")
     } finally {
       setIsLoading(false)
@@ -121,7 +121,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch incidents")
       const data = await response.json()
       setIncidents(data.incidents || [])
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load incidents")
     }
   }, [token])
@@ -135,7 +135,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch summary")
       const data = await response.json()
       setSummary(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load summary:", error)
     }
   }, [token])
@@ -174,7 +174,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       setServiceForm({ name: "", description: "", endpoint: "", is_public: true, is_critical: false })
       fetchServices()
       fetchSummary()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to save service")
     }
   }
@@ -194,7 +194,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       toast.success("Status updated")
       fetchServices()
       fetchSummary()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to update status")
     }
   }
@@ -210,7 +210,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       toast.success("Service deleted")
       fetchServices()
       fetchSummary()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to delete service")
     }
   }
@@ -235,7 +235,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       setIncidentForm({ title: "", description: "", severity: "minor", affected_services: [] })
       fetchIncidents()
       fetchSummary()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to create incident")
     }
   }
@@ -255,7 +255,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       toast.success("Incident resolved")
       fetchIncidents()
       fetchSummary()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to resolve incident")
     }
   }

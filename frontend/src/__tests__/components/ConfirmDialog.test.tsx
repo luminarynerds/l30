@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import userEvent from '@testing-library/user-event'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { a11yPatterns } from '../utils/accessibility'

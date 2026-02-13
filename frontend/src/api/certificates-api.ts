@@ -27,7 +27,7 @@ export async function issueCertificate(courseId: number): Promise<Certificate> {
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -39,7 +39,7 @@ export async function getMyCertificates(): Promise<Certificate[]> {
   const token = getAccessToken()
   try {
     return await fetchApi<Certificate[]>('/learning/certificates', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -51,7 +51,7 @@ export async function verifyCertificate(certificateNumber: string): Promise<Cert
   const token = getAccessToken()
   try {
     return await fetchApi<CertificateVerification>(`/learning/certificates/${encodeURIComponent(certificateNumber)}/verify`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }

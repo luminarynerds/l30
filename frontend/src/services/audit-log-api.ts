@@ -105,7 +105,7 @@ export async function getPrivacyAuditLogs(
       `/admin/audit/privacy-changes${queryString}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch audit logs')
     }
@@ -135,7 +135,7 @@ export async function getStaffAuditLogs(
       `/admin/audit/staff-activity${queryString}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch staff audit logs')
     }
@@ -166,7 +166,7 @@ export async function getUserPrivacyChanges(
       `/admin/audit/privacy-changes/user/${userId}${queryString}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch user privacy changes')
     }
@@ -197,7 +197,7 @@ export async function getPrivacyChangesByType(
       `/admin/audit/privacy-changes/by-type/${encodeURIComponent(resourceType)}${queryString}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch privacy changes by type')
     }
@@ -217,7 +217,7 @@ export async function checkCanRevert(
       `/admin/audit/privacy-changes/${auditLogId}/can-revert`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check revert status')
     }
@@ -237,7 +237,7 @@ export async function revertAuditAction(
       `/admin/audit/privacy-changes/${auditLogId}/revert`,
       { token, method: 'POST' }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to revert action')
     }

@@ -102,7 +102,7 @@ export default function StaffCertifications(): React.ReactElement {
     try {
       await createCertification.mutateAsync(formData);
       resetForm();
-    } catch (err) {
+    } catch (err: unknown) {
       // Error handling is done in the mutation
     }
   };

@@ -132,7 +132,7 @@ export default function InsuranceManagement(): React.ReactElement {
         await createPolicy.mutateAsync(formData);
       }
       resetForm();
-    } catch (err) {
+    } catch (err: unknown) {
       // Error handling is done in the mutation
     }
   };
@@ -182,7 +182,7 @@ export default function InsuranceManagement(): React.ReactElement {
     if (window.confirm('Are you sure you want to delete this policy?')) {
       try {
         await deletePolicy.mutateAsync(id);
-      } catch (err) {
+      } catch (err: unknown) {
         // Error handling is done in the mutation
       }
     }

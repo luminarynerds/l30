@@ -5,7 +5,7 @@
  * Ensures all accessibility features meet WCAG 2.2 standards.
  */
 
-import { render } from '@testing-library/react';
+import { render } from "@testing-library/react";
 import { screen, fireEvent, waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';

@@ -52,7 +52,7 @@ export default function StaffPrintManagementPage() {
         setPrinters(printersRes.data);
         setAlerts(alertsRes.data);
         setQueue(queueRes.data.jobs || []);
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Failed to fetch print management data:', error);
       } finally {
         setLoading(false);
@@ -68,7 +68,7 @@ export default function StaffPrintManagementPage() {
     try {
       await api.post(`/print/alerts/${alertId}/resolve`);
       setAlerts(alerts.filter((a) => a.id !== alertId));
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to resolve alert:', error);
     }
   };

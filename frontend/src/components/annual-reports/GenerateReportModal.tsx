@@ -31,7 +31,7 @@ export default function GenerateReportModal({
 
     try {
       await onGenerate(fiscalYear, stateCode, libraryName)
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Error generating report:', err)
     }
   }

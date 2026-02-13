@@ -164,7 +164,7 @@ export async function getPurchaseOrders(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<PurchaseOrderListResponse>(`/acquisition/purchase-orders${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch purchase orders')
     }
@@ -176,7 +176,7 @@ export async function getPurchaseOrder(poId: number): Promise<PurchaseOrderDetai
   const token = getAccessToken()
   try {
     return await fetchApi<PurchaseOrderDetail>(`/acquisition/purchase-orders/${poId}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch purchase order')
     }
@@ -192,7 +192,7 @@ export async function createPurchaseOrder(data: PurchaseOrderCreate): Promise<Pu
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create purchase order')
     }
@@ -208,7 +208,7 @@ export async function updatePurchaseOrder(poId: number, data: PurchaseOrderUpdat
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update purchase order')
     }
@@ -226,7 +226,7 @@ export async function addPOItem(poId: number, data: POItemCreate): Promise<POIte
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add item to purchase order')
     }
@@ -242,7 +242,7 @@ export async function removePOItem(poId: number, itemId: number): Promise<void> 
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove item from purchase order')
     }
@@ -258,7 +258,7 @@ export async function updatePOItem(poId: number, itemId: number, data: POItemUpd
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update purchase order item')
     }
@@ -275,7 +275,7 @@ export async function submitPOForApproval(poId: number): Promise<PurchaseOrderRe
       method: 'PATCH',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to submit purchase order for approval')
     }
@@ -290,7 +290,7 @@ export async function approvePurchaseOrder(poId: number): Promise<PurchaseOrderR
       method: 'PATCH',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to approve purchase order')
     }
@@ -306,7 +306,7 @@ export async function rejectPurchaseOrder(poId: number, data: RejectionRequest):
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to reject purchase order')
     }
@@ -321,7 +321,7 @@ export async function submitPurchaseOrder(poId: number): Promise<PurchaseOrderRe
       method: 'PATCH',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to submit purchase order to vendor')
     }
@@ -337,7 +337,7 @@ export async function receivePurchaseOrder(poId: number, data: ReceiveItemsReque
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to receive purchase order items')
     }
@@ -351,7 +351,7 @@ export async function validatePOBudget(poId: number): Promise<BudgetValidationRe
   const token = getAccessToken()
   try {
     return await fetchApi<BudgetValidationResponse>(`/acquisition/purchase-orders/${poId}/budget-validation`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to validate purchase order budget')
     }
@@ -366,7 +366,7 @@ export async function checkFundBudget(fundId: number, orderTotal?: number): Prom
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<BudgetValidationResponse>(`/acquisition/funds/${fundId}/budget-check${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check fund budget')
     }
@@ -390,7 +390,7 @@ export async function downloadPurchaseOrderPDF(poId: number): Promise<Blob> {
       throw new Error(errorData.detail || 'Failed to download purchase order PDF')
     }
     return await response.blob()
-  } catch (error) {
+  } catch (error: unknown) {
     if (error instanceof Error) {
       throw error
     }
@@ -405,7 +405,7 @@ export async function emailPurchaseOrderToVendor(poId: number): Promise<EmailVen
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to email purchase order to vendor')
     }

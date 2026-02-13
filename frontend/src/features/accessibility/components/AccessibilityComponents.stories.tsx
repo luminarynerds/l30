@@ -7,7 +7,7 @@
 import type React from 'react';
 
 // Define minimal Storybook-compatible types for documentation purposes
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+ 
 type Meta<T> = {
   title: string;
   component: T;

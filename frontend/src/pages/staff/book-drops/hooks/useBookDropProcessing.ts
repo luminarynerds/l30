@@ -50,7 +50,7 @@ export function useBookDropProcessing() {
       ])
       setSessions(sessionList)
       setActiveSessions(active)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to load sessions")
     } finally {
       setIsLoading(false)
@@ -77,7 +77,7 @@ export function useBookDropProcessing() {
         setSessionForm(defaultSessionForm)
         await fetchSessions(token)
         return true
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error(error instanceof Error ? error.message : "Failed to start session")
         return false
       } finally {
@@ -97,7 +97,7 @@ export function useBookDropProcessing() {
         setRecentResults([])
       }
       await fetchSessions(token)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to end session")
     }
   }, [currentSession, fetchSessions])
@@ -109,7 +109,7 @@ export function useBookDropProcessing() {
       const results = await getSessionResults(token, session.id, { limit: 50 })
       setSessionResults(results)
       setRecentResults(results.slice(0, 10))
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load session results:", error)
     }
   }, [])
@@ -147,7 +147,7 @@ export function useBookDropProcessing() {
         // Refresh session data
         const updatedSession = await getSession(token, currentSession.id)
         setCurrentSession(updatedSession)
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error(error instanceof Error ? error.message : "Check-in failed")
       } finally {
         setIsProcessing(false)

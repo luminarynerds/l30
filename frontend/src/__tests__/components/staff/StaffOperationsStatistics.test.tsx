@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import StaffOperationsStatistics from '../../../components/staff/StaffOperationsStatistics'
+import toast from 'react-hot-toast'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -20,7 +21,8 @@ vi.mock('react-hot-toast', () => ({
 }))
 
 // Mock fetch API
-global.fetch = vi.fn()
+const mockFetch = vi.fn()
+global.fetch = mockFetch as unknown as typeof fetch
 
 describe('StaffOperationsStatistics', () => {
   const mockStats = {
@@ -40,7 +42,7 @@ describe('StaffOperationsStatistics', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    ;(global.fetch as any).mockResolvedValue({
+    mockFetch.mockResolvedValue({
       ok: true,
       json: async () => mockStats,
     })
@@ -59,7 +61,7 @@ describe('StaffOperationsStatistics', () => {
     })
 
     it('displays loading spinner initially', async () => {
-      ;(global.fetch as any).mockImplementationOnce(() =>
+      mockFetch.mockImplementationOnce(() =>
         new Promise(() => {
           // Never resolve to keep loading state
         })
@@ -129,13 +131,13 @@ describe('StaffOperationsStatistics', () => {
     })
 
     it('handles API error gracefully', async () => {
-      const mockToast = require('react-hot-toast').default
-      ;(global.fetch as any).mockRejectedValueOnce(new Error('API Error'))
+      
+      mockFetch.mockRejectedValueOnce(new Error('API Error'))
 
       render(<StaffOperationsStatistics />)
 
       await waitFor(() => {
-        expect(mockToast.error).toHaveBeenCalled()
+        expect(toast.error).toHaveBeenCalled()
       })
 
       // Should display fallback data
@@ -145,7 +147,7 @@ describe('StaffOperationsStatistics', () => {
     })
 
     it('handles 404 response', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 404,
         json: async () => ({ error: 'Not found' }),
@@ -159,7 +161,7 @@ describe('StaffOperationsStatistics', () => {
     })
 
     it('handles malformed API response', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ invalid: 'data' }),
       })
@@ -203,7 +205,7 @@ describe('StaffOperationsStatistics', () => {
 
     it('disables refresh button while loading', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockImplementationOnce(
+      mockFetch.mockImplementationOnce(
         () => new Promise(() => {}) // Never resolve
       )
 
@@ -370,7 +372,7 @@ describe('StaffOperationsStatistics', () => {
     })
 
     it('loading state is announced', async () => {
-      ;(global.fetch as any).mockImplementationOnce(
+      mockFetch.mockImplementationOnce(
         () => new Promise(() => {})
       )
 
@@ -381,7 +383,7 @@ describe('StaffOperationsStatistics', () => {
     })
 
     it('error messages are accessible', async () => {
-      ;(global.fetch as any).mockRejectedValueOnce(new Error('API Error'))
+      mockFetch.mockRejectedValueOnce(new Error('API Error'))
 
       render(<StaffOperationsStatistics />)
 
@@ -415,7 +417,7 @@ describe('StaffOperationsStatistics', () => {
     })
 
     it('handles network timeout', async () => {
-      ;(global.fetch as any).mockImplementationOnce(() =>
+      mockFetch.mockImplementationOnce(() =>
         new Promise((_, reject) =>
           setTimeout(() => reject(new Error('Network timeout')), 100)
         )

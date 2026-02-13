@@ -169,7 +169,7 @@ export default function BulkItemOperations({
       setLostNotes('')
       setLastResult(opResult)
       return opResult
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to mark items as lost'
       toast.error(message)
       throw error
@@ -203,7 +203,7 @@ export default function BulkItemOperations({
       setWriteOffNotes('')
       setLastResult(opResult)
       return opResult
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to write off items'
       toast.error(message)
       throw error
@@ -244,7 +244,7 @@ export default function BulkItemOperations({
       setMendingPriority(3)
       setLastResult(opResult)
       return opResult
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to assign items'
       toast.error(message)
       throw error
@@ -272,7 +272,7 @@ export default function BulkItemOperations({
       setNewPriority(3)
       setLastResult(opResult)
       return opResult
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to update priority'
       toast.error(message)
       throw error

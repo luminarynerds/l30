@@ -179,7 +179,7 @@ export async function registerForEvent(eventId: number, data: RegistrationCreate
       method: 'POST',
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Registration failed')
     }
@@ -210,7 +210,7 @@ export async function createEvent(token: string, data: EventCreate): Promise<Eve
       token,
       body: payload,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create event')
     }
@@ -230,7 +230,7 @@ export async function updateEvent(token: string, eventId: number, data: EventCre
       token,
       body: payload,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update event')
     }
@@ -245,7 +245,7 @@ export async function deleteEvent(token: string, eventId: number): Promise<void>
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete event')
     }
@@ -261,7 +261,7 @@ export async function submitEventReview(eventId: number, data: EventReviewCreate
       method: 'POST',
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to submit review')
     }
@@ -298,7 +298,7 @@ export async function adminCancelRegistration(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to cancel registration')
     }
@@ -319,7 +319,7 @@ export async function moderateEventReview(
       token,
       body: action,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to moderate review')
     }
@@ -338,7 +338,7 @@ export async function editEventReview(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to edit review')
     }
@@ -353,7 +353,7 @@ export async function deleteEventReview(token: string, reviewId: number): Promis
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete review')
     }

@@ -204,7 +204,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       try {
         const data = await api.put('/api/v1/learning/preferences', updates);
         setPreferences(data);
-      } catch (error) {
+      } catch (error: unknown) {
         // Rollback on error
         setPreferences(previousPrefs);
         throw error;

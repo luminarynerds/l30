@@ -134,7 +134,7 @@ export default function BulkPatronOperations({
 
       setLastResult(opResult)
       return opResult
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to block patrons'
       toast.error(message)
       throw error
@@ -165,7 +165,7 @@ export default function BulkPatronOperations({
 
       setLastResult(opResult)
       return opResult
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to unblock patrons'
       toast.error(message)
       throw error
@@ -198,7 +198,7 @@ export default function BulkPatronOperations({
       setWaiveFinesReason('')
       setLastResult(opResult)
       return opResult
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to waive fines'
       toast.error(message)
       throw error
@@ -237,7 +237,7 @@ export default function BulkPatronOperations({
       setNotificationData({ subject: '', message: '', notificationType: 'general' })
       setLastResult(opResult)
       return opResult
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to send notifications'
       toast.error(message)
       throw error
@@ -274,7 +274,7 @@ export default function BulkPatronOperations({
       toast.success(`Exported ${ids.length} patrons`)
       setLastResult(opResult)
       return opResult
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to export patrons'
       toast.error(message)
       throw error

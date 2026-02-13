@@ -24,7 +24,7 @@ export default function LegalCollectionCard({
     try {
       await recordCollectionFeedback(collection.id, wasHelpful)
       setFeedbackSubmitted(wasHelpful)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to record feedback:', error)
     }
   }

@@ -91,7 +91,7 @@ export function BreakReminder({
             // const audio = new Audio('/sounds/gentle-chime.mp3');
             // audio.volume = 0.3;
             // audio.play();
-          } catch (err) {
+          } catch (err: unknown) {
             // Silently fail if audio not supported
             console.warn('Could not play break reminder sound:', err);
           }

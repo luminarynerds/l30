@@ -86,7 +86,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch config")
       const data = await response.json()
       setConfig(data)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load OverDrive configuration")
     } finally {
       setIsLoading(false)
@@ -102,7 +102,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch stats")
       const data = await response.json()
       setStats(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load stats:", error)
     }
   }, [token])
@@ -116,7 +116,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch webhook events")
       const data = await response.json()
       setWebhookEvents(data.events || [])
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load webhook events:", error)
     }
   }, [token])
@@ -159,7 +159,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
       toast.success("Configuration saved")
       setNewClientSecret("")
       fetchConfig()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to save configuration")
     } finally {
       setIsSaving(false)
@@ -181,7 +181,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
       } else {
         toast.error(data.message || "Connection failed")
       }
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Connection test failed")
     } finally {
       setIsTesting(false)
@@ -199,7 +199,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Sync failed")
       toast.success("Sync started - this may take a few minutes")
       setTimeout(fetchStats, 5000)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to start sync")
     } finally {
       setIsSyncing(false)

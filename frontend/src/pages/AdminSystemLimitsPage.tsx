@@ -178,7 +178,7 @@ export default function AdminSystemLimitsPage() {
 
       setLimits(extractedLimits);
       setErrors({});
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to fetch system limits:', error);
       toast.error('Failed to load system limits');
     } finally {

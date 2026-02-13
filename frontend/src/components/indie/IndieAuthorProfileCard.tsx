@@ -44,7 +44,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
       setAuthor(response);
       setIsFollowing(response.is_followed || false);
       setError(null);
-    } catch (err) {
+    } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load author profile';
       setError(errorMessage);
       if (import.meta.env.DEV) {
@@ -69,7 +69,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
         setIsFollowing(true);
         onFollowChange?.(true);
       }
-    } catch (err) {
+    } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to update follow status';
       if (import.meta.env.DEV) {
         console.error('Error updating follow status:', err);

@@ -158,7 +158,7 @@ export function useServiceWorker() {
         registration.update().catch(console.error)
       }, 30 * 60 * 1000)
 
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('[useServiceWorker] Registration failed:', error)
       setState((prev) => ({
         ...prev,
@@ -445,7 +445,7 @@ export function useServiceWorker() {
       try {
         const registration = await navigator.serviceWorker.ready
         await (registration as ServiceWorkerRegistration & { sync: { register: (tag: string) => Promise<void> } }).sync.register('circulation-sync')
-      } catch (error) {
+      } catch (error: unknown) {
         console.log('[useServiceWorker] Background sync not available:', error)
       }
     }

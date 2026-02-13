@@ -54,7 +54,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
         setSuccess(false);
         onClose();
       }, 2000);
-    } catch (err) {
+    } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to submit rating';
       setError(errorMessage);
       if (import.meta.env.DEV) {

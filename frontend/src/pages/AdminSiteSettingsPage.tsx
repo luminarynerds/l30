@@ -75,7 +75,7 @@ export default function AdminSiteSettingsPage() {
       if (response.data.length > 0) {
         setSelectedSystemId(response.data[0].id);
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to load library systems:', error);
       toast.error('Failed to load library systems');
     }
@@ -89,7 +89,7 @@ export default function AdminSiteSettingsPage() {
       setOverdueNoticeDaysInput(
         response.data.overdue_notice_days?.join(', ') || '1, 7, 14, 21'
       );
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to load settings:', error);
       toast.error('Failed to load system settings');
     } finally {

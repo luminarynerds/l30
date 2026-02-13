@@ -247,7 +247,7 @@ export default function BulkOperationsPanel<T = unknown>({
           onSelectionChange([])
         }
       }
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Operation failed'
       setOperationResult({
         success: false,

@@ -119,7 +119,7 @@ export default function LiabilityIncidents(): React.ReactElement {
         await createIncident.mutateAsync(formData);
       }
       resetForm();
-    } catch (err) {
+    } catch (err: unknown) {
       // Error handling is done in the mutation
     }
   };

@@ -88,7 +88,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
       setIsLoading(true)
       // In real implementation, would fetch from API
       setProjects([])
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error loading projects:", error)
       toast.error("Failed to load recovery projects")
     } finally {
@@ -116,7 +116,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
       setShowCreateModal(false)
       resetForm()
       loadProjects()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error creating project:", error)
       toast.error("Failed to create recovery project")
     } finally {

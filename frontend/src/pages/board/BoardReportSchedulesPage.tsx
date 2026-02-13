@@ -53,7 +53,7 @@ export default function BoardReportSchedulesPage() {
       setLoading(true);
       const response = await api.get("/api/v1/board/reports/schedules");
       setSchedules(response);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch schedules:", error);
       toast.error("Failed to load schedules");
     } finally {
@@ -69,7 +69,7 @@ export default function BoardReportSchedulesPage() {
       await api.delete(`/api/v1/board/reports/schedules/${id}`);
       toast.success("Schedule deleted");
       fetchSchedules();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to delete schedule:", error);
       toast.error("Failed to delete schedule");
     } finally {
@@ -284,7 +284,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
     try {
       const response = await api.get(`/api/v1/board/reports/schedules/${scheduleId}`);
       setFormData(response);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch schedule:", error);
       toast.error("Failed to load schedule");
     }
@@ -321,7 +321,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
       }
 
       onSuccess();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to save schedule:", error);
       toast.error("Failed to save schedule");
     } finally {

@@ -97,7 +97,7 @@ export async function getInventoryCopies(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: ItemCopy[]; total: number; page: number; per_page: number }>(`/inventory/copies${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -109,7 +109,7 @@ export async function getInventoryCopy(copyId: number): Promise<ItemCopy> {
   const token = getAccessToken()
   try {
     return await fetchApi<ItemCopy>(`/inventory/copies/${copyId}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -125,7 +125,7 @@ export async function createInventoryCopy(data: CopyCreateData): Promise<ItemCop
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -141,7 +141,7 @@ export async function updateInventoryCopy(copyId: number, data: CopyUpdateData):
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -157,7 +157,7 @@ export async function withdrawCopy(copyId: number, reason?: string): Promise<Ite
       ...(token ? { token } : {}),
       body: { reason },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -169,7 +169,7 @@ export async function getCopyConditionHistory(copyId: number): Promise<Condition
   const token = getAccessToken()
   try {
     return await fetchApi<ConditionHistory[]>(`/inventory/copies/${copyId}/condition-history`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -185,7 +185,7 @@ export async function logConditionChange(copyId: number, data: { new_condition: 
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -197,7 +197,7 @@ export async function lookupByBarcode(barcode: string): Promise<ItemCopy> {
   const token = getAccessToken()
   try {
     return await fetchApi<ItemCopy>(`/inventory/lookup/${encodeURIComponent(barcode)}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -219,7 +219,7 @@ export async function getInventoryAudits(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: InventoryAudit[]; total: number }>(`/inventory/audits${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -231,7 +231,7 @@ export async function getInventoryAudit(auditId: number): Promise<InventoryAudit
   const token = getAccessToken()
   try {
     return await fetchApi<InventoryAudit & { scanned_items: ItemCopy[]; missing_items: ItemCopy[] }>(`/inventory/audits/${auditId}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -247,7 +247,7 @@ export async function startInventoryAudit(data: { name: string; location?: strin
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -263,7 +263,7 @@ export async function scanAuditItem(auditId: number, barcode: string): Promise<A
       ...(token ? { token } : {}),
       body: { barcode },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -278,7 +278,7 @@ export async function completeInventoryAudit(auditId: number): Promise<Inventory
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -301,7 +301,7 @@ export async function repairCopy(copyId: number, data: RepairRequest): Promise<I
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }

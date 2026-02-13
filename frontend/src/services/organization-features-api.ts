@@ -78,7 +78,7 @@ export interface FeatureCheckResponse {
 export async function getOrganizationFeatures(): Promise<OrganizationFeatures> {
   try {
     return await fetchApi<OrganizationFeatures>('/organization-features')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to load organization features')
     }
@@ -93,7 +93,7 @@ export async function getOrganizationFeatures(): Promise<OrganizationFeatures> {
 export async function checkFeatureEnabled(featureName: string): Promise<FeatureCheckResponse> {
   try {
     return await fetchApi<FeatureCheckResponse>(`/organization-features/check/${encodeURIComponent(featureName)}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check feature status')
     }
@@ -117,7 +117,7 @@ export async function updateOrganizationFeatures(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update organization features')
     }

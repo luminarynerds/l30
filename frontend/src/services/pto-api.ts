@@ -43,7 +43,7 @@ export interface PTORequestCreate {
 export async function getPTOBalance(token: string): Promise<PTOBalance[]> {
   try {
     return await fetchApi<PTOBalance[]>('/pto/balance', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch PTO balance')
     }
@@ -55,7 +55,7 @@ export async function getPTORequests(token: string, status?: string): Promise<PT
   try {
     const params = status ? `?status=${status}` : ''
     return await fetchApi<PTORequest[]>(`/pto/requests${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch PTO requests')
     }
@@ -73,7 +73,7 @@ export async function createPTORequest(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create PTO request')
     }
@@ -92,7 +92,7 @@ export async function updatePTORequest(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update PTO request')
     }
@@ -103,7 +103,7 @@ export async function updatePTORequest(
 export async function getUpcomingPTO(token: string, daysAhead = 30): Promise<PTORequest[]> {
   try {
     return await fetchApi<PTORequest[]>(`/pto/upcoming?days_ahead=${daysAhead}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch upcoming PTO')
     }

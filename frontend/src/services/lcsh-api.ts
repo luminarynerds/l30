@@ -80,7 +80,7 @@ export async function autocompleteLcshSubjects(
       `${BASE_PATH}/autocomplete?${searchParams}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 403) {
         throw new Error('Staff or admin role required for cataloging')
@@ -115,7 +115,7 @@ export async function validateLcshSubject(
       `${BASE_PATH}/validate?${searchParams}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 403) {
         throw new Error('Staff or admin role required for cataloging')
@@ -159,7 +159,7 @@ export async function browseLcshSubjects(
       `${BASE_PATH}/browse${query}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 403) {
         throw new Error('Staff or admin role required for cataloging')

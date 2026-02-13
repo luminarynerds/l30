@@ -144,7 +144,7 @@ export const LIFECYCLE_EVENT_LABELS: Record<LifecycleEventType, string> = {
 export async function getItemCopyLifecycle(token: string, copyId: number): Promise<LifecycleTimeline> {
   try {
     return await fetchApi<LifecycleTimeline>(`/lifecycle/item-copy/${copyId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch lifecycle')
     }
@@ -158,7 +158,7 @@ export async function getItemCopyLifecycle(token: string, copyId: number): Promi
 export async function getCatalogItemLifecycle(token: string, itemId: number): Promise<LifecycleTimeline[]> {
   try {
     return await fetchApi<LifecycleTimeline[]>(`/lifecycle/item/${itemId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch lifecycle')
     }
@@ -179,7 +179,7 @@ export async function createLifecycleEvent(
       method: 'POST',
       body: JSON.stringify(eventData),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create lifecycle event')
     }

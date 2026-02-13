@@ -8,7 +8,7 @@ export async function createCatalogItem(token: string, data: CatalogItemCreate):
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create item')
     }
@@ -23,7 +23,7 @@ export async function updateCatalogItem(token: string, itemId: number, data: Par
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update item')
     }
@@ -38,7 +38,7 @@ export async function deleteCatalogItem(token: string, itemId: number): Promise<
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete item')
     }
@@ -391,7 +391,7 @@ export async function markItemLost(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to mark item as lost')
     }
@@ -414,7 +414,7 @@ export async function processFoundItem(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process found item')
     }
@@ -433,7 +433,7 @@ export async function writeOffLostItem(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to write off lost item')
     }
@@ -462,7 +462,7 @@ export async function listLostItems(
     if (filters?.offset) params.set('offset', filters.offset.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<LostItemListResponse>(`/staff/lost-damaged/lost-items${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch lost items')
     }
@@ -486,7 +486,7 @@ export async function autoConvertOverdueToLost(
         body: data,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to auto-convert overdue items')
     }
@@ -517,7 +517,7 @@ export async function reportDamage(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to report damage')
     }
@@ -543,7 +543,7 @@ export async function completeAssessment(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to complete assessment')
     }
@@ -570,7 +570,7 @@ export async function sendToMending(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send to mending')
     }
@@ -593,7 +593,7 @@ export async function completeRepair(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to complete repair')
     }
@@ -617,7 +617,7 @@ export async function withdrawDamagedItem(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to withdraw damaged item')
     }
@@ -648,7 +648,7 @@ export async function listDamagedItems(
     if (filters?.offset) params.set('offset', filters.offset.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<DamagedItemListResponse>(`/staff/lost-damaged/damaged-items${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch damaged items')
     }
@@ -675,7 +675,7 @@ export async function listMendingQueue(
     if (filters?.offset) params.set('offset', filters.offset.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<MendingQueueListResponse>(`/staff/lost-damaged/mending-queue${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch mending queue')
     }
@@ -702,7 +702,7 @@ export async function fileClaim(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to file claim')
     }
@@ -723,7 +723,7 @@ export async function startClaimReview(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start review')
     }
@@ -745,7 +745,7 @@ export async function startClaimSearch(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start search')
     }
@@ -770,7 +770,7 @@ export async function resolveClaim(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resolve claim')
     }
@@ -799,7 +799,7 @@ export async function listClaims(
     if (filters?.offset) params.set('offset', filters.offset.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<ClaimsListResponse>(`/staff/lost-damaged/claims-returned${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch claims')
     }
@@ -810,7 +810,7 @@ export async function listClaims(
 export async function getPatronClaimsHistory(token: string, patronId: number): Promise<PatronClaimsHistory> {
   try {
     return await fetchApi<PatronClaimsHistory>(`/staff/lost-damaged/claims-returned/patron/${patronId}/history`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch patron claims history')
     }
@@ -821,7 +821,7 @@ export async function getPatronClaimsHistory(token: string, patronId: number): P
 export async function getOverdueDisputes(token: string): Promise<{ count: number; items: ClaimsReturnedDispute[] }> {
   try {
     return await fetchApi<{ count: number; items: ClaimsReturnedDispute[] }>('/staff/lost-damaged/claims-returned/overdue', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch overdue disputes')
     }

@@ -95,7 +95,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
       toast.success("Insurance claim created successfully")
       setShowCreateModal(false)
       // Reset form
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error creating claim:", error)
       toast.error("Failed to create claim")
     } finally {

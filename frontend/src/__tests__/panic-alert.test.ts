@@ -3,7 +3,7 @@
  * Tests basic functionality of panic alert components and hooks
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 
 /**
  * Mock test suite for PanicAlertContext
@@ -156,10 +156,9 @@ describe('DiscretePanicButton', () => {
   })
 
   it('should track tap count', () => {
-    let tapCount = 0
+    const tapCount = 1
 
     // First tap
-    tapCount++
     expect(tapCount).toBe(1)
 
     // Second tap triggers alert at tapCount === 2
@@ -178,12 +177,11 @@ describe('DiscretePanicButton', () => {
   })
 
   it('should show progress during hold', () => {
-    let holdProgress = 0
-    const holdDuration = 500
+    const holdProgress = 0
 
     // Simulate progress updates
     const progressInterval = setInterval(() => {
-      holdProgress += 10
+      // Progress would increment here
     }, 50)
 
     // After 250ms, progress should be ~50%

@@ -62,7 +62,7 @@ export default function AuditReadiness(): React.ReactElement {
         audit_name: '',
       });
       setShowCreateForm(false);
-    } catch (err) {
+    } catch (err: unknown) {
       // Error handling is done in the mutation
     }
   };

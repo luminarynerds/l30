@@ -405,7 +405,7 @@ export async function createReader(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create reader')
     }
@@ -427,7 +427,7 @@ export async function updateReader(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update reader')
     }
@@ -449,7 +449,7 @@ export async function readerHeartbeat(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send heartbeat')
     }
@@ -470,7 +470,7 @@ export async function deleteReader(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete reader')
     }
@@ -493,7 +493,7 @@ export async function programTag(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to program tag')
     }
@@ -515,7 +515,7 @@ export async function updateTag(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update tag')
     }
@@ -539,7 +539,7 @@ export async function setTagSecurity(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to set tag security')
     }
@@ -562,7 +562,7 @@ export async function startSession(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start session')
     }
@@ -582,7 +582,7 @@ export async function endSession(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to end session')
     }
@@ -604,7 +604,7 @@ export async function recordScan(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record scan')
     }
@@ -627,7 +627,7 @@ export async function batchCheckout(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process batch checkout')
     }
@@ -648,7 +648,7 @@ export async function batchCheckin(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process batch checkin')
     }
@@ -671,7 +671,7 @@ export async function createSecurityAlert(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create security alert')
     }
@@ -693,7 +693,7 @@ export async function resolveSecurityAlert(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resolve security alert')
     }
@@ -716,7 +716,7 @@ export async function startInventorySession(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start inventory session')
     }
@@ -738,7 +738,7 @@ export async function processInventoryScan(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process inventory scan')
     }
@@ -759,7 +759,7 @@ export async function startShelfRead(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start shelf read')
     }
@@ -780,7 +780,7 @@ export async function reportMissingItems(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to report missing items')
     }
@@ -803,7 +803,7 @@ export async function closeWebSocketSession(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to close WebSocket session')
     }

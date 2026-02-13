@@ -140,7 +140,7 @@ function loadDraft(ebookId: string | null): StoredDraft | null {
     }
 
     return draft
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Failed to load draft:', error)
     return null
   }
@@ -168,7 +168,7 @@ function saveDraft(
     const key = getStorageKey(ebookId)
     localStorage.setItem(key, JSON.stringify(draft))
     return { success: true }
-  } catch (error) {
+  } catch (error: unknown) {
     // Handle quota exceeded
     if (error instanceof DOMException &&
         (error.code === 22 || error.name === 'QuotaExceededError')) {
@@ -225,7 +225,7 @@ function removeDraft(ebookId: string | null): void {
   try {
     const key = getStorageKey(ebookId)
     localStorage.removeItem(key)
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Failed to remove draft:', error)
   }
 }
@@ -494,7 +494,7 @@ export function useAutoSave(
               }))
             }
           }
-        } catch (error) {
+        } catch (error: unknown) {
           logger.error('Failed to parse storage event:', error)
         }
       }

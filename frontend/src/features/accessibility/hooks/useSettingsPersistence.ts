@@ -137,7 +137,7 @@ function migrateFromLegacySettings(): Partial<AccessibilitySettings> {
     logger.info('Migrated settings from legacy storage keys', {
       migratedKeys: Object.keys(migrated)
     });
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Error during settings migration:', error);
   }
 
@@ -168,7 +168,7 @@ function performMigrationIfNeeded(): Partial<AccessibilitySettings> | null {
     localStorage.setItem(MIGRATION_VERSION_KEY, String(MIGRATION_VERSION));
 
     return Object.keys(migrated).length > 0 ? migrated : null;
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Migration check failed:', error);
     return null;
   }
@@ -184,7 +184,7 @@ export function useSettingsPersistence(
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-    } catch (error) {
+    } catch (error: unknown) {
       logger.error('Failed to save accessibility settings:', error);
       // Silently fail - don't break the app if localStorage is unavailable
     }
@@ -269,7 +269,7 @@ export function loadSettingsFromStorage(): AccessibilitySettings {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(finalSettings));
 
     return finalSettings;
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Failed to load accessibility settings:', error);
     // Try to clear potentially corrupted data
     try {
@@ -288,7 +288,7 @@ export function loadSettingsFromStorage(): AccessibilitySettings {
 export function clearSettingsFromStorage(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Failed to clear accessibility settings:', error);
   }
 }
@@ -309,7 +309,7 @@ export function cleanupLegacyStorage(preserveNotificationQueue = true): void {
       localStorage.removeItem(key);
     });
     logger.info('Cleaned up legacy accessibility storage keys');
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Failed to clean up legacy storage:', error);
   }
 }

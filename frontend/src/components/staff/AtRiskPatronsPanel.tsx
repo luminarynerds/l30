@@ -68,7 +68,7 @@ export default function AtRiskPatronsPanel({
       const data = await response.json()
       setPatrons(data.patrons || data)
       onRefresh?.()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error fetching at-risk patrons:", error)
       toast.error("Failed to load at-risk patrons")
       // Mock data for demonstration
@@ -170,7 +170,7 @@ export default function AtRiskPatronsPanel({
       toast.success(`Sent notices to ${result.success} patrons`)
       setSelectedPatrons(new Set())
       await fetchAtRiskPatrons()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error sending notices:", error)
       toast.error("Failed to send notices")
     } finally {
@@ -204,7 +204,7 @@ export default function AtRiskPatronsPanel({
       )
       setSelectedPatrons(new Set())
       await fetchAtRiskPatrons()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error waiving fines:", error)
       toast.error("Failed to waive fines")
     } finally {

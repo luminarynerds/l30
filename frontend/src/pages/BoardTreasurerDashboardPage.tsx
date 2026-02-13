@@ -421,7 +421,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
         window.URL.revokeObjectURL(url)
 
         toast.success(`${reportType} exported successfully`)
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Export error:', error)
         toast.error('Failed to export report')
       }

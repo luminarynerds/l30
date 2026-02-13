@@ -85,7 +85,7 @@ export const ShiftSwapBoard: React.FC = () => {
 
       const response = await shiftSwapApi.getListings(params)
       setListings(response.listings)
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load listings')
       console.error('Error loading listings:', err)
     } finally {
@@ -97,7 +97,7 @@ export const ShiftSwapBoard: React.FC = () => {
     try {
       const response = await shiftSwapApi.getNotifications()
       setNotifications(response.notifications)
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Error loading notifications:', err)
     }
   }
@@ -107,7 +107,7 @@ export const ShiftSwapBoard: React.FC = () => {
       await shiftSwapApi.createListing(data)
       setShowCreateModal(false)
       loadListings()
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to create listing')
     }
   }
@@ -119,7 +119,7 @@ export const ShiftSwapBoard: React.FC = () => {
       setSelectedListing(null)
       loadListings()
       loadNotifications()
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to claim shift')
     }
   }

@@ -38,7 +38,7 @@ export function useBookDropExceptions(): UseBookDropExceptionsReturn {
           offset: (page - 1) * pageSize,
         })
         setExceptions(exceptionsList)
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error(error instanceof Error ? error.message : "Failed to load exceptions")
       } finally {
         setIsLoading(false)
@@ -59,7 +59,7 @@ export function useBookDropExceptions(): UseBookDropExceptionsReturn {
         toast.success("Exception resolved")
         await fetchExceptions(token)
         return true
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error(error instanceof Error ? error.message : "Failed to resolve exception")
         return false
       }

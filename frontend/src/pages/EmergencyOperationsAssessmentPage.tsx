@@ -79,7 +79,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
       toast.success("Assessment created successfully")
       setShowCreateModal(false)
       // Reset form
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error creating assessment:", error)
       toast.error("Failed to create assessment")
     } finally {

@@ -145,7 +145,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       setTotalFines(totalUnpaidFines);
       setErrors([]); // Clear errors when patron successfully scanned
       setCurrentBarcode('');
-    } catch (error) {
+    } catch (error: unknown) {
       playSound('error');
       setErrors([...errors, {
         barcode,

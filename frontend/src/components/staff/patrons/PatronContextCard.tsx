@@ -146,7 +146,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         const contextData = await response.json()
         setData(contextData)
         setError(null)
-      } catch (err) {
+      } catch (err: unknown) {
         setError(err instanceof Error ? err.message : "An error occurred")
       } finally {
         setLoading(false)

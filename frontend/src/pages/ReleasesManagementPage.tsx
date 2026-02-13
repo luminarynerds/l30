@@ -102,7 +102,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       const data = await getLibrarianReleases(params)
       setReleases(data.items)
       setReleasesTotal(data.total)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load releases')
     } finally {
       setIsLoading(false)
@@ -121,7 +121,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       })
       setAuthors(data.items)
       setAuthorsTotal(data.total)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load authors')
     } finally {
       setIsLoading(false)
@@ -137,7 +137,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       ])
       setVendors(vendorsData.items)
       setFunds(fundsData.items)
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to load vendors/funds:', err)
     }
   }, [])
@@ -171,7 +171,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       setShowForm(false)
       setAuthorForm({ name: '', google_id: '', image_url: '', bio: '', website: '' })
       loadAuthors()
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to create author')
     } finally {
       setIsSubmitting(false)
@@ -186,7 +186,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       toast.success(
         `Refreshed: ${stats.books_added} added, ${stats.books_updated} updated`
       )
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to refresh author')
     } finally {
       setRefreshingAuthorId(null)
@@ -200,7 +200,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
     try {
       const result = await refreshAllAuthors(true)
       toast.success(result.message)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to start refresh')
     } finally {
       setIsRefreshingAll(false)
@@ -258,7 +258,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       setShowPODialog(false)
       setSelectedReleases(new Set())
       loadReleases()
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to create PO')
     } finally {
       setIsSubmitting(false)

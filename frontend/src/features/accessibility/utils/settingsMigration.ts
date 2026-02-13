@@ -17,7 +17,7 @@ export function detectLegacySettingsInStorage(): boolean {
   try {
     const legacyKey = 'lsc-neurodivergent-settings';
     return localStorage.getItem(legacyKey) !== null;
-  } catch (err) {
+  } catch (err: unknown) {
     logger.error('Failed to check for legacy settings:', err);
     return false;
   }
@@ -371,7 +371,7 @@ export function migrateNeurodivergentToAccessibility(
     });
 
     return modern;
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Error during settings migration:', error);
     // Return defaults on error
     return DEFAULT_SETTINGS;
@@ -490,7 +490,7 @@ export function validateMigratedSettings(settings: AccessibilitySettings): boole
     }
 
     return true;
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Settings validation failed:', error);
     return false;
   }
@@ -503,7 +503,7 @@ export function clearLegacySettings(): void {
   try {
     localStorage.removeItem('lsc-neurodivergent-settings');
     logger.info('Cleared legacy neurodivergent settings from storage');
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Failed to clear legacy settings:', error);
   }
 }

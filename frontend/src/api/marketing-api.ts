@@ -195,7 +195,7 @@ export async function subscribeToNewsletter(
       method: 'POST',
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to subscribe to newsletter')
     }
@@ -214,7 +214,7 @@ export async function confirmNewsletterSubscription(
       method: 'POST',
       body: { token },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to confirm subscription')
     }
@@ -232,7 +232,7 @@ export async function getNewsletterStatus(
     return await fetchApi<NewsletterStatusResponse>('/marketing/newsletter/status', {
       token: authToken,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get newsletter status')
     }
@@ -251,7 +251,7 @@ export async function unsubscribeFromNewsletter(
       method: 'DELETE',
       token: authToken,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to unsubscribe')
     }
@@ -267,7 +267,7 @@ export async function unsubscribeFromNewsletter(
 export async function getInterestCategories(): Promise<InterestCategory[]> {
   try {
     return await fetchApi<InterestCategory[]>('/marketing/interests')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch interest categories')
     }
@@ -285,7 +285,7 @@ export async function getMyInterests(
     return await fetchApi<{ interests: InterestCategory[] }>('/marketing/interests/mine', {
       token: authToken,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch interests')
     }
@@ -306,7 +306,7 @@ export async function updateMyInterests(
       token: authToken,
       body: { interest_ids: interestIds },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update interests')
     }
@@ -333,7 +333,7 @@ export async function createInterestCategory(
       method: 'POST',
       token: authToken,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create interest category')
     }
@@ -353,7 +353,7 @@ export async function getMyAlerts(
     return await fetchApi<{ alerts: NewArrivalAlert[] }>('/marketing/alerts', {
       token: authToken,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch alerts')
     }
@@ -374,7 +374,7 @@ export async function createArrivalAlert(
       token: authToken,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create alert')
     }
@@ -394,7 +394,7 @@ export async function deleteArrivalAlert(
       method: 'DELETE',
       token: authToken,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete alert')
     }
@@ -421,7 +421,7 @@ export async function processUnsubscribe(
         feedback,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process unsubscribe')
     }
@@ -443,7 +443,7 @@ export async function getPreferencesByToken(
 }> {
   try {
     return await fetchApi(`/marketing/preferences?token=${encodeURIComponent(preferencesToken)}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get preferences')
     }
@@ -470,7 +470,7 @@ export async function updatePreferencesByToken(
         ...data,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update preferences')
     }
@@ -519,7 +519,7 @@ export async function getCampaign(
     return await fetchApi<MarketingCampaign>(`/marketing/admin/campaigns/${campaignId}`, {
       token: authToken,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch campaign')
     }
@@ -540,7 +540,7 @@ export async function createCampaign(
       token: authToken,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create campaign')
     }
@@ -562,7 +562,7 @@ export async function updateCampaign(
       token: authToken,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update campaign')
     }
@@ -582,7 +582,7 @@ export async function deleteCampaign(
       method: 'DELETE',
       token: authToken,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete campaign')
     }
@@ -602,7 +602,7 @@ export async function sendCampaign(
       method: 'POST',
       token: authToken,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send campaign')
     }

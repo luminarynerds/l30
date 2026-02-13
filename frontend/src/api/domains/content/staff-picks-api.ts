@@ -48,7 +48,7 @@ export async function getStaffPicksLists(
   try {
     const params = includeInactive ? '?include_inactive=true' : ''
     return await fetchApi<StaffPicksList[]>(`/staff-picks/lists${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to load staff picks lists')
     }
@@ -67,7 +67,7 @@ export async function createStaffPicksList(
       token,
       body: { title, description: description || null, is_active: true, display_order: 0 },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create list')
     }
@@ -81,7 +81,7 @@ export async function getStaffPicksListWithItems(
 ): Promise<StaffPicksListWithItems> {
   try {
     return await fetchApi<StaffPicksListWithItems>(`/staff-picks/lists/${listId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to load list')
     }
@@ -100,7 +100,7 @@ export async function updateStaffPicksList(
       token,
       body: updates,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update list')
     }
@@ -115,7 +115,7 @@ export async function deleteStaffPicksList(token: string, listId: number): Promi
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete list')
     }
@@ -135,7 +135,7 @@ export async function addItemToStaffPicksList(
       token,
       body: { catalog_item_id: catalogItemId, staff_notes: staffNotes || null, display_order: 0 },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add item')
     }
@@ -154,7 +154,7 @@ export async function removeItemFromStaffPicksList(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove item')
     }
@@ -194,7 +194,7 @@ export async function updateStaffPicksItem(
       token,
       body: updates,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update item')
     }
@@ -213,7 +213,7 @@ export async function reorderStaffPicksItems(
       token,
       body: { item_ids: itemIds },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to reorder items')
     }

@@ -45,7 +45,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
       setError(null)
 
       // First try to find by library card number (exact match)
-      let response = await fetch(
+      const response = await fetch(
         `/api/v1/staff/patrons?search=${encodeURIComponent(input)}&limit=1`,
         {
           headers: {
@@ -66,7 +66,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
         setError("Patron not found. Please check the card number or name.")
         setFoundPatronId(null)
       }
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "An error occurred")
       setFoundPatronId(null)
     } finally {

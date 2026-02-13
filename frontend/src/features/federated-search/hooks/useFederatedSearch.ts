@@ -150,7 +150,7 @@ export function useFederatedSearch(options: UseFederatedSearchOptions = {}): Use
 
         onSuccess?.(response)
         return response
-      } catch (error) {
+      } catch (error: unknown) {
         const federatedError = error as FederatedSearchError
 
         setState(prev => ({

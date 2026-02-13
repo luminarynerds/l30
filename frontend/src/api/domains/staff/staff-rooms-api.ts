@@ -302,7 +302,7 @@ export async function getStaffRooms(
     const url = `/staff/rooms${queryString ? `?${queryString}` : ''}`
 
     return await fetchApi<StaffRoomListResponse>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch rooms')
     }
@@ -313,7 +313,7 @@ export async function getStaffRooms(
 export async function getStaffRoom(token: string, roomId: number): Promise<StaffRoom> {
   try {
     return await fetchApi<StaffRoom>(`/staff/rooms/${roomId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch room')
     }
@@ -328,7 +328,7 @@ export async function createStaffRoom(token: string, data: StaffRoomCreate): Pro
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create room')
     }
@@ -347,7 +347,7 @@ export async function updateStaffRoom(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update room')
     }
@@ -362,7 +362,7 @@ export async function deactivateStaffRoom(token: string, roomId: number): Promis
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to deactivate room')
     }
@@ -376,7 +376,7 @@ export async function activateStaffRoom(token: string, roomId: number): Promise<
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to activate room')
     }
@@ -404,7 +404,7 @@ export async function getPendingReservations(
     const url = `/staff/rooms/reservations/pending${queryString ? `?${queryString}` : ''}`
 
     return await fetchApi<ReservationListResponse>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch pending reservations')
     }
@@ -438,7 +438,7 @@ export async function getAllReservations(
     const url = `/staff/rooms/reservations/all${queryString ? `?${queryString}` : ''}`
 
     return await fetchApi<ReservationListResponse>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch reservations')
     }
@@ -455,7 +455,7 @@ export async function getReservationDetails(
       `/staff/rooms/reservations/${reservationId}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch reservation details')
     }
@@ -477,7 +477,7 @@ export async function approveReservation(
         body: approval,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process reservation approval')
     }
@@ -503,7 +503,7 @@ export async function cancelReservation(
       token,
       body: { reason },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to cancel reservation')
     }
@@ -521,7 +521,7 @@ export async function createOverrideBooking(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create override booking')
     }
@@ -541,7 +541,7 @@ export async function checkInReservation(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check in')
     }
@@ -563,7 +563,7 @@ export async function getStaffEquipment(
     const url = `/staff/rooms/equipment${queryString ? `?${queryString}` : ''}`
 
     return await fetchApi<StaffEquipment[]>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch equipment')
     }
@@ -581,7 +581,7 @@ export async function createStaffEquipment(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create equipment')
     }
@@ -600,7 +600,7 @@ export async function updateStaffEquipment(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update equipment')
     }
@@ -626,7 +626,7 @@ export async function getRoomUtilizationReport(
       `/staff/rooms/reports/utilization?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch utilization report')
     }
@@ -650,7 +650,7 @@ export async function getPopularTimesReport(
       `/staff/rooms/reports/popular-times?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch popular times report')
     }
@@ -672,7 +672,7 @@ export async function getNoShowReport(
       `/staff/rooms/reports/no-shows?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch no-show report')
     }
@@ -698,7 +698,7 @@ export async function createPatronReservation(
       token,
       body: { ...data, room_id: roomId },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create reservation')
     }
@@ -725,7 +725,7 @@ export async function updatePatronReservation(
         body: data,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update reservation')
     }
@@ -758,7 +758,7 @@ export async function cancelPatronReservation(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to cancel reservation')
     }
@@ -783,7 +783,7 @@ export async function checkInPatronReservation(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check in to reservation')
     }

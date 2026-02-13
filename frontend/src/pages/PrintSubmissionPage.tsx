@@ -43,7 +43,7 @@ export default function PrintSubmissionPage() {
       try {
         const response = await api.get('/print/quota');
         setQuota(response.data);
-      } catch (err) {
+      } catch (err: unknown) {
         console.error('Failed to fetch print quota:', err);
       }
     };

@@ -8,7 +8,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 // Mock fetch API
-global.fetch = vi.fn()
+const mockFetch = vi.fn()
+global.fetch = mockFetch as unknown as typeof fetch
 
 describe('API Connectivity Integration Tests', () => {
   beforeEach(() => {
@@ -19,7 +20,7 @@ describe('API Connectivity Integration Tests', () => {
 
   describe('Staff Operations API', () => {
     it('StaffOperationsStatistics fetches from /api/v1/staff/statistics/dashboard', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           total_checkouts_today: 142,
@@ -34,7 +35,7 @@ describe('API Connectivity Integration Tests', () => {
     })
 
     it('AtRiskPatronsPanel fetches from /api/v1/reports/at-risk-patrons', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ patrons: [] }),
       })
@@ -45,7 +46,7 @@ describe('API Connectivity Integration Tests', () => {
     })
 
     it('Bulk send notices posts to /api/v1/patrons/bulk/send-notice', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ success: true, processed: 2 }),
       })
@@ -63,7 +64,7 @@ describe('API Connectivity Integration Tests', () => {
     })
 
     it('Bulk waive fines posts to /api/v1/fines/bulk/waive', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ success: true, total_waived: 123.45 }),
       })
@@ -85,7 +86,7 @@ describe('API Connectivity Integration Tests', () => {
 
   describe('Error Handling', () => {
     it('handles 404 errors from staff API', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 404,
         json: async () => ({ error: 'Not found' }),
@@ -97,7 +98,7 @@ describe('API Connectivity Integration Tests', () => {
     })
 
     it('handles 500 errors from API', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 500,
         json: async () => ({ error: 'Internal server error' }),
@@ -109,18 +110,18 @@ describe('API Connectivity Integration Tests', () => {
     })
 
     it('handles network timeout', async () => {
-      ;(global.fetch as any).mockRejectedValueOnce(new Error('Network timeout'))
+      mockFetch.mockRejectedValueOnce(new Error('Network timeout'))
 
       try {
         await fetch('/api/v1/staff/statistics/dashboard')
         expect.fail('Should have thrown error')
-      } catch (error: any) {
-        expect(error.message).toContain('Network')
+      } catch (error: unknown) {
+        expect((error as Error).message).toContain('Network')
       }
     })
 
     it('handles malformed JSON response', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => {
           throw new Error('Invalid JSON')
@@ -131,13 +132,13 @@ describe('API Connectivity Integration Tests', () => {
         const response = await fetch('/api/v1/reports/at-risk-patrons')
         await response.json()
         expect.fail('Should have thrown error')
-      } catch (error: any) {
-        expect(error.message).toContain('Invalid JSON')
+      } catch (error: unknown) {
+        expect((error as Error).message).toContain('Invalid JSON')
       }
     })
 
     it('handles missing required fields in response', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           // Missing required fields
@@ -156,7 +157,7 @@ describe('API Connectivity Integration Tests', () => {
   describe('Retry Logic', () => {
     it('retries failed requests', async () => {
       let callCount = 0
-      ;(global.fetch as any).mockImplementationOnce(async () => {
+      mockFetch.mockImplementationOnce(async () => {
         callCount++
         if (callCount === 1) {
           throw new Error('Network error')
@@ -174,7 +175,7 @@ describe('API Connectivity Integration Tests', () => {
           const response = await fetch('/api/v1/reports/at-risk-patrons')
           await response.json()
           break
-        } catch (error) {
+        } catch (error: unknown) {
           attempts++
           if (attempts >= 3) throw error
         }
@@ -264,7 +265,7 @@ describe('API Connectivity Integration Tests', () => {
 
   describe('Concurrent Requests', () => {
     it('handles multiple concurrent API calls', async () => {
-      ;(global.fetch as any)
+      mockFetch
         .mockResolvedValueOnce({
           ok: true,
           json: async () => ({ total_checkouts_today: 142 }),
@@ -285,7 +286,7 @@ describe('API Connectivity Integration Tests', () => {
     })
 
     it('handles partial failure in concurrent requests', async () => {
-      ;(global.fetch as any)
+      mockFetch
         .mockResolvedValueOnce({
           ok: true,
           json: async () => ({ total_checkouts_today: 142 }),
@@ -306,7 +307,7 @@ describe('API Connectivity Integration Tests', () => {
 
   describe('Response Caching', () => {
     it('does not refetch identical requests within cache period', async () => {
-      ;(global.fetch as any).mockResolvedValue({
+      mockFetch.mockResolvedValue({
         ok: true,
         json: async () => ({ patrons: [] }),
       })
@@ -325,7 +326,7 @@ describe('API Connectivity Integration Tests', () => {
 
   describe('Request Headers', () => {
     it('includes proper Content-Type for POST requests', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ success: true }),
       })
@@ -347,7 +348,7 @@ describe('API Connectivity Integration Tests', () => {
     })
 
     it('includes authentication header if required', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ data: [] }),
       })
