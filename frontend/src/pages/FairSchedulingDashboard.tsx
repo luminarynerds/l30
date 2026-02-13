@@ -168,7 +168,7 @@ export default function FairSchedulingDashboardPage() {
       if (!response.ok) throw new Error('Failed to load dashboard');
       const data = await response.json();
       setDashboard(data);
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load');
     } finally {
       setLoading(false);
@@ -194,7 +194,7 @@ export default function FairSchedulingDashboardPage() {
         }),
       });
       await fetchDashboard();
-    } catch (err) {
+    } catch (err: unknown) {
       setError('Schedule generation failed');
     } finally {
       setGenerating(false);

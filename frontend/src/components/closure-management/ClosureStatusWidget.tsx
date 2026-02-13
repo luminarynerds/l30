@@ -36,7 +36,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
       try {
         // This would call: GET /branches/{branchId}/closures/active
         setIsLoading(false)
-      } catch (err) {
+      } catch (err: unknown) {
         console.error('Failed to fetch closure status:', err)
         setIsLoading(false)
       }

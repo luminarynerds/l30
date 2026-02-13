@@ -202,7 +202,7 @@ export async function unifiedSearch(
 
   try {
     return await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Unified search failed')
     }
@@ -270,7 +270,7 @@ export async function getUnifiedItemDetails(
     return await fetchApi<UnifiedItemDetailsResponse>(
       `/search/unified/item/${encodeURIComponent(source)}/${encodeURIComponent(sourceId)}`
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         return null

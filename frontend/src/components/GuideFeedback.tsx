@@ -61,7 +61,7 @@ export default function GuideFeedback({
         setShowComment(false)
         setSubmitted(false)
       }, 3000)
-    } catch (error) {
+    } catch (error: unknown) {
       // Provide user-friendly error message
       let errorMessage = 'Failed to submit feedback'
       if (isApiError(error)) {

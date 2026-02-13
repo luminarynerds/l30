@@ -90,7 +90,7 @@ export default function StaffCirculationPage(): React.ReactElement {
       setItemBarcode("")
       const checkouts = await getPatronCheckouts(token, selectedPatron.id)
       setPatronCheckouts(checkouts)
-    } catch (err) { toast.error(err instanceof Error ? err.message : "Checkout failed") } finally { setIsCheckingOut(false) }
+    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : "Checkout failed") } finally { setIsCheckingOut(false) }
   }
 
   const handleCheckin = async (e: React.FormEvent) => {
@@ -108,7 +108,7 @@ export default function StaffCirculationPage(): React.ReactElement {
         const checkouts = await getPatronCheckouts(token, selectedPatron.id)
         setPatronCheckouts(checkouts)
       }
-    } catch (err) { toast.error(err instanceof Error ? err.message : "Check-in failed") } finally { setIsCheckingIn(false) }
+    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : "Check-in failed") } finally { setIsCheckingIn(false) }
   }
 
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
@@ -202,7 +202,7 @@ export default function StaffCirculationPage(): React.ReactElement {
       // Refresh checkouts list
       const checkouts = await getPatronCheckouts(token, selectedPatron.id)
       setPatronCheckouts(checkouts)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to renew items")
     } finally {
       setIsRenewingAll(false)

@@ -191,7 +191,7 @@ export async function getFunds(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: Fund[]; total: number }>(`/acquisition/funds${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -203,7 +203,7 @@ export async function getFund(id: number): Promise<Fund> {
   const token = getAccessToken()
   try {
     return await fetchApi<Fund>(`/acquisition/funds/${id}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -219,7 +219,7 @@ export async function createFund(data: FundCreateData): Promise<Fund> {
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -235,7 +235,7 @@ export async function updateFund(id: number, data: FundUpdateData): Promise<Fund
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -251,7 +251,7 @@ export async function rolloverFunds(data: { source_fiscal_year: number; target_f
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -275,7 +275,7 @@ export async function getVendors(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: Vendor[]; total: number }>(`/acquisition/vendors${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -287,7 +287,7 @@ export async function getVendor(id: number): Promise<Vendor> {
   const token = getAccessToken()
   try {
     return await fetchApi<Vendor>(`/acquisition/vendors/${id}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -303,7 +303,7 @@ export async function createVendor(data: VendorCreateData): Promise<Vendor> {
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -319,7 +319,7 @@ export async function updateVendor(id: number, data: VendorUpdateData): Promise<
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -345,7 +345,7 @@ export async function getPurchaseOrders(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: PurchaseOrder[]; total: number }>(`/acquisition/purchase-orders${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -357,7 +357,7 @@ export async function getPurchaseOrder(id: number): Promise<PurchaseOrder> {
   const token = getAccessToken()
   try {
     return await fetchApi<PurchaseOrder>(`/acquisition/purchase-orders/${id}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -373,7 +373,7 @@ export async function createPurchaseOrder(data: PurchaseOrderCreateData): Promis
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -389,7 +389,7 @@ export async function addPOItem(poId: number, data: POItemCreateData): Promise<P
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -405,7 +405,7 @@ export async function emailVendor(poId: number, data?: EmailVendorData): Promise
       ...(token ? { token } : {}),
       body: data || {},
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -453,7 +453,7 @@ export async function getSelectionList(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: SelectionListItem[]; total: number }>(`/acquisition/selection-list${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -469,7 +469,7 @@ export async function addToSelectionList(data: SelectionListCreateData): Promise
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -485,7 +485,7 @@ export async function removeFromSelectionList(id: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -501,7 +501,7 @@ export async function convertSelectionToPO(data: { item_ids: number[]; vendor_id
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -545,7 +545,7 @@ export async function searchExternalCatalogs(params: {
   if (params?.isbn) searchParams.set('isbn', params.isbn)
   try {
     return await fetchApi<{ results: ExternalSearchResult[]; sources_searched: string[] }>(`/acquisition/external-search?${searchParams}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -619,7 +619,7 @@ export async function lookupISBN(isbn: string): Promise<ISBNLookupResponse> {
   const token = getAccessToken()
   try {
     return await fetchApi<ISBNLookupResponse>(`/acquisition/isbn-lookup/${encodeURIComponent(isbn)}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'ISBN lookup failed')
     }
@@ -635,7 +635,7 @@ export async function bulkLookupISBNs(isbns: string[]): Promise<BulkISBNResponse
       ...(token ? { token } : {}),
       body: { isbns },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Bulk ISBN lookup failed')
     }
@@ -647,7 +647,7 @@ export async function validateISBN(isbn: string): Promise<ISBNValidationResult> 
   const token = getAccessToken()
   try {
     return await fetchApi<ISBNValidationResult>(`/acquisition/isbn-validate/${encodeURIComponent(isbn)}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'ISBN validation failed')
     }
@@ -659,7 +659,7 @@ export async function checkISBNInCatalog(isbn: string): Promise<CatalogCheckResu
   const token = getAccessToken()
   try {
     return await fetchApi<CatalogCheckResult>(`/acquisition/check-catalog/${encodeURIComponent(isbn)}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Catalog check failed')
     }

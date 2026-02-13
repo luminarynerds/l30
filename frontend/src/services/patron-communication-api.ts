@@ -102,7 +102,7 @@ export async function getPatronNotes(
     if (options?.category) params.set('category', options.category)
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<PatronNoteListResponse>(`/staff/patrons/${patronId}/notes${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch patron notes')
     }
@@ -125,7 +125,7 @@ export async function createPatronNote(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create note')
     }
@@ -149,7 +149,7 @@ export async function updatePatronNote(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update note')
     }
@@ -172,7 +172,7 @@ export async function deletePatronNote(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete note')
     }
@@ -189,7 +189,7 @@ export async function deletePatronNote(
 export async function getMessageTemplates(token: string): Promise<MessageTemplate[]> {
   try {
     return await fetchApi<MessageTemplate[]>('/staff/patrons/messages/templates', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch message templates')
     }
@@ -217,7 +217,7 @@ export async function getPatronMessages(
     if (options?.message_type) params.set('message_type', options.message_type)
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<PatronMessageListResponse>(`/staff/patrons/${patronId}/messages${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch patron messages')
     }
@@ -240,7 +240,7 @@ export async function sendPatronMessage(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send message')
     }

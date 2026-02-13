@@ -139,7 +139,7 @@ export async function registerForProgram(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Registration failed')
     }
@@ -175,7 +175,7 @@ export async function createLogEntry(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create log entry')
     }
@@ -211,7 +211,7 @@ export async function createLogEntryWithAchievements(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create log entry with achievements')
     }
@@ -229,7 +229,7 @@ export async function joinProgram(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to join program')
     }
@@ -247,7 +247,7 @@ export async function logProgramReading(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to log reading')
     }
@@ -281,7 +281,7 @@ export async function createReadingProgram(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create program')
     }
@@ -300,7 +300,7 @@ export async function updateReadingProgram(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update program')
     }
@@ -315,7 +315,7 @@ export async function deleteReadingProgram(token: string, programId: number): Pr
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete program')
     }

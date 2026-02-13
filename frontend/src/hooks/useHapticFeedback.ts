@@ -48,7 +48,7 @@ export function useHapticFeedback() {
     try {
       navigator.vibrate(pattern)
       return true
-    } catch (error) {
+    } catch (error: unknown) {
       console.warn('Haptic feedback failed:', error)
       return false
     }

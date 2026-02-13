@@ -93,7 +93,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       const data = await response.json()
       setAuditEntries(data.entries || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load audit entries")
     } finally {
       setIsLoading(false)
@@ -109,7 +109,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch requests")
       const data = await response.json()
       setReversalRequests(data.requests || [])
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load reversal requests")
     }
   }, [token])
@@ -147,7 +147,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       setSelectedEntry(null)
       setReversalReason("")
       fetchAuditEntries()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to submit reversal request")
     }
   }
@@ -166,7 +166,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to approve")
       toast.success("Reversal approved and executed")
       fetchReversalRequests()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to approve reversal")
     }
   }
@@ -185,7 +185,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to reject")
       toast.success("Reversal rejected")
       fetchReversalRequests()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to reject reversal")
     }
   }

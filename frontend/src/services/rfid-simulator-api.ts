@@ -158,7 +158,7 @@ export async function createSimulatedReader(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create simulated reader')
     }
@@ -181,7 +181,7 @@ export async function simulateTagRead(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to simulate tag read')
     }
@@ -202,7 +202,7 @@ export async function simulateBatchRead(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to simulate batch read')
     }
@@ -225,7 +225,7 @@ export async function simulateSecurityAlert(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to simulate security alert')
     }
@@ -248,7 +248,7 @@ export async function simulateReaderStatus(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to simulate reader status change')
     }
@@ -271,7 +271,7 @@ export async function startAutoScan(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start auto-scan')
     }
@@ -291,7 +291,7 @@ export async function stopAutoScan(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to stop auto-scan')
     }
@@ -310,7 +310,7 @@ export async function stopAllAutoScans(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to stop all auto-scans')
     }
@@ -328,7 +328,7 @@ export async function getAutoScanStatus(
     return await fetchApi<AutoScanStatus>('/rfid/simulator/auto-scan/status', {
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get auto-scan status')
     }
@@ -351,7 +351,7 @@ export async function createTestTags(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create test tags')
     }
@@ -652,7 +652,7 @@ export async function registerReader(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to register reader')
     }
@@ -674,7 +674,7 @@ export async function readerHeartbeat(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update reader heartbeat')
     }
@@ -695,7 +695,7 @@ export async function programTag(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to program tag')
     }
@@ -716,7 +716,7 @@ export async function setTagSecurity(
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to set tag security')
     }
@@ -737,7 +737,7 @@ export async function createSession(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create session')
     }
@@ -757,7 +757,7 @@ export async function endSession(
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to end session')
     }
@@ -779,7 +779,7 @@ export async function scanTag(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record scan')
     }
@@ -800,7 +800,7 @@ export async function batchCheckout(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process batch checkout')
     }
@@ -821,7 +821,7 @@ export async function batchCheckin(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process batch checkin')
     }
@@ -842,7 +842,7 @@ export async function createSecurityAlert(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create security alert')
     }
@@ -864,7 +864,7 @@ export async function resolveSecurityAlert(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resolve security alert')
     }
@@ -885,7 +885,7 @@ export async function startInventorySession(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start inventory session')
     }
@@ -907,7 +907,7 @@ export async function scanInventory(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process inventory scan')
     }
@@ -928,7 +928,7 @@ export async function startShelfRead(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start shelf read session')
     }
@@ -949,7 +949,7 @@ export async function reportMissingItems(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to report missing items')
     }

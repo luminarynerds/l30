@@ -76,7 +76,7 @@ export async function getAllAIConfigs(
 ): Promise<AIConfigResponse[]> {
   try {
     return await fetchApi<AIConfigResponse[]>('/admin/ai/configs', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch AI configurations')
     }
@@ -96,7 +96,7 @@ export async function getAIConfig(
       `/admin/ai/configs/${encodeURIComponent(configKey)}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch AI configuration')
     }
@@ -121,7 +121,7 @@ export async function updateAIConfig(
         body: update,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update AI configuration')
     }
@@ -135,7 +135,7 @@ export async function updateAIConfig(
 export async function getOllamaStatus(token: string): Promise<OllamaStatus> {
   try {
     return await fetchApi<OllamaStatus>('/admin/ai/ollama/status', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch Ollama status')
     }
@@ -156,7 +156,7 @@ export async function testAIGeneration(
       method: 'POST',
       body: request,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to test AI generation')
     }
@@ -181,7 +181,7 @@ export async function pullOllamaModel(
         method: 'POST',
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to pull Ollama model')
     }
@@ -195,7 +195,7 @@ export async function pullOllamaModel(
 export async function getAIStats(token: string): Promise<AIStats> {
   try {
     return await fetchApi<AIStats>('/admin/ai/stats', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch AI statistics')
     }

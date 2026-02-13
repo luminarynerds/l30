@@ -106,7 +106,7 @@ export default function SafetyInspections(): React.ReactElement {
     try {
       await createInspection.mutateAsync(formData);
       resetForm();
-    } catch (err) {
+    } catch (err: unknown) {
       // Error handling is done in the mutation
     }
   };

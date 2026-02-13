@@ -61,7 +61,7 @@ export class PerformanceMonitor {
         })
       })
       observer.observe({ entryTypes: ['paint'] })
-    } catch (error) {
+    } catch (error: unknown) {
       console.warn('Paint metrics observation failed:', error)
     }
   }
@@ -76,7 +76,7 @@ export class PerformanceMonitor {
         }
       })
       observer.observe({ entryTypes: ['largest-contentful-paint'] })
-    } catch (error) {
+    } catch (error: unknown) {
       console.warn('LCP observation failed:', error)
     }
   }
@@ -92,7 +92,7 @@ export class PerformanceMonitor {
         })
       })
       observer.observe({ entryTypes: ['layout-shift'] })
-    } catch (error) {
+    } catch (error: unknown) {
       console.warn('CLS observation failed:', error)
     }
   }
@@ -107,7 +107,7 @@ export class PerformanceMonitor {
         }
       })
       observer.observe({ entryTypes: ['first-input'] })
-    } catch (error) {
+    } catch (error: unknown) {
       console.warn('FID observation failed:', error)
     }
   }
@@ -119,7 +119,7 @@ export class PerformanceMonitor {
         this.metrics.navigation = navigation
         this.metrics.tti = Math.round(navigation.loadEventEnd)
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.warn('Navigation metrics capture failed:', error)
     }
   }
@@ -159,7 +159,7 @@ export class PerformanceMonitor {
           },
         }),
       })
-    } catch (error) {
+    } catch (error: unknown) {
       console.warn('Failed to report performance metrics:', error)
     }
   }

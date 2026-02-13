@@ -78,7 +78,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
       setOfflineStatus(status)
       setSyncData(syncStats)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error loading offline mode data:", error)
       toast.error("Failed to load offline mode data")
     } finally {
@@ -117,7 +117,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
         estimated_restoration: "",
       })
       loadOfflineModeData()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error activating offline mode:", error)
       toast.error("Failed to activate offline mode")
     } finally {
@@ -134,7 +134,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
       toast.success("Offline mode deactivated. System is restoring...")
       setShowDeactivateModal(false)
       loadOfflineModeData()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error deactivating offline mode:", error)
       toast.error("Failed to deactivate offline mode")
     } finally {

@@ -150,7 +150,7 @@ export async function searchAuthors(query: string): Promise<AuthorSearchResultsR
       `/releases/authors/search?q=${encodeURIComponent(query)}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Author search failed')
     }
@@ -164,7 +164,7 @@ export async function getFollowedAuthors(): Promise<FollowedAuthorsResponse> {
     return await fetchApi<FollowedAuthorsResponse>('/releases/authors', {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get followed authors')
     }
@@ -183,7 +183,7 @@ export async function followAuthor(
       ...(token ? { token } : {}),
       ...(data ? { body: data } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to follow author')
     }
@@ -199,7 +199,7 @@ export async function unfollowAuthor(authorId: string): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to unfollow author')
     }
@@ -226,7 +226,7 @@ export async function createAndFollowAuthor(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create and follow author')
     }
@@ -256,7 +256,7 @@ export async function getMyReleases(params?: {
     return await fetchApi<ReleaseFeedResponse>(`/releases/my-releases${query}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get releases')
     }
@@ -288,7 +288,7 @@ export async function getLibrarianReleases(params?: {
     return await fetchApi<LibrarianReleasesResponse>(`/releases/librarian/releases${query}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get librarian releases')
     }
@@ -306,7 +306,7 @@ export async function createPOFromReleases(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create purchase order')
     }
@@ -321,7 +321,7 @@ export async function refreshAuthor(authorId: string): Promise<IngestionStats> {
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to refresh author')
     }
@@ -337,7 +337,7 @@ export async function refreshAllAuthors(force: boolean = false): Promise<{ statu
       ...(token ? { token } : {}),
       body: { force },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to refresh all authors')
     }
@@ -355,7 +355,7 @@ export async function createAuthor(data: AuthorCreate): Promise<Author> {
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create author')
     }
@@ -381,7 +381,7 @@ export async function getStaffAuthors(params?: {
     return await fetchApi<StaffAuthorsResponse>(`/releases/staff/authors${query}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get staff authors')
     }

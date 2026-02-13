@@ -344,7 +344,7 @@ export async function retryRequest<T>(
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       return await requestFn()
-    } catch (error) {
+    } catch (error: unknown) {
       lastError = error
 
       // Don't retry if error is not retryable or we've exhausted retries

@@ -151,7 +151,7 @@ export default function AdminEmailNotificationConfigPage() {
 
       // Load audit logs
       await loadAuditLogs();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to load notification configuration:', error);
       // Use default config on error
     } finally {
@@ -173,7 +173,7 @@ export default function AdminEmailNotificationConfigPage() {
       } else {
         setAuditLogs([]);
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to load audit logs:', error);
       setAuditLogs([]);
     }

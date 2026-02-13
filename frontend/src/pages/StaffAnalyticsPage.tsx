@@ -154,7 +154,7 @@ function CirculationTab({
       try {
         const result = await getAnalyticsCirculationTrends(token, dateRange.startDate, dateRange.endDate)
         setData(result)
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error("Failed to load circulation data")
       } finally {
         setIsLoading(false)
@@ -350,7 +350,7 @@ function PopularItemsTab({
       try {
         const result = await getAnalyticsPopularItems(token, dateRange.startDate, dateRange.endDate)
         setData(result)
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error("Failed to load popular items data")
       } finally {
         setIsLoading(false)
@@ -536,7 +536,7 @@ function FinesTab({
         setAging(agingData)
         setPayments(paymentsData)
         setWaivers(waiversData)
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error("Failed to load fine analytics")
       } finally {
         setIsLoading(false)
@@ -784,7 +784,7 @@ function PatronsTab({
       try {
         const result = await getAnalyticsPatronStats(token, dateRange.startDate, dateRange.endDate)
         setData(result)
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error("Failed to load patron analytics")
       } finally {
         setIsLoading(false)
@@ -966,7 +966,7 @@ function CollectionTab({
       try {
         const result = await getAnalyticsCollectionUsage(token, dateRange.startDate, dateRange.endDate)
         setData(result)
-      } catch (error) {
+      } catch (error: unknown) {
         toast.error("Failed to load collection analytics")
       } finally {
         setIsLoading(false)

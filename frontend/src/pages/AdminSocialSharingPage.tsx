@@ -78,7 +78,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch config")
       const data = await response.json()
       setConfig(data)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load social sharing configuration")
     } finally {
       setIsLoading(false)
@@ -94,7 +94,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch stats")
       const data = await response.json()
       setStats(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load sharing stats:", error)
     }
   }, [token])
@@ -120,7 +120,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
       })
       if (!response.ok) throw new Error("Failed to save config")
       toast.success("Configuration saved")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to save configuration")
     } finally {
       setIsSaving(false)

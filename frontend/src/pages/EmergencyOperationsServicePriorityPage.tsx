@@ -119,7 +119,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
       toast.success("Service priority created successfully")
       setShowCreateModal(false)
       resetForm()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error creating service:", error)
       toast.error("Failed to create service priority")
     } finally {

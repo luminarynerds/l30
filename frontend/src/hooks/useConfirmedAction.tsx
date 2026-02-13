@@ -52,7 +52,7 @@ export function useConfirmedAction(): UseConfirmedActionReturn & {
         setIsLoading(true)
         try {
           return await action()
-        } catch (error) {
+        } catch (error: unknown) {
           console.error('Action execution failed:', error)
           toast.error(
             error instanceof Error ? error.message : 'Action failed'
@@ -80,7 +80,7 @@ export function useConfirmedAction(): UseConfirmedActionReturn & {
           try {
             const result = await action()
             resolve(result)
-          } catch (error) {
+          } catch (error: unknown) {
             console.error('Action execution failed:', error)
             toast.error(
               error instanceof Error ? error.message : 'Action failed'

@@ -51,7 +51,7 @@ export const CreateListingModal: React.FC<Props> = ({ onClose, onSubmit }) => {
         branch_id: parseInt(formData.branch_id),
         expires_at: expiresAt.toISOString(),
       })
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to create listing')
     } finally {
       setLoading(false)

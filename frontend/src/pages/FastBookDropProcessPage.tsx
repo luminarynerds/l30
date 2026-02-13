@@ -134,7 +134,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
             setSessionStartTime(new Date())
           }
         }
-      } catch (error) {
+      } catch (error: unknown) {
         console.error("Failed to load sessions:", error)
       }
     }
@@ -150,7 +150,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       try {
         const AudioContext = (window as any).AudioContext || (window as any).webkitAudioContext
         audioContextRef.current = new AudioContext()
-      } catch (error) {
+      } catch (error: unknown) {
         console.error("Audio context not available:", error)
       }
     }
@@ -222,7 +222,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       setElapsedSeconds(0)
       toast.success("Session started")
       setTimeout(() => barcodeInputRef.current?.focus(), 100)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to start session:", error)
       toast.error("Failed to start session")
     }
@@ -248,7 +248,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       setCurrentBarcode("")
       setLastResult(null)
       setElapsedSeconds(0)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to end session:", error)
       toast.error("Failed to end session")
     }
@@ -289,7 +289,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
           exceptions_count: result.destination_summary.exceptions,
         })
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to process barcode:", error)
       toast.error("Failed to process barcode")
     } finally {

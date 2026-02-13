@@ -172,7 +172,7 @@ export async function browsePublicReadingLists(
 
   try {
     return await fetchApi<BrowsePublicListsResponse>(endpoint)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to browse public reading lists')
     }
@@ -208,7 +208,7 @@ export async function searchReadingListCreators(
     return await fetchApi<SearchCreatorsResponse>(
       `/reading-lists/public/search/creators?${searchParams}`
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to search for creators')
     }
@@ -232,7 +232,7 @@ export async function getPublicReadingListPreview(
     return await fetchApi<GetPublicListPreviewResponse>(
       `/reading-lists/public/${listId}/preview`
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Public reading list not found')
@@ -269,7 +269,7 @@ export async function getTrendingReadingLists(
     return await fetchApi<GetTrendingListsResponse>(
       `/reading-lists/public/stats/trending?${searchParams}`
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch trending reading lists')
     }

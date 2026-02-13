@@ -113,7 +113,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           setCapacityStatus(null)
         }
       }
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to load pull list")
     } finally {
       setIsLoading(false)
@@ -136,7 +136,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
         toast.success(`Queue advanced to: ${response.next_hold.patron_name}`)
       }
       await loadPullList()
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to mark hold")
     } finally {
       setProcessingHoldId(null)

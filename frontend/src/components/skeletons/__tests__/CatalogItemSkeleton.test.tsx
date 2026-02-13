@@ -6,7 +6,8 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import { axe } from 'jest-axe'
 
 // Mock component - replace with actual import when component exists

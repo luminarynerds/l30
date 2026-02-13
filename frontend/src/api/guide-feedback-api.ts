@@ -57,7 +57,7 @@ export async function submitGuideFeedback(
       body: feedbackData,
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to submit feedback')
     }
@@ -76,7 +76,7 @@ export async function recordGuideHelpful(guideId: number, wasHelpful: boolean): 
       method: 'POST',
     })
     return response
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record feedback')
     }

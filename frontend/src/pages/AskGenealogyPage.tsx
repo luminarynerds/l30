@@ -69,7 +69,7 @@ export default function AskGenealogyPage(): React.ReactElement {
       setTimeout(() => {
         setSubmitted(false)
       }, 3000)
-    } catch (error) {
+    } catch (error: unknown) {
       setIsSubmitting(false)
       toast.error('Failed to submit your question. Please try again.')
       console.error('Error submitting inquiry:', error)

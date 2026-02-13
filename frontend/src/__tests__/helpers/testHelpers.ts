@@ -234,7 +234,7 @@ export function createMockToken(): string {
 /**
  * Creates a mock callback function (using vi.fn() from vitest)
  */
-export function createMockCallback<T extends (...args: any[]) => any>(): T {
+export function createMockCallback<T extends (...args: unknown[]) => unknown>(): T {
   // @ts-expect-error - vitest global
   return vi.fn() as T
 }
@@ -277,20 +277,20 @@ export function createMockStaffMembers(
 /**
  * Type guard to check if an item is a LostItem
  */
-export function isLostItem(item: any): item is LostItem {
-  return item && typeof item === 'object' && 'lost_type' in item
+export function isLostItem(item: unknown): item is LostItem {
+  return item !== null && typeof item === 'object' && 'lost_type' in item
 }
 
 /**
  * Type guard to check if an item is a DamagedItem
  */
-export function isDamagedItem(item: any): item is DamagedItem {
-  return item && typeof item === 'object' && 'severity' in item && 'damage_types' in item
+export function isDamagedItem(item: unknown): item is DamagedItem {
+  return item !== null && typeof item === 'object' && 'severity' in item && 'damage_types' in item
 }
 
 /**
  * Type guard to check if an item is a MendingQueueItem
  */
-export function isMendingQueueItem(item: any): item is MendingQueueItem {
-  return item && typeof item === 'object' && 'priority' in item && 'repair_type' in item
+export function isMendingQueueItem(item: unknown): item is MendingQueueItem {
+  return item !== null && typeof item === 'object' && 'priority' in item && 'repair_type' in item
 }

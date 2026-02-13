@@ -158,7 +158,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
         }
 
         resolve(result)
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Destructive action failed:', error)
         toast.error(
           error instanceof Error ? error.message : 'Action failed'
@@ -181,7 +181,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
         toast.success('Action undone')
         setLastAction(null)
         toastIdRef.current = null
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Undo failed:', error)
         toast.error('Failed to undo action')
       } finally {

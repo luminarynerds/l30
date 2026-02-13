@@ -401,7 +401,7 @@ export async function createPublicRecordsRequest(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create public records request')
     }
@@ -438,7 +438,7 @@ export async function listPublicRecordsRequests(
 
     const query = searchParams.toString()
     return await fetchApi<PublicRecordsListResponse>(`/public-records${query ? `?${query}` : ''}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to list public records requests')
     }
@@ -452,7 +452,7 @@ export async function listPublicRecordsRequests(
 export async function getOverduePublicRecordsRequests(token: string): Promise<OverdueRequestsResponse> {
   try {
     return await fetchApi<OverdueRequestsResponse>('/public-records/overdue', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch overdue requests')
     }
@@ -466,7 +466,7 @@ export async function getOverduePublicRecordsRequests(token: string): Promise<Ov
 export async function getPublicRecordsStatistics(token: string, year: number): Promise<PublicRecordsStatistics> {
   try {
     return await fetchApi<PublicRecordsStatistics>(`/public-records/statistics/${year}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch statistics')
     }
@@ -485,7 +485,7 @@ export async function getPublicRecordsDisclosureLog(
   try {
     const params = includePending ? '?include_pending=true' : ''
     return await fetchApi<DisclosureLogResponse>(`/public-records/disclosure-log/${year}${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch disclosure log')
     }
@@ -499,7 +499,7 @@ export async function getPublicRecordsDisclosureLog(
 export async function getPublicRecordsRequest(token: string, requestId: number): Promise<PublicRecordsRequestDetail> {
   try {
     return await fetchApi<PublicRecordsRequestDetail>(`/public-records/${requestId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch public records request')
     }
@@ -521,7 +521,7 @@ export async function acknowledgePublicRecordsRequest(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to acknowledge request')
     }
@@ -543,7 +543,7 @@ export async function updatePublicRecordsRequestStatus(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update status')
     }
@@ -565,7 +565,7 @@ export async function assignPublicRecordsRequest(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to assign request')
     }
@@ -587,7 +587,7 @@ export async function grantPublicRecordsExtension(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to grant extension')
     }
@@ -609,7 +609,7 @@ export async function estimatePublicRecordsFees(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to estimate fees')
     }
@@ -631,7 +631,7 @@ export async function waivePublicRecordsFees(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to waive fees')
     }
@@ -653,7 +653,7 @@ export async function recordPublicRecordsFeePayment(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record payment')
     }
@@ -675,7 +675,7 @@ export async function addPublicRecordsRedaction(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add redaction')
     }
@@ -689,7 +689,7 @@ export async function addPublicRecordsRedaction(
 export async function getPublicRecordsRedactions(token: string, requestId: number): Promise<RedactionsResponse> {
   try {
     return await fetchApi<RedactionsResponse>(`/public-records/${requestId}/redactions`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch redactions')
     }
@@ -711,7 +711,7 @@ export async function recordPublicRecordsResponse(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record response')
     }
@@ -733,7 +733,7 @@ export async function denyPublicRecordsRequest(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to deny request')
     }
@@ -755,7 +755,7 @@ export async function recordPublicRecordsAppeal(
       token,
       body: data || {},
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record appeal')
     }
@@ -777,7 +777,7 @@ export async function recordPublicRecordsAppealDecision(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record appeal decision')
     }
@@ -805,7 +805,7 @@ export async function getPublicRecordsAuditLog(
     return await fetchApi<AuditLogResponse>(`/public-records/${requestId}/audit-log${query ? `?${query}` : ''}`, {
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch audit log')
     }
@@ -827,7 +827,7 @@ export async function addPublicRecordsNote(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add note')
     }

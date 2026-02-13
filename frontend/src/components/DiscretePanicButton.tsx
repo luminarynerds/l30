@@ -88,7 +88,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
             setHoldProgress(0)
             setIsPressed(false)
           }, 300)
-        } catch (err) {
+        } catch (err: unknown) {
           console.error('Failed to trigger panic alert:', err)
           setIsPressed(false)
         }
@@ -116,7 +116,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
           await triggerAlert('hidden_ui_button')
           onTriggered?.()
           setTapCount(0)
-        } catch (err) {
+        } catch (err: unknown) {
           console.error('Failed to trigger panic alert:', err)
         }
       }
@@ -125,7 +125,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
       try {
         await triggerAlert('hidden_ui_button')
         onTriggered?.()
-      } catch (err) {
+      } catch (err: unknown) {
         console.error('Failed to trigger panic alert:', err)
       }
     }

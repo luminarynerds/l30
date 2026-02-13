@@ -37,7 +37,7 @@ export interface LeaderboardEntry {
 export async function getReadingMinutesStatus(token: string): Promise<ReadingMinutesStatus> {
   try {
     return await fetchApi<ReadingMinutesStatus>('/reading-minutes/status', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch reading minutes status')
     }
@@ -58,7 +58,7 @@ export async function logReadingTime(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to log reading time')
     }
@@ -72,7 +72,7 @@ export async function logReadingTime(
 export async function getReadingLeaderboard(token: string): Promise<LeaderboardEntry[]> {
   try {
     return await fetchApi<LeaderboardEntry[]>('/reading-minutes/leaderboard', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch leaderboard')
     }

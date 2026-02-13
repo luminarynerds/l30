@@ -85,7 +85,7 @@ export function SearchFilters({
         if (isMounted) {
           setAvailableFilters(result)
         }
-      } catch (error) {
+      } catch (error: unknown) {
         if (isMounted) {
           // Use default filters
         }

@@ -132,7 +132,7 @@ export default function TreasurerDashboardPage() {
           })
           setFinancialSummary(summary)
         }
-      } catch (err) {
+      } catch (err: unknown) {
         toast.error(err instanceof Error ? err.message : 'Failed to load billing data')
       } finally {
         setLoading(false)
@@ -177,7 +177,7 @@ export default function TreasurerDashboardPage() {
       document.body.removeChild(a)
 
       toast.success(`Invoice downloaded as ${format.toUpperCase()}`)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to download invoice')
     } finally {
       setDownloadingId(null)
@@ -222,7 +222,7 @@ export default function TreasurerDashboardPage() {
       document.body.removeChild(a)
 
       toast.success(`Exported ${filteredRecords.length} invoices`)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to export invoices')
     } finally {
       setDownloadingId(null)
@@ -255,7 +255,7 @@ export default function TreasurerDashboardPage() {
       })
 
       setBillingRecords(records)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to record payment')
     } finally {
       setPaymentModal((prev) => ({ ...prev, isProcessing: false }))

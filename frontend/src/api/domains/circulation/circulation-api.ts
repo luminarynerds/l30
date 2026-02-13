@@ -63,7 +63,7 @@ export async function getMyCheckouts(token: string): Promise<Checkout[]> {
 export async function getMyHolds(token: string): Promise<Hold[]> {
   try {
     return await fetchApi<Hold[]>('/circulation/holds', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to view your holds.')
@@ -80,7 +80,7 @@ export async function renewCheckout(token: string, checkoutId: number): Promise<
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Renewal failed')
     }
@@ -95,7 +95,7 @@ export async function cancelHold(token: string, holdId: number): Promise<void> {
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to cancel holds.')
@@ -141,7 +141,7 @@ export async function placeHold(token: string, itemId: number): Promise<HoldResp
       token,
       body: { item_id: itemId },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       // Provide specific error messages based on status code
       if (error.status === 401) {
@@ -181,7 +181,7 @@ export interface SelfCheckoutItem {
 export async function lookupItemByBarcode(barcode: string): Promise<SelfCheckoutItem> {
   try {
     return await fetchApi<SelfCheckoutItem>(`/catalog/barcode/${encodeURIComponent(barcode)}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Item not found with that barcode')
@@ -199,7 +199,7 @@ export async function selfCheckoutItem(token: string, itemId: number): Promise<C
       token,
       body: { item_id: itemId },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Checkout failed')
     }
@@ -226,7 +226,7 @@ export async function checkinItem(token: string, request: CheckinRequest): Promi
       token,
       body: request,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to check in items.')
@@ -254,7 +254,7 @@ export async function returnItem(token: string, checkoutId: number): Promise<Ret
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to return items.')
@@ -281,7 +281,7 @@ export async function processExpiredHolds(token: string): Promise<ProcessExpired
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to perform this action.')
@@ -306,7 +306,7 @@ export async function jobProcessExpiredHolds(token: string): Promise<JobResponse
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to run this job.')
@@ -326,7 +326,7 @@ export async function jobProcessOverdueFines(token: string): Promise<JobResponse
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('You must be signed in to run this job.')

@@ -149,7 +149,7 @@ export async function searchCatalog(
 export async function getCatalogItem(id: number): Promise<CatalogItem> {
   try {
     return await fetchApi<CatalogItem>(`/catalog/${id}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) throw new Error('Item not found')
     }
@@ -202,7 +202,7 @@ export async function fetchCoverForItem(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch cover')
     }
@@ -224,7 +224,7 @@ export async function populateCovers(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to populate covers')
     }
@@ -287,7 +287,7 @@ export async function checkDuplicates(
       token,
       body: JSON.stringify(request),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check for duplicates')
     }
@@ -312,7 +312,7 @@ export async function bulkUpdateCatalogItems(
       token,
       body: JSON.stringify({ item_ids: itemIds, updates }),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to bulk update items')
     }
@@ -373,7 +373,7 @@ export async function createCatalogItem(
       token,
       body: JSON.stringify(item),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create catalog item')
     }
@@ -458,7 +458,7 @@ export async function advancedSearch(
       ...(token ? { token } : {}),
       body: JSON.stringify(request),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Advanced search failed')
     }
@@ -481,7 +481,7 @@ export async function searchAdvanced(
       ...(token ? { token } : {}),
       body: JSON.stringify(request),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Search failed')
     }
@@ -505,7 +505,7 @@ export async function staffCreateCatalogItem(
       token,
       body: JSON.stringify(item),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create catalog item')
     }

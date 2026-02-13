@@ -104,7 +104,7 @@ export async function getRecommendationSettings(): Promise<RecommendationSetting
     return await fetchApi<RecommendationSettings>('/admin/recommendations/settings', {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch recommendation settings')
     }
@@ -125,7 +125,7 @@ export async function updateRecommendationSettings(
       ...(token ? { token } : {}),
       body: settings,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update recommendation settings')
     }
@@ -142,7 +142,7 @@ export async function getSimilarityAlgorithms(): Promise<SimilarityAlgorithm[]> 
     return await fetchApi<SimilarityAlgorithm[]>('/admin/recommendations/algorithms', {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch similarity algorithms')
     }
@@ -164,7 +164,7 @@ export async function updateSimilarityAlgorithm(
       ...(token ? { token } : {}),
       body: updates,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update similarity algorithm')
     }
@@ -183,7 +183,7 @@ export async function getRecommendationStats(
     return await fetchApi<RecommendationStats>(`/admin/recommendations/stats?days=${days}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch recommendation statistics')
     }
@@ -201,7 +201,7 @@ export async function clearRecommendationCache(): Promise<{ cleared: number; mes
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to clear recommendation cache')
     }
@@ -219,7 +219,7 @@ export async function rebuildRecommendationIndex(): Promise<{ status: string; me
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to rebuild recommendation index')
     }
@@ -242,7 +242,7 @@ export async function getPersonalizedRecommendations(
       `/indie/recommendations?limit=${limit}&source=${source}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch personalized recommendations')
     }
@@ -256,7 +256,7 @@ export async function getPersonalizedRecommendations(
 export async function getTrendingItems(limit: number = 20): Promise<IndieRecommendation[]> {
   try {
     return await fetchApi<IndieRecommendation[]>(`/indie/trending?limit=${limit}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch trending items')
     }
@@ -275,7 +275,7 @@ export async function getTopRatedItems(
     return await fetchApi<IndieRecommendation[]>(
       `/indie/top-rated?limit=${limit}&min_ratings=${minRatings}`
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch top-rated items')
     }
@@ -299,7 +299,7 @@ export async function getSimilarItems(
 
   try {
     return await fetchApi<IndieRecommendation[]>(`/indie/similar-to/${itemId}?${params}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch similar items')
     }
@@ -319,7 +319,7 @@ export async function getItemsByGenre(
     return await fetchApi<IndieRecommendation[]>(
       `/indie/by-genre/${encodeURIComponent(genre)}?limit=${limit}&sort_by=${sortBy}`
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch items by genre')
     }
@@ -344,7 +344,7 @@ export function getUserSimilarItemsPreferences(): SimilarItemsPreferences {
     if (stored) {
       return { ...defaultPrefs, ...JSON.parse(stored) }
     }
-  } catch (err) {
+  } catch (err: unknown) {
     console.error('Failed to load similar items preferences:', err)
   }
 
@@ -357,7 +357,7 @@ export function getUserSimilarItemsPreferences(): SimilarItemsPreferences {
 export function saveUserSimilarItemsPreferences(prefs: SimilarItemsPreferences): void {
   try {
     localStorage.setItem('similarItemsPreferences', JSON.stringify(prefs))
-  } catch (err) {
+  } catch (err: unknown) {
     console.error('Failed to save similar items preferences:', err)
   }
 }

@@ -281,7 +281,7 @@ export async function initiatePhoneVerification(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to initiate phone verification')
     }
@@ -303,7 +303,7 @@ export async function confirmPhoneVerification(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to verify phone')
     }
@@ -324,7 +324,7 @@ export async function resendVerificationCode(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resend verification code')
     }
@@ -340,7 +340,7 @@ export async function resendVerificationCode(
 export async function getSMSPreferences(token: string): Promise<SMSPreferencesResponse> {
   try {
     return await fetchApi<SMSPreferencesResponse>('/sms/preferences', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get SMS preferences')
     }
@@ -362,7 +362,7 @@ export async function updateSMSPreferences(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update SMS preferences')
     }
@@ -379,7 +379,7 @@ export async function removeVerifiedPhone(token: string): Promise<SimpleResponse
       method: 'DELETE',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove phone number')
     }
@@ -402,7 +402,7 @@ export async function updateDNDHours(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update Do Not Disturb hours')
     }
@@ -419,7 +419,7 @@ export async function disableDNDHours(token: string): Promise<SimpleResponse> {
       method: 'DELETE',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to disable Do Not Disturb')
     }
@@ -443,7 +443,7 @@ export async function staffSendSMS(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send SMS')
     }
@@ -465,7 +465,7 @@ export async function staffBulkSMS(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send bulk SMS')
     }
@@ -493,7 +493,7 @@ export async function getSMSQueue(
     if (options?.limit !== undefined) params.set('limit', options.limit.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<SMSQueueResponse>(`/sms/staff/queue${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get SMS queue')
     }
@@ -517,7 +517,7 @@ export async function getSMSStats(
     if (options?.month !== undefined) params.set('month', options.month.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<SMSStatsResponse>(`/sms/staff/stats${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get SMS statistics')
     }
@@ -545,7 +545,7 @@ export async function getPatronSMSHistory(
       `/sms/staff/patron/${patronId}/history${queryString}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get patron SMS history')
     }
@@ -561,7 +561,7 @@ export async function getPatronSMSHistory(
 export async function getSMSTemplates(token: string): Promise<SMSTemplatesResponse> {
   try {
     return await fetchApi<SMSTemplatesResponse>('/sms/admin/templates', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get SMS templates')
     }
@@ -586,7 +586,7 @@ export async function updateSMSTemplate(
         body: data,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update SMS template')
     }
@@ -602,7 +602,7 @@ export async function updateSMSTemplate(
 export async function getGlobalDND(token: string): Promise<GlobalDNDResponse> {
   try {
     return await fetchApi<GlobalDNDResponse>('/sms/admin/dnd/global', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get global DND configuration')
     }
@@ -623,7 +623,7 @@ export async function setGlobalDND(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to set global DND configuration')
     }

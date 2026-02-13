@@ -92,7 +92,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       setIsLoading(true)
       const data = await emergencyOperationsAPI.buildingClosure.getActiveClosures()
       setClosures(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error loading closures:", error)
       toast.error("Failed to load closures")
     } finally {
@@ -121,7 +121,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       setShowCreateModal(false)
       resetForm()
       loadClosures()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error creating closure:", error)
       toast.error("Failed to create closure")
     } finally {
@@ -139,7 +139,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
       toast.success("Patrons notified successfully")
       loadClosures()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error notifying patrons:", error)
       toast.error("Failed to notify patrons")
     } finally {

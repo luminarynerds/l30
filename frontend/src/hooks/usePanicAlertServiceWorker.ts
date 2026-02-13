@@ -29,7 +29,7 @@ export const usePanicAlertServiceWorker = () => {
             await (registration as any).periodicSync.register('sync-panic-alerts', {
               minInterval: 24 * 60 * 60 * 1000, // 24 hours
             })
-          } catch (error) {
+          } catch (error: unknown) {
             if (error instanceof Error && error.name === 'NotAllowedError') {
               console.log('[PanicAlert] Periodic sync permission denied')
             } else {
@@ -56,7 +56,7 @@ export const usePanicAlertServiceWorker = () => {
             console.log('[PanicAlert] Alert confirmed sent:', event.data.alertId)
           }
         })
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('[PanicAlert] Service Worker registration failed:', error)
       }
     }

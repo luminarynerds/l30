@@ -179,7 +179,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
         if (!response.ok) throw new Error('Failed to load courses')
         const data = await response.json()
         setCourses(data)
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Error loading courses:', error)
         toast.error('Failed to load courses')
         setCourses([])
@@ -215,7 +215,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
       }
 
       toast.success('Successfully enrolled in course!')
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error enrolling:', error)
       toast.error(error instanceof Error ? error.message : 'Failed to enroll in course')
     } finally {

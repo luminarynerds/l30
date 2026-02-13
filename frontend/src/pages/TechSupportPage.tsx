@@ -77,7 +77,7 @@ export default function TechSupportPage(): React.ReactElement {
         setUpcomingClasses(classes)
         setTechHelpOptions(helpOptions)
         setQuickAccessSections(resources)
-      } catch (err) {
+      } catch (err: unknown) {
         setError('Failed to load tech support information')
         console.error('Error fetching tech support data:', err)
       } finally {

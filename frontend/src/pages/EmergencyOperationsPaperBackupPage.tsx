@@ -67,7 +67,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
       setIsLoading(true)
       const data = await emergencyOperationsAPI.paperBackup.getPendingSubmissions(filterType, 999)
       setSubmissions(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error loading submissions:", error)
       toast.error("Failed to load paper submissions")
     } finally {
@@ -86,7 +86,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
 
       toast.success("Submission queued for sync")
       loadSubmissions()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error syncing submission:", error)
       toast.error("Failed to sync submission")
     } finally {
@@ -113,7 +113,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
       toast.success(`${selectedSubmissions.size} submissions queued for sync`)
       setSelectedSubmissions(new Set())
       loadSubmissions()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error batch syncing:", error)
       toast.error("Failed to sync submissions")
     } finally {

@@ -60,7 +60,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
       await acknowledgePanicAlert(alertId)
       toast.success('Alert acknowledged')
       await loadActiveAlerts()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error('Failed to acknowledge alert')
       console.error(error)
     } finally {
@@ -84,7 +84,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
         return updated
       })
       await loadActiveAlerts()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error('Failed to resolve alert')
       console.error(error)
     } finally {

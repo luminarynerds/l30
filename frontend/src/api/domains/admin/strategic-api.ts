@@ -563,7 +563,7 @@ export async function listTemplates(category?: string): Promise<GoalTemplate[]> 
     return await fetchApi<GoalTemplate[]>(`/strategic/templates${query}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch templates')
     }
@@ -577,7 +577,7 @@ export async function getTemplate(templateId: number): Promise<GoalTemplate> {
     return await fetchApi<GoalTemplate>(`/strategic/templates/${templateId}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch template')
     }
@@ -593,7 +593,7 @@ export async function createTemplate(data: TemplateCreateData): Promise<GoalTemp
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create template')
     }
@@ -612,7 +612,7 @@ export async function updateTemplate(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update template')
     }
@@ -628,7 +628,7 @@ export async function deleteTemplate(templateId: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete template')
     }
@@ -643,7 +643,7 @@ export async function seedDefaultTemplates(): Promise<SeedTemplatesResult> {
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to seed templates')
     }
@@ -659,7 +659,7 @@ export async function getActivePlan(): Promise<StrategicPlan | null> {
     return await fetchApi<StrategicPlan>('/strategic/plans/active', {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error) && error.status === 404) {
       return null
     }
@@ -685,7 +685,7 @@ export async function listPlans(params?: {
     return await fetchApi<PaginatedPlanSummary>(`/strategic/plans${query}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch plans')
     }
@@ -699,7 +699,7 @@ export async function getPlan(planId: number): Promise<StrategicPlan> {
     return await fetchApi<StrategicPlan>(`/strategic/plans/${planId}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch plan')
     }
@@ -715,7 +715,7 @@ export async function createPlan(data: PlanCreateData): Promise<StrategicPlan> {
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create plan')
     }
@@ -734,7 +734,7 @@ export async function updatePlan(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update plan')
     }
@@ -749,7 +749,7 @@ export async function activatePlan(planId: number): Promise<{ message: string }>
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to activate plan')
     }
@@ -764,7 +764,7 @@ export async function deletePlan(planId: number): Promise<{ message: string }> {
       method: 'DELETE',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete plan')
     }
@@ -797,7 +797,7 @@ export async function listGoals(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch goals')
     }
@@ -816,7 +816,7 @@ export async function createGoal(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create goal')
     }
@@ -835,7 +835,7 @@ export async function updateGoal(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update goal')
     }
@@ -854,7 +854,7 @@ export async function updateGoalProgress(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update goal progress')
     }
@@ -869,7 +869,7 @@ export async function deleteGoal(goalId: number): Promise<{ message: string }> {
       method: 'DELETE',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete goal')
     }
@@ -891,7 +891,7 @@ export async function reorderGoals(
         body: data,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to reorder goals')
     }
@@ -922,7 +922,7 @@ export async function listMilestones(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch milestones')
     }
@@ -944,7 +944,7 @@ export async function createMilestone(
         body: data,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create milestone')
     }
@@ -966,7 +966,7 @@ export async function updateMilestone(
         body: data,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update milestone')
     }
@@ -981,7 +981,7 @@ export async function deleteMilestone(milestoneId: number): Promise<{ message: s
       method: 'DELETE',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete milestone')
     }
@@ -997,7 +997,7 @@ export async function getStrategicDashboard(): Promise<DashboardResponse> {
     return await fetchApi<DashboardResponse>('/strategic/dashboard', {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch dashboard')
     }
@@ -1011,7 +1011,7 @@ export async function getAnalytics(): Promise<AnalyticsResponse> {
     return await fetchApi<AnalyticsResponse>('/strategic/analytics', {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch analytics')
     }
@@ -1028,7 +1028,7 @@ export async function getBoardReport(planId: number): Promise<BoardReportRespons
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch board report')
     }
@@ -1041,7 +1041,7 @@ export async function getBoardReport(planId: number): Promise<BoardReportRespons
 export async function getOurStory(): Promise<OurStoryResponse> {
   try {
     return await fetchApi<OurStoryResponse>('/strategic/our-story')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch our story')
     }
@@ -1057,7 +1057,7 @@ export async function exportPlan(planId: number): Promise<ExportedPlan> {
     return await fetchApi<ExportedPlan>(`/strategic/plans/${planId}/export`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to export plan')
     }
@@ -1073,7 +1073,7 @@ export async function importPlan(data: ImportPlanData): Promise<ImportPlanResult
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to import plan')
     }
@@ -1089,7 +1089,7 @@ export async function getStaffGoals(): Promise<StaffGoalsResponse> {
     return await fetchApi<StaffGoalsResponse>('/strategic/staff/my-goals', {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch staff goals')
     }
@@ -1105,7 +1105,7 @@ export async function listComments(goalId: number): Promise<Comment[]> {
     return await fetchApi<Comment[]>(`/strategic/goals/${goalId}/comments`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch comments')
     }
@@ -1124,7 +1124,7 @@ export async function createComment(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create comment')
     }
@@ -1143,7 +1143,7 @@ export async function updateComment(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update comment')
     }
@@ -1158,7 +1158,7 @@ export async function deleteComment(commentId: number): Promise<{ message: strin
       method: 'DELETE',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete comment')
     }
@@ -1183,7 +1183,7 @@ export async function listNotifications(params?: {
     return await fetchApi<Notification[]>(`/strategic/notifications${query}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch notifications')
     }
@@ -1203,7 +1203,7 @@ export async function markNotificationRead(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to mark notification as read')
     }
@@ -1221,7 +1221,7 @@ export async function markAllNotificationsRead(): Promise<MarkAllReadResponse> {
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to mark all notifications as read')
     }
@@ -1238,7 +1238,7 @@ export async function getUnreadNotificationCount(): Promise<UnreadCountResponse>
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch unread notification count')
     }
@@ -1257,7 +1257,7 @@ export async function listAttachments(goalId: number): Promise<Attachment[]> {
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch attachments')
     }
@@ -1291,7 +1291,7 @@ export async function uploadAttachment(
     }
 
     return await response.json()
-  } catch (error) {
+  } catch (error: unknown) {
     if (error instanceof Error) {
       throw error
     }
@@ -1311,7 +1311,7 @@ export async function deleteAttachment(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete attachment')
     }

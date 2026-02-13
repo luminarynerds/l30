@@ -8,6 +8,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import SendNotificationModal from '../../../components/staff/SendNotificationModal'
+import toast from 'react-hot-toast'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -19,7 +20,8 @@ vi.mock('react-hot-toast', () => ({
 }))
 
 // Mock fetch API
-global.fetch = vi.fn()
+const mockFetch = vi.fn()
+global.fetch = mockFetch as unknown as typeof fetch
 
 describe('SendNotificationModal', () => {
   const mockOnClose = vi.fn()
@@ -27,7 +29,7 @@ describe('SendNotificationModal', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    ;(global.fetch as any).mockResolvedValue({
+    mockFetch.mockResolvedValue({
       ok: true,
       json: async () => ({
         success: true,
@@ -242,7 +244,7 @@ describe('SendNotificationModal', () => {
 
     it('shows sending progress', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockImplementationOnce(
+      mockFetch.mockImplementationOnce(
         () => new Promise(() => {}) // Never resolve
       )
 
@@ -264,7 +266,7 @@ describe('SendNotificationModal', () => {
 
     it('displays success message', async () => {
       const user = userEvent.setup()
-      const mockToast = require('react-hot-toast').default
+      
 
       render(
         <SendNotificationModal isOpen={true}
@@ -280,7 +282,7 @@ describe('SendNotificationModal', () => {
       await user.click(sendButton)
 
       await waitFor(() => {
-        expect(mockToast.success).toHaveBeenCalledWith(
+        expect(toast.success).toHaveBeenCalledWith(
           expect.stringContaining('3')
         )
       })
@@ -312,9 +314,9 @@ describe('SendNotificationModal', () => {
   describe('Error Handling', () => {
     it('displays error message on API failure', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockRejectedValueOnce(new Error('API Error'))
+      mockFetch.mockRejectedValueOnce(new Error('API Error'))
 
-      const mockToast = require('react-hot-toast').default
+      
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
@@ -329,13 +331,13 @@ describe('SendNotificationModal', () => {
       await user.click(sendButton)
 
       await waitFor(() => {
-        expect(mockToast.error).toHaveBeenCalled()
+        expect(toast.error).toHaveBeenCalled()
       })
     })
 
     it('handles partial failures', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           success: true,
@@ -481,7 +483,7 @@ describe('SendNotificationModal', () => {
   describe('Integration', () => {
     it('completes full notification sending workflow', async () => {
       const user = userEvent.setup()
-      const mockToast = require('react-hot-toast').default
+      
 
       render(
         <SendNotificationModal isOpen={true}
@@ -500,7 +502,7 @@ describe('SendNotificationModal', () => {
 
       // Verify success
       await waitFor(() => {
-        expect(mockToast.success).toHaveBeenCalled()
+        expect(toast.success).toHaveBeenCalled()
         expect(mockOnSend).toHaveBeenCalled()
         expect(global.fetch).toHaveBeenCalled()
       })

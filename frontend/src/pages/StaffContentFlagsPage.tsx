@@ -150,7 +150,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
         ...(staffFeedback && { staff_feedback: staffFeedback }),
       })
       onClose()
-    } catch (error) {
+    } catch (error: unknown) {
       // Error handled in parent
     } finally {
       setIsSubmitting(false)
@@ -169,7 +169,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
     try {
       await onModerateReview(flag.review_id, action, actionReason ? actionReason : undefined)
       setIsEditing(false)
-    } catch (error) {
+    } catch (error: unknown) {
       // Error handled in parent
     } finally {
       setIsActionSubmitting(false)
@@ -182,7 +182,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
     try {
       await onEditReview(flag.review_id, editedComment, actionReason ? actionReason : undefined)
       setIsEditing(false)
-    } catch (error) {
+    } catch (error: unknown) {
       // Error handled in parent
     } finally {
       setIsActionSubmitting(false)
@@ -602,7 +602,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       setFlags(response.items)
       setTotalFlags(response.total)
       setTotalPages(response.total_pages)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load flagged content")
     } finally {
       setIsLoading(false)
@@ -614,7 +614,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
     try {
       const statsData = await contentFlagService.getStatistics(30)
       setStats(statsData)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load statistics:", error)
     }
   }, [token])
@@ -632,7 +632,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       toast.success("Flag resolved successfully")
       fetchFlags()
       fetchStats()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to resolve flag")
       throw error
     }
@@ -651,7 +651,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       if (selectedFlag) {
         await handleViewDetails(selectedFlag.id)
       }
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(`Failed to ${action} review`)
       throw error
     }
@@ -669,7 +669,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       if (selectedFlag) {
         await handleViewDetails(selectedFlag.id)
       }
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to update review")
       throw error
     }
@@ -679,7 +679,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
     try {
       const flagDetails = await contentFlagService.getFlagDetails(flagId)
       setSelectedFlag(flagDetails)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load flag details")
     }
   }

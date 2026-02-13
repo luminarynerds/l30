@@ -121,7 +121,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     try {
       const data = await getLinkHealthStats(token)
       setStats(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch stats:", error)
     }
   }, [token])
@@ -134,7 +134,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         limit: 100,
       })
       setBrokenLinks(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch broken links:", error)
     }
   }, [token, sourceFilter])
@@ -144,7 +144,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     try {
       const data = await getDegradedLinks(token, { limit: 100 })
       setDegradedLinks(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch degraded links:", error)
     }
   }, [token])
@@ -157,7 +157,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         limit: 100,
       })
       setAlerts(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch alerts:", error)
     }
   }, [token, severityFilter])
@@ -168,7 +168,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       const data = await getLinkHealthConfig(token)
       setConfig(data)
       setConfigForm(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch config:", error)
     }
   }, [token])
@@ -179,7 +179,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       const data = await getUrlHistory(token, url, { days: 30, limit: 50 })
       setUrlHistory(data)
       setSelectedUrl(url)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch URL history:", error)
       toast.error("Failed to fetch URL history")
     }
@@ -227,7 +227,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       const result = await checkSingleUrl(token, { url: urlToCheck })
       setCheckResult(result)
       toast.success("URL check completed")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to check URL")
     } finally {
       setIsRunningCheck(false)
@@ -255,7 +255,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
           break
       }
       fetchAllData()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to run bulk check")
     } finally {
       setIsRunningCheck(false)
@@ -272,7 +272,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setAlertNotes("")
       fetchAlerts()
       fetchStats()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to acknowledge alert")
     }
   }
@@ -287,7 +287,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setAlertNotes("")
       fetchAlerts()
       fetchStats()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to resolve alert")
     }
   }
@@ -299,7 +299,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setConfig(result.config)
       toast.success("Configuration updated")
       setShowConfigModal(false)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to update configuration")
     }
   }
@@ -309,7 +309,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     try {
       const result = await cleanupOldData(token)
       toast.success(`Cleaned up ${result.deleted_checks} checks and ${result.deleted_summaries} summaries`)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to cleanup old data")
     }
   }

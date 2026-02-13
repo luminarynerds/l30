@@ -172,7 +172,7 @@ export default function BoardMotionDetailPage() {
 
         setMotion(foundMotion);
         setMeeting(foundMeeting);
-      } catch (err) {
+      } catch (err: unknown) {
         console.error(err);
         setError("Unable to load motion details. Please ensure you have the required permissions.");
       } finally {

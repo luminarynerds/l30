@@ -132,7 +132,7 @@ export async function getAnalyticsDashboard(): Promise<AnalyticsDashboard> {
   const token = getAccessToken()
   try {
     return await fetchApi<AnalyticsDashboard>('/reports/analytics/dashboard', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -147,7 +147,7 @@ export async function getCirculationAnalytics(params?: { days?: number }): Promi
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<CirculationAnalytics>(`/reports/analytics/circulation${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -159,7 +159,7 @@ export async function getCollectionHealth(): Promise<CollectionHealth> {
   const token = getAccessToken()
   try {
     return await fetchApi<CollectionHealth>('/reports/analytics/collection-health', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -174,7 +174,7 @@ export async function getDriftingItems(params?: { limit?: number }): Promise<{ i
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: DriftingItem[]; total_drifting: number }>(`/reports/analytics/drifting-items${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -189,7 +189,7 @@ export async function getPatronEngagement(params?: { days?: number }): Promise<P
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<PatronEngagement>(`/reports/analytics/patron-engagement${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -205,7 +205,7 @@ export async function getTopReaders(params?: { limit?: number; days?: number }):
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ readers: TopReader[]; period_days: number; total_readers: number }>(`/reports/analytics/top-readers${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -220,7 +220,7 @@ export async function getReadingAnalytics(params?: { days?: number }): Promise<R
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<ReadingAnalytics>(`/reports/analytics/reading${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -235,7 +235,7 @@ export async function getFineAnalytics(params?: { days?: number }): Promise<Fine
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<FineAnalytics>(`/reports/analytics/fines${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -251,7 +251,7 @@ export async function getPopularItems(params?: { limit?: number; days?: number }
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: PopularItem[]; period_days: number; total_unique_items: number }>(`/reports/analytics/popular-items${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -266,7 +266,7 @@ export async function getCirculationTrends(params?: { days?: number }): Promise<
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ data: CirculationTrend[]; period_days: number; avg_checkouts: number; peak_day: string | null; peak_count: number | null }>(`/reports/analytics/circulation-trends${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -338,7 +338,7 @@ export async function getCirculationStatsEnhanced(params?: { days?: number }): P
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<CirculationStatsEnhanced>(`/reports/analytics/circulation${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -350,7 +350,7 @@ export async function getCollectionHealthEnhanced(): Promise<CollectionHealthEnh
   const token = getAccessToken()
   try {
     return await fetchApi<CollectionHealthEnhanced>('/reports/analytics/collection-health', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -365,7 +365,7 @@ export async function getPatronEngagementEnhanced(params?: { days?: number }): P
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<PatronEngagementEnhanced>(`/reports/analytics/patron-engagement${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -380,7 +380,7 @@ export async function getReadingStatsEnhanced(params?: { days?: number }): Promi
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<ReadingStatsEnhanced>(`/reports/analytics/reading${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -395,7 +395,7 @@ export async function getFineStatsEnhanced(params?: { days?: number }): Promise<
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<FineStatsEnhanced>(`/reports/analytics/fines${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -411,7 +411,7 @@ export async function getOverdueItems(params?: { page?: number; per_page?: numbe
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<OverdueItemsResponse>(`/reports/circulation/overdue${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -423,7 +423,7 @@ export async function getHoldStats(): Promise<HoldStats> {
   const token = getAccessToken()
   try {
     return await fetchApi<HoldStats>('/reports/circulation/holds', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -435,7 +435,7 @@ export async function getInventorySummary(): Promise<InventorySummary> {
   const token = getAccessToken()
   try {
     return await fetchApi<InventorySummary>('/reports/inventory/summary', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -450,7 +450,7 @@ export async function getCirculationTrendsEnhanced(params?: { days?: number }): 
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<CirculationTrendsEnhanced>(`/reports/analytics/circulation-trends${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -465,7 +465,7 @@ export async function getDriftingItemsEnhanced(params?: { limit?: number }): Pro
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<DriftingItemsResponseEnhanced>(`/reports/analytics/drifting-items${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -637,7 +637,7 @@ export async function getAnalyticsCirculationTrends(
       `/analytics/circulation/trends?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch circulation trends')
     }
@@ -662,7 +662,7 @@ export async function getAnalyticsPopularItems(
       `/analytics/popular-items?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch popular items')
     }
@@ -687,7 +687,7 @@ export async function getAnalyticsFinesSummary(
       `/analytics/fines/summary?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch fines summary')
     }
@@ -701,7 +701,7 @@ export async function getAnalyticsFinesSummary(
 export async function getAnalyticsFineAging(token: string): Promise<FineAgingData> {
   try {
     return await fetchApi<FineAgingData>('/analytics/fines/aging', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch fine aging data')
     }
@@ -726,7 +726,7 @@ export async function getAnalyticsPaymentMethods(
       `/analytics/fines/payment-methods?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch payment methods')
     }
@@ -751,7 +751,7 @@ export async function getAnalyticsWaivedFines(
       `/analytics/fines/waived?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch waived fines data')
     }
@@ -776,7 +776,7 @@ export async function getAnalyticsPatronStats(
       `/analytics/patrons/stats?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch patron statistics')
     }
@@ -801,7 +801,7 @@ export async function getAnalyticsCollectionUsage(
       `/analytics/collection/usage?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch collection usage data')
     }

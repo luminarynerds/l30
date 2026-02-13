@@ -86,7 +86,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         active_cascades: cascades.length,
         active_hubs: hubs.length,
       })
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error loading dashboard data:", error)
       toast.error("Failed to load emergency operations data")
     } finally {

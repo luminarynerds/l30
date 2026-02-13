@@ -22,7 +22,7 @@ export async function getStaffDashboardStats(token: string): Promise<StaffDashbo
 export async function getEnhancedDashboardStats(token: string): Promise<EnhancedDashboardStats | null> {
   try {
     return await fetchApi<EnhancedDashboardStats>('/staff/dashboard/stats/enhanced', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Failed to fetch enhanced dashboard stats:', error)
     return null
   }
@@ -54,7 +54,7 @@ export async function getFinancialSummary(
     if (filters?.location) params.set('location', filters.location)
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<FinancialSummaryReport>(`/staff/lost-damaged/reports/financial-summary${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch financial summary')
     }
@@ -75,7 +75,7 @@ export async function getChargesByType(
     if (filters?.end_date) params.set('end_date', filters.end_date)
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<ChargesByTypeReport>(`/staff/lost-damaged/reports/charges-by-type${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch charges by type')
     }
@@ -98,7 +98,7 @@ export async function getInventorySummary(
     if (filters?.location) params.set('location', filters.location)
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<InventorySummaryReport>(`/staff/lost-damaged/reports/inventory-summary${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch inventory summary')
     }
@@ -119,7 +119,7 @@ export async function getLostByCategory(
     if (filters?.end_date) params.set('end_date', filters.end_date)
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<LostByCategoryReport[]>(`/staff/lost-damaged/reports/lost-by-category${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch lost by category')
     }
@@ -140,7 +140,7 @@ export async function getLostByLocation(
     if (filters?.end_date) params.set('end_date', filters.end_date)
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<LostByLocationReport[]>(`/staff/lost-damaged/reports/lost-by-location${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch lost by location')
     }
@@ -151,7 +151,7 @@ export async function getLostByLocation(
 export async function getMonthlyTrend(token: string, months: number = 12): Promise<TrendDataReport[]> {
   try {
     return await fetchApi<TrendDataReport[]>(`/staff/lost-damaged/reports/monthly-trend?months=${months}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch monthly trend')
     }
@@ -174,7 +174,7 @@ export async function getPatronRiskReportLostDamaged(
     if (filters?.limit) params.set('limit', filters.limit.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<PatronRiskReport[]>(`/staff/lost-damaged/reports/patron-risk${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch patron risk report')
     }

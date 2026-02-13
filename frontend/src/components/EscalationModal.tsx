@@ -62,7 +62,7 @@ export default function EscalationModal({
       setShowModal(false)
       setFormData({ name: '', email: '', phone: '', issue: '' })
       setSelectedMethod(null)
-    } catch (error) {
+    } catch (error: unknown) {
       let errorMessage = 'Failed to submit support request. Please try again.'
 
       if (isApiError(error)) {

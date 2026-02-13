@@ -124,7 +124,7 @@ export async function getCommittees(
       url += `&committee_type=${encodeURIComponent(committeeType)}`
     }
     return await fetchApi<Committee[]>(url)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch committees')
     }
@@ -138,7 +138,7 @@ export async function getCommittees(
 export async function getCommittee(committeeId: number): Promise<Committee> {
   try {
     return await fetchApi<Committee>(`/board/committees/${committeeId}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch committee')
     }
@@ -157,7 +157,7 @@ export async function getCommitteeMembers(
     return await fetchApi<CommitteeMember[]>(
       `/board/committees/${committeeId}/members?include_inactive=${includeInactive}`
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch committee members')
     }
@@ -178,7 +178,7 @@ export async function createCommittee(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create committee')
     }
@@ -200,7 +200,7 @@ export async function updateCommittee(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update committee')
     }
@@ -224,7 +224,7 @@ export async function dissolveCommittee(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to dissolve committee')
     }
@@ -245,7 +245,7 @@ export async function deleteCommittee(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete committee')
     }
@@ -272,7 +272,7 @@ export async function addCommitteeMember(
         body: data,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add committee member')
     }
@@ -298,7 +298,7 @@ export async function updateCommitteeMember(
         body: data,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update committee member')
     }
@@ -324,7 +324,7 @@ export async function removeCommitteeMember(
         body: data,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove committee member')
     }
@@ -346,7 +346,7 @@ export async function getCommitteeMeetings(
     return await fetchApi<CommitteeMeeting[]>(
       `/board/committees/${committeeId}/meetings?upcoming_only=${upcomingOnly}&limit=${limit}`
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch committee meetings')
     }
@@ -368,7 +368,7 @@ export async function getCommitteeDocuments(
       url += `&document_type=${encodeURIComponent(documentType)}`
     }
     return await fetchApi<CommitteeDocument[]>(url)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch committee documents')
     }

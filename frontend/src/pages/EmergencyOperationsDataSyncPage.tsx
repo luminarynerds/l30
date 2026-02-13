@@ -81,7 +81,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
 
       setSyncItems(items)
       setStatistics(stats)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error loading sync data:", error)
       if (!statistics) {
         toast.error("Failed to load sync data")
@@ -95,7 +95,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
       await emergencyOperationsAPI.dataSync.markSyncComplete(itemId)
       toast.success("Sync item completed")
       loadSyncData()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error completing sync item:", error)
       toast.error("Failed to complete sync item")
     } finally {
@@ -114,7 +114,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
 
       toast.success(`Synced ${pending.length} items`)
       loadSyncData()
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error during manual sync:", error)
       toast.error("Failed to complete sync operation")
     } finally {

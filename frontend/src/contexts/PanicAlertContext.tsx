@@ -136,7 +136,7 @@ export const PanicAlertProvider: React.FC<{
         }
 
         return alert
-      } catch (err) {
+      } catch (err: unknown) {
         const errorMsg = err instanceof Error ? err.message : 'Failed to trigger alert'
         setError(errorMsg)
         throw err
@@ -152,7 +152,7 @@ export const PanicAlertProvider: React.FC<{
     try {
       const prefs = await getMyNotificationPreferences()
       setPreferences(prefs)
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to load notification preferences:', err)
     } finally {
       setPreferencesLoading(false)
@@ -164,7 +164,7 @@ export const PanicAlertProvider: React.FC<{
       try {
         const updated = await setMyNotificationPreferences(prefs)
         setPreferences(updated)
-      } catch (err) {
+      } catch (err: unknown) {
         const errorMsg = err instanceof Error ? err.message : 'Failed to update preferences'
         setError(errorMsg)
         throw err
@@ -178,7 +178,7 @@ export const PanicAlertProvider: React.FC<{
     try {
       const alerts = await getActivePanicAlerts(branchId)
       setActiveAlerts(alerts)
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to load active alerts:', err)
     } finally {
       setActiveAlertsLoading(false)

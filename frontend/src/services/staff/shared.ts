@@ -76,7 +76,7 @@ export async function bulkBlockPatrons(token: string, data: BulkBlockRequest): P
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Bulk block operation failed')
     }
@@ -91,7 +91,7 @@ export async function bulkWaiveFines(token: string, data: BulkWaiveFinesRequest)
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Bulk waive fines operation failed')
     }
@@ -106,7 +106,7 @@ export async function bulkSendNotification(token: string, data: BulkNotification
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Bulk notification operation failed')
     }
@@ -148,7 +148,7 @@ export async function exportPatrons(
 
   try {
     return await fetchApi<PatronExportResponse>(`/staff/patrons/export${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Export failed')
     }
@@ -166,7 +166,7 @@ export async function bulkWriteOffLostItems(token: string, data: BulkWriteOffReq
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Bulk write-off failed')
     }
@@ -181,7 +181,7 @@ export async function bulkAssignMending(token: string, data: BulkMendingAssignRe
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Bulk mending assignment failed')
     }
@@ -196,7 +196,7 @@ export async function bulkMarkLost(token: string, data: BulkMarkLostRequest): Pr
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Bulk mark lost failed')
     }
@@ -220,7 +220,7 @@ export async function bulkUpdateMendingPriority(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Bulk priority update failed')
     }

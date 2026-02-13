@@ -44,7 +44,7 @@ function MembersTab({
       setLoading(true)
       const data = await listMembers(selectedConsortium.id, { active_only: false })
       setMembers(data)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load members')
     } finally {
       setLoading(false)
@@ -65,7 +65,7 @@ function MembersTab({
       const details = await getMember(memberId)
       setMemberDetails(details)
       setExpandedMemberId(memberId)
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to load member details')
     }
   }
@@ -82,7 +82,7 @@ function MembersTab({
       }
       setActionConfirm(null)
       loadMembers()
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to update member')
     }
   }

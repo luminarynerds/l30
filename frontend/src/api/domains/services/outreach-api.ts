@@ -723,7 +723,7 @@ export async function createPartner(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create partner')
     }
@@ -742,7 +742,7 @@ export async function updatePartner(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update partner')
     }
@@ -757,7 +757,7 @@ export async function deletePartner(token: string, partnerId: number): Promise<v
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete partner')
     }
@@ -776,7 +776,7 @@ export async function addPartnerContact(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add partner contact')
     }
@@ -796,7 +796,7 @@ export async function createDeposit(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create deposit')
     }
@@ -815,7 +815,7 @@ export async function refundDeposit(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 400) {
         throw new Error(error.detail || 'Refund amount exceeds available balance')
@@ -837,7 +837,7 @@ export async function applyDeposit(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 400) {
         throw new Error(error.detail || 'Application amount exceeds available balance')
@@ -860,7 +860,7 @@ export async function createVisit(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create visit')
     }
@@ -879,7 +879,7 @@ export async function updateVisit(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update visit')
     }
@@ -898,7 +898,7 @@ export async function completeVisit(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 400) {
         throw new Error(error.detail || 'Visit is already completed')
@@ -920,7 +920,7 @@ export async function cancelVisit(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 400) {
         throw new Error(error.detail || 'Visit cannot be cancelled')
@@ -943,7 +943,7 @@ export async function createInstitutionalCard(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create institutional card')
     }
@@ -962,7 +962,7 @@ export async function updateInstitutionalCard(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update institutional card')
     }
@@ -981,7 +981,7 @@ export async function institutionalCheckout(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 400) {
         throw new Error(error.detail || 'Checkout failed - check card status or PIN')
@@ -1004,7 +1004,7 @@ export async function createBulkCheckout(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create bulk checkout')
     }
@@ -1023,7 +1023,7 @@ export async function addBulkCheckoutItems(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 400) {
         throw new Error(error.detail || 'Cannot add items to a non-active checkout')
@@ -1045,7 +1045,7 @@ export async function returnBulkCheckoutItem(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 404) {
         throw new Error('Item not found in this bulk checkout')
@@ -1068,7 +1068,7 @@ export async function returnAllBulkCheckoutItems(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to return all items')
     }
@@ -1088,7 +1088,7 @@ export async function generateOutreachReport(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to generate outreach report')
     }

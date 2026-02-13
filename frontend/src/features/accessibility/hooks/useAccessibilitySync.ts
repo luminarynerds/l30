@@ -69,7 +69,7 @@ export function useAccessibilitySync({
         return null;
       }
       return settings;
-    } catch (error) {
+    } catch (error: unknown) {
       logger.error('Error fetching accessibility settings:', error);
       return null;
     }
@@ -97,7 +97,7 @@ export function useAccessibilitySync({
       if (!response.ok) {
         logger.error('Failed to save accessibility settings:', new Error(response.statusText));
       }
-    } catch (error) {
+    } catch (error: unknown) {
       logger.error('Error saving accessibility settings:', error);
     } finally {
       isSyncingRef.current = false;
@@ -120,7 +120,7 @@ export function useAccessibilitySync({
         // Store merged settings back to localStorage
         try {
           localStorage.setItem('accessibility-settings', JSON.stringify(merged));
-        } catch (error) {
+        } catch (error: unknown) {
           logger.error('Failed to save merged settings to localStorage:', error);
         }
 
@@ -205,7 +205,7 @@ export function useMergePreferencesOnLogin(
         // Prompt user to choose
         onMergePrompt(localSettings, apiSettings);
       }
-    } catch (error) {
+    } catch (error: unknown) {
       logger.error('Error checking preferences for merge:', error);
     }
   }, [onMergePrompt]);
@@ -239,7 +239,7 @@ export async function saveMergedSettings(
     localStorage.setItem('accessibility-settings', JSON.stringify(mergedSettings));
 
     return true;
-  } catch (error) {
+  } catch (error: unknown) {
     logger.error('Error saving merged settings:', error);
     return false;
   }

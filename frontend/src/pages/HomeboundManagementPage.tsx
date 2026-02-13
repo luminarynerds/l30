@@ -112,7 +112,7 @@ export default function HomeboundManagementPage() {
       setVolunteers(volData.volunteers);
       setDeliveries(delData.deliveries);
       setRoutes(routeData.routes);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to load homebound data:', error);
       toast.error('Failed to load homebound data');
     } finally {
@@ -147,7 +147,7 @@ export default function HomeboundManagementPage() {
       setReviewNotes('');
       setDenialReason('');
       loadData();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to review application:', error);
       toast.error('Failed to review application');
     }
@@ -164,7 +164,7 @@ export default function HomeboundManagementPage() {
       });
       toast.success('Volunteer approved');
       loadData();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to approve volunteer:', error);
       toast.error('Failed to approve volunteer');
     }
@@ -186,7 +186,7 @@ export default function HomeboundManagementPage() {
       setNewDeliveryEnrollmentId(null);
       setNewDeliveryDate('');
       loadData();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to create delivery:', error);
       toast.error('Failed to create delivery');
     }
@@ -210,7 +210,7 @@ export default function HomeboundManagementPage() {
       setNewRouteDate('');
       setNewRouteVolunteerId(null);
       loadData();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to create route:', error);
       toast.error('Failed to create route');
     }
@@ -221,7 +221,7 @@ export default function HomeboundManagementPage() {
       await updateDeliveryStatus(delivery.id, { status });
       toast.success(`Delivery marked as ${status.replace('_', ' ')}`);
       loadData();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to update delivery status:', error);
       toast.error('Failed to update delivery status');
     }

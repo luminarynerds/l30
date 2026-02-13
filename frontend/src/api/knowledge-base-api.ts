@@ -82,7 +82,7 @@ export async function getKnowledgeBaseEntries(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: KnowledgeBaseEntry[]; total: number; page: number }>(`/knowledge-base${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -94,7 +94,7 @@ export async function getKnowledgeBaseEntry(id: number): Promise<KnowledgeBaseEn
   const token = getAccessToken()
   try {
     return await fetchApi<KnowledgeBaseEntry>(`/knowledge-base/${id}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -109,7 +109,7 @@ export async function markEntryHelpful(id: number): Promise<{ helpful_count: num
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -130,7 +130,7 @@ export async function getReadAlikes(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: ReadAlike[]; total: number }>(`/knowledge-base/read-alikes${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -149,7 +149,7 @@ export async function getFAQs(params?: {
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
     return await fetchApi<{ items: KnowledgeBaseEntry[]; total: number }>(`/knowledge-base/faqs${query}`, { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -166,7 +166,7 @@ export async function createKnowledgeBaseEntry(data: KnowledgeBaseCreateData): P
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -182,7 +182,7 @@ export async function updateKnowledgeBaseEntry(id: number, data: KnowledgeBaseUp
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -198,7 +198,7 @@ export async function deleteKnowledgeBaseEntry(id: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }
@@ -210,7 +210,7 @@ export async function getKnowledgeBaseStats(): Promise<KnowledgeBaseStats> {
   const token = getAccessToken()
   try {
     return await fetchApi<KnowledgeBaseStats>('/knowledge-base/admin/entries/stats/summary', { ...(token ? { token } : {}) })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
     }

@@ -42,7 +42,7 @@ function SharedResourcesTab({
       setSettings(updated)
       setIsEditing(false)
       toast.success('Settings updated')
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to update settings')
     } finally {
       setIsSubmitting(false)
