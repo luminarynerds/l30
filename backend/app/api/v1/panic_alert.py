@@ -26,8 +26,8 @@ from ...schemas.panic_alert import (
 )
 from ...services.panic_alert_service import PanicAlertService
 from ...services.panic_alert_stats_service import PanicAlertStatsService
-from validators.panic_alert_validators import PanicAlertValidator
-from app_logging.panic_alert_logger import PanicAlertLogger
+from ...validators.panic_alert_validators import PanicAlertValidator
+from ...app_logging.panic_alert_logger import PanicAlertLogger
 
 from .auth import get_current_user
 from .dependencies import require_staff
