@@ -322,9 +322,9 @@ describe("Leaderboard Sorting", () => {
 
     const sorted = sortAndRankLeaderboard(entries)
 
-    expect(sorted[0].name).toBe("Bob B.")
-    expect(sorted[1].name).toBe("Charlie C.")
-    expect(sorted[2].name).toBe("Alice A.")
+    expect(sorted[0]!.name).toBe("Bob B.")
+    expect(sorted[1]!.name).toBe("Charlie C.")
+    expect(sorted[2]!.name).toBe("Alice A.")
   })
 
   it("should assign correct ranks", () => {
@@ -336,9 +336,9 @@ describe("Leaderboard Sorting", () => {
 
     const sorted = sortAndRankLeaderboard(entries)
 
-    expect(sorted[0].rank).toBe(1)
-    expect(sorted[1].rank).toBe(2)
-    expect(sorted[2].rank).toBe(3)
+    expect(sorted[0]!.rank).toBe(1)
+    expect(sorted[1]!.rank).toBe(2)
+    expect(sorted[2]!.rank).toBe(3)
   })
 
   it("should anonymize names correctly", () => {
@@ -363,10 +363,10 @@ describe("Leaderboard Sorting", () => {
     const sorted = sortAndRankLeaderboard(entries)
 
     // Both tied users should have their original relative order
-    expect(sorted[0].minutesLogged).toBe(200)
-    expect(sorted[1].minutesLogged).toBe(200)
-    expect(sorted[2].minutesLogged).toBe(100)
-    expect(sorted[2].rank).toBe(3)
+    expect(sorted[0]!.minutesLogged).toBe(200)
+    expect(sorted[1]!.minutesLogged).toBe(200)
+    expect(sorted[2]!.minutesLogged).toBe(100)
+    expect(sorted[2]!.rank).toBe(3)
   })
 })
 
