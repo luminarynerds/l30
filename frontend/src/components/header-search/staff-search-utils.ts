@@ -76,7 +76,7 @@ export function rankStaffSearchResults(query: string, results: StaffSearchResult
 
 export function buildDidYouMean(query: string, results: StaffSearchResult[]): string | null {
   if (!query || results.length === 0) return null
-  const best = results[0]
+  const best = results[0]!
   if (!best.score || best.score >= 0.9) return null
   return best.title
 }

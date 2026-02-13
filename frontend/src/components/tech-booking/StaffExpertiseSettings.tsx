@@ -4,10 +4,10 @@
  * Configure tech expertise and availability from staff profile.
  */
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Save, Plus, X, Book, Clock, Users } from 'lucide-react'
+import { Save, Plus, X, Book, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -40,17 +40,21 @@ export function StaffExpertiseSettings() {
   })
 
   // Fetch current staff expertise
-  const { data: expertise, isLoading } = useQuery({
+  const { data: expertise, isLoading } = useQuery<techBookingAPI.TechAssistanceStaff>({
     queryKey: ['staff-expertise'],
     queryFn: techBookingAPI.getMyStaffExpertise,
-    onSuccess: (data) => {
-      setSelectedTopics(data.expertise_topics)
-      setMaxConcurrent(data.max_concurrent_sessions.toString())
-      setBio(data.bio || '')
-      setLanguages(data.languages || [])
-      setIsCoordinator(data.is_volunteer_coordinator)
-    },
   })
+
+  // Update local state when expertise data is loaded
+  useEffect(() => {
+    if (expertise) {
+      setSelectedTopics(expertise.expertise_topics)
+      setMaxConcurrent(expertise.max_concurrent_sessions.toString())
+      setBio(expertise.bio || '')
+      setLanguages(expertise.languages || [])
+      setIsCoordinator(expertise.is_volunteer_coordinator)
+    }
+  }, [expertise])
 
   const updateMutation = useMutation({
     mutationFn: (data: Partial<techBookingAPI.TechAssistanceStaff>) =>
@@ -75,8 +79,8 @@ export function StaffExpertiseSettings() {
     updateMutation.mutate({
       expertise_topics: selectedTopics,
       max_concurrent_sessions: parseInt(maxConcurrent),
-      bio: bio || undefined,
-      languages: languages.length > 0 ? languages : undefined,
+      ...(bio && { bio }),
+      ...(languages.length > 0 && { languages }),
       is_volunteer_coordinator: isCoordinator,
     })
   }

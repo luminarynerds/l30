@@ -179,7 +179,7 @@ export default function AdminLessonEditorPage() {
 
   const saveQuizQuestions = async () => {
     for (let i = 0; i < quizQuestions.length; i++) {
-      const question = quizQuestions[i];
+      const question = quizQuestions[i]!;
       const payload = {
         question_text: question.question_text,
         question_type: question.question_type || "multiple_choice",
@@ -224,7 +224,7 @@ export default function AdminLessonEditorPage() {
   };
 
   const removeQuizQuestion = async (index: number) => {
-    const question = quizQuestions[index];
+    const question = quizQuestions[index]!;
     if (question.id && !question.isNew) {
       try {
         await api.delete(`/learning/questions/${question.id}`);

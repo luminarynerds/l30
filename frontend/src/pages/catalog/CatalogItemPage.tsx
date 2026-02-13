@@ -50,7 +50,7 @@ export default function CatalogItemPage(): React.ReactElement {
   const { item, isLoading, error, refetch } = useItemDetail(id ? Number(id) : undefined)
 
   // Item actions
-  const itemActions = useItemActions(token, item?.id, item)
+  const itemActions = useItemActions(token, item)
 
   // Item reviews/similar items
   const itemReviews = useItemReviews(item)
