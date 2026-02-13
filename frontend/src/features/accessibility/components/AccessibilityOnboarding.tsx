@@ -242,7 +242,7 @@ export function AccessibilityOnboarding({
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [selections, setSelections] = useState<Record<string, number>>({});
 
-  const currentStep = ONBOARDING_STEPS[currentStepIndex];
+  const currentStep = ONBOARDING_STEPS[currentStepIndex]!;
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === ONBOARDING_STEPS.length - 1;
   const progress = ((currentStepIndex + 1) / ONBOARDING_STEPS.length) * 100;

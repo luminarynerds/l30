@@ -10,24 +10,20 @@
  * - CPR/First Aid guides and defibrillator instructions
  */
 
-import React, { useState, useCallback, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
 import { StaffSidebar } from './StaffDashboardPage';
 import toast from 'react-hot-toast';
-import clsx from 'clsx';
 import {
   AlertTriangle,
   Heart,
   Zap,
   Activity,
   Phone,
-  MapPin,
   Users,
-  Clock,
   CheckCircle2,
   AlertCircle,
-  Stethoscope,
   Shield,
   BookOpen,
   Plus,
@@ -36,88 +32,130 @@ import {
   ChevronDown,
   ChevronUp,
   Droplet,
-  Cpu,
   Home,
-  Info,
 } from 'lucide-react';
+import { fetchApi } from '@/lib/api-client';
+
+// Types
+interface MedicalEmergencyAlert {
+  id: number;
+  emergency_type: string;
+  location: string;
+  severity: string;
+  created_at: string;
+  caller_description?: string;
+  emergency_services_called: boolean;
+}
+
+interface ActiveEmergenciesResponse {
+  total_active: number;
+  life_threatening_count: number;
+  emergencies: MedicalEmergencyAlert[];
+}
+
+interface ResponsePackage {
+  patron_medical_info?: {
+    allergies?: string;
+    medical_conditions?: string;
+    medications?: string;
+  };
+  nearest_aeds: Array<{
+    id: number;
+    location_description: string;
+    access_instructions?: string;
+  }>;
+  trained_staff: Array<{
+    id: number;
+    name: string;
+    qualifications: string[];
+  }>;
+}
+
+interface TrainedStaff {
+  id: number;
+  name: string;
+  phone?: string;
+  qualifications: string[];
+}
+
+interface AEDLocation {
+  id: number;
+  location_description: string;
+  room_number?: string;
+  access_instructions?: string;
+  visible_signage?: boolean;
+  directional_signage?: boolean;
+}
+
+interface FirstAidKit {
+  id: number;
+  location_description: string;
+  room_number?: string;
+  kit_type: string;
+  access_instructions?: string;
+  staff_trained?: boolean;
+}
 
 // API client functions
 const api = {
   triggerEmergency: async (data: any) => {
-    const response = await fetch('/api/v1/staff/medical-emergency', {
+    return await fetchApi<MedicalEmergencyAlert>('/api/v1/staff/medical-emergency', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: data,
     });
-    if (!response.ok) throw new Error('Failed to trigger emergency');
-    return response.json();
   },
 
   callEmergencyServices: async (alertId: number, etaMinutes?: number) => {
-    const response = await fetch(`/api/v1/staff/medical-emergency/${alertId}/call-911`, {
+    return await fetchApi<MedicalEmergencyAlert>(`/api/v1/staff/medical-emergency/${alertId}/call-911`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ alert_id: alertId, eta_minutes: etaMinutes }),
+      body: { alert_id: alertId, eta_minutes: etaMinutes },
     });
-    if (!response.ok) throw new Error('Failed to call 911');
-    return response.json();
   },
 
   getResponsePackage: async (alertId: number) => {
-    const response = await fetch(`/api/v1/staff/medical-emergency/${alertId}/response-package`);
-    if (!response.ok) throw new Error('Failed to fetch response package');
-    return response.json();
+    return await fetchApi<ResponsePackage>(`/api/v1/staff/medical-emergency/${alertId}/response-package`);
   },
 
   getActiveEmergencies: async (branchId?: number) => {
-    const url = new URL('/api/v1/staff/medical-emergency/active', window.location.origin);
-    if (branchId) url.searchParams.append('branch_id', String(branchId));
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('Failed to fetch active emergencies');
-    return response.json();
+    const params = new URLSearchParams();
+    if (branchId) params.append('branch_id', String(branchId));
+    const queryString = params.toString();
+    return await fetchApi<ActiveEmergenciesResponse>(`/api/v1/staff/medical-emergency/active${queryString ? `?${queryString}` : ''}`);
   },
 
   getTrainedStaff: async (branchId?: number) => {
-    const url = new URL('/api/v1/staff/medical-training/staff', window.location.origin);
-    if (branchId) url.searchParams.append('branch_id', String(branchId));
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('Failed to fetch trained staff');
-    return response.json();
+    const params = new URLSearchParams();
+    if (branchId) params.append('branch_id', String(branchId));
+    const queryString = params.toString();
+    return await fetchApi<TrainedStaff[]>(`/api/v1/staff/medical-training/staff${queryString ? `?${queryString}` : ''}`);
   },
 
   getAEDLocations: async (branchId?: number) => {
-    const url = new URL('/api/v1/staff/aed-locations', window.location.origin);
-    if (branchId) url.searchParams.append('branch_id', String(branchId));
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('Failed to fetch AED locations');
-    return response.json();
+    const params = new URLSearchParams();
+    if (branchId) params.append('branch_id', String(branchId));
+    const queryString = params.toString();
+    return await fetchApi<AEDLocation[]>(`/api/v1/staff/aed-locations${queryString ? `?${queryString}` : ''}`);
   },
 
   getFirstAidKits: async (branchId?: number) => {
-    const url = new URL('/api/v1/staff/first-aid-kit-locations', window.location.origin);
-    if (branchId) url.searchParams.append('branch_id', String(branchId));
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('Failed to fetch first aid kit locations');
-    return response.json();
+    const params = new URLSearchParams();
+    if (branchId) params.append('branch_id', String(branchId));
+    const queryString = params.toString();
+    return await fetchApi<FirstAidKit[]>(`/api/v1/staff/first-aid-kit-locations${queryString ? `?${queryString}` : ''}`);
   },
 
   resolveEmergency: async (alertId: number, status: string) => {
-    const response = await fetch(`/api/v1/staff/medical-emergency/${alertId}/resolve`, {
+    return await fetchApi<MedicalEmergencyAlert>(`/api/v1/staff/medical-emergency/${alertId}/resolve`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
+      body: { status },
     });
-    if (!response.ok) throw new Error('Failed to resolve emergency');
-    return response.json();
   },
 
   recordAEDUsage: async (alertId: number, aedLocationId: number) => {
-    const response = await fetch(
+    return await fetchApi<void>(
       `/api/v1/staff/medical-emergency/${alertId}/record-aed-usage?aed_location_id=${aedLocationId}`,
-      { method: 'POST', headers: { 'Content-Type': 'application/json' } }
+      { method: 'POST' }
     );
-    if (!response.ok) throw new Error('Failed to record AED usage');
-    return response.json();
   },
 };
 
@@ -451,7 +489,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
         medical_context: {
           symptoms,
           consciousness_level: consciousness,
-          notes: notes || undefined,
+          ...(notes && { notes }),
         },
       }),
     onSuccess: () => {
@@ -769,30 +807,29 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
 
 export default function StaffMedicalEmergencyPage() {
   const { user, isLoading: authLoading } = useAuth();
-  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'emergencies' | 'resources' | 'guides'>('emergencies');
 
   const { data: activeEmergencies, isLoading: emergenciesLoading, refetch: refetchEmergencies } = useQuery({
     queryKey: ['activeEmergencies'],
-    queryFn: () => api.getActiveEmergencies(user?.work_branch_id),
+    queryFn: () => api.getActiveEmergencies(undefined),
     refetchInterval: 10000, // Refresh every 10 seconds
   });
 
   const { data: trainedStaff, isLoading: staffLoading } = useQuery({
     queryKey: ['trainedStaff'],
-    queryFn: () => api.getTrainedStaff(user?.work_branch_id),
+    queryFn: () => api.getTrainedStaff(undefined),
     enabled: activeTab === 'resources',
   });
 
   const { data: aeds, isLoading: aedsLoading } = useQuery({
     queryKey: ['aedLocations'],
-    queryFn: () => api.getAEDLocations(user?.work_branch_id),
+    queryFn: () => api.getAEDLocations(undefined),
     enabled: activeTab === 'resources',
   });
 
   const { data: firstAidKits, isLoading: kitsLoading } = useQuery({
     queryKey: ['firstAidKits'],
-    queryFn: () => api.getFirstAidKits(user?.work_branch_id),
+    queryFn: () => api.getFirstAidKits(undefined),
     enabled: activeTab === 'resources',
   });
 
@@ -806,7 +843,7 @@ export default function StaffMedicalEmergencyPage() {
 
   return (
     <div className="flex min-h-screen bg-earth-50">
-      <StaffSidebar />
+      <StaffSidebar activeTab="dashboard" />
 
       <div className="flex-1 p-6">
         <div className="max-w-6xl mx-auto">

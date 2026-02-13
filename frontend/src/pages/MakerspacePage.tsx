@@ -33,6 +33,7 @@ import {
   submitJob,
   uploadJobFile,
   getQueueStatus,
+  getResourceOperatingHours,
 } from '@/api/makerspace-api'
 import RegistrationModal from '@/components/RegistrationModal'
 import toast from 'react-hot-toast'
@@ -115,8 +116,8 @@ function generateTimeSlotsFromHours(
 ): string[] {
   const slots: string[] = []
 
-  const [openHour, openMin] = openTime.split(':').map(Number)
-  const [closeHour, closeMin] = closeTime.split(':').map(Number)
+  const [openHour = 0, openMin = 0] = openTime.split(':').map(Number)
+  const [closeHour = 0, closeMin = 0] = closeTime.split(':').map(Number)
 
   const openMinutes = openHour * 60 + openMin
   const closeMinutes = closeHour * 60 + closeMin
@@ -217,7 +218,7 @@ export default function MakerspacePage(): React.ReactElement {
   const { data: operatingHoursData } = useQuery({
     queryKey: ['makerspace', 'operating-hours', selectedEquipment],
     queryFn: () => getResourceOperatingHours(selectedEquipment as number),
-    enabled: !!selectedEquipment && selectedEquipment !== '',
+    enabled: typeof selectedEquipment === 'number',
   })
 
   // Effect to generate time slots when resource or date changes
@@ -365,7 +366,7 @@ export default function MakerspacePage(): React.ReactElement {
       cancelled: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Cancelled' },
       failed: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Failed' },
     }
-    const config = statusMap[status] || statusMap.pending_review
+    const config = statusMap[status]! ?? statusMap.pending_review ?? { bg: 'bg-gray-100 dark:bg-gray-900/30', text: 'text-gray-700 dark:text-gray-400', label: 'Unknown' }
     return (
       <span className={`px-2 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         {config.label}
@@ -683,11 +684,13 @@ export default function MakerspacePage(): React.ReactElement {
                           if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
                             e.preventDefault()
                             const nextIndex = (index + 1) % timeSlots.length
-                            setSelectedTime(timeSlots[nextIndex])
+                            const nextSlot = timeSlots[nextIndex]
+                            if (nextSlot) setSelectedTime(nextSlot)
                           } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
                             e.preventDefault()
                             const prevIndex = (index - 1 + timeSlots.length) % timeSlots.length
-                            setSelectedTime(timeSlots[prevIndex])
+                            const prevSlot = timeSlots[prevIndex]
+                            if (prevSlot) setSelectedTime(prevSlot)
                           }
                         }}
                         className={`px-3 py-2 rounded-xl text-sm font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 ${
@@ -1098,8 +1101,8 @@ export default function MakerspacePage(): React.ReactElement {
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading workshops...</p>
               </div>
-            ) : eventsData?.data && eventsData.data.length > 0 ? (
-              eventsData.data.map((event) => (
+            ) : eventsData?.items && eventsData.items.length > 0 ? (
+              eventsData.items.map((event) => (
                 <div
                   key={event.id}
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"

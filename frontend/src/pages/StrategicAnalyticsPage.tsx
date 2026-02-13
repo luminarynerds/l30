@@ -388,7 +388,7 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
         <tbody>
           {goals.map((goal) => {
             const daysOverdue = goal.target_date ? -getDaysFromNow(goal.target_date) : 0;
-            const statusStyle = statusColors[goal.status] || statusColors.not_started;
+            const statusStyle = statusColors[goal.status]! || statusColors.not_started;
 
             return (
               <tr key={goal.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/50">
