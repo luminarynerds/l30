@@ -21,6 +21,7 @@ import {
   Laptop,
   Scale,
   Library,
+  Handshake,
 } from 'lucide-react'
 import { useTranslation } from '../i18n/I18nContext'
 import { subscribeToNewsletter } from '../api/marketing-api'
@@ -540,6 +541,15 @@ export default function Footer() {
                   >
                     <FileText aria-hidden className="w-5 h-5" />
                     {t('footer.termsOfService')}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/careers"
+                    className={`inline-flex items-center gap-2.5 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
+                  >
+                    <Handshake aria-hidden className="w-5 h-5" />
+                    {t('footer.careers')}
                   </Link>
                 </li>
               </ul>
