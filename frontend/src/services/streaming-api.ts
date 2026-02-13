@@ -215,7 +215,7 @@ export interface CollectionDevelopmentReport {
 export async function getServiceConfigs(token: string): Promise<StreamingServiceConfig[]> {
   try {
     return await fetchApi<StreamingServiceConfig[]>('/streaming/config', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch streaming configurations')
     }
@@ -242,7 +242,7 @@ export async function createServiceConfig(
       token,
       body: config,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create streaming configuration')
     }
@@ -270,7 +270,7 @@ export async function updateServiceConfig(
       token,
       body: updates,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update streaming configuration')
     }
@@ -296,7 +296,7 @@ export async function getBudgets(
 
   try {
     return await fetchApi<StreamingBudget[]>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch streaming budgets')
     }
@@ -320,7 +320,7 @@ export async function createBudget(
       token,
       body: budget,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create streaming budget')
     }
@@ -340,7 +340,7 @@ export async function getDefaultLimits(
 
   try {
     return await fetchApi<DefaultPatronStreamingLimit[]>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch default limits')
     }
@@ -362,7 +362,7 @@ export async function setDefaultLimit(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to set default limit')
     }
@@ -376,7 +376,7 @@ export async function getPatronLimits(
 ): Promise<PatronStreamingLimit[]> {
   try {
     return await fetchApi<PatronStreamingLimit[]>(`/streaming/limits/patron/${userId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch patron limits')
     }
@@ -399,7 +399,7 @@ export async function updatePatronLimit(
         body: { monthly_limit: monthlyLimit },
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update patron limit')
     }
@@ -428,7 +428,7 @@ export async function searchStreaming(
 
   try {
     return await fetchApi<UnifiedSearchResponse>(`/streaming/search?${params.toString()}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Search failed')
     }
@@ -453,7 +453,7 @@ export async function searchStreamingAdvanced(
       token,
       body: searchQuery,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Search failed')
     }
@@ -473,7 +473,7 @@ export async function checkoutStreamingContent(
       token,
       body: { streaming_item_id: streamingItemId },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Checkout failed')
     }
@@ -490,7 +490,7 @@ export async function returnStreamingContent(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Return failed')
     }
@@ -506,7 +506,7 @@ export async function getMyStreamingCheckouts(
 
   try {
     return await fetchApi<StreamingCheckout[]>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch checkouts')
     }
@@ -525,7 +525,7 @@ export async function getUserStreamingCheckouts(
 
   try {
     return await fetchApi<StreamingCheckout[]>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch user checkouts')
     }
@@ -538,7 +538,7 @@ export async function getUserStreamingCheckouts(
 export async function getPatronStreamingDashboard(token: string): Promise<PatronStreamingDashboard> {
   try {
     return await fetchApi<PatronStreamingDashboard>('/streaming/dashboard', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch streaming dashboard')
     }
@@ -556,7 +556,7 @@ export async function getStreamingAvailability(
     return await fetchApi<CatalogStreamingAvailability>(`/streaming/availability/${catalogItemId}`, {
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check streaming availability')
     }
@@ -574,7 +574,7 @@ export async function getBulkStreamingAvailability(
       token,
       body: catalogItemIds,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check streaming availability')
     }
@@ -595,7 +595,7 @@ export async function linkStreamingToCatalog(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to link streaming item')
     }
@@ -608,7 +608,7 @@ export async function linkStreamingToCatalog(
 export async function getDeepLink(token: string, streamingItemId: number): Promise<DeepLinkResponse> {
   try {
     return await fetchApi<DeepLinkResponse>(`/streaming/deeplink/${streamingItemId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get deep link')
     }
@@ -634,7 +634,7 @@ export async function getStreamingDashboardStats(
 
   try {
     return await fetchApi<StreamingDashboardStats>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch dashboard stats')
     }
@@ -656,7 +656,7 @@ export async function getCollectionDevelopmentReport(
       `/streaming/reports/collection-development?${params.toString()}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch collection development report')
     }

@@ -33,7 +33,7 @@ export const ReliabilityScore: React.FC<Props> = ({ userId }) => {
       setLoading(true)
       const data = await shiftSwapApi.getReliability(userId)
       setScore(data)
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to load reliability score:', err)
     } finally {
       setLoading(false)

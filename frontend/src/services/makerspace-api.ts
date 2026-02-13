@@ -571,7 +571,7 @@ export async function createReservation(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create reservation')
     }
@@ -625,7 +625,7 @@ export async function submitJob(token: string, data: JobCreate): Promise<Job> {
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to submit job')
     }
@@ -789,7 +789,7 @@ export async function joinWaitlist(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to join waitlist')
     }
@@ -853,7 +853,7 @@ export async function registerForWorkshop(
       token,
       body: data || { workshop_id: workshopId },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to register for workshop')
     }

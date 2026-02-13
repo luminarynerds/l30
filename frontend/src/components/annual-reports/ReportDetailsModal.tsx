@@ -64,7 +64,7 @@ export default function ReportDetailsModal({
       } else {
         toast.error(`Report has ${data.error_count} validation error(s)`)
       }
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to validate report:', err)
       toast.error('Failed to validate report')
     } finally {
@@ -78,7 +78,7 @@ export default function ReportDetailsModal({
     try {
       const data = await getYoYComparison(token, report.id)
       setYoYData(data)
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to load YoY comparison:', err)
       toast.error('Failed to load year-over-year comparison')
     } finally {
@@ -93,7 +93,7 @@ export default function ReportDetailsModal({
       const blob = await exportAsExcel(token, report.id)
       downloadFile(blob, `Annual-Report-FY${report.fiscal_year}-${report.state_code}.xlsx`)
       toast.success('Report exported as Excel')
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to export:', err)
       toast.error('Failed to export report')
     } finally {
@@ -108,7 +108,7 @@ export default function ReportDetailsModal({
       const blob = await exportAsPdf(token, report.id)
       downloadFile(blob, `Annual-Report-FY${report.fiscal_year}-${report.state_code}.pdf`)
       toast.success('Report exported as PDF')
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to export:', err)
       toast.error('Failed to export report')
     } finally {

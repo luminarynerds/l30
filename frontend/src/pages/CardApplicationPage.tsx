@@ -123,7 +123,7 @@ export default function CardApplicationPage(): React.ReactElement {
         id_type: '',
         id_number_last4: '',
       })
-    } catch (error) {
+    } catch (error: unknown) {
       setSubmitStatus('error')
       setErrorMessage(error instanceof Error ? error.message : 'Failed to submit application')
     } finally {
@@ -140,7 +140,7 @@ export default function CardApplicationPage(): React.ReactElement {
     try {
       const application = await checkApplicationStatus(checkEmail)
       setCheckedApplication(application)
-    } catch (error) {
+    } catch (error: unknown) {
       setErrorMessage(error instanceof Error ? error.message : 'Failed to check status')
     } finally {
       setIsSubmitting(false)

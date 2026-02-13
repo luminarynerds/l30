@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from './utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router-dom'
 import { ReactNode } from 'react'
@@ -274,7 +274,7 @@ describe('Reading Lists Data Flow', () => {
 
       try {
         await collectionsApi.getMyLists('mock-token')
-      } catch (error) {
+      } catch (error: unknown) {
         expect(error).toBeInstanceOf(Error)
       }
 
@@ -438,7 +438,7 @@ describe('Reading Lists Data Flow', () => {
 
       try {
         await collectionsApi.getMyLists('invalid-token')
-      } catch (error) {
+      } catch (error: unknown) {
         expect(error).toBeInstanceOf(Error)
         expect((error as Error).message).toContain('Unauthorized')
       }

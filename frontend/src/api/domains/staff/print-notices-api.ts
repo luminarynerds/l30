@@ -191,7 +191,7 @@ export async function validateAddress(address: {
       ...(token ? { token } : {}),
       body: address,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Address validation failed')
     }
@@ -221,7 +221,7 @@ export async function updatePatronNoticePreference(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update notice preference')
     }
@@ -240,7 +240,7 @@ export async function updatePatronAddressStatus(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update address status')
     }
@@ -263,7 +263,7 @@ export async function createOverdueNotice(
       ...(token ? { token } : {}),
       body: { patron_id: patronId, checkout_ids: checkoutIds },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create overdue notice')
     }
@@ -282,7 +282,7 @@ export async function createFineNotice(
       ...(token ? { token } : {}),
       body: { patron_id: patronId, fine_ids: fineIds },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create fine notice')
     }
@@ -301,7 +301,7 @@ export async function createHoldReadyNotice(
       ...(token ? { token } : {}),
       body: { patron_id: patronId, hold_id: holdId },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create hold ready notice')
     }
@@ -320,7 +320,7 @@ export async function createAccountExpiringNotice(
       ...(token ? { token } : {}),
       body: { patron_id: patronId, expiration_date: expirationDate },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create account expiring notice')
     }
@@ -350,7 +350,7 @@ export async function listNotices(params?: {
       `/staff/print-notices/notices${query}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to list notices')
     }
@@ -364,7 +364,7 @@ export async function getNotice(noticeId: number): Promise<PrintNotice> {
     return await fetchApi<PrintNotice>(`/staff/print-notices/notices/${noticeId}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get notice')
     }
@@ -392,7 +392,7 @@ export async function createBatch(data: {
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create batch')
     }
@@ -416,7 +416,7 @@ export async function listBatches(params?: {
       `/staff/print-notices/batches${query}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to list batches')
     }
@@ -430,7 +430,7 @@ export async function getBatch(batchId: number): Promise<PrintNoticeBatchDetail>
     return await fetchApi<PrintNoticeBatchDetail>(`/staff/print-notices/batches/${batchId}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get batch')
     }
@@ -449,7 +449,7 @@ export async function addNoticesToBatch(
       ...(token ? { token } : {}),
       body: { notice_ids: noticeIds },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add notices to batch')
     }
@@ -471,7 +471,7 @@ export async function addAllPendingToBatch(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add pending notices')
     }
@@ -486,7 +486,7 @@ export async function mergeBatchNotices(batchId: number): Promise<BatchMergeResu
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to merge batch notices')
     }
@@ -501,7 +501,7 @@ export async function closeBatch(batchId: number): Promise<PrintNoticeBatch> {
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to close batch')
     }
@@ -516,7 +516,7 @@ export async function generateBatchPdfs(batchId: number): Promise<BatchPDFGenera
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to generate PDFs')
     }
@@ -535,7 +535,7 @@ export async function markBatchPrinted(batchId: number): Promise<PrintNoticeBatc
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to mark batch as printed')
     }
@@ -550,7 +550,7 @@ export async function markBatchMailed(batchId: number): Promise<PrintNoticeBatch
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to mark batch as mailed')
     }
@@ -574,7 +574,7 @@ export async function markNoticeReturned(
       ...(token ? { token } : {}),
       body: { return_reason: returnReason, update_patron_address: updatePatronAddress },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to mark notice as returned')
     }
@@ -597,7 +597,7 @@ export async function markNoticesBulkReturned(
         body: { notice_ids: noticeIds, return_reason: returnReason, update_patron_addresses: updatePatronAddresses },
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to mark notices as returned')
     }
@@ -615,7 +615,7 @@ export async function getCostConfig(): Promise<CostConfig> {
     return await fetchApi<CostConfig>('/staff/print-notices/cost-config', {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get cost configuration')
     }
@@ -638,7 +638,7 @@ export async function updateCostConfig(data: {
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update cost configuration')
     }
@@ -659,7 +659,7 @@ export async function getCostSummary(params?: {
     return await fetchApi<CostSummary>(`/staff/print-notices/cost-summary${query}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get cost summary')
     }
@@ -687,7 +687,7 @@ export async function getNoticeHistory(params?: {
       `/staff/print-notices/history${query}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get notice history')
     }
@@ -706,7 +706,7 @@ export async function getPatronsRequiringPrint(): Promise<{ patrons: PatronRequi
       '/staff/print-notices/patrons-requiring-print',
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get patrons requiring print')
     }
@@ -724,7 +724,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     return await fetchApi<DashboardStats>('/staff/print-notices/dashboard-stats', {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get dashboard stats')
     }

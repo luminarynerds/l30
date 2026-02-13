@@ -71,7 +71,7 @@ export async function login(email: string, password: string): Promise<TokenRespo
       method: 'POST',
       body: { email, password },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 423) throw new Error('Account is temporarily locked. Please try again later.')
       if (error.status === 429) throw new Error('Too many login attempts. Please wait a minute.')
@@ -87,7 +87,7 @@ export async function register(data: RegisterData): Promise<User> {
       method: 'POST',
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Registration failed')
     }
@@ -121,7 +121,7 @@ export async function forgotPassword(email: string): Promise<MessageResponse> {
       method: 'POST',
       body: { email },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send reset email')
     }
@@ -135,7 +135,7 @@ export async function resetPassword(token: string, newPassword: string): Promise
       method: 'POST',
       body: { token, new_password: newPassword },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to reset password')
     }
@@ -149,7 +149,7 @@ export async function verifyEmail(token: string): Promise<MessageResponse> {
       method: 'POST',
       body: { token },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to verify email')
     }
@@ -163,7 +163,7 @@ export async function resendVerification(email: string): Promise<MessageResponse
       method: 'POST',
       body: { email },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resend verification')
     }
@@ -178,7 +178,7 @@ export async function changePassword(token: string, currentPassword: string, new
       token,
       body: { current_password: currentPassword, new_password: newPassword },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to change password')
     }
@@ -231,7 +231,7 @@ export async function updateMe(token: string, data: UpdateProfileData): Promise<
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Update failed')
     }

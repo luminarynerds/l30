@@ -42,7 +42,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
       setIsOpen(false)
       setReason('')
       setDocumentation('')
-    } catch (err) {
+    } catch (err: unknown) {
       onError?.(
         err instanceof Error ? err.message : 'Failed to close branch'
       )

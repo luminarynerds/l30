@@ -280,7 +280,7 @@ function getSimilarItemsPreferences(): SimilarItemsPreferences {
     if (stored) {
       return { ...DEFAULT_SIMILAR_ITEMS_PREFS, ...JSON.parse(stored) }
     }
-  } catch (err) {
+  } catch (err: unknown) {
     console.error('Failed to load similar items preferences:', err)
   }
   return DEFAULT_SIMILAR_ITEMS_PREFS
@@ -289,7 +289,7 @@ function getSimilarItemsPreferences(): SimilarItemsPreferences {
 function saveSimilarItemsPreferences(prefs: SimilarItemsPreferences): void {
   try {
     localStorage.setItem('similarItemsPreferences', JSON.stringify(prefs))
-  } catch (err) {
+  } catch (err: unknown) {
     console.error('Failed to save similar items preferences:', err)
   }
 }
@@ -470,7 +470,7 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
             const data = await res.json()
             return data.items
           }
-        } catch (err) {
+        } catch (err: unknown) {
           console.error(`Failed to fetch similar items by ${key}:`, err)
         }
         return []
@@ -903,7 +903,7 @@ export default function CatalogItemPage(): React.ReactElement {
         setIsFavorited(true)
       }
       refetchFavorites()
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to update favorite'
       toast.error(message)
       announceToScreenReader(message)
@@ -922,7 +922,7 @@ export default function CatalogItemPage(): React.ReactElement {
       setListsWithItem(new Set(listsWithItem).add(listId))
       closeListDropdown(true)
       refetchLists()
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to add to list'
       toast.error(message)
       announceToScreenReader(message)
@@ -947,7 +947,7 @@ export default function CatalogItemPage(): React.ReactElement {
       setNewListName('')
       setShowCreateListForm(false)
       closeListDropdown(true)
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to create list'
       toast.error(message)
       announceToScreenReader(message)

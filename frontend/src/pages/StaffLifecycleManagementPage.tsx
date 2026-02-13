@@ -132,7 +132,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
         }
       }
       setViewMode("timeline")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Search failed")
       setTimelines([])
       setSelectedTimeline(null)
@@ -163,7 +163,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
       const refreshed = await getItemCopyLifecycle(token, selectedTimeline.item_copy_id)
       setSelectedTimeline(refreshed)
       setTimelines(prev => prev.map(t => t.item_copy_id === refreshed.item_copy_id ? refreshed : t))
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to add event")
     } finally {
       setIsLoading(false)

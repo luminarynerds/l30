@@ -27,7 +27,7 @@ export async function staffCheckoutItem(token: string, patronId: number, barcode
       token,
       body: { patron_id: patronId, barcode },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Checkout failed')
     }
@@ -42,7 +42,7 @@ export async function staffCheckinItem(token: string, barcode: string): Promise<
       token,
       body: { barcode },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Check-in failed')
     }
@@ -109,7 +109,7 @@ export async function quickCheckoutForPatron(
       token,
       body: { barcode },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Checkout failed')
     }
@@ -123,7 +123,7 @@ export async function renewAllEligible(token: string, patronId: number): Promise
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Renew all failed')
     }
@@ -137,7 +137,7 @@ export async function returnAllItems(token: string, patronId: number): Promise<R
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Return all failed')
     }
@@ -156,7 +156,7 @@ export async function placeHoldForPatron(
       token,
       body: { item_id: itemId },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to place hold')
     }

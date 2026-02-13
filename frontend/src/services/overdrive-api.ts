@@ -174,7 +174,7 @@ export interface PatronAccountSummary {
 export async function getOverDriveStatus(): Promise<OverDriveIntegrationStatus> {
   try {
     return await fetchApi<OverDriveIntegrationStatus>('/overdrive/status')
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch OverDrive integration status:', error)
     throw new Error('Unable to determine OverDrive status')
@@ -189,7 +189,7 @@ export async function checkAuthStatus(
       '/overdrive/auth/status',
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to check OverDrive auth status:', error)
     throw new Error('Unable to verify OverDrive authentication status')
@@ -209,7 +209,7 @@ export async function authenticateWithOverDrive(
       token,
       body: { library_card: libraryCard, pin },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('OverDrive authentication failed:', error)
 
@@ -244,7 +244,7 @@ export async function searchOverDriveCatalog(
 
   try {
     return await fetchApi<OverDriveSearchResponse>(`/overdrive/search?${params}`)
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to search OverDrive catalog:', error)
     throw new Error('Unable to search OverDrive catalog')
@@ -256,7 +256,7 @@ export async function getOverDriveAvailability(
 ): Promise<OverDriveAvailability | null> {
   try {
     return await fetchApi<OverDriveAvailability>(`/overdrive/availability/${overdriveId}`)
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch OverDrive availability:', error)
     throw new Error('Unable to fetch availability information for this title')
@@ -268,7 +268,7 @@ export async function getOverDriveAvailability(
 export async function getOverDriveCheckouts(token: string): Promise<OverDriveCheckout[]> {
   try {
     return await fetchApi<OverDriveCheckout[]>('/overdrive/checkouts', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch OverDrive checkouts:', error)
     throw new Error('Unable to load your OverDrive checkouts')
@@ -291,7 +291,7 @@ export async function checkoutOverDriveTitle(
         lending_period_days: lendingPeriodDays,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       // Check for auth required header
       if (error.status === 401) {
@@ -315,7 +315,7 @@ export async function returnOverDriveTitle(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Return failed')
     }
@@ -333,7 +333,7 @@ export async function getOverDriveDownloadLink(
       `/overdrive/checkouts/${checkoutId}/download?format_type=${encodeURIComponent(formatType)}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get download link')
     }
@@ -346,7 +346,7 @@ export async function getOverDriveDownloadLink(
 export async function getOverDriveHolds(token: string): Promise<OverDriveHold[]> {
   try {
     return await fetchApi<OverDriveHold[]>('/overdrive/holds', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch OverDrive holds:', error)
     throw new Error('Unable to load your OverDrive holds')
@@ -368,7 +368,7 @@ export async function placeOverDriveHold(
         auto_checkout: true,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
         throw new Error('AUTH_REQUIRED')
@@ -388,7 +388,7 @@ export async function cancelOverDriveHold(
       method: 'DELETE',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to cancel hold')
     }
@@ -413,7 +413,7 @@ export async function suspendOverDriveHold(
         },
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to suspend hold')
     }
@@ -426,7 +426,7 @@ export async function suspendOverDriveHold(
 export async function getUnifiedCheckouts(token: string): Promise<UnifiedCheckout[]> {
   try {
     return await fetchApi<UnifiedCheckout[]>('/overdrive/account/checkouts', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch unified checkouts:', error)
     throw new Error('Unable to load your digital checkouts')
@@ -436,7 +436,7 @@ export async function getUnifiedCheckouts(token: string): Promise<UnifiedCheckou
 export async function getUnifiedHolds(token: string): Promise<UnifiedHold[]> {
   try {
     return await fetchApi<UnifiedHold[]>('/overdrive/account/holds', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch unified holds:', error)
     throw new Error('Unable to load your digital holds')
@@ -446,7 +446,7 @@ export async function getUnifiedHolds(token: string): Promise<UnifiedHold[]> {
 export async function getAccountSummary(token: string): Promise<PatronAccountSummary | null> {
   try {
     return await fetchApi<PatronAccountSummary>('/overdrive/account/summary', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch account summary:', error)
     throw new Error('Unable to load account summary')
@@ -552,7 +552,7 @@ export interface WebhookEventsResponse {
 export async function getWebhookConfig(token: string): Promise<WebhookConfig> {
   try {
     return await fetchApi<WebhookConfig>('/overdrive-webhooks/config', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch webhook configuration:', error)
     throw new Error('Unable to load webhook configuration')
@@ -573,7 +573,7 @@ export async function updateWebhookConfig(
 export async function getWebhookHealth(): Promise<WebhookHealth> {
   try {
     return await fetchApi<WebhookHealth>('/webhooks/overdrive/health')
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch webhook health status:', error)
     throw new Error('Unable to determine webhook health status')
@@ -600,7 +600,7 @@ export async function getWebhookEvents(
       `/overdrive-webhooks/events?${params}`,
       { token }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch webhook events:', error)
     throw new Error('Unable to load webhook events')
@@ -610,7 +610,7 @@ export async function getWebhookEvents(
 export async function getWebhookStats(token: string): Promise<WebhookStats> {
   try {
     return await fetchApi<WebhookStats>('/overdrive-webhooks/stats', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Failed to fetch webhook statistics:', error)
     throw new Error('Unable to load webhook statistics')
@@ -626,7 +626,7 @@ export async function testWebhook(token: string): Promise<{ success: boolean; me
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     // Log error for debugging and propagate to caller
     console.error('Webhook test failed:', error)
 
@@ -649,7 +649,7 @@ export async function retryWebhookEvent(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Retry failed')
     }
@@ -669,7 +669,7 @@ export async function deleteWebhookEvent(
         token,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Delete failed')
     }

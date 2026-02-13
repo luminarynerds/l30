@@ -86,7 +86,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch states")
       const data = await response.json()
       setStates(data)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load state configurations")
     } finally {
       setIsLoading(false)
@@ -102,7 +102,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch deadlines")
       const data = await response.json()
       setDeadlines(data)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load deadlines")
     }
   }, [token])
@@ -116,7 +116,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch alerts")
       const data = await response.json()
       setAlerts(data)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load alerts")
     }
   }, [token])
@@ -130,7 +130,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch state details")
       const data = await response.json()
       setStateDetails(data)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load state details")
     }
   }, [token])
@@ -163,7 +163,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to resolve alert")
       toast.success("Alert resolved")
       fetchAlerts()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to resolve alert")
     }
   }

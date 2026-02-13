@@ -37,7 +37,7 @@ export default function BoardReportsPage() {
       setLoading(true);
       const response = await api.get(`/api/v1/board/reports?skip=${skip}&limit=${limit}`);
       setReports(response);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to fetch reports:", error);
       toast.error("Failed to load reports");
     } finally {
@@ -52,7 +52,7 @@ export default function BoardReportsPage() {
       toast.success("Monthly report generated successfully!");
       fetchReports();
       setShowGenerator(false);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to generate report:", error);
       toast.error("Failed to generate monthly report");
     } finally {
@@ -75,7 +75,7 @@ export default function BoardReportsPage() {
       link.click();
       link.parentNode?.removeChild(link);
       toast.success(`${format === "powerpoint" ? "PowerPoint" : "PDF"} downloaded`);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error(`Failed to download ${format}:`, error);
       toast.error(`Failed to download ${format}`);
     }
@@ -305,7 +305,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
       });
       toast.success("Report generated successfully!");
       onSuccess();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to generate report:", error);
       toast.error("Failed to generate report");
     } finally {

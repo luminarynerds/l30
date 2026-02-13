@@ -161,7 +161,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           const submissionsData = await submissionsResponse.json()
           setSubmissions(submissionsData)
         }
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Error loading data:', error)
         toast.error('Failed to load some data')
       } finally {

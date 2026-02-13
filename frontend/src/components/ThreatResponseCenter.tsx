@@ -61,7 +61,7 @@ export const ThreatResponseCenter: React.FC = () => {
   const checkForActiveThreat = async () => {
     try {
       // Check if there's an active threat in the system
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error checking for active threat:', error);
     }
   };
@@ -89,7 +89,7 @@ export const ThreatResponseCenter: React.FC = () => {
         duration: Infinity,
         icon: '🚨',
       });
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error('Failed to initiate threat alert');
       console.error(error);
     }
@@ -114,7 +114,7 @@ export const ThreatResponseCenter: React.FC = () => {
       if (activeAlert) {
         await fetchThreatStatus(activeAlert.id);
       }
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error('Failed to check in');
       console.error(error);
     }
@@ -126,7 +126,7 @@ export const ThreatResponseCenter: React.FC = () => {
       if (!response.ok) throw new Error('Failed to fetch threat status');
       const status = await response.json();
       setThreatStatus(status);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error fetching threat status:', error);
     }
   };
@@ -148,7 +148,7 @@ export const ThreatResponseCenter: React.FC = () => {
         duration: Infinity,
         icon: '🚪',
       });
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error('Failed to initiate evacuation');
       console.error(error);
     }
@@ -170,7 +170,7 @@ export const ThreatResponseCenter: React.FC = () => {
         duration: Infinity,
         icon: '✅',
       });
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error('Failed to issue all-clear');
       console.error(error);
     }

@@ -453,7 +453,7 @@ export async function createBoardMember(data: BoardMemberCreate): Promise<BoardM
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create board member')
     }
@@ -475,7 +475,7 @@ export async function updateBoardMember(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update board member')
     }
@@ -494,7 +494,7 @@ export async function deleteBoardMember(memberId: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete board member')
     }
@@ -515,7 +515,7 @@ export async function createMeeting(data: BoardMeetingCreate): Promise<BoardMeet
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create meeting')
     }
@@ -537,7 +537,7 @@ export async function updateMeeting(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update meeting')
     }
@@ -561,7 +561,7 @@ export async function cancelMeeting(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to cancel meeting')
     }
@@ -580,7 +580,7 @@ export async function deleteMeeting(meetingId: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete meeting')
     }
@@ -602,7 +602,7 @@ export async function addAgendaItem(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add agenda item')
     }
@@ -624,7 +624,7 @@ export async function createMinutes(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create minutes')
     }
@@ -648,7 +648,7 @@ export async function approveMinutes(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to approve minutes')
     }
@@ -669,7 +669,7 @@ export async function createVote(data: BoardVoteCreate): Promise<BoardVote> {
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create vote')
     }
@@ -691,7 +691,7 @@ export async function castVote(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to cast vote')
     }
@@ -709,7 +709,7 @@ export async function openVote(voteId: number): Promise<{ message: string }> {
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to open vote')
     }
@@ -727,7 +727,7 @@ export async function closeVote(voteId: number): Promise<VoteCloseResult> {
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to close vote')
     }
@@ -746,7 +746,7 @@ export async function deleteVote(voteId: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete vote')
     }
@@ -767,7 +767,7 @@ export async function createDocument(data: BoardDocumentCreate): Promise<BoardDo
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create document')
     }
@@ -785,7 +785,7 @@ export async function publishDocument(documentId: number): Promise<{ message: st
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to publish document')
     }
@@ -803,7 +803,7 @@ export async function archiveDocument(documentId: number): Promise<{ message: st
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to archive document')
     }
@@ -822,7 +822,7 @@ export async function deleteDocument(documentId: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete document')
     }
@@ -842,7 +842,7 @@ export async function generateMeetingBrief(meetingId: number): Promise<MeetingBr
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to generate meeting brief')
     }
@@ -861,7 +861,7 @@ export async function deleteMeetingBrief(meetingId: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete meeting brief')
     }
@@ -885,7 +885,7 @@ export async function recordAttendance(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record attendance')
     }
@@ -911,7 +911,7 @@ export async function checkInAttendee(
         body: data,
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check in attendee')
     }
@@ -935,7 +935,7 @@ export async function checkOutAttendee(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check out attendee')
     }
@@ -964,7 +964,7 @@ export async function markAbsent(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to mark attendee as absent')
     }
@@ -988,7 +988,7 @@ export async function createActionItem(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create action item')
     }
@@ -1010,7 +1010,7 @@ export async function updateActionItem(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update action item')
     }
@@ -1032,7 +1032,7 @@ export async function updateActionItemStatus(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update action item status')
     }
@@ -1051,7 +1051,7 @@ export async function deleteActionItem(actionItemId: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete action item')
     }
@@ -1075,7 +1075,7 @@ export async function generateMeetingNotice(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to generate meeting notice')
     }
@@ -1097,7 +1097,7 @@ export async function postMeetingNotice(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to post meeting notice')
     }
@@ -1115,7 +1115,7 @@ export async function publishMeetingNotice(meetingId: number): Promise<NoticePub
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to publish meeting notice')
     }
@@ -1139,7 +1139,7 @@ export async function removePostingLocation(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove posting location')
     }

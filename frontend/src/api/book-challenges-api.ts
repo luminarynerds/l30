@@ -196,7 +196,7 @@ export const CHALLENGE_REASON_LABELS: Record<ChallengeReason, string> = {
 export async function getPublicChallenges(limit = 50): Promise<BookChallengePublic[]> {
   try {
     return await fetchApi<BookChallengePublic[]>(`/book-challenges/public?limit=${limit}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch public challenges')
     }
@@ -207,7 +207,7 @@ export async function getPublicChallenges(limit = 50): Promise<BookChallengePubl
 export async function getPublicStats(): Promise<BookChallengeStats> {
   try {
     return await fetchApi<BookChallengeStats>('/book-challenges/public/stats')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch challenge statistics')
     }
@@ -223,7 +223,7 @@ export async function getIntellectualFreedomResources(
       ? `/intellectual-freedom-resources?resource_type=${resourceType}`
       : '/intellectual-freedom-resources'
     return await fetchApi<IntellectualFreedomResource[]>(url)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch resources')
     }
@@ -245,7 +245,7 @@ export async function getChallenges(
       url += `&status=${status}`
     }
     return await fetchApi<PaginatedBookChallenges>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch challenges')
     }
@@ -256,7 +256,7 @@ export async function getChallenges(
 export async function getChallenge(token: string, challengeId: number): Promise<BookChallengeDetail> {
   try {
     return await fetchApi<BookChallengeDetail>(`/book-challenges/${challengeId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch challenge')
     }
@@ -274,7 +274,7 @@ export async function createChallenge(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create challenge')
     }
@@ -293,7 +293,7 @@ export async function updateChallenge(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update challenge')
     }
@@ -313,7 +313,7 @@ export async function addChallengeNote(
       token,
       body: { note, is_internal: isInternal },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add note')
     }
@@ -324,7 +324,7 @@ export async function addChallengeNote(
 export async function getChallengeStats(token: string): Promise<BookChallengeStats> {
   try {
     return await fetchApi<BookChallengeStats>('/book-challenges/stats', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch statistics')
     }
@@ -344,7 +344,7 @@ export async function createResource(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create resource')
     }
@@ -363,7 +363,7 @@ export async function updateResource(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update resource')
     }
@@ -378,7 +378,7 @@ export async function deleteResource(token: string, resourceId: number): Promise
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete resource')
     }

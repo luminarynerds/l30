@@ -81,7 +81,7 @@ export async function triggerPanicAlert(
       method: 'POST',
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to trigger panic alert')
     }
@@ -97,7 +97,7 @@ export async function getPanicAlert(alertId: number): Promise<PanicAlert> {
     return await fetchApi<PanicAlert>(`/panic-alerts/${alertId}`, {
       method: 'GET',
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch panic alert')
     }
@@ -124,7 +124,7 @@ export async function getActivePanicAlerts(
         method: 'GET',
       },
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch active alerts')
     }
@@ -150,7 +150,7 @@ export async function getUserRecentPanicAlerts(
         method: 'GET',
       },
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch recent alerts')
     }
@@ -167,7 +167,7 @@ export async function acknowledgePanicAlert(alertId: number): Promise<PanicAlert
       method: 'PATCH',
       body: {},
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to acknowledge alert')
     }
@@ -190,7 +190,7 @@ export async function resolvePanicAlert(
         resolution_notes: resolutionNotes,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resolve alert')
     }
@@ -211,7 +211,7 @@ export async function getMyNotificationPreferences(): Promise<PanicAlertNotifica
         method: 'GET',
       },
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error) && error.status === 404) {
       return null
     }
@@ -233,7 +233,7 @@ export async function setMyNotificationPreferences(
         body: preferences,
       },
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update notification preferences')
     }

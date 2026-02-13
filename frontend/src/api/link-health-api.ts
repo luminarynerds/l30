@@ -146,7 +146,7 @@ export interface CleanupResponse {
 export async function getLinkHealthStats(token: string): Promise<LinkHealthStats> {
   try {
     return await fetchApi<LinkHealthStats>('/link-health/stats', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch link health stats')
     }
@@ -173,7 +173,7 @@ export async function getBrokenLinks(
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<LinkHealthSummary[]>(`/link-health/broken${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch broken links')
     }
@@ -198,7 +198,7 @@ export async function getDegradedLinks(
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<LinkHealthSummary[]>(`/link-health/degraded${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch degraded links')
     }
@@ -221,7 +221,7 @@ export async function checkSingleUrl(
       body: request,
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check URL')
     }
@@ -247,7 +247,7 @@ export async function getUrlHistory(
     if (options?.limit) params.set('limit', options.limit.toString())
 
     return await fetchApi<LinkHealthCheck[]>(`/link-health/history?${params.toString()}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch URL history')
     }
@@ -266,7 +266,7 @@ export async function checkAllExternalResources(token: string): Promise<BulkChec
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check external resources')
     }
@@ -283,7 +283,7 @@ export async function checkAllLessonResources(token: string): Promise<BulkCheckR
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check lesson resources')
     }
@@ -300,7 +300,7 @@ export async function checkDigitalPlatforms(token: string): Promise<PlatformStat
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check digital platforms')
     }
@@ -327,7 +327,7 @@ export async function getOpenAlerts(
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<LinkHealthAlert[]>(`/link-health/alerts${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch alerts')
     }
@@ -349,7 +349,7 @@ export async function acknowledgeAlert(
       body: { notes },
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to acknowledge alert')
     }
@@ -371,7 +371,7 @@ export async function resolveAlert(
       body: { notes },
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resolve alert')
     }
@@ -387,7 +387,7 @@ export async function resolveAlert(
 export async function getLinkHealthConfig(token: string): Promise<LinkHealthConfig> {
   try {
     return await fetchApi<LinkHealthConfig>('/link-health/config', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch config')
     }
@@ -408,7 +408,7 @@ export async function updateLinkHealthConfig(
       body: config,
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update config')
     }
@@ -431,7 +431,7 @@ export async function cleanupOldData(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to cleanup old data')
     }

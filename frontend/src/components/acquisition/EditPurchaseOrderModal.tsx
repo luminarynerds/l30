@@ -125,7 +125,7 @@ export default function EditPurchaseOrderModal({
       
       toast.success('Purchase order updated successfully')
       onUpdate()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Unable to update purchase order. Please try again.')
     } finally {
       setLoading(false)
@@ -158,7 +158,7 @@ export default function EditPurchaseOrderModal({
       setShowAddItem(false)
       resetItemForm()
       onUpdate()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Unable to add item. Please try again.')
     } finally {
       setLoading(false)
@@ -186,7 +186,7 @@ export default function EditPurchaseOrderModal({
       setEditingItemId(null)
       resetItemForm()
       onUpdate()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Unable to update item. Please try again.')
     } finally {
       setLoading(false)
@@ -211,7 +211,7 @@ export default function EditPurchaseOrderModal({
       toast.success('Line item deleted successfully')
       setDeleteLineItemConfirm(null)
       onUpdate()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Unable to delete item. Please try again.')
     } finally {
       setLoading(false)

@@ -79,7 +79,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch config")
       const data = await response.json()
       setConfig(data)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load SMS configuration")
     } finally {
       setIsLoading(false)
@@ -95,7 +95,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch stats")
       const data = await response.json()
       setStats(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load SMS stats:", error)
     }
   }, [token])
@@ -109,7 +109,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch templates")
       const data = await response.json()
       setTemplates(data.templates || [])
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load SMS templates:", error)
     }
   }, [token])
@@ -144,7 +144,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
       })
       if (!response.ok) throw new Error("Failed to save config")
       toast.success("Configuration saved")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to save configuration")
     } finally {
       setIsSaving(false)
@@ -167,7 +167,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
       })
       if (!response.ok) throw new Error("Failed to send test SMS")
       toast.success("Test SMS sent")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to send test SMS")
     }
   }

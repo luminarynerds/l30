@@ -69,7 +69,7 @@ export const usePanicAlertShortcut = ({
               await triggerAlert('keyboard_shortcut')
               holdStartTimeRef.current = null
               onTriggered?.()
-            } catch (err) {
+            } catch (err: unknown) {
               console.error('Failed to trigger panic alert:', err)
             }
           }, holdDurationMs)

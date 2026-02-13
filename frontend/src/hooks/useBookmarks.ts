@@ -23,7 +23,7 @@ export function useBookmarks() {
       if (stored) {
         setBookmarks(JSON.parse(stored))
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to load bookmarks:', error)
     }
     setIsLoaded(true)
@@ -34,7 +34,7 @@ export function useBookmarks() {
     if (isLoaded) {
       try {
         localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(bookmarks))
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Failed to save bookmarks:', error)
       }
     }

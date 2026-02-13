@@ -82,7 +82,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch stats")
       const data = await response.json()
       setStats(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load stats:", error)
     }
   }, [token])
@@ -103,7 +103,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch works")
       const data = await response.json()
       setWorks(data.items || [])
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load BIBFRAME works")
     } finally {
       setIsLoading(false)
@@ -122,7 +122,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch instances")
       const data = await response.json()
       setInstances(data.items || [])
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load instances")
     }
   }, [token])
@@ -171,7 +171,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       a.click()
       URL.revokeObjectURL(url)
       toast.success("Exported successfully")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to export")
     }
   }

@@ -117,7 +117,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
       setError(null);
       const data = await getDashboard();
       setDashboard(data);
-    } catch (err) {
+    } catch (err: unknown) {
       setError('Failed to load compliance dashboard');
     } finally {
       setIsLoading(false);
@@ -136,7 +136,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
         `Scan complete: ${result.violations_found} violation(s) found`
       );
       await fetchDashboard();
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error('Compliance scan failed');
     } finally {
       setIsScanning(false);

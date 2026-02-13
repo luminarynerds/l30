@@ -45,7 +45,7 @@ export default function ComplianceDashboard(): React.ReactElement {
     try {
       await refreshDashboard();
       toast.success('Compliance data updated');
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error('Failed to refresh data');
     } finally {
       setIsRefreshing(false);

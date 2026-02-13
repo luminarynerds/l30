@@ -232,7 +232,7 @@ export default function MakerspacePage(): React.ReactElement {
           operatingHoursData.min_reservation_hours * 60
         )
         setTimeSlots(slots)
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Failed to generate time slots:', error)
         setTimeSlots(DEFAULT_TIME_SLOTS)
       }

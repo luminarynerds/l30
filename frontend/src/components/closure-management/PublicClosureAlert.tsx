@@ -37,7 +37,7 @@ export const PublicClosureAlert: React.FC<PublicClosureAlertProps> = ({
         if (closureData) {
           setClosure(JSON.parse(closureData))
         }
-      } catch (err) {
+      } catch (err: unknown) {
         console.error('Failed to check closure status:', err)
       }
     }

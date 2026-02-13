@@ -708,7 +708,7 @@ export async function recordCirculationStats(
       body: JSON.stringify(data),
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
     }
@@ -731,7 +731,7 @@ export async function recordCollectionStats(
       body: JSON.stringify(data),
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
     }
@@ -754,7 +754,7 @@ export async function recordPatronStats(
       body: JSON.stringify(data),
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
     }
@@ -777,7 +777,7 @@ export async function recordProgramStats(
       body: JSON.stringify(data),
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
     }
@@ -800,7 +800,7 @@ export async function recordComputerUsage(
       body: JSON.stringify(data),
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
     }
@@ -823,7 +823,7 @@ export async function recordReferenceQuestion(
       body: JSON.stringify(data),
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
     }
@@ -846,7 +846,7 @@ export async function recordVisitCount(
       body: JSON.stringify(data),
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
     }
@@ -869,7 +869,7 @@ export async function addPeerLibrary(
       body: JSON.stringify(data),
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
     }
@@ -894,7 +894,7 @@ export async function addPeerData(
       body: JSON.stringify(data),
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
     }
@@ -917,7 +917,7 @@ export async function saveStatisticsSettings(
       body: JSON.stringify(data),
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
     }

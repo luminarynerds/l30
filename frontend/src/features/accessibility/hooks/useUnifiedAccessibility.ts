@@ -111,7 +111,7 @@ export function useUnifiedAccessibility(): UseUnifiedAccessibilityReturn {
         }
 
         localStorage.setItem('lsc-accessibility-analytics', JSON.stringify(analyticsData));
-      } catch (error) {
+      } catch (error: unknown) {
         console.warn('Accessibility analytics tracking failed:', error);
       }
     }

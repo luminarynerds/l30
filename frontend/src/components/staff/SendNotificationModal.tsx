@@ -153,7 +153,7 @@ export default function SendNotificationModal({
 
       toast.success(`Notification sent to ${patron.first_name} ${patron.last_name}`)
       onClose()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Failed to send notification')
     } finally {
       setIsLoading(false)

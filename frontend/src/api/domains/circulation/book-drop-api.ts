@@ -312,7 +312,7 @@ export async function createBookDrop(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create book drop')
     }
@@ -341,7 +341,7 @@ export async function listBookDrops(
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<BookDrop[]>(`/book-drop/locations${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch book drops')
     }
@@ -358,7 +358,7 @@ export async function getBookDrop(
 ): Promise<BookDrop> {
   try {
     return await fetchApi<BookDrop>(`/book-drop/locations/${bookDropId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch book drop')
     }
@@ -380,7 +380,7 @@ export async function updateBookDrop(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update book drop')
     }
@@ -401,7 +401,7 @@ export async function deleteBookDrop(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete book drop')
     }
@@ -424,7 +424,7 @@ export async function startCheckInSession(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start session')
     }
@@ -451,7 +451,7 @@ export async function listSessions(
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<CheckInSessionSummary[]>(`/book-drop/sessions${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch sessions')
     }
@@ -469,7 +469,7 @@ export async function listActiveSessions(
   try {
     const params = branch_location ? `?branch_location=${encodeURIComponent(branch_location)}` : ''
     return await fetchApi<CheckInSession[]>(`/book-drop/sessions/active${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch active sessions')
     }
@@ -486,7 +486,7 @@ export async function getSession(
 ): Promise<CheckInSession> {
   try {
     return await fetchApi<CheckInSession>(`/book-drop/sessions/${sessionId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch session')
     }
@@ -503,7 +503,7 @@ export async function getSessionSummary(
 ): Promise<SessionDetailSummary> {
   try {
     return await fetchApi<SessionDetailSummary>(`/book-drop/sessions/${sessionId}/summary`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch session summary')
     }
@@ -523,7 +523,7 @@ export async function endSession(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to end session')
     }
@@ -547,7 +547,7 @@ export async function checkInItem(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Check-in failed')
     }
@@ -569,7 +569,7 @@ export async function checkInBatch(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Batch check-in failed')
     }
@@ -590,7 +590,7 @@ export async function processBookDrop(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Book drop processing failed')
     }
@@ -620,7 +620,7 @@ export async function getSessionResults(
     return await fetchApi<CheckInResult[]>(`/book-drop/sessions/${sessionId}/results${queryString}`, {
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch session results')
     }
@@ -651,7 +651,7 @@ export async function fastProcessingScan(
         damage_status: damageStatus,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to process barcode')
     }
@@ -667,7 +667,7 @@ export async function getDestinationSummary(token: string, sessionId: number): P
     return await fetchApi<any>(`/book-drop/sessions/${sessionId}/destination-summary`, {
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get destination summary')
     }
@@ -692,7 +692,7 @@ export async function resolveClaimsReturned(
         resolution_notes: resolutionNotes,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resolve claims returned')
     }
@@ -708,7 +708,7 @@ export async function getDamageCheckRequirement(token: string, resultId: number)
     return await fetchApi<any>(`/book-drop/check-in-results/${resultId}/damage-check-required`, {
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get damage check requirement')
     }
@@ -741,7 +741,7 @@ export async function listExceptions(
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<CheckInException[]>(`/book-drop/exceptions${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch exceptions')
     }
@@ -763,7 +763,7 @@ export async function resolveException(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resolve exception')
     }
@@ -793,7 +793,7 @@ export async function getStatistics(
     if (options?.book_drop_id) params.set('book_drop_id', options.book_drop_id.toString())
 
     return await fetchApi<CheckInStatistic[]>(`/book-drop/statistics?${params.toString()}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch statistics')
     }
@@ -819,7 +819,7 @@ export async function getStatisticsSummary(
     return await fetchApi<StatisticsSummary>(`/book-drop/statistics/summary?${params.toString()}`, {
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch statistics summary')
     }
@@ -842,7 +842,7 @@ export async function createSIP2Device(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create SIP2 device')
     }
@@ -856,7 +856,7 @@ export async function createSIP2Device(
 export async function listSIP2Devices(token: string): Promise<SIP2Device[]> {
   try {
     return await fetchApi<SIP2Device[]>('/book-drop/sip2-devices', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch SIP2 devices')
     }
@@ -873,7 +873,7 @@ export async function getSIP2Device(
 ): Promise<SIP2Device> {
   try {
     return await fetchApi<SIP2Device>(`/book-drop/sip2-devices/${deviceId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch SIP2 device')
     }
@@ -895,7 +895,7 @@ export async function updateSIP2Device(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update SIP2 device')
     }
@@ -922,7 +922,7 @@ export async function testSIP2Device(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to test SIP2 device')
     }

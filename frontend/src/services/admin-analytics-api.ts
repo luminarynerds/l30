@@ -125,7 +125,7 @@ export async function getSharingDashboard(
       `/admin/analytics/sharing-dashboard${query}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 403) {
         throw new Error('Access denied. Staff or admin role required.')

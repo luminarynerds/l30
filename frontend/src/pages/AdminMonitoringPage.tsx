@@ -104,7 +104,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch system health")
       const data = await response.json()
       setSystemHealth(data.current)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load system health")
     } finally {
       setIsLoading(false)
@@ -120,7 +120,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch privacy alerts")
       const data = await response.json()
       setPrivacyAlerts(data.alerts || [])
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load privacy alerts")
     }
   }, [token])
@@ -134,7 +134,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch moderation status")
       const data = await response.json()
       setModerationAlerts(data.alerts || [])
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load moderation status")
     }
   }, [token])
@@ -148,7 +148,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch thresholds")
       const data = await response.json()
       setThresholds(data.thresholds || [])
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load thresholds")
     }
   }, [token])
@@ -176,7 +176,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to acknowledge alert")
       toast.success("Alert acknowledged")
       fetchPrivacyAlerts()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to acknowledge alert")
     }
   }

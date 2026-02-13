@@ -242,7 +242,7 @@ export async function acceptInternetPolicy(
       body: data,
       ...(token && { token }),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to accept policy')
     }
@@ -270,7 +270,7 @@ export async function checkPolicyAcceptance(
     const url = queryString ? `/cipa/policy/check?${queryString}` : '/cipa/policy/check'
 
     return await fetchApi<PolicyAcceptanceCheck>(url, token ? { token } : {})
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check policy acceptance')
     }
@@ -288,7 +288,7 @@ export async function getCurrentPolicy(
     return await fetchApi<InternetSafetyPolicyResponse>(
       `/cipa/policy/current?policy_type=${policyType}`
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch policy')
     }
@@ -312,7 +312,7 @@ export async function createFilterBypass(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create filter bypass')
     }
@@ -346,7 +346,7 @@ export async function listFilterBypasses(
     const url = queryString ? `/cipa/bypass?${queryString}` : '/cipa/bypass'
 
     return await fetchApi<FilterBypassListResponse>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to list filter bypasses')
     }
@@ -369,7 +369,7 @@ export async function revokeFilterBypass(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to revoke filter bypass')
     }
@@ -393,7 +393,7 @@ export async function startComputerSession(
       body: data,
       ...(token && { token }),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start computer session')
     }
@@ -416,7 +416,7 @@ export async function endComputerSession(
       body: data || {},
       ...(token && { token }),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to end computer session')
     }
@@ -438,7 +438,7 @@ export async function getActiveSessions(
       : '/cipa/sessions/active'
 
     return await fetchApi<ActiveSessionsResponse>(url, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch active sessions')
     }
@@ -455,7 +455,7 @@ export async function getActiveSessions(
 export async function getCIPADashboard(token: string): Promise<CIPADashboardStats> {
   try {
     return await fetchApi<CIPADashboardStats>('/cipa/dashboard', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch CIPA dashboard')
     }
@@ -477,7 +477,7 @@ export async function generateCIPAReport(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to generate CIPA report')
     }

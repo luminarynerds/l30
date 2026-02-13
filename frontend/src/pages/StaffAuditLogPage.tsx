@@ -84,7 +84,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
       setLogs(response.logs)
       setTotal(response.total)
       setTotalPages(response.total_pages)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to load audit logs")
     } finally {
       setIsLoading(false)

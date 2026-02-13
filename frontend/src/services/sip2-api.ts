@@ -129,7 +129,7 @@ export async function listTerminals(
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<TerminalListResponse>(`/sip2/terminals${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch terminals')
     }
@@ -150,7 +150,7 @@ export async function createTerminal(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create terminal')
     }
@@ -169,7 +169,7 @@ export async function getTerminal(
     return await fetchApi<SIP2Terminal>(`/sip2/terminals/${encodeURIComponent(terminalId)}`, {
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch terminal')
     }
@@ -191,7 +191,7 @@ export async function updateTerminal(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update terminal')
     }
@@ -212,7 +212,7 @@ export async function deleteTerminal(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete terminal')
     }
@@ -253,7 +253,7 @@ export async function listTransactions(
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<TransactionListResponse>(`/sip2/transactions${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch transactions')
     }
@@ -278,7 +278,7 @@ export async function getTransaction(
 }> {
   try {
     return await fetchApi(`/sip2/transactions/${transactionId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch transaction')
     }
@@ -294,7 +294,7 @@ export async function getTransaction(
 export async function getTerminalStats(token: string): Promise<TerminalStats> {
   try {
     return await fetchApi<TerminalStats>('/sip2/stats/terminals', { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch terminal statistics')
     }
@@ -319,7 +319,7 @@ export async function getTransactionStats(
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<TransactionStats>(`/sip2/stats/transactions${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch transaction statistics')
     }

@@ -54,7 +54,7 @@ export default function StaffStreamingPage() {
       setStats(statsData)
       setBudgets(budgetsData)
       setConfigs(configsData)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to fetch streaming data:', error)
       toast.error('Failed to load streaming data')
     } finally {

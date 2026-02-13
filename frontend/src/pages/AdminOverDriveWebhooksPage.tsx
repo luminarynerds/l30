@@ -116,7 +116,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch config")
       const data = await response.json()
       setConfig(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load webhook config:", error)
       // Set default config if not found
       setConfig({
@@ -138,7 +138,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch health")
       const data = await response.json()
       setHealth(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load webhook health:", error)
       setHealth({ ok: false, overdrive_enabled: false, webhook_configured: false })
     }
@@ -160,7 +160,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch events")
       const data = await response.json()
       setEvents(data.events || [])
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load webhook events:", error)
       setEvents([])
     }
@@ -175,7 +175,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch stats")
       const data = await response.json()
       setStats(data)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Failed to load webhook stats:", error)
       setStats({
         events_received_24h: 0,
@@ -237,7 +237,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       setNewSecret("")
       fetchConfig()
       fetchHealth()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to save configuration")
     } finally {
       setIsSaving(false)
@@ -260,7 +260,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
         toast.error(data.message || "Webhook test failed")
       }
       fetchEvents()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to send test webhook")
     } finally {
       setIsTesting(false)
@@ -277,7 +277,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       if (!response.ok) throw new Error("Retry failed")
       toast.success("Event queued for retry")
       fetchEvents()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to retry event")
     }
   }
@@ -292,7 +292,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       if (!response.ok) throw new Error("Delete failed")
       toast.success("Event deleted")
       fetchEvents()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to delete event")
     }
   }

@@ -50,7 +50,7 @@ export interface ApiStatusSummaryResponse {
 export async function getApiEndpointsStatus(): Promise<ApiEndpointsResponse> {
   try {
     return await fetchApi<ApiEndpointsResponse>('/api/v1/api-status/endpoints')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch API endpoints status')
     }
@@ -66,7 +66,7 @@ export async function getApiEndpointsStatus(): Promise<ApiEndpointsResponse> {
 export async function getApiStatusSummary(): Promise<ApiStatusSummaryResponse> {
   try {
     return await fetchApi<ApiStatusSummaryResponse>('/api/v1/api-status/summary')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch API status summary')
     }

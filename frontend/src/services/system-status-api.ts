@@ -131,7 +131,7 @@ export interface AutoSaveItem {
 export async function getSystemStatus(): Promise<SystemStatusResponse> {
   try {
     return await fetchApi<SystemStatusResponse>('/system-status')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch system status')
     }
@@ -142,7 +142,7 @@ export async function getSystemStatus(): Promise<SystemStatusResponse> {
 export async function getStatusPage(): Promise<StatusPageResponse> {
   try {
     return await fetchApi<StatusPageResponse>('/system-status/status-page')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch status page')
     }
@@ -153,7 +153,7 @@ export async function getStatusPage(): Promise<StatusPageResponse> {
 export async function getHealthSummary(): Promise<HealthSummaryResponse> {
   try {
     return await fetchApi<HealthSummaryResponse>('/system-status/health-summary')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch health summary')
     }
@@ -167,7 +167,7 @@ export async function getRecentRecoveries(hours = 24): Promise<{
 }> {
   try {
     return await fetchApi(`/system-status/recent-recoveries?hours=${hours}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch recent recoveries')
     }
@@ -178,7 +178,7 @@ export async function getRecentRecoveries(hours = 24): Promise<{
 export async function getDegradationInfo(): Promise<DegradationInfo> {
   try {
     return await fetchApi<DegradationInfo>('/system-status/degradation-info')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch degradation info')
     }
@@ -195,7 +195,7 @@ export async function getOfflineModeStatus(): Promise<{
 }> {
   try {
     return await fetchApi('/system-status/offline-mode/active')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to check offline mode')
     }
@@ -228,7 +228,7 @@ export async function reportIssue(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to report issue')
     }
@@ -247,7 +247,7 @@ export async function resolveIssue(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to resolve issue')
     }
@@ -265,7 +265,7 @@ export async function getStaffNotifications(
     if (unacknowledgedOnly) params.set('unacknowledged_only', 'true')
     params.set('limit', String(limit))
     return await fetchApi(`/system-status/staff-notifications?${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch staff notifications')
     }
@@ -282,7 +282,7 @@ export async function acknowledgeNotification(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to acknowledge notification')
     }
@@ -296,7 +296,7 @@ export async function getHealthMetrics(
 ): Promise<{ metrics: HealthMetric[] }> {
   try {
     return await fetchApi(`/system-status/health-metrics?limit=${limit}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch health metrics')
     }
@@ -315,7 +315,7 @@ export async function getPaperBackups(
     if (backupType) params.set('backup_type', backupType)
     const qs = params.toString()
     return await fetchApi(`/system-status/paper-backups${qs ? '?' + qs : ''}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch paper backups')
     }
@@ -336,7 +336,7 @@ export async function startOfflineMode(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to start offline mode')
     }
@@ -353,7 +353,7 @@ export async function endOfflineMode(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to end offline mode')
     }
@@ -373,7 +373,7 @@ export async function autoSave(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     // Auto-save should fail silently - don't throw
     console.warn('Auto-save failed:', error)
     return { message: 'Auto-save failed (offline)', context_type: data.context_type }
@@ -387,7 +387,7 @@ export async function recoverAutoSaves(
   try {
     const params = contextType ? `?context_type=${contextType}` : ''
     return await fetchApi(`/system-status/auto-save/recover${params}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to recover auto-saves')
     }
@@ -404,7 +404,7 @@ export async function markAutoSaveRecovered(
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to mark auto-save as recovered')
     }

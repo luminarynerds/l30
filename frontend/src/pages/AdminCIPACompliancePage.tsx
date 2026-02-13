@@ -101,7 +101,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch dashboard")
       const data = await response.json()
       setStats(data)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load CIPA dashboard")
     } finally {
       setIsLoading(false)
@@ -117,7 +117,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch sessions")
       const data = await response.json()
       setSessions(data.sessions || [])
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load active sessions")
     }
   }, [token])
@@ -131,7 +131,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch bypasses")
       const data = await response.json()
       setBypasses(data.bypasses || [])
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to load bypass requests")
     }
   }, [token])
@@ -159,7 +159,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       toast.success("Bypass revoked successfully")
       fetchBypasses()
       fetchDashboard()
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to revoke bypass")
     }
   }
@@ -184,7 +184,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to generate report")
       const data = await response.json()
       toast.success(data.message || "Report generated successfully")
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error("Failed to generate report")
     }
   }

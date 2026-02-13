@@ -161,7 +161,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       try {
         const statsData = await getShareStats(resourceType, resourceId)
         setStats(statsData)
-      } catch (error) {
+      } catch (error: unknown) {
         // Silently fail - share stats are non-critical
         console.debug('Share stats unavailable:', error)
       }
@@ -203,7 +203,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       }
 
       setIsOpen(false)
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Share error:', error)
       toast.error('Unable to share. Please try again.')
     } finally {

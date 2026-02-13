@@ -140,7 +140,7 @@ export async function trackShareEvent(params: TrackShareParams): Promise<TrackSh
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to track share event')
     }
@@ -167,7 +167,7 @@ export async function getShareStatistics(
       `/sharing/stats/${resourceType}/${resourceId}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch share statistics')
     }
@@ -202,7 +202,7 @@ export async function getTopSharedResources(
       `/sharing/analytics/top-shared${query}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch top shared resources')
     }
@@ -234,7 +234,7 @@ export async function getPlatformBreakdown(
       `/sharing/analytics/platform-breakdown${query}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch platform breakdown')
     }
@@ -269,7 +269,7 @@ export async function getUserShareHistory(
       `/sharing/user/share-history${query}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch share history')
     }

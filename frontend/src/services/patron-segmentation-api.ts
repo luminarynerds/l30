@@ -219,7 +219,7 @@ export async function listTags(
     if (options?.include_inactive) params.set('include_inactive', 'true')
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<TagListResponse>(`/staff/tags${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch tags')
     }
@@ -237,7 +237,7 @@ export async function createTag(token: string, data: TagCreate): Promise<Tag> {
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create tag')
     }
@@ -255,7 +255,7 @@ export async function updateTag(token: string, tagId: number, data: TagUpdate): 
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update tag')
     }
@@ -273,7 +273,7 @@ export async function deleteTag(token: string, tagId: number): Promise<void> {
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete tag')
     }
@@ -290,7 +290,7 @@ export async function seedSystemTags(token: string): Promise<TagListResponse> {
       method: 'POST',
       token,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to seed system tags')
     }
@@ -306,7 +306,7 @@ export async function seedSystemTags(token: string): Promise<TagListResponse> {
 export async function getPatronTags(token: string, patronId: number): Promise<PatronTag[]> {
   try {
     return await fetchApi<PatronTag[]>(`/staff/patrons/${patronId}/tags`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch patron tags')
     }
@@ -333,7 +333,7 @@ export async function assignTagToPatron(
         notes,
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to assign tag')
     }
@@ -355,7 +355,7 @@ export async function removeTagFromPatron(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove tag')
     }
@@ -376,7 +376,7 @@ export async function bulkAssignTag(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to bulk assign tags')
     }
@@ -406,7 +406,7 @@ export async function listGroups(
     if (options?.offset) params.set('offset', options.offset.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<GroupListResponse>(`/staff/patron-groups${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch groups')
     }
@@ -424,7 +424,7 @@ export async function createGroup(token: string, data: GroupCreate): Promise<Pat
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create group')
     }
@@ -438,7 +438,7 @@ export async function createGroup(token: string, data: GroupCreate): Promise<Pat
 export async function getGroupDetail(token: string, groupId: number): Promise<GroupDetail> {
   try {
     return await fetchApi<GroupDetail>(`/staff/patron-groups/${groupId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch group details')
     }
@@ -460,7 +460,7 @@ export async function updateGroup(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update group')
     }
@@ -478,7 +478,7 @@ export async function deleteGroup(token: string, groupId: number): Promise<void>
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete group')
     }
@@ -502,7 +502,7 @@ export async function addGroupMember(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add member to group')
     }
@@ -524,7 +524,7 @@ export async function bulkAddGroupMembers(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to bulk add members')
     }
@@ -546,7 +546,7 @@ export async function removeGroupMember(
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove member from group')
     }
@@ -562,7 +562,7 @@ export async function removeGroupMember(
 export async function getGroupStats(token: string, groupId: number): Promise<GroupStats> {
   try {
     return await fetchApi<GroupStats>(`/staff/patron-groups/${groupId}/stats`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch group statistics')
     }
@@ -584,7 +584,7 @@ export async function sendGroupMessage(
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to send group message')
     }
@@ -601,7 +601,7 @@ export async function exportGroupMembers(
 ): Promise<GroupExportResponse> {
   try {
     return await fetchApi<GroupExportResponse>(`/staff/patron-groups/${groupId}/export`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to export group members')
     }
@@ -628,7 +628,7 @@ export async function getPatronsByTag(
     if (options?.offset) params.set('offset', options.offset.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<PatronByTagResponse>(`/staff/patrons/by-tag/${tagId}${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch patrons by tag')
     }
@@ -653,7 +653,7 @@ export async function getPatronsByGroup(
     if (options?.offset) params.set('offset', options.offset.toString())
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<PatronByGroupResponse>(`/staff/patrons/by-group/${groupId}${queryString}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch patrons by group')
     }

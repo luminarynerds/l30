@@ -178,7 +178,7 @@ export async function getMeetingMotions(
       `/board/meetings/${meetingId}/motions${query}`,
       { ...(token ? { token } : {}) }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch motions')
     }
@@ -197,7 +197,7 @@ export async function createMotion(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create motion')
     }
@@ -216,7 +216,7 @@ export async function updateMotion(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update motion')
     }
@@ -232,7 +232,7 @@ export async function deleteMotion(motionId: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete motion')
     }
@@ -251,7 +251,7 @@ export async function secondMotion(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to second motion')
     }
@@ -266,7 +266,7 @@ export async function openDiscussion(motionId: number): Promise<BoardMotion> {
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to open discussion')
     }
@@ -287,7 +287,7 @@ export async function closeDiscussion(
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to close discussion')
     }
@@ -311,7 +311,7 @@ export async function recordOutcome(
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to record outcome')
     }
@@ -330,7 +330,7 @@ export async function tableMotion(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to table motion')
     }
@@ -349,7 +349,7 @@ export async function referMotion(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to refer motion')
     }
@@ -368,7 +368,7 @@ export async function withdrawMotion(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to withdraw motion')
     }
@@ -395,7 +395,7 @@ export async function getResolutions(params?: {
     return await fetchApi<BoardResolution[]>(`/board/resolutions${query}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch resolutions')
     }
@@ -409,7 +409,7 @@ export async function getResolution(resolutionId: number): Promise<BoardResoluti
     return await fetchApi<BoardResolution>(`/board/resolutions/${resolutionId}`, {
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch resolution')
     }
@@ -425,7 +425,7 @@ export async function createResolution(data: ResolutionCreateData): Promise<Boar
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create resolution')
     }
@@ -444,7 +444,7 @@ export async function updateResolution(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update resolution')
     }
@@ -460,7 +460,7 @@ export async function deleteResolution(resolutionId: number): Promise<void> {
       ...(token ? { token } : {}),
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete resolution')
     }
@@ -481,7 +481,7 @@ export async function proposeResolution(
         ...(token ? { token } : {}),
       }
     )
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to propose resolution')
     }
@@ -500,7 +500,7 @@ export async function adoptResolution(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to adopt resolution')
     }
@@ -515,7 +515,7 @@ export async function publishResolution(resolutionId: number): Promise<BoardReso
       method: 'POST',
       ...(token ? { token } : {}),
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to publish resolution')
     }
@@ -534,7 +534,7 @@ export async function supersedeResolution(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to supersede resolution')
     }
@@ -553,7 +553,7 @@ export async function rescindResolution(
       ...(token ? { token } : {}),
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to rescind resolution')
     }

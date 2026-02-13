@@ -67,7 +67,7 @@ export function useItemActions(token: string | null, item: CatalogItem | undefin
         setIsFavorited(true)
       }
       refetchFavorites()
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to update favorite'
       toast.error(message)
       announceToScreenReader(message)
@@ -86,7 +86,7 @@ export function useItemActions(token: string | null, item: CatalogItem | undefin
       setListsWithItem(new Set(listsWithItem).add(listId))
       setShowListDropdown(false)
       refetchLists()
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to add to list'
       toast.error(message)
       announceToScreenReader(message)
@@ -111,7 +111,7 @@ export function useItemActions(token: string | null, item: CatalogItem | undefin
       setNewListName('')
       setShowCreateListForm(false)
       setShowListDropdown(false)
-    } catch (error) {
+    } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to create list'
       toast.error(message)
       announceToScreenReader(message)

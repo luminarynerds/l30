@@ -14,7 +14,8 @@ import {
 } from '../../services/staff-api'
 
 // Mock the fetch API
-global.fetch = vi.fn()
+const mockFetch = vi.fn()
+global.fetch = mockFetch as unknown as typeof fetch
 
 describe('Role and Permission Services', () => {
   beforeEach(() => {
@@ -40,7 +41,7 @@ describe('Role and Permission Services', () => {
         },
       ]
 
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockRoles,
       })
@@ -59,7 +60,7 @@ describe('Role and Permission Services', () => {
     })
 
     it('should handle fetch errors', async () => {
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 500,
         statusText: 'Internal Server Error',
@@ -88,7 +89,7 @@ describe('Role and Permission Services', () => {
         },
       ]
 
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockPermissions,
       })
@@ -126,7 +127,7 @@ describe('Role and Permission Services', () => {
         ],
       }
 
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockUpdatedRole,
       })
@@ -150,7 +151,7 @@ describe('Role and Permission Services', () => {
         permissions: [],
       }
 
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockUpdatedRole,
       })
@@ -175,7 +176,7 @@ describe('Role and Permission Services', () => {
         permissions: [],
       }
 
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockCreatedRole,
       })
@@ -201,7 +202,7 @@ describe('Role and Permission Services', () => {
         permissions: [],
       }
 
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockUpdatedRole,
       })
@@ -217,7 +218,7 @@ describe('Role and Permission Services', () => {
     it('should delete a role', async () => {
       const roleId = '1'
 
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
       })
 
@@ -235,7 +236,8 @@ describe('Role and Permission Services', () => {
   describe('applyPermissionTemplate', () => {
     it('should apply a template with multiple permissions', async () => {
       const roleId = '1'
-      const template = PERMISSION_TEMPLATES[0]! // Get first template
+      const template = PERMISSION_TEMPLATES[0]
+      if (!template) throw new Error('Template not found')
       const mockPermissions: Permission[] = [
         {
           id: 1,
@@ -260,7 +262,7 @@ describe('Role and Permission Services', () => {
         permissions: mockPermissions,
       }
 
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockUpdatedRole,
       })

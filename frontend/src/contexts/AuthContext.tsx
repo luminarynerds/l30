@@ -145,7 +145,7 @@ async function notifyServiceWorkerLogout(): Promise<void> {
         console.log('[Auth] Notified service worker to clear sensitive data')
       }
     }
-  } catch (error) {
+  } catch (error: unknown) {
     // Log but don't fail logout if service worker notification fails
     if (import.meta.env.DEV) {
       console.warn('[Auth] Failed to notify service worker:', error)
@@ -242,7 +242,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       }
 
       return newToken
-    } catch (error) {
+    } catch (error: unknown) {
       if (import.meta.env.DEV) {
         console.error('Token refresh failed:', error)
       }

@@ -40,7 +40,7 @@ export interface AITool {
 export async function getAITool(toolId: string): Promise<AITool> {
   try {
     return await fetchApi<AITool>(`/ai-tools/${toolId}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch AI tool')
     }
@@ -61,7 +61,7 @@ export async function sendChatMessage(
         conversation_history: conversationHistory || [],
       },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to get chat response')
     }

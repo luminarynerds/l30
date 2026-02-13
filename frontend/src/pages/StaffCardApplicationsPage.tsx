@@ -83,7 +83,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       })
       setApplications(response.applications)
       setTotal(response.total)
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load applications')
     } finally {
       setIsLoading(false)
@@ -95,7 +95,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
     try {
       const data = await getCardApplicationStats(token)
       setStats(data)
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to load stats:', err)
     }
   }
@@ -119,7 +119,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       setReviewNotes('')
       setDenialReason('')
       setReviewError('')
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load application')
     }
   }
@@ -147,7 +147,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       setSelectedApplication(null)
       fetchApplications()
       fetchStats()
-    } catch (err) {
+    } catch (err: unknown) {
       setReviewError(err instanceof Error ? err.message : 'Failed to review application')
     } finally {
       setIsReviewing(false)

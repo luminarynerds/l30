@@ -193,7 +193,7 @@ export interface CommunityEventCreate {
 export async function getStaffBios(): Promise<StaffBio[]> {
   try {
     return await fetchApi<StaffBio[]>('/community/staff')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch staff bios')
     }
@@ -204,7 +204,7 @@ export async function getStaffBios(): Promise<StaffBio[]> {
 export async function getStaffBio(staffId: number): Promise<StaffBio> {
   try {
     return await fetchApi<StaffBio>(`/community/staff/${staffId}`)
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch staff bio')
     }
@@ -219,7 +219,7 @@ export async function createStaffBio(token: string, data: StaffBioCreate): Promi
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create staff bio')
     }
@@ -234,7 +234,7 @@ export async function updateStaffBio(token: string, staffId: number, data: Staff
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update staff bio')
     }
@@ -249,7 +249,7 @@ export async function deleteStaffBio(token: string, staffId: number): Promise<vo
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete staff bio')
     }
@@ -261,7 +261,7 @@ export async function deleteStaffBio(token: string, staffId: number): Promise<vo
 export async function getLatestErnieSighting(): Promise<ErnieSighting> {
   try {
     return await fetchApi<ErnieSighting>('/community/ernie')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch Ernie sighting')
     }
@@ -272,7 +272,7 @@ export async function getLatestErnieSighting(): Promise<ErnieSighting> {
 export async function getErnieSightingHistory(): Promise<ErnieSighting[]> {
   try {
     return await fetchApi<ErnieSighting[]>('/community/ernie/history')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch Ernie history')
     }
@@ -287,7 +287,7 @@ export async function reportErnieSighting(token: string, data: ErnieSightingCrea
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to report Ernie sighting')
     }
@@ -299,7 +299,7 @@ export async function reportErnieSighting(token: string, data: ErnieSightingCrea
 export async function getCurrentCookie(): Promise<CookieOfTheWeek> {
   try {
     return await fetchApi<CookieOfTheWeek>('/community/cookie')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch cookie')
     }
@@ -310,7 +310,7 @@ export async function getCurrentCookie(): Promise<CookieOfTheWeek> {
 export async function getCookieHistory(): Promise<CookieOfTheWeek[]> {
   try {
     return await fetchApi<CookieOfTheWeek[]>('/community/cookie/history')
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch cookie history')
     }
@@ -325,7 +325,7 @@ export async function setCookieOfTheWeek(token: string, data: CookieOfTheWeekCre
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to set cookie')
     }
@@ -341,7 +341,7 @@ export async function createResource(token: string, data: CommunityResourceCreat
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create resource')
     }
@@ -357,7 +357,7 @@ export async function createPartner(token: string, data: CommunityPartnerCreate)
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create partner')
     }
@@ -373,7 +373,7 @@ export async function createCommunityEvent(token: string, data: CommunityEventCr
       token,
       body: data,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create community event')
     }

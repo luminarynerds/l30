@@ -47,7 +47,7 @@ export const IndieRecommendationsSection: React.FC = () => {
       setRecommendations(recsRes || []);
       setTrending(trendingRes || []);
       setTopRated(topRatedRes || []);
-    } catch (err) {
+    } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load recommendations';
       setError(errorMessage);
       if (import.meta.env.DEV) {

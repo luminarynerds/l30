@@ -299,7 +299,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
       const batch = await getBatch(batchId)
       setSelectedBatch(batch)
       setShowBatchDetailModal(true)
-    } catch (error) {
+    } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to load batch")
     }
   }

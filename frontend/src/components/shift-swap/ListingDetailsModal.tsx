@@ -63,7 +63,7 @@ export const ListingDetailsModal: React.FC<Props> = ({
       await onClaim(listing.id, claimData)
       setShowClaimForm(false)
       onClose()
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to claim shift')
     } finally {
       setLoading(false)

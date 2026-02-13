@@ -49,7 +49,7 @@ export async function addFavorite(token: string, catalogItemId: number): Promise
       token,
       body: { catalog_item_id: catalogItemId },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add favorite')
     }
@@ -64,7 +64,7 @@ export async function removeFavorite(token: string, catalogItemId: number): Prom
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove favorite')
     }
@@ -88,7 +88,7 @@ export async function createList(token: string, name: string, description?: stri
       token,
       body: { name, description: description || null },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to create list')
     }
@@ -99,7 +99,7 @@ export async function createList(token: string, name: string, description?: stri
 export async function getList(token: string, listId: number): Promise<ReadingListWithItems> {
   try {
     return await fetchApi<ReadingListWithItems>(`/lists/${listId}`, { token })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'List not found')
     }
@@ -114,7 +114,7 @@ export async function deleteList(token: string, listId: number): Promise<void> {
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete list')
     }
@@ -129,7 +129,7 @@ export async function addToList(token: string, listId: number, catalogItemId: nu
       token,
       body: { catalog_item_id: catalogItemId },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to add to list')
     }
@@ -144,7 +144,7 @@ export async function removeFromList(token: string, listId: number, catalogItemI
       token,
       skipJsonParse: true,
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to remove from list')
     }
@@ -164,7 +164,7 @@ export async function updateListPrivacy(
       token,
       body: { is_public: isPublic },
     })
-  } catch (error) {
+  } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to update list privacy')
     }

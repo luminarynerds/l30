@@ -53,7 +53,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
     try {
       const data = await listUpcomingClosures(branchId)
       setClosures(data)
-    } catch (err) {
+    } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : 'Failed to load closures'
       )

@@ -5,10 +5,11 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render } from '@testing-library/react'
+import { render } from "@testing-library/react"
 import { screen, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import QuickCheckoutModal from '../../../components/staff/QuickCheckoutModal'
+import toast from 'react-hot-toast'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -20,7 +21,8 @@ vi.mock('react-hot-toast', () => ({
 }))
 
 // Mock fetch API
-global.fetch = vi.fn()
+const mockFetch = vi.fn()
+global.fetch = mockFetch as unknown as typeof fetch
 
 describe('QuickCheckoutModal', () => {
   const mockPatron = {
@@ -40,7 +42,7 @@ describe('QuickCheckoutModal', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    ;(global.fetch as any)
+    mockFetch
       .mockResolvedValueOnce({
         ok: true,
         json: async () => mockPatron,
@@ -150,7 +152,7 @@ describe('QuickCheckoutModal', () => {
 
     it('shows patron warnings if applicable', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           ...mockPatron,
@@ -178,12 +180,10 @@ describe('QuickCheckoutModal', () => {
 
     it('handles patron not found', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any).mockResolvedValueOnce({
+      mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 404,
       })
-
-      const mockToast = require('react-hot-toast').default
       render(
         <QuickCheckoutModal
           isOpen={true}
@@ -197,7 +197,7 @@ describe('QuickCheckoutModal', () => {
       await user.keyboard('{Enter}')
 
       await waitFor(() => {
-        expect(mockToast.error).toHaveBeenCalledWith(
+        expect(toast.error).toHaveBeenCalledWith(
           expect.stringContaining('not found')
         )
       })
@@ -292,7 +292,7 @@ describe('QuickCheckoutModal', () => {
 
     it('handles duplicate item scan', async () => {
       const user = userEvent.setup()
-      const mockToast = require('react-hot-toast').default
+      
 
       render(
         <QuickCheckoutModal
@@ -319,7 +319,7 @@ describe('QuickCheckoutModal', () => {
       await user.keyboard('{Enter}')
 
       await waitFor(() => {
-        expect(mockToast.error).toHaveBeenCalledWith(
+        expect(toast.error).toHaveBeenCalledWith(
           expect.stringContaining('already')
         )
       })
@@ -386,7 +386,7 @@ describe('QuickCheckoutModal', () => {
 
     it('shows success message after checkout', async () => {
       const user = userEvent.setup()
-      const mockToast = require('react-hot-toast').default
+      
 
       render(
         <QuickCheckoutModal
@@ -412,7 +412,7 @@ describe('QuickCheckoutModal', () => {
       await user.click(completeBtn)
 
       await waitFor(() => {
-        expect(mockToast.success).toHaveBeenCalled()
+        expect(toast.success).toHaveBeenCalled()
       })
     })
   })
@@ -456,14 +456,14 @@ describe('QuickCheckoutModal', () => {
   describe('Error Handling', () => {
     it('handles checkout API error', async () => {
       const user = userEvent.setup()
-      ;(global.fetch as any)
+      mockFetch
         .mockResolvedValueOnce({
           ok: true,
           json: async () => mockPatron,
         })
         .mockRejectedValueOnce(new Error('Checkout failed'))
 
-      const mockToast = require('react-hot-toast').default
+      
       render(
         <QuickCheckoutModal
           isOpen={true}
@@ -488,7 +488,7 @@ describe('QuickCheckoutModal', () => {
       await user.click(completeBtn)
 
       await waitFor(() => {
-        expect(mockToast.error).toHaveBeenCalled()
+        expect(toast.error).toHaveBeenCalled()
       })
     })
   })
@@ -546,7 +546,7 @@ describe('QuickCheckoutModal', () => {
   describe('Integration', () => {
     it('completes full quick checkout workflow', async () => {
       const user = userEvent.setup()
-      const mockToast = require('react-hot-toast').default
+      
 
       render(
         <QuickCheckoutModal
@@ -582,7 +582,7 @@ describe('QuickCheckoutModal', () => {
 
       // Verify success
       await waitFor(() => {
-        expect(mockToast.success).toHaveBeenCalled()
+        expect(toast.success).toHaveBeenCalled()
         expect(mockOnCheckoutComplete).toHaveBeenCalled()
       })
     })

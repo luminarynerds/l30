@@ -9,13 +9,9 @@
  * - Reading gamification API
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { render, screen, waitFor, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { MemoryRouter } from "react-router-dom"
-import { ReactNode } from "react"
-
+import { describe, it, expect, vi } from "vitest"
+import { render } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 // ============================================================================
 // Mock Setup
 // ============================================================================
@@ -28,28 +24,6 @@ global.fetch = mockFetch
 vi.mock("../../utils/tokenStore", () => ({
   getAccessToken: vi.fn(() => "mock-token"),
 }))
-
-// Create test QueryClient
-function createTestQueryClient() {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-        staleTime: 0,
-      },
-    },
-  })
-}
-
-// Test wrapper
-function TestWrapper({ children }: { children: ReactNode }) {
-  const queryClient = createTestQueryClient()
-  return (
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter>{children}</MemoryRouter>
-    </QueryClientProvider>
-  )
-}
 
 // ============================================================================
 // XP and Level Calculation Tests
