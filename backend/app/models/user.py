@@ -14,7 +14,7 @@ from ..core.database import Base
 COPPA_AGE_THRESHOLD = 13
 
 
-class UserRole(str, Enum, TimestampMixin):
+class UserRole(str, Enum):
     SUPER_ADMIN = "SUPER_ADMIN"
     ADMIN = "ADMIN"
     DIRECTOR = "DIRECTOR"  # Library Director - access to sensitive operations
@@ -447,7 +447,8 @@ class RefreshToken(Base):
     )
     token = Column(String(255), unique=True, nullable=False, index=True)
     device_info = Column(String(255), nullable=True)
-    ip_address = Column(String(45), nullable=True), server_default=func.now())
+    ip_address = Column(String(45), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=False)
     revoked_at = Column(DateTime(timezone=True), nullable=True)
     last_active_at = Column(DateTime(timezone=True), server_default=func.now())
