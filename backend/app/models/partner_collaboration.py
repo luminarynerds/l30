@@ -31,7 +31,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class SharedEventType(str, Enum, TimestampMixin):
+class SharedEventType(str, Enum):
     """Types of events on the shared calendar."""
     program = "program"
     workshop = "workshop"
@@ -198,7 +198,7 @@ class SharedEvent(Base):
     follow_up_actions = Column(JSONB, default=list)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     organizing_partner = relationship("OutreachPartner")
@@ -350,7 +350,7 @@ class CoSponsoredProgram(Base):
     impact_summary = Column(Text)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     lead_partner = relationship("OutreachPartner", foreign_keys=[lead_partner_id])
@@ -401,7 +401,7 @@ class ProgramSession(Base):
 
     # Notes
     session_notes = Column(Text)
-    outcomes = Column(Text), server_default=func.now()), onupdate=func.now())
+    outcomes = Column(Text)
 
     # Relationships
     program = relationship("CoSponsoredProgram", back_populates="sessions")
@@ -524,7 +524,7 @@ class PartnershipMeeting(Base):
     attachments = Column(JSONB, default=list)  # [{filename, url, type}]
 
     # Audit
-    recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner")
@@ -633,7 +633,7 @@ class AgreementAmendment(Base):
 
     # Approval
     approved_at = Column(DateTime(timezone=True))
-    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     agreement = relationship("PartnershipAgreement", back_populates="amendments")
@@ -695,7 +695,7 @@ class JointGrantOpportunity(Base):
     lessons_learned = Column(Text)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     grant_lead = relationship("User", foreign_keys=[grant_lead_id])
@@ -754,7 +754,7 @@ class PartnerImpactReport(Base):
 
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner")
@@ -857,7 +857,7 @@ class PartnerRecognition(Base):
     photos_url = Column(String(500))
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner")
@@ -909,7 +909,7 @@ class ThankYouMessage(Base):
 
     # Follow-up
     requires_follow_up = Column(Boolean, default=False)
-    follow_up_date = Column(Date), server_default=func.now()), onupdate=func.now())
+    follow_up_date = Column(Date)
 
     # Relationships
     partner = relationship("OutreachPartner")

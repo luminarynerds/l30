@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AccessLevel(str, Enum, TimestampMixin):
+class AccessLevel(str, Enum):
     PATRON = "patron"
     STAFF = "staff"
     ADMIN = "admin"
@@ -443,7 +443,7 @@ class ExternalResource(Base):
     access_level = Column(String(20), default="patron")
     estimated_minutes = Column(Integer)
     is_featured = Column(Boolean, default=False, index=True)
-    source_organization = Column(String(200)), server_default=func.now()), onupdate=func.now())
+    source_organization = Column(String(200))
 
     # Relationships
     enrollments = relationship(
@@ -471,7 +471,7 @@ class ExternalResourceEnrollment(Base):
     completed = Column(Boolean, default=False)
     completion_date = Column(DateTime(timezone=True))
     rating = Column(Integer)  # 1-5 stars
-    notes = Column(Text), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text)
 
     # Relationships
     resource = relationship("ExternalResource", back_populates="enrollments")

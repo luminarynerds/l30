@@ -5,7 +5,7 @@ from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, I
 from sqlalchemy.orm import relationship
 from ..core.database import Base
 
-class ShiftChecklistItemType(str, Enum, TimestampMixin):
+class ShiftChecklistItemType(str, Enum):
     WRAP_UP = "wrap_up"
     HAND_OFF = "hand_off"
     MENTAL_TRANSITION = "mental_transition"

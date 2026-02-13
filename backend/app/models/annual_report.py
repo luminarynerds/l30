@@ -32,7 +32,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class ReportStatus(str, enum.Enum, TimestampMixin):
+class ReportStatus(str, enum.Enum):
     """Status of annual report generation and submission."""
     DRAFT = "draft"
     GENERATED = "generated"
@@ -364,7 +364,7 @@ class AnnualReportValidationRule(Base):
     depends_on_value = Column(String(200), nullable=True)
 
     # Configuration
-    is_active = Column(Boolean, nullable=False, default=True), server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, nullable=False, default=True)
 
 
 class AnnualReportHistory(Base):

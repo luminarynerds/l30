@@ -24,7 +24,7 @@ class ReadingList(Base, TimestampMixin):
     share_token = Column(String(32), unique=True, nullable=True, index=True)  # Unique token for public sharing
 
     # Social sharing metrics
-    share_count = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
+    share_count = Column(Integer, default=0, nullable=False)
 
     # Relationships
     user = relationship("User", back_populates="reading_lists")
@@ -51,7 +51,7 @@ class ListItem(Base):
         nullable=False,
         index=True,
     )
-    added_at = Column(DateTime(timezone=True), server_default=func.now()), server_default=func.now()), onupdate=func.now())
+    added_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
         UniqueConstraint("list_id", "catalog_item_id", name="uq_list_catalog_item"),

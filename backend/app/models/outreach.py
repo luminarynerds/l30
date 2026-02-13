@@ -21,7 +21,7 @@ from ..core.database import Base
 # Enums
 # =============================================================================
 
-class PartnerType(str, Enum, TimestampMixin):
+class PartnerType(str, Enum):
     """Type of outreach partner organization."""
     SCHOOL = "school"
     DAYCARE = "daycare"
@@ -185,7 +185,7 @@ class OutreachPartner(Base):
     custom_fields = Column(JSONB, default=dict)  # Organization-specific data
 
     # Audit fields
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -244,7 +244,7 @@ class OutreachPartnerContact(Base):
     receives_notifications = Column(Boolean, default=True)
     preferred_contact_method = Column(String(50))  # email, phone, text
 
-    notes = Column(Text), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text)
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="contacts")
@@ -301,7 +301,7 @@ class OutreachDeposit(Base):
 
     # Audit
     collected_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    refunded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    refunded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="deposits")
@@ -432,7 +432,7 @@ class OutreachVisit(Base):
     parent_visit_id = Column(Integer, ForeignKey("outreach_visits.id", ondelete="SET NULL"))
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="visits")
@@ -509,7 +509,7 @@ class InstitutionalCard(Base):
     notes = Column(Text)
 
     # Audit
-    issued_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    issued_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="institutional_cards")
@@ -641,7 +641,7 @@ class BulkCheckout(Base):
     return_notes = Column(Text)
 
     # Audit
-    processed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    processed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     partner = relationship("OutreachPartner", back_populates="bulk_checkouts")
@@ -698,7 +698,7 @@ class BulkCheckoutItem(Base):
 
     # Fine/replacement
     replacement_cost = Column(Float)
-    fine_amount = Column(Float, default=0.0), server_default=func.now()), onupdate=func.now())
+    fine_amount = Column(Float, default=0.0)
 
     # Relationships
     bulk_checkout = relationship("BulkCheckout", back_populates="items")
@@ -848,7 +848,7 @@ class OutreachNotificationTemplate(Base):
 
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

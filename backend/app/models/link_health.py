@@ -27,7 +27,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class LinkStatus(str, Enum, TimestampMixin):
+class LinkStatus(str, Enum):
     """Status of a link health check."""
     healthy = "healthy"
     degraded = "degraded"  # Slow response but accessible
@@ -171,7 +171,7 @@ class LinkHealthSummary(Base):
 
     # Timestamps
     first_checked_at = Column(DateTime(timezone=True), server_default=func.now())
-    last_checked_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    last_checked_at = Column(DateTime(timezone=True), nullable=True)
 
     # Monitoring configuration
     is_monitored = Column(Boolean, default=True, index=True)

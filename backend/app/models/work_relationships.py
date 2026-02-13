@@ -36,7 +36,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RelationshipType(str, Enum, TimestampMixin):
+class RelationshipType(str, Enum):
     """Types of relationships between works."""
     # Adaptation relationships
     manga_to_anime = "manga_to_anime"  # Manga adapted as anime

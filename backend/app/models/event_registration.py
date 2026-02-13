@@ -8,7 +8,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RegistrationStatus(str, enum.Enum, TimestampMixin):
+class RegistrationStatus(str, enum.Enum):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
     WAITLISTED = "waitlisted"

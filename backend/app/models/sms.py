@@ -20,7 +20,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SMSDeliveryStatus(str, Enum, TimestampMixin):
+class SMSDeliveryStatus(str, Enum):
     """Status of an SMS message in the delivery pipeline"""
     PENDING = "pending"          # Queued for sending
     SENT = "sent"                # Sent to provider (Twilio)
@@ -111,7 +111,7 @@ class SMSQueue(Base):
     initiated_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])
@@ -179,7 +179,7 @@ class SMSCostRecord(Base):
     total_segments = Column(Integer, default=0, nullable=False)
 
     # Cost in cents (USD)
-    total_cost_cents = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
+    total_cost_cents = Column(Integer, default=0, nullable=False)
 
     # Relationships
     user = relationship("User")
@@ -226,7 +226,7 @@ class SMSTemplate(Base):
     updated_by_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])
@@ -286,7 +286,7 @@ class DoNotDisturbHours(Base):
     # Default: all days
     active_days = Column(JSON, default=[0, 1, 2, 3, 4, 5, 6], nullable=False)
 
-    is_enabled = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    is_enabled = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     user = relationship("User")

@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AgentDepartment(str, enum.Enum, TimestampMixin):
+class AgentDepartment(str, enum.Enum):
     """Library departments."""
     ADMINISTRATION = "Administration"
     YOUTH_SERVICES = "Youth Services"
@@ -72,7 +72,7 @@ class LibraryAgent(Base):
     available_hours = Column(JSONB)  # {"start": "09:00", "end": "17:00", "timezone": "America/Toronto"}
 
     # Metadata
-    email = Column(String(255)), server_default=func.now()), onupdate=func.now())
+    email = Column(String(255))
 
     # Relationships
     conversations = relationship("AgentConversation", back_populates="agent", cascade="all, delete-orphan")

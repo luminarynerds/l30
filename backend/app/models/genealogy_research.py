@@ -41,7 +41,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class ProjectRole(str, PyEnum, TimestampMixin):
+class ProjectRole(str, PyEnum):
     """Roles within a research project."""
     OWNER = "owner"
     ADMIN = "admin"

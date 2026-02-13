@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class NotificationType(str, Enum, TimestampMixin):
+class NotificationType(str, Enum):
     """Types of notifications sent to patrons"""
 
     # Circulation notifications
@@ -273,7 +273,7 @@ class TrainingAnnouncement(Base):
     end_date = Column(DateTime(timezone=True), nullable=True)
 
     # Priority for ordering (higher = more important)
-    priority = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
+    priority = Column(Integer, default=0, nullable=False)
 
 
 class TrainingAnnouncementDismissal(Base):

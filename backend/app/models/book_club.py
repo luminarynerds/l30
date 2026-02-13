@@ -15,7 +15,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class BookClubRole(str, Enum, TimestampMixin):
+class BookClubRole(str, Enum):
     """Role of member in book club"""
     admin = "admin"  # Can manage members and meetings
     facilitator = "facilitator"  # Can lead discussions

@@ -25,7 +25,7 @@ from ..core.database import Base
 
 # ============ OFFLINE MODE & DATA SYNC ============
 
-class OfflineModeStatus(str, Enum, TimestampMixin):
+class OfflineModeStatus(str, Enum):
     """Offline mode activation status"""
     ONLINE = "online"  # Normal operations
     DEGRADED = "degraded"  # Partial service degradation
@@ -97,7 +97,7 @@ class PaperBackupForm(Base):
     barcode_required = Column(Boolean, default=True)
     signature_required = Column(Boolean, default=True)
 
-    # Tracking, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now())
+    # Tracking
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -138,7 +138,7 @@ class PaperBackupSubmission(Base):
     form_image_url = Column(String(255), nullable=True)  # Scanned paper form
     form_image_backup_url = Column(String(255), nullable=True)
 
-    # Audit, server_default=func.now(), nullable=False, index=True)
+    # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
@@ -173,7 +173,7 @@ class DataSyncQueue(Base):
     last_error = Column(Text, nullable=True)
     last_error_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
     processed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Audit
@@ -209,7 +209,7 @@ class EmergencyContactCascade(Base):
     include_estimated_restoration = Column(Boolean, default=True)
     include_interim_procedures = Column(Boolean, default=True)
 
-    # Execution tracking, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now())
+    # Execution tracking
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -383,7 +383,7 @@ class BuildingClosure(Base):
     services_unavailable = Column(JSON, nullable=True)
     interim_services = Column(Text, nullable=True)  # What services remain available
 
-    # Audit, server_default=func.now(), nullable=False)
+    # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now(), onupdate=func.now())
     updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
@@ -443,7 +443,7 @@ class ServiceContinuityPriority(Base):
     is_monitored = Column(Boolean, default=True)
     status_check_frequency_minutes = Column(Integer, default=5)
 
-    # Status, server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    # Status
 
 
 # ============ COLLECTION RECOVERY ============
@@ -757,7 +757,7 @@ class CommunityResourceHub(Base):
     # Status tracking
     current_capacity_used = Column(Integer, default=0)
     visitors_served_count = Column(Integer, default=0)
-    supplies_consumption_rate = Column(String(50), nullable=True)  # Rate of supply consumption, server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    supplies_consumption_rate = Column(String(50), nullable=True)  # Rate of supply consumption, server_default=func.now())
     activated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships

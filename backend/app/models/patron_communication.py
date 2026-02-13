@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class NoteCategory(str, Enum, TimestampMixin):
+class NoteCategory(str, Enum):
     """Categories for staff notes on patron accounts"""
 
     GENERAL = "general"
@@ -109,7 +109,7 @@ class PatronNote(Base):
     deleted_at = Column(DateTime(timezone=True), nullable=True)
     deleted_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="patron_notes")
