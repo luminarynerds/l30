@@ -27,7 +27,7 @@ from ..services.unified_notification_service import (
 )
 from ..core.config import get_settings
 from ..core.logging import get_logger
-from app_logging.panic_alert_logger import PanicAlertLogger
+from ..app_logging.panic_alert_logger import PanicAlertLogger
 
 settings = get_settings()
 logger = get_logger(__name__)

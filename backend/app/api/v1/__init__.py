@@ -86,7 +86,7 @@ from . import (
     content_flags,
     database_subscriptions,
     edi,
-    emergency_operations,
+    # emergency_operations,  # DISABLED: missing model dependencies
     end_of_day,
     equipment,
     events,
@@ -165,7 +165,7 @@ from . import (
     # series_management,  # DISABLED: optional
     # sip2,  # DISABLED: optional
     sms,
-    social_sharing,
+    # social_sharing,  # DISABLED: missing ReadingList model dependency
     # sparql,  # DISABLED: optional
     # state_compliance,  # DISABLED: optional
     # strategic,  # DISABLED: missing model dependencies
@@ -255,7 +255,7 @@ __all__ = [
     "content_flags",
     "database_subscriptions",
     "edi",
-    "emergency_operations",
+    # "emergency_operations",  # DISABLED: missing model dependencies
     "end_of_day",
     "equipment",
     "events",
@@ -334,7 +334,7 @@ __all__ = [
     "series_management",
     "sip2",
     "sms",
-    "social_sharing",
+    # "social_sharing",  # DISABLED: missing ReadingList model dependency
     "sparql",
     "state_compliance",
     # "strategic",  # DISABLED
