@@ -5,7 +5,8 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import BulkItemOperations from '../../../components/staff/BulkItemOperations'
 import {
@@ -109,7 +110,7 @@ describe('BulkItemOperations', () => {
       await user.click(selectAll)
 
       const checkboxes = screen.getAllByRole('checkbox')
-      checkboxes.forEach((checkbox) => {
+      checkboxes.forEach((checkbox: HTMLElement) => {
         expect((checkbox as HTMLInputElement).checked).toBe(true)
       })
     })
@@ -368,7 +369,7 @@ describe('BulkItemOperations', () => {
       )
 
       const buttons = screen.getAllByRole('button')
-      buttons.forEach((button) => {
+      buttons.forEach((button: HTMLElement) => {
         expect(button).toHaveAttribute('aria-label')
       })
     })

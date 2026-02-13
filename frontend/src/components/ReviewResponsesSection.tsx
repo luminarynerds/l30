@@ -74,7 +74,7 @@ export default function ReviewResponsesSection({
     )
   }
 
-  const shouldShowComposer = canRespond && !responses.some(r => r.author_id === currentUserId)
+  const shouldShowComposer = canRespond && !responses.some((r: ReviewResponse) => r.author_id === currentUserId)
 
   return (
     <div className="space-y-4">
@@ -108,7 +108,7 @@ export default function ReviewResponsesSection({
         </div>
       ) : (
         <div className="space-y-3">
-          {responses.map((response) => (
+          {responses.map((response: ReviewResponse) => (
             <ResponseItem
               key={response.id}
               response={response}
@@ -154,7 +154,6 @@ function ResponseItem({
   onDelete,
   isDeleting,
   canDelete,
-  _reviewType,
 }: ResponseItemProps): React.ReactElement {
   const statusColors = {
     APPROVED: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
