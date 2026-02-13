@@ -164,7 +164,7 @@ class PaymentPlan(Base):
     total_payments_expected = Column(Integer, nullable=False)
 
     # Dates
-    start_date = Column(DateTime(timezone=True), server_default=func.now())
+    start_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     next_payment_date = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
 

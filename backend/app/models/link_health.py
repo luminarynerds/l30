@@ -170,7 +170,7 @@ class LinkHealthSummary(Base):
     alert_acknowledged_by = Column(Integer, nullable=True)  # user_id
 
     # Timestamps
-    first_checked_at = Column(DateTime(timezone=True), server_default=func.now())
+    first_checked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     last_checked_at = Column(DateTime(timezone=True), nullable=True)
 
     # Monitoring configuration

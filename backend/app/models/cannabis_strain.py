@@ -552,7 +552,7 @@ class PatronAgeVerification(Base):
     )
 
     # Verification
-    verified_at = Column(DateTime(timezone=True), server_default=func.now())
+    verified_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     ip_address = Column(String(45), nullable=True)  # For audit purposes
     user_agent = Column(String(500), nullable=True)
 
@@ -680,7 +680,7 @@ class PatronStrainListItem(Base):
 
     notes = Column(Text, nullable=True)
     sort_order = Column(Integer, default=0)
-    added_at = Column(DateTime(timezone=True), server_default=func.now())
+    added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     strain_list = relationship("PatronStrainList", back_populates="items")
@@ -726,7 +726,7 @@ class PatronTolerancePreferences(Base):
 
     # Notes
     medical_goals = Column(Text, nullable=True)
-    recreational_preferences = Column(Text, nullable=True), server_default=func.now(), onupdate=func.now())
+    recreational_preferences = Column(Text, nullable=True)
 
     # Relationships
     user = relationship("User", backref="cannabis_preferences")
@@ -757,7 +757,7 @@ class ConsumptionLog(Base):
     )
 
     # Consumption details
-    consumed_at = Column(DateTime(timezone=True), server_default=func.now())
+    consumed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     consumption_method = Column(
         SQLEnum(ConsumptionMethod, name="consumptionmethod", create_type=False),
         nullable=True
@@ -936,7 +936,10 @@ class ReviewHelpfulVote(Base):
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
         index=True
-    ), server_default=func.now())
+    )
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     review = relationship("StrainReview", back_populates="helpful_votes")
@@ -1085,7 +1088,7 @@ class StaffQAQuestion(Base):
 
     # Status
     is_published = Column(Boolean, default=False)  # For FAQ
-    is_resolved = Column(Boolean, default=False), server_default=func.now())
+    is_resolved = Column(Boolean, default=False)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="cannabis_questions")
@@ -1174,7 +1177,7 @@ class CannabisEventRegistration(Base):
         index=True
     )
 
-    registered_at = Column(DateTime(timezone=True), server_default=func.now())
+    registered_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     attended = Column(Boolean, nullable=True)
     cancelled_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -1260,7 +1263,7 @@ class CannabisLibraryCatalogLink(Base):
 
     # Link context
     relevance_type = Column(String(100), nullable=False)  # "cultivation", "history", "cooking", "medical"
-    notes = Column(Text, nullable=True), server_default=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     strain = relationship("CannabisStrain", back_populates="catalog_links")
@@ -1411,7 +1414,7 @@ class ContentReport(Base):
     resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolution_action = Column(String(100), nullable=True)
-    resolution_notes = Column(Text, nullable=True), server_default=func.now())
+    resolution_notes = Column(Text, nullable=True)
 
     # Relationships
     reporter = relationship("User", foreign_keys=[reporter_id])
@@ -1498,7 +1501,7 @@ class PopularStrainReport(Base):
     total_reviews_submitted = Column(Integer, default=0)
     new_age_verifications = Column(Integer, default=0)
 
-    generated_at = Column(DateTime(timezone=True), server_default=func.now())
+    generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     __table_args__ = (
         UniqueConstraint("report_period", "period_start", name="uq_report_period"),

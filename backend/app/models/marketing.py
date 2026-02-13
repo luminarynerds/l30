@@ -258,7 +258,7 @@ class SubscriberInterest(Base):
     )
 
     # When they subscribed to this interest
-    subscribed_at = Column(DateTime(timezone=True), server_default=func.now())
+    subscribed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     subscription = relationship("NewsletterSubscription", back_populates="interests")

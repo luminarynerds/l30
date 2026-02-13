@@ -428,7 +428,7 @@ class TeenVolunteerTask(Base):
     requires_parental_approval = Column(Boolean, default=False)
 
     # Assignment status
-    assigned_date = Column(DateTime(timezone=True), server_default=func.now())
+    assigned_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     assigned_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -468,7 +468,7 @@ class SchoolVerificationLetter(Base):
     )
 
     # Request details
-    request_date = Column(DateTime(timezone=True), server_default=func.now())
+    request_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     requested_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -674,7 +674,7 @@ class TeenAdvisoryBoardMember(Base):
     )
 
     # Membership details
-    joined_date = Column(DateTime(timezone=True), server_default=func.now())
+    joined_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     term_start = Column(Date, nullable=False)
     term_end = Column(Date, nullable=True)
     position = Column(String(100), nullable=True)  # President, Vice-President, Member, etc.
@@ -737,7 +737,7 @@ class TeenAchievement(Base):
 
     # Earning criteria
     criteria_met = Column(Text, nullable=True)
-    earned_date = Column(DateTime(timezone=True), server_default=func.now())
+    earned_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     earned_by_trigger = Column(String(200), nullable=True)  # What triggered this achievement
 
     # Recognition
@@ -752,7 +752,7 @@ class TeenAchievement(Base):
     # Sharing and promotion
     promoted_on_social = Column(Boolean, default=False)
     promoted_date = Column(DateTime(timezone=True), nullable=True)
-    featured_in_newsletter = Column(Boolean, default=False), server_default=func.now())
+    featured_in_newsletter = Column(Boolean, default=False)
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="achievements")
@@ -779,7 +779,7 @@ class SummerReadingHelperAssignment(Base):
 
     # Assignment details
     summer_year = Column(Integer, nullable=False)
-    assignment_date = Column(DateTime(timezone=True), server_default=func.now())
+    assignment_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     assigned_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True

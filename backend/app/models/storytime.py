@@ -301,7 +301,7 @@ class StorytimeAttendance(Base):
     feedback = Column(Text, nullable=True)
     rating = Column(Integer, nullable=True)  # 1-5 stars
 
-    checked_in_at = Column(DateTime(timezone=True), server_default=func.now()), server_default=func.now())
+    checked_in_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", backref="storytime_attendances")

@@ -18,7 +18,7 @@ class StaffPicksList(Base, TimestampMixin):
     description = Column(Text, nullable=True)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
-    display_order = Column(Integer, default=0, nullable=False), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    display_order = Column(Integer, default=0, nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

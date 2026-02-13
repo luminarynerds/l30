@@ -65,7 +65,7 @@ class Committee(Base):
     is_public = Column(Boolean, default=True)
     public_description = Column(Text)  # Public-facing description
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
@@ -120,7 +120,7 @@ class CommitteeMember(Base):
     # Notes
     appointment_notes = Column(Text)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 

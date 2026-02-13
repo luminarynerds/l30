@@ -63,7 +63,7 @@ class LibraryCardApplication(Base):
     )
 
     # Processing information
-    submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+    submitted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     reviewed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True

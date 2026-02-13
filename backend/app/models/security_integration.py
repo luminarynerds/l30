@@ -195,7 +195,7 @@ class DoorLockEvent(Base):
     )
 
     succeeded = Column(Boolean, default=True, nullable=False)
-    error_message = Column(Text, nullable=True), server_default=func.now())
+    error_message = Column(Text, nullable=True)
 
     # Relationships
     door_lock = relationship("DoorLock", back_populates="lock_events")
@@ -357,7 +357,7 @@ class SecuritySystemLog(Base):
     event_type = Column(String(100), nullable=False)
     event_data = Column(JSON, nullable=True)
     success = Column(Boolean, default=True, nullable=False)
-    error_message = Column(Text, nullable=True), server_default=func.now())
+    error_message = Column(Text, nullable=True)
 
     # Relationships
     security_system = relationship("SecuritySystem", back_populates="system_logs")

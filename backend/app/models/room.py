@@ -386,7 +386,7 @@ class RoomQueue(Base):
 
     # Queue position and timing
     position = Column(Integer, nullable=False)  # Queue order
-    joined_at = Column(DateTime(timezone=True), server_default=func.now())
+    joined_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     estimated_ready_at = Column(DateTime(timezone=True), nullable=True)
 
     # Status
@@ -421,7 +421,7 @@ class RoomOccupancySensor(Base):
     sensor_type = Column(String(50), nullable=True)  # e.g., "motion", "thermal", "pressure"
 
     # Timing
-    detected_at = Column(DateTime(timezone=True), server_default=func.now())
+    detected_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     last_motion_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships

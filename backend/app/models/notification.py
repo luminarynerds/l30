@@ -154,7 +154,7 @@ class NotificationPreferences(Base):
     staff_daily_alert_days = Column(JSON, default=["monday", "tuesday", "wednesday", "thursday", "friday"], nullable=False)  # Days of week to send
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
@@ -198,7 +198,7 @@ class NotificationQueue(Base):
     sent_at = Column(DateTime(timezone=True), nullable=True)
     failed_at = Column(DateTime(timezone=True), nullable=True)
     failure_reason = Column(Text, nullable=True)
-    retry_count = Column(Integer, default=0, nullable=False), server_default=func.now())
+    retry_count = Column(Integer, default=0, nullable=False)
 
     # Relationships
     user = relationship("User")
@@ -224,7 +224,7 @@ class NotificationHistory(Base):
     context_data = Column(JSON, nullable=True)
 
     sent_at = Column(DateTime(timezone=True), nullable=False, index=True)
-    success = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    success = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     user = relationship("User")
@@ -269,7 +269,7 @@ class TrainingAnnouncement(Base):
 
     # Visibility
     is_active = Column(Boolean, default=True, nullable=False, index=True)
-    start_date = Column(DateTime(timezone=True), server_default=func.now())
+    start_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     end_date = Column(DateTime(timezone=True), nullable=True)
 
     # Priority for ordering (higher = more important)
@@ -288,7 +288,7 @@ class TrainingAnnouncementDismissal(Base):
     announcement_id = Column(
         Integer, ForeignKey("training_announcements.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    dismissed_at = Column(DateTime(timezone=True), server_default=func.now())
+    dismissed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User")

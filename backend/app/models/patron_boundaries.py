@@ -213,7 +213,7 @@ class BoundaryPolicy(Base):
 
     # Audit
     effective_date = Column(DateTime, nullable=False)
-    last_reviewed_date = Column(DateTime, nullable=True), server_default=func.now(), nullable=False)
+    last_reviewed_date = Column(DateTime, nullable=True)
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet
