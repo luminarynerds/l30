@@ -11,6 +11,25 @@
     <link rel="canonical" href="https://littleschitt.com/" />
     <title>Little Schitt Creek Library</title>
 
+    <!-- Prevent dark-mode flicker: apply .dark class before first paint -->
+    <script>
+      (function() {
+        try {
+          var stored = localStorage.getItem('lsc-preferences');
+          if (stored) {
+            var prefs = JSON.parse(stored);
+            var theme = prefs.theme;
+            if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+              document.documentElement.classList.add('dark');
+            }
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            // No stored prefs yet — default is 'system', so respect OS preference
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json" />
 
