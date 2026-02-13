@@ -361,4 +361,4 @@ async def test_fine(test_db, test_patron):
 # ==================== Import Advanced Fixtures ====================
 # Import composite fixtures from fixtures.py to make them available
 # to all tests without explicit imports
-pytest_plugins = ["tests.fixtures"]
+# NOTE: pytest_plugins moved to root conftest.py to avoid deprecation warning

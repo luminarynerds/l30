@@ -26,6 +26,32 @@ try:
     HAS_HYPOTHESIS = True
 except ImportError:
     HAS_HYPOTHESIS = False
+    # Stub decorators and strategies when hypothesis not installed
+    def given(*args, **kwargs):
+        def decorator(f):
+            return f
+        return decorator
+    def settings(*args, **kwargs):
+        def decorator(f):
+            return f
+        return decorator
+    assume = None
+
+    # Create stub HealthCheck class with common attributes
+    class _StubHealthCheck:
+        too_slow = "too_slow"
+        function_scoped_fixture = "function_scoped_fixture"
+    HealthCheck = _StubHealthCheck
+
+    # Create a stub strategies module
+    class _StubStrategies:
+        @staticmethod
+        def integers(*args, **kwargs):
+            return None
+        @staticmethod
+        def sampled_from(*args, **kwargs):
+            return None
+    st = _StubStrategies()
 
 from app.domain.finance.aggregates.patron_account import PatronAccount
 from app.domain.finance.value_objects import FineType, FineStatus, PaymentMethod
@@ -37,14 +63,20 @@ pytestmark = pytest.mark.skipif(
 
 # --- Strategies ---
 
-fine_amounts = st.integers(min_value=0, max_value=100_000)  # 0 to $1,000.00
-positive_amounts = st.integers(min_value=1, max_value=100_000)
-payment_amounts = st.integers(min_value=1, max_value=100_000)
-fine_types = st.sampled_from([FineType.OVERDUE, FineType.LOST_ITEM, FineType.DAMAGED_ITEM])
-payment_methods = st.sampled_from(list(PaymentMethod))
-days_overdue = st.integers(min_value=0, max_value=365)
-replacement_costs = st.integers(min_value=100, max_value=50_000)
-processing_fees = st.integers(min_value=0, max_value=5_000)
+if HAS_HYPOTHESIS:
+    fine_amounts = st.integers(min_value=0, max_value=100_000)  # 0 to $1,000.00
+    positive_amounts = st.integers(min_value=1, max_value=100_000)
+    payment_amounts = st.integers(min_value=1, max_value=100_000)
+    fine_types = st.sampled_from([FineType.OVERDUE, FineType.LOST_ITEM, FineType.DAMAGED_ITEM])
+    payment_methods = st.sampled_from(list(PaymentMethod))
+    days_overdue = st.integers(min_value=0, max_value=365)
+    replacement_costs = st.integers(min_value=100, max_value=50_000)
+    processing_fees = st.integers(min_value=0, max_value=5_000)
+else:
+    # Dummy values when hypothesis not installed
+    fine_amounts = positive_amounts = payment_amounts = None
+    fine_types = payment_methods = days_overdue = None
+    replacement_costs = processing_fees = None
 
 
 class TestBalanceConservation:
