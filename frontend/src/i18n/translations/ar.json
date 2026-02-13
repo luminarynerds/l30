@@ -32,7 +32,30 @@
     "language": "اللغة",
     "publicReadingLists": "قوائم القراءة العامة",
     "databases": "قواعد البيانات",
-    "freeEbooks": "كتب مجانية"
+    "freeEbooks": "كتب مجانية",
+    "eventsAndPrograms": "الفعاليات والبرامج",
+    "resources": "الموارد",
+    "getHelp": "احصل على مساعدة",
+    "happeningNow": "يحدث الآن",
+    "learningOpportunities": "فرص التعلم",
+    "genealogyResearch": "بحث الأنساب",
+    "curatedCollections": "مجموعات مختارة",
+    "discoverBooks": "اكتشف الكتب",
+    "bannedBooks": "الكتب المحظورة",
+    "digitalAccess": "الوصول الرقمي",
+    "community": "المجتمع",
+    "communityResources": "موارد المجتمع",
+    "communityArchives": "أرشيف المجتمع",
+    "seedLibrary": "مكتبة البذور",
+    "circulation": "الإعارة",
+    "acquisitions": "المقتنيات",
+    "administration": "الإدارة",
+    "featureFlags": "مفاتيح الميزات",
+    "siteSettings": "إعدادات الموقع",
+    "allAdminTools": "جميع أدوات الإدارة",
+    "askALibrarian": "اسأل أمين المكتبة",
+    "legalHelp": "مساعدة قانونية",
+    "techSupport": "الدعم الفني"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
@@ -73,6 +96,10 @@
   "footer": {
     "copyright": "© 2026 مكتبة Little Schitt Creek الإقليمية",
     "privacy": "سياسة الخصوصية",
-    "terms": "شروط الخدمة"
+    "terms": "شروط الخدمة",
+    "services": "الخدمات",
+    "servicesAndHelp": "الخدمات والمساعدة",
+    "askAGenealogist": "اسأل عالم الأنساب",
+    "backToTop": "العودة إلى الأعلى"
   }
 }

@@ -32,7 +32,30 @@
     "language": "语言",
     "publicReadingLists": "公共阅读列表",
     "databases": "数据库",
-    "freeEbooks": "免费电子书"
+    "freeEbooks": "免费电子书",
+    "eventsAndPrograms": "活动与项目",
+    "resources": "资源",
+    "getHelp": "获取帮助",
+    "happeningNow": "正在进行",
+    "learningOpportunities": "学习机会",
+    "genealogyResearch": "家谱研究",
+    "curatedCollections": "精选合集",
+    "discoverBooks": "发现书籍",
+    "bannedBooks": "禁书",
+    "digitalAccess": "数字访问",
+    "community": "社区",
+    "communityResources": "社区资源",
+    "communityArchives": "社区档案",
+    "seedLibrary": "种子图书馆",
+    "circulation": "借还",
+    "acquisitions": "采购",
+    "administration": "管理",
+    "featureFlags": "功能开关",
+    "siteSettings": "网站设置",
+    "allAdminTools": "所有管理工具",
+    "askALibrarian": "咨询图书馆员",
+    "legalHelp": "法律帮助",
+    "techSupport": "技术支持"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
@@ -73,6 +96,10 @@
   "footer": {
     "copyright": "© 2026 Little Schitt Creek地区图书馆",
     "privacy": "隐私政策",
-    "terms": "服务条款"
+    "terms": "服务条款",
+    "services": "服务",
+    "servicesAndHelp": "服务与帮助",
+    "askAGenealogist": "咨询家谱学家",
+    "backToTop": "返回顶部"
   }
 }
