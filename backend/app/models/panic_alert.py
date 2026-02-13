@@ -83,6 +83,10 @@ class PanicAlert(Base, TimestampMixin):
     # Metadata (device info, GPS coordinates if available, etc.)
     alert_metadata = Column(JSON, nullable=True)
 
+    # Escalation tracking
+    escalation_level = Column(Integer, default=0, nullable=False, index=True)
+    escalated_at = Column(DateTime(timezone=True), nullable=True)
+
     # Timestamps provided by TimestampMixin (created_at, updated_at)
 
     # Relationships
@@ -121,3 +125,38 @@ class PanicAlertNotificationPreferences(Base):
 
     # Relationships
     user = relationship("User")
+
+
+class PanicAlertHistory(Base, TimestampMixin):
+    """Timeline/audit trail of all state changes for a panic alert"""
+
+    __tablename__ = "panic_alert_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Which alert this history entry belongs to
+    panic_alert_id = Column(
+        Integer, ForeignKey("panic_alerts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    # What action was taken
+    action = Column(String(50), nullable=False, index=True)  # e.g., "triggered", "acknowledged", "escalated", "resolved"
+
+    # Who performed the action (null for system actions)
+    performed_by_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
+    # Old and new status (for status transitions)
+    old_status = Column(String(50), nullable=True)
+    new_status = Column(String(50), nullable=True)
+
+    # Additional context about the action
+    notes = Column(Text, nullable=True)
+    action_metadata = Column(JSON, nullable=True)
+
+    # Timestamps provided by TimestampMixin (created_at, updated_at)
+
+    # Relationships
+    panic_alert = relationship("PanicAlert", backref="history_entries")
+    performed_by = relationship("User", foreign_keys=[performed_by_user_id])
