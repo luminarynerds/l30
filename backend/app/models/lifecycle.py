@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class LifecycleEventType(str, enum.Enum, TimestampMixin):
+class LifecycleEventType(str, enum.Enum):
     """Types of lifecycle events for items"""
 
     # Acquisition events
@@ -106,13 +106,15 @@ class ItemLifecycleEvent(Base):
     related_audit_id = Column(Integer, ForeignKey("inventory_audits.id"))
     related_weeding_id = Column(Integer, ForeignKey("weeding_candidates.id"))
 
-    # Timestamps, server_default=func.now(), nullable=False, index=True
-    ), onupdate=func.now())
+    # Timestamps
+    event_timestamp = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     item_copy = relationship("ItemCopy")
     performed_by = relationship("User")
     related_checkout = relationship("Checkout")
     related_purchase_order = relationship("PurchaseOrder")
-    related_audit = relationship("InventoryAudit")
-    related_weeding = relationship("WeedingCandidate")
+    # Commented out until weeding and audit models are fixed
+    # related_audit = relationship("InventoryAudit")
+    # related_weeding = relationship("WeedingCandidate")
