@@ -268,7 +268,7 @@ class StaffQA(Base):
 
     answer = Column(Text, nullable=True)
     answered_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    answer_upvotes = Column(Integer, default=0, nullable=False), server_default=func.now(), nullable=False)
+    answer_upvotes = Column(Integer, default=0, nullable=False)
     answered_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -385,7 +385,7 @@ class FAQPattern(Base):
     # Tracking
     match_count = Column(Integer, default=0)  # How many times this pattern was matched
 
-    is_active = Column(Boolean, default=True), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    is_active = Column(Boolean, default=True), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<FAQPattern(pattern='{self.pattern_text}', match_type='{self.match_type}')>"

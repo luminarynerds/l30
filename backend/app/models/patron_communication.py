@@ -163,9 +163,9 @@ class PatronMessage(Base):
     recipient_phone = Column(String(20), nullable=True)
 
     # Status tracking
-    sent_at = Column(DateTime(timezone=True), server_default=func.now())
+    sent_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     delivered = Column(Boolean, default=True, nullable=False)
-    delivery_error = Column(Text, nullable=True), server_default=func.now())
+    delivery_error = Column(Text, nullable=True)
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="patron_messages")

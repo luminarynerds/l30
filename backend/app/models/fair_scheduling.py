@@ -197,7 +197,7 @@ class ScheduleExplanation(Base):
     # ]
 
     # Impact on fairness score
-    fairness_impact = Column(Float, default=0.0, nullable=False), server_default=func.now(), nullable=False)
+    fairness_impact = Column(Float, default=0.0, nullable=False)
 
     # Relationships
     generation = relationship("ScheduleGeneration", backref="explanations")
@@ -253,7 +253,7 @@ class LearnedPreference(Base):
     is_confirmed = Column(Boolean, nullable=True)
     confirmed_at = Column(DateTime(timezone=True), nullable=True)
 
-    calculated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    calculated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     staff = relationship("User", backref="learned_preferences")
@@ -458,7 +458,7 @@ class PayrollExportBatch(Base):
     exported_at = Column(DateTime(timezone=True), nullable=True)
     exported_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
-    error_message = Column(Text, nullable=True), server_default=func.now(), nullable=False)
+    error_message = Column(Text, nullable=True)
 
     # Relationships
     branch = relationship("Branch", backref="payroll_batches")
@@ -511,7 +511,7 @@ class StaffSchedulingProfile(Base):
     # Desirable shift allocation tracking
     desirable_shift_score = Column(Float, default=50.0, nullable=False)  # 0-100, equity score
 
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     staff = relationship("User", backref="scheduling_profile", uselist=False)

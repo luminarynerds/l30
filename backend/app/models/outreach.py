@@ -345,7 +345,7 @@ class DepositApplication(Base):
 
     # Audit
     applied_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    applied_at = Column(DateTime(timezone=True), server_default=func.now())
+    applied_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     notes = Column(Text)
 
     # Relationships
@@ -560,7 +560,7 @@ class InstitutionalCheckout(Base):
     checked_out_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Dates
-    checked_out_at = Column(DateTime(timezone=True), server_default=func.now())
+    checked_out_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     due_date = Column(DateTime(timezone=True), nullable=False)
     returned_at = Column(DateTime(timezone=True))
 
@@ -765,7 +765,7 @@ class OutreachStatistics(Base):
     reading_program_signups = Column(Integer, default=0)
 
     # Audit
-    generated_at = Column(DateTime(timezone=True), server_default=func.now())
+    generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships

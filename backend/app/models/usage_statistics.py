@@ -126,7 +126,7 @@ class CirculationStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -187,7 +187,7 @@ class CollectionStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -240,7 +240,7 @@ class PatronStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -303,7 +303,7 @@ class ProgramStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -356,7 +356,7 @@ class ComputerUsageStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -456,7 +456,7 @@ class ReferenceStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -549,7 +549,7 @@ class VisitStatistics(Base):
     # Metadata
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])
@@ -591,7 +591,7 @@ class PeerComparisonLibrary(Base):
 
     # Metadata
     added_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text), onupdate=func.now())
 
     # Relationships
     added_by = relationship("User", foreign_keys=[added_by_id])
@@ -653,7 +653,7 @@ class PeerComparisonData(Base):
     # Metadata
     imported_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     imported_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text), onupdate=func.now())
 
     # Relationships
     peer_library = relationship("PeerComparisonLibrary", back_populates="comparison_data")
@@ -716,7 +716,7 @@ class StatisticalReport(Base):
     last_downloaded_at = Column(DateTime(timezone=True))
 
     # Metadata
-    notes = Column(Text), server_default=func.now(), nullable=False), onupdate=func.now())
+    notes = Column(Text), onupdate=func.now())
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])

@@ -56,7 +56,7 @@ class Checkout(Base):
         nullable=False,
     )
 
-    checked_out_at = Column(DateTime(timezone=True), server_default=func.now())
+    checked_out_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     due_date = Column(DateTime(timezone=True), nullable=False)
     returned_at = Column(DateTime(timezone=True), nullable=True)
     renewal_count = Column(Integer, default=0, nullable=False)

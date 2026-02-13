@@ -242,7 +242,7 @@ class SeriesCompletion(Base):
     last_read_date = Column(DateTime(timezone=True), nullable=True)
 
     # Timestamps
-    started_date = Column(DateTime(timezone=True), server_default=func.now())
+    started_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_date = Column(DateTime(timezone=True), nullable=True), onupdate=func.now())
 
     # Relationships
@@ -459,7 +459,7 @@ class SeriesPopularity(Base):
     trend_score = Column(Float, nullable=True)  # Calculated trend metric
 
     # Timestamps
-    last_updated = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    last_updated = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     __table_args__ = (
         Index("ix_series_popularity_followers", "patron_followers"),

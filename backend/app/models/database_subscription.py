@@ -371,7 +371,7 @@ class DatabaseUsageStats(Base):
 
     # Source of data
     data_source = Column(String(50))  # "counter_sushi", "manual", "vendor_report"
-    imported_at = Column(DateTime(timezone=True), server_default=func.now())
+    imported_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     subscription = relationship("DatabaseSubscription", back_populates="usage_stats")

@@ -205,7 +205,7 @@ class StateConfidentialityException(Base):
     # Legal reference
     statute_reference = Column(String(255), nullable=True)
 
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
 
 
 class StateReportTemplate(Base):

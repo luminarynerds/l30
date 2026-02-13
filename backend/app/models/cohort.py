@@ -60,7 +60,7 @@ class CohortMember(Base):
     status = Column(
         SQLEnum(CohortMemberStatus), default=CohortMemberStatus.ACTIVE, nullable=False
     )
-    joined_at = Column(DateTime(timezone=True), server_default=func.now())
+    joined_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     cohort = relationship("Cohort", back_populates="members")
@@ -78,7 +78,7 @@ class CohortTraining(Base):
         Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False
     )
     due_date = Column(DateTime(timezone=True), nullable=True)
-    assigned_at = Column(DateTime(timezone=True), server_default=func.now())
+    assigned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     cohort = relationship("Cohort", back_populates="trainings")

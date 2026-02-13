@@ -94,7 +94,7 @@ class BookClubMember(Base):
         nullable=False,
     )
 
-    joined_at = Column(DateTime(timezone=True), server_default=func.now())
+    joined_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     book_club = relationship("BookClub", back_populates="members")
@@ -289,7 +289,7 @@ class KitCheckout(Base):
         String(50), default="active", nullable=False
     )  # active, returned, overdue, lost
 
-    checked_out_at = Column(DateTime(timezone=True), server_default=func.now())
+    checked_out_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     due_date = Column(DateTime(timezone=True), nullable=False)
     returned_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -365,7 +365,7 @@ class GroupHold(Base):
 
     position_in_queue = Column(Integer, nullable=False)  # For multiple groups
 
-    requested_at = Column(DateTime(timezone=True), server_default=func.now())
+    requested_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     ready_at = Column(DateTime(timezone=True), nullable=True)
     fulfilled_at = Column(DateTime(timezone=True), nullable=True)
     expires_at = Column(DateTime(timezone=True), nullable=True)

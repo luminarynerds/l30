@@ -150,7 +150,7 @@ class HomeboundApplication(Base):
     preferred_time_end = Column(String(10), nullable=True)  # "12:00"
 
     # Application processing
-    submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+    submitted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     reviewed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
     )
@@ -210,7 +210,7 @@ class HomeboundEnrollment(Base):
     )
 
     # Enrollment metadata
-    enrolled_at = Column(DateTime(timezone=True), server_default=func.now())
+    enrolled_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     enrolled_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
     )
@@ -383,7 +383,7 @@ class VolunteerSchedule(Base):
     time_end = Column(String(10), nullable=True)
 
     # Notes (e.g., "only morning" or "leaving early")
-    notes = Column(Text, nullable=True), server_default=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("DeliveryVolunteer", backref="schedules")
@@ -681,7 +681,7 @@ class DeliveryFeedback(Base):
     )
     follow_up_at = Column(DateTime(timezone=True), nullable=True)
 
-    submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+    submitted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     delivery = relationship("Delivery", back_populates="feedback")

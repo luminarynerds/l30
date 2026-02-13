@@ -351,7 +351,7 @@ class IndieEbookBorrow(Base):
     # Rating (optional, after return)
     rating = Column(Integer, nullable=True)  # 1-5 stars
     review_text = Column(Text, nullable=True)  # Optional review comments
-    review_, nullable=True)
+    review_submitted_at = Column(DateTime(timezone=True), nullable=True)
 
     # Deletion tracking (soft delete for reviews)
     is_review_deleted = Column(Boolean, default=False, index=True)
@@ -359,7 +359,9 @@ class IndieEbookBorrow(Base):
     review_deleted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     deletion_reason = Column(String(500), nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     ebook = relationship("IndieEbook", back_populates="borrows")
@@ -438,7 +440,8 @@ class IndieEbookVersion(Base):
     # Optional change description
     change_reason = Column(String(500), nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     ebook = relationship("IndieEbook", back_populates="versions")
@@ -505,7 +508,9 @@ class RoyaltyTransaction(Base):
     # Notes (for audit trail)
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     author = relationship("IndieAuthor")
@@ -565,8 +570,8 @@ class AuthorPayoutHistory(Base):
     # Metadata
     transaction_count = Column(Integer, default=1)  # How many checkouts rolled up
     notes = Column(Text, nullable=True)
-
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     author = relationship("IndieAuthor")

@@ -391,7 +391,7 @@ class StrategicMetricHistory(Base):
 
     # Recorded value
     value = Column(Float, nullable=False)
-    recorded_at = Column(DateTime(timezone=True), server_default=func.now())
+    recorded_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     recorded_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )

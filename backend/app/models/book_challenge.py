@@ -94,7 +94,7 @@ class BookChallenge(Base):
     challenger_contact = Column(String(255), nullable=True)
 
     # Review process
-    date_received = Column(DateTime(timezone=True), server_default=func.now())
+    date_received = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     date_resolved = Column(DateTime(timezone=True), nullable=True)
     outcome = Column(
         SQLEnum(ChallengeOutcome),

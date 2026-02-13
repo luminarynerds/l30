@@ -113,7 +113,7 @@ class SignageWeatherData(Base):
     forecast_condition = Column(String(50), nullable=True)
 
     # Tracking
-    last_updated = Column(DateTime(timezone=True), server_default=func.now())
+    last_updated = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     data_source = Column(String(100), nullable=True)  # "openweathermap", etc., server_default=func.now())
 
 

@@ -79,7 +79,7 @@ class PathCourse(Base):
 
     prerequisite_course_ids = Column(JSONB, default=list, nullable=False)
 
-    description = Column(Text, nullable=True), server_default=func.now())
+    description = Column(Text, nullable=True)
 
     # Relationships
     learning_path = relationship("LearningPath", back_populates="path_courses")
@@ -108,7 +108,7 @@ class PathEnrollment(Base):
 
     completed_course_ids = Column(JSONB, default=list, nullable=False)
 
-    enrolled_at = Column(DateTime(timezone=True), server_default=func.now())
+    enrolled_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     started_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
     last_accessed_at = Column(DateTime(timezone=True), nullable=True)

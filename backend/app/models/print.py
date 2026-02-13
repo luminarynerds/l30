@@ -261,7 +261,7 @@ class Printer(Base):
     is_enabled = Column(Boolean, default=True, nullable=False, index=True)
 
     # Timestamps
-    added_at = Column(DateTime(timezone=True)
+    added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     jobs = relationship("PrintJob", back_populates="printer")
@@ -307,7 +307,7 @@ class PrintReleaseStation(Base):
     total_jobs_released = Column(Integer, default=0, nullable=False)
     total_payments_collected = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
 
-    added_at = Column(DateTime(timezone=True)
+    added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     held_jobs = relationship("PrintJob", back_populates="release_station")
@@ -341,7 +341,7 @@ class PrintPricing(Base):
     is_active = Column(Boolean, default=True, nullable=False, index=True)
 
     # Effective dates
-    effective_from = Column(DateTime(timezone=True), server_default=func.now())
+    effective_from = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     effective_to = Column(DateTime(timezone=True), nullable=True)
 
     notes = Column(Text, nullable=True)
@@ -374,7 +374,7 @@ class PrintQuota(Base):
     # Current month tracking
     pages_used_this_month = Column(Integer, default=0, nullable=False)
     cost_incurred_this_month = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
-    month_starts_on = Column(DateTime(timezone=True), server_default=func.now())
+    month_starts_on = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Override for staff
     quota_override_enabled = Column(Boolean, default=False, nullable=False)
