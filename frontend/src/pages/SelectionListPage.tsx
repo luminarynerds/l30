@@ -253,8 +253,8 @@ export default function SelectionListPage(): React.ReactElement {
   const addInsight = (item: CollectionInsightItem) => {
     addInsightMutation.mutate({
       title: item.title,
-      author: item.author || undefined,
-      isbn: item.isbn || undefined,
+      ...(item.author ? { author: item.author } : {}),
+      ...(item.isbn ? { isbn: item.isbn } : {}),
       notes: `${item.reason} (Source: ${item.source})`,
       source: 'manual',
       source_id: item.key,

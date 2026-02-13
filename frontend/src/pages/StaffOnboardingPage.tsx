@@ -56,8 +56,8 @@ export default function StaffOnboardingPage() {
     queryKey: ['onboardings', filters],
     queryFn: () =>
       onboardingApi.listOnboardings({
-        status: filters.status || undefined,
-        department: filters.department || undefined,
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.department ? { department: filters.department } : {}),
         skip: 0,
         limit: 50,
       }),

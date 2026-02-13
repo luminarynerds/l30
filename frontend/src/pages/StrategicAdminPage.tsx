@@ -1,14 +1,14 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import {
   Target, Plus, Edit2, Trash2, Save, X, Upload, Download,
   Star, Image, FileText, Eye, EyeOff, Sparkles,
-  Award, Clock, Building2, Users, Layers, Copy, MessageCircle, GripVertical
+  Award, Clock, Building2, Users, MessageCircle, GripVertical
 } from "lucide-react";
 import api from "../api/api";
 import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
-import StrategicComments, { CommentCountBadge } from "../components/StrategicComments";
+import { CommentCountBadge } from "../components/StrategicComments";
 import RichTextEditor, { RichTextDisplay } from "../components/RichTextEditor";
 
 interface TimelineEvent {
@@ -51,22 +51,6 @@ interface Goal {
   display_order?: number;
 }
 
-interface TemplateMetric {
-  name: string;
-  unit?: string;
-  target_placeholder?: string;
-}
-
-interface GoalTemplate {
-  id?: number;
-  name: string;
-  description?: string;
-  category?: string;
-  suggested_timeline_months?: number;
-  default_metrics: TemplateMetric[];
-  is_system_template: boolean;
-}
-
 interface Plan {
   id?: number;
   title: string;
@@ -88,7 +72,6 @@ const tabs = [
   { id: "plan", label: "Plan Details", icon: Target },
   { id: "goals", label: "Goals", icon: FileText },
   { id: "milestones", label: "Milestones", icon: Award },
-  { id: "templates", label: "Templates", icon: Layers },
   { id: "history", label: "History Timeline", icon: Clock },
   { id: "import", label: "Import/Export", icon: Upload },
 ];
@@ -152,17 +135,9 @@ export default function StrategicAdminPage() {
   // Import
   const [importJson, setImportJson] = useState("");
 
-  // Templates
-  const [templates, setTemplates] = useState<GoalTemplate[]>([]);
-  const [editingTemplate, setEditingTemplate] = useState<GoalTemplate | null>(null);
-  const [showTemplateModal, setShowTemplateModal] = useState(false);
-  const [showTemplateSelector, setShowTemplateSelector] = useState(false);
-  const [newMetric, setNewMetric] = useState<TemplateMetric>({ name: "", unit: "", target_placeholder: "" });
-
   // Delete confirmations
   const [deleteGoalConfirm, setDeleteGoalConfirm] = useState<{ id: number; title: string } | null>(null);
   const [deleteMilestoneConfirm, setDeleteMilestoneConfirm] = useState<{ id: number; title: string } | null>(null);
-  const [deleteTemplateConfirm, setDeleteTemplateConfirm] = useState<{ id: number; name: string } | null>(null);
 
   // Drag and drop state
   const [draggedGoalId, setDraggedGoalId] = useState<number | null>(null);
@@ -207,6 +182,11 @@ export default function StrategicAdminPage() {
 
     // Reorder goals locally
     const newGoals = [...goals];
+    const draggedGoal = newGoals[draggedIndex];
+    if (!draggedGoal) {
+      setDraggedGoalId(null);
+      return;
+    }
     const [removed] = newGoals.splice(draggedIndex, 1);
     newGoals.splice(targetIndex, 0, removed);
     setGoals(newGoals);
@@ -233,7 +213,6 @@ export default function StrategicAdminPage() {
   useEffect(() => {
     if (!isAdmin) return;
     fetchPlans();
-    fetchTemplates();
   }, [isAdmin]);
 
   useEffect(() => {
@@ -245,7 +224,7 @@ export default function StrategicAdminPage() {
   const fetchPlans = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/api/v1/strategic/plans");
+      const res = await api.get("/api/v1/strategic/plans") as Plan[];
       setPlans(res);
       if (res.length > 0) {
         const active = res.find((p: Plan) => p.status === "active") || res[0];
@@ -261,8 +240,8 @@ export default function StrategicAdminPage() {
   const fetchPlanDetails = async (planId: number) => {
     try {
       const [planRes, milestonesRes] = await Promise.all([
-        api.get(`/api/v1/strategic/plans/${planId}`),
-        api.get(`/api/v1/strategic/plans/${planId}/milestones?include_private=true`),
+        api.get(`/api/v1/strategic/plans/${planId}`) as Promise<Plan>,
+        api.get(`/api/v1/strategic/plans/${planId}/milestones?include_private=true`) as Promise<Milestone[]>,
       ]);
       setPlan(planRes);
       setPlanForm({
@@ -279,15 +258,6 @@ export default function StrategicAdminPage() {
     }
   };
 
-  const fetchTemplates = async () => {
-    try {
-      const res = await api.get("/api/v1/strategic/templates");
-      setTemplates(res);
-    } catch (_err) {
-      console.error(_err);
-    }
-  };
-
   const savePlan = async () => {
     setSaving(true);
     try {
@@ -295,7 +265,7 @@ export default function StrategicAdminPage() {
         await api.put(`/api/v1/strategic/plans/${plan.id}`, planForm);
         toast.success("Plan updated");
       } else {
-        const res = await api.post("/api/v1/strategic/plans", planForm);
+        const res = await api.post<Plan>("/api/v1/strategic/plans", planForm);
         setSelectedPlanId(res.id);
         toast.success("Plan created");
       }
@@ -434,105 +404,14 @@ export default function StrategicAdminPage() {
     }
   };
 
-  // Template operations
-  const openTemplateModal = (template?: GoalTemplate) => {
-    setEditingTemplate(template || {
-      name: "",
-      description: "",
-      category: "",
-      suggested_timeline_months: 12,
-      default_metrics: [],
-      is_system_template: false,
-    });
-    setShowTemplateModal(true);
-  };
-
-  const saveTemplate = async () => {
-    if (!editingTemplate) return;
-    try {
-      if (editingTemplate.id) {
-        await api.put(`/api/v1/strategic/templates/${editingTemplate.id}`, editingTemplate);
-        toast.success("Template updated");
-      } else {
-        await api.post("/api/v1/strategic/templates", editingTemplate);
-        toast.success("Template created");
-      }
-      setShowTemplateModal(false);
-      fetchTemplates();
-    } catch (_err) {
-      toast.error("Failed to save template");
-    }
-  };
-
-  const deleteTemplate = async (templateId: number) => {
-    try {
-      await api.delete(`/api/v1/strategic/templates/${templateId}`);
-      toast.success("Template deleted");
-      setDeleteTemplateConfirm(null);
-      fetchTemplates();
-    } catch (_err) {
-      toast.error("Failed to delete template");
-    }
-  };
-
   const seedTemplates = async () => {
     try {
-      const res = await api.post("/api/v1/strategic/templates/seed");
+      const res = await api.post<{ created: number }>("/api/v1/strategic/templates/seed");
       toast.success(`${res.created} templates seeded`);
       fetchTemplates();
     } catch (_err) {
       toast.error("Failed to seed templates");
     }
-  };
-
-  const addTemplateMetric = () => {
-    if (!editingTemplate || !newMetric.name.trim()) return;
-    setEditingTemplate({
-      ...editingTemplate,
-      default_metrics: [...editingTemplate.default_metrics, { ...newMetric }],
-    });
-    setNewMetric({ name: "", unit: "", target_placeholder: "" });
-  };
-
-  const removeTemplateMetric = (index: number) => {
-    if (!editingTemplate) return;
-    setEditingTemplate({
-      ...editingTemplate,
-      default_metrics: editingTemplate.default_metrics.filter((_, i) => i !== index),
-    });
-  };
-
-  const createGoalFromTemplate = (template: GoalTemplate) => {
-    // Calculate target date based on suggested timeline
-    const targetDate = new Date();
-    if (template.suggested_timeline_months) {
-      targetDate.setMonth(targetDate.getMonth() + template.suggested_timeline_months);
-    }
-
-    // Convert template metrics to goal metrics
-    const metrics = template.default_metrics.map(m => ({
-      name: m.name,
-      current: 0,
-      target: m.target_placeholder ? parseFloat(m.target_placeholder) || 0 : 0,
-      unit: m.unit || "",
-    }));
-
-    setEditingGoal({
-      title: template.name,
-      description: template.description || "",
-      public_description: "",
-      category: template.category || "",
-      department: "",
-      target_date: targetDate.toISOString().split("T")[0],
-      progress: 0,
-      status: "not_started",
-      priority: 3,
-      is_public: true,
-      staff_can_update: false,
-      metrics,
-    });
-    setShowTemplateSelector(false);
-    setShowGoalModal(true);
   };
 
   // Timeline operations
@@ -869,14 +748,6 @@ export default function StrategicAdminPage() {
               </p>
             </div>
             <div className="flex gap-2">
-              {templates.length > 0 && (
-                <button
-                  onClick={() => setShowTemplateSelector(true)}
-                  className="flex items-center gap-2 px-3 py-1.5 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm hover:bg-lsc-cream dark:hover:bg-lsc-brown"
-                >
-                  <Copy className="h-4 w-4" /> From Template
-                </button>
-              )}
               <button
                 onClick={() => openGoalModal()}
                 className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"
@@ -1031,91 +902,6 @@ export default function StrategicAdminPage() {
                       onClick={() => setDeleteMilestoneConfirm({ id: milestone.id!, title: milestone.title })}
                       className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
                       aria-label={`Delete milestone ${milestone.title}`}
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Templates Tab */}
-      {activeTab === "templates" && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
-          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Goal Templates</h2>
-            <div className="flex gap-2">
-              {templates.length === 0 && (
-                <button
-                  onClick={seedTemplates}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-green-600 text-white rounded-xl text-sm hover:bg-green-700"
-                >
-                  <Download className="h-4 w-4" /> Load Default Templates
-                </button>
-              )}
-              <button
-                onClick={() => openTemplateModal()}
-                className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"
-              >
-                <Plus className="h-4 w-4" /> Add Template
-              </button>
-            </div>
-          </div>
-          <div className="divide-y divide-lsc-border dark:divide-earth-700">
-            {templates.length === 0 ? (
-              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
-                <Layers className="h-12 w-12 mx-auto mb-4 text-lsc-border" />
-                <p>No templates yet. Create custom templates or load default templates to get started.</p>
-              </div>
-            ) : (
-              templates.map((template) => (
-                <div key={template.id} className="p-4 flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Layers className="h-5 w-5 text-lsc-orange" />
-                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{template.name}</h3>
-                      {template.is_system_template && (
-                        <span className="px-2 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
-                          System
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-2">
-                      {template.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2 text-xs">
-                      {template.category && (
-                        <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">
-                          {template.category}
-                        </span>
-                      )}
-                      {template.suggested_timeline_months && (
-                        <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">
-                          {template.suggested_timeline_months} months
-                        </span>
-                      )}
-                      {template.default_metrics.length > 0 && (
-                        <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">
-                          {template.default_metrics.length} metrics
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex gap-1">
-                    <button
-                      onClick={() => openTemplateModal(template)}
-                      className="p-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
-                      aria-label={`Edit template ${template.name}`}
-                    >
-                      <Edit2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      onClick={() => setDeleteTemplateConfirm({ id: template.id!, name: template.name })}
-                      className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
-                      aria-label={`Delete template ${template.name}`}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>

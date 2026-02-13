@@ -19,22 +19,16 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
   startCheckInSession,
-  getSession,
   listActiveSessions,
   fastProcessingScan,
-  getDestinationSummary,
   endSession,
 } from "../api/book-drop-api"
 import {
   AlertCircle,
   Volume2,
-  CheckCircle,
-  XCircle,
   Loader2,
-  RefreshCw,
   Play,
   Square,
-  Settings,
   Home,
   Zap,
 } from "lucide-react"
@@ -118,11 +112,23 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   // Load active sessions
   useEffect(() => {
     const loadActiveSessions = async () => {
+      if (!token) return
+
       try {
         const sessions = await listActiveSessions(token)
         if (sessions && sessions.length > 0) {
           const session = sessions[0]
-          setActiveSession(session)
+          setActiveSession({
+            id: session.id,
+            session_code: session.session_code,
+            branch_location: session.branch_location,
+            status: session.status,
+            total_items: session.total_items,
+            successful_checkins: session.successful_checkins,
+            holds_trapped: session.holds_trapped,
+            transits_created: session.transits_created,
+            exceptions_count: session.exceptions_count,
+          })
           setIsSessionActive(true)
           setSessionStartTime(new Date())
         }
@@ -194,12 +200,21 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       }
 
       const session = await startCheckInSession(token, {
-        branch_location: user.branch_id?.toString() || "main",
-        book_drop_id: undefined,
+        branch_location: "main",
         workstation_id: "fast-process-1",
       })
 
-      setActiveSession(session)
+      setActiveSession({
+        id: session.id,
+        session_code: session.session_code,
+        branch_location: session.branch_location,
+        status: session.status,
+        total_items: session.total_items,
+        successful_checkins: session.successful_checkins,
+        holds_trapped: session.holds_trapped,
+        transits_created: session.transits_created,
+        exceptions_count: session.exceptions_count,
+      })
       setIsSessionActive(true)
       setSessionStartTime(new Date())
       setElapsedSeconds(0)
@@ -315,21 +330,6 @@ export default function FastBookDropProcessPage(): React.ReactElement {
     }
   }
 
-  const getSortColorText = (color: string): string => {
-    switch (color) {
-      case "green":
-        return "text-green-600"
-      case "yellow":
-        return "text-yellow-600"
-      case "blue":
-        return "text-blue-600"
-      case "red":
-        return "text-red-600"
-      default:
-        return "text-earth-600"
-    }
-  }
-
   if (authLoading) {
     return (
       <div className="flex items-center justify-center h-screen bg-earth-50">
@@ -339,12 +339,16 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   }
 
   if (!user) {
-    return null
+    return (
+      <div className="flex items-center justify-center h-screen bg-earth-50">
+        <Loader2 className="w-8 h-8 text-blue-600 motion-safe:animate-spin" />
+      </div>
+    )
   }
 
   return (
     <div className="flex h-screen bg-earth-100">
-      <StaffSidebar />
+      <StaffSidebar activeTab="book-drop" />
 
       <div className="flex-1 overflow-auto">
         <div className="max-w-6xl mx-auto p-8">

@@ -103,10 +103,10 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
 
     createMutation.mutate({
       activity_title: formData.activity_title,
-      description: formData.description || undefined,
+      ...(formData.description ? { description: formData.description } : {}),
       scheduled_time: formData.scheduled_time,
       duration_minutes: parseInt(formData.duration_minutes),
-      location: formData.location || undefined,
+      ...(formData.location ? { location: formData.location } : {}),
       facilitator_id: formData.facilitator_id ? parseInt(formData.facilitator_id) : undefined,
     });
   };

@@ -94,8 +94,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
     e.preventDefault()
     logMutation.mutate({
       minutes: parseInt(logMinutes),
-      book_title: logBookTitle || undefined,
-      notes: logNotes || undefined,
+      ...(logBookTitle ? { book_title: logBookTitle } : {}),
+      ...(logNotes ? { notes: logNotes } : {}),
     })
   }
 

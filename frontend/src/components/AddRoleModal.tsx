@@ -53,7 +53,7 @@ export default function AddRoleModal({
     try {
       await createRole(token, {
         name: formData.name,
-        description: formData.description || undefined,
+        ...(formData.description ? { description: formData.description } : {}),
       })
       toast.success('Role created successfully')
       setFormData({

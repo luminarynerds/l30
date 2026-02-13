@@ -138,9 +138,9 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
     createMutation.mutate({
       title: formData.title,
       category: formData.category,
-      description: formData.description || undefined,
+      ...(formData.description ? { description: formData.description } : {}),
       assigned_to_id: formData.assigned_to_id ? parseInt(formData.assigned_to_id) : undefined,
-      notes: formData.notes || undefined,
+      ...(formData.notes ? { notes: formData.notes } : {}),
     });
   };
 

@@ -112,7 +112,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
         closure_reason: form.closure_reason,
         reason_details: form.reason_details,
         closure_start: form.closure_start,
-        estimated_reopening: form.estimated_reopening || undefined,
+        ...(form.estimated_reopening ? { estimated_reopening: form.estimated_reopening } : {}),
         areas_affected: form.areas_affected.length > 0 ? form.areas_affected : undefined,
         severity_level: form.severity_level,
       })

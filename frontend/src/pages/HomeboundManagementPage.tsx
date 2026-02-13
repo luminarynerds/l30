@@ -130,7 +130,7 @@ export default function HomeboundManagementPage() {
     try {
       await reviewApplication(selectedApplication.id, {
         status,
-        review_notes: reviewNotes || undefined,
+        ...(reviewNotes ? { review_notes: reviewNotes } : {}),
         denial_reason: status === 'denied' ? denialReason : undefined,
       });
 
@@ -202,7 +202,7 @@ export default function HomeboundManagementPage() {
       await createRoute({
         name: newRouteName,
         date: newRouteDate,
-        volunteer_id: newRouteVolunteerId || undefined,
+        ...(newRouteVolunteerId ? { volunteer_id: newRouteVolunteerId } : {}),
       });
       toast.success('Route created');
       setShowCreateRouteModal(false);

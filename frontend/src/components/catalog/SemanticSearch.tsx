@@ -348,7 +348,7 @@ export function SemanticSearch() {
     if (mode === 'hidden-gems') {
       setLoading(true)
       try {
-        const result = await getHiddenGems({ subject: gemSubject || undefined, limit: 20 })
+        const result = await getHiddenGems({ ...(gemSubject ? { subject: gemSubject } : {}), limit: 20 })
         setGems(result.gems)
         setTotalResults(result.total)
         setSearchTime(result.search_time_ms)
