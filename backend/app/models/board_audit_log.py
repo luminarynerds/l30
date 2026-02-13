@@ -1,5 +1,6 @@
 """
 Board Audit Log Model for tracking all board governance activities.
+from app.models.mixins import TimestampMixin
 
 This model provides comprehensive audit trails for board operations including:
 - Meeting creation, updates, cancellations
@@ -23,7 +24,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class BoardAuditAction(str, Enum):
+class BoardAuditAction(str, Enum, TimestampMixin):
     """Types of board governance actions that can be logged in the audit trail."""
 
     # Meeting actions
@@ -169,8 +170,7 @@ class BoardAuditLog(Base):
     # Additional notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    # Timestamps, server_default=func.now(), index=True)
 
     # Relationships
     user = relationship(

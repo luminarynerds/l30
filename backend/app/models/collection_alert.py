@@ -1,5 +1,6 @@
 """
 Collection Management Alerts Model
+from app.models.mixins import TimestampMixin
 
 Tracks alerts for staff regarding collection health and inventory management:
 - Last available copy checkout alerts
@@ -17,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AlertType(str, Enum):
+class AlertType(str, Enum, TimestampMixin):
     """Types of collection management alerts"""
     LAST_COPY_CHECKOUT = "last_copy_checkout"  # Only 1 copy available
     HIGH_DEMAND_HOLD = "high_demand_hold"  # Placing hold on item with 3+ holds
@@ -78,8 +79,7 @@ class CollectionAlert(Base):
     # Location-specific alerts (for low_inventory and branch-specific alerts)
     location = Column(String(100), nullable=True, index=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # Timestamps, server_default=func.now(), nullable=False)
     dismissed_at = Column(DateTime(timezone=True), nullable=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     dismissed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

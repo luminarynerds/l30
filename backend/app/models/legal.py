@@ -1,5 +1,6 @@
 """
 Legal Resource Center Models
+from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Legal forms and form packets
@@ -33,7 +34,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class FormDifficulty(str, Enum):
+class FormDifficulty(str, Enum, TimestampMixin):
     """Difficulty level for completing a legal form."""
     easy = "easy"
     moderate = "moderate"
@@ -201,9 +202,7 @@ class LegalTopic(Base):
     # Statistics
     view_count = Column(Integer, default=0)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -327,9 +326,7 @@ class LegalForm(Base):
     download_count = Column(Integer, default=0)
     view_count = Column(Integer, default=0)
 
-    # Audit (SET NULL: preserve audit trail)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit (SET NULL: preserve audit trail), server_default=func.now()), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -411,9 +408,7 @@ class LegalFormPacket(Base):
     download_count = Column(Integer, default=0)
     view_count = Column(Integer, default=0)
 
-    # Audit (SET NULL: preserve packet creation history)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit (SET NULL: preserve packet creation history), server_default=func.now()), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -537,9 +532,7 @@ class LegalGuide(Base):
     helpful_count = Column(Integer, default=0)
     not_helpful_count = Column(Integer, default=0)
 
-    # Audit (SET NULL: preserve audit trail)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit (SET NULL: preserve audit trail), server_default=func.now()), onupdate=func.now())
     published_at = Column(DateTime(timezone=True))
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
@@ -632,9 +625,7 @@ class LegalServiceProvider(Base):
     view_count = Column(Integer, default=0)
     referral_count = Column(Integer, default=0)
 
-    # Audit (SET NULL: preserve provider creation history)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit (SET NULL: preserve provider creation history), server_default=func.now()), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -730,9 +721,7 @@ class LegalClinic(Base):
     internal_notes = Column(Text)
     public_notes = Column(Text)
 
-    # Audit (SET NULL: preserve clinic creation history)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit (SET NULL: preserve clinic creation history), server_default=func.now()), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -805,9 +794,7 @@ class LegalClinicRegistration(Base):
     feedback_comments = Column(Text)
     feedback_submitted_at = Column(DateTime(timezone=True))
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     clinic = relationship("LegalClinic", back_populates="registrations")
@@ -904,9 +891,7 @@ class CourtLocation(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit (SET NULL: preserve court location creation history)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit (SET NULL: preserve court location creation history), server_default=func.now()), onupdate=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -1074,9 +1059,7 @@ class FormFinderQuestion(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
 
 
 class FormFinderRule(Base):
@@ -1104,9 +1087,7 @@ class FormFinderRule(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
 
 
 # ============================================================================
@@ -1155,9 +1136,7 @@ class LegalGlossaryTerm(Base):
     # Statistics
     view_count = Column(Integer, default=0)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
 
 
 # ============================================================================
@@ -1212,9 +1191,7 @@ class DeadlineRule(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     topic = relationship("LegalTopic")
@@ -1260,8 +1237,7 @@ class DeadlineCalculation(Base):
     # Expiry
     expires_at = Column(DateTime(timezone=True))
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     patron = relationship("User")
@@ -1334,9 +1310,7 @@ class KnowYourRightsGuide(Base):
     view_count = Column(Integer, default=0)
     download_count = Column(Integer, default=0)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
     last_reviewed_at = Column(DateTime(timezone=True))
 
 
@@ -1390,9 +1364,7 @@ class EmergencyResource(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     topic = relationship("LegalTopic")
@@ -1446,9 +1418,7 @@ class FeeWaiverEligibility(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     form = relationship("LegalForm")
@@ -1496,9 +1466,7 @@ class ExpungementEligibility(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
 
 
 # ============================================================================
@@ -1551,8 +1519,7 @@ class LegalContentFeedback(Base):
     action_taken = Column(Text)
     resolved = Column(Boolean, default=False)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     staff_reviewed_by = relationship("User")
@@ -1590,8 +1557,7 @@ class LegalContentAuditLog(Base):
         nullable=True
     )
 
-    # When
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # When, server_default=func.now())
 
     # Relationships
     user = relationship("User")
@@ -1656,8 +1622,7 @@ class LegalResourceStatistics(Base):
     # Unique sessions (anonymous count)
     unique_sessions = Column(Integer, default=0)
 
-    # Created automatically
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Created automatically, server_default=func.now())
 
     __table_args__ = (
         UniqueConstraint(
@@ -1732,9 +1697,7 @@ class LegalStaffGuideline(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
 
 
 # ============================================================================
@@ -1770,8 +1733,7 @@ class LegalCatalogLink(Base):
     # Status
     is_active = Column(Boolean, default=True)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     topic = relationship("LegalTopic")
@@ -1851,9 +1813,7 @@ class LegalCollection(Base):
     is_featured = Column(Boolean, default=False, nullable=False)
     display_order = Column(Integer, default=0)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Audit, server_default=func.now()), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     __table_args__ = (

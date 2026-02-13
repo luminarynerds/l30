@@ -1,5 +1,6 @@
 """
 Lifecycle tracking models for Little Schitt Creek Library.
+from app.models.mixins import TimestampMixin
 ItemLifecycleEvent
 """
 
@@ -17,7 +18,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class LifecycleEventType(str, enum.Enum):
+class LifecycleEventType(str, enum.Enum, TimestampMixin):
     """Types of lifecycle events for items"""
 
     # Acquisition events
@@ -105,11 +106,8 @@ class ItemLifecycleEvent(Base):
     related_audit_id = Column(Integer, ForeignKey("inventory_audits.id"))
     related_weeding_id = Column(Integer, ForeignKey("weeding_candidates.id"))
 
-    # Timestamps
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
-    )
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False, index=True
+    ), onupdate=func.now())
 
     # Relationships
     item_copy = relationship("ItemCopy")

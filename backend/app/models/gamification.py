@@ -1,5 +1,6 @@
 from enum import Enum
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import (Boolean, Column, Date, DateTime, ForeignKey, Integer,
                         String, Text, UniqueConstraint)
 from sqlalchemy.dialects.postgresql import JSONB
@@ -9,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AchievementCategory(str, Enum):
+class AchievementCategory(str, Enum, TimestampMixin):
     COURSE = "course"
     EXPLORATION = "exploration"
     STREAK = "streak"
@@ -42,8 +43,7 @@ class Achievement(Base):
     is_secret = Column(Boolean, default=False)
     category = Column(
         String(50), index=True
-    )  # course, exploration, streak, lab, secret
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    )  # course, exploration, streak, lab, secret, server_default=func.now())
 
     # Relationships
     user_achievements = relationship(
@@ -83,9 +83,7 @@ class UserStats(Base):
     last_activity_date = Column(Date)
     lessons_completed = Column(Integer, default=0)
     courses_completed = Column(Integer, default=0)
-    labs_completed = Column(Integer, default=0)
-    updated_at = Column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    labs_completed = Column(Integer, default=0), server_default=func.now(), onupdate=func.now()
     )
 
 
@@ -101,8 +99,7 @@ class LearningLab(Base):
     estimated_minutes = Column(Integer)
     xp_reward = Column(Integer, default=50)
     is_published = Column(Boolean, default=False)
-    sort_order = Column(Integer, default=0)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    sort_order = Column(Integer, default=0), server_default=func.now())
 
     # Relationships
     completions = relationship(

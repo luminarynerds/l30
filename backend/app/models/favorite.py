@@ -1,5 +1,6 @@
 """Favorite model for users to favorite catalog items."""
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -7,7 +8,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class Favorite(Base):
+class Favorite(Base, TimestampMixin):
     """User favorite on a catalog item."""
 
     __tablename__ = "favorites"
@@ -21,9 +22,7 @@ class Favorite(Base):
         ForeignKey("catalog_items.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
-    )
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    ), server_default=func.now()), onupdate=func.now())
 
     __table_args__ = (
         UniqueConstraint("user_id", "catalog_item_id", name="uq_user_catalog_favorite"),

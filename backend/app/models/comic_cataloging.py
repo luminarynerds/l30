@@ -1,5 +1,6 @@
 """
 Comic & Graphic Novel Cataloging Models
+from app.models.mixins import TimestampMixin
 
 Comprehensive cataloging system for comics, graphic novels, and sequential art with:
 - Issue number tracking for single issues and collected editions
@@ -40,7 +41,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class ComicFormat(str, Enum):
+class ComicFormat(str, Enum, TimestampMixin):
     """Format type for comic items."""
     single_issue = "single_issue"        # Individual comic book issue
     trade_paperback = "trade_paperback"  # Collected trade paperback
@@ -139,9 +140,7 @@ class ComicSeries(Base):
     cover_image_url = Column(String(500), nullable=True)
     series_logo_url = Column(String(500), nullable=True)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     issues = relationship("ComicIssue", back_populates="series", cascade="all, delete-orphan")
@@ -215,9 +214,7 @@ class ComicIssue(Base):
     is_part_of_crossover = Column(Boolean, default=False)
     crossover_event = Column(String(500), nullable=True)  # Event name like "Crisis on Infinite Earths"
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     series = relationship("ComicSeries", back_populates="issues")
@@ -262,8 +259,7 @@ class VariantCover(Base):
     cover_image_url = Column(String(500), nullable=True)
     thumbnail_url = Column(String(500), nullable=True)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     issue = relationship("ComicIssue", back_populates="variant_covers")
@@ -297,8 +293,7 @@ class ComicIssueCreator(Base):
     creator_authority_id = Column(String(255), nullable=True)  # e.g., VIAF or LCNAF ID
     creator_authority_source = Column(String(50), nullable=True)  # e.g., "viaf", "lcnaf"
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     issue = relationship("ComicIssue", back_populates="creators")
@@ -354,9 +349,7 @@ class StoryArc(Base):
     skip_notes = Column(Text, nullable=True)  # e.g., "Can skip if you've read X arc"
     contains_major_spoilers_for = Column(ARRAY(String), nullable=True)  # Arc titles
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     series = relationship("ComicSeries", back_populates="story_arcs")
@@ -403,9 +396,7 @@ class ComicPublisherImprint(Base):
     target_audience = Column(String(100), nullable=True)  # e.g., "adult", "young_adult", "all_ages"
     founded_year = Column(Integer, nullable=True)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
 
 class ComicContentAdvisory(Base):
@@ -432,8 +423,7 @@ class ComicContentAdvisory(Base):
     recurring = Column(Boolean, default=False)  # If content appears throughout
 
     # Metadata
-    added_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    added_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now())
 
     # Relationships
     added_by = relationship("User")
@@ -464,9 +454,7 @@ class ReadingOrderEvent(Base):
     start_date = Column(DateTime(timezone=True), nullable=True)
     end_date = Column(DateTime(timezone=True), nullable=True)
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
 
 class ReadingOrderEventIssue(Base):

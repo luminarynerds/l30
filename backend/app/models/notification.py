@@ -1,5 +1,6 @@
 """
 Patron Notification Models
+from app.models.mixins import TimestampMixin
 
 Manages patron notification preferences, templates, queue, and history.
 Supports email notifications for circulation events.
@@ -15,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class NotificationType(str, Enum):
+class NotificationType(str, Enum, TimestampMixin):
     """Types of notifications sent to patrons"""
 
     # Circulation notifications
@@ -124,6 +125,35 @@ class NotificationPreferences(Base):
     sms_due_date_reminder_days = Column(Integer, default=1, nullable=False)  # Days before due
     sms_event_reminder_hours = Column(Integer, default=24, nullable=False)   # Hours before event
 
+<<<<<<< HEAD
+    # Review response notification preferences
+    email_review_response = Column(Boolean, default=True, nullable=False)
+
+    # Board governance notification preferences
+    email_board_meeting_scheduled = Column(Boolean, default=True, nullable=False)
+    email_board_agenda_published = Column(Boolean, default=True, nullable=False)
+    email_board_vote_reminder = Column(Boolean, default=True, nullable=False)
+    email_board_motion_updates = Column(Boolean, default=True, nullable=False)
+    email_board_resolution_adopted = Column(Boolean, default=True, nullable=False)
+    email_board_action_item_due = Column(Boolean, default=True, nullable=False)
+    email_board_action_item_assigned = Column(Boolean, default=True, nullable=False)
+    email_board_document_published = Column(Boolean, default=True, nullable=False)
+    email_board_public_comment_received = Column(Boolean, default=False, nullable=False)  # Admin only
+    email_board_comment_period_alerts = Column(Boolean, default=True, nullable=False)
+    email_board_committee_appointment = Column(Boolean, default=True, nullable=False)
+    email_board_committee_meeting = Column(Boolean, default=True, nullable=False)
+
+    # Board notification timing
+    board_meeting_reminder_days = Column(Integer, default=7, nullable=False)  # Days before meeting
+    board_vote_reminder_hours = Column(Integer, default=24, nullable=False)  # Hours before vote deadline
+    board_action_item_reminder_days = Column(Integer, default=3, nullable=False)  # Days before due
+
+    # Staff daily alert preferences (for morning dashboard notifications)
+    email_staff_daily_alert = Column(Boolean, default=True, nullable=False)
+    staff_daily_alert_time = Column(String(5), default="07:00", nullable=False)  # HH:MM format, default 7 AM
+    staff_daily_alert_days = Column(JSON, default=["monday", "tuesday", "wednesday", "thursday", "friday"], nullable=False)  # Days of week to send
+
+    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -168,9 +198,7 @@ class NotificationQueue(Base):
     sent_at = Column(DateTime(timezone=True), nullable=True)
     failed_at = Column(DateTime(timezone=True), nullable=True)
     failure_reason = Column(Text, nullable=True)
-    retry_count = Column(Integer, default=0, nullable=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    retry_count = Column(Integer, default=0, nullable=False), server_default=func.now())
 
     # Relationships
     user = relationship("User")
@@ -196,9 +224,7 @@ class NotificationHistory(Base):
     context_data = Column(JSON, nullable=True)
 
     sent_at = Column(DateTime(timezone=True), nullable=False, index=True)
-    success = Column(Boolean, default=True, nullable=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    success = Column(Boolean, default=True, nullable=False), server_default=func.now())
 
     # Relationships
     user = relationship("User")
@@ -247,10 +273,7 @@ class TrainingAnnouncement(Base):
     end_date = Column(DateTime(timezone=True), nullable=True)
 
     # Priority for ordering (higher = more important)
-    priority = Column(Integer, default=0, nullable=False)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    priority = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
 
 
 class TrainingAnnouncementDismissal(Base):

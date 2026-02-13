@@ -1,5 +1,6 @@
 """Book challenge tracking models for intellectual freedom documentation."""
 
+from app.models.mixins import TimestampMixin
 from enum import Enum
 
 from sqlalchemy import (
@@ -12,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ChallengeStatus(str, Enum):
+class ChallengeStatus(str, Enum, TimestampMixin):
     """Status of a book challenge."""
     RECEIVED = "RECEIVED"
     UNDER_REVIEW = "UNDER_REVIEW"
@@ -123,9 +124,7 @@ class BookChallenge(Base):
         nullable=True
     )
 
-    # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
@@ -152,8 +151,7 @@ class BookChallengeNote(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    )
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    ), server_default=func.now())
 
     # Relationships
     challenge = relationship("BookChallenge", backref="notes")
@@ -177,7 +175,4 @@ class IntellectualFreedomResource(Base):
 
     resource_type = Column(String(50), nullable=False)  # 'article', 'video', 'external_link', 'policy'
     display_order = Column(Integer, default=0)
-    is_active = Column(Boolean, default=True, index=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    is_active = Column(Boolean, default=True, index=True), server_default=func.now()), onupdate=func.now())

@@ -1,5 +1,6 @@
 """
 Task Batching Models
+from app.models.mixins import TimestampMixin
 
 Intelligent task batching system that analyzes pending work and suggests
 grouping similar tasks together to reduce context-switching and improve efficiency.
@@ -13,7 +14,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class TaskBatchType(str, Enum):
+class TaskBatchType(str, Enum, TimestampMixin):
     """Types of tasks that can be batched together"""
     PRINT_HOLD_SLIPS = "print_hold_slips"
     PROCESS_CARDS = "process_cards"
@@ -83,8 +84,7 @@ class TaskBatchSuggestion(Base):
     is_dismissed = Column(Boolean, default=False)
     dismissed_reason = Column(Text, nullable=True)
 
-    # Activity tracking
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+    # Activity tracking, server_default=func.now(), nullable=False, index=True)
     accepted_at = Column(DateTime, nullable=True)
     dismissed_at = Column(DateTime, nullable=True)
     expires_at = Column(DateTime, nullable=True, index=True)
