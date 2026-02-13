@@ -50,6 +50,9 @@ class NotificationType(str, Enum):
     BOARD_MEETING_SCHEDULED = "board_meeting_scheduled"
     BOARD_AGENDA_PUBLISHED = "board_agenda_published"
 
+    # Emergency/Safety notifications
+    PANIC_ALERT = "panic_alert"
+
 
 class NotificationStatus(str, Enum):
     """Status of a notification in the queue"""
