@@ -22,3 +22,11 @@ export {
   WorkshopCardSkeleton,
   WorkshopCardSkeletonList,
 } from './WorkshopCardSkeleton'
+export { SkeletonTable, SkeletonTableCompact } from './SkeletonTable'
+export {
+  StaffStatsCardsSkeleton,
+  StaffListItemSkeleton,
+  StaffListSkeleton,
+  StaffPageWithTabsSkeleton,
+  StaffDashboardPanelSkeleton,
+} from './StaffPageSkeleton'
