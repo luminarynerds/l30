@@ -1,6 +1,5 @@
 """
 Staff Panic Alert System
-from app.models.mixins import TimestampMixin
 
 Discreet panic alert system for staff safety. Allows staff to silently request
 immediate assistance without visible indication to patrons.
@@ -14,6 +13,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
+from .mixins import TimestampMixin
 
 
 class PanicAlertStatus(str, Enum):
@@ -34,7 +34,7 @@ class PanicAlertSource(str, Enum):
     HIDDEN_UI_BUTTON = "hidden_ui_button"  # Discreet UI element
 
 
-class PanicAlert(Base):
+class PanicAlert(Base, TimestampMixin):
     """Staff panic alert record"""
 
     __tablename__ = "panic_alerts"
@@ -81,9 +81,9 @@ class PanicAlert(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Metadata (device info, GPS coordinates if available, etc.)
-    metadata = Column(JSON, nullable=True)
+    alert_metadata = Column(JSON, nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True), onupdate=func.now())
+    # Timestamps provided by TimestampMixin (created_at, updated_at)
 
     # Relationships
     triggered_by = relationship("User", foreign_keys=[triggered_by_user_id])
