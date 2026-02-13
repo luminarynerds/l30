@@ -733,7 +733,7 @@ class CommunityResourceHub(Base):
 
     # Hub identification
     hub_name = Column(String(100), nullable=False, unique=True, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
+    branch_id = Column(Integer, nullable=False)
     location_description = Column(String(255), nullable=False)
 
     # Hub purpose

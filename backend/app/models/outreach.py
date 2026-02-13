@@ -728,7 +728,7 @@ class OutreachStatistics(Base):
     # Period (monthly aggregation)
     period_start = Column(Date, nullable=False)
     period_end = Column(Date, nullable=False)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"))
+    branch_id = Column(Integer)
 
     # Partner statistics
     total_partners = Column(Integer, default=0)
