@@ -62,7 +62,7 @@ class ThreatAlert(Base):
     )
 
     # Location information
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), index=True)
+    branch_id = Column(Integer, index=True)
     location_description = Column(String(255))
     specific_area = Column(String(255))  # e.g., "Front entrance", "South wing"
     latitude = Column(Float)
@@ -183,7 +183,7 @@ class EvacuationRoute(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Reference
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), index=True)
+    branch_id = Column(Integer, index=True)
 
     # Route details
     route_name = Column(String(100), nullable=False)  # e.g., "Main Exit Route"
@@ -216,7 +216,7 @@ class RallyPoint(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Reference
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), index=True)
+    branch_id = Column(Integer, index=True)
 
     # Location
     name = Column(String(100), nullable=False)  # e.g., "North Parking Lot"
@@ -332,7 +332,7 @@ class MediaResponseProtocol(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Reference
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), index=True)
+    branch_id = Column(Integer, index=True)
 
     # Protocol info
     name = Column(String(100), nullable=False)  # e.g., "Active Threat Response"
@@ -409,7 +409,7 @@ class ThreatResponsePlan(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Reference
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), index=True, unique=True)
+    branch_id = Column(Integer, index=True, unique=True)
 
     # Contact information
     emergency_contact_name = Column(String(255), nullable=False)

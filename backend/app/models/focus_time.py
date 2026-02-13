@@ -226,7 +226,7 @@ class FocusTimeSettings(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     organization_id = Column(Integer, nullable=False, index=True)
-    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=True, index=True)
+    branch_id = Column(Integer, nullable=True, index=True)
 
     # Policy settings
     requires_manager_approval = Column(Boolean, default=True)
