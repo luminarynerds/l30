@@ -1,0 +1,565 @@
+/**
+ * Toast Notification Helpers
+ *
+ * Brand-friendly toast notification utilities using react-hot-toast.
+ * Provides consistent, warm, helpful error messages that match the LSC brand voice.
+ *
+ * Features:
+ * - Predefined error types with friendly messages
+ * - Success notifications with encouraging tone
+ * - Warning notifications for important info
+ * - Custom toast styling matching brand
+ * - Auto-dismissal with appropriate durations
+ *
+ * @example
+ * ```tsx
+ * import { toastError, toastSuccess } from '@/utils/toast-helpers'
+ *
+ * // Network error
+ * toastError.network()
+ *
+ * // Save failed with custom message
+ * toastError.saveFailed('Could not save your reading list')
+ *
+ * // Success
+ * toastSuccess('Hold placed successfully!')
+ * ```
+ */
+
+import toast, { ToastOptions } from 'react-hot-toast'
+import { BRAND_ERROR_MESSAGES, SUCCESS_MESSAGES } from '@/constants/brandMessages'
+
+// ============================================================================
+// Default Toast Options
+// ============================================================================
+
+const defaultOptions: ToastOptions = {
+  duration: 4000,
+  position: 'top-right',
+  style: {
+    background: '#2C241B',
+    color: '#F9F6F0',
+    borderRadius: '0.75rem',
+    padding: '12px 16px',
+    fontSize: '14px',
+    fontFamily: 'Atkinson Hyperlegible, system-ui, sans-serif',
+  },
+}
+
+const errorOptions: ToastOptions = {
+  ...defaultOptions,
+  duration: 6000, // Longer for errors so users have time to read
+  style: {
+    ...defaultOptions.style,
+    background: '#7f1d1d', // red-900
+    color: '#fef2f2', // red-50
+    border: '1px solid #991b1b', // red-800
+  },
+  iconTheme: {
+    primary: '#ef4444', // red-500
+    secondary: '#fef2f2', // red-50
+  },
+}
+
+const successOptions: ToastOptions = {
+  ...defaultOptions,
+  style: {
+    ...defaultOptions.style,
+    background: '#14532d', // green-900
+    color: '#f0fdf4', // green-50
+    border: '1px solid #166534', // green-800
+  },
+  iconTheme: {
+    primary: '#22c55e', // green-500
+    secondary: '#f0fdf4', // green-50
+  },
+}
+
+const warningOptions: ToastOptions = {
+  ...defaultOptions,
+  duration: 5000,
+  style: {
+    ...defaultOptions.style,
+    background: '#78350f', // amber-900
+    color: '#fffbeb', // amber-50
+    border: '1px solid #92400e', // amber-800
+  },
+  iconTheme: {
+    primary: '#f59e0b', // amber-500
+    secondary: '#fffbeb', // amber-50
+  },
+}
+
+// ============================================================================
+// Error Toast Helpers
+// ============================================================================
+
+export const toastError = {
+  /**
+   * Generic error with custom message
+   */
+  generic: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.fallback.generic,
+      errorOptions
+    )
+  },
+
+  /**
+   * Network/connectivity errors
+   */
+  network: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.network.offline,
+      errorOptions
+    )
+  },
+
+  /**
+   * Connection timeout
+   */
+  timeout: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.network.timeout,
+      errorOptions
+    )
+  },
+
+  /**
+   * Server unavailable (500 errors)
+   */
+  serverUnavailable: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.network.serverUnavailable,
+      errorOptions
+    )
+  },
+
+  /**
+   * Authentication failed
+   */
+  authFailed: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.auth.loginFailed,
+      errorOptions
+    )
+  },
+
+  /**
+   * Session expired
+   */
+  sessionExpired: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.auth.sessionExpired,
+      errorOptions
+    )
+  },
+
+  /**
+   * Account locked (too many attempts)
+   */
+  accountLocked: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.auth.accountLocked,
+      {
+        ...errorOptions,
+        duration: 8000, // Longer for important security message
+      }
+    )
+  },
+
+  /**
+   * Rate limited
+   */
+  rateLimited: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.auth.rateLimited,
+      errorOptions
+    )
+  },
+
+  /**
+   * Save operation failed
+   */
+  saveFailed: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.actions.saveFailed,
+      errorOptions
+    )
+  },
+
+  /**
+   * Delete operation failed
+   */
+  deleteFailed: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.actions.deleteFailed,
+      errorOptions
+    )
+  },
+
+  /**
+   * Update operation failed
+   */
+  updateFailed: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.actions.updateFailed,
+      errorOptions
+    )
+  },
+
+  /**
+   * Submit operation failed
+   */
+  submitFailed: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.actions.submitFailed,
+      errorOptions
+    )
+  },
+
+  /**
+   * Load/fetch operation failed
+   */
+  loadFailed: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.actions.loadFailed,
+      errorOptions
+    )
+  },
+
+  /**
+   * Not found (404)
+   */
+  notFound: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.access.notFound,
+      errorOptions
+    )
+  },
+
+  /**
+   * Forbidden (403)
+   */
+  forbidden: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.access.forbidden,
+      errorOptions
+    )
+  },
+
+  /**
+   * Unauthorized (401)
+   */
+  unauthorized: (message?: string) => {
+    return toast.error(
+      message || BRAND_ERROR_MESSAGES.access.unauthorized,
+      errorOptions
+    )
+  },
+
+  /**
+   * From API error object
+   */
+  fromApiError: (error: unknown) => {
+    let message = BRAND_ERROR_MESSAGES.fallback.generic
+
+    if (error && typeof error === 'object' && 'status' in error) {
+      const status = (error as { status: number }).status
+
+      switch (status) {
+        case 400:
+          message = 'Please check your input and try again.'
+          break
+        case 401:
+          message = BRAND_ERROR_MESSAGES.access.unauthorized
+          break
+        case 403:
+          message = BRAND_ERROR_MESSAGES.access.forbidden
+          break
+        case 404:
+          message = BRAND_ERROR_MESSAGES.access.notFound
+          break
+        case 429:
+          message = BRAND_ERROR_MESSAGES.auth.rateLimited
+          break
+        case 500:
+        case 502:
+        case 503:
+        case 504:
+          message = BRAND_ERROR_MESSAGES.network.serverUnavailable
+          break
+        default:
+          if ('detail' in error && typeof error.detail === 'string') {
+            message = error.detail
+          } else if ('message' in error && typeof error.message === 'string') {
+            message = error.message
+          }
+      }
+    } else if (error instanceof Error) {
+      message = error.message
+    }
+
+    return toast.error(message, errorOptions)
+  },
+}
+
+// ============================================================================
+// Success Toast Helpers
+// ============================================================================
+
+export const toastSuccess = {
+  /**
+   * Generic success with custom message
+   */
+  generic: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.saved, successOptions)
+  },
+
+  /**
+   * Saved successfully
+   */
+  saved: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.saved, successOptions)
+  },
+
+  /**
+   * Submitted successfully
+   */
+  submitted: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.submitted, successOptions)
+  },
+
+  /**
+   * Sent successfully
+   */
+  sent: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.sent, successOptions)
+  },
+
+  /**
+   * Deleted successfully
+   */
+  deleted: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.deleted, successOptions)
+  },
+
+  /**
+   * Updated successfully
+   */
+  updated: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.updated, successOptions)
+  },
+
+  /**
+   * Logged in successfully
+   */
+  loggedIn: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.loggedIn, successOptions)
+  },
+
+  /**
+   * Registered successfully
+   */
+  registered: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.registered, successOptions)
+  },
+
+  /**
+   * Password reset email sent
+   */
+  passwordReset: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.passwordReset, successOptions)
+  },
+
+  /**
+   * Hold placed successfully
+   */
+  holdPlaced: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.holdPlaced, successOptions)
+  },
+
+  /**
+   * Item returned successfully
+   */
+  itemReturned: (message?: string) => {
+    return toast.success(message || SUCCESS_MESSAGES.itemReturned, successOptions)
+  },
+}
+
+// ============================================================================
+// Warning Toast Helpers
+// ============================================================================
+
+export const toastWarning = {
+  /**
+   * Generic warning
+   */
+  generic: (message: string) => {
+    return toast(message, {
+      ...warningOptions,
+      icon: '⚠️',
+    })
+  },
+
+  /**
+   * Unsaved changes
+   */
+  unsavedChanges: (message?: string) => {
+    return toast(
+      message || 'You have unsaved changes. Make sure to save before leaving!',
+      {
+        ...warningOptions,
+        icon: '⚠️',
+      }
+    )
+  },
+
+  /**
+   * Slow connection
+   */
+  slowConnection: (message?: string) => {
+    return toast(
+      message || 'Your connection is slow. Some features may take longer to load.',
+      {
+        ...warningOptions,
+        icon: '⚠️',
+      }
+    )
+  },
+}
+
+// ============================================================================
+// Info Toast Helpers
+// ============================================================================
+
+export const toastInfo = {
+  /**
+   * Generic info message
+   */
+  generic: (message: string) => {
+    return toast(message, {
+      ...defaultOptions,
+      style: {
+        ...defaultOptions.style,
+        background: '#1e3a8a', // blue-900
+        color: '#eff6ff', // blue-50
+        border: '1px solid #1e40af', // blue-800
+      },
+      icon: 'ℹ️',
+    })
+  },
+
+  /**
+   * Feature unavailable
+   */
+  featureUnavailable: (message?: string) => {
+    return toast(
+      message || 'This feature is not available right now.',
+      {
+        ...defaultOptions,
+        style: {
+          ...defaultOptions.style,
+          background: '#1e3a8a',
+          color: '#eff6ff',
+        },
+        icon: 'ℹ️',
+      }
+    )
+  },
+}
+
+// ============================================================================
+// Loading Toast Helpers
+// ============================================================================
+
+export const toastLoading = {
+  /**
+   * Show loading toast that can be updated/dismissed
+   */
+  start: (message = 'Loading...') => {
+    return toast.loading(message, defaultOptions)
+  },
+
+  /**
+   * Update loading toast to success
+   */
+  success: (toastId: string, message: string) => {
+    return toast.success(message, {
+      id: toastId,
+      ...successOptions,
+    })
+  },
+
+  /**
+   * Update loading toast to error
+   */
+  error: (toastId: string, message: string) => {
+    return toast.error(message, {
+      id: toastId,
+      ...errorOptions,
+    })
+  },
+
+  /**
+   * Dismiss loading toast
+   */
+  dismiss: (toastId: string) => {
+    toast.dismiss(toastId)
+  },
+}
+
+// ============================================================================
+// Promise-based Toast
+// ============================================================================
+
+/**
+ * Show loading state while promise resolves, then success/error
+ *
+ * @example
+ * ```tsx
+ * toastPromise(
+ *   saveData(),
+ *   {
+ *     loading: 'Saving your changes...',
+ *     success: 'Saved successfully!',
+ *     error: 'Could not save your changes'
+ *   }
+ * )
+ * ```
+ */
+export function toastPromise<T>(
+  promise: Promise<T>,
+  messages: {
+    loading: string
+    success: string | ((data: T) => string)
+    error: string | ((error: unknown) => string)
+  }
+) {
+  return toast.promise(
+    promise,
+    {
+      loading: messages.loading,
+      success: messages.success,
+      error: messages.error,
+    },
+    {
+      loading: defaultOptions,
+      success: successOptions,
+      error: errorOptions,
+    }
+  )
+}
+
+// ============================================================================
+// Exports
+// ============================================================================
+
+export default {
+  error: toastError,
+  success: toastSuccess,
+  warning: toastWarning,
+  info: toastInfo,
+  loading: toastLoading,
+  promise: toastPromise,
+}
