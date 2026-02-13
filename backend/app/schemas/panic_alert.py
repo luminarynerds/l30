@@ -107,3 +107,65 @@ class PanicAlertNotificationPreferencesResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class PanicAlertHistoryResponse(BaseModel):
+    """Response schema for panic alert history entry"""
+
+    id: int
+    panic_alert_id: int
+    action: str
+    performed_by_user_id: Optional[int]
+    old_status: Optional[str]
+    new_status: Optional[str]
+    notes: Optional[str]
+    metadata: Optional[dict]
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class PanicAlertTimelineResponse(BaseModel):
+    """Response schema for panic alert timeline (all history entries)"""
+
+    alert_id: int
+    entries: list[PanicAlertHistoryResponse]
+
+    class Config:
+        from_attributes = True
+
+
+class PanicAlertStatsResponse(BaseModel):
+    """Response schema for panic alert statistics"""
+
+    total_alerts: int
+    active_alerts: int
+    acknowledged_alerts: int
+    resolved_alerts: int
+    cancelled_alerts: int
+    average_response_time_minutes: Optional[float]
+    false_alert_rate: Optional[float]
+    most_common_situations: list[dict]
+    alerts_by_branch: list[dict]
+    alerts_by_time_of_day: list[dict]
+
+    class Config:
+        from_attributes = True
+
+
+class BulkAcknowledgeRequest(BaseModel):
+    """Request schema for bulk acknowledge"""
+
+    alert_ids: list[int] = Field(..., min_length=1, max_length=100, description="List of alert IDs to acknowledge")
+
+
+class BulkAcknowledgeResponse(BaseModel):
+    """Response schema for bulk acknowledge"""
+
+    acknowledged_count: int
+    failed_ids: list[int]
+    errors: dict[int, str]
+
+    class Config:
+        from_attributes = True
