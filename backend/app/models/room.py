@@ -96,7 +96,7 @@ class Room(Base):
     # Status
     is_active = Column(Boolean, default=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     reservations = relationship("RoomReservation", back_populates="room", lazy="dynamic")
@@ -196,7 +196,7 @@ class RoomReservation(Base):
     queue_position = Column(Integer, nullable=True)  # Position in queue if waiting
     occupancy_sensor_active = Column(Boolean, default=False)  # Sensor detected occupancy
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     room = relationship("Room", back_populates="reservations")
@@ -253,7 +253,7 @@ class RoomEquipment(Base):
     requires_staff_setup = Column(Boolean, default=False)
     setup_instructions = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
 
 class RoomWaitlistStatus(str, Enum):
@@ -335,7 +335,7 @@ class RoomPrepNote(Base):
     completed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     reservation = relationship("RoomReservation", backref="prep_notes")

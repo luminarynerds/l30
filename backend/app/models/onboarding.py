@@ -199,7 +199,7 @@ class PreArrivalChecklistItem(Base):
 
     # Notes and evidence
     notes = Column(Text, nullable=True)
-    evidence_url = Column(String(500), nullable=True)  # Link to photo or documentation, server_default=func.now()), onupdate=func.now())
+    evidence_url = Column(String(500), nullable=True)  # Link to photo or documentation, server_default=func.now())
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="pre_arrival_checklist")

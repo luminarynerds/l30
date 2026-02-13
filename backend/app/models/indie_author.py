@@ -151,7 +151,7 @@ class IndieAuthor(Base):
     stripe_charges_enabled = Column(Boolean, default=False, nullable=False)  # Can receive transfers
     stripe_oauth_state = Column(String(255), nullable=True)  # Temporary state for OAuth (cleared after use)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="indie_author_profile")
@@ -258,7 +258,7 @@ class IndieEbook(Base):
     last_overlay_at = Column(DateTime(timezone=True), nullable=True)
     overlay_history = Column(JSON, default=list)  # List of all overlay operations
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     author = relationship("IndieAuthor", back_populates="ebooks")
@@ -465,7 +465,7 @@ class PublicDomainHash(Base):
     file_hash = Column(String(64), unique=True, nullable=False, index=True)
     title = Column(String(500), nullable=False)
     author = Column(String(255), nullable=True)
-    source = Column(String(100), nullable=True)  # e.g., "Project Gutenberg", server_default=func.now())
+    source = Column(String(100), nullable=True)  # e.g., "Project Gutenberg"
 
 
 # ============================================================================
@@ -538,7 +538,7 @@ class AuthorBalance(Base):
     total_transactions = Column(Integer, default=0, nullable=False)
     total_checkouts = Column(Integer, default=0, nullable=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
     last_payout_date = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -612,7 +612,7 @@ class AuthorPayoutSettings(Base):
     # Contact
     notification_email = Column(String(255), nullable=True)  # Override user email if different
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     author = relationship("IndieAuthor")

@@ -41,7 +41,7 @@ class BoardMeetingBrief(Base):
     # Timestamps
     generated_at = Column(DateTime(timezone=True))
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    updated_at = Column(DateTime(timezone=True)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships

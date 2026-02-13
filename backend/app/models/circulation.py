@@ -115,7 +115,7 @@ class Hold(Base):
         nullable=False,
     )
 
-    position = Column(Integer, default=1)  # Position in hold queue, server_default=func.now()), onupdate=func.now())
+    position = Column(Integer, default=1)  # Position in hold queue, server_default=func.now())
     notified_at = Column(DateTime(timezone=True), nullable=True)
     expires_at = Column(DateTime(timezone=True), nullable=True)
     reminder_sent_at = Column(DateTime(timezone=True), nullable=True)

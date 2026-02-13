@@ -75,7 +75,7 @@ class LibraryCardApplication(Base):
     # Generated card number (assigned upon approval)
     assigned_card_number = Column(String(50), nullable=True, unique=True, index=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="card_applications")

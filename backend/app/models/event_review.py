@@ -47,7 +47,7 @@ class EventReview(Base):
     is_removed = Column(Integer, default=0, nullable=False)  # 1 if removed by staff, 0 otherwise
     removal_reason = Column(Text, nullable=True)  # Reason for removal
     removed_by = Column(String(255), nullable=True)  # Email of staff member who removed it
-    removed_at = Column(DateTime(timezone=True), nullable=True)  # When removal action was taken, server_default=func.now()), onupdate=func.now())
+    removed_at = Column(DateTime(timezone=True), nullable=True)  # When removal action was taken, server_default=func.now())
 
     # Relationships
     responses = relationship(

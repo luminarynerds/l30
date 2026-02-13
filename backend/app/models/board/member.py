@@ -35,7 +35,7 @@ class BoardMember(Base):
     office_hours = Column(Text)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    updated_at = Column(DateTime(timezone=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])

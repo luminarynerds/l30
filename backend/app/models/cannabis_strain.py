@@ -616,7 +616,7 @@ class StrainJournalEntry(Base):
     symptoms_after = Column(JSONB, default=[])
     symptom_relief_rating = Column(Integer, nullable=True)  # 1-5
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     user = relationship("User", backref="strain_journal_entries")
@@ -648,7 +648,7 @@ class PatronStrainList(Base):
     name = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
     list_type = Column(String(50), default="custom")  # "favorites", "want_to_try", "custom"
-    is_public = Column(Boolean, default=False)  # Can share with community, server_default=func.now()), onupdate=func.now())
+    is_public = Column(Boolean, default=False)  # Can share with community, server_default=func.now())
 
     # Relationships
     user = relationship("User", backref="strain_lists")
@@ -847,7 +847,7 @@ class StrainReview(Base):
     deletion_reason = Column(String(500), nullable=True)
 
     # Metadata
-    is_anonymous = Column(Boolean, default=False)  # Hide username, server_default=func.now()), onupdate=func.now())
+    is_anonymous = Column(Boolean, default=False)  # Hide username, server_default=func.now())
 
     # Relationships
     strain = relationship("CannabisStrain", back_populates="reviews")

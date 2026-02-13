@@ -142,7 +142,7 @@ class StrategicGoal(Base):
     approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     plan = relationship("StrategicPlan", back_populates="goals")
@@ -248,7 +248,7 @@ class StrategicComment(Base):
         Integer, ForeignKey("strategic_comments.id", ondelete="CASCADE"), nullable=True
     )
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     goal = relationship("StrategicGoal", back_populates="comments")
@@ -333,7 +333,7 @@ class StrategicAttachment(Base):
     # Audit
     uploaded_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now())
+    )
 
     # Relationships
     goal = relationship("StrategicGoal", back_populates="attachments")

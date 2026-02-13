@@ -914,7 +914,7 @@ class OutreachNotificationLog(Base):
 
     # Audit
     triggered_by = Column(String(50))  # scheduler, manual, api
-    triggered_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now())
+    triggered_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")))
 
     # Relationships
     template = relationship("OutreachNotificationTemplate")

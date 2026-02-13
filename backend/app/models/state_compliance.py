@@ -176,7 +176,7 @@ class StateComplianceConfig(Base):
     last_reviewed_at = Column(DateTime(timezone=True), nullable=True)
     last_reviewed_by_id = Column(Integer, nullable=True)
 
-    # Audit fields, server_default=func.now()), onupdate=func.now())
+    # Audit fields, server_default=func.now())
 
 
 class StateConfidentialityException(Base):
@@ -615,7 +615,7 @@ class VPATCriterion(Base):
 
     # Evidence
     test_results = Column(JSON, nullable=True)  # Detailed test results
-    screenshots = Column(JSON, nullable=True)  # URLs to evidence screenshots, server_default=func.now()), onupdate=func.now())
+    screenshots = Column(JSON, nullable=True)  # URLs to evidence screenshots, server_default=func.now())
 
 
 class ComplianceDashboardWidget(str, Enum):

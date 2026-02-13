@@ -222,7 +222,7 @@ class LinkHealthConfig(Base):
     max_concurrent_checks = Column(Integer, default=10)
     delay_between_checks_ms = Column(Integer, default=100)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
 
 class LinkHealthAlert(Base):
@@ -253,7 +253,7 @@ class LinkHealthAlert(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolution_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     __table_args__ = (
         Index("ix_link_health_alerts_status_created", "status", "created_at"),

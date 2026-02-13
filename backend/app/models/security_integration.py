@@ -75,7 +75,7 @@ class SecuritySystem(Base):
     connection_timeout_seconds = Column(Integer, default=30)
 
     # Configuration
-    config = Column(JSON, nullable=True)  # System-specific configuration, server_default=func.now()), onupdate=func.now())
+    config = Column(JSON, nullable=True)  # System-specific configuration, server_default=func.now())
 
     # Relationships
     system_logs = relationship("SecuritySystemLog", back_populates="security_system", cascade="all, delete-orphan")
@@ -135,7 +135,7 @@ class CameraRecording(Base):
     # Storage
     file_path = Column(String(500), nullable=True)
     file_size_mb = Column(Float, nullable=True)
-    storage_location = Column(String(200), nullable=True), server_default=func.now())
+    storage_location = Column(String(200), nullable=True)
 
     # Relationships
     camera_system = relationship("CameraSystem", back_populates="recordings")
@@ -224,7 +224,7 @@ class AlarmSystemIntegration(Base):
     disarm_code = Column(String(50), nullable=True)  # Should be encrypted
 
     # Zone mapping
-    zones = Column(JSON, nullable=True)  # {"zone_id": "zone_name", ...}, server_default=func.now()), onupdate=func.now())
+    zones = Column(JSON, nullable=True)  # {"zone_id": "zone_name", ...}, server_default=func.now())
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -280,7 +280,7 @@ class PASystem(Base):
 
     # Settings
     auto_broadcast_on_alert = Column(Boolean, default=True, nullable=False)
-    broadcast_zones = Column(JSON, nullable=True)  # Default zones to broadcast to, server_default=func.now()), onupdate=func.now())
+    broadcast_zones = Column(JSON, nullable=True)  # Default zones to broadcast to, server_default=func.now())
 
     # Relationships
     security_system = relationship("SecuritySystem")

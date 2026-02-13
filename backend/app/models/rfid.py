@@ -111,7 +111,7 @@ class RFIDReader(Base):
 
     # Audit
     is_active = Column(Boolean, default=True, nullable=False), server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    )
 
     # Relationships
     tags = relationship("RFIDTag", back_populates="programmed_by_reader")
@@ -166,7 +166,7 @@ class RFIDTag(Base):
     deactivation_reason = Column(String(255))
 
     # Audit, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    )
 
     # Relationships
     item_copy = relationship("ItemCopy", foreign_keys=[item_barcode], primaryjoin="RFIDTag.item_barcode == ItemCopy.barcode")

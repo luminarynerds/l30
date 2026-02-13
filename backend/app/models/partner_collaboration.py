@@ -277,7 +277,7 @@ class ResourceSharingRequest(Base):
     completion_notes = Column(Text)
     satisfaction_rating = Column(Integer)  # 1-5 rating
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     requesting_partner = relationship(
@@ -460,7 +460,7 @@ class PartnerContactDirectory(Base):
     # Address
     address = Column(String(500))
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner")
@@ -591,7 +591,7 @@ class PartnershipAgreement(Base):
     # Notes
     notes = Column(Text)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     partner = relationship("OutreachPartner")
@@ -800,7 +800,7 @@ class ImpactMetric(Base):
 
     # Details
     notes = Column(Text)
-    data_source = Column(String(200)), server_default=func.now())
+    data_source = Column(String(200))
 
     # Relationships
     report = relationship("PartnerImpactReport", back_populates="metrics")
