@@ -213,7 +213,7 @@ class User(Base):
     )
     # For staff: which branch they primarily work at
     work_branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, nullable=True, index=True
     )
 
     # Timestamps
