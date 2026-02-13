@@ -16,6 +16,24 @@ import {
 } from '../../api/annual-reports-api'
 import { useAuth } from '../../contexts/AuthContext'
 
+// Type helper to safely access metric properties
+function getMetric(report: AnnualReport, key: string): number | undefined {
+  const value = report[key]
+  return typeof value === 'number' ? value : undefined
+}
+
+// Helper to safely get number from YoY Record
+function getYoYValue(record: Record<string, number | string | boolean | null | undefined>, key: string): number | undefined {
+  const value = record[key]
+  return typeof value === 'number' ? value : undefined
+}
+
+// Helper to safely get growth percentage
+function getGrowthPercent(record: Record<string, number | null>, key: string): number | undefined {
+  const value = record[key]
+  return typeof value === 'number' ? value : undefined
+}
+
 interface ReportDetailsModalProps {
   report: AnnualReport
   onClose: () => void
@@ -25,7 +43,6 @@ interface ReportDetailsModalProps {
 export default function ReportDetailsModal({
   report,
   onClose,
-  onRefresh,
 }: ReportDetailsModalProps): React.ReactElement {
   const { token } = useAuth()
   const [activeTab, setActiveTab] = useState<'overview' | 'statistics' | 'yoy' | 'validation'>(
@@ -216,32 +233,32 @@ export default function ReportDetailsModal({
                 <div className="grid grid-cols-2 gap-4">
                   <MetricCard
                     label="Total Checkouts"
-                    value={formatNumber(report.total_checkouts)}
+                    value={formatNumber(getMetric(report, 'total_checkouts'))}
                   />
                   <MetricCard
                     label="Total Patrons"
-                    value={formatNumber(report.total_registered_patrons)}
+                    value={formatNumber(getMetric(report, 'total_registered_patrons'))}
                   />
                   <MetricCard
                     label="Active Patrons"
-                    value={formatNumber(report.active_patrons)}
+                    value={formatNumber(getMetric(report, 'active_patrons'))}
                   />
                   <MetricCard
                     label="Programs Offered"
-                    value={formatNumber(report.total_programs_offered)}
+                    value={formatNumber(getMetric(report, 'total_programs_offered'))}
                   />
                   <MetricCard
                     label="Program Attendance"
-                    value={formatNumber(report.total_program_attendance)}
+                    value={formatNumber(getMetric(report, 'total_program_attendance'))}
                   />
-                  <MetricCard label="Library Visits" value={formatNumber(report.total_library_visits)} />
+                  <MetricCard label="Library Visits" value={formatNumber(getMetric(report, 'total_library_visits'))} />
                   <MetricCard
                     label="Items Owned"
-                    value={formatNumber(report.total_items_owned)}
+                    value={formatNumber(getMetric(report, 'total_items_owned'))}
                   />
                   <MetricCard
                     label="Items Added"
-                    value={formatNumber(report.items_added_during_year)}
+                    value={formatNumber(getMetric(report, 'items_added_during_year'))}
                   />
                 </div>
               </div>
@@ -252,19 +269,19 @@ export default function ReportDetailsModal({
                 <div className="grid grid-cols-2 gap-4">
                   <MetricCard
                     label="Total Revenue"
-                    value={formatCurrency(report.total_operating_revenue)}
+                    value={formatCurrency(getMetric(report, 'total_operating_revenue'))}
                   />
                   <MetricCard
                     label="Total Expenditure"
-                    value={formatCurrency(report.total_operating_expenditure)}
+                    value={formatCurrency(getMetric(report, 'total_operating_expenditure'))}
                   />
                   <MetricCard
                     label="Personnel Costs"
-                    value={formatCurrency(report.personnel_expenditure)}
+                    value={formatCurrency(getMetric(report, 'personnel_expenditure'))}
                   />
                   <MetricCard
                     label="Collection Costs"
-                    value={formatCurrency(report.collection_expenditure)}
+                    value={formatCurrency(getMetric(report, 'collection_expenditure'))}
                   />
                 </div>
               </div>
@@ -275,19 +292,22 @@ export default function ReportDetailsModal({
                 <div className="grid grid-cols-2 gap-4">
                   <MetricCard
                     label="Total Staff FTE"
-                    value={report.total_staff_fte ? report.total_staff_fte.toFixed(2) : 'N/A'}
+                    value={(() => {
+                      const fte = getMetric(report, 'total_staff_fte')
+                      return fte !== undefined ? fte.toFixed(2) : 'N/A'
+                    })()}
                   />
                   <MetricCard
                     label="Hours Open/Year"
-                    value={formatNumber(report.total_hours_open_per_year)}
+                    value={formatNumber(getMetric(report, 'total_hours_open_per_year'))}
                   />
                   <MetricCard
                     label="Building Sq Ft"
-                    value={formatNumber(report.building_square_footage)}
+                    value={formatNumber(getMetric(report, 'building_square_footage'))}
                   />
                   <MetricCard
                     label="Public Computers"
-                    value={formatNumber(report.public_computer_stations)}
+                    value={formatNumber(getMetric(report, 'public_computer_stations'))}
                   />
                 </div>
               </div>
@@ -311,27 +331,27 @@ export default function ReportDetailsModal({
                   <div className="grid grid-cols-2 gap-4">
                     <YoYCard
                       label="Checkout Growth"
-                      value={formatPercent(yoyData.growth_percent.checkouts)}
-                      current={yoyData.current_year.total_checkouts}
-                      prior={yoyData.prior_year.total_checkouts}
+                      value={formatPercent(getGrowthPercent(yoyData.growth_percent, 'checkouts'))}
+                      current={getYoYValue(yoyData.current_year, 'total_checkouts')}
+                      prior={getYoYValue(yoyData.prior_year, 'total_checkouts')}
                     />
                     <YoYCard
                       label="Patron Growth"
-                      value={formatPercent(yoyData.growth_percent.patrons)}
-                      current={yoyData.current_year.total_patrons}
-                      prior={yoyData.prior_year.total_patrons}
+                      value={formatPercent(getGrowthPercent(yoyData.growth_percent, 'patrons'))}
+                      current={getYoYValue(yoyData.current_year, 'total_patrons')}
+                      prior={getYoYValue(yoyData.prior_year, 'total_patrons')}
                     />
                     <YoYCard
                       label="Visit Growth"
-                      value={formatPercent(yoyData.growth_percent.visits)}
-                      current={yoyData.current_year.total_visits}
-                      prior={yoyData.prior_year.total_visits}
+                      value={formatPercent(getGrowthPercent(yoyData.growth_percent, 'visits'))}
+                      current={getYoYValue(yoyData.current_year, 'total_visits')}
+                      prior={getYoYValue(yoyData.prior_year, 'total_visits')}
                     />
                     <YoYCard
                       label="Program Growth"
-                      value={formatPercent(yoyData.growth_percent.programs)}
-                      current={yoyData.current_year.total_programs}
-                      prior={yoyData.prior_year.total_programs}
+                      value={formatPercent(getGrowthPercent(yoyData.growth_percent, 'programs'))}
+                      current={getYoYValue(yoyData.current_year, 'total_programs')}
+                      prior={getYoYValue(yoyData.prior_year, 'total_programs')}
                     />
                   </div>
                 </>

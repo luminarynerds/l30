@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { SendNotificationModal } from '../../../components/staff/SendNotificationModal'
+import SendNotificationModal from '../../../components/staff/SendNotificationModal'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -22,9 +22,8 @@ vi.mock('react-hot-toast', () => ({
 global.fetch = vi.fn()
 
 describe('SendNotificationModal', () => {
-  const mockPatronIds = [1, 2, 3]
   const mockOnClose = vi.fn()
-  const mockOnSuccess = vi.fn()
+  const mockOnSend = vi.fn()
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -43,11 +42,9 @@ describe('SendNotificationModal', () => {
   describe('Rendering', () => {
     it('renders notification modal', () => {
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -56,11 +53,9 @@ describe('SendNotificationModal', () => {
 
     it('displays template selection', () => {
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -69,11 +64,9 @@ describe('SendNotificationModal', () => {
 
     it('shows available templates', () => {
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -84,11 +77,9 @@ describe('SendNotificationModal', () => {
 
     it('displays recipient count', () => {
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -97,11 +88,9 @@ describe('SendNotificationModal', () => {
 
     it('does not render when isOpen is false', () => {
       const { container } = render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={false}
+        <SendNotificationModal isOpen={false}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -114,11 +103,9 @@ describe('SendNotificationModal', () => {
   describe('Template Selection', () => {
     it('requires template selection before sending', () => {
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -129,16 +116,14 @@ describe('SendNotificationModal', () => {
     it('enables send button when template is selected', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const sendButton = screen.getByRole('button', { name: /send/i })
       expect(sendButton).not.toBeDisabled()
@@ -147,16 +132,14 @@ describe('SendNotificationModal', () => {
     it('displays template preview', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       expect(screen.getByText(/template preview/i)).toBeInTheDocument()
     })
@@ -164,16 +147,14 @@ describe('SendNotificationModal', () => {
     it('shows template description', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       expect(screen.getByText(/notifies patrons about overdue items/i)).toBeInTheDocument()
     })
@@ -185,16 +166,14 @@ describe('SendNotificationModal', () => {
     it('allows customizing subject line', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const subjectInput = screen.getByDisplayValue(/overdue items/i)
       expect(subjectInput).toBeInTheDocument()
@@ -203,16 +182,14 @@ describe('SendNotificationModal', () => {
     it('allows customizing message body', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const bodyTextarea = screen.getByRole('textbox', { name: /message/i })
       expect(bodyTextarea).toBeInTheDocument()
@@ -221,16 +198,14 @@ describe('SendNotificationModal', () => {
     it('shows character count for message body', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       expect(screen.getByText(/character/i)).toBeInTheDocument()
     })
@@ -242,16 +217,14 @@ describe('SendNotificationModal', () => {
     it('sends notification with selected template', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const sendButton = screen.getByRole('button', { name: /send/i })
       await user.click(sendButton)
@@ -274,16 +247,14 @@ describe('SendNotificationModal', () => {
       )
 
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const sendButton = screen.getByRole('button', { name: /send/i })
       await user.click(sendButton)
@@ -296,16 +267,14 @@ describe('SendNotificationModal', () => {
       const mockToast = require('react-hot-toast').default
 
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const sendButton = screen.getByRole('button', { name: /send/i })
       await user.click(sendButton)
@@ -320,22 +289,20 @@ describe('SendNotificationModal', () => {
     it('calls onSuccess after sending', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const sendButton = screen.getByRole('button', { name: /send/i })
       await user.click(sendButton)
 
       await waitFor(() => {
-        expect(mockOnSuccess).toHaveBeenCalled()
+        expect(mockOnSend).toHaveBeenCalled()
       })
     })
   })
@@ -349,16 +316,14 @@ describe('SendNotificationModal', () => {
 
       const mockToast = require('react-hot-toast').default
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const sendButton = screen.getByRole('button', { name: /send/i })
       await user.click(sendButton)
@@ -380,18 +345,15 @@ describe('SendNotificationModal', () => {
         }),
       })
 
-      const mockToast = require('react-hot-toast').default
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const sendButton = screen.getByRole('button', { name: /send/i })
       await user.click(sendButton)
@@ -409,11 +371,9 @@ describe('SendNotificationModal', () => {
     it('closes modal when cancel button is clicked', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -426,11 +386,9 @@ describe('SendNotificationModal', () => {
     it('closes modal when X button is clicked', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -443,22 +401,20 @@ describe('SendNotificationModal', () => {
     it('closes modal after successful send', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const sendButton = screen.getByRole('button', { name: /send/i })
       await user.click(sendButton)
 
       await waitFor(() => {
-        expect(mockOnSuccess).toHaveBeenCalled()
+        expect(mockOnSend).toHaveBeenCalled()
       })
     })
   })
@@ -468,11 +424,9 @@ describe('SendNotificationModal', () => {
   describe('Accessibility (WCAG AA)', () => {
     it('has proper modal structure', () => {
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -483,11 +437,9 @@ describe('SendNotificationModal', () => {
 
     it('template select has label', () => {
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -497,11 +449,9 @@ describe('SendNotificationModal', () => {
 
     it('buttons have descriptive labels', () => {
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
@@ -512,16 +462,14 @@ describe('SendNotificationModal', () => {
     it('character count is announced', async () => {
       const user = userEvent.setup()
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const counter = screen.getByText(/character/)
       expect(counter).toHaveAttribute('aria-live', 'polite')
@@ -536,17 +484,15 @@ describe('SendNotificationModal', () => {
       const mockToast = require('react-hot-toast').default
 
       render(
-        <SendNotificationModal
-          patronIds={mockPatronIds}
-          isOpen={true}
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} onSend={mockOnSend}
         />
       )
 
       // Select template
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       // Send
       const sendButton = screen.getByRole('button', { name: /send/i })
@@ -555,7 +501,7 @@ describe('SendNotificationModal', () => {
       // Verify success
       await waitFor(() => {
         expect(mockToast.success).toHaveBeenCalled()
-        expect(mockOnSuccess).toHaveBeenCalled()
+        expect(mockOnSend).toHaveBeenCalled()
         expect(global.fetch).toHaveBeenCalled()
       })
     })

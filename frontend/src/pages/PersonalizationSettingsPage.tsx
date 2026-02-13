@@ -1,14 +1,9 @@
 import { useState } from 'react';
 import { usePreferences } from '../contexts/PreferencesContext';
-import { useFavoriteActions } from '../hooks/useFavoriteActions';
 import { useDashboardLayout } from '../hooks/useDashboardLayout';
-import { useNotificationPreferences } from '../hooks/useNotificationPreferences';
-import { useFocusTimer } from '../hooks/useFocusTimer';
+import { useFavoriteActions } from '../hooks/useFavoriteActions';
 
 export default function PersonalizationSettingsPage() {
-  const { preferences, updatePreferences } = usePreferences();
-  const { favorites, addFavorite, removeFavorite } = useFavoriteActions();
-  const { layout, addWidget, removeWidget } = useDashboardLayout();
   const [activeTab, setActiveTab] = useState('display');
   const [saved, setSaved] = useState(false);
 
@@ -76,7 +71,7 @@ export default function PersonalizationSettingsPage() {
   );
 }
 
-function DisplaySettings({ onSave }) {
+function DisplaySettings({ onSave }: { onSave: () => void }) {
   const { preferences, updatePreferences } = usePreferences();
 
   return (
@@ -125,8 +120,8 @@ function DisplaySettings({ onSave }) {
 
         <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
           <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4">Accessibility</h3>
-          {['dyslexia_font', 'reduced_motion', 'high_contrast', 'compact_mode'].map(option => {
-            const labels = {
+          {(['dyslexia_font', 'reduced_motion', 'high_contrast', 'compact_mode'] as const).map(option => {
+            const labels: Record<typeof option, string> = {
               dyslexia_font: 'Dyslexia-friendly font',
               reduced_motion: 'Reduce motion',
               high_contrast: 'High contrast mode',
@@ -153,7 +148,7 @@ function DisplaySettings({ onSave }) {
   );
 }
 
-function DashboardLayoutSettings({ onSave }) {
+function DashboardLayoutSettings({ onSave: _onSave }: { onSave: () => void }) {
   const { layout } = useDashboardLayout();
   return (
     <div className="space-y-6">
@@ -179,7 +174,7 @@ function DashboardLayoutSettings({ onSave }) {
   );
 }
 
-function FavoriteActionsSettings({ onSave }) {
+function FavoriteActionsSettings({ onSave }: { onSave: () => void }) {
   const { favorites, removeFavorite } = useFavoriteActions();
   return (
     <div className="space-y-6">
@@ -216,7 +211,7 @@ function FavoriteActionsSettings({ onSave }) {
   );
 }
 
-function KeyboardShortcutsSettings({ onSave }) {
+function KeyboardShortcutsSettings({ onSave }: { onSave: () => void }) {
   const { preferences, updatePreferences } = usePreferences();
   return (
     <div className="space-y-6">
@@ -254,7 +249,7 @@ function KeyboardShortcutsSettings({ onSave }) {
   );
 }
 
-function NotificationSettings({ onSave }) {
+function NotificationSettings({ onSave }: { onSave: () => void }) {
   const { preferences, updatePreferences } = usePreferences();
   return (
     <div className="space-y-6">
@@ -280,7 +275,7 @@ function NotificationSettings({ onSave }) {
             <select
               value={preferences.digest_frequency}
               onChange={async (e) => {
-                await updatePreferences({ digest_frequency: e.target.value });
+                await updatePreferences({ digest_frequency: e.target.value as 'daily' | 'weekly' | 'monthly' });
                 onSave();
               }}
               className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white"
@@ -301,7 +296,9 @@ function NotificationSettings({ onSave }) {
               type="time"
               value={preferences.quiet_hours_start || ''}
               onChange={async (e) => {
-                await updatePreferences({ quiet_hours_start: e.target.value || undefined });
+                await updatePreferences({
+                  ...(e.target.value && { quiet_hours_start: e.target.value }),
+                });
                 onSave();
               }}
               className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white"
@@ -313,7 +310,9 @@ function NotificationSettings({ onSave }) {
               type="time"
               value={preferences.quiet_hours_end || ''}
               onChange={async (e) => {
-                await updatePreferences({ quiet_hours_end: e.target.value || undefined });
+                await updatePreferences({
+                  ...(e.target.value && { quiet_hours_end: e.target.value }),
+                });
                 onSave();
               }}
               className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white"
@@ -325,7 +324,7 @@ function NotificationSettings({ onSave }) {
   );
 }
 
-function ProductivitySettings({ onSave }) {
+function ProductivitySettings({ onSave }: { onSave: () => void }) {
   const { preferences, updatePreferences } = usePreferences();
   return (
     <div className="space-y-6">
@@ -380,6 +379,7 @@ function ProductivitySettings({ onSave }) {
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
+                checked={preferences.enable_break_reminders}
                 onChange={async (e) => {
                   await updatePreferences({ enable_break_reminders: e.target.checked });
                   onSave();
@@ -395,7 +395,7 @@ function ProductivitySettings({ onSave }) {
   );
 }
 
-function WorkflowSettings({ onSave }) {
+function WorkflowSettings({ onSave }: { onSave: () => void }) {
   const { preferences, updatePreferences } = usePreferences();
   return (
     <div className="space-y-6">
@@ -405,7 +405,7 @@ function WorkflowSettings({ onSave }) {
           Default list view
         </label>
         <div className="flex gap-3">
-          {['grid', 'list', 'card'].map(view => (
+          {(['grid', 'list', 'card'] as const).map(view => (
             <button
               key={view}
               onClick={async () => {

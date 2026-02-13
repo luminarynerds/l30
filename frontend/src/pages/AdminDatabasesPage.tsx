@@ -71,8 +71,8 @@ export default function AdminDatabasesPage(): React.ReactElement {
     queryKey: ['database-subscriptions', statusFilter, categoryFilter],
     queryFn: () =>
       getSubscriptions({
-        status_filter: statusFilter || undefined,
-        category: categoryFilter || undefined,
+        ...(statusFilter ? { status_filter: statusFilter } : {}),
+        ...(categoryFilter ? { category: categoryFilter } : {}),
         include_inactive: true,
       }),
     enabled: activeTab === 'subscriptions',

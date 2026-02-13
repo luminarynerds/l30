@@ -318,7 +318,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       format(endDate, 'yyyy-MM-dd'),
     ],
     queryFn: async () => {
-      const res = await fetchApi(
+      const res = await fetchApi<Response>(
         `/financial/reports/revenue-summary?start_date=${format(
           startDate,
           'yyyy-MM-dd'
@@ -336,7 +336,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       format(endDate, 'yyyy-MM-dd'),
     ],
     queryFn: async () => {
-      const res = await fetchApi('/financial/reports/fine-trends?days=90')
+      const res = await fetchApi<Response>('/financial/reports/fine-trends?days=90')
       return res.json() as Promise<FineTrendsData>
     },
     staleTime: 5 * 60 * 1000,
@@ -349,7 +349,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       format(endDate, 'yyyy-MM-dd'),
     ],
     queryFn: async () => {
-      const res = await fetchApi(
+      const res = await fetchApi<Response>(
         `/financial/reports/payment-methods?start_date=${format(
           startDate,
           'yyyy-MM-dd'
@@ -363,7 +363,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const { data: outstandingBalances, isLoading: balancesLoading } = useQuery({
     queryKey: ['board-outstanding-balances'],
     queryFn: async () => {
-      const res = await fetchApi(
+      const res = await fetchApi<Response>(
         '/financial/reports/outstanding-balances?minimum_balance=0.01'
       )
       return res.json() as Promise<OutstandingBalancesData>
@@ -374,7 +374,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const { data: budgetVsActual, isLoading: budgetLoading } = useQuery({
     queryKey: ['board-budget-vs-actual'],
     queryFn: async () => {
-      const res = await fetchApi('/financial/reports/budget-vs-actual')
+      const res = await fetchApi<Response>('/financial/reports/budget-vs-actual')
       return res.json() as Promise<BudgetVsActualData>
     },
     staleTime: 5 * 60 * 1000,
@@ -383,7 +383,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const { data: funds, isLoading: fundsLoading } = useQuery({
     queryKey: ['board-funds'],
     queryFn: async () => {
-      const res = await fetchApi('/financial/board/funds')
+      const res = await fetchApi<Response>('/financial/board/funds')
       return res.json() as Promise<any>
     },
     staleTime: 10 * 60 * 1000,
@@ -392,7 +392,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const { data: acquisitionSpending, isLoading: acquisitionLoading } = useQuery({
     queryKey: ['board-acquisition-spending'],
     queryFn: async () => {
-      const res = await fetchApi(`/financial/board/acquisition-spending?year=${new Date().getFullYear()}`)
+      const res = await fetchApi<Response>(`/financial/board/acquisition-spending?year=${new Date().getFullYear()}`)
       return res.json() as Promise<any>
     },
     staleTime: 10 * 60 * 1000,
@@ -403,7 +403,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const handleExport = useCallback(
     async (reportType: string) => {
       try {
-        const response = await fetchApi(
+        const response = await fetchApi<Response>(
           `/financial/reports/export/${reportType}?format=csv&start_date=${format(
             startDate,
             'yyyy-MM-dd'

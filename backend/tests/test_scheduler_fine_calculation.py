@@ -38,7 +38,7 @@ class TestFineCalculationBasics:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that fine is created for checkout past due date"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         # Create checkout due 3 days ago
@@ -71,7 +71,7 @@ class TestFineCalculationBasics:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that returned checkouts don't get fined"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         # Create returned checkout
@@ -102,7 +102,7 @@ class TestFineCalculationBasics:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that items with future due dates don't get fined"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         # Create checkout due in 3 days
@@ -128,7 +128,7 @@ class TestFineCalculationBasics:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that overdue checkouts are marked with overdue status"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         checkout = Checkout(
@@ -159,7 +159,7 @@ class TestFineAccrual:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that fine amount = days_overdue * daily_rate"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         # Checkout due 7 days ago
@@ -187,7 +187,7 @@ class TestFineAccrual:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that existing fines are updated on subsequent job runs"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         checkout = Checkout(
@@ -235,7 +235,7 @@ class TestFineExemptions:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that children accounts use reading minutes instead of fines"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         # Create child user
         child = User(
@@ -284,7 +284,7 @@ class TestFineExemptions:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that fine-exempt users don't accrue fines"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         # Create fine-exempt user
         patron = User(
@@ -329,7 +329,7 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that job doesn't crash if user was deleted"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         # Create checkout with non-existent user
@@ -357,7 +357,7 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that job doesn't crash if item was deleted"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         checkout = Checkout(
@@ -383,7 +383,7 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that job logs summary metrics"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         for i in range(3):
@@ -410,7 +410,7 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that job continues if one checkout fails"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         # Create 2 checkouts
@@ -448,7 +448,7 @@ class TestIdempotency:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that running fine calculation twice doesn't create duplicate fines"""
-        from app.services.scheduler_service import calculate_daily_overdue_fines
+        from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
         checkout = Checkout(

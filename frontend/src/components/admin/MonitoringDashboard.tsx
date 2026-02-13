@@ -22,7 +22,6 @@ import {
   CardHeader,
   Container,
   Grid,
-  LinearProgress,
   Stack,
   Table,
   TableBody,
@@ -40,17 +39,16 @@ import {
   Alert,
   CircularProgress,
   Typography,
+  Tab,
   TabContext,
   TabList,
   TabPanel,
   Paper,
-  Divider,
 } from '@mui/material';
 import {
   CheckCircle,
   Warning,
   Error as ErrorIcon,
-  MoreVert,
   Refresh,
   Download,
 } from '@mui/icons-material';
@@ -65,7 +63,6 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  Cell,
 } from 'recharts';
 
 const SEVERITY_COLORS = {
@@ -705,7 +702,7 @@ export const MonitoringDashboard: React.FC = () => {
       {/* Tabs */}
       <Paper>
         <TabContext value={tabValue}>
-          <TabList onChange={(e, newValue) => setTabValue(newValue)}>
+          <TabList onChange={(_e: React.SyntheticEvent, newValue: string) => setTabValue(newValue)}>
             <Tab label="Privacy Alerts" value="1" />
             <Tab label="Moderation Queue" value="2" />
             <Tab label="System Health" value="3" />
@@ -738,7 +735,7 @@ export const MonitoringDashboard: React.FC = () => {
             rows={4}
             variant="outlined"
             value={acknowledgeNotes}
-            onChange={(e) => setAcknowledgeNotes(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAcknowledgeNotes(e.target.value)}
             sx={{ mt: 2 }}
           />
         </DialogContent>

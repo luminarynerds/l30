@@ -332,9 +332,9 @@ function CostEntriesTab({
     queryKey: ['admin-material-costs', categoryFilter, showInactive, searchQuery],
     queryFn: () =>
       getAdminMaterialCosts({
-        category_id: categoryFilter || undefined,
+        ...(categoryFilter ? { category_id: categoryFilter } : {}),
         is_active: showInactive ? undefined : true,
-        search: searchQuery || undefined,
+        ...(searchQuery ? { search: searchQuery } : {}),
       }),
   })
 

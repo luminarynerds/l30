@@ -1,6 +1,5 @@
 """
 Support Ticket Model
-from app.models.mixins import TimestampMixin
 Manages support tickets and escalations from guides and support requests
 """
 
@@ -62,6 +61,7 @@ class SupportTicket(Base):
 
     # Timestamps
     submitted_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     resolved_at = Column(DateTime(timezone=True), nullable=True)
 

@@ -28,7 +28,7 @@ describe('staff-search-utils', () => {
 
   it('ranks likely matches first', () => {
     const ranked = rankStaffSearchResults('maria', sampleResults)
-    expect(ranked[0].type).toBe('patron')
+    expect(ranked[0]!.type).toBe('patron')
   })
 
   it('returns a did-you-mean suggestion when confidence is not exact', () => {

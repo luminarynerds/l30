@@ -6,9 +6,9 @@
  */
 
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { StaffOperationsStatistics } from '../../../components/staff/StaffOperationsStatistics'
+import StaffOperationsStatistics from '../../../components/staff/StaffOperationsStatistics'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({

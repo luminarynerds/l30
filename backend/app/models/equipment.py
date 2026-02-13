@@ -161,6 +161,14 @@ class Equipment(Base):
     fine_per_day = Column(Numeric(10, 2), default=Decimal("5.00"), nullable=False)
     max_renewals = Column(Integer, default=1, nullable=False)
 
+    # Deposit requirements
+    deposit_required = Column(Boolean, default=False, nullable=False)
+    deposit_amount = Column(Numeric(10, 2), nullable=True)
+    deposit_refundable = Column(Boolean, default=True, nullable=False)
+
+    # Return instructions (patron-facing)
+    return_instructions = Column(Text, nullable=True)
+
     # Financial
     replacement_cost = Column(Numeric(10, 2), nullable=True)
     purchase_price = Column(Numeric(10, 2), nullable=True)
@@ -291,6 +299,15 @@ class EquipmentCheckout(Base):
     # Fine tracking
     fine_amount = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
     fine_paid = Column(Boolean, default=False, nullable=False)
+
+    # Deposit tracking
+    deposit_amount = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
+    deposit_collected = Column(Boolean, default=False, nullable=False)
+    deposit_collected_at = Column(DateTime(timezone=True), nullable=True)
+    deposit_refunded = Column(Boolean, default=False, nullable=False)
+    deposit_refunded_at = Column(DateTime(timezone=True), nullable=True)
+    deposit_refund_amount = Column(Numeric(10, 2), nullable=True)  # May differ if damage deducted
+    deposit_deduction_reason = Column(Text, nullable=True)  # Reason for partial/no refund
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

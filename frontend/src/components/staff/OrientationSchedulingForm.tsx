@@ -10,9 +10,39 @@ import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, Calendar, Clock, MapPin } from 'lucide-react';
 
+interface OrientationItem {
+  id: number
+  activity_title: string
+  description?: string
+  scheduled_time: string
+  duration_minutes: number
+  location?: string
+  facilitator_id?: number
+  status?: string
+  completed_at?: string
+}
+
+interface CreateOrientationData {
+  activity_title: string
+  description?: string
+  scheduled_time: string
+  duration_minutes: number
+  location?: string
+  facilitator_id?: number
+}
+
+interface ApiError {
+  response?: {
+    data?: {
+      detail?: string
+    }
+  }
+  message?: string
+}
+
 interface OrientationSchedulingFormProps {
   onboardingId: number;
-  items: any[];
+  items: OrientationItem[];
   onSuccess?: () => void;
 }
 
@@ -33,7 +63,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: any) =>
+    mutationFn: (data: CreateOrientationData) =>
       onboardingApi.createOrientationItem(onboardingId, data),
     onSuccess: () => {
       toast({
@@ -51,7 +81,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
       setShowNewForm(false);
       onSuccess?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast({
         title: 'Error',
         description: error.response?.data?.detail || 'Failed to schedule activity',
@@ -73,10 +103,10 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
 
     createMutation.mutate({
       activity_title: formData.activity_title,
-      description: formData.description || undefined,
+      ...(formData.description ? { description: formData.description } : {}),
       scheduled_time: formData.scheduled_time,
       duration_minutes: parseInt(formData.duration_minutes),
-      location: formData.location || undefined,
+      ...(formData.location ? { location: formData.location } : {}),
       facilitator_id: formData.facilitator_id ? parseInt(formData.facilitator_id) : undefined,
     });
   };

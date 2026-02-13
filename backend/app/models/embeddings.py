@@ -1,6 +1,5 @@
 """
 Vector Embedding Models for AI-Powered Semantic Search
-from app.models.mixins import TimestampMixin
 
 Supports:
 - Text embeddings with pgvector storage (real Vector columns)
@@ -34,7 +33,6 @@ from sqlalchemy.orm import relationship
 from pgvector.sqlalchemy import Vector
 
 from ..core.database import Base
-from app.core.datetime_utils import utc_now
 
 
 class EntityType(str, Enum):
@@ -113,6 +111,7 @@ class TextEmbedding(Base):
 
     __table_args__ = (
         UniqueConstraint("entity_type", "entity_id", "text_hash", name="unique_entity_embedding"),
+        # HNSW index for fast approximate nearest neighbor search (cosine distance)
         Index(
             "ix_text_embeddings_hnsw_cosine",
             embedding,
@@ -225,7 +224,7 @@ class HiddenGemScore(Base):
 
     # Recalculation tracking
     last_calculated_at = Column(DateTime(timezone=True), nullable=True)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     __table_args__ = (
         UniqueConstraint("entity_type", "entity_id", name="unique_gem_entity"),
@@ -278,7 +277,7 @@ class EmbeddingMetadata(Base):
     error_message = Column(Text, nullable=True)
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     @property
@@ -327,7 +326,8 @@ class SemanticSearchCache(Base):
     expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
     hit_count = Column(Integer, nullable=False, default=0)
 
-    # Timestamp, server_default=func.now())
+    # Timestamp
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
         UniqueConstraint("query_hash", "search_type", name="unique_search_query_cache"),
@@ -335,7 +335,7 @@ class SemanticSearchCache(Base):
 
     def is_expired(self) -> bool:
         """Check if cache entry has expired."""
-        return utc_now() > self.expires_at
+        return datetime.utcnow() > self.expires_at
 
     def to_dict(self):
         return {

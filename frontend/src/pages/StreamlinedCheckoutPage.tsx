@@ -343,7 +343,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   const handleUndoLastScan = async () => {
     if (checkedOutItems.length === 0) return;
 
-    const lastItem = checkedOutItems[checkedOutItems.length - 1];
+    const lastItem = checkedOutItems[checkedOutItems.length - 1]!;
 
     try {
       // Call API to return the checkout

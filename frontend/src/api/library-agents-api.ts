@@ -138,7 +138,7 @@ export async function getAgents(
     if (options?.department) params.set('department', options.department)
     if (options?.is_active !== undefined) params.set('is_active', String(options.is_active))
     const queryString = params.toString() ? `?${params.toString()}` : ''
-    return await fetchApi<LibraryAgent[]>(`/library-agents/${queryString}`, { token })
+    return await fetchApi<LibraryAgent[]>(`/library-agents/${queryString}`, ...(token ? { token } : {}))
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch agents')
@@ -149,7 +149,7 @@ export async function getAgents(
 
 export async function getAgent(agentId: number, token?: string): Promise<LibraryAgent> {
   try {
-    return await fetchApi<LibraryAgent>(`/library-agents/${agentId}`, { token })
+    return await fetchApi<LibraryAgent>(`/library-agents/${agentId}`, ...(token ? { token } : {}))
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch agent')
@@ -160,7 +160,7 @@ export async function getAgent(agentId: number, token?: string): Promise<Library
 
 export async function getAgentByName(agentName: string, token?: string): Promise<LibraryAgent> {
   try {
-    return await fetchApi<LibraryAgent>(`/library-agents/name/${encodeURIComponent(agentName)}`, { token })
+    return await fetchApi<LibraryAgent>(`/library-agents/name/${encodeURIComponent(agentName)}`, ...(token ? { token } : {}))
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch agent')
@@ -250,11 +250,11 @@ export async function chatWithAgent(
   try {
     return await fetchApi<AgentMessageResponse>(`/library-agents/${agentId}/chat`, {
       method: 'POST',
-      token,
+      ...(token ? { token } : {}),
       body: {
         message,
-        session_id: sessionId,
-        context,
+        ...(sessionId ? { session_id: sessionId } : {}),
+        ...(context ? { context } : {}),
       },
     })
   } catch (error) {
@@ -304,7 +304,7 @@ export async function searchKnowledgeBase(
     if (options?.category) params.set('category', options.category)
     if (options?.department) params.set('department', options.department)
     if (options?.limit) params.set('limit', String(options.limit))
-    return await fetchApi<KnowledgeBaseEntry[]>(`/library-agents/knowledge/search?${params}`, { token })
+    return await fetchApi<KnowledgeBaseEntry[]>(`/library-agents/knowledge/search?${params}`, ...(token ? { token } : {}))
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to search knowledge base')
@@ -369,7 +369,7 @@ export async function deleteKnowledgeBaseEntry(token: string, entryId: number): 
 
 export async function getAgentStats(token: string): Promise<AgentStats> {
   try {
-    return await fetchApi<AgentStats>('/library-agents/admin/stats', { token })
+    return await fetchApi<AgentStats>('/library-agents/admin/stats', ...(token ? { token } : {}))
   } catch (error) {
     // Return default stats if endpoint doesn't exist yet
     if (isApiError(error) && error.status === 404) {
@@ -399,7 +399,7 @@ export async function getAgentAnalytics(
     const params = new URLSearchParams()
     if (options?.days) params.set('days', String(options.days))
     const queryString = params.toString() ? `?${params.toString()}` : ''
-    return await fetchApi<AgentAnalytics>(`/library-agents/admin/${agentId}/analytics${queryString}`, { token })
+    return await fetchApi<AgentAnalytics>(`/library-agents/admin/${agentId}/analytics${queryString}`, ...(token ? { token } : {}))
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch agent analytics')
@@ -430,7 +430,7 @@ export async function getConversations(
     if (options?.start_date) params.set('start_date', options.start_date)
     if (options?.end_date) params.set('end_date', options.end_date)
     const queryString = params.toString() ? `?${params.toString()}` : ''
-    return await fetchApi<ConversationListResponse>(`/library-agents/admin/conversations${queryString}`, { token })
+    return await fetchApi<ConversationListResponse>(`/library-agents/admin/conversations${queryString}`, ...(token ? { token } : {}))
   } catch (error) {
     // Return empty list if endpoint doesn't exist yet
     if (isApiError(error) && error.status === 404) {
@@ -448,7 +448,7 @@ export async function getConversation(
   conversationId: number
 ): Promise<AgentConversation> {
   try {
-    return await fetchApi<AgentConversation>(`/library-agents/admin/conversations/${conversationId}`, { token })
+    return await fetchApi<AgentConversation>(`/library-agents/admin/conversations/${conversationId}`, ...(token ? { token } : {}))
   } catch (error) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch conversation')

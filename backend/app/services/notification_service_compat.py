@@ -5,7 +5,7 @@ All notification services have been consolidated into unified_notification_servi
 This module maintains backward compatibility by re-exporting with old names.
 """
 
-from .unified_notification_service import (
+from .notifications import (
     UnifiedNotificationService as NotificationService,
     NotificationFactory,
     NotificationType,

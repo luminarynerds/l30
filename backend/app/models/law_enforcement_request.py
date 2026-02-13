@@ -121,6 +121,7 @@ class LawEnforcementRequest(Base):
     # Request details
     request_type = Column(
         SQLEnum(RequestType),
+        nullable=False
     )
     date_received = Column(DateTime(timezone=True), nullable=False)
     date_due = Column(DateTime(timezone=True), nullable=True)  # Deadline for response
@@ -129,6 +130,7 @@ class LawEnforcementRequest(Base):
     patron_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,  # Nullable in case patron is deleted
     )
     patron_name_on_request = Column(String(200), nullable=True)  # Name as appears on request
     patron_identifiers = Column(Text, nullable=True)  # Other identifiers (address, card #, etc.)
@@ -148,6 +150,7 @@ class LawEnforcementRequest(Base):
     legal_reviewer_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     legal_review_date = Column(DateTime(timezone=True), nullable=True)
     legal_review_notes = Column(Text, nullable=True)
@@ -164,6 +167,7 @@ class LawEnforcementRequest(Base):
     responding_staff_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     response_method = Column(String(100), nullable=True)  # email, mail, in-person, etc.
     response_summary = Column(Text, nullable=True)
@@ -186,6 +190,7 @@ class LawEnforcementRequest(Base):
     created_by_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -238,6 +243,7 @@ class LawEnforcementAuditLog(Base):
     request_id = Column(
         Integer,
         ForeignKey("law_enforcement_requests.id", ondelete="CASCADE"),
+        nullable=False
     )
 
     # What action was taken
@@ -247,6 +253,7 @@ class LawEnforcementAuditLog(Base):
     performed_by_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
         index=True
     )
 
@@ -261,6 +268,8 @@ class LawEnforcementAuditLog(Base):
     # Timestamp (immutable - set once at creation)
     created_at = Column(
         DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False
     )
 
     # Relationships
@@ -295,6 +304,7 @@ class LawEnforcementChecklist(Base):
     request_id = Column(
         Integer,
         ForeignKey("law_enforcement_requests.id", ondelete="CASCADE"),
+        nullable=False
     )
 
     item_type = Column(SQLEnum(ChecklistItemType), nullable=False)
@@ -308,6 +318,7 @@ class LawEnforcementChecklist(Base):
     completed_by_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     completed_at = Column(DateTime(timezone=True), nullable=True)
     completion_notes = Column(Text, nullable=True)
@@ -368,6 +379,7 @@ class LawEnforcementResponseTemplate(Base):
     created_by_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
     )
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())

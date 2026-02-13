@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useMutation } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
   Users, Loader2, Search, Plus, Calendar, AlertTriangle,
   Building2, BarChart3, RefreshCw, CreditCard, DollarSign, Clock,
-  FileText, Download, ChevronDown, X, Mail, Bell, ClipboardList,
-  UserCheck, CheckCircle2, XCircle, AlertCircle, TrendingUp
+  FileText, Download, X, Mail, Bell, ClipboardList,
+  CheckCircle2, XCircle, AlertCircle, TrendingUp
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
@@ -21,31 +21,23 @@ import {
   getDepositsExportUrl,
   getInstitutionalCardsExportUrl,
   regenerateStatistics,
-  getPartnerActivityReport,
   getOverdueSummary,
   getDepositSummary,
-  getVisitCompletionAudit,
   getPartnerEngagementAudit,
   listNotificationTemplates,
   createNotificationTemplate,
   updateNotificationTemplate,
   deleteNotificationTemplate,
   setDefaultTemplate,
-  previewNotification,
   listNotificationLogs,
   getNotificationStats,
   PartnerStatus,
-  VisitStatus,
   BulkCheckoutStatus,
   DepositStatus,
   InstitutionalCardStatus,
   OutreachNotificationTemplate,
   NotificationType,
   NotificationChannel,
-  OverdueSummary,
-  DepositSummary,
-  PartnerEngagementAudit,
-  NotificationStats,
 } from "../api/staff-outreach-api"
 
 type TabId = "overview" | "partners" | "visits" | "checkouts" | "deposits" | "cards" | "templates" | "reports"
@@ -53,22 +45,19 @@ type TabId = "overview" | "partners" | "visits" | "checkouts" | "deposits" | "ca
 export default function StaffOutreachPage(): React.ReactElement {
   const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabId>("overview")
   const [searchQuery, setSearchQuery] = useState("")
 
   // Filter states
   const [partnerStatusFilter, setPartnerStatusFilter] = useState<PartnerStatus | "">("")
-  const [visitStatusFilter, setVisitStatusFilter] = useState<VisitStatus | "">("")
   const [checkoutStatusFilter, setCheckoutStatusFilter] = useState<BulkCheckoutStatus | "">("")
   const [depositStatusFilter, setDepositStatusFilter] = useState<DepositStatus | "">("")
-  const [cardStatusFilter, setCardStatusFilter] = useState<InstitutionalCardStatus | "">("")
+  const [cardStatusFilter] = useState<InstitutionalCardStatus | "">("")
 
   // Modal states
   const [showBulkActionModal, setShowBulkActionModal] = useState(false)
   const [showTemplateModal, setShowTemplateModal] = useState(false)
   const [showExportModal, setShowExportModal] = useState(false)
-  const [showPreviewModal, setShowPreviewModal] = useState(false)
   const [showReportModal, setShowReportModal] = useState(false)
 
   // Selection states
@@ -99,7 +88,6 @@ export default function StaffOutreachPage(): React.ReactElement {
   // Report date states
   const [reportStartDate, setReportStartDate] = useState("")
   const [reportEndDate, setReportEndDate] = useState("")
-  const [reportPartnerId, setReportPartnerId] = useState<number | null>(null)
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "PATRON")) {
@@ -133,13 +121,13 @@ export default function StaffOutreachPage(): React.ReactElement {
     enabled: !!token && activeTab === "templates",
   })
 
-  const { data: notificationStats, isLoading: notificationStatsLoading } = useQuery({
+  const { data: notificationStats } = useQuery({
     queryKey: ["outreach-notification-stats"],
     queryFn: () => getNotificationStats(),
     enabled: !!token && activeTab === "templates",
   })
 
-  const { data: notificationLogs, isLoading: logsLoading } = useQuery({
+  useQuery({
     queryKey: ["outreach-notification-logs"],
     queryFn: () => listNotificationLogs({ limit: 50 }),
     enabled: !!token && activeTab === "templates",
@@ -306,19 +294,27 @@ export default function StaffOutreachPage(): React.ReactElement {
     let url = ""
     switch (type) {
       case "partners":
-        url = getPartnersExportUrl({ status: partnerStatusFilter || undefined })
+        url = getPartnersExportUrl({
+          ...(partnerStatusFilter && { status: partnerStatusFilter })
+        })
         break
       case "visits":
-        url = getVisitsExportUrl({ status: visitStatusFilter || undefined })
+        url = getVisitsExportUrl({})
         break
       case "checkouts":
-        url = getBulkCheckoutsExportUrl({ status: checkoutStatusFilter || undefined })
+        url = getBulkCheckoutsExportUrl({
+          ...(checkoutStatusFilter && { status: checkoutStatusFilter })
+        })
         break
       case "deposits":
-        url = getDepositsExportUrl({ status: depositStatusFilter || undefined })
+        url = getDepositsExportUrl({
+          ...(depositStatusFilter && { status: depositStatusFilter })
+        })
         break
       case "cards":
-        url = getInstitutionalCardsExportUrl({ status: cardStatusFilter || undefined })
+        url = getInstitutionalCardsExportUrl({
+          ...(cardStatusFilter && { status: cardStatusFilter })
+        })
         break
     }
     if (url) {
@@ -344,40 +340,12 @@ export default function StaffOutreachPage(): React.ReactElement {
     { id: "overview", label: "Overview", icon: <BarChart3 className="w-4 h-4" /> },
     { id: "partners", label: "Partners", icon: <Building2 className="w-4 h-4" /> },
     { id: "visits", label: "Visits", icon: <Calendar className="w-4 h-4" /> },
-    { id: "checkouts", label: "Bulk Checkouts", icon: <ClipboardList className="w-4 h-4" />, badge: overdueSummary?.total_overdue_checkouts },
+    { id: "checkouts", label: "Bulk Checkouts", icon: <ClipboardList className="w-4 h-4" />, ...(overdueSummary?.total_overdue_checkouts && { badge: overdueSummary.total_overdue_checkouts }) },
     { id: "deposits", label: "Deposits", icon: <DollarSign className="w-4 h-4" /> },
     { id: "cards", label: "Inst. Cards", icon: <CreditCard className="w-4 h-4" /> },
     { id: "templates", label: "Notifications", icon: <Bell className="w-4 h-4" /> },
     { id: "reports", label: "Reports", icon: <FileText className="w-4 h-4" /> },
   ]
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "active":
-      case "completed":
-      case "returned":
-      case "held":
-      case "delivered":
-        return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-      case "pending":
-      case "scheduled":
-      case "confirmed":
-        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-      case "overdue":
-      case "suspended":
-      case "cancelled":
-      case "forfeited":
-      case "failed":
-        return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-      case "inactive":
-      case "partially_returned":
-      case "partially_applied":
-      case "expired":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
-      default:
-        return "bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300"
-    }
-  }
 
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
@@ -398,7 +366,7 @@ export default function StaffOutreachPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="outreach" />
+        <StaffSidebar activeTab="dashboard" />
         <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between flex-wrap gap-4">

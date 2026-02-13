@@ -90,7 +90,7 @@ export async function getRevenueSummary(
   if (endDate) params.append('end_date', endDate)
   params.append('use_cache', useCache.toString())
 
-  const response = await fetchApi(`/financial/reports/revenue-summary?${params}`, {
+  const response = await fetchApi<Response>(`/financial/reports/revenue-summary?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -118,7 +118,7 @@ export async function getFineTrends(
   params.append('days', days.toString())
   params.append('use_cache', useCache.toString())
 
-  const response = await fetchApi(`/financial/reports/fine-trends?${params}`, {
+  const response = await fetchApi<Response>(`/financial/reports/fine-trends?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -149,7 +149,7 @@ export async function getPaymentMethods(
   if (endDate) params.append('end_date', endDate)
   params.append('use_cache', useCache.toString())
 
-  const response = await fetchApi(`/financial/reports/payment-methods?${params}`, {
+  const response = await fetchApi<Response>(`/financial/reports/payment-methods?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -183,7 +183,7 @@ export async function getWaivedFines(
   params.append('limit', limit.toString())
   params.append('offset', offset.toString())
 
-  const response = await fetchApi(`/financial/reports/waived-fines?${params}`, {
+  const response = await fetchApi<Response>(`/financial/reports/waived-fines?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -214,7 +214,7 @@ export async function getOutstandingBalances(
   params.append('limit', limit.toString())
   params.append('offset', offset.toString())
 
-  const response = await fetchApi(`/financial/reports/outstanding-balances?${params}`, {
+  const response = await fetchApi<Response>(`/financial/reports/outstanding-balances?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -242,7 +242,7 @@ export async function getBudgetVsActual(
   if (year) params.append('year', year.toString())
   params.append('use_cache', useCache.toString())
 
-  const response = await fetchApi(`/financial/reports/budget-vs-actual?${params}`, {
+  const response = await fetchApi<Response>(`/financial/reports/budget-vs-actual?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -275,7 +275,7 @@ export async function exportReport(
   if (startDate) params.append('start_date', startDate)
   if (endDate) params.append('end_date', endDate)
 
-  const response = await fetchApi(
+  const response = await fetchApi<Response>(
     `/financial/reports/export/${reportType}?${params}`,
     {
       headers: { Authorization: `Bearer ${token}` },
@@ -400,7 +400,7 @@ export interface FinancialHealth {
 export async function getBoardDashboardSummary(
   token: string
 ): Promise<BoardDashboardSummary> {
-  const response = await fetchApi('/financial/board/dashboard-summary', {
+  const response = await fetchApi<Response>('/financial/board/dashboard-summary', {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -418,7 +418,7 @@ export async function getBoardDashboardSummary(
  * @returns Fund balances and allocations
  */
 export async function getBoardFunds(token: string): Promise<FundOverview> {
-  const response = await fetchApi('/financial/board/funds', {
+  const response = await fetchApi<Response>('/financial/board/funds', {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -443,7 +443,7 @@ export async function getAcquisitionSpending(
   const params = new URLSearchParams()
   if (year) params.append('year', year.toString())
 
-  const response = await fetchApi(`/financial/board/acquisition-spending?${params}`, {
+  const response = await fetchApi<Response>(`/financial/board/acquisition-spending?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -461,7 +461,7 @@ export async function getAcquisitionSpending(
  * @returns Financial health indicators
  */
 export async function getFinancialHealth(token: string): Promise<FinancialHealth> {
-  const response = await fetchApi('/financial/board/financial-health', {
+  const response = await fetchApi<Response>('/financial/board/financial-health', {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -506,7 +506,7 @@ export async function generateMonthlyReport(
   params.append('year', year.toString())
   params.append('month', month.toString())
 
-  const response = await fetchApi(`/financial/board/reports/monthly/generate?${params}`, {
+  const response = await fetchApi<Response>(`/financial/board/reports/monthly/generate?${params}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
   })
@@ -538,7 +538,7 @@ export async function listMonthlyReports(
   params.append('limit', limit.toString())
   params.append('offset', offset.toString())
 
-  const response = await fetchApi(`/financial/board/reports/monthly?${params}`, {
+  const response = await fetchApi<Response>(`/financial/board/reports/monthly?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
 
@@ -565,7 +565,7 @@ export async function downloadMonthlyReport(
   const params = new URLSearchParams()
   params.append('format', format)
 
-  const response = await fetchApi(
+  const response = await fetchApi<Response>(
     `/financial/board/reports/monthly/${reportId}/download?${params}`,
     {
       headers: { Authorization: `Bearer ${token}` },

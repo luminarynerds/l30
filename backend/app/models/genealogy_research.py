@@ -1,6 +1,5 @@
 """
 Genealogy Research Platform Models.
-from app.models.mixins import TimestampMixin
 
 Comprehensive models for a collaborative genealogy research platform:
 - Research projects with team collaboration and permissions
@@ -41,7 +40,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class ProjectRole(str, PyEnum, TimestampMixin):
+class ProjectRole(str, PyEnum):
     """Roles within a research project."""
     OWNER = "owner"
     ADMIN = "admin"
@@ -215,7 +214,9 @@ class GenealogyResearchProject(Base):
     document_count = Column(Integer, default=0)
     generation_count = Column(Integer, default=0)
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     owner = relationship("User", foreign_keys=[owner_id])
@@ -247,7 +248,9 @@ class ProjectCollaborator(Base):
     accepted_at = Column(DateTime(timezone=True), nullable=True)
     is_active = Column(Boolean, default=True)
 
-    # Timestamps, server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="collaborators")
@@ -318,7 +321,9 @@ class GenealogyPerson(Base):
     is_verified = Column(Boolean, default=False)
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="persons")
@@ -368,7 +373,8 @@ class FamilyRelationship(Base):
     confidence_level = Column(Integer, default=50)
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
@@ -433,7 +439,9 @@ class GenealogyDocument(Base):
     # Tags for organization
     tags = Column(Text, nullable=True)  # JSON array of tag strings
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="documents")
@@ -462,6 +470,8 @@ class PersonDocumentLink(Base):
     page_number = Column(Integer, nullable=True)
     excerpt = Column(Text, nullable=True)  # Relevant excerpt from the document
     notes = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
@@ -516,7 +526,8 @@ class TimelineEvent(Base):
     # Media
     media_url = Column(String(1000), nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
@@ -567,7 +578,9 @@ class ResearchNote(Base):
     # Tags
     tags = Column(Text, nullable=True)  # JSON array
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="research_notes")
@@ -614,7 +627,8 @@ class RecordLink(Base):
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     reviewer_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
     # Relationships
     project = relationship("GenealogyResearchProject")
@@ -666,7 +680,9 @@ class DNAProfile(Base):
     consent_date = Column(DateTime(timezone=True), nullable=True)
     consent_scope = Column(String(255), nullable=True)  # What was consented to
 
-    # Timestamps, server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
@@ -705,7 +721,8 @@ class DNAMatch(Base):
     status = Column(Enum(DNAMatchStatus), default=DNAMatchStatus.NEW, index=True)
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -752,7 +769,8 @@ class ResearchGuidanceSuggestion(Base):
     completed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
     # Relationships
     project = relationship("GenealogyResearchProject")
@@ -795,7 +813,8 @@ class ExternalRecordReference(Base):
     last_synced_at = Column(DateTime(timezone=True), nullable=True)
     sync_status = Column(String(50), default="manual")  # manual, auto_synced, outdated
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships

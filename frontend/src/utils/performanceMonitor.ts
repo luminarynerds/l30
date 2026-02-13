@@ -71,7 +71,7 @@ export class PerformanceMonitor {
       const observer = new PerformanceObserver((list) => {
         const entries = list.getEntries()
         if (entries.length > 0) {
-          const lastEntry = entries[entries.length - 1]
+          const lastEntry = entries[entries.length - 1]!
           this.metrics.lcp = Math.round(lastEntry.startTime)
         }
       })
@@ -102,7 +102,7 @@ export class PerformanceMonitor {
       const observer = new PerformanceObserver((list) => {
         const entries = list.getEntries()
         if (entries.length > 0) {
-          const firstEntry = entries[0]
+          const firstEntry = entries[0]!
           this.metrics.fid = Math.round((firstEntry as any).processingStart - firstEntry.startTime)
         }
       })

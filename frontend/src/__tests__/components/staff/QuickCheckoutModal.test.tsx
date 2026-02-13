@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QuickCheckoutModal } from '../../../components/staff/QuickCheckoutModal'
+import QuickCheckoutModal from '../../../components/staff/QuickCheckoutModal'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -32,25 +32,10 @@ describe('QuickCheckoutModal', () => {
     holds: 0,
   }
 
-  const mockItems = [
-    {
-      id: 1,
-      title: 'The Great Gatsby',
-      isbn: '978-0743273565',
-      barcode: '0001',
-      dueDate: '2026-03-03',
-    },
-    {
-      id: 2,
-      title: 'To Kill a Mockingbird',
-      isbn: '978-0061120084',
-      barcode: '0002',
-      dueDate: '2026-03-03',
-    },
-  ]
 
   const mockOnClose = vi.fn()
-  const mockOnSuccess = vi.fn()
+  const mockOnCheckoutComplete = vi.fn()
+  const mockToken = "test-token-123"
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -73,7 +58,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -85,7 +70,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -97,7 +82,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -109,7 +94,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={false}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -126,7 +111,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -148,7 +133,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -177,7 +162,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -202,7 +187,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -227,7 +212,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -256,7 +241,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -283,7 +268,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -312,7 +297,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -349,7 +334,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -371,7 +356,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -406,7 +391,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -440,7 +425,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -482,7 +467,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -515,7 +500,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -528,7 +513,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -544,7 +529,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -566,7 +551,7 @@ describe('QuickCheckoutModal', () => {
         <QuickCheckoutModal
           isOpen={true}
           onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
+          patron={null} token={mockToken} onCheckoutComplete={mockOnCheckoutComplete}
         />
       )
 
@@ -597,7 +582,7 @@ describe('QuickCheckoutModal', () => {
       // Verify success
       await waitFor(() => {
         expect(mockToast.success).toHaveBeenCalled()
-        expect(mockOnSuccess).toHaveBeenCalled()
+        expect(mockOnCheckoutComplete).toHaveBeenCalled()
       })
     })
   })

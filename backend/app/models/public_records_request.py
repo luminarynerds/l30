@@ -1,6 +1,5 @@
 """
 Public Records Request Models for handling FOIA and state open records requests.
-from app.models.mixins import TimestampMixin
 
 This module provides tracking for Freedom of Information Act (FOIA) requests,
 state public records requests, and media inquiries regarding library operations.
@@ -245,6 +244,8 @@ class PublicRecordsRequest(Base):
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
     assigned_to = relationship("User", foreign_keys=[assigned_to_id])
@@ -325,8 +326,12 @@ class PublicRecordsAuditLog(Base):
 
     ip_address = Column(String(45), nullable=True)
     user_agent = Column(String(500), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False
+    )
 
     # Relationships
     request = relationship("PublicRecordsRequest", back_populates="audit_logs")
@@ -374,7 +379,7 @@ class PublicRecordsRedaction(Base):
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
-    redacted_at = Column(DateTime(timezone=True))
+    redacted_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Review tracking
     reviewed_by_id = Column(

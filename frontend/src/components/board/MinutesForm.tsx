@@ -3,10 +3,23 @@ import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { MeetingMinutes, BoardMeeting } from './MinutesSection'
 
+interface MinutesFormData {
+  meeting_id: number | string
+  status: string
+  sections?: unknown[]
+  members_present?: string[]
+  members_absent?: string[]
+  members_excused?: string[]
+  guests_present?: string[]
+  notes?: string
+  quorum_met?: boolean
+  quorum_count?: string
+}
+
 interface MinutesFormProps {
   minutes?: MeetingMinutes | null
   meetings: BoardMeeting[]
-  onSubmit: (data: unknown) => Promise<void>
+  onSubmit: (data: MinutesFormData) => Promise<void>
   onCancel: () => void
   loading?: boolean
 }

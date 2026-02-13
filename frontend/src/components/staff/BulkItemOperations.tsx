@@ -145,7 +145,7 @@ export default function BulkItemOperations({
       const result = await bulkMarkLost(token, {
         checkout_ids: ids,
         lost_type: lostType,
-        notes: lostNotes || undefined,
+        ...(lostNotes ? { notes: lostNotes } : {}),
         send_notifications: sendNotifications,
       })
 
@@ -181,7 +181,7 @@ export default function BulkItemOperations({
     try {
       const result = await bulkWriteOffLostItems(token, {
         lost_record_ids: ids,
-        notes: writeOffNotes || undefined,
+        ...(writeOffNotes ? { notes: writeOffNotes } : {}),
       })
 
       const opResult: BulkOperationResult<BulkWriteOffResponse> = {

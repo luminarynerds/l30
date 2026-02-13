@@ -64,7 +64,7 @@ export function useBookmarks() {
               id,
               type,
               title,
-              description,
+              ...(description && { description }),
               savedAt: new Date().toISOString(),
             },
           ]

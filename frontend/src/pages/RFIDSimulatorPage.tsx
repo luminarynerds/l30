@@ -195,10 +195,9 @@ export default function RFIDSimulatorPage(): React.ReactElement {
     try {
       const result = await rfidSimulatorApi.simulateTagRead(token, {
         session_id: selectedSession,
-        tag_id: tagSimForm.tag_id || undefined,
+        ...(tagSimForm.tag_id ? { tag_id: tagSimForm.tag_id } : {}),
         signal_strength: tagSimForm.signal_strength,
-        found_at_location: tagSimForm.found_at_location || undefined
-      })
+        ...(tagSimForm.found_at_location ? { found_at_location: tagSimForm.found_at_location } : {}),})
       setScanResults(prev => [result, ...prev].slice(0, 50))
       toast.success(`Tag scanned: ${result.item_title || result.tag_id}`)
     } catch (_err) {
@@ -239,7 +238,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
     try {
       const result = await rfidSimulatorApi.simulateSecurityAlert(token, {
         reader_id: selectedReader,
-        tag_id: securityForm.tag_id || undefined,
+        ...(securityForm.tag_id ? { tag_id: securityForm.tag_id } : {}),
         use_registered_tag: securityForm.use_registered_tag
       })
       setSecurityAlerts(prev => [result, ...prev].slice(0, 50))
@@ -262,8 +261,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
       const result = await rfidSimulatorApi.simulateReaderStatus(token, {
         reader_id: statusForm.reader_id,
         status: statusForm.status,
-        error_message: statusForm.error_message || undefined
-      })
+        ...(statusForm.error_message ? { error_message: statusForm.error_message } : {}),})
       setStatusChanges(prev => [result, ...prev].slice(0, 50))
       toast.success(`Reader ${result.name}: ${result.previous_status} -> ${result.new_status}`)
       loadData()

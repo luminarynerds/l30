@@ -3,21 +3,16 @@ import { useAuth } from '../contexts/AuthContext'
 import {
   DollarSign,
   Download,
-  Filter,
-  Calendar,
   AlertCircle,
   CheckCircle,
   Clock,
-  TrendingUp,
   FileText,
   Loader2,
   Search,
-  ChevronDown,
   Eye,
   Save,
   X,
   Lock,
-  Zap,
   FileDown,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -40,7 +35,7 @@ interface PaymentModalState {
 }
 
 // Status badge styles
-const STATUS_STYLES: Record<BillingStatus | 'overdue', { bg: string; text: string; icon: React.ReactNode }> = {
+const STATUS_STYLES: Record<BillingStatus, { bg: string; text: string; icon: React.ReactNode }> = {
   PENDING: {
     bg: 'bg-yellow-100 dark:bg-yellow-900/30',
     text: 'text-yellow-700 dark:text-yellow-400',
@@ -66,23 +61,18 @@ const STATUS_STYLES: Record<BillingStatus | 'overdue', { bg: string; text: strin
     text: 'text-orange-700 dark:text-orange-400',
     icon: <AlertCircle className="w-4 h-4" />,
   },
-  WRITTEN_OFF: {
+  CANCELLED: {
     bg: 'bg-earth-100 dark:bg-earth-900/30',
     text: 'text-earth-700 dark:text-earth-400',
     icon: <CheckCircle className="w-4 h-4" />,
   },
 }
 
-const CONSORTIUM_OPTIONS = [
-  { id: null, name: 'All Consortiums' },
-  // These would be loaded from API
-]
-
 export default function TreasurerDashboardPage() {
   const { token, user } = useAuth()
   const [billingRecords, setBillingRecords] = useState<ConsortiumBilling[]>([])
   const [loading, setLoading] = useState(false)
-  const [financialSummary, setFinancialSummary] = useState<any>(null)
+  const [_financialSummary, setFinancialSummary] = useState<any>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [filters, setFilters] = useState<FilterOptions>({
     status: 'all',
@@ -124,24 +114,22 @@ export default function TreasurerDashboardPage() {
       try {
         setLoading(true)
 
-        // Parse dates for API
-        const fromDate = filters.dateFrom ? new Date(filters.dateFrom) : undefined
-        const toDate = filters.dateTo ? new Date(filters.dateTo) : undefined
-
-        // Get billing records
-        const records = await listBillingRecords(
-          token,
-          filters.consortiumId || undefined,
-          filters.status !== 'all' ? filters.status : undefined,
-          fromDate,
-          toDate,
-        )
+        // Get billing records - use consortiumId 1 as default
+        const consortiumId = filters.consortiumId ? parseInt(filters.consortiumId) : 1
+        const records = await listBillingRecords(consortiumId, {
+          ...(filters.status !== 'all' && { status: filters.status }),
+          ...(filters.dateFrom && { from_date: filters.dateFrom }),
+          ...(filters.dateTo && { to_date: filters.dateTo }),
+        })
 
         setBillingRecords(records)
 
         // Get financial summary if a specific period is selected
-        if (filters.consortiumId && fromDate && toDate) {
-          const summary = await getFinancialSummary(token, parseInt(filters.consortiumId), fromDate, toDate)
+        if (filters.dateFrom && filters.dateTo) {
+          const summary = await getFinancialSummary(consortiumId, {
+            from_date: filters.dateFrom,
+            to_date: filters.dateTo,
+          })
           setFinancialSummary(summary)
         }
       } catch (err) {
@@ -259,16 +247,12 @@ export default function TreasurerDashboardPage() {
       setPaymentModal({ isOpen: false, billingId: null, paymentReference: '', isProcessing: false })
 
       // Reload billing records
-      const fromDate = filters.dateFrom ? new Date(filters.dateFrom) : undefined
-      const toDate = filters.dateTo ? new Date(filters.dateTo) : undefined
-
-      const records = await listBillingRecords(
-        token,
-        filters.consortiumId || undefined,
-        filters.status !== 'all' ? filters.status : undefined,
-        fromDate,
-        toDate,
-      )
+      const consortiumId = filters.consortiumId ? parseInt(filters.consortiumId) : 1
+      const records = await listBillingRecords(consortiumId, {
+        ...(filters.status !== 'all' && { status: filters.status }),
+        ...(filters.dateFrom && { from_date: filters.dateFrom }),
+        ...(filters.dateTo && { to_date: filters.dateTo }),
+      })
 
       setBillingRecords(records)
     } catch (err) {
@@ -303,9 +287,7 @@ export default function TreasurerDashboardPage() {
     const searchLower = searchTerm.toLowerCase()
     return (
       record.invoice_number?.toLowerCase().includes(searchLower) ||
-      record.description?.toLowerCase().includes(searchLower) ||
-      record.billing_member?.library_system.name.toLowerCase().includes(searchLower) ||
-      record.billed_member?.library_system.name.toLowerCase().includes(searchLower)
+      record.description?.toLowerCase().includes(searchLower)
     )
   })
 
@@ -539,10 +521,10 @@ export default function TreasurerDashboardPage() {
                         <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
                           <div>
                             <p className="font-medium">
-                              {record.billed_member?.library_system.name || 'Unknown'}
+                              Member #{record.billed_member_id}
                             </p>
                             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                              Billed by {record.billing_member?.library_system.name || 'Unknown'}
+                              Billed by Member #{record.billing_member_id}
                             </p>
                           </div>
                         </td>

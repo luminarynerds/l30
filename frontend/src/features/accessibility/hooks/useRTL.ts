@@ -28,7 +28,7 @@ type RTLLanguage = typeof RTL_LANGUAGES[number];
  * Check if a language code is RTL
  */
 export function isRTLLanguage(language: string): boolean {
-  const langCode = language.split('-')[0].toLowerCase();
+  const langCode = (language.split('-')[0] || '').toLowerCase();
   return RTL_LANGUAGES.includes(langCode as RTLLanguage);
 }
 

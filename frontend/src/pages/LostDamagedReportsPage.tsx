@@ -11,7 +11,7 @@ import { fetchAllLostDamagedReports } from "../api/reports-api"
 import type {
   FinancialSummary,
   ChargesByType,
-  InventorySummary as LostDamagedInventorySummary,
+  InventorySummary,
   LostByCategory,
   LostByLocation,
   MonthlyTrend,
@@ -24,8 +24,6 @@ import {
 } from "recharts"
 import {
   AccessibleChartWrapper,
-  formatCurrency as formatCurrencyAccessible,
-  formatDateValue,
 } from "../components/charts/AccessibleChartWrapper"
 import { useLostDamagedColors, useChartColors, useChartTooltipStyle } from "../hooks/useChartColors"
 
@@ -37,7 +35,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
   const tooltipStyle = useChartTooltipStyle()
   const [financialSummary, setFinancialSummary] = useState<FinancialSummary | null>(null)
   const [chargesByType, setChargesByType] = useState<ChargesByType | null>(null)
-  const [inventorySummary, setInventorySummary] = useState<LostDamagedInventorySummary | null>(null)
+  const [inventorySummary, setInventorySummary] = useState<InventorySummary | null>(null)
   const [lostByCategory, setLostByCategory] = useState<LostByCategory[]>([])
   const [lostByLocation, setLostByLocation] = useState<LostByLocation[]>([])
   const [monthlyTrend, setMonthlyTrend] = useState<MonthlyTrend[]>([])
@@ -77,15 +75,15 @@ export default function LostDamagedReportsPage(): React.ReactElement {
   }, [isAuthenticated, token, fetchData])
 
   const formatMoney = (amount: number) => `$${amount.toFixed(2)}`
-  const formatDate = (dateStr: string) => new Date(dateStr).toLocaleDateString()
 
   const exportToCSV = (data: unknown[], filename: string) => {
     if (data.length === 0) {
       toast.error("No data to export")
       return
     }
-    const headers = Object.keys(data[0] as object).join(",")
-    const rows = data.map(row => Object.values(row as object).join(",")).join("\n")
+    const firstRow = data[0] as Record<string, unknown>
+    const headers = Object.keys(firstRow).join(",")
+    const rows = data.map(row => Object.values(row as Record<string, unknown>).join(",")).join("\n")
     const csv = `${headers}\n${rows}`
     const blob = new Blob([csv], { type: "text/csv" })
     const url = URL.createObjectURL(blob)
@@ -331,7 +329,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                       cx="50%"
                       cy="50%"
                       labelLine={false}
-                      label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                      label={({ name, percent }) => `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`}
                       outerRadius={80}
                       fill={chartColors.primary[0]}
                       dataKey="value"
@@ -340,7 +338,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value: number) => formatMoney(value)} contentStyle={tooltipStyle} />
+                    <Tooltip formatter={(value) => formatMoney(Number(value))} contentStyle={tooltipStyle} />
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>
@@ -403,7 +401,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             <AccessibleChartWrapper
               title="Lost Items by Category"
               description="Count and total value of lost items grouped by item type"
-              data={lostByCategory}
+              data={lostByCategory as unknown as Record<string, unknown>[]}
               columns={[
                 { key: "item_type", label: "Category" },
                 { key: "count", label: "Count" },
@@ -417,8 +415,8 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                   <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
                   <XAxis dataKey="item_type" stroke={chartColors.axis} />
                   <YAxis stroke={chartColors.axis} />
-                  <Tooltip formatter={(value: number, name: string) => {
-                    if (name === "Total Value") return formatMoney(value)
+                  <Tooltip formatter={(value, name) => {
+                    if (name === "Total Value") return formatMoney(Number(value))
                     return value
                   }} contentStyle={tooltipStyle} />
                   <Legend />
@@ -450,8 +448,8 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                   <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
                   <XAxis dataKey="location" stroke={chartColors.axis} />
                   <YAxis stroke={chartColors.axis} />
-                  <Tooltip formatter={(value: number, name: string) => {
-                    if (name === "total_value") return formatMoney(value)
+                  <Tooltip formatter={(value, name) => {
+                    if (name === "total_value") return formatMoney(Number(value))
                     return value
                   }} contentStyle={tooltipStyle} />
                   <Legend />
@@ -481,7 +479,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             <AccessibleChartWrapper
               title="Monthly Trends"
               description="Monthly trends showing lost items, damaged items, charges, and net revenue over time"
-              data={monthlyTrend}
+              data={monthlyTrend as unknown as Record<string, unknown>[]}
               columns={[
                 { key: "period", label: "Period" },
                 { key: "lost_count", label: "Lost Items" },
@@ -497,9 +495,9 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                   <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
                   <XAxis dataKey="period" stroke={chartColors.axis} />
                   <YAxis stroke={chartColors.axis} />
-                  <Tooltip formatter={(value: number, name: string) => {
+                  <Tooltip formatter={(value, name) => {
                     if (name === "Charges" || name === "Net Revenue") {
-                      return formatMoney(value)
+                      return formatMoney(Number(value))
                     }
                     return value
                   }} contentStyle={tooltipStyle} />

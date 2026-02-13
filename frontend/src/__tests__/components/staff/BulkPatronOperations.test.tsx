@@ -7,7 +7,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { BulkPatronOperations } from '../../../components/staff/BulkPatronOperations'
+import BulkPatronOperations from '../../../components/staff/BulkPatronOperations'
+import { createMockPatron, createMockToken } from '../../helpers/testHelpers'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -23,28 +24,19 @@ global.fetch = vi.fn()
 
 describe('BulkPatronOperations', () => {
   const mockPatrons = [
-    {
-      id: 1,
-      name: 'John Smith',
-      email: 'john@example.com',
-      status: 'active',
-    },
-    {
-      id: 2,
-      name: 'Jane Doe',
-      email: 'jane@example.com',
-      status: 'active',
-    },
-    {
-      id: 3,
-      name: 'Bob Johnson',
-      email: 'bob@example.com',
-      status: 'inactive',
-    },
+    createMockPatron({ id: 1, first_name: 'John', last_name: 'Smith', email: 'john@example.com' }),
+    createMockPatron({ id: 2, first_name: 'Jane', last_name: 'Doe', email: 'jane@example.com' }),
+    createMockPatron({ id: 3, first_name: 'Bob', last_name: 'Johnson', email: 'bob@example.com', is_active: false }),
   ]
 
-  const mockOnClose = vi.fn()
-  const mockOnSuccess = vi.fn()
+  const mockOnOperationComplete = vi.fn()
+  const mockToken = createMockToken()
+  const defaultProps = {
+    patrons: mockPatrons,
+    allPatronIds: [1, 2, 3],
+    token: mockToken,
+    onOperationComplete: mockOnOperationComplete,
+  }
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -63,11 +55,7 @@ describe('BulkPatronOperations', () => {
   describe('Rendering', () => {
     it('renders bulk operations panel', () => {
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       expect(screen.getByText(/bulk patron operations/i)).toBeInTheDocument()
@@ -75,26 +63,18 @@ describe('BulkPatronOperations', () => {
 
     it('displays patron list', () => {
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       mockPatrons.forEach((patron) => {
-        expect(screen.getByText(patron.name)).toBeInTheDocument()
+        expect(screen.getByText(`${patron.first_name} ${patron.last_name}`)).toBeInTheDocument()
         expect(screen.getByText(patron.email)).toBeInTheDocument()
       })
     })
 
     it('shows operation selection buttons', () => {
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       expect(screen.getByRole('button', { name: /send email/i })).toBeInTheDocument()
@@ -108,11 +88,7 @@ describe('BulkPatronOperations', () => {
   describe('Selection', () => {
     it('has select all checkbox', () => {
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -122,11 +98,7 @@ describe('BulkPatronOperations', () => {
     it('selects all patrons when select all is clicked', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -141,11 +113,7 @@ describe('BulkPatronOperations', () => {
     it('selects individual patron', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const checkbox = screen.getByRole('checkbox', { name: /john smith/i })
@@ -157,11 +125,7 @@ describe('BulkPatronOperations', () => {
     it('updates selection count', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const checkbox = screen.getByRole('checkbox', { name: /john smith/i })
@@ -177,11 +141,7 @@ describe('BulkPatronOperations', () => {
     it('shows email template selection', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       // Select patrons
@@ -198,11 +158,7 @@ describe('BulkPatronOperations', () => {
     it('requires template selection before sending', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -218,11 +174,7 @@ describe('BulkPatronOperations', () => {
     it('sends email after template selection', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       // Select all patrons
@@ -235,7 +187,7 @@ describe('BulkPatronOperations', () => {
 
       // Select template
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       // Confirm
       const confirmBtn = screen.getByRole('button', { name: /send|confirm/i })
@@ -251,11 +203,7 @@ describe('BulkPatronOperations', () => {
     it('shows tag input field', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -270,11 +218,7 @@ describe('BulkPatronOperations', () => {
     it('adds tags to selected patrons', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -304,11 +248,7 @@ describe('BulkPatronOperations', () => {
     it('shows status selection', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -323,11 +263,7 @@ describe('BulkPatronOperations', () => {
     it('updates patron status', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -337,7 +273,7 @@ describe('BulkPatronOperations', () => {
       await user.click(updateStatusBtn)
 
       const statusSelect = screen.getByRole('combobox', { name: /new status/i })
-      await user.selectOption(statusSelect, 'suspended')
+      await user.selectOptions(statusSelect, 'suspended')
 
       const confirmBtn = screen.getByRole('button', { name: /confirm/i })
       await user.click(confirmBtn)
@@ -357,11 +293,7 @@ describe('BulkPatronOperations', () => {
 
       const { default: mockToast } = await import('react-hot-toast')
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -371,7 +303,7 @@ describe('BulkPatronOperations', () => {
       await user.click(sendEmailBtn)
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const confirmBtn = screen.getByRole('button', { name: /send|confirm/i })
       await user.click(confirmBtn)
@@ -393,13 +325,8 @@ describe('BulkPatronOperations', () => {
         }),
       })
 
-      const { default: mockToast } = await import('react-hot-toast')
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -409,7 +336,7 @@ describe('BulkPatronOperations', () => {
       await user.click(sendEmailBtn)
 
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const confirmBtn = screen.getByRole('button', { name: /send|confirm/i })
       await user.click(confirmBtn)
@@ -426,11 +353,7 @@ describe('BulkPatronOperations', () => {
   describe('Accessibility (WCAG AA)', () => {
     it('has proper heading hierarchy', () => {
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument()
@@ -438,11 +361,7 @@ describe('BulkPatronOperations', () => {
 
     it('checkboxes have labels', () => {
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -452,11 +371,7 @@ describe('BulkPatronOperations', () => {
     it('selection count is announced', async () => {
       const user = userEvent.setup()
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const selectAll = screen.getByRole('checkbox', { name: /select all/i })
@@ -468,11 +383,7 @@ describe('BulkPatronOperations', () => {
 
     it('buttons have descriptive labels', () => {
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       const buttons = screen.getAllByRole('button')
@@ -490,11 +401,7 @@ describe('BulkPatronOperations', () => {
       const { default: mockToast } = await import('react-hot-toast')
 
       render(
-        <BulkPatronOperations
-          patrons={mockPatrons}
-          onClose={mockOnClose}
-          onSuccess={mockOnSuccess}
-        />
+        <BulkPatronOperations {...defaultProps} />
       )
 
       // Select patrons
@@ -507,7 +414,7 @@ describe('BulkPatronOperations', () => {
 
       // Select template
       const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOption(templateSelect, 'overdue-reminder')
+      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       // Confirm
       const confirmBtn = screen.getByRole('button', { name: /send|confirm/i })
@@ -516,7 +423,7 @@ describe('BulkPatronOperations', () => {
       // Verify success
       await waitFor(() => {
         expect(mockToast.success).toHaveBeenCalled()
-        expect(mockOnSuccess).toHaveBeenCalled()
+        expect(mockOnOperationComplete).toHaveBeenCalled()
       })
     })
   })

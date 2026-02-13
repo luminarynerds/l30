@@ -26,7 +26,7 @@ export const usePanicAlertServiceWorker = () => {
         // Request periodic sync for pending alerts if supported
         if ('periodicSync' in registration) {
           try {
-            await registration.periodicSync.register('sync-panic-alerts', {
+            await (registration as any).periodicSync.register('sync-panic-alerts', {
               minInterval: 24 * 60 * 60 * 1000, // 24 hours
             })
           } catch (error) {
