@@ -4,25 +4,16 @@ import {
   MessageSquare,
   Calendar,
   Clock,
-  Send,
   CheckCircle,
   AlertCircle,
   Loader2,
   ChevronLeft,
-  User,
-  Mail,
-  Phone,
-  Building,
-  FileText,
   Info,
 } from 'lucide-react'
-import toast from 'react-hot-toast'
 import api from '../../api/api'
 import {
   getMeetingCommentPeriods,
-  submitPublicComment,
   type CommentPeriod,
-  type PublicCommentSubmit,
 } from '../../api/board-public-comments-api'
 
 interface BoardMeeting {
@@ -40,12 +31,6 @@ interface BoardMeeting {
   public_comment_enabled: boolean
 }
 
-interface AgendaItem {
-  id: number
-  title: string
-  item_number: string
-}
-
 const meetingTypeLabels: Record<string, string> = {
   regular: 'Regular Meeting',
   special: 'Special Meeting',
@@ -59,23 +44,10 @@ export default function PublicCommentsPage() {
   const { meetingId } = useParams()
   const [meeting, setMeeting] = useState<BoardMeeting | null>(null)
   const [commentPeriods, setCommentPeriods] = useState<CommentPeriod[]>([])
-  const [agendaItems, setAgendaItems] = useState<AgendaItem[]>([])
   const [loading, setLoading] = useState(true)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  // Form state
-  const [formData, setFormData] = useState<PublicCommentSubmit>({
-    commenter_name: '',
-    commenter_email: '',
-    commenter_phone: '',
-    organization: '',
-    is_resident: true,
-    subject: '',
-    comment_text: '',
-    agenda_item_id: undefined,
-  })
+  // Note: submitted state is currently unreachable since form is disabled
+  const [submitted] = useState(false)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -87,9 +59,9 @@ export default function PublicCommentsPage() {
 
       try {
         // Fetch meeting details
-        const meetingsData = await api.get('/api/v1/board/meetings?limit=100')
+        const meetingsData = await api.get('/api/v1/board/meetings?limit=100') as { meetings?: BoardMeeting[] } | BoardMeeting[]
         const meetings = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || [])
-        const found = meetings.find((m: BoardMeeting) => m.id === parseInt(meetingId))
+        const found = meetings.find((m) => m.id === parseInt(meetingId))
 
         if (!found) {
           setError('Meeting not found')
@@ -103,10 +75,9 @@ export default function PublicCommentsPage() {
         const periods = await getMeetingCommentPeriods(parseInt(meetingId), true)
         setCommentPeriods(periods)
 
-        // Fetch agenda items
+        // Fetch agenda items (currently unused but may be needed later)
         try {
-          const agendaData = await api.get(`/api/v1/board/meetings/${meetingId}/agenda`)
-          setAgendaItems(Array.isArray(agendaData) ? agendaData : (agendaData.items || []))
+          await api.get(`/api/v1/board/meetings/${meetingId}/agenda`)
         } catch {
           // Agenda items may not be available
         }
@@ -140,82 +111,6 @@ export default function PublicCommentsPage() {
     })
   }
 
-  const isCommentPeriodOpen = () => {
-    if (commentPeriods.length === 0) return true // Allow if no periods configured
-    const now = new Date()
-    return commentPeriods.some((period) => {
-      const opens = new Date(period.opens_at)
-      const closes = new Date(period.closes_at)
-      return period.is_active && period.allow_written && now >= opens && now <= closes
-    })
-  }
-
-  const getOpenPeriod = () => {
-    const now = new Date()
-    return commentPeriods.find((period) => {
-      const opens = new Date(period.opens_at)
-      const closes = new Date(period.closes_at)
-      return period.is_active && period.allow_written && now >= opens && now <= closes
-    })
-  }
-
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value, type } = e.target
-    if (type === 'checkbox') {
-      const checked = (e.target as HTMLInputElement).checked
-      setFormData((prev) => ({ ...prev, [name]: checked }))
-    } else if (name === 'agenda_item_id') {
-      setFormData((prev) => ({ ...prev, [name]: value ? parseInt(value) : undefined }))
-    } else {
-      setFormData((prev) => ({ ...prev, [name]: value }))
-    }
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (!meetingId) return
-
-    // Validation
-    if (!formData.commenter_name.trim()) {
-      toast.error('Please enter your name')
-      return
-    }
-
-    if (!formData.comment_text.trim()) {
-      toast.error('Please enter your comment')
-      return
-    }
-
-    const openPeriod = getOpenPeriod()
-    if (openPeriod?.max_comment_length && formData.comment_text.length > openPeriod.max_comment_length) {
-      toast.error(`Comment exceeds maximum length of ${openPeriod.max_comment_length} characters`)
-      return
-    }
-
-    setSubmitting(true)
-    try {
-      await submitPublicComment(parseInt(meetingId), {
-        ...formData,
-        commenter_name: formData.commenter_name.trim(),
-        commenter_email: formData.commenter_email?.trim() || undefined,
-        commenter_phone: formData.commenter_phone?.trim() || undefined,
-        organization: formData.organization?.trim() || undefined,
-        subject: formData.subject?.trim() || undefined,
-        comment_text: formData.comment_text.trim(),
-      })
-
-      setSubmitted(true)
-      toast.success('Your comment has been submitted successfully')
-    } catch (err: unknown) {
-      const error = err as { message?: string }
-      toast.error(error.message || 'Failed to submit comment. Please try again.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
 
   if (loading) {
     return (
@@ -283,10 +178,6 @@ export default function PublicCommentsPage() {
       </div>
     )
   }
-
-  // Form is temporarily disabled to prevent spam
-  const _canSubmit = isCommentPeriodOpen() && meeting.public_comment_enabled !== false && !meeting.is_cancelled
-  const _openPeriod = getOpenPeriod()
 
   return (
     <div className="container mx-auto py-8 px-4">
@@ -360,7 +251,6 @@ export default function PublicCommentsPage() {
                   const closes = new Date(period.closes_at)
                   const isOpen = period.is_active && now >= opens && now <= closes
                   const isPast = now > closes
-                  const isFuture = now < opens
 
                   return (
                     <div

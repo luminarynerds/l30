@@ -9,20 +9,13 @@
  * - View workload statistics
  */
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
   Calendar,
-  Clock,
-  Users,
-  BarChart3,
   FileText,
-  BookOpen,
   Loader,
-  Plus,
-  CheckCircle,
-  AlertCircle,
 } from 'lucide-react'
 import { format } from 'date-fns'
 
@@ -40,19 +33,8 @@ import {
 } from '@/components/ui/select'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
-import { useAuth } from '../contexts/AuthContext'
 
 export function StaffTechBookingPage() {
-  const { user } = useAuth()
-  const queryClient = useQueryClient()
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
 
   // Fetch staff expertise
@@ -83,7 +65,8 @@ export function StaffTechBookingPage() {
         </div>
 
         {/* Expertise Registration Card */}
-        <ExpertiseCard staffExpertise={staffExpertise} />
+        {staffExpertise !== undefined && <ExpertiseCard staffExpertise={staffExpertise} />}
+        {staffExpertise === undefined && <ExpertiseCard />}
 
         {/* Main Tabs */}
         <Tabs defaultValue="schedule" className="w-full mt-6">
@@ -159,23 +142,10 @@ export function StaffTechBookingPage() {
 function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.TechAssistanceStaff }) {
   const queryClient = useQueryClient()
   const [isEditing, setIsEditing] = useState(false)
-  const [topics, setTopics] = useState<string[]>(staffExpertise?.expertise_topics || [])
+  const [topics] = useState<string[]>(staffExpertise?.expertise_topics || [])
   const [maxSessions, setMaxSessions] = useState(staffExpertise?.max_concurrent_sessions || 3)
   const [bio, setBio] = useState(staffExpertise?.bio || '')
-  const [isCoordinator, setIsCoordinator] = useState(staffExpertise?.is_volunteer_coordinator || false)
-
-  const { data: availableTopics = [] } = useQuery({
-    queryKey: ['tech-topics'],
-    queryFn: () => {
-      // This would need to fetch from API if not already available
-      return Promise.resolve([
-        { value: 'email', name: 'Email' },
-        { value: 'smartphone', name: 'Smartphone' },
-        { value: 'resume_building', name: 'Resume Building' },
-        // ... etc
-      ])
-    },
-  })
+  const [isCoordinator] = useState(staffExpertise?.is_volunteer_coordinator || false)
 
   const updateMutation = useMutation({
     mutationFn: (data: Partial<techBookingAPI.TechAssistanceStaff>) => {
@@ -203,7 +173,7 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
     updateMutation.mutate({
       expertise_topics: topics,
       max_concurrent_sessions: maxSessions,
-      bio: bio || undefined,
+      ...(bio && { bio }),
       is_volunteer_coordinator: isCoordinator,
     })
   }
