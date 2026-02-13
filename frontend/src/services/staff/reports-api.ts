@@ -1,7 +1,14 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
-import type { Checkout, Hold } from '../circulation-api'
-import type { CatalogItem } from '../catalog-api'
-import type { EnhancedDashboardStats } from './patron-api'
+import type { EnhancedDashboardStats, StaffDashboardStats, ActivityItem } from './patron-api'
+import type {
+  FinancialSummaryReport,
+  ChargesByTypeReport,
+  InventorySummaryReport,
+  LostByCategoryReport,
+  LostByLocationReport,
+  TrendDataReport,
+  PatronRiskReport
+} from './materials-api'
 // ==================== Staff Functions ====================
 
 export async function getStaffDashboardStats(token: string): Promise<StaffDashboardStats> {
