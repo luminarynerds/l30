@@ -27,6 +27,9 @@ class CatalogItemBase(BaseModel):
     page_count: int | None = None
     location: str | None = Field(None, max_length=500)
 
+    # Large print edition
+    is_large_print: bool = False
+
     # Series information - MARC 490
     series_name: str | None = Field(None, max_length=255)
     series_number: str | None = Field(None, max_length=50)
@@ -76,6 +79,9 @@ class CatalogItemUpdate(BaseModel):
     cover_url: str | None = Field(None, max_length=2048)
     page_count: int | None = None
     location: str | None = Field(None, max_length=500)
+
+    # Large print edition
+    is_large_print: bool | None = None
 
     # Series information - MARC 490
     series_name: str | None = Field(None, max_length=255)

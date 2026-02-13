@@ -28,6 +28,7 @@ import {
   BookText,
   Keyboard,
   ArrowUpDown,
+  Type,
 } from 'lucide-react'
 import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection, searchCatalog } from '@/api/api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
@@ -224,13 +225,13 @@ function ItemCard({
   const sensoryWarnings = SENSORY_WARNINGS[item.item_type]
   const hasCover = item.cover_url && !imageError
 
-  const speakableText = `${item.title}${item.author ? `, by ${item.author}` : ''}. ${formatLabel}. ${item.status === 'available' ? 'Available now' : `Currently ${item.status.replace('_', ' ')}`}. ${item.description || ''}`
+  const speakableText = `${item.title}${item.author ? `, by ${item.author}` : ''}. ${formatLabel}${item.is_large_print ? ', Large Print edition' : ''}. ${item.status === 'available' ? 'Available now' : `Currently ${item.status.replace('_', ' ')}`}. ${item.description || ''}`
 
   return (
     <Link
       to={`/catalog/${item.id}`}
       className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
-      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}, ${item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}`}
+      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}`}
     >
       <div className="flex gap-4">
         {/* Cover Image - Hidden in simplified view or when images disabled */}
@@ -296,6 +297,14 @@ function ItemCard({
                 }[item.status] || item.status.replace('_', ' ')
               }
             </span>
+
+            {/* Large print badge */}
+            {item.is_large_print && (
+              <span className="text-xs px-2 py-1 bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 rounded flex items-center gap-1">
+                <Type className="w-3 h-3" aria-hidden="true" />
+                Large Print
+              </span>
+            )}
 
             {/* Reading time estimate */}
             {readingTime && !simplifiedView && (
@@ -410,6 +419,7 @@ export default function CatalogPage(): React.ReactElement {
   const [submittedQuery, setSubmittedQuery] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [showNewArrivals, setShowNewArrivals] = useState(false)
+  const [showLargePrintOnly, setShowLargePrintOnly] = useState(false)
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
   const [simplifiedView, setSimplifiedView] = useState(accessibilitySimplifiedView)
   const [speakingItemId, setSpeakingItemId] = useState<number | null>(null)
@@ -589,11 +599,11 @@ export default function CatalogPage(): React.ReactElement {
   }, [])
 
   // Check if any filters are active (must be defined before useEffect that uses it)
-  const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals
+  const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals || showLargePrintOnly
 
   const { data, isLoading, error } = useQuery({
     // Use debouncedFilters in query key to prevent excessive API calls
-    queryKey: ['catalog', submittedQuery, debouncedFilters, showNewArrivals, currentPage, preferPagination, sortBy, sortDirection],
+    queryKey: ['catalog', submittedQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
     queryFn: () => searchCatalog({
       query: submittedQuery || undefined,
       item_type: debouncedFilters.item_type || undefined,
@@ -602,6 +612,7 @@ export default function CatalogPage(): React.ReactElement {
       year_max: debouncedFilters.year_max || undefined,
       location: debouncedFilters.location || undefined,
       is_new: showNewArrivals || undefined,
+      is_large_print: showLargePrintOnly || undefined,
       page: preferPagination ? currentPage : undefined,
       per_page: preferPagination ? 20 : undefined,
       sort_by: sortBy,
@@ -649,6 +660,7 @@ export default function CatalogPage(): React.ReactElement {
       location: '',
     })
     setShowNewArrivals(false)
+    setShowLargePrintOnly(false)
     setCurrentPage(1)
     announceToScreenReader('All filters cleared')
   }
@@ -725,6 +737,9 @@ export default function CatalogPage(): React.ReactElement {
   }
   if (showNewArrivals) {
     activeFilterChips.push({ key: 'new', label: 'New Arrivals' })
+  }
+  if (showLargePrintOnly) {
+    activeFilterChips.push({ key: 'large_print', label: 'Large Print' })
   }
 
   return (
@@ -868,6 +883,8 @@ export default function CatalogPage(): React.ReactElement {
               onRemove={() => {
                 if (chip.key === 'new') {
                   setShowNewArrivals(false)
+                } else if (chip.key === 'large_print') {
+                  setShowLargePrintOnly(false)
                 } else {
                   setFilters(prev => ({ ...prev, [chip.key]: '' }))
                 }
@@ -971,6 +988,26 @@ export default function CatalogPage(): React.ReactElement {
                 <option value="restricted">Restricted</option>
               </select>
             </div>
+          </div>
+
+          {/* Large Print filter - prominent for accessibility */}
+          <div className="pt-2">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showLargePrintOnly}
+                onChange={(e) => {
+                  setShowLargePrintOnly(e.target.checked)
+                  setCurrentPage(1)
+                  announceToScreenReader(e.target.checked ? 'Showing large print editions only' : 'Large print filter removed')
+                }}
+                className="w-4 h-4 rounded text-lsc-orange focus:ring-lsc-orange"
+              />
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 flex items-center gap-2">
+                <Type className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                Large print editions only
+              </span>
+            </label>
           </div>
 
           {/* Advanced filters - Progressive disclosure */}

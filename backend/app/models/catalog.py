@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, Enum as SQLEnum, DateTime, ForeignKey
+from sqlalchemy import Boolean, Column, Integer, String, Text, Enum as SQLEnum, DateTime, ForeignKey
 from sqlalchemy.sql import func
 from enum import Enum
 from ..core.database import Base
@@ -110,6 +110,9 @@ class CatalogItem(Base):
     )
     cataloged_at = Column(DateTime(timezone=True), nullable=True)
     cataloged_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    # Large print edition flag
+    is_large_print = Column(Boolean, default=False, nullable=False, server_default="false", index=True)
 
     # Access control
     sensitivity_level = Column(
