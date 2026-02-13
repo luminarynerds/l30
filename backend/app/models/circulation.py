@@ -106,7 +106,7 @@ class Hold(Base):
     )
     # Pickup location - defaults to user's home branch
     pickup_location_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True
+        Integer, nullable=True
     )
 
     status = Column(
