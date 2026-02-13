@@ -113,55 +113,96 @@ def create_panic_alert(alert_data):
 
 1. **Email Failure Rate > 10% over 5 minutes**
    - Severity: Critical
+   - Query: `count(event_type="email_send_failure") / count(event_type="email_send_attempt") > 0.10`
    - Action: Immediate investigation, fallback to SMS
    - SLA: 5 minutes response time
+   - Runbook: `/docs/runbooks/email-service-degradation.md`
 
 2. **Alert Creation Failure Rate > 5% over 2 minutes**
    - Severity: Critical
+   - Query: `count(level="ERROR" AND event_type="database_error" AND operation="create_panic_alert")`
    - Action: Check database connectivity, API health
    - SLA: 2 minutes response time
+   - Runbook: `/docs/runbooks/database-connection-issues.md`
 
 3. **API Latency P95 > 2 seconds for 5 minutes**
    - Severity: Critical
+   - Query: `p95(api_request_duration_seconds{endpoint="/api/v1/panic-alerts"}) > 2`
    - Action: Scale up infrastructure, check database
    - SLA: 10 minutes response time
+   - Runbook: `/docs/runbooks/api-performance-issues.md`
 
 4. **Database Connection Pool Exhaustion (>90% active)**
    - Severity: Critical
+   - Query: `database_connection_pool_active / (database_connection_pool_active + database_connection_pool_idle) > 0.90`
    - Action: Scale database connections, check for connection leaks
    - SLA: 5 minutes response time
+   - Runbook: `/docs/runbooks/database-connection-issues.md`
+
+5. **No Panic Alert Notifications Sent After Creation**
+   - Severity: Critical
+   - Query: `count(event_type="alert_created") > 0 AND count(event_type="notification_sent") = 0 over 1 minute`
+   - Action: Check notification service, verify recipient preferences
+   - SLA: 2 minutes response time
+   - Runbook: `/docs/runbooks/notification-failure.md`
 
 ### High Alerts (On-call notification)
 
 1. **Email Failure Rate > 5% over 10 minutes**
    - Severity: High
+   - Query: `count(event_type="email_send_failure") / count(event_type="email_send_attempt") > 0.05`
    - Action: Monitor and investigate root cause
+   - Runbook: `/docs/runbooks/email-service-degradation.md`
 
 2. **Alert Creation Rate Spike (>200% of baseline)**
    - Severity: High
+   - Query: `rate(count(event_type="alert_created")[5m]) > 2 * avg(rate(count(event_type="alert_created")[5m])[1h])`
    - Action: Check for system-wide issues or attacks
+   - Runbook: `/docs/runbooks/high-alert-rate.md`
 
 3. **API Latency P95 > 1 second for 10 minutes**
    - Severity: High
+   - Query: `p95(api_request_duration_seconds{endpoint="/api/v1/panic-alerts"}) > 1`
    - Action: Investigate slow queries, optimize code
+   - Runbook: `/docs/runbooks/api-performance-issues.md`
 
 4. **Active Alerts Count > 1000**
    - Severity: High
+   - Query: `active_alerts_count > 1000`
    - Action: Check for unusual patterns, potential mass incident
+   - Runbook: `/docs/runbooks/mass-panic-alert.md`
+
+5. **Unacknowledged Alerts Older Than 5 Minutes**
+   - Severity: High
+   - Query: `count(status="ACTIVE" AND age_seconds > 300)`
+   - Action: Contact on-call responders, verify notification delivery
+   - Runbook: `/docs/runbooks/unacknowledged-alerts.md`
 
 ### Medium Alerts (Team notification)
 
 1. **Email Send Duration P95 > 5 seconds**
    - Severity: Medium
+   - Query: `p95(send_duration_seconds{event_type="email_send_success"}) > 5`
    - Action: Check email service provider status
+   - Runbook: `/docs/runbooks/slow-email-delivery.md`
 
 2. **Database Query Duration P95 > 500ms**
    - Severity: Medium
+   - Query: `p95(database_query_duration_seconds{query_type="panic_alert"}) > 0.5`
    - Action: Review slow query logs, add indexes
+   - Runbook: `/docs/runbooks/slow-database-queries.md`
 
 3. **False Alert Rate > 20%**
    - Severity: Medium
+   - Query: `count(false_alert=true) / count(event_type="alert_resolved") > 0.20`
    - Action: Review alert criteria, user education
+   - Runbook: `/docs/runbooks/high-false-alert-rate.md`
+
+4. **High Response Time (P95 > 10 minutes)**
+   - Severity: Medium
+   - Query: `p95(response_time_seconds{event_type="alert_acknowledged"}) > 600`
+   - Action: Review responder availability and notification delivery
+   - Runbook: `/docs/runbooks/slow-response-times.md`
 
 ## Log Patterns to Watch For
 
@@ -170,18 +211,24 @@ def create_panic_alert(alert_data):
 ```regex
 # Email sending failures
 ERROR.*email.*failed|ERROR.*smtp.*connection|ERROR.*send.*mail.*timeout
+ERROR.*email_send_failure.*panic_alert
 
 # Database connection issues
 ERROR.*database.*connection.*failed|ERROR.*pool.*timeout|ERROR.*deadlock
+ERROR.*database_error.*panic_alert
 
 # Authentication failures (potential attack)
 WARNING.*authentication.*failed.*consecutive|ERROR.*invalid.*token.*rate
 
 # Alert creation failures
 ERROR.*create.*alert.*failed|ERROR.*insert.*panic_alert.*failed
+ERROR.*event_type.*database_error.*operation.*create_panic_alert
 
 # External service timeouts
 ERROR.*timeout.*emergency.*contact|ERROR.*sms.*gateway.*unavailable
+
+# API errors in panic alert system
+ERROR.*event_type.*api_error.*panic.*alert
 ```
 
 ### Warning Patterns
@@ -198,6 +245,14 @@ WARNING.*rate.*limit.*approached|WARNING.*quota.*80.*percent
 
 # Deprecated API usage
 WARNING.*deprecated.*endpoint|WARNING.*legacy.*api
+
+# Panic alert creation (high priority)
+WARNING.*event_type.*alert_created
+WARNING.*Panic alert created.*PA-
+
+# Notification broadcasts
+WARNING.*event_type.*notification_sent
+WARNING.*notifications sent to.*recipients
 ```
 
 ### Info Patterns (for trends)
@@ -205,12 +260,47 @@ WARNING.*deprecated.*endpoint|WARNING.*legacy.*api
 ```regex
 # Successful operations
 INFO.*alert.*created.*successfully|INFO.*email.*sent.*successfully
+INFO.*event_type.*email_send_success
+
+# Alert lifecycle events
+INFO.*event_type.*alert_acknowledged
+INFO.*event_type.*alert_resolved
+INFO.*event_type.*status_transition
 
 # User activity
 INFO.*user.*login|INFO.*alert.*resolved
 
+# Email delivery tracking
+INFO.*event_type.*email_send_attempt
+INFO.*Email send attempt for alert PA-
+
 # System events
 INFO.*service.*started|INFO.*health.*check.*passed
+```
+
+### Structured Log Fields for Panic Alerts
+
+When querying logs, look for these structured fields:
+
+```json
+{
+  "event_type": "alert_created | alert_acknowledged | alert_resolved | email_send_success | email_send_failure | api_error | database_error",
+  "alert_id": "<numeric alert ID>",
+  "alert_number": "PA-XXXXXX",
+  "user_id": "<triggering user ID>",
+  "branch_id": "<branch ID>",
+  "activation_source": "keyboard_shortcut | physical_button | hidden_ui_button",
+  "location": "<branch name or location>",
+  "recipient_email": "<email address (for email events)>",
+  "recipient_user_id": "<user ID of recipient>",
+  "error_message": "<error details>",
+  "error_type": "<exception type>",
+  "response_time_seconds": "<time from creation to acknowledgment>",
+  "resolution_time_seconds": "<time from creation to resolution>",
+  "send_duration_seconds": "<email send duration>",
+  "false_alert": true/false,
+  "timestamp": "ISO-8601 timestamp"
+}
 ```
 
 ### Structured Logging Format
