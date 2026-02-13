@@ -5,7 +5,6 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import { PrintableBarcode } from "../components/print"
 import {
-  searchPatrons,
   getPatron,
   getPatronCheckouts,
   getPatronHolds,
@@ -13,8 +12,6 @@ import {
   togglePatronBlock,
   getPatronStatistics,
   Patron,
-  PatronCheckout,
-  Hold,
   PatronStatistics,
 } from "../api/api"
 import {
@@ -131,7 +128,6 @@ import {
   GroupStats,
 } from "../api/patron-segmentation-api"
 import {
-  Search,
   User,
   Mail,
   Phone,
@@ -146,12 +142,9 @@ import {
   CheckCircle,
   X,
   Loader2,
-  ChevronLeft,
-  ChevronRight,
   Edit3,
   Save,
   XCircle,
-  Filter,
   Users,
   BookOpen,
   Bookmark,
@@ -196,8 +189,7 @@ import {
   RefreshCcw,
   Undo2,
   PauseCircle,
-  Barcode,
-  Search,
+  Barcode
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
@@ -208,9 +200,6 @@ import {
 } from "../api/privacy-api"
 import {
   PatronStatisticsDashboard,
-  PatronSearchBar,
-  PatronFinesTab,
-  PatronHistoryTab,
   getEffectivePatronStatus,
   getStatusLabel,
   getStatusDescription,
@@ -218,37 +207,16 @@ import {
   type PatronStatus,
 } from "../components/staff/patrons"
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
-
-type StatusFilter = "all" | "active" | "blocked"
-type FinesSubTab = "unpaid" | "history" | "payments" | "plan" | "analytics"
-type CommunicationSubTab = "notes" | "messages" | "compose"
-
-interface PatronDetail extends Patron {
-  checkouts?: PatronCheckout[]
-  holds?: Hold[]
-  fines?: Fine[]
-  reading_history?: ReadingHistoryItem[]
-}
-
-interface ReadingHistoryItem {
-  id: number
-  item_id: number
-  item_title: string
-  item_author: string | null
-  checked_out_at: string
-  returned_at: string
-}
+import { PatronSearchFilters } from "./staff-patrons/PatronSearchFilters"
+import { PatronPagination } from "./staff-patrons/PatronPagination"
+import { usePatronDirectory } from "./staff-patrons/usePatronDirectory"
+import type { CommunicationSubTab, FinesSubTab, PatronDetail } from "./staff-patrons/types"
 
 // Status helpers are now imported from components/staff/patrons
 
 export default function StaffPatronsPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
-
-  // Search state
-  const [searchQuery, setSearchQuery] = useState("")
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
-  const [isSearching, setIsSearching] = useState(false)
 
   // Bulk operations state
   const [isBulkMode, setIsBulkMode] = useState(false)
@@ -261,12 +229,6 @@ export default function StaffPatronsPage(): React.ReactElement {
     clearSelection: clearBulkSelection,
   } = useBulkSelection()
   const [bulkOperationResult, setBulkOperationResult] = useState<BulkOperationResult | null>(null)
-
-  // Patron list state
-  const [patrons, setPatrons] = useState<Patron[]>([])
-  const [totalPatrons, setTotalPatrons] = useState(0)
-  const [currentPage, setCurrentPage] = useState(1)
-  const [perPage] = useState(10)
 
   // Selected patron state
   const [selectedPatron, setSelectedPatron] = useState<PatronDetail | null>(null)
@@ -287,6 +249,22 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [isLoadingStats, setIsLoadingStats] = useState(false)
   const [isDashboardExpanded, setIsDashboardExpanded] = useState(true)
   const [activeAlertFilter, setActiveAlertFilter] = useState<"none" | "overdue" | "fines" | "inactive">("none")
+
+  const {
+    searchQuery,
+    setSearchQuery,
+    statusFilter,
+    setStatusFilter,
+    isSearching,
+    patrons,
+    setPatrons,
+    totalPatrons,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    fetchPatrons,
+    handleSearchSubmit,
+  } = usePatronDirectory({ token, isAuthenticated })
 
   // Fines management state
   const [finesSubTab, setFinesSubTab] = useState<FinesSubTab>("unpaid")
@@ -440,39 +418,6 @@ export default function StaffPatronsPage(): React.ReactElement {
     }
   }, [token])
 
-  // Load initial patrons
-  useEffect(() => {
-    if (token && isAuthenticated) {
-      fetchPatrons()
-    }
-  }, [token, isAuthenticated, currentPage, statusFilter])
-
-  const fetchPatrons = useCallback(async () => {
-    if (!token) return
-    setIsSearching(true)
-    try {
-      const result = await searchPatrons(token, searchQuery, currentPage)
-      let filteredPatrons = result.patrons
-      if (statusFilter === "active") {
-        filteredPatrons = filteredPatrons.filter((p) => p.is_active)
-      } else if (statusFilter === "blocked") {
-        filteredPatrons = filteredPatrons.filter((p) => !p.is_active)
-      }
-      setPatrons(filteredPatrons)
-      setTotalPatrons(result.total)
-    } catch {
-      toast.error("Failed to load patrons")
-    } finally {
-      setIsSearching(false)
-    }
-  }, [token, searchQuery, currentPage, statusFilter])
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    setCurrentPage(1)
-    fetchPatrons()
-  }
-
   const selectPatron = async (patron: Patron) => {
     if (!token) return
     setIsLoadingPatron(true)
@@ -619,8 +564,6 @@ export default function StaffPatronsPage(): React.ReactElement {
     new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })
 
   const isOverdue = (d: string) => new Date(d) < new Date()
-
-  const totalPages = Math.ceil(totalPatrons / perPage)
 
   // Load fines data when fines tab is selected
   const loadFinesData = useCallback(async () => {
@@ -1933,48 +1876,14 @@ export default function StaffPatronsPage(): React.ReactElement {
             )}
           </div>
 
-          {/* Search and Filters */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm" >
-            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by name, email, or library card number..."
-                  aria-label="Search patrons"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                />
-              </div>
-              <div className="flex gap-2">
-                <div className="relative">
-                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <select
-                    value={statusFilter}
-                    onChange={(e) => {
-                      setStatusFilter(e.target.value as StatusFilter)
-                      setCurrentPage(1)
-                    }}
-                    aria-label="Filter by patron status"
-                    className="pl-9 pr-8 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer"
-                  >
-                    <option value="all">All Patrons</option>
-                    <option value="active">Active Only</option>
-                    <option value="blocked">Blocked Only</option>
-                  </select>
-                </div>
-                <button
-                  type="submit"
-                  disabled={isSearching}
-                  className="px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
-                >
-                  {isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}
-                  Search
-                </button>
-              </div>
-            </form>
-          </div>
+          <PatronSearchFilters
+            searchQuery={searchQuery}
+            statusFilter={statusFilter}
+            isSearching={isSearching}
+            onSearchQueryChange={setSearchQuery}
+            onStatusFilterChange={setStatusFilter}
+            onSubmit={handleSearchSubmit}
+          />
 
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
             {/* Patron List */}
@@ -2256,30 +2165,12 @@ export default function StaffPatronsPage(): React.ReactElement {
                   </div>
                 )}
 
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                    <button
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      disabled={currentPage === 1}
-                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <ChevronLeft aria-hidden="true" className="w-4 h-4" />
-                      Prev
-                    </button>
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      Page {currentPage} of {totalPages}
-                    </span>
-                    <button
-                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={currentPage === totalPages}
-                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      Next
-                      <ChevronRight aria-hidden="true" className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
+                <PatronPagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPrevious={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  onNext={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                />
               </div>
             </div>
 
