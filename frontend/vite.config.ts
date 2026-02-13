@@ -35,78 +35,66 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: (id) => {
+          // Granular vendor chunking strategy per PERFORMANCE_OPTIMIZATION.md
+          // Only chunk node_modules to avoid circular dependencies in app code
+
           // React core - cached long-term, rarely changes
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
             return 'vendor-react'
           }
+
           // Router - separate from React core for independent caching
           if (id.includes('node_modules/react-router-dom') || id.includes('node_modules/react-router/') || id.includes('node_modules/@remix-run/')) {
             return 'vendor-router'
           }
+
           // React Query - state management, updates more frequently
           if (id.includes('node_modules/@tanstack/react-query')) {
             return 'vendor-query'
           }
+
           // Virtual list - only loaded by catalog/list pages
           if (id.includes('node_modules/@tanstack/react-virtual')) {
             return 'vendor-virtual'
           }
-          // Recharts - heavy charting lib, only needed by analytics/dashboard pages
-          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-') || id.includes('node_modules/victory-')) {
+
+          // Recharts - ~200KB bundle, only needed by analytics/dashboards
+          // Separate chunk ensures public users never download chart libraries
+          // Note: Recharts has React as peer dependency - keep separate from vendor-react
+          // to allow lazy loading without circular dependencies
+          if (id.includes('node_modules/recharts')) {
             return 'vendor-charts'
           }
+
           // Lucide icons - tree-shaken but still significant
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons'
           }
-          // Date utilities
+
+          // Date utilities - moderate size, used across app
           if (id.includes('node_modules/date-fns')) {
             return 'vendor-date'
           }
-          // Small utility libs - clsx, dompurify
-          if (id.includes('node_modules/clsx') || id.includes('node_modules/dompurify')) {
+
+          // Small utility libs - clsx, tailwind-merge, dompurify
+          if (id.includes('node_modules/clsx') || id.includes('node_modules/dompurify') || id.includes('node_modules/tailwind-merge')) {
             return 'vendor-utils'
           }
-          // Toast notifications
+
+          // Toast notifications - loaded globally but small
           if (id.includes('node_modules/react-hot-toast')) {
             return 'vendor-toast'
           }
-          // Focus trap - only used by modals/dialogs
-          if (id.includes('node_modules/focus-trap')) {
-            return 'vendor-a11y'
-          }
-          // Staff/admin route group - split from public pages
-          if (id.includes('/pages/Staff') || id.includes('/pages/Admin') || id.includes('/pages/staff/') || id.includes('/components/staff/') || id.includes('/components/admin/')) {
-            return 'pages-staff'
-          }
-          // Board pages - rarely accessed
-          if (id.includes('/pages/board/') || id.includes('/components/board/')) {
-            return 'pages-board'
-          }
-          // Indie author pages
-          if (id.includes('/pages/Indie') || id.includes('/components/indie/')) {
-            return 'pages-indie'
-          }
-          // Learning/course pages
-          if (id.includes('/pages/Learn') || id.includes('/pages/Course') || id.includes('/pages/Lesson') || id.includes('/pages/labs/')) {
-            return 'pages-learn'
-          }
-          // Heavy hooks - split into separate chunk for lazy loading
-          if (id.includes('useNeurodivergentUX') || id.includes('useServiceWorker') || id.includes('useReconnectingWebSocket')) {
-            return 'heavy-hooks'
-          }
-          // Neurodivergent components - can be lazy loaded
-          if (id.includes('neurodivergent/')) {
-            return 'neurodivergent-components'
-          }
-          // Accessibility feature module
-          if (id.includes('features/accessibility/')) {
-            return 'feature-accessibility'
-          }
-          // i18n translations
-          if (id.includes('/i18n/') && id.includes('translations')) {
-            return 'i18n'
-          }
+
+          // Focus trap - accessibility, only loaded when modals open
+          // Note: focus-trap-react has peer dependency on react, may cause circular refs
+          // Let Vite handle automatically to avoid circular chunk warnings
+          // if (id.includes('node_modules/focus-trap-react')) {
+          //   return 'vendor-a11y'
+          // }
+
+          // Application code chunking removed to prevent circular dependencies
+          // Vite's automatic code-splitting handles this via dynamic imports in routes
         },
       },
     },
