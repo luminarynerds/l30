@@ -62,14 +62,13 @@ class KnowledgeEntry(Base):
     tags = Column(String(500), nullable=True)  # comma-separated
     is_featured = Column(Boolean, default=False, nullable=False)
 
-    # Audit fields, server_default=func.now(), nullable=False
-    ),
-        server_default=func.now(),
-        onupdate=func.now(),
-        nullable=False,
-    )
+    # Audit fields
     added_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     added_by_name = Column(String(100), nullable=True)  # Display name like "Patty"
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True)
+    updated_at = Column(DateTime(timezone=True)
 
     # Stats
     view_count = Column(Integer, default=0, nullable=False)
@@ -103,7 +102,11 @@ class StaffKnowledgeArticle(Base):
 
     # Author and audit
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Engagement metrics
     view_count = Column(Integer, default=0, nullable=False)
@@ -238,7 +241,7 @@ class OnboardingChecklist(Base):
 
     # Status tracking
     is_completed = Column(Boolean, default=False, nullable=False)
-    start_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    start_date = Column(DateTime(timezone=True)
     completed_date = Column(DateTime(timezone=True), nullable=True)
     assigned_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
 
@@ -290,7 +293,7 @@ class ArticleBookmark(Base):
     article_id = Column(
         Integer, ForeignKey("staff_knowledge_articles.id", ondelete="CASCADE"),
         nullable=False, index=True
-    ), server_default=func.now(), nullable=False)
+    )
 
     # Relationships
     article = relationship("StaffKnowledgeArticle", back_populates="bookmarks")

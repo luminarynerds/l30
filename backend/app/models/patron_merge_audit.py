@@ -1,6 +1,5 @@
 """
 Patron Merge Audit Model for tracking patron account merges.
-from app.models.mixins import TimestampMixin
 
 This model provides a complete audit trail when patron accounts are merged,
 including what data was transferred and a snapshot of the deleted patron's
@@ -13,6 +12,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
+from .mixins import TimestampMixin
 
 
 class PatronMergeAudit(Base, TimestampMixin):
