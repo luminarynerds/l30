@@ -31,6 +31,8 @@ from . import (
     api_status,
     organization_features,
     outreach,
+    panic_alert,
+    system_status,
 )
 
 # Explicit canonical router references (kept for discoverability and to avoid
@@ -72,8 +74,10 @@ def register_core_content_routers(app: FastAPI) -> None:
     app.include_router(reports.router, prefix="/api/v1")
     app.include_router(api_status.router, prefix="/api/v1")
     app.include_router(health.router, prefix="/api/v1")
+    app.include_router(system_status.router, prefix="/api/v1")
     app.include_router(organization_features.router, prefix="/api/v1")
     app.include_router(outreach.router, prefix="/api/v1")
+    app.include_router(panic_alert.router, prefix="/api/v1")
 
 
 def register_all_routers(app: FastAPI) -> None:
