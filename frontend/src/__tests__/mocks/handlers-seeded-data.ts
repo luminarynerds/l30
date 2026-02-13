@@ -9,7 +9,7 @@
  *  const server = setupServer(...seedDataHandlers)
  */
 
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse, PathParams } from 'msw'
 import {
   mockCatalogItem,
   mockAudiobook,
@@ -42,7 +42,7 @@ export const seedDataHandlers = [
     })
   }),
 
-  http.get(`${API_URL}/catalog/:id`, ({ params }) => {
+  http.get(`${API_URL}/catalog/:id`, ({ params }: { params: PathParams }) => {
     return HttpResponse.json({
       ...mockCatalogItem,
       id: Number(params.id),
@@ -101,7 +101,7 @@ export const seedDataHandlers = [
     })
   }),
 
-  http.get(`${API_URL}/events/:id`, ({ params }) => {
+  http.get(`${API_URL}/events/:id`, ({ params }: { params: PathParams }) => {
     return HttpResponse.json({
       id: Number(params.id),
       title: `Event ${params.id}`,
@@ -147,7 +147,7 @@ export const seedDataHandlers = [
     })
   }),
 
-  http.get(`${API_URL}/reading-programs/:id`, ({ params }) => {
+  http.get(`${API_URL}/reading-programs/:id`, ({ params }: { params: PathParams }) => {
     return HttpResponse.json({
       id: Number(params.id),
       name: `Reading Program ${params.id}`,
@@ -247,7 +247,7 @@ export const seedDataHandlers = [
     })
   }),
 
-  http.get(`${API_URL}/rooms/:id`, ({ params }) => {
+  http.get(`${API_URL}/rooms/:id`, ({ params }: { params: PathParams }) => {
     return HttpResponse.json({
       id: Number(params.id),
       name: `Room ${params.id}`,
@@ -300,7 +300,7 @@ export const seedDataHandlers = [
     })
   }),
 
-  http.get(`${API_URL}/staff/:id`, ({ params }) => {
+  http.get(`${API_URL}/staff/:id`, ({ params }: { params: PathParams }) => {
     return HttpResponse.json({
       id: Number(params.id),
       name: `Staff Member ${params.id}`,
@@ -363,7 +363,7 @@ export const seedDataHandlers = [
     })
   }),
 
-  http.get(`${API_URL}/databases/:id`, ({ params }) => {
+  http.get(`${API_URL}/databases/:id`, ({ params }: { params: PathParams }) => {
     return HttpResponse.json({
       id: Number(params.id),
       name: `Database ${params.id}`,
@@ -408,7 +408,7 @@ export const seedDataHandlers = [
     })
   }),
 
-  http.get(`${API_URL}/collections/:id`, ({ params }) => {
+  http.get(`${API_URL}/collections/:id`, ({ params }: { params: PathParams }) => {
     return HttpResponse.json({
       id: Number(params.id),
       name: `Collection ${params.id}`,
@@ -449,7 +449,7 @@ export const seedDataHandlers = [
     return HttpResponse.json(mockUser)
   }),
 
-  http.get(`${API_URL}/users/:id`, ({ params }) => {
+  http.get(`${API_URL}/users/:id`, ({ params }: { params: PathParams }) => {
     return HttpResponse.json({
       ...mockUser,
       id: Number(params.id),
