@@ -438,9 +438,9 @@ export default function Footer() {
             <section aria-labelledby="footer-services-heading">
               <h3 id="footer-services-heading" className={`flex items-center gap-2 ${textSizeClass} font-semibold uppercase tracking-wider mb-4`}>
                 <HelpCircle aria-hidden className="w-4 h-4" />
-                Services
+                {t('footer.services')}
               </h3>
-              <nav role="navigation" aria-label="Services and help">
+              <nav role="navigation" aria-label={t('footer.servicesAndHelp')}>
                 <ul className={`space-y-2.5 ${textSizeClass}`}>
                   <li>
                     <Link
@@ -448,7 +448,7 @@ export default function Footer() {
                       className={`inline-flex items-center gap-2 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       <MessageCircle aria-hidden className="w-4 h-4 flex-shrink-0" />
-                      Ask a Librarian
+                      {t('navigation.askALibrarian')}
                     </Link>
                   </li>
                   <li>
@@ -457,7 +457,7 @@ export default function Footer() {
                       className={`inline-flex items-center gap-2 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       <Laptop aria-hidden className="w-4 h-4 flex-shrink-0" />
-                      Tech Support
+                      {t('navigation.techSupport')}
                     </Link>
                   </li>
                   <li>
@@ -466,7 +466,7 @@ export default function Footer() {
                       className={`inline-flex items-center gap-2 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       <MessageCircle aria-hidden className="w-4 h-4 flex-shrink-0" />
-                      Ask a Genealogist
+                      {t('footer.askAGenealogist')}
                     </Link>
                   </li>
                   <li>
@@ -475,7 +475,7 @@ export default function Footer() {
                       className={`inline-flex items-center gap-2 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       <Library aria-hidden className="w-4 h-4 flex-shrink-0" />
-                      Community Archives
+                      {t('navigation.communityArchives')}
                     </Link>
                   </li>
                   <li>
@@ -484,7 +484,7 @@ export default function Footer() {
                       className={`inline-flex items-center gap-2 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                     >
                       <Scale aria-hidden className="w-4 h-4 flex-shrink-0" />
-                      Legal Help
+                      {t('navigation.legalHelp')}
                     </Link>
                   </li>
                 </ul>
