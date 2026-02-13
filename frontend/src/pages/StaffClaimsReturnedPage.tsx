@@ -27,24 +27,24 @@ type TabId = "active" | "resolved" | "overdue" | "statistics"
 // Status display helpers
 function getClaimStatusColor(status: ClaimDisputeStatus): string {
   switch (status) {
-    case "pending": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
+    case "filed": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
     case "under_review": return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
-    case "search_in_progress": return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
-    case "approved": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-    case "denied": return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-    case "item_found": return "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
+    case "searching": return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
+    case "resolved_approved": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+    case "resolved_denied": return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+    case "resolved_found": return "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
     default: return "bg-earth-100 text-earth-800"
   }
 }
 
 function getStatusLabel(status: ClaimDisputeStatus): string {
   switch (status) {
-    case "pending": return "Pending Review"
+    case "filed": return "Pending Review"
     case "under_review": return "Under Review"
-    case "search_in_progress": return "Searching"
-    case "approved": return "Approved"
-    case "denied": return "Denied"
-    case "item_found": return "Item Found"
+    case "searching": return "Searching"
+    case "resolved_approved": return "Approved"
+    case "resolved_denied": return "Denied"
+    case "resolved_found": return "Item Found"
     default: return status
   }
 }
@@ -92,7 +92,6 @@ function ClaimDetailModal({
 }) {
   const [showResolveForm, setShowResolveForm] = useState(false)
   const [showSearchForm, setShowSearchForm] = useState(false)
-  const [reviewNotes, setReviewNotes] = useState("")
   const [searchLocations, setSearchLocations] = useState("")
   const [searchNotes, setSearchNotes] = useState("")
   const [resolveApproved, setResolveApproved] = useState(true)
@@ -100,8 +99,8 @@ function ClaimDetailModal({
   const [itemFound, setItemFound] = useState(false)
   const [creditAmount, setCreditAmount] = useState("")
 
-  const isResolved = claim.status === "approved" || claim.status === "denied" || claim.status === "item_found"
-  const canStartReview = claim.status === "pending"
+  const isResolved = claim.status === "resolved_approved" || claim.status === "resolved_denied" || claim.status === "resolved_found"
+  const canStartReview = claim.status === "filed"
   const canStartSearch = claim.status === "under_review"
   const canResolve = !isResolved
 
@@ -270,7 +269,7 @@ function ClaimDetailModal({
             <div className="flex flex-wrap gap-3 border-t border-lsc-border dark:border-earth-700 pt-4">
               {canStartReview && (
                 <button
-                  onClick={() => onStartReview(reviewNotes)}
+                  onClick={() => onStartReview("")}
                   disabled={isLoading}
                   className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50"
                 >
@@ -639,8 +638,8 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
         dispute_id: disputeId,
         approved,
         resolution_reason: reason,
-        item_found: itemFound,
-        credit_amount: creditAmount,
+        ...(itemFound !== undefined && { item_found: itemFound }),
+        ...(creditAmount !== undefined && { credit_amount: creditAmount }),
       })
     },
     onSuccess: (result) => {
@@ -665,9 +664,9 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
 
   // Calculate statistics
   const stats = {
-    pending: activeClaimsData?.items.filter(c => c.status === "pending").length || 0,
+    pending: activeClaimsData?.items.filter(c => c.status === "filed").length || 0,
     underReview: activeClaimsData?.items.filter(c => c.status === "under_review").length || 0,
-    searching: activeClaimsData?.items.filter(c => c.status === "search_in_progress").length || 0,
+    searching: activeClaimsData?.items.filter(c => c.status === "searching").length || 0,
     overdue: overdueData?.count || 0,
     totalActive: activeClaimsData?.items.length || 0,
   }
@@ -692,7 +691,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
   const currentClaims = activeTab === "active"
     ? activeClaimsData?.items
     : activeTab === "resolved"
-    ? resolvedClaimsData?.items.filter(c => c.status === "approved" || c.status === "denied" || c.status === "item_found")
+    ? resolvedClaimsData?.items.filter(c => c.status === "resolved_approved" || c.status === "resolved_denied" || c.status === "resolved_found")
     : activeTab === "overdue"
     ? overdueData?.items
     : []
@@ -705,7 +704,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="claims-returned" />
+        <StaffSidebar activeTab="lost-damaged" />
         <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -814,9 +813,9 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                   className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="">All Statuses</option>
-                  <option value="pending">Pending Review</option>
+                  <option value="filed">Pending Review</option>
                   <option value="under_review">Under Review</option>
-                  <option value="search_in_progress">Searching</option>
+                  <option value="searching">Searching</option>
                 </select>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -923,7 +922,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                               </div>
                             )}
                             <div className="flex gap-2 pt-2">
-                              {claim.status === "pending" && (
+                              {claim.status === "filed" && (
                                 <button
                                   onClick={() => startReviewMutation.mutate({ disputeId: claim.id, notes: "" })}
                                   disabled={startReviewMutation.isPending}
@@ -1103,9 +1102,9 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Claims by Status</h3>
                   <div className="space-y-3">
                     {[
-                      { status: "pending", label: "Pending Review", color: "bg-yellow-500" },
-                      { status: "under_review", label: "Under Review", color: "bg-blue-500" },
-                      { status: "search_in_progress", label: "Search in Progress", color: "bg-purple-500" },
+                      { status: "filed" as const, label: "Pending Review", color: "bg-yellow-500" },
+                      { status: "under_review" as const, label: "Under Review", color: "bg-blue-500" },
+                      { status: "searching" as const, label: "Search in Progress", color: "bg-purple-500" },
                     ].map(({ status, label, color }) => {
                       const count = activeClaimsData?.items.filter(c => c.status === status).length || 0
                       const total = activeClaimsData?.items.length || 1
@@ -1153,7 +1152,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                     </button>
                     <button
                       onClick={() => {
-                        setStatusFilter("search_in_progress")
+                        setStatusFilter("searching")
                         setActiveTab("active")
                       }}
                       className="w-full flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700/50 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
@@ -1218,8 +1217,8 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
               disputeId: selectedClaim.id,
               approved,
               reason,
-              itemFound,
-              creditAmount
+              ...(itemFound !== undefined && { itemFound }),
+              ...(creditAmount !== undefined && { creditAmount })
             })
           }
           isLoading={startReviewMutation.isPending || startSearchMutation.isPending || resolveClaimMutation.isPending}
