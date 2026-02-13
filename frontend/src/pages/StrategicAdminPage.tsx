@@ -187,8 +187,8 @@ export default function StrategicAdminPage() {
       setDraggedGoalId(null);
       return;
     }
-    const [removed] = newGoals.splice(draggedIndex, 1);
-    newGoals.splice(targetIndex, 0, removed);
+    newGoals.splice(draggedIndex, 1);
+    newGoals.splice(targetIndex, 0, draggedGoal);
     setGoals(newGoals);
 
     // Save to backend
@@ -228,7 +228,9 @@ export default function StrategicAdminPage() {
       setPlans(res);
       if (res.length > 0) {
         const active = res.find((p: Plan) => p.status === "active") || res[0];
-        setSelectedPlanId(active.id!);
+        if (active?.id) {
+          setSelectedPlanId(active.id);
+        }
       }
     } catch (_err) {
       console.error(_err);
@@ -266,7 +268,9 @@ export default function StrategicAdminPage() {
         toast.success("Plan updated");
       } else {
         const res = await api.post<Plan>("/api/v1/strategic/plans", planForm);
-        setSelectedPlanId(res.id);
+        if (res.id) {
+          setSelectedPlanId(res.id);
+        }
         toast.success("Plan created");
       }
       fetchPlans();
@@ -401,16 +405,6 @@ export default function StrategicAdminPage() {
       if (plan?.id) fetchPlanDetails(plan.id);
     } catch (_err) {
       toast.error("Failed to delete milestone");
-    }
-  };
-
-  const seedTemplates = async () => {
-    try {
-      const res = await api.post<{ created: number }>("/api/v1/strategic/templates/seed");
-      toast.success(`${res.created} templates seeded`);
-      fetchTemplates();
-    } catch (_err) {
-      toast.error("Failed to seed templates");
     }
   };
 
