@@ -293,7 +293,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
                 )}
                 role="tab"
                 aria-selected={index === currentStep}
-                aria-label={`Go to step ${index + 1}: ${WIZARD_STEPS[index].title}`}
+                aria-label={`Go to step ${index + 1}: ${WIZARD_STEPS[index]!.title}`}
               />
             ))}
           </div>

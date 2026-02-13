@@ -354,8 +354,8 @@ function ProgressLineChart({ data }: { data: { date: string; progress: number }[
         </svg>
       </div>
       <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-        <span>{data[0]?.date ? new Date(data[0].date).toLocaleDateString() : ""}</span>
-        <span>{data[data.length - 1]?.date ? new Date(data[data.length - 1].date).toLocaleDateString() : ""}</span>
+        <span>{data[0]?.date ? new Date(data[0]!.date).toLocaleDateString() : ""}</span>
+        <span>{data[data.length - 1]?.date ? new Date(data[data.length - 1]!.date).toLocaleDateString() : ""}</span>
       </div>
     </div>
   );
