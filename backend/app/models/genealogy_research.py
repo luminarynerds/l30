@@ -215,7 +215,7 @@ class GenealogyResearchProject(Base):
     document_count = Column(Integer, default=0)
     generation_count = Column(Integer, default=0)
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now()
+    # Timestamps
 
     # Relationships
     owner = relationship("User", foreign_keys=[owner_id])
@@ -247,7 +247,7 @@ class ProjectCollaborator(Base):
     accepted_at = Column(DateTime(timezone=True), nullable=True)
     is_active = Column(Boolean, default=True)
 
-    # Timestamps, server_default=func.now()), server_default=func.now()
+    # Timestamps
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="collaborators")
@@ -318,7 +318,7 @@ class GenealogyPerson(Base):
     is_verified = Column(Boolean, default=False)
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now()
+    # Timestamps
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="persons")
@@ -368,7 +368,7 @@ class FamilyRelationship(Base):
     confidence_level = Column(Integer, default=50)
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
@@ -433,7 +433,7 @@ class GenealogyDocument(Base):
     # Tags for organization
     tags = Column(Text, nullable=True)  # JSON array of tag strings
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now()
+    # Timestamps
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="documents")
