@@ -360,39 +360,58 @@ export async function clearFinancialCache(): Promise<ClearCacheResponse> {
 // Lost & Damaged Reports Types and Functions
 
 export interface FinancialSummary {
-  total_loss_amount: number
-  pending_amount: number
-  approved_amount: number
-  denied_amount: number
+  total_charges: number
+  total_collected: number
+  total_outstanding: number
+  total_waived: number
+  total_credits: number
+  collection_rate: number
 }
 
 export interface ChargesByType {
-  [key: string]: number
+  lost_item_charges: number
+  damaged_item_charges: number
+  processing_fees: number
+}
+
+export interface InventorySummary {
+  total_lost: number
+  total_damaged: number
+  lost_by_patron: number
+  lost_in_transit: number
+  in_mending: number
+  items_found: number
 }
 
 export interface LostByCategory {
-  category: string
+  item_type: string
   count: number
-  value: number
+  total_value: number
 }
 
 export interface LostByLocation {
   location: string
   count: number
-  value: number
+  total_value: number
 }
 
 export interface MonthlyTrend {
-  month: string
-  count: number
-  value: number
+  period: string
+  lost_count: number
+  damaged_count: number
+  charges: number
+  net: number
 }
 
 export interface PatronRisk {
   patron_id: number
   patron_name: string
-  loss_count: number
-  total_loss_value: number
+  patron_email: string
+  lost_item_count: number
+  damaged_item_count: number
+  claims_returned_count: number
+  total_charges: number
+  outstanding_balance: number
   risk_score: number
 }
 
@@ -410,7 +429,7 @@ export async function fetchAllLostDamagedReports(
 ): Promise<{
   financialSummary: FinancialSummary
   chargesByType: ChargesByType
-  inventorySummary: Record<string, unknown>
+  inventorySummary: InventorySummary
   lostByCategory: LostByCategory[]
   lostByLocation: LostByLocation[]
   monthlyTrend: MonthlyTrend[]
@@ -428,7 +447,7 @@ export async function fetchAllLostDamagedReports(
     return await fetchApi<{
       financialSummary: FinancialSummary
       chargesByType: ChargesByType
-      inventorySummary: Record<string, unknown>
+      inventorySummary: InventorySummary
       lostByCategory: LostByCategory[]
       lostByLocation: LostByLocation[]
       monthlyTrend: MonthlyTrend[]
