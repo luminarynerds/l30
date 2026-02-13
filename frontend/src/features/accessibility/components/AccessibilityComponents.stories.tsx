@@ -7,6 +7,7 @@
 import type React from 'react';
 
 // Define minimal Storybook-compatible types for documentation purposes
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 type Meta<T> = {
   title: string;
   component: T;
@@ -15,6 +16,7 @@ type Meta<T> = {
   decorators?: Array<(Story: React.ComponentType) => React.ReactElement>;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 type StoryObj<T> = {
   args?: Record<string, unknown>;
   render?: (args: Record<string, unknown>) => React.ReactElement;
