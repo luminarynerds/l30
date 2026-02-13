@@ -22,6 +22,32 @@ try:
     HAS_HYPOTHESIS = True
 except ImportError:
     HAS_HYPOTHESIS = False
+    # Stub decorators and strategies when hypothesis not installed
+    def given(*args, **kwargs):
+        def decorator(f):
+            return f
+        return decorator
+    def settings(*args, **kwargs):
+        def decorator(f):
+            return f
+        return decorator
+    assume = None
+
+    # Create stub HealthCheck class with common attributes
+    class _StubHealthCheck:
+        too_slow = "too_slow"
+        function_scoped_fixture = "function_scoped_fixture"
+    HealthCheck = _StubHealthCheck
+
+    # Create a stub strategies module
+    class _StubStrategies:
+        @staticmethod
+        def integers(*args, **kwargs):
+            return None
+        @staticmethod
+        def sampled_from(*args, **kwargs):
+            return None
+    st = _StubStrategies()
 
 from app.domain.circulation.aggregates.hold_request import HoldRequest
 from app.domain.circulation.value_objects import HoldStatus
@@ -40,12 +66,17 @@ pytestmark = pytest.mark.skipif(
 
 # --- Strategies ---
 
-queue_sizes = st.integers(min_value=1, max_value=50)
-queue_positions = st.integers(min_value=1, max_value=100)
-hold_expiry_days = st.integers(min_value=1, max_value=30)
-buffer_minutes = st.integers(min_value=0, max_value=60)
-slot_duration_minutes = st.integers(min_value=15, max_value=480)  # 15 min to 8 hours
-cert_levels = st.sampled_from(list(CertificationLevel))
+if HAS_HYPOTHESIS:
+    queue_sizes = st.integers(min_value=1, max_value=50)
+    queue_positions = st.integers(min_value=1, max_value=100)
+    hold_expiry_days = st.integers(min_value=1, max_value=30)
+    buffer_minutes = st.integers(min_value=0, max_value=60)
+    slot_duration_minutes = st.integers(min_value=15, max_value=480)  # 15 min to 8 hours
+    cert_levels = st.sampled_from(list(CertificationLevel))
+else:
+    # Dummy values when hypothesis not installed
+    queue_sizes = queue_positions = hold_expiry_days = None
+    buffer_minutes = slot_duration_minutes = cert_levels = None
 
 
 class TestHoldQueueFairness:
