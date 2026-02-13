@@ -5,7 +5,7 @@
  * managing staff expertise, volunteer tutors, and tracking impact.
  */
 
-import { fetchApi, isApiError } from '@/lib/api-client'
+import { fetchApi } from '@/lib/api-client'
 
 // ==================== Types ====================
 
