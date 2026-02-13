@@ -62,6 +62,7 @@ async def _execute_catalog_search(
     cataloging_status: CatalogingStatus | None = None,
     sensitivity_level: SensitivityLevel | None = None,
     is_new: bool = False,
+    is_large_print: bool | None = None,
     sort_by: str | None = None,
     sort_direction: str | None = None,
     page: int = 1,
@@ -89,6 +90,7 @@ async def _execute_catalog_search(
         cataloging_status=cataloging_status.value if cataloging_status else None,
         sensitivity_level=sensitivity_level.value if sensitivity_level else None,
         is_new=is_new,
+        is_large_print=is_large_print,
         sort_by=sort_by,
         sort_direction=sort_direction,
         page=page,
@@ -158,6 +160,11 @@ async def _execute_catalog_search(
         pattern = f"%{_escape_ilike(location)}%"
         query = query.where(CatalogItem.location.ilike(pattern))
         count_query = count_query.where(CatalogItem.location.ilike(pattern))
+
+    # Large print filter
+    if is_large_print is not None:
+        query = query.where(CatalogItem.is_large_print == is_large_print)
+        count_query = count_query.where(CatalogItem.is_large_print == is_large_print)
 
     # Cataloging status filter - role-based visibility
     if cataloging_status:
@@ -507,6 +514,7 @@ async def list_catalog_root(
     cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status"),
     sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
+    is_large_print: bool | None = Query(None, description="Filter by large print editions"),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
@@ -520,7 +528,8 @@ async def list_catalog_root(
         publication_year=publication_year, item_type=item_type, status=status,
         year_min=year_min, year_max=year_max, location=location,
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
-        is_new=is_new, sort_by=sort_by, sort_direction=sort_direction,
+        is_new=is_new, is_large_print=is_large_print,
+        sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
     )
 
@@ -542,6 +551,7 @@ async def list_catalog_items(
     cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status (cataloged, uncataloged, in_progress)"),
     sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level (public, sensitive, confidential)"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
+    is_large_print: bool | None = Query(None, description="Filter by large print editions"),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
@@ -555,7 +565,8 @@ async def list_catalog_items(
         publication_year=publication_year, item_type=item_type, status=status,
         year_min=year_min, year_max=year_max, location=location,
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
-        is_new=is_new, sort_by=sort_by, sort_direction=sort_direction,
+        is_new=is_new, is_large_print=is_large_print,
+        sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
     )
 
@@ -570,6 +581,7 @@ async def list_books(
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
+    is_large_print: bool | None = Query(None, description="Filter by large print editions"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -589,6 +601,7 @@ async def list_books(
         year_max=year_max,
         location=location,
         is_new=is_new,
+        is_large_print=is_large_print,
         page=page,
         per_page=per_page,
     )
@@ -636,6 +649,11 @@ async def list_books(
         location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
         count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+
+    # Large print filter
+    if is_large_print is not None:
+        query = query.where(CatalogItem.is_large_print == is_large_print)
+        count_query = count_query.where(CatalogItem.is_large_print == is_large_print)
 
     # New arrivals filter (last 30 days)
     if is_new:
@@ -817,6 +835,7 @@ async def search_catalog(
     cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status"),
     sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
+    is_large_print: bool | None = Query(None, description="Filter by large print editions"),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
@@ -830,7 +849,8 @@ async def search_catalog(
         publication_year=publication_year, item_type=item_type, status=status,
         year_min=year_min, year_max=year_max, location=location,
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
-        is_new=is_new, sort_by=sort_by, sort_direction=sort_direction,
+        is_new=is_new, is_large_print=is_large_print,
+        sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
     )
 
