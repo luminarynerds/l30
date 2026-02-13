@@ -264,8 +264,8 @@ class TestLogoutFlow:
         )
         assert response1.status_code == 200
 
-        # Second logout with same token - should fail (token revocationed)
-        # With mocked Redis that returns token as revocationed
+        # Second logout with same token - should fail (token revoked)
+        # With mocked Redis that returns token as revoked
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(return_value=1)  # Token in revocation
 
@@ -439,15 +439,15 @@ class TestProtectedEndpointsFlow:
         )
         assert response.status_code == 401
 
-    def test_protected_endpoint_with_revocationed_token(
+    def test_protected_endpoint_with_revoked_token(
         self, client, test_patron, test_user_data
     ):
-        """Protected endpoint should reject revocationed token."""
+        """Protected endpoint should reject revoked token."""
         from app.core.security import create_access_token
 
         token = create_access_token(str(test_patron.id))
 
-        # Mock Redis to return token as revocationed
+        # Mock Redis to return token as revoked
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(return_value=1)
 

@@ -381,7 +381,7 @@ class TestClaimEligibility:
             )
             test_db.add(dispute)
 
-        # Create a dummy lost item record for the disputes
+        # Create a placeholder lost item record for the disputes
         lost_record = LostItemRecord(
             patron_id=test_patron_for_claim.id,
             status=LostItemStatus.DISPUTE_PENDING,
