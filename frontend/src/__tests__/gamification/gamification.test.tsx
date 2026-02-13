@@ -502,7 +502,7 @@ describe("Streak Tracking", () => {
     yesterday.setDate(yesterday.getDate() - 1)
 
     // Check if most recent activity is today or yesterday
-    const mostRecent = uniqueDates[0]
+    const mostRecent = uniqueDates[0]!
     mostRecent.setHours(0, 0, 0, 0)
 
     if (mostRecent < yesterday) {
@@ -512,8 +512,8 @@ describe("Streak Tracking", () => {
     // Count consecutive days
     let streak = 1
     for (let i = 1; i < uniqueDates.length; i++) {
-      const current = uniqueDates[i - 1]
-      const previous = uniqueDates[i]
+      const current = uniqueDates[i - 1]!
+      const previous = uniqueDates[i]!
       current.setHours(0, 0, 0, 0)
       previous.setHours(0, 0, 0, 0)
 

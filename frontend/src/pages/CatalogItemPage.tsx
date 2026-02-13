@@ -542,34 +542,6 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
     return <></>
   }
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-label="Loading similar items" />
-      </div>
-    )
-  }
-
-  if (!similarItems?.items?.length) {
-    return (
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-            No similar items found at this time.
-          </p>
-          <button
-            onClick={() => setShowSettings(!showSettings)}
-            className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
-            aria-label="Similar items settings"
-          >
-            <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          </button>
-        </div>
-        {showSettings && renderSettingsPanel()}
-      </div>
-    )
-  }
-
   const renderSettingsPanel = () => (
     <div className="mb-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-4">
@@ -650,6 +622,34 @@ function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
       </div>
     </div>
   )
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-label="Loading similar items" />
+      </div>
+    )
+  }
+
+  if (!similarItems?.items?.length) {
+    return (
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            No similar items found at this time.
+          </p>
+          <button
+            onClick={() => setShowSettings(!showSettings)}
+            className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+            aria-label="Similar items settings"
+          >
+            <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          </button>
+        </div>
+        {showSettings && renderSettingsPanel()}
+      </div>
+    )
+  }
 
   return (
     <div>
@@ -1115,17 +1115,6 @@ export default function CatalogItemPage(): React.ReactElement {
                     by {item.author}
                   </p>
                 )}
-                {item.series_name && (
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
-                    <Link
-                      to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
-                      className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
-                    >
-                      {item.series_name}
-                    </Link>
-                    {item.series_number && <span className="ml-2">• {item.series_number}</span>}
-                  </p>
-                )}
               </div>
 
               {/* Quick info */}
@@ -1299,9 +1288,9 @@ export default function CatalogItemPage(): React.ReactElement {
                   resourceType="book"
                   resourceId={item.id}
                   title={item.title}
-                  description={item.description || undefined}
-                  author={item.author || undefined}
-                  imageUrl={item.cover_url || undefined}
+                  {...(item.description && { description: item.description })}
+                  {...(item.author && { author: item.author })}
+                  {...(item.cover_url && { imageUrl: item.cover_url })}
                   variant="default"
                   showCount={true}
                   platforms={['copy_link', 'facebook', 'twitter', 'email']}
@@ -1541,26 +1530,6 @@ export default function CatalogItemPage(): React.ReactElement {
                   Publication Year
                 </dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.publication_year}</dd>
-              </div>
-            )}
-            {item.edition && (
-              <div>
-                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Edition</dt>
-                <dd className="text-lsc-dark dark:text-lsc-cream">{item.edition}</dd>
-              </div>
-            )}
-            {item.series_name && (
-              <div>
-                <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Series</dt>
-                <dd className="text-lsc-dark dark:text-lsc-cream">
-                  <Link
-                    to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
-                    className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
-                  >
-                    {item.series_name}
-                  </Link>
-                  {item.series_number && <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/70">• {item.series_number}</span>}
-                </dd>
               </div>
             )}
             {item.page_count && (
