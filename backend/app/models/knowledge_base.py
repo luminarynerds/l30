@@ -361,6 +361,7 @@ class FAQChatbotConversation(Base):
     # Metadata
     device_type = Column(String(50), nullable=True)  # mobile, desktop, etc.
     location = Column(String(100), nullable=True)  # "catalog", "homepage", etc.
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<FAQChatbotConversation(question='{self.original_question[:50]}...', helpful={self.was_helpful})>"
