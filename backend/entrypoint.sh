@@ -4,25 +4,22 @@ set -e
 # Get environment for conditional seeding
 ENVIRONMENT="${ENVIRONMENT:-production}"
 
-# Step 1: Run Alembic migrations (with retries)
-echo "🗄️  Running database migrations..."
+# Step 1: Initialize database schema using ORM (with retries)
+echo "🗄️  Initializing database schema..."
 MAX_RETRIES=10
 RETRY_COUNT=0
 
-# Export DATABASE_URL for alembic
-export DATABASE_URL="${DATABASE_URL:-postgresql+asyncpg://lsc:$(echo $DATABASE_URL | grep -oP '(?<=:)[^@]*(?=@)' || echo 'password')@$(echo $DATABASE_URL | grep -oP '(?<=@)[^/]*' || echo 'localhost:5432')/lsc_library}"
-
 while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    if cd /app && alembic upgrade head 2>/dev/null; then
-        echo "✅ Database migrations completed successfully"
+    if python scripts/init_db.py 2>/dev/null; then
+        echo "✅ Database schema initialized successfully"
         break
     fi
     RETRY_COUNT=$((RETRY_COUNT + 1))
     if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-        echo "⏳ Database not ready, retrying migrations in 3 seconds (attempt $RETRY_COUNT/$MAX_RETRIES)..."
+        echo "⏳ Database not ready, retrying in 3 seconds (attempt $RETRY_COUNT/$MAX_RETRIES)..."
         sleep 3
     else
-        echo "⚠️  Database migrations failed, attempting to continue without fresh schema..."
+        echo "⚠️  Database initialization failed, attempting to continue without schema..."
     fi
 done
 
