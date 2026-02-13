@@ -1,0 +1,256 @@
+/**
+ * ErrorAlert Component
+ *
+ * Displays inline error messages with brand-friendly messaging and recovery actions.
+ * Follows LSC brand voice: warm, helpful, supportive, not blaming.
+ *
+ * Features:
+ * - Multiple error severity levels (error, warning, info)
+ * - Recovery action buttons
+ * - Error code display for support reference
+ * - Accessible with ARIA attributes
+ * - Dismissible option
+ * - Icons for visual clarity
+ *
+ * @example
+ * ```tsx
+ * <ErrorAlert
+ *   title="Couldn't save your changes"
+ *   message="We're having a temporary issue. Your work is safe."
+ *   variant="error"
+ *   onRetry={() => saveData()}
+ *   errorCode="ERR_500"
+ * />
+ * ```
+ */
+
+import { AlertCircle, AlertTriangle, Info, RefreshCw, X, ExternalLink } from 'lucide-react'
+import { ReactNode, useState } from 'react'
+
+export interface ErrorAlertProps {
+  /** Main error title */
+  title: string
+
+  /** Detailed error message or description */
+  message: string | ReactNode
+
+  /** Error severity/variant */
+  variant?: 'error' | 'warning' | 'info'
+
+  /** Show retry button */
+  onRetry?: () => void
+
+  /** Retry button text */
+  retryText?: string
+
+  /** Show "Go back" or custom action button */
+  onAction?: () => void
+
+  /** Action button text */
+  actionText?: string
+
+  /** Show contact support link */
+  showSupport?: boolean
+
+  /** Support email or link */
+  supportLink?: string
+
+  /** Error code for support reference (shown small and unobtrusive) */
+  errorCode?: string
+
+  /** Allow user to dismiss the alert */
+  dismissible?: boolean
+
+  /** Callback when dismissed */
+  onDismiss?: () => void
+
+  /** Additional CSS classes */
+  className?: string
+}
+
+export function ErrorAlert({
+  title,
+  message,
+  variant = 'error',
+  onRetry,
+  retryText = 'Try again',
+  onAction,
+  actionText = 'Go back',
+  showSupport = false,
+  supportLink = 'mailto:howdy@littleschitt.com',
+  errorCode,
+  dismissible = false,
+  onDismiss,
+  className = '',
+}: ErrorAlertProps) {
+  const [isDismissed, setIsDismissed] = useState(false)
+
+  const handleDismiss = () => {
+    setIsDismissed(true)
+    onDismiss?.()
+  }
+
+  if (isDismissed) return null
+
+  const variantStyles = {
+    error: {
+      container: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
+      icon: 'text-red-600 dark:text-red-400',
+      title: 'text-red-900 dark:text-red-100',
+      message: 'text-red-800 dark:text-red-200',
+      code: 'text-red-600/70 dark:text-red-400/70',
+      button: 'bg-red-600 hover:bg-red-700 text-white',
+      buttonOutline: 'border-red-600 text-red-600 hover:bg-red-600 hover:text-white dark:border-red-400 dark:text-red-400 dark:hover:bg-red-400 dark:hover:text-white',
+    },
+    warning: {
+      container: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800',
+      icon: 'text-amber-600 dark:text-amber-400',
+      title: 'text-amber-900 dark:text-amber-100',
+      message: 'text-amber-800 dark:text-amber-200',
+      code: 'text-amber-600/70 dark:text-amber-400/70',
+      button: 'bg-amber-600 hover:bg-amber-700 text-white',
+      buttonOutline: 'border-amber-600 text-amber-600 hover:bg-amber-600 hover:text-white dark:border-amber-400 dark:text-amber-400 dark:hover:bg-amber-400 dark:hover:text-white',
+    },
+    info: {
+      container: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800',
+      icon: 'text-blue-600 dark:text-blue-400',
+      title: 'text-blue-900 dark:text-blue-100',
+      message: 'text-blue-800 dark:text-blue-200',
+      code: 'text-blue-600/70 dark:text-blue-400/70',
+      button: 'bg-blue-600 hover:bg-blue-700 text-white',
+      buttonOutline: 'border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-400 dark:hover:text-white',
+    },
+  }
+
+  const styles = variantStyles[variant]
+
+  const Icon = variant === 'error' ? AlertCircle : variant === 'warning' ? AlertTriangle : Info
+
+  return (
+    <div
+      className={`border rounded-xl p-4 ${styles.container} ${className}`}
+      role="alert"
+      aria-live="polite"
+    >
+      <div className="flex items-start gap-3">
+        {/* Icon */}
+        <Icon className={`w-5 h-5 flex-shrink-0 mt-0.5 ${styles.icon}`} aria-hidden="true" />
+
+        {/* Content */}
+        <div className="flex-1 min-w-0">
+          {/* Title */}
+          <h3 className={`font-semibold mb-1 ${styles.title}`}>
+            {title}
+          </h3>
+
+          {/* Message */}
+          <div className={`text-sm mb-3 ${styles.message}`}>
+            {message}
+          </div>
+
+          {/* Error Code (small and unobtrusive) */}
+          {errorCode && (
+            <div className={`text-xs font-mono mb-3 ${styles.code}`}>
+              Error code: {errorCode}
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          {(onRetry || onAction || showSupport) && (
+            <div className="flex flex-wrap gap-2 items-center">
+              {onRetry && (
+                <button
+                  onClick={onRetry}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${styles.button}`}
+                  aria-label={retryText}
+                >
+                  <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                  {retryText}
+                </button>
+              )}
+
+              {onAction && (
+                <button
+                  onClick={onAction}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${styles.buttonOutline}`}
+                  aria-label={actionText}
+                >
+                  {actionText}
+                </button>
+              )}
+
+              {showSupport && (
+                <a
+                  href={supportLink}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${styles.buttonOutline}`}
+                  aria-label="Contact support"
+                >
+                  Contact support
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Dismiss button */}
+        {dismissible && (
+          <button
+            onClick={handleDismiss}
+            className={`flex-shrink-0 p-1 rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white/10 ${styles.icon}`}
+            aria-label="Dismiss alert"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * ErrorAlertCompact - Smaller version for inline use
+ */
+export function ErrorAlertCompact({
+  message,
+  variant = 'error',
+  dismissible = false,
+  onDismiss,
+  className = '',
+}: Pick<ErrorAlertProps, 'message' | 'variant' | 'dismissible' | 'onDismiss' | 'className'>) {
+  const [isDismissed, setIsDismissed] = useState(false)
+
+  const handleDismiss = () => {
+    setIsDismissed(true)
+    onDismiss?.()
+  }
+
+  if (isDismissed) return null
+
+  const variantStyles = {
+    error: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200',
+    warning: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200',
+    info: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200',
+  }
+
+  return (
+    <div
+      className={`border rounded-lg px-3 py-2 text-sm flex items-center gap-2 ${variantStyles[variant]} ${className}`}
+      role="alert"
+      aria-live="polite"
+    >
+      <span className="flex-1">{message}</span>
+      {dismissible && (
+        <button
+          onClick={handleDismiss}
+          className="flex-shrink-0 p-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10"
+          aria-label="Dismiss"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </div>
+  )
+}
+
+export default ErrorAlert
