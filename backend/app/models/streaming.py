@@ -65,7 +65,11 @@ class StreamingServiceConfig(Base):
 
     # Deep link templates
     app_deep_link_template = Column(String(500), nullable=True)  # e.g., "hoopla://title/{content_id}"
-    web_deep_link_template = Column(String(500), nullable=True)  # e.g., "https://www.hoopladigital.com/title/{content_id}", server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    web_deep_link_template = Column(String(500), nullable=True)  # e.g., "https://www.hoopladigital.com/title/{content_id}"
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     budgets = relationship("StreamingBudget", back_populates="service_config")
@@ -88,7 +92,11 @@ class StreamingBudget(Base):
 
     # Checkout limits
     max_checkouts = Column(Integer, nullable=True)  # NULL means unlimited
-    current_checkouts = Column(Integer, nullable=False, default=0), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    current_checkouts = Column(Integer, nullable=False, default=0)
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     service_config = relationship("StreamingServiceConfig", back_populates="budgets")
@@ -122,7 +130,11 @@ class PatronStreamingLimit(Base):
     # Monthly limits
     monthly_limit = Column(Integer, nullable=False, default=5)  # Default: 5 checkouts per month
     current_month_checkouts = Column(Integer, nullable=False, default=0)
-    limit_reset_date = Column(DateTime, nullable=False)  # When the monthly limit resets, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    limit_reset_date = Column(DateTime, nullable=False)  # When the monthly limit resets
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", backref="streaming_limits")
@@ -172,7 +184,11 @@ class StreamingCatalogItem(Base):
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True)
 
     # Cache management
-    last_synced_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    last_synced_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     service_config = relationship("StreamingServiceConfig", back_populates="catalog_items")
@@ -211,7 +227,11 @@ class StreamingCheckout(Base):
 
     # Denormalized for reporting (preserved even if streaming_item is deleted)
     item_title = Column(String(500), nullable=True)
-    item_content_type = Column(Enum(StreamingContentType), nullable=True), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    item_content_type = Column(Enum(StreamingContentType), nullable=True)
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", backref="streaming_checkouts")
@@ -246,7 +266,7 @@ class StreamingUsageStats(Base):
     checkouts_by_type = Column(Text, nullable=True)
 
     # Top content (JSON as string - list of {item_id, title, checkouts})
-    top_items = Column(Text, nullable=True), server_default=func.now(), nullable=False)
+    top_items = Column(Text, nullable=True)
 
     # Relationships
     service_config = relationship("StreamingServiceConfig")
@@ -264,7 +284,11 @@ class DefaultPatronStreamingLimit(Base):
     id = Column(Integer, primary_key=True, index=True)
     service_config_id = Column(Integer, ForeignKey("streaming_service_configs.id", ondelete="CASCADE"), nullable=False)
     user_role = Column(String(50), nullable=False)  # e.g., "PATRON", "STAFF", "CHILD"
-    monthly_limit = Column(Integer, nullable=False, default=5), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    monthly_limit = Column(Integer, nullable=False, default=5)
+
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     service_config = relationship("StreamingServiceConfig")

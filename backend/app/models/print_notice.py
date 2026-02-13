@@ -211,7 +211,7 @@ class PrintNoticeBatch(Base):
     manifest_pdf_path = Column(String(500), nullable=True)
 
     # Timestamps
-    opened_at = Column(DateTime(timezone=True), server_default=func.now())
+    opened_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     closed_at = Column(DateTime(timezone=True), nullable=True)
     printed_at = Column(DateTime(timezone=True), nullable=True)
     mailed_at = Column(DateTime(timezone=True), nullable=True)
@@ -273,7 +273,7 @@ class PrintNoticeCostConfig(Base):
     is_active = Column(Boolean, default=True, nullable=False, index=True)
 
     # Effective dates
-    effective_from = Column(DateTime(timezone=True), server_default=func.now())
+    effective_from = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     effective_to = Column(DateTime(timezone=True), nullable=True)
 
     notes = Column(Text, nullable=True)
@@ -325,7 +325,7 @@ class PrintNoticeHistory(Base):
     total_cost = Column(Numeric(10, 2), nullable=False)
 
     # Context for record keeping
-    context_summary = Column(Text, nullable=True), server_default=func.now())
+    context_summary = Column(Text, nullable=True)
 
     # Relationships
     patron = relationship("User")

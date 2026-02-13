@@ -267,8 +267,8 @@ class EvacuationEvent(Base):
     people_sheltering = Column(Integer, default=0)
 
     # Timestamps
-    evacuation_initiated_at = Column(DateTime(timezone=True), server_default=func.now())
-    last_confirmed_at = Column(DateTime(timezone=True), server_default=func.now()), server_default=func.now())
+    evacuation_initiated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    last_confirmed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return (
@@ -393,7 +393,7 @@ class AllClearAnnouncement(Base):
     patrons_notified_count = Column(Integer, default=0)
 
     # Timestamps
-    announced_at = Column(DateTime(timezone=True), server_default=func.now()), server_default=func.now())
+    announced_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return (

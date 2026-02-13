@@ -24,7 +24,7 @@ class EventRegistration(Base):
     patron_name = Column(String(255), nullable=False)
     patron_email = Column(String(255), nullable=False, index=True)
     patron_phone = Column(String(50), nullable=True)
-    registered_at = Column(DateTime(timezone=True), server_default=func.now())
+    registered_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     status = Column(String(20), default=RegistrationStatus.CONFIRMED.value, index=True)
     reminder_requested = Column(Boolean, default=False)
 

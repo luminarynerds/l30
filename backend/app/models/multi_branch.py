@@ -595,7 +595,7 @@ class BranchItemCopy(Base):
     shelving_location = Column(String(100))  # e.g., "Adult Fiction A-3"
 
     # Metadata
-    assigned_at = Column(DateTime(timezone=True)
+    assigned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     item_copy = relationship("ItemCopy")
@@ -646,7 +646,7 @@ class TransitRequest(Base):
     hold_id = Column(Integer, ForeignKey("holds.id", ondelete="SET NULL"))
 
     # Tracking (SET NULL: preserve audit trail of staff actions)
-    requested_at = Column(DateTime(timezone=True), server_default=func.now())
+    requested_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     requested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     approved_at = Column(DateTime(timezone=True))
@@ -740,7 +740,7 @@ class TransitShipmentItem(Base):
     transit_request_id = Column(Integer, ForeignKey("transit_requests.id", ondelete="CASCADE"), nullable=False)
 
     # Tracking
-    scanned_in_at = Column(DateTime(timezone=True), server_default=func.now())
+    scanned_in_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     scanned_in_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     received_at = Column(DateTime(timezone=True))
@@ -1015,7 +1015,7 @@ class ConsortiumTransaction(Base):
     patron_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Transaction details
-    transaction_date = Column(DateTime(timezone=True), server_default=func.now())
+    transaction_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     fee_amount = Column(Numeric(10, 2), default=0.00)
 
     # Billing status
@@ -1062,7 +1062,7 @@ class ConsortiumPatronLink(Base):
 
     # Registration at linked system
     linked_card_number = Column(String(50))  # Card number at the linked system
-    registered_at = Column(DateTime(timezone=True), server_default=func.now())
+    registered_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     expires_at = Column(DateTime(timezone=True))
 
     # Status
@@ -1207,7 +1207,7 @@ class SettingOverride(Base):
 
     # Who set this and when (SET NULL: preserve audit trail)
     set_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    set_at = Column(DateTime(timezone=True), server_default=func.now())
+    set_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Effective dates (optional)
     effective_from = Column(DateTime(timezone=True))
@@ -1270,7 +1270,7 @@ class BranchStatistics(Base):
     door_count = Column(Integer)
 
     # Metadata
-    generated_at = Column(DateTime(timezone=True), server_default=func.now())
+    generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     branch = relationship("Branch")

@@ -294,7 +294,7 @@ class SwapperReliabilityScore(Base):
 
     # Dates
     last_swap_date = Column(Date, nullable=True)
-    score_calculated_at = Column(DateTime(timezone=True), server_default=func.now())
+    score_calculated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     score_, onupdate=func.now())
 
     # Notes from admin

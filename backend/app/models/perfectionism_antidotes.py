@@ -37,5 +37,5 @@ class TaskReflection(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     reflection_text = Column(Text, nullable=False)
     learning_points = Column(JSON, nullable=True)
-    would_do_differently = Column(Text, nullable=True), server_default=func.now())
+    would_do_differently = Column(Text, nullable=True)
     user = relationship("User")

@@ -96,7 +96,7 @@ class PTOApproval(Base):
     approver_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     status = Column(SQLEnum(PTORequestStatus), nullable=False)
     notes = Column(Text, nullable=True)
-    coverage_assessment = Column(Text, nullable=True), server_default=func.now(), nullable=False)
+    coverage_assessment = Column(Text, nullable=True)
 
     # Relationships
     pto_request = relationship("PTORequest", backref="approvals")

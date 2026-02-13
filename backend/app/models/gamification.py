@@ -64,7 +64,7 @@ class UserAchievement(Base):
     achievement_id = Column(
         Integer, ForeignKey("achievements.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    earned_at = Column(DateTime(timezone=True), server_default=func.now())
+    earned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     achievement = relationship("Achievement", back_populates="user_achievements")
@@ -99,7 +99,7 @@ class LearningLab(Base):
     estimated_minutes = Column(Integer)
     xp_reward = Column(Integer, default=50)
     is_published = Column(Boolean, default=False)
-    sort_order = Column(Integer, default=0), server_default=func.now())
+    sort_order = Column(Integer, default=0)
 
     # Relationships
     completions = relationship(
@@ -118,7 +118,7 @@ class LabCompletion(Base):
     lab_id = Column(
         Integer, ForeignKey("learning_labs.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    completed_at = Column(DateTime(timezone=True), server_default=func.now())
+    completed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     results = Column(JSONB)  # store user's experiment results
 
     # Relationships

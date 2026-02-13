@@ -47,7 +47,7 @@ class Tag(Base):
     color = Column(String(20), nullable=False, default=TagColor.BLUE.value)
     description = Column(String(255), nullable=True)
     is_custom = Column(Boolean, default=False, nullable=False)
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -64,7 +64,7 @@ class PatronTag(Base):
     id = Column(Integer, primary_key=True, index=True)
     patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     tag_id = Column(Integer, ForeignKey("patron_tags_definitions.id", ondelete="CASCADE"), nullable=False, index=True)
-    assigned_at = Column(DateTime(timezone=True), server_default=func.now())
+    assigned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     assigned_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     notes = Column(String(255), nullable=True)
 
@@ -110,7 +110,7 @@ class PatronGroupMember(Base):
     id = Column(Integer, primary_key=True, index=True)
     group_id = Column(Integer, ForeignKey("patron_groups.id", ondelete="CASCADE"), nullable=False, index=True)
     patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    joined_at = Column(DateTime(timezone=True), server_default=func.now())
+    joined_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     added_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     role = Column(String(50), nullable=True)  # e.g., "leader", "member"
     notes = Column(String(255), nullable=True)

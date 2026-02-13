@@ -461,7 +461,7 @@ class PersonDocumentLink(Base):
     role_in_document = Column(String(100), nullable=True)  # "subject", "witness", "mentioned"
     page_number = Column(Integer, nullable=True)
     excerpt = Column(Text, nullable=True)  # Relevant excerpt from the document
-    notes = Column(Text, nullable=True), server_default=func.now())
+    notes = Column(Text, nullable=True)
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships

@@ -481,7 +481,7 @@ class LostDamagedSettings(Base):
     notify_staff_on_claims = Column(Boolean, default=True, nullable=False)
 
     # Tracking
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now(), nullable=False), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships

@@ -199,7 +199,7 @@ class OverDriveAvailabilityCache(Base):
     estimated_wait_days = Column(Integer, nullable=True)
 
     # Cache metadata
-    cached_at = Column(DateTime(timezone=True), server_default=func.now())
+    cached_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
 
 

@@ -934,8 +934,8 @@ class FormCompletionSession(Base):
     anonymous_mode = Column(Boolean, default=True, nullable=False)
 
     # Timing
-    started_at = Column(DateTime(timezone=True), server_default=func.now())
-    last_activity_at = Column(DateTime(timezone=True), server_default=func.now())
+    started_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    last_activity_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_at = Column(DateTime(timezone=True))
 
     # Status
@@ -1010,7 +1010,7 @@ class FormFinderWizardSession(Base):
     court_type_determined = Column(String(50))
 
     # Timing
-    started_at = Column(DateTime(timezone=True), server_default=func.now())
+    started_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_at = Column(DateTime(timezone=True))
 
     # "I'm not sure" tracking
@@ -1588,7 +1588,7 @@ class LegalFormLinkCheck(Base):
     error_message = Column(Text)
 
     # Timing
-    checked_at = Column(DateTime(timezone=True), server_default=func.now())
+    checked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     form = relationship("LegalForm")
@@ -1652,7 +1652,7 @@ class LegalSearchLog(Base):
     filters_used = Column(JSONB, default={})
 
     # Timing
-    searched_at = Column(DateTime(timezone=True), server_default=func.now())
+    searched_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     __table_args__ = (
         Index("ix_legal_search_query_date", "query_normalized", "searched_at"),

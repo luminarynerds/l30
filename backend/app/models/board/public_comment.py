@@ -63,7 +63,7 @@ class PublicComment(Base):
     attachment_file_size = Column(Integer)
 
     # Submission tracking
-    submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+    submitted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     ip_address = Column(String(45))  # For spam prevention
 
     # Moderation
@@ -94,7 +94,7 @@ class PublicComment(Base):
     board_response = Column(Text)
     board_response_at = Column(DateTime(timezone=True))
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
@@ -147,7 +147,7 @@ class PublicCommentPeriod(Base):
 
     is_active = Column(Boolean, default=True)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 

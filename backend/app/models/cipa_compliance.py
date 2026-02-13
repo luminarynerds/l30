@@ -335,7 +335,7 @@ class CIPAComplianceReport(Base):
     filter_blocks_minors = Column(Integer, nullable=True)
 
     # Report metadata
-    generated_at = Column(DateTime(timezone=True), server_default=func.now())
+    generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     generated_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True

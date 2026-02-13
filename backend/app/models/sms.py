@@ -146,7 +146,7 @@ class SMSDeliveryLog(Base):
     twilio_error_message = Column(Text, nullable=True)
 
     # Raw callback payload for debugging
-    raw_callback_data = Column(JSON, nullable=True), server_default=func.now())
+    raw_callback_data = Column(JSON, nullable=True)
 
     # Relationships
     sms_queue = relationship("SMSQueue")
@@ -250,7 +250,7 @@ class SMSOptOut(Base):
     )
 
     # Opt-out details
-    opted_out_at = Column(DateTime(timezone=True), server_default=func.now())
+    opted_out_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     opt_out_message = Column(Text, nullable=True)  # The actual STOP message received
     twilio_sid = Column(String(50), nullable=True)
 
