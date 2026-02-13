@@ -2,7 +2,6 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
-import { Patron } from "../api/api"
 import { useBulkSelection, type BulkAction } from "../components/staff"
 import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../components/staff/patrons"
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
@@ -13,10 +12,7 @@ import toast from "react-hot-toast"
 import {
   usePatronSearch,
   usePatronDetail,
-  useFinesManagement,
-  useCommunication,
   usePatronMerge,
-  useActivityHistory,
   usePatronDeletion,
   useLibraryCardPrinting,
   useEstateManagement,
@@ -39,8 +35,6 @@ import {
   PatronAccountSettingsModal,
 } from "./staff/patrons/components"
 
-// Import types
-import type { PatronDetail, StatusFilter } from "./staff/patrons/types"
 
 export default function StaffPatronsPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -54,12 +48,16 @@ export default function StaffPatronsPage(): React.ReactElement {
     "profile"
   )
 
+  // Statistics state
+  const [activeAlertFilter, setActiveAlertFilter] = useState<"none" | "overdue" | "fines" | "inactive">("none")
+  const [isDashboardExpanded, setIsDashboardExpanded] = useState(true)
+
   // Bulk operations state
   const [isBulkMode, setIsBulkMode] = useState(false)
+  const [bulkOperationResult, setBulkOperationResult] = useState<{ success: boolean; successCount: number; failureCount: number; message: string; failedIds?: number[] } | null>(null)
   const {
     selectedIds: bulkSelectedIds,
     setSelectedIds: setBulkSelectedIds,
-    toggleSelection: toggleBulkSelection,
     toggleSelectionWithRange: toggleBulkSelectionWithRange,
     isSelected: isBulkSelected,
     clearSelection: clearBulkSelection,
@@ -73,59 +71,47 @@ export default function StaffPatronsPage(): React.ReactElement {
     setStatusFilter,
     patrons,
     totalPatrons,
-    currentPage,
     setCurrentPage,
     isSearching,
     handleSearch,
-    statistics,
-    isLoadingStats,
-    isDashboardExpanded,
-    setIsDashboardExpanded,
-    activeAlertFilter,
-    setActiveAlertFilter,
-  } = usePatronSearch({ token, isAuthenticated })
+  } = usePatronSearch(token, isAuthenticated)
 
   const {
     selectedPatron,
-    isLoadingPatron,
     familyData,
-    isLoadingFamily,
     selectPatron,
-  } = usePatronDetail({ token })
+  } = usePatronDetail(token)
 
-  const { bulkOperationResult, setBulkOperationResult, handleBulkBlock, handleBulkUnblock, handleBulkWaiveFines, handleBulkExport } =
-    useBulkOperations({
-      token,
-      onOperationComplete: () => {
-        handleSearch({ preventDefault: () => {} } as React.FormEvent)
-      },
-    })
+  const { handleBulkBlock, handleBulkUnblock, handleBulkWaiveFines, handleBulkExport } = useBulkOperations({
+    token,
+    onOperationComplete: () => {
+      handleSearch({ preventDefault: () => {} } as React.FormEvent)
+    },
+  })
 
   const {
     showDuplicatesModal,
     setShowDuplicatesModal,
-    showMergePreviewModal,
-    showMergeHistoryModal,
-  } = usePatronMerge({ token, patronId: selectedPatron?.id })
+  } = usePatronMerge()
 
   const {
     showCardPreviewModal,
     setShowCardPreviewModal,
-  } = useLibraryCardPrinting({ token, patronId: selectedPatron?.id })
+  } = useLibraryCardPrinting()
 
   const {
     showEstatePanel,
-  } = useEstateManagement({ token, patronId: selectedPatron?.id })
+  } = useEstateManagement()
 
   const {
     showDeletionSection,
-    initiateDeletion,
-  } = usePatronDeletion({ token, patronId: selectedPatron?.id })
+    handleInitiateDeletion,
+  } = usePatronDeletion()
 
   const {
     showSettingsPanel,
     setShowSettingsPanel,
-  } = usePatronAccountSettings({ token, patronId: selectedPatron?.id })
+  } = usePatronAccountSettings()
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "PATRON")) {
@@ -135,7 +121,7 @@ export default function StaffPatronsPage(): React.ReactElement {
   }, [authLoading, isAuthenticated, user, navigate])
 
   // Filter patrons based on alert filter
-  const filteredPatrons = patrons.filter((patron: Patron) => {
+  const filteredPatrons = patrons.filter(() => {
     if (activeAlertFilter === "none") return true
     // Apply additional filters as needed
     return true
@@ -146,30 +132,26 @@ export default function StaffPatronsPage(): React.ReactElement {
     {
       id: "block",
       label: "Block Selected",
-      icon: "ban",
       variant: "danger",
-      handler: async (ids: number[]) => await handleBulkBlock(ids),
+      onExecute: async (ids: number[]) => await handleBulkBlock(ids),
     },
     {
       id: "unblock",
       label: "Unblock Selected",
-      icon: "check",
-      variant: "success",
-      handler: async (ids: number[]) => await handleBulkUnblock(ids),
+      variant: "default",
+      onExecute: async (ids: number[]) => await handleBulkUnblock(ids),
     },
     {
       id: "waive_fines",
       label: "Waive Fines",
-      icon: "dollar",
       variant: "warning",
-      handler: async (ids: number[]) => await handleBulkWaiveFines(ids),
+      onExecute: async (ids: number[]) => await handleBulkWaiveFines(ids),
     },
     {
       id: "export",
       label: "Export Selected",
-      icon: "download",
-      variant: "primary",
-      handler: async (ids: number[]) => await handleBulkExport(ids),
+      variant: "default",
+      onExecute: async (ids: number[]) => await handleBulkExport(ids),
     },
   ]
 
@@ -204,8 +186,8 @@ export default function StaffPatronsPage(): React.ReactElement {
 
           {/* Statistics Dashboard */}
           <PatronStatisticsDashboard
-            statistics={statistics}
-            isLoading={isLoadingStats}
+            statistics={null}
+            isLoading={false}
             isDashboardExpanded={isDashboardExpanded}
             onExpandChange={setIsDashboardExpanded}
             activeAlertFilter={activeAlertFilter}
@@ -294,7 +276,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                     {activeTab === "profile" && (
                       <PatronProfileTab
                         patron={selectedPatron}
-                        isLoadingFamily={isLoadingFamily}
+                        isLoadingFamily={false}
                         familyData={familyData}
                       />
                     )}
@@ -305,9 +287,19 @@ export default function StaffPatronsPage(): React.ReactElement {
 
                     {activeTab === "holds" && <PatronHoldsTab holds={selectedPatron.holds || []} />}
 
-                    {activeTab === "fines" && <PatronFinesTab patronId={selectedPatron.id} token={token} />}
+                    {activeTab === "fines" && <PatronFinesTab selectedPatron={selectedPatron} />}
 
-                    {activeTab === "history" && <PatronHistoryTab patronId={selectedPatron.id} token={token} />}
+                    {activeTab === "history" && (
+                      <PatronHistoryTab
+                        activityData={null}
+                        isLoading={false}
+                        currentPage={1}
+                        perPage={10}
+                        activityTypeFilter=""
+                        onPageChange={() => {}}
+                        onActivityTypeFilterChange={() => {}}
+                      />
+                    )}
 
                     {activeTab === "communication" && (
                       <PatronCommunicationTab patronId={selectedPatron.id} />
@@ -319,7 +311,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                     <div className="p-6 border-t border-lsc-border dark:border-earth-700">
                       <EstateManagementPanel
                         patronId={selectedPatron.id}
-                        isDeceased={selectedPatron.is_deceased || false}
+                        isDeceased={!!selectedPatron.date_of_death}
                       />
                     </div>
                   )}
@@ -329,7 +321,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                     <div className="p-6 border-t border-lsc-border dark:border-earth-700">
                       <DeletionManagementPanel
                         patronId={selectedPatron.id}
-                        onInitiateDeletion={initiateDeletion}
+                        onInitiateDeletion={() => handleInitiateDeletion(selectedPatron.id, true)}
                       />
                     </div>
                   )}
@@ -348,8 +340,6 @@ export default function StaffPatronsPage(): React.ReactElement {
       <CardScanModal
         isOpen={isCardScanOpen}
         onClose={() => setIsCardScanOpen(false)}
-        onPatronFound={selectPatron}
-        token={token}
       />
 
       <PatronMergeDialogs

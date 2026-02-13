@@ -4,10 +4,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
-  Mail, Loader2, Search, Plus, Clock, Calendar, Users, AlertTriangle,
-  Package, BarChart3, Printer, RefreshCw, FileText, DollarSign, Send,
-  X, Check, Eye, Download, Merge, ChevronRight, MailWarning, History,
-  Settings, UserX, CheckCircle2, XCircle
+  Mail, Loader2, Plus, Clock, Users,
+  Package, Printer, RefreshCw, FileText, DollarSign, Send,
+  X, Check, Eye, Download, Merge, MailWarning, History,
+  Settings, CheckCircle2, XCircle
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
@@ -31,16 +31,10 @@ import {
   getNoticePdfUrl,
   getBatchManifestUrl,
   PrintNotice,
-  PrintNoticeBatch,
   PrintNoticeBatchDetail,
-  PrintNoticeHistory,
   PrintNoticeStatus,
   PrintNoticeBatchStatus,
   PrintNoticeType,
-  DashboardStats,
-  CostConfig,
-  CostSummary,
-  PatronRequiringPrint,
 } from "../api/print-notices-api"
 
 type TabId = "queue" | "batches" | "history" | "costs" | "patrons"
@@ -79,7 +73,6 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabId>("queue")
-  const [searchQuery, setSearchQuery] = useState("")
 
   // Filter states
   const [noticeStatusFilter, setNoticeStatusFilter] = useState<PrintNoticeStatus | "">("")
@@ -91,12 +84,10 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   const [showBatchDetailModal, setShowBatchDetailModal] = useState(false)
   const [showReturnedModal, setShowReturnedModal] = useState(false)
   const [showCostConfigModal, setShowCostConfigModal] = useState(false)
-  const [showNoticePreviewModal, setShowNoticePreviewModal] = useState(false)
 
   // Selected items
   const [selectedBatch, setSelectedBatch] = useState<PrintNoticeBatchDetail | null>(null)
   const [selectedNotice, setSelectedNotice] = useState<PrintNotice | null>(null)
-  const [selectedNoticeIds, setSelectedNoticeIds] = useState<number[]>([])
 
   // Form states
   const [newBatchName, setNewBatchName] = useState("")
@@ -138,8 +129,8 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   const { data: noticesData, isLoading: noticesLoading, refetch: refetchNotices } = useQuery({
     queryKey: ["print-notices", noticeStatusFilter, noticeTypeFilter],
     queryFn: () => listNotices({
-      status: noticeStatusFilter || undefined,
-      notice_type: noticeTypeFilter || undefined,
+      ...(noticeStatusFilter && { status: noticeStatusFilter }),
+      ...(noticeTypeFilter && { notice_type: noticeTypeFilter }),
       limit: 100,
     }),
     enabled: !!token && activeTab === "queue",
@@ -148,7 +139,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   const { data: batchesData, isLoading: batchesLoading, refetch: refetchBatches } = useQuery({
     queryKey: ["print-notice-batches", batchStatusFilter],
     queryFn: () => listBatches({
-      status: batchStatusFilter || undefined,
+      ...(batchStatusFilter && { status: batchStatusFilter }),
       limit: 100,
     }),
     enabled: !!token && activeTab === "batches",
@@ -180,9 +171,9 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
 
   // Mutations
   const createBatchMutation = useMutation({
-    mutationFn: () => createBatch({
-      name: newBatchName || undefined,
-      auto_close_hours: newBatchAutoCloseHours,
+    mutationFn: async () => createBatch({
+      ...(newBatchName && { name: newBatchName }),
+      ...(newBatchAutoCloseHours && { auto_close_hours: newBatchAutoCloseHours }),
     }),
     onSuccess: () => {
       toast.success("Batch created")
@@ -196,7 +187,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   })
 
   const addPendingToBatchMutation = useMutation({
-    mutationFn: (batchId: number) => addAllPendingToBatch(batchId),
+    mutationFn: async (batchId: number) => addAllPendingToBatch(batchId),
     onSuccess: (result) => {
       toast.success(`Added ${result.added_count} notices to batch`)
       refetchBatches()
@@ -210,7 +201,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   })
 
   const mergeBatchMutation = useMutation({
-    mutationFn: (batchId: number) => mergeBatchNotices(batchId),
+    mutationFn: async (batchId: number) => mergeBatchNotices(batchId),
     onSuccess: (result) => {
       toast.success(`Merged ${result.merged_count} notices, saved $${result.total_savings.toFixed(2)}`)
       if (selectedBatch) {
@@ -221,7 +212,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   })
 
   const closeBatchMutation = useMutation({
-    mutationFn: (batchId: number) => closeBatch(batchId),
+    mutationFn: async (batchId: number) => closeBatch(batchId),
     onSuccess: () => {
       toast.success("Batch closed")
       refetchBatches()
@@ -233,7 +224,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   })
 
   const generatePdfsMutation = useMutation({
-    mutationFn: (batchId: number) => generateBatchPdfs(batchId),
+    mutationFn: async (batchId: number) => generateBatchPdfs(batchId),
     onSuccess: (result) => {
       toast.success(`Generated ${result.generated_count} PDFs (${result.total_pages} pages)`)
       refetchBatches()
@@ -245,7 +236,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   })
 
   const markPrintedMutation = useMutation({
-    mutationFn: (batchId: number) => markBatchPrinted(batchId),
+    mutationFn: async (batchId: number) => markBatchPrinted(batchId),
     onSuccess: () => {
       toast.success("Batch marked as printed")
       refetchBatches()
@@ -258,7 +249,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   })
 
   const markMailedMutation = useMutation({
-    mutationFn: (batchId: number) => markBatchMailed(batchId),
+    mutationFn: async (batchId: number) => markBatchMailed(batchId),
     onSuccess: () => {
       toast.success("Batch marked as mailed")
       refetchBatches()
@@ -272,7 +263,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   })
 
   const markReturnedMutation = useMutation({
-    mutationFn: ({ noticeId, reason, updateAddress }: { noticeId: number; reason: string; updateAddress: boolean }) =>
+    mutationFn: async ({ noticeId, reason, updateAddress }: { noticeId: number; reason: string; updateAddress: boolean }) =>
       markNoticeReturned(noticeId, reason, updateAddress),
     onSuccess: () => {
       toast.success("Notice marked as returned")
@@ -287,13 +278,13 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   })
 
   const updateCostConfigMutation = useMutation({
-    mutationFn: () => updateCostConfig({
-      cost_per_page: costConfigForm.cost_per_page ? parseFloat(costConfigForm.cost_per_page) : undefined,
-      first_class_letter: costConfigForm.first_class_letter ? parseFloat(costConfigForm.first_class_letter) : undefined,
-      first_class_large_envelope: costConfigForm.first_class_large_envelope ? parseFloat(costConfigForm.first_class_large_envelope) : undefined,
-      presort_standard: costConfigForm.presort_standard ? parseFloat(costConfigForm.presort_standard) : undefined,
-      large_envelope_page_threshold: costConfigForm.large_envelope_page_threshold ? parseInt(costConfigForm.large_envelope_page_threshold) : undefined,
-      notes: costConfigForm.notes || undefined,
+    mutationFn: async () => updateCostConfig({
+      ...(costConfigForm.cost_per_page && { cost_per_page: parseFloat(costConfigForm.cost_per_page) }),
+      ...(costConfigForm.first_class_letter && { first_class_letter: parseFloat(costConfigForm.first_class_letter) }),
+      ...(costConfigForm.first_class_large_envelope && { first_class_large_envelope: parseFloat(costConfigForm.first_class_large_envelope) }),
+      ...(costConfigForm.presort_standard && { presort_standard: parseFloat(costConfigForm.presort_standard) }),
+      ...(costConfigForm.large_envelope_page_threshold && { large_envelope_page_threshold: parseInt(costConfigForm.large_envelope_page_threshold) }),
+      ...(costConfigForm.notes && { notes: costConfigForm.notes }),
     }),
     onSuccess: () => {
       toast.success("Cost configuration updated")
@@ -322,12 +313,12 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
     if (activeTab === "patrons") refetchPatrons()
   }
 
-  const tabs: { id: TabId; label: string; icon: React.ReactNode; badge?: number }[] = [
+  const tabs: { id: TabId; label: string; icon: React.ReactNode; badge?: number | undefined }[] = [
     { id: "queue", label: "Notice Queue", icon: <Mail className="w-4 h-4" />, badge: dashboardStats?.pending_notices },
     { id: "batches", label: "Batches", icon: <Package className="w-4 h-4" />, badge: dashboardStats?.open_batches },
-    { id: "history", label: "History", icon: <History className="w-4 h-4" /> },
-    { id: "costs", label: "Costs", icon: <DollarSign className="w-4 h-4" /> },
-    { id: "patrons", label: "Print Patrons", icon: <Users className="w-4 h-4" /> },
+    { id: "history", label: "History", icon: <History className="w-4 h-4" />, badge: undefined },
+    { id: "costs", label: "Costs", icon: <DollarSign className="w-4 h-4" />, badge: undefined },
+    { id: "patrons", label: "Print Patrons", icon: <Users className="w-4 h-4" />, badge: undefined },
   ]
 
   const getStatusColor = (status: string) => {
@@ -377,7 +368,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="print-notices" />
+        <StaffSidebar activeTab={"dashboard" as const} />
         <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
