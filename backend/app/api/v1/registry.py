@@ -31,6 +31,7 @@ from . import (
     api_status,
     organization_features,
     outreach,
+    staff_fines,
     panic_alert,
     system_status,
 )
@@ -66,6 +67,7 @@ def register_admin_routers(app: FastAPI) -> None:
     app.include_router(users.router, prefix="/api/v1")
     app.include_router(roles.router, prefix="/api/v1")
     app.include_router(permissions.router, prefix="/api/v1")
+    app.include_router(staff_fines.router, prefix="/api/v1")
 
 
 def register_core_content_routers(app: FastAPI) -> None:
