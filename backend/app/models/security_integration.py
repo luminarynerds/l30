@@ -20,7 +20,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SystemType(str, Enum, TimestampMixin):
+class SystemType(str, Enum):
     """Type of building security system"""
     CAMERA = "camera"
     DOOR_LOCK = "door_lock"
@@ -106,7 +106,7 @@ class CameraSystem(Base):
 
     # Recording settings for panic events
     auto_record_on_alert = Column(Boolean, default=True, nullable=False)
-    retention_days = Column(Integer, default=30, nullable=False), server_default=func.now()), onupdate=func.now())
+    retention_days = Column(Integer, default=30, nullable=False)
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -166,7 +166,7 @@ class DoorLock(Base):
     # Control settings
     can_control_remotely = Column(Boolean, default=True, nullable=False)
     lock_on_alert = Column(Boolean, default=True, nullable=False)
-    unlock_on_alert = Column(Boolean, default=False, nullable=False), server_default=func.now()), onupdate=func.now())
+    unlock_on_alert = Column(Boolean, default=False, nullable=False)
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -253,7 +253,7 @@ class EmergencyLight(Base):
 
     # Control settings
     activate_on_alert = Column(Boolean, default=True, nullable=False)
-    strobe_enabled = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    strobe_enabled = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -311,7 +311,7 @@ class HVACControl(Base):
     emergency_temperature_celsius = Column(Float, nullable=True)
 
     # Damper control
-    close_intake_dampers_on_alert = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    close_intake_dampers_on_alert = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -336,7 +336,7 @@ class VisitorManagement(Base):
     # Lockout settings
     lockout_on_alert = Column(Boolean, default=True, nullable=False)
     lockout_duration_minutes = Column(Integer, default=30, nullable=False)
-    quarantine_check_in_on_alert = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    quarantine_check_in_on_alert = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     security_system = relationship("SecuritySystem")
@@ -386,7 +386,7 @@ class SecurityIntegrationLog(Base):
 
     # Error tracking
     error_message = Column(Text, nullable=True)
-    retry_count = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
+    retry_count = Column(Integer, default=0, nullable=False)
 
     # Relationships
     panic_alert = relationship("PanicAlert", back_populates="security_integrations")

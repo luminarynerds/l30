@@ -32,7 +32,7 @@ from app.core.database import Base
 # ENUMS
 # =============================================================================
 
-class BranchType(str, enum.Enum, TimestampMixin):
+class BranchType(str, enum.Enum):
     """Type of branch location"""
     MAIN = "main"
     BRANCH = "branch"
@@ -497,7 +497,7 @@ class BranchClosure(Base):
 
     # Metadata (SET NULL: preserve audit trail)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()), onupdate=func.now())
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     branch = relationship("Branch", back_populates="closures")
@@ -595,7 +595,7 @@ class BranchItemCopy(Base):
     shelving_location = Column(String(100))  # e.g., "Adult Fiction A-3"
 
     # Metadata
-    assigned_at = Column(DateTime(timezone=True), server_default=func.now()), onupdate=func.now())
+    assigned_at = Column(DateTime(timezone=True)
 
     # Relationships
     item_copy = relationship("ItemCopy")

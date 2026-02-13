@@ -14,7 +14,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AuditAction(str, Enum, TimestampMixin):
+class AuditAction(str, Enum):
     """Types of actions that can be logged in the audit trail."""
     # User account management
     CREATE_USER = "CREATE_USER"

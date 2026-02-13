@@ -22,7 +22,7 @@ class Favorite(Base, TimestampMixin):
         ForeignKey("catalog_items.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     __table_args__ = (
         UniqueConstraint("user_id", "catalog_item_id", name="uq_user_catalog_favorite"),

@@ -34,7 +34,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class FormDifficulty(str, Enum, TimestampMixin):
+class FormDifficulty(str, Enum):
     """Difficulty level for completing a legal form."""
     easy = "easy"
     moderate = "moderate"
@@ -326,7 +326,7 @@ class LegalForm(Base):
     download_count = Column(Integer, default=0)
     view_count = Column(Integer, default=0)
 
-    # Audit (SET NULL: preserve audit trail), server_default=func.now()), onupdate=func.now())
+    # Audit (SET NULL: preserve audit trail)
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -408,7 +408,7 @@ class LegalFormPacket(Base):
     download_count = Column(Integer, default=0)
     view_count = Column(Integer, default=0)
 
-    # Audit (SET NULL: preserve packet creation history), server_default=func.now()), onupdate=func.now())
+    # Audit (SET NULL: preserve packet creation history)
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -532,7 +532,7 @@ class LegalGuide(Base):
     helpful_count = Column(Integer, default=0)
     not_helpful_count = Column(Integer, default=0)
 
-    # Audit (SET NULL: preserve audit trail), server_default=func.now()), onupdate=func.now())
+    # Audit (SET NULL: preserve audit trail)
     published_at = Column(DateTime(timezone=True))
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
@@ -625,7 +625,7 @@ class LegalServiceProvider(Base):
     view_count = Column(Integer, default=0)
     referral_count = Column(Integer, default=0)
 
-    # Audit (SET NULL: preserve provider creation history), server_default=func.now()), onupdate=func.now())
+    # Audit (SET NULL: preserve provider creation history)
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -721,7 +721,7 @@ class LegalClinic(Base):
     internal_notes = Column(Text)
     public_notes = Column(Text)
 
-    # Audit (SET NULL: preserve clinic creation history), server_default=func.now()), onupdate=func.now())
+    # Audit (SET NULL: preserve clinic creation history)
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -891,7 +891,7 @@ class CourtLocation(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit (SET NULL: preserve court location creation history), server_default=func.now()), onupdate=func.now())
+    # Audit (SET NULL: preserve court location creation history)
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True

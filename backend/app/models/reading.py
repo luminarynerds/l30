@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ReadingLogStatus(str, Enum, TimestampMixin):
+class ReadingLogStatus(str, Enum):
     pending = "pending"  # Awaiting staff approval
     approved = "approved"  # Approved and applied to balance
     rejected = "rejected"  # Rejected by staff
@@ -308,7 +308,7 @@ class SharedReadingList(Base):
     topics = Column(JSON, default=list)  # Subjects/themes
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
 
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)

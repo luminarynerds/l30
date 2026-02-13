@@ -23,7 +23,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class StreamingService(str, PyEnum, TimestampMixin):
+class StreamingService(str, PyEnum):
     """Supported streaming services."""
     HOOPLA = "hoopla"
     KANOPY = "kanopy"

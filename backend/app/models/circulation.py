@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class CheckoutStatus(str, Enum, TimestampMixin):
+class CheckoutStatus(str, Enum):
     active = "active"
     returned = "returned"
     overdue = "overdue"

@@ -11,7 +11,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class CohortMemberRole(str, Enum, TimestampMixin):
+class CohortMemberRole(str, Enum):
     MEMBER = "member"
     LEAD = "lead"
     ADMIN = "admin"
@@ -32,7 +32,7 @@ class Cohort(Base):
     tags = Column(JSONB, default=list, nullable=False)
     created_by = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     creator = relationship("User", foreign_keys=[created_by])

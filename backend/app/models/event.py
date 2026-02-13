@@ -45,4 +45,4 @@ class Event(Base, TimestampMixin):
     series_name = Column(String(255), nullable=True)  # Display name for the series
 
     # Social sharing metrics
-    share_count = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
+    share_count = Column(Integer, default=0, nullable=False)

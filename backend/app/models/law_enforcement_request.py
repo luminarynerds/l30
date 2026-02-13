@@ -31,7 +31,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RequestType(str, Enum, TimestampMixin):
+class RequestType(str, Enum):
     """Types of law enforcement requests for patron data."""
     SUBPOENA = "subpoena"
     WARRANT = "warrant"
@@ -192,7 +192,7 @@ class LawEnforcementRequest(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="law_enforcement_requests")
@@ -376,7 +376,7 @@ class LawEnforcementResponseTemplate(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

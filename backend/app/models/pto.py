@@ -15,7 +15,7 @@ from sqlalchemy.orm import relationship
 from app.core.database import Base
 
 
-class PTORequestStatus(str, Enum, TimestampMixin):
+class PTORequestStatus(str, Enum):
     """Status of a PTO request"""
     DRAFT = "draft"
     SUBMITTED = "submitted"

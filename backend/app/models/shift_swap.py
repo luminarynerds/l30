@@ -31,7 +31,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class ShiftSwapListingType(str, Enum, TimestampMixin):
+class ShiftSwapListingType(str, Enum):
     """Type of shift swap listing"""
     giving_away = "giving_away"     # Staff offering their shift to others
     looking_for = "looking_for"      # Staff seeking additional shifts
