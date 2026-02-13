@@ -26,6 +26,7 @@ import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
 import { useTranslation } from '../i18n/I18nContext'
+import { useHapticFeedback } from '../hooks/useHapticFeedback'
 import LanguageSwitcher from './LanguageSwitcher'
 import { clsx } from '@/utils/helpers'
 
@@ -40,13 +41,36 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const { isAuthenticated, logout, user } = useAuth()
   const { isDark, toggleTheme } = useThemeToggle()
   const { t } = useTranslation()
+  const haptic = useHapticFeedback()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const triggerButtonRef = useRef<HTMLButtonElement>(null)
+  const touchStartY = useRef<number>(0)
+  const touchEndY = useRef<number>(0)
 
   const handleClose = useCallback(() => {
     setIsOpen(false)
     setShowLanguages(false)
   }, [])
+
+  // Swipe down to close gesture
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartY.current = e.touches[0].clientY
+  }, [])
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    touchEndY.current = e.touches[0].clientY
+  }, [])
+
+  const handleTouchEnd = useCallback(() => {
+    const swipeDistance = touchEndY.current - touchStartY.current
+    const swipeThreshold = 100 // Minimum swipe distance in pixels
+
+    // If swiped down more than threshold, close the menu
+    if (swipeDistance > swipeThreshold) {
+      haptic.light()
+      handleClose()
+    }
+  }, [handleClose, haptic])
 
   // Close menu when route changes
   useEffect(() => {
@@ -137,9 +161,12 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
       {/* More button in bottom nav */}
       <button
         ref={triggerButtonRef}
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          haptic.light()
+          setIsOpen(true)
+        }}
         className={clsx(
-          'flex flex-col items-center justify-center gap-1 px-3 py-3 min-w-[64px] min-h-[64px] flex-1 rounded-none transition-colors touch-manipulation',
+          'flex flex-col items-center justify-center gap-1.5 px-4 py-2.5 min-w-[68px] min-h-[60px] flex-1 rounded-none transition-colors touch-manipulation',
           isOpen
             ? 'text-lsc-orange dark:text-lsc-orange-light'
             : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
@@ -167,20 +194,34 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
             },
           }}
         >
-          <div className="fixed inset-0 z-50 bg-lsc-cream dark:bg-lsc-brown flex flex-col">
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-lsc-dark/30">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {t('common.more')}
-              </h2>
-              <button
-                ref={closeButtonRef}
-                onClick={handleClose}
-                className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 touch-manipulation"
-                aria-label={t('common.close')}
-              >
-                <X aria-hidden="true" className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
-              </button>
+          <div
+            className="fixed inset-0 z-50 bg-lsc-cream dark:bg-lsc-brown flex flex-col motion-safe:animate-slide-up"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
+            {/* Header - includes swipe indicator */}
+            <div className="flex flex-col">
+              {/* Swipe indicator */}
+              <div className="flex items-center justify-center py-2" aria-hidden="true">
+                <div className="w-12 h-1 bg-lsc-dark/20 dark:bg-lsc-cream/20 rounded-full" />
+              </div>
+              <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-lsc-dark/30">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  {t('common.more')}
+                </h2>
+                <button
+                  ref={closeButtonRef}
+                  onClick={() => {
+                    haptic.light()
+                    handleClose()
+                  }}
+                  className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 touch-manipulation"
+                  aria-label={t('common.close')}
+                >
+                  <X aria-hidden="true" className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+                </button>
+              </div>
             </div>
 
             {/* Scrollable content */}
@@ -296,7 +337,10 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 </h3>
 
                 <button
-                  onClick={toggleTheme}
+                  onClick={() => {
+                    haptic.medium()
+                    toggleTheme()
+                  }}
                   className="w-full flex items-center gap-3 px-3 py-3 min-h-[48px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors touch-manipulation"
                 >
                   {isDark ? (
