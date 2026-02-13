@@ -282,7 +282,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
         setData(costData)
         setSummary(summaryData)
         if (costData.categories.length > 0) {
-          setActiveCategory(costData.categories[0].category_name)
+          setActiveCategory(costData.categories[0]!.category_name)
         }
       } catch (err) {
         setError('Failed to load cost comparison data')

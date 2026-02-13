@@ -62,7 +62,7 @@ export default function DatabasesPage(): React.ReactElement {
     data.databases.forEach((db) => {
       const letter = db.name.charAt(0).toUpperCase()
       if (!groups[letter]) groups[letter] = []
-      groups[letter].push(db)
+      groups[letter]!.push(db)
     })
 
     return groups
@@ -248,7 +248,7 @@ export default function DatabasesPage(): React.ReactElement {
                   {letter}
                 </h2>
                 <div className="space-y-3">
-                  {groupedDatabases[letter].map((db) => (
+                  {groupedDatabases[letter]!.map((db) => (
                     <DatabaseListItem
                       key={db.id}
                       database={db}

@@ -154,19 +154,19 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
         switch (event.key) {
           case 'ArrowDown':
             event.preventDefault()
-            items[(currentIndex + 1) % items.length].focus()
+            items[(currentIndex + 1) % items.length]!.focus()
             return
           case 'ArrowUp':
             event.preventDefault()
-            items[(currentIndex - 1 + items.length) % items.length].focus()
+            items[(currentIndex - 1 + items.length) % items.length]!.focus()
             return
           case 'Home':
             event.preventDefault()
-            items[0].focus()
+            items[0]!.focus()
             return
           case 'End':
             event.preventDefault()
-            items[items.length - 1].focus()
+            items[items.length - 1]!.focus()
             return
         }
       }

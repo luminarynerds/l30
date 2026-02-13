@@ -678,7 +678,7 @@ export default function NotificationsPage(): React.ReactElement {
                             'w-2 h-2 rounded-full transition-colors',
                             idx === focusIndex
                               ? 'bg-lsc-orange'
-                              : notifications[idx].is_read
+                              : notifications[idx]!.is_read
                                 ? 'bg-lsc-dark/20 dark:bg-lsc-cream/20'
                                 : 'bg-lsc-orange/40'
                           )}

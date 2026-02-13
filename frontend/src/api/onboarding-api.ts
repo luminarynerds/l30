@@ -49,32 +49,28 @@ export const onboardingApi = {
     buddy_mentor_id?: number;
     probation_end_date?: string;
   }) => {
-    const response = await api.post(BASE_URL, data);
-    return response.data;
+    return await api.post(BASE_URL, data);
   },
 
   /**
    * Get current user's onboarding record
    */
   getMyOnboarding: async () => {
-    const response = await api.get(`${BASE_URL}/me`);
-    return response.data;
+    return await api.get(`${BASE_URL}/me`);
   },
 
   /**
    * Get onboarding record by ID (staff only)
    */
   getOnboarding: async (onboardingId: number) => {
-    const response = await api.get(`${BASE_URL}/${onboardingId}`);
-    return response.data;
+    return await api.get(`${BASE_URL}/${onboardingId}`);
   },
 
   /**
    * Update onboarding record
    */
   updateOnboarding: async (onboardingId: number, data: OnboardingUpdate) => {
-    const response = await api.patch(`${BASE_URL}/${onboardingId}`, data);
-    return response.data;
+    return await api.patch(`${BASE_URL}/${onboardingId}`, data);
   },
 
   /**
@@ -93,16 +89,14 @@ export const onboardingApi = {
       if (filters.skip) params.append('skip', filters.skip.toString());
       if (filters.limit) params.append('limit', filters.limit.toString());
     }
-    const response = await api.get(`${BASE_URL}?${params}`);
-    return response.data;
+    return await api.get(`${BASE_URL}?${params}`);
   },
 
   /**
    * Get onboarding progress summary (staff only)
    */
   getProgressSummary: async () => {
-    const response = await api.get(`${BASE_URL}/progress/summary`);
-    return response.data;
+    return await api.get(`${BASE_URL}/progress/summary`);
   },
 
   // ========================================================================
@@ -119,11 +113,10 @@ export const onboardingApi = {
     assigned_to_id?: number;
     notes?: string;
   }) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${onboardingId}/pre-arrival-checklist`,
       data
     );
-    return response.data;
   },
 
   /**
@@ -139,11 +132,10 @@ export const onboardingApi = {
       evidence_url?: string;
     }
   ) => {
-    const response = await api.patch(
+    return await api.patch(
       `${BASE_URL}/${onboardingId}/pre-arrival-checklist/${itemId}`,
       data
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -161,11 +153,10 @@ export const onboardingApi = {
     location?: string;
     facilitator_id?: number;
   }) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${onboardingId}/orientation`,
       data
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -186,8 +177,7 @@ export const onboardingApi = {
     passing_score?: number;
     order?: number;
   }) => {
-    const response = await api.post(`${BASE_URL}/training-modules`, data);
-    return response.data;
+    return await api.post(`${BASE_URL}/training-modules`, data);
   },
 
   /**
@@ -197,11 +187,10 @@ export const onboardingApi = {
     training_module_id: number;
     due_date: string;
   }) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${onboardingId}/training-assignments`,
       data
     );
-    return response.data;
   },
 
   /**
@@ -219,11 +208,10 @@ export const onboardingApi = {
       notes?: string;
     }
   ) => {
-    const response = await api.patch(
+    return await api.patch(
       `${BASE_URL}/${onboardingId}/training-assignments/${assignmentId}`,
       data
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -242,8 +230,7 @@ export const onboardingApi = {
     version?: string;
     is_mandatory?: boolean;
   }) => {
-    const response = await api.post(`${BASE_URL}/policies`, data);
-    return response.data;
+    return await api.post(`${BASE_URL}/policies`, data);
   },
 
   /**
@@ -252,19 +239,17 @@ export const onboardingApi = {
   listPolicies: async (category?: string) => {
     const params = new URLSearchParams();
     if (category) params.append('category', category);
-    const response = await api.get(`${BASE_URL}/policies?${params}`);
-    return response.data;
+    return await api.get(`${BASE_URL}/policies?${params}`);
   },
 
   /**
    * Acknowledge a policy
    */
   acknowledgePolicy: async (onboardingId: number, policyId: number) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${onboardingId}/acknowledge-policy`,
       { policy_id: policyId }
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -281,8 +266,7 @@ export const onboardingApi = {
     provisioning_instructions?: string;
     deprovisioning_instructions?: string;
   }) => {
-    const response = await api.post(`${BASE_URL}/systems`, data);
-    return response.data;
+    return await api.post(`${BASE_URL}/systems`, data);
   },
 
   /**
@@ -291,19 +275,17 @@ export const onboardingApi = {
   listSystems: async (accessType?: string) => {
     const params = new URLSearchParams();
     if (accessType) params.append('access_type', accessType);
-    const response = await api.get(`${BASE_URL}/systems?${params}`);
-    return response.data;
+    return await api.get(`${BASE_URL}/systems?${params}`);
   },
 
   /**
    * Request system access provisioning
    */
   requestSystemAccess: async (onboardingId: number, systemAccessId: number) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${onboardingId}/request-access`,
       { system_access_id: systemAccessId }
     );
-    return response.data;
   },
 
   /**
@@ -324,11 +306,10 @@ export const onboardingApi = {
       notes?: string;
     }
   ) => {
-    const response = await api.patch(
+    return await api.patch(
       `${BASE_URL}/${onboardingId}/system-access/${provisioningId}`,
       data
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -346,11 +327,10 @@ export const onboardingApi = {
     topics?: string[];
     preparation_notes?: string;
   }) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${onboardingId}/check-in-meetings`,
       data
     );
-    return response.data;
   },
 
   /**
@@ -374,11 +354,10 @@ export const onboardingApi = {
       next_steps?: string;
     }
   ) => {
-    const response = await api.patch(
+    return await api.patch(
       `${BASE_URL}/${onboardingId}/check-in-meetings/${meetingId}`,
       data
     );
-    return response.data;
   },
 
   // ========================================================================
@@ -394,10 +373,9 @@ export const onboardingApi = {
     comments?: string;
     is_anonymous?: boolean;
   }) => {
-    const response = await api.post(
+    return await api.post(
       `${BASE_URL}/${onboardingId}/feedback`,
       data
     );
-    return response.data;
   },
 };

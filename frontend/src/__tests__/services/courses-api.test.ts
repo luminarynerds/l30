@@ -200,7 +200,7 @@ describe('Courses API', () => {
 
       expect(result).toEqual(mockCourse)
       expect(result.modules).toHaveLength(1)
-      expect(result.modules[0].lessons).toHaveLength(1)
+      expect(result.modules[0]!.lessons).toHaveLength(1)
     })
 
     it('should throw error for non-existent course', async () => {

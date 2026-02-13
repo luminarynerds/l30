@@ -447,7 +447,7 @@ describe("Achievement Categories", () => {
   it("should filter achievements by category", () => {
     const courseAchievements = filterByCategory(mockAchievements, "course")
     expect(courseAchievements).toHaveLength(1)
-    expect(courseAchievements[0].slug).toBe("first-course")
+    expect(courseAchievements[0]!.slug).toBe("first-course")
   })
 
   it("should filter out secret achievements", () => {
