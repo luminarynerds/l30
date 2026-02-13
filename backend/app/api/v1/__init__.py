@@ -1,5 +1,10 @@
 # API v1 router exports
 
+# Contributor note:
+# Keep domain routers canonicalized through package entrypoints (e.g.
+# `app.api.v1.<domain>.main`) and avoid reintroducing duplicated flat
+# siblings like `app.api.v1.<domain>.py`.
+
 # Consolidated domain packages
 from . import (
     acquisition,

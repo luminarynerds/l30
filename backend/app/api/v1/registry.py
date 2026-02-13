@@ -8,6 +8,13 @@ Non-core modules are disabled but UI code is preserved (disabled in frontend).
 
 from fastapi import FastAPI
 
+# Canonical domain router entrypoints
+# NOTE: For duplicated domains with both flat module and package forms,
+# always import the package router from <domain>.main.
+from .acquisition import main as acquisition_main
+from .board import main as board_main
+from .staff import main as staff_main
+
 # CORE MODULES ONLY
 from . import (
     auth,
@@ -25,6 +32,14 @@ from . import (
     organization_features,
     outreach,
 )
+
+# Explicit canonical router references (kept for discoverability and to avoid
+# reintroducing legacy flat-module imports).
+CANONICAL_DOMAIN_ROUTERS = {
+    "acquisition": acquisition_main.router,
+    "board": board_main.router,
+    "staff": staff_main.router,
+}
 
 
 def register_auth_routers(app: FastAPI) -> None:

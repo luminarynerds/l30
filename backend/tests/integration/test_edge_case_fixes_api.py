@@ -303,7 +303,7 @@ class TestFiscalYearRolloverFixes:
     @pytest.mark.asyncio
     async def test_rollover_blocked_with_pending_pos(self, test_db):
         """Test that rollover is blocked when POs are pending."""
-        from app.api.v1.acquisition import rollover_funds
+        from app.api.v1.acquisition.main import rollover_funds
         from app.schemas.acquisition import FundRolloverRequest
         from fastapi import HTTPException
 
@@ -369,7 +369,7 @@ class TestFiscalYearRolloverFixes:
     @pytest.mark.asyncio
     async def test_rollover_blocked_for_duplicate_year(self, test_db):
         """Test that rollover is blocked if target year already has funds."""
-        from app.api.v1.acquisition import rollover_funds
+        from app.api.v1.acquisition.main import rollover_funds
         from app.schemas.acquisition import FundRolloverRequest
         from fastapi import HTTPException
 
@@ -526,7 +526,7 @@ class TestFiscalYearRolloverFixes:
     @pytest.mark.asyncio
     async def test_fund_update_blocked_when_closed(self, test_db):
         """Test that closed fund modifications are blocked."""
-        from app.api.v1.acquisition import update_fund
+        from app.api.v1.acquisition.main import update_fund
         from app.schemas.acquisition import FundUpdate
         from fastapi import HTTPException
 
@@ -565,7 +565,7 @@ class TestFiscalYearRolloverFixes:
     @pytest.mark.asyncio
     async def test_fund_can_be_reopened(self, test_db):
         """Test that a closed fund can be reopened by updating status."""
-        from app.api.v1.acquisition import update_fund
+        from app.api.v1.acquisition.main import update_fund
         from app.schemas.acquisition import FundUpdate
 
         # Create admin user
