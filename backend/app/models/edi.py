@@ -125,8 +125,7 @@ class VendorEDIProfile(Base):
     # Test mode
     is_test_mode = Column(Boolean, default=True, nullable=False)
 
-    # Metadata, server_default=func.now(), nullable=False
-    )
+    # Metadata
     last_transmission_at = Column(DateTime(timezone=True))
     last_successful_transmission_at = Column(DateTime(timezone=True))
 
