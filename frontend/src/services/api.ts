@@ -19,7 +19,9 @@ export * from './events-api'
 export * from './reading-programs-api'
 
 // Staff domain
-export * from './staff-api'
+// Note: staff-api exports conflict with catalog-api and circulation-api
+// Import directly from './staff-api' when needed
+// export * from './staff-api'
 
 // Collections domain (favorites & reading lists)
 export * from './collections-api'
@@ -37,13 +39,19 @@ export * from './ai-tools-api'
 export * from './ai-settings-api'
 
 // Analytics domain
-export * from './analytics-api'
+// Note: analytics-api exports conflict with staff-api (getInventorySummary, getOverdueItems)
+// Import directly from './analytics-api' when needed
+// export * from './analytics-api'
 
 // Admin Analytics domain (staff/admin dashboards)
-export * from './admin-analytics-api'
+// Note: admin-analytics-api exports conflict with analytics-api (StatsMetadata, TrendData)
+// Import directly from './admin-analytics-api' when needed
+// export * from './admin-analytics-api'
 
 // Inventory domain
-export * from './inventory-api'
+// Note: inventory-api exports conflict with staff-api
+// Import directly from './inventory-api' when needed
+// export * from './inventory-api'
 
 // Announcements domain
 export * from './announcements-api'
@@ -58,7 +66,9 @@ export * from './acquisition-api'
 export * from './training-api'
 
 // Reading Gamification domain (leaderboard, achievements, community)
-export * from './reading-gamification-api'
+// Note: reading-gamification-api exports conflict with other modules (LeaderboardEntry, getReadingLeaderboard)
+// Import directly from './reading-gamification-api' when needed
+// export * from './reading-gamification-api'
 
 // Reading Minutes domain (children's reading time tracking)
 export * from './reading-minutes-api'
@@ -79,7 +89,9 @@ export * from './panic-alert-api'
 export * from './cataloging-api'
 
 // Z39.50 Cataloging domain (dedicated Z39.50 copy cataloging service)
-export * from './z3950-cataloging-api'
+// Note: z3950-cataloging-api exports conflict with cataloging-api (Z3950 types and functions)
+// Import directly from './z3950-cataloging-api' when needed
+// export * from './z3950-cataloging-api'
 
 // LCSH domain (Library of Congress Subject Headings)
 export * from './lcsh-api'
@@ -88,7 +100,9 @@ export * from './lcsh-api'
 export * from './patron-segmentation-api'
 
 // Library Agents domain (AI assistants)
-export * from './library-agents-api'
+// Note: library-agents-api exports conflict with knowledge-base-api
+// Import directly from './library-agents-api' when needed
+// export * from './library-agents-api'
 
 // Streaming Services domain (Hoopla, Kanopy)
 export * from './streaming-api'
@@ -103,7 +117,9 @@ export * from './branch-api'
 export * from './legal-api'
 
 // Book Challenges and Intellectual Freedom domain
-export * from './book-challenges-api'
+// Note: book-challenges-api exports conflict with community-api (createResource)
+// Import directly from './book-challenges-api' when needed
+// export * from './book-challenges-api'
 
 // Board Committees domain
 export * from './board-committees-api'
@@ -115,7 +131,9 @@ export * from './board-motions-api'
 export * from './recommendations-api'
 
 // CIPA Compliance domain (Internet Safety Policy, Filter Bypass, Computer Sessions)
-export * from './cipa-compliance-api'
+// Note: cipa-compliance-api exports conflict with types module (MessageResponse)
+// Import directly from './cipa-compliance-api' when needed
+// export * from './cipa-compliance-api'
 
 // Public Records domain (FOIA and state public records requests)
 export * from './public-records-api'
@@ -124,13 +142,17 @@ export * from './public-records-api'
 export * from './homeboundApi'
 
 // Patron Claims Returned domain (disputes for returned items)
-export * from './patron-claims-returned-api'
+// Note: patron-claims-returned-api exports conflict with staff-api (ClaimDisputeStatus, fileClaim)
+// Import directly from './patron-claims-returned-api' when needed
+// export * from './patron-claims-returned-api'
 
 // State Compliance domain (confidentiality, retention, law enforcement, VPAT)
 export * from './state-compliance-api'
 
 // Financial Reports domain (revenue, fines, payment methods, aging reports)
-export * from './financial-reports-api'
+// Note: financial-reports-api exports conflict with acquisition-api (Fund)
+// Import directly from './financial-reports-api' when needed
+// export * from './financial-reports-api'
 
 // API Status domain (health monitoring)
 export * from './api-status-api'
@@ -139,7 +161,9 @@ export * from './api-status-api'
 export * from './system-status-api'
 
 // Indie Author domain (indie authors, ebooks, discovery, engagement, reading lists, recommendations)
-export * from './indie-api'
+// Note: indie-api exports conflict with catalog-api and recommendations-api (ContentRating, getPersonalizedRecommendations)
+// Import directly from './indie-api' when needed
+// export * from './indie-api'
 
 // Organization Features domain (feature toggles and configuration)
 export * from './organization-features-api'
@@ -175,13 +199,19 @@ export * from './reading-lists-public-api'
 export * from './sparql-api'
 
 // Social Sharing domain (track, stats, analytics)
-export * from './social-sharing-api'
+// Note: social-sharing-api exports conflict with admin-analytics-api (PlatformBreakdown)
+// Import directly from './social-sharing-api' when needed
+// export * from './social-sharing-api'
 
 // Law Enforcement domain (restricted access - DIRECTOR, LEGAL, ADMIN, SUPER_ADMIN only)
-export * from './law-enforcement-api'
+// Note: law-enforcement-api exports conflict with public-records-api and strategic-api (AuditLogResponse, REQUEST_TYPE_LABELS, createTemplate, listTemplates, UpcomingDeadline)
+// Import directly from './law-enforcement-api' when needed
+// export * from './law-enforcement-api'
 
 // Strategic Planning domain (plans, goals, milestones, templates, analytics)
-export * from './strategic-api'
+// Note: strategic-api exports conflict with law-enforcement-api
+// Import directly from './strategic-api' when needed
+// export * from './strategic-api'
 
 // SMS Notification domain (phone verification, SMS preferences, staff messaging)
 export * from './sms-api'

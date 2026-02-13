@@ -156,7 +156,7 @@ const getUserInitials = (firstName: string | null | undefined, lastName: string 
 
 // Get consistent avatar color based on user ID
 const getAvatarColor = (userId: number): string => {
-  return AVATAR_COLORS[userId % AVATAR_COLORS.length]
+  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-gray-500 dark:bg-gray-600'
 }
 
 // Role badge component
@@ -211,7 +211,7 @@ export default function AdminUsersPage(): React.ReactElement {
   const [statusFilter] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [totalUsers, setTotalUsers] = useState(0)
-  const [pageSize, setPageSize] = useState<number>(getStoredPageSize)
+  const [pageSize] = useState<number>(getStoredPageSize)
   const [showAddModal, setShowAddModal] = useState(false)
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<{
@@ -236,8 +236,8 @@ export default function AdminUsersPage(): React.ReactElement {
   const [exportLoading, setExportLoading] = useState(false)
 
   // Sort state
-  const [sortField, setSortField] = useState<'name' | 'email' | 'role' | 'created_at' | 'last_login' | null>(null)
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
+  const [sortField] = useState<'name' | 'email' | 'role' | 'created_at' | 'last_login' | null>(null)
+  const [sortDirection] = useState<'asc' | 'desc'>('asc')
 
   // Stats state
   const [stats, setStats] = useState<UserStats | null>(null)
@@ -522,9 +522,9 @@ export default function AdminUsersPage(): React.ReactElement {
       setExportLoading(true)
       // Export based on current filters and selection
       const options = {
-        ...(searchQuery ? { search: searchQuery } : {}),
+        ...(searchQuery && { search: searchQuery }),
         // If users are selected, export only those, otherwise export all with current filters
-        userIds: selectedUserIds.size > 0 ? Array.from(selectedUserIds) : undefined,
+        ...(selectedUserIds.size > 0 && { userIds: Array.from(selectedUserIds) }),
       }
       await exportUsersCSV(token, options)
       toast.success(
@@ -1318,9 +1318,7 @@ export default function AdminUsersPage(): React.ReactElement {
                                 </div>
                                 <div className="divide-y divide-lsc-200 dark:divide-lsc-700">
                                   {categoryPermissions.map((permission) => {
-                                    const hasPermission = selectedRole.permissions.some(
-                                      (p) => (typeof p === 'string' ? false : p.id === permission.id)
-                                    )
+                                    const hasPermission = selectedRole.permissions.includes(permission.code)
                                     const isChanging =
                                       permissionChanging?.roleId === selectedRole.id &&
                                       permissionChanging?.permissionId === permission.id

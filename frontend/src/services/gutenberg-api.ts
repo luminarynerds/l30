@@ -130,7 +130,7 @@ export async function searchGutenbergBooks(
 
   return fetchApi<GutenbergSearchResponse>(
     `/gutenberg/search?${searchParams.toString()}`,
-    { token }
+    ...(token ? { token } : {})
   )
 }
 
@@ -138,7 +138,7 @@ export async function getGutenbergBook(
   token: string | null,
   bookId: number
 ): Promise<GutenbergBookDetail> {
-  return fetchApi<GutenbergBookDetail>(`/gutenberg/books/${bookId}`, { token })
+  return fetchApi<GutenbergBookDetail>(`/gutenberg/books/${bookId}`, ...(token ? { token } : {}))
 }
 
 export async function getGutenbergBookByGutenbergId(
@@ -147,7 +147,7 @@ export async function getGutenbergBookByGutenbergId(
 ): Promise<GutenbergBookDetail> {
   return fetchApi<GutenbergBookDetail>(
     `/gutenberg/books/gutenberg/${gutenbergId}`,
-    { token }
+    ...(token ? { token } : {})
   )
 }
 
@@ -162,7 +162,7 @@ export async function getPopularBooks(
   const query = searchParams.toString()
   return fetchApi<GutenbergBookSummary[]>(
     `/gutenberg/popular${query ? `?${query}` : ''}`,
-    { token }
+    ...(token ? { token } : {})
   )
 }
 
@@ -183,7 +183,7 @@ export async function getMyDownloads(
   limit?: number
 ): Promise<GutenbergDownload[]> {
   const query = limit ? `?limit=${limit}` : ''
-  return fetchApi<GutenbergDownload[]>(`/gutenberg/downloads${query}`, { token })
+  return fetchApi<GutenbergDownload[]>(`/gutenberg/downloads${query}`, ...(token ? { token } : {}))
 }
 
 export async function addFavorite(
@@ -213,25 +213,25 @@ export async function getMyFavorites(
   limit?: number
 ): Promise<GutenbergFavorite[]> {
   const query = limit ? `?limit=${limit}` : ''
-  return fetchApi<GutenbergFavorite[]>(`/gutenberg/favorites${query}`, { token })
+  return fetchApi<GutenbergFavorite[]>(`/gutenberg/favorites${query}`, ...(token ? { token } : {}))
 }
 
 export async function getPatronDashboard(
   token: string
 ): Promise<GutenbergPatronDashboard> {
-  return fetchApi<GutenbergPatronDashboard>('/gutenberg/dashboard', { token })
+  return fetchApi<GutenbergPatronDashboard>('/gutenberg/dashboard', ...(token ? { token } : {}))
 }
 
 export async function getGutenbergStats(
   token: string
 ): Promise<GutenbergStats> {
-  return fetchApi<GutenbergStats>('/gutenberg/stats', { token })
+  return fetchApi<GutenbergStats>('/gutenberg/stats', ...(token ? { token } : {}))
 }
 
 export async function getSyncStatus(
   token: string
 ): Promise<GutenbergSyncStatus | null> {
-  return fetchApi<GutenbergSyncStatus | null>('/gutenberg/sync/status', { token })
+  return fetchApi<GutenbergSyncStatus | null>('/gutenberg/sync/status', ...(token ? { token } : {}))
 }
 
 export async function triggerSync(

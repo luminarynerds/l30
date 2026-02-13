@@ -118,19 +118,21 @@ export default function FastBookDropProcessPage(): React.ReactElement {
         const sessions = await listActiveSessions(token)
         if (sessions && sessions.length > 0) {
           const session = sessions[0]
-          setActiveSession({
-            id: session.id,
-            session_code: session.session_code,
-            branch_location: session.branch_location,
-            status: session.status,
-            total_items: session.total_items,
-            successful_checkins: session.successful_checkins,
-            holds_trapped: session.holds_trapped,
-            transits_created: session.transits_created,
-            exceptions_count: session.exceptions_count,
-          })
-          setIsSessionActive(true)
-          setSessionStartTime(new Date())
+          if (session) {
+            setActiveSession({
+              id: session.id,
+              session_code: session.session_code,
+              branch_location: session.branch_location,
+              status: session.status,
+              total_items: session.total_items,
+              successful_checkins: session.successful_checkins,
+              holds_trapped: session.holds_trapped,
+              transits_created: session.transits_created,
+              exceptions_count: session.exceptions_count,
+            })
+            setIsSessionActive(true)
+            setSessionStartTime(new Date())
+          }
         }
       } catch (error) {
         console.error("Failed to load sessions:", error)
@@ -348,7 +350,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
 
   return (
     <div className="flex h-screen bg-earth-100">
-      <StaffSidebar activeTab="book-drop" />
+      <StaffSidebar activeTab="circulation" />
 
       <div className="flex-1 overflow-auto">
         <div className="max-w-6xl mx-auto p-8">

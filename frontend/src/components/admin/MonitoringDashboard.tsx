@@ -702,7 +702,7 @@ export const MonitoringDashboard: React.FC = () => {
       {/* Tabs */}
       <Paper>
         <TabContext value={tabValue}>
-          <TabList onChange={(_e, newValue: string) => setTabValue(newValue)}>
+          <TabList onChange={(_e: React.SyntheticEvent, newValue: string) => setTabValue(newValue)}>
             <Tab label="Privacy Alerts" value="1" />
             <Tab label="Moderation Queue" value="2" />
             <Tab label="System Health" value="3" />
