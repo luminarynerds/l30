@@ -138,5 +138,44 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Focus-visible plugin for better keyboard navigation UX
+    function ({ addUtilities }) {
+      const focusUtilities = {
+        // Standard focus ring - WCAG 2.2 compliant
+        '.focus-ring': {
+          '&:focus-visible': {
+            outline: 'none',
+            'box-shadow': '0 0 0 2px var(--bg-cream, #F9F6F0), 0 0 0 4px var(--focus-ring-color, #9e5a2d)',
+            'border-radius': '4px',
+          },
+        },
+        // Strong focus ring - 3px for better visibility
+        '.focus-ring-strong': {
+          '&:focus-visible': {
+            outline: 'none',
+            'box-shadow': '0 0 0 2px var(--bg-cream, #F9F6F0), 0 0 0 5px var(--focus-ring-color, #9e5a2d)',
+            'border-radius': '4px',
+          },
+        },
+        // Inset focus ring - for buttons
+        '.focus-ring-inset': {
+          '&:focus-visible': {
+            outline: 'none',
+            'box-shadow': 'inset 0 0 0 2px var(--focus-ring-color, #9e5a2d)',
+            'border-radius': '4px',
+          },
+        },
+        // Focus ring for dark backgrounds
+        '.focus-ring-dark': {
+          '&:focus-visible': {
+            outline: 'none',
+            'box-shadow': '0 0 0 2px #2a2420, 0 0 0 5px #e9a466',
+            'border-radius': '4px',
+          },
+        },
+      }
+      addUtilities(focusUtilities)
+    },
+  ],
 }
