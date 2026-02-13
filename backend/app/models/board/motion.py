@@ -101,7 +101,7 @@ class BoardMotion(Base):
     withdrawn_reason = Column(Text)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
@@ -180,7 +180,7 @@ class BoardResolution(Base):
     attachment_document_ids = Column(JSONB, default=list)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships

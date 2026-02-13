@@ -67,8 +67,8 @@ class KnowledgeEntry(Base):
     added_by_name = Column(String(100), nullable=True)  # Display name like "Patty"
 
     # Metadata
-    created_at = Column(DateTime(timezone=True)
-    updated_at = Column(DateTime(timezone=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Stats
     view_count = Column(Integer, default=0, nullable=False)
@@ -105,7 +105,7 @@ class StaffKnowledgeArticle(Base):
     updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now()
 
     # Engagement metrics
@@ -241,7 +241,7 @@ class OnboardingChecklist(Base):
 
     # Status tracking
     is_completed = Column(Boolean, default=False, nullable=False)
-    start_date = Column(DateTime(timezone=True)
+    start_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_date = Column(DateTime(timezone=True), nullable=True)
     assigned_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
 
