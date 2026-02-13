@@ -36,6 +36,8 @@ import { clsx } from '@/utils/helpers'
 import { CatalogItemSkeletonList } from '@/components/skeletons/CatalogItemSkeleton'
 import { useDebounce } from '@/hooks/useDebounce'
 import { StreamingBadge } from '@/components/StreamingAvailability'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { EMPTY_STATE_MESSAGES } from '@/constants/brandMessages'
 
 // Debounce delay for filter inputs (in milliseconds)
 const FILTER_DEBOUNCE_DELAY = 400
@@ -1212,24 +1214,21 @@ export default function CatalogPage(): React.ReactElement {
         )}
 
         {data && data.items.length === 0 && (submittedQuery || hasActiveFilters) && (
-          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
-            <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-            <p className="mb-2">{getGentleResultsMessage(0, hasActiveFilters)}</p>
-            <p className="text-sm">
-              {t('catalog.tryDifferent')}{' '}
-              <button onClick={handleClearFilters} className="text-lsc-orange hover:underline">
-                {t('catalog.clearYourFilters')}
-              </button>
-            </p>
+          <div>
+            <EmptyState
+              icon={BookOpen}
+              title={hasActiveFilters ? EMPTY_STATE_MESSAGES.catalog.noResultsWithFilters.message : EMPTY_STATE_MESSAGES.catalog.noResults.message}
+              description={hasActiveFilters ? EMPTY_STATE_MESSAGES.catalog.noResultsWithFilters.suggestion : EMPTY_STATE_MESSAGES.catalog.noResults.suggestion}
+              primaryAction={{
+                label: hasActiveFilters ? EMPTY_STATE_MESSAGES.catalog.noResultsWithFilters.ctaText || 'Clear filters' : EMPTY_STATE_MESSAGES.catalog.noResults.ctaText || 'Clear search',
+                onClick: handleClearFilters,
+              }}
+              helpText={submittedQuery ? "Double-check your spelling, or try fewer or different keywords." : undefined}
+            />
 
-            {submittedQuery && (
-              <p className="text-sm mt-3">
-                Double-check your spelling, or try fewer or different keywords.
-              </p>
-            )}
-
-            <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-sm mb-3">Or browse by format:</p>
+            {/* Browse by format suggestions */}
+            <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700 max-w-2xl mx-auto">
+              <p className="text-sm text-center text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Or browse by format:</p>
               <div className="flex flex-wrap justify-center gap-2">
                 {[
                   { type: 'book', icon: <BookOpen className="w-4 h-4" aria-hidden="true" /> },
@@ -1240,7 +1239,7 @@ export default function CatalogPage(): React.ReactElement {
                   <button
                     key={type}
                     onClick={() => handleBrowseFormat(type)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange transition-colors touch-manipulation"
                   >
                     {icon}
                     <span>{FORMAT_LABELS[type]}</span>
@@ -1253,11 +1252,12 @@ export default function CatalogPage(): React.ReactElement {
       </div>
 
       {!submittedQuery && !hasActiveFilters && !isLoading && (!data || data.items.length === 0) && (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
-          <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="mb-2">{t('catalog.readyToExplore')}</p>
-          <p className="text-sm">{t('catalog.enterSearchTerm')}</p>
-        </div>
+        <EmptyState
+          icon={Search}
+          title={EMPTY_STATE_MESSAGES.catalog.initial.message}
+          description={EMPTY_STATE_MESSAGES.catalog.initial.suggestion}
+          size="lg"
+        />
       )}
     </div>
   )
