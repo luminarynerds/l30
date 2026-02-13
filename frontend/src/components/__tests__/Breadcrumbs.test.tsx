@@ -239,7 +239,7 @@ describe('Breadcrumbs Accessibility', () => {
       expect(links).toHaveLength(nestedBreadcrumbs.length - 1)
 
       // Last item should be text, not a link
-      const lastItem = screen.getByText(nestedBreadcrumbs[nestedBreadcrumbs.length - 1].label)
+      const lastItem = screen.getByText(nestedBreadcrumbs[nestedBreadcrumbs.length - 1]!.label)
       expect(lastItem.tagName).toBe('SPAN')
     })
   })

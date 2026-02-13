@@ -73,7 +73,7 @@ export default function SparqlQueryBuilder({
 
       // Set initial query if not provided
       if (!initialQuery && exampleData.examples.length > 0) {
-        setQuery(exampleData.examples[0].query)
+        setQuery(exampleData.examples[0]!.query)
       }
     } catch (_err) {
       console.error('Failed to load SPARQL metadata:', _err)

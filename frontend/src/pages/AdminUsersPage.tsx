@@ -389,7 +389,7 @@ export default function AdminUsersPage(): React.ReactElement {
       setPermissions(permissionsData)
       // Auto-select first admin role if none selected
       if (!selectedRoleId && rolesData.length > 0) {
-        setSelectedRoleId(rolesData[0].id)
+        setSelectedRoleId(rolesData[0]!.id)
       }
     } catch (_err) {
       const message = _err instanceof Error ? _err.message : 'Failed to fetch roles and permissions'
@@ -458,13 +458,13 @@ export default function AdminUsersPage(): React.ReactElement {
       if (!grouped[p.category]) {
         grouped[p.category] = []
       }
-      grouped[p.category].push(p)
+      grouped[p.category]!.push(p)
     })
     // Sort categories and permissions within each category
     const sortedCategories = Object.keys(grouped).sort()
     return sortedCategories.map(category => ({
       category,
-      permissions: grouped[category].sort((a, b) => a.name.localeCompare(b.name)),
+      permissions: grouped[category]!.sort((a, b) => a.name.localeCompare(b.name)),
     }))
   }, [permissions])
 
