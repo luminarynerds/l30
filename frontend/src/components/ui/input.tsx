@@ -1,10 +1,31 @@
 import React from 'react';
+import { cn } from '@/lib/utils';
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  error?: boolean;
+  success?: boolean;
+}
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, ...props }, ref) => {
-    return <input className={className} ref={ref} {...props} />;
+  ({ className, error, success, ...props }, ref) => {
+    return (
+      <input
+        className={cn(
+          'w-full px-4 py-3 text-base border-2 rounded-lg',
+          'bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream',
+          'focus:ring-2 focus:ring-lsc-orange focus:border-transparent',
+          'transition-all duration-200',
+          'disabled:opacity-50 disabled:cursor-not-allowed',
+          error && 'border-red-500 dark:border-red-500 focus:ring-red-500',
+          success && 'border-green-500 dark:border-green-500 focus:ring-green-500',
+          !error && !success && 'border-lsc-border dark:border-earth-700',
+          className
+        )}
+        ref={ref}
+        aria-invalid={error}
+        {...props}
+      />
+    );
   }
 );
 Input.displayName = 'Input';
