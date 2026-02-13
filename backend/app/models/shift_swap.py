@@ -98,7 +98,7 @@ class ShiftSwapListing(Base):
         nullable=False, index=True
     )
     branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="CASCADE"),
+        Integer,
         nullable=False, index=True
     )
 

@@ -49,7 +49,7 @@ class PanicAlert(Base, TimestampMixin):
 
     # Where was the staff member when they triggered it
     branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, nullable=True, index=True
     )
 
     # How was the alert triggered
