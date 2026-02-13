@@ -243,7 +243,7 @@ class User(Base):
         cascade="all, delete-orphan",
         lazy="select"
     )
-    NOTE: Commented out - PasswordHistory model doesn't exist
+    # NOTE: Commented out - PasswordHistory model doesn't exist
     # password_history = relationship(
     #     "PasswordHistory",
     #     back_populates="user",
