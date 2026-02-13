@@ -60,3 +60,14 @@ jobs:
 
       - name: Lint
         run: npm run lint
+  generated-artifacts:
+    name: Generated Artifact Guard
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for generated artifacts committed to git
+        run: ./scripts/check-no-generated-artifacts.sh
+
