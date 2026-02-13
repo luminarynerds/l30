@@ -115,7 +115,6 @@ class FinePaymentHistory(Base):
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
     )
-
     amount = Column(Numeric(10, 2), nullable=False)
     payment_method = Column(
         SQLEnum(PaymentMethod, name="paymentmethod", create_type=False),
@@ -176,7 +175,6 @@ class PaymentPlan(Base):
     # Reminders
     reminder_enabled = Column(Boolean, default=True, nullable=False)
     last_reminder_sent = Column(DateTime(timezone=True), nullable=True)
-
     notes = Column(Text, nullable=True)
 
     # Staff who created the plan
@@ -266,4 +264,5 @@ class FinePolicy(Base):
     )
 
     # Relationships
+>>>>>>> origin/main
     created_by = relationship("User", foreign_keys=[created_by_id])
