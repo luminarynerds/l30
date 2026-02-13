@@ -256,7 +256,7 @@ class SMSOptOut(Base):
 
     # Opt-back-in tracking
     opted_in_at = Column(DateTime(timezone=True), nullable=True)
-    is_active = Column(Boolean, default=True, nullable=False)  # False if opted back in, server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)  # False if opted back in, server_default=func.now())
 
     # Relationships
     user = relationship("User")
@@ -327,7 +327,7 @@ class PhoneVerification(Base):
     is_verified = Column(Boolean, default=False, nullable=False)
 
     # Twilio tracking
-    twilio_sid = Column(String(50), nullable=True), server_default=func.now())
+    twilio_sid = Column(String(50), nullable=True)
 
     # Relationships
     user = relationship("User")

@@ -223,4 +223,4 @@ class SignageContentOptimization(Base):
 
     # Optimization AI insights
     insights = Column(JSON, nullable=True)  # {"best_display": 5, "peak_hours": "9-12"}
-    confidence_score = Column(Float, nullable=True)  # 0-1, server_default=func.now()), onupdate=func.now())
+    confidence_score = Column(Float, nullable=True)  # 0-1, server_default=func.now())

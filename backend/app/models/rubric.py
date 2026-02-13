@@ -162,7 +162,7 @@ class RubricAssessment(Base):
     is_complete = Column(Boolean, default=False)
     completed_at = Column(DateTime(timezone=True))
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     rubric = relationship("Rubric", back_populates="assessments")

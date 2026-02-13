@@ -302,7 +302,7 @@ class ParentGuardianConsent(Base):
 
     # Communication preferences
     contact_frequency = Column(String(50), default="monthly")  # weekly, monthly, as_needed
-    preferred_contact_method = Column(String(50), default="email")  # email, phone, mail, server_default=func.now()), onupdate=func.now())
+    preferred_contact_method = Column(String(50), default="email")  # email, phone, mail, server_default=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="parent_consent")
@@ -440,7 +440,7 @@ class TeenVolunteerTask(Base):
     # Task feedback
     volunteer_feedback = Column(Text, nullable=True)
     staff_feedback = Column(Text, nullable=True)
-    difficulty_rating = Column(Integer, nullable=True)  # 1-5 scale from volunteer, server_default=func.now()), onupdate=func.now())
+    difficulty_rating = Column(Integer, nullable=True)  # 1-5 scale from volunteer, server_default=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="task_assignments")
@@ -513,7 +513,7 @@ class SchoolVerificationLetter(Base):
     signed_date = Column(DateTime(timezone=True), nullable=True)
 
     # Additional notes
-    special_notes = Column(Text, nullable=True)  # Achievements to highlight, etc., server_default=func.now()), onupdate=func.now())
+    special_notes = Column(Text, nullable=True)  # Achievements to highlight, etc., server_default=func.now())
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="verification_letters")

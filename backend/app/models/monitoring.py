@@ -84,7 +84,7 @@ class PrivacyAlert(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ), server_default=func.now()),
+    ),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -136,7 +136,7 @@ class ModerationAlert(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ), server_default=func.now()),
+    ),
         server_default=func.now(),
         onupdate=func.now()
     )

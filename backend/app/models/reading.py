@@ -348,7 +348,7 @@ class SharedReadingListItem(Base):
     # School context
     librarian_notes = Column(Text, nullable=True)  # Notes from librarian
     teacher_notes = Column(Text, nullable=True)  # Notes from teacher
-    suggested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now())
+    suggested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     reading_list = relationship("SharedReadingList", back_populates="items")

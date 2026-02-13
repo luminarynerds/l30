@@ -200,7 +200,7 @@ class EvacuationRoute(Base):
 
     # Status
     is_active = Column(Boolean, default=True, index=True)
-    last_tested = Column(DateTime(timezone=True)), server_default=func.now()),
+    last_tested = Column(DateTime(timezone=True)),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -235,7 +235,7 @@ class RallyPoint(Base):
     is_active = Column(Boolean, default=True, index=True)
 
     # Relationships
-    evacuation_routes = relationship("EvacuationRoute", back_populates="rally_point"), server_default=func.now()),
+    evacuation_routes = relationship("EvacuationRoute", back_populates="rally_point")),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -354,7 +354,7 @@ class MediaResponseProtocol(Base):
 
     # Status
     is_active = Column(Boolean, default=True, index=True)
-    last_reviewed = Column(DateTime(timezone=True)), server_default=func.now()),
+    last_reviewed = Column(DateTime(timezone=True)),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -446,7 +446,7 @@ class ThreatResponsePlan(Base):
     # Configuration
     is_active = Column(Boolean, default=True, index=True)
     last_reviewed = Column(DateTime(timezone=True))
-    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), server_default=func.now()),
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))),
         server_default=func.now(),
         onupdate=func.now()
     )

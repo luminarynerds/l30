@@ -94,7 +94,7 @@ class PatronMergeAudit(Base, TimestampMixin):
     ip_address = Column(Text, nullable=True)
     user_agent = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     primary_patron = relationship(

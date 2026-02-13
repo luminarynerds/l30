@@ -91,7 +91,7 @@ class ContentFlag(Base):
         comment="Staff notes for AI model improvement"
     )
 
-    # Audit trail, server_default=func.now()), onupdate=func.now())
+    # Audit trail, server_default=func.now())
 
     # Relationships
     analysis_results = relationship(

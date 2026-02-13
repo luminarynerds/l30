@@ -89,7 +89,7 @@ class PatronActivity(Base):
     # Additional metadata as JSON string
     metadata_json = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="activities")

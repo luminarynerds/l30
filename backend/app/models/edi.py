@@ -126,7 +126,7 @@ class VendorEDIProfile(Base):
     is_test_mode = Column(Boolean, default=True, nullable=False)
 
     # Metadata, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    )
     last_transmission_at = Column(DateTime(timezone=True))
     last_successful_transmission_at = Column(DateTime(timezone=True))
 
@@ -274,7 +274,7 @@ class EDIInvoice(Base):
     line_items = Column(Text)
 
     # Timestamps, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    )
 
     # Relationships
     edi_transaction = relationship("EDITransaction", back_populates="invoices")

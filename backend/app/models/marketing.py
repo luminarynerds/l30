@@ -159,7 +159,7 @@ class NewsletterSubscription(Base):
     mailchimp_last_synced = Column(DateTime(timezone=True), nullable=True)
     mailchimp_error = Column(Text, nullable=True)
 
-    # Tracking, server_default=func.now()), onupdate=func.now())
+    # Tracking, server_default=func.now())
 
     # Relationships
     user = relationship("User", back_populates="newsletter_subscription")
@@ -478,7 +478,7 @@ class CampaignRecipient(Base):
     clicked_at = Column(DateTime(timezone=True), nullable=True)
 
     # Unsubscribe token for this specific send
-    unsubscribe_token = Column(String(64), nullable=False, index=True), server_default=func.now())
+    unsubscribe_token = Column(String(64), nullable=False, index=True)
 
     __table_args__ = (
         UniqueConstraint("campaign_id", "email", name="uq_campaign_recipient"),
