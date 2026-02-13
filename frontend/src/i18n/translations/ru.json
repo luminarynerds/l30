@@ -32,7 +32,30 @@
     "language": "Язык",
     "publicReadingLists": "Публичные списки чтения",
     "databases": "Базы данных",
-    "freeEbooks": "Бесплатные книги"
+    "freeEbooks": "Бесплатные книги",
+    "eventsAndPrograms": "События и программы",
+    "resources": "Ресурсы",
+    "getHelp": "Получить помощь",
+    "happeningNow": "Происходит сейчас",
+    "learningOpportunities": "Возможности обучения",
+    "genealogyResearch": "Генеалогические исследования",
+    "curatedCollections": "Подобранные коллекции",
+    "discoverBooks": "Найти книги",
+    "bannedBooks": "Запрещённые книги",
+    "digitalAccess": "Цифровой доступ",
+    "community": "Сообщество",
+    "communityResources": "Ресурсы сообщества",
+    "communityArchives": "Архивы сообщества",
+    "seedLibrary": "Библиотека семян",
+    "circulation": "Выдача",
+    "acquisitions": "Комплектование",
+    "administration": "Администрирование",
+    "featureFlags": "Функциональные флаги",
+    "siteSettings": "Настройки сайта",
+    "allAdminTools": "Все инструменты администратора",
+    "askALibrarian": "Спросите библиотекаря",
+    "legalHelp": "Юридическая помощь",
+    "techSupport": "Техническая поддержка"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
@@ -73,6 +96,10 @@
   "footer": {
     "copyright": "© 2026 Региональная библиотека Little Schitt Creek",
     "privacy": "Политика конфиденциальности",
-    "terms": "Условия использования"
+    "terms": "Условия использования",
+    "services": "Услуги",
+    "servicesAndHelp": "Услуги и помощь",
+    "askAGenealogist": "Спросите генеалога",
+    "backToTop": "Наверх"
   }
 }

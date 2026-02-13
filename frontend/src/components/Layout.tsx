@@ -81,18 +81,18 @@ export default function Layout(): React.ReactElement {
   const eventsProgramsSections = useMemo(
     () => [
       {
-        heading: 'Happening Now',
+        heading: t('navigation.happeningNow'),
         items: [
-          { to: '/events', label: t('navigation.events'), icon: Calendar, description: 'Workshops, talks, and activities' },
-          { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen, description: 'Reading challenges and book clubs' },
+          { to: '/events', label: t('navigation.events'), icon: Calendar, description: t('navigation.eventsDesc') },
+          { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen, description: t('navigation.readingProgramsDesc') },
         ],
       },
       {
-        heading: 'Learning Opportunities',
+        heading: t('navigation.learningOpportunities'),
         items: [
-          { to: '/learn', label: t('navigation.learn'), icon: GraduationCap, description: 'Self-paced courses and tutorials' },
-          { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: 'AI-powered research and learning' },
-          { to: '/genealogy/training', label: 'Genealogy Research', icon: GraduationCap, description: 'Family history research training' },
+          { to: '/learn', label: t('navigation.learn'), icon: GraduationCap, description: t('navigation.learnDesc') },
+          { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: t('navigation.aiToolsDesc') },
+          { to: '/genealogy/training', label: t('navigation.genealogyResearch'), icon: GraduationCap, description: t('navigation.genealogyResearchDesc') },
         ],
       },
     ],
@@ -103,28 +103,28 @@ export default function Layout(): React.ReactElement {
   const resourcesSections = useMemo(
     () => [
       {
-        heading: 'Curated Collections',
+        heading: t('navigation.curatedCollections'),
         items: [
-          { to: '/catalog/search', label: 'Discover Books', icon: Sparkles, description: 'AI-powered semantic search' },
-          { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart, description: 'Staff and patron recommendations' },
-          { to: '/banned-books', label: 'Banned Books', icon: BookOpen, description: 'Challenged and censored titles' },
-          { to: '/indie', label: t('navigation.localAuthors'), icon: Heart, description: 'Books by local and indie authors' },
+          { to: '/catalog/search', label: t('navigation.discoverBooks'), icon: Sparkles, description: t('navigation.discoverBooksDesc') },
+          { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart, description: t('navigation.publicReadingListsDesc') },
+          { to: '/banned-books', label: t('navigation.bannedBooks'), icon: BookOpen, description: t('navigation.bannedBooksDesc') },
+          { to: '/indie', label: t('navigation.localAuthors'), icon: Heart, description: t('navigation.localAuthorsDesc') },
         ],
       },
       {
-        heading: 'Digital Access',
+        heading: t('navigation.digitalAccess'),
         items: [
-          { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: 'E-books, audiobooks, and streaming' },
-          { to: '/databases', label: t('navigation.databases'), icon: Database, description: 'Research databases and journals' },
-          { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: 'Free public domain e-books' },
+          { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') },
+          { to: '/databases', label: t('navigation.databases'), icon: Database, description: t('navigation.databasesDesc') },
+          { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: t('navigation.freeEbooksDesc') },
         ],
       },
       {
-        heading: 'Community',
+        heading: t('navigation.community'),
         items: [
-          { to: '/community', label: 'Community Resources', icon: Heart, description: 'Local services, resources, and opportunities' },
-          { to: '/genealogy/archives', label: 'Community Archives', icon: Library, description: 'Historical materials and local history' },
-          ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: 'Seed Library', icon: Leaf, description: 'Borrow and share garden seeds' }] : []),
+          { to: '/community', label: t('navigation.communityResources'), icon: Heart, description: t('navigation.communityResourcesDesc') },
+          { to: '/genealogy/archives', label: t('navigation.communityArchives'), icon: Library, description: t('navigation.communityArchivesDesc') },
+          ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: t('navigation.seedLibrary'), icon: Leaf, description: t('navigation.seedLibraryDesc') }] : []),
         ],
       },
     ],
@@ -254,7 +254,7 @@ export default function Layout(): React.ReactElement {
 
                 {/* Events & Programs — time-based activities and learning */}
                 <NavDropdown
-                  label="Events & Programs"
+                  label={t('navigation.eventsAndPrograms')}
                   icon={Calendar}
                   sections={eventsProgramsSections}
                   isActive={isActive}
@@ -263,7 +263,7 @@ export default function Layout(): React.ReactElement {
 
                 {/* Resources — curated collections and digital access */}
                 <NavDropdown
-                  label="Resources"
+                  label={t('navigation.resources')}
                   icon={Compass}
                   sections={resourcesSections}
                   isActive={isActive}
@@ -276,7 +276,7 @@ export default function Layout(): React.ReactElement {
                   isActive={isActive('/ask-librarian')}
                   icon={MessageCircle}
                 >
-                  Get Help
+                  {t('navigation.getHelp')}
                 </NavLink>
               </nav>
 
@@ -376,7 +376,7 @@ export default function Layout(): React.ReactElement {
                                 >
                                   <span className="flex items-center gap-3">
                                     <ArrowRightLeft aria-hidden="true" className="w-4 h-4" />
-                                    Circulation
+                                    {t('navigation.circulation')}
                                   </span>
                                   <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                                 </Link>
@@ -386,7 +386,7 @@ export default function Layout(): React.ReactElement {
                                 >
                                   <span className="flex items-center gap-3">
                                     <ShoppingCart aria-hidden="true" className="w-4 h-4" />
-                                    Acquisitions
+                                    {t('navigation.acquisitions')}
                                   </span>
                                   <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                                 </Link>
@@ -399,7 +399,7 @@ export default function Layout(): React.ReactElement {
                                 <div className="border-t border-lsc-border dark:border-earth-700 py-1">
                                   <div className="px-4 py-2">
                                     <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
-                                      Administration
+                                      {t('navigation.administration')}
                                     </span>
                                   </div>
                                   <Link
@@ -408,7 +408,7 @@ export default function Layout(): React.ReactElement {
                                   >
                                     <span className="flex items-center gap-3">
                                       <Settings aria-hidden="true" className="w-4 h-4" />
-                                      Feature Flags
+                                      {t('navigation.featureFlags')}
                                     </span>
                                     <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                                   </Link>
@@ -418,7 +418,7 @@ export default function Layout(): React.ReactElement {
                                   >
                                     <span className="flex items-center gap-3">
                                       <Monitor aria-hidden="true" className="w-4 h-4" />
-                                      Site Settings
+                                      {t('navigation.siteSettings')}
                                     </span>
                                     <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                                   </Link>
@@ -428,7 +428,7 @@ export default function Layout(): React.ReactElement {
                                   >
                                     <span className="flex items-center gap-3">
                                       <Briefcase aria-hidden="true" className="w-4 h-4" />
-                                      All Admin Tools
+                                      {t('navigation.allAdminTools')}
                                     </span>
                                     <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                                   </Link>

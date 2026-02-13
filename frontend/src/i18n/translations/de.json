@@ -32,7 +32,30 @@
     "language": "Sprache",
     "publicReadingLists": "Öffentliche Leselisten",
     "databases": "Datenbanken",
-    "freeEbooks": "Kostenlose E-Books"
+    "freeEbooks": "Kostenlose E-Books",
+    "eventsAndPrograms": "Veranstaltungen und Programme",
+    "resources": "Ressourcen",
+    "getHelp": "Hilfe erhalten",
+    "happeningNow": "Aktuell",
+    "learningOpportunities": "Lernmöglichkeiten",
+    "genealogyResearch": "Ahnenforschung",
+    "curatedCollections": "Kuratierte Sammlungen",
+    "discoverBooks": "Bücher entdecken",
+    "bannedBooks": "Verbotene Bücher",
+    "digitalAccess": "Digitaler Zugang",
+    "community": "Gemeinschaft",
+    "communityResources": "Gemeinschaftsressourcen",
+    "communityArchives": "Gemeinschaftsarchive",
+    "seedLibrary": "Saatgutbibliothek",
+    "circulation": "Ausleihe",
+    "acquisitions": "Erwerbungen",
+    "administration": "Verwaltung",
+    "featureFlags": "Funktionsschalter",
+    "siteSettings": "Seiteneinstellungen",
+    "allAdminTools": "Alle Admin-Werkzeuge",
+    "askALibrarian": "Fragen Sie einen Bibliothekar",
+    "legalHelp": "Rechtliche Hilfe",
+    "techSupport": "Technischer Support"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
@@ -73,6 +96,10 @@
   "footer": {
     "copyright": "© 2026 Little Schitt Creek Regionalbibliothek",
     "privacy": "Datenschutzrichtlinie",
-    "terms": "Nutzungsbedingungen"
+    "terms": "Nutzungsbedingungen",
+    "services": "Dienste",
+    "servicesAndHelp": "Dienste und Hilfe",
+    "askAGenealogist": "Fragen Sie einen Genealogen",
+    "backToTop": "Nach oben"
   }
 }
