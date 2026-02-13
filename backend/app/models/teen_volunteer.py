@@ -340,7 +340,7 @@ class TeenVolunteerHourLog(Base):
 
     # Location
     branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"),
+        Integer,
         nullable=True
     )
     location_notes = Column(Text, nullable=True)
