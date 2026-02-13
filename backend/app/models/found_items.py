@@ -118,7 +118,7 @@ class FoundItem(Base):
     staff_notes = Column(Text, nullable=True)
     logged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
     storage_moved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -213,7 +213,7 @@ class FoundItemStorageLocation(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
     items = relationship("FoundItem", back_populates="storage_location")
@@ -270,7 +270,7 @@ class FoundItemMatch(Base):
     patron_notified = Column(Boolean, default=False)
     patron_notified_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     # Who confirmed/rejected the match
     confirmed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
@@ -345,7 +345,7 @@ class FoundItemClaimVerification(Base):
     picked_up_at = Column(DateTime(timezone=True), nullable=True)
     picked_up_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
     found_item = relationship("FoundItem", back_populates="claim")

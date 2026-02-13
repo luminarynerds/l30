@@ -171,7 +171,7 @@ class FilterBypassRequest(Base):
     )
     revocation_reason = Column(String(255), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="bypass_requests")
@@ -271,7 +271,7 @@ class ComputerSession(Base):
     # Network info (hashed for privacy)
     ip_address = Column(String(45), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="computer_sessions")

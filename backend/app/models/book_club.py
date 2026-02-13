@@ -61,7 +61,7 @@ class BookClub(Base):
     is_public = Column(Boolean, default=True, nullable=False)
     meeting_frequency = Column(String(100), nullable=True)  # e.g., "monthly", "weekly"
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -135,7 +135,7 @@ class BookClubMeeting(Base):
     location = Column(String(255), nullable=True)
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     book_club = relationship("BookClub", back_populates="meetings")
@@ -177,7 +177,7 @@ class DiscussionGuide(Base):
     # Generated questions count
     auto_generated_questions_count = Column(Integer, default=0, nullable=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     meeting = relationship("BookClubMeeting", back_populates="discussion_guide")
@@ -229,7 +229,7 @@ class BookClubKit(Base):
     # Availability
     available_copies = Column(Integer, nullable=False)  # Dynamically updated
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     book_club = relationship("BookClub", back_populates="kits")
@@ -331,7 +331,7 @@ class PopularBookClubPick(Base):
 
     # Timestamps
     first_discussed_at = Column(DateTime(timezone=True), nullable=True)
-    last_discussed_at = Column(DateTime(timezone=True), nullable=True), onupdate=func.now())
+    last_discussed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     catalog_item = relationship("CatalogItem")

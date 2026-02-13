@@ -200,7 +200,7 @@ class LibrarySystem(Base):
     # Timezone for the system
     timezone = Column(String(50), default="America/New_York")
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     regions = relationship("Region", back_populates="library_system", cascade="all, delete-orphan")
@@ -290,7 +290,7 @@ class Region(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     library_system = relationship("LibrarySystem", back_populates="regions")
@@ -377,7 +377,7 @@ class Branch(Base):
     opened_date = Column(Date)
     closed_date = Column(Date)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     library_system = relationship("LibrarySystem", back_populates="branches")
@@ -436,7 +436,7 @@ class BranchHours(Base):
     # Notes
     notes = Column(String(255))
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     branch = relationship("Branch", back_populates="hours")
@@ -706,7 +706,7 @@ class TransitShipment(Base):
     item_count = Column(Integer, default=0)
     container_count = Column(Integer, default=1)  # Number of bins/bags
 
-    # Tracking (SET NULL: preserve audit trail), server_default=func.now())
+    # Tracking (SET NULL: preserve audit trail)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     shipped_at = Column(DateTime(timezone=True))
@@ -793,7 +793,7 @@ class Consortium(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     members = relationship("ConsortiumMember", back_populates="consortium", cascade="all, delete-orphan")
@@ -838,7 +838,7 @@ class ConsortiumMember(Base):
     # Contact for consortium matters (SET NULL: preserve liaison history)
     liaison_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     consortium = relationship("Consortium", back_populates="members")
@@ -983,7 +983,7 @@ class ConsortiumBilling(Base):
     description = Column(Text)
     reference_ids = Column(JSON)  # IDs of related transactions (ILL, transit, etc.)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     consortium = relationship("Consortium", back_populates="billing_records")
@@ -1074,7 +1074,7 @@ class ConsortiumPatronLink(Base):
     last_used_at = Column(DateTime(timezone=True))
     total_checkouts = Column(Integer, default=0)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     home_user = relationship("User")

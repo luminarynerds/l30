@@ -185,7 +185,7 @@ class DatabaseVendor(Base):
     # Notes
     notes = Column(Text)
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
 
     # Relationships
     subscriptions = relationship("DatabaseSubscription", back_populates="vendor")
@@ -273,7 +273,7 @@ class DatabaseSubscription(Base):
 
     # Metadata
     notes = Column(Text)
-    internal_notes = Column(Text)  # Staff-only notes, server_default=func.now()), onupdate=func.now())
+    internal_notes = Column(Text)  # Staff-only notes, server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships

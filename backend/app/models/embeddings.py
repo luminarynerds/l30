@@ -106,7 +106,7 @@ class TextEmbedding(Base):
     error_message = Column(Text, nullable=True)
     retry_count = Column(Integer, nullable=False, default=0)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     __table_args__ = (
         UniqueConstraint("entity_type", "entity_id", "text_hash", name="unique_entity_embedding"),
@@ -167,7 +167,7 @@ class AuthorEmbedding(Base):
     is_generated = Column(Boolean, nullable=False, default=False, index=True)
     generated_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     __table_args__ = (
         Index(
@@ -272,7 +272,7 @@ class EmbeddingMetadata(Base):
     completed_at = Column(DateTime(timezone=True), nullable=True)
     error_message = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     @property
     def progress_percent(self) -> float:

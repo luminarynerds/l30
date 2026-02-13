@@ -135,7 +135,7 @@ class AgentKnowledgeBase(Base):
     source_url = Column(String(500))
     last_verified = Column(DateTime(timezone=True))
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata, server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"))
 
     created_by = relationship("User", foreign_keys=[created_by_id])

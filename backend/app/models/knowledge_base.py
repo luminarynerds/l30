@@ -106,7 +106,7 @@ class StaffKnowledgeArticle(Base):
 
     # Timestamps
     created_at = Column(DateTime(timezone=True)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now()
 
     # Engagement metrics
     view_count = Column(Integer, default=0, nullable=False)
@@ -159,7 +159,7 @@ class ArticleVersion(Base):
     change_notes = Column(Text, nullable=True)
 
     # Author and audit
-    changed_by_id = Column(Integer, ForeignKey("users.id"), nullable=False), server_default=func.now(), nullable=False)
+    changed_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
     article = relationship("StaffKnowledgeArticle", back_populates="versions")
@@ -185,7 +185,7 @@ class DecisionTree(Base):
 
     is_published = Column(Boolean, default=True, nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     view_count = Column(Integer, default=0, nullable=False)
 
@@ -215,7 +215,7 @@ class VideoTutorial(Base):
     related_article_ids = Column(JSON, default=[])  # Array of staff article IDs
 
     is_published = Column(Boolean, default=True, nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False), server_default=func.now(), nullable=False), onupdate=func.now(), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     view_count = Column(Integer, default=0, nullable=False)
 
