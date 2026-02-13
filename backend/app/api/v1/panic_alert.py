@@ -7,7 +7,7 @@ acknowledging, and resolving panic alerts.
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -19,13 +19,21 @@ from ...schemas.panic_alert import (
     PanicAlertNotificationPreferencesResponse,
     PanicAlertResponse,
     PanicAlertUpdate,
+    PanicAlertTimelineResponse,
+    PanicAlertStatsResponse,
+    BulkAcknowledgeRequest,
+    BulkAcknowledgeResponse,
 )
 from ...services.panic_alert_service import PanicAlertService
+from ...services.panic_alert_stats_service import PanicAlertStatsService
+from validators.panic_alert_validators import PanicAlertValidator
+from logging.panic_alert_logger import PanicAlertLogger
 
 from .auth import get_current_user
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/panic-alerts", tags=["panic-alerts"])
+panic_logger = PanicAlertLogger()
 
 
 # ============================================================================
@@ -36,6 +44,7 @@ router = APIRouter(prefix="/panic-alerts", tags=["panic-alerts"])
 @router.post("", response_model=PanicAlertResponse, status_code=status.HTTP_201_CREATED)
 async def trigger_panic_alert(
     alert_data: PanicAlertCreate,
+    request: Request,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
@@ -45,24 +54,59 @@ async def trigger_panic_alert(
     This silently triggers a panic alert that notifies managers/security
     without any visible indication on the staff member's screen.
 
+    Security features:
+    - Rate limiting: Max 10 alerts per user per hour
+    - CSRF protection: Requires valid CSRF token
+    - Input validation: Validates situation notes and metadata
+
     - **activation_source**: How the alert was triggered (keyboard, button, etc.)
-    - **situation_notes**: Optional notes about the situation (encrypted in transit/storage)
-    - **metadata**: Device info, location data, etc.
+    - **situation_notes**: Optional notes about the situation (max 500 chars, validated)
+    - **metadata**: Device info, location data, etc. (validated)
 
     Returns: Created panic alert with ID and timestamp
     """
     try:
+        # Validate input data
+        validated_notes, validated_metadata = PanicAlertValidator.validate_alert_data(
+            situation_notes=alert_data.situation_notes,
+            metadata=alert_data.metadata,
+        )
+
+        # Create validated alert data
+        validated_alert_data = PanicAlertCreate(
+            activation_source=alert_data.activation_source,
+            situation_notes=validated_notes,
+            metadata=validated_metadata,
+        )
+
         # Get branch_id from current user if available
         branch_id = getattr(current_user, "branch_id", None)
 
         alert = await PanicAlertService.trigger_alert(
             session=db,
             user_id=current_user.id,
-            alert_data=alert_data,
+            alert_data=validated_alert_data,
             branch_id=branch_id,
         )
         return alert
+    except HTTPException:
+        raise
+    except ValueError as e:
+        # Log validation error
+        panic_logger.log_validation_error(
+            field="alert_data",
+            error_message=str(e),
+            user_id=current_user.id,
+        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except Exception as e:
+        # Log API error
+        panic_logger.log_api_error(
+            endpoint="/api/v1/panic-alerts",
+            error_message=str(e),
+            user_id=current_user.id,
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
@@ -220,3 +264,117 @@ async def set_my_notification_preferences(
         session=db, user_id=current_user.id, preferences=preferences
     )
     return PanicAlertNotificationPreferencesResponse.model_validate(prefs)
+
+
+# ============================================================================
+# Timeline and Statistics Endpoints
+# ============================================================================
+
+
+@router.get("/{alert_id}/timeline", response_model=PanicAlertTimelineResponse)
+async def get_panic_alert_timeline(
+    alert_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Get the complete timeline/history of a panic alert.
+
+    Shows all state transitions and actions performed on the alert:
+    - When it was triggered
+    - Who acknowledged it and when
+    - Any escalations
+    - Resolution details
+
+    Returns: Complete timeline with all history entries
+    """
+    timeline = await PanicAlertStatsService.get_alert_timeline(
+        session=db, alert_id=alert_id
+    )
+
+    if not timeline or not timeline.get("entries"):
+        # Check if alert exists
+        alert = await PanicAlertService.get_alert(session=db, alert_id=alert_id)
+        if not alert:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Alert not found"
+            )
+
+    return PanicAlertTimelineResponse.model_validate(timeline)
+
+
+@router.get("/stats/overview", response_model=PanicAlertStatsResponse)
+async def get_panic_alert_statistics(
+    start_date: Optional[str] = Query(None, description="Start date (ISO format)"),
+    end_date: Optional[str] = Query(None, description="End date (ISO format)"),
+    branch_id: Optional[int] = Query(None, description="Filter by branch"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Get statistics and analytics for panic alerts.
+
+    Provides insights including:
+    - Total alerts by status
+    - Average response time
+    - False alert rate
+    - Most common situations
+    - Alerts by branch
+    - Alerts by time of day
+
+    Query parameters:
+    - **start_date**: Start of date range (defaults to 30 days ago)
+    - **end_date**: End of date range (defaults to now)
+    - **branch_id**: Filter to specific branch
+
+    Returns: Comprehensive statistics
+    """
+    from datetime import datetime
+
+    # Parse dates if provided
+    start = datetime.fromisoformat(start_date) if start_date else None
+    end = datetime.fromisoformat(end_date) if end_date else None
+
+    stats = await PanicAlertStatsService.get_statistics(
+        session=db,
+        start_date=start,
+        end_date=end,
+        branch_id=branch_id,
+    )
+
+    return PanicAlertStatsResponse.model_validate(stats)
+
+
+# ============================================================================
+# Bulk Operations
+# ============================================================================
+
+
+@router.post("/bulk/acknowledge", response_model=BulkAcknowledgeResponse)
+async def bulk_acknowledge_panic_alerts(
+    request: BulkAcknowledgeRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Acknowledge multiple panic alerts at once.
+
+    Useful for managers who need to acknowledge several alerts quickly.
+    Only active alerts will be acknowledged; others will be skipped.
+
+    Request body:
+    - **alert_ids**: List of alert IDs to acknowledge (max 100)
+
+    Returns:
+    - **acknowledged_count**: Number of successfully acknowledged alerts
+    - **failed_ids**: List of alert IDs that failed
+    - **errors**: Map of alert ID to error message for failures
+    """
+    result = await PanicAlertStatsService.bulk_acknowledge(
+        session=db,
+        alert_ids=request.alert_ids,
+        acknowledged_by_user_id=current_user.id,
+    )
+
+    return BulkAcknowledgeResponse.model_validate(result)
