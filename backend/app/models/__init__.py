@@ -14,6 +14,7 @@ from .equipment import (
     EquipmentAlert
 )
 from .permission import Permission, RolePermission, RoleSettings
+from .emergency_operations import OfflineMode, OfflineModeStatus
 
 __all__ = [
     # User and Auth
@@ -34,4 +35,6 @@ __all__ = [
     'EquipmentAlert',
     # Permissions
     'Permission', 'RolePermission', 'RoleSettings',
+    # Emergency Operations
+    'OfflineMode', 'OfflineModeStatus',
 ]

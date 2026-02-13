@@ -42,9 +42,10 @@ GENRE_TO_LCSH = {
 }
 
 CONTENT_RATING_TO_TARGET_AUDIENCE = {
-    ContentRating.GENERAL: "g",  # General
-    ContentRating.TEEN: "d",  # Adolescent (Teen)
-    ContentRating.MATURE: "e",  # Adult (Mature)
+    ContentRating.G: "g",  # General
+    ContentRating.PG: "d",  # Teen (PG)
+    ContentRating.PG13: "d",  # Teen (PG-13)
+    ContentRating.R: "e",  # Mature (R)
 }
 
 LANGUAGE_CODES = {
