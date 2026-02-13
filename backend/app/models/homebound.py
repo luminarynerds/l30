@@ -30,7 +30,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class HomeboundApplicationStatus(str, Enum, TimestampMixin):
+class HomeboundApplicationStatus(str, Enum):
     """Status of homebound service application."""
     pending = "pending"
     under_review = "under_review"
@@ -156,7 +156,7 @@ class HomeboundApplication(Base):
     )
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)
-    denial_reason = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    denial_reason = Column(Text, nullable=True)
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="homebound_applications")
@@ -222,7 +222,7 @@ class HomeboundEnrollment(Base):
 
     # Statistics
     total_deliveries = Column(Integer, default=0, nullable=False)
-    last_delivery_date = Column(Date, nullable=True), server_default=func.now()), onupdate=func.now())
+    last_delivery_date = Column(Date, nullable=True)
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="homebound_enrollment")
@@ -356,7 +356,7 @@ class DeliveryVolunteer(Base):
     approved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
     )
-    last_active_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    last_active_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
@@ -485,7 +485,7 @@ class DeliveryRoute(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
     )
 
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("DeliveryVolunteer", backref="routes")
@@ -719,7 +719,7 @@ class HomeboundItemRequest(Base):
     )
 
     # Notes
-    staff_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    staff_notes = Column(Text, nullable=True)
 
     # Relationships
     enrollment = relationship("HomeboundEnrollment", backref="item_requests")

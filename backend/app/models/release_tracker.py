@@ -20,7 +20,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class AgeRating(str, enum.Enum, TimestampMixin):
+class AgeRating(str, enum.Enum):
     """Age rating for books"""
 
     ADULT = "adult"

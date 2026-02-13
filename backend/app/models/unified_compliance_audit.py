@@ -35,7 +35,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class RegulationType(str, Enum, TimestampMixin):
+class RegulationType(str, Enum):
     """Federal and state regulation categories."""
     CIPA = "cipa"
     COPPA = "coppa"
@@ -255,7 +255,7 @@ class ComplianceRequirement(Base):
 
     # Metadata
     is_active = Column(Boolean, default=True)
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     implementation_owner = relationship(
@@ -451,7 +451,7 @@ class ComplianceViolation(Base):
     evidence = Column(JSONB, default=dict)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     requirement = relationship(
@@ -529,7 +529,7 @@ class RetentionPolicyRule(Base):
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     approved_by = relationship("User", foreign_keys=[approved_by_id])
@@ -642,7 +642,7 @@ class ComplianceIncident(Base):
     evidence_files = Column(JSONB, default=list)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     reported_by = relationship("User", foreign_keys=[reported_by_id])
@@ -811,7 +811,7 @@ class ComplianceReport(Base):
     report_file_path = Column(String(500), nullable=True)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     generated_by = relationship("User", foreign_keys=[generated_by_id])

@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class EmergencyAlertType(str, Enum, TimestampMixin):
+class EmergencyAlertType(str, Enum):
     """Types of medical emergency alerts"""
     MEDICAL_EMERGENCY = "medical_emergency"  # General medical emergency
     CARDIAC_EVENT = "cardiac_event"  # Suspected heart attack, arrhythmia

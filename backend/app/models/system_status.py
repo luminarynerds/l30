@@ -15,7 +15,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class SystemStatus(str, Enum, TimestampMixin):
+class SystemStatus(str, Enum):
     """System status levels - honest, transparent labels"""
     OPERATIONAL = "operational"
     DEGRADED = "degraded"

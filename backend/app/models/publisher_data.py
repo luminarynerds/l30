@@ -39,7 +39,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class PublisherType(str, Enum, TimestampMixin):
+class PublisherType(str, Enum):
     """Type of publisher entity."""
     publisher = "publisher"           # Main publisher
     imprint = "imprint"              # Sub-label/imprint of a publisher

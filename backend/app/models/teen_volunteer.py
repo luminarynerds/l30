@@ -33,7 +33,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class TeenVolunteerStatus(str, Enum, TimestampMixin):
+class TeenVolunteerStatus(str, Enum):
     """Status of teen volunteer enrollment."""
     pending_approval = "pending_approval"
     active = "active"
@@ -193,7 +193,7 @@ class TeenVolunteer(Base):
     is_teen_board_member = Column(Boolean, default=False)
 
     # Important dates
-    last_active_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    last_active_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="teen_volunteer")
@@ -368,7 +368,7 @@ class TeenVolunteerHourLog(Base):
 
     # Notes
     volunteer_notes = Column(Text, nullable=True)
-    staff_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    staff_notes = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="service_hours")
@@ -577,7 +577,7 @@ class MentorshipPairing(Base):
     mentee_feedback = Column(Text, nullable=True)
 
     # Progress notes
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     mentor = relationship(
@@ -648,7 +648,7 @@ class CollegeApplicationSupport(Base):
     college_interests = Column(ARRAY(String), default=[])  # Intended majors, etc.
 
     # Support notes
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="college_support")
@@ -701,7 +701,7 @@ class TeenAdvisoryBoardMember(Base):
     # Feedback and evaluation
     performance_notes = Column(Text, nullable=True)
     leadership_rating = Column(Integer, nullable=True)  # 1-5 scale
-    contribution_impact = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    contribution_impact = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("TeenVolunteer")
@@ -807,7 +807,7 @@ class SummerReadingHelperAssignment(Base):
 
     # Status
     status = Column(String(50), default="assigned")  # assigned, active, completed
-    completion_date = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    completion_date = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     volunteer = relationship("TeenVolunteer", back_populates="summer_reading_assignments")

@@ -31,7 +31,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class OnboardingStatus(str, Enum, TimestampMixin):
+class OnboardingStatus(str, Enum):
     """Overall status of staff onboarding process."""
     pending = "pending"
     in_progress = "in_progress"
@@ -148,7 +148,7 @@ class StaffOnboarding(Base):
     all_systems_provisioned = Column(Boolean, default=False, nullable=False)
 
     # Metadata
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="onboarding_profile")
@@ -246,7 +246,7 @@ class OrientationSchedule(Base):
         nullable=False
     )
     completed_at = Column(DateTime(timezone=True), nullable=True)
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="orientation_schedule")
@@ -318,7 +318,7 @@ class TrainingModuleAssignment(Base):
         nullable=True
     )
     verified_at = Column(DateTime(timezone=True), nullable=True)
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="training_assignments")
@@ -354,7 +354,7 @@ class Policy(Base):
     supersedes_policy_id = Column(
         Integer, ForeignKey("policies.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     __table_args__ = (
         Index("ix_policy_category", "category"),
@@ -457,7 +457,7 @@ class SystemAccessProvisioning(Base):
     )
     revocation_reason = Column(String(200), nullable=True)
 
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="system_access_provisioning")
@@ -513,7 +513,7 @@ class CheckInMeeting(Base):
     feedback_from_new_hire = Column(Text, nullable=True)
     feedback_from_manager = Column(Text, nullable=True)
     action_items = Column(ARRAY(String), default=[], nullable=False)
-    next_steps = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    next_steps = Column(Text, nullable=True)
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="check_in_meetings")
@@ -557,7 +557,7 @@ class IntroductionAnnouncement(Base):
     published_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="introduction_announcements")

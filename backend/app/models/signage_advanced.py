@@ -29,7 +29,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class WeatherCondition(str, Enum, TimestampMixin):
+class WeatherCondition(str, Enum):
     """Weather conditions for triggering content."""
 
     sunny = "sunny"
@@ -83,7 +83,7 @@ class SignageWeatherTrigger(Base):
 
     # Control flags
     is_enabled = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
 
 class SignageWeatherData(Base):
@@ -155,7 +155,7 @@ class SignageOccupancySensor(Base):
 
     # Control flags
     is_active = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
 
 class SignageOccupancyTrigger(Base):
@@ -186,7 +186,7 @@ class SignageOccupancyTrigger(Base):
 
     # Control flags
     is_enabled = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
 
 class SignageContentOptimization(Base):

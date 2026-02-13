@@ -29,7 +29,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class PeriodType(str, enum.Enum, TimestampMixin):
+class PeriodType(str, enum.Enum):
     """Time period types for statistics aggregation."""
     DAILY = "daily"
     WEEKLY = "weekly"

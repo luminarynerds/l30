@@ -24,7 +24,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class LostItemStatus(str, enum.Enum, TimestampMixin):
+class LostItemStatus(str, enum.Enum):
     """Status of a lost item record."""
     REPORTED = "reported"  # Initial report of lost item
     CONFIRMED = "confirmed"  # Staff confirmed item is lost
@@ -155,7 +155,7 @@ class LostItemRecord(Base):
     last_known_location = Column(String(100))
     search_notes = Column(Text)  # Notes from search efforts
 
-    # Metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Metadata
 
     # Relationships
     item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
@@ -260,7 +260,7 @@ class DamagedItemRecord(Base):
     assessed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     repaired_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
-    # Metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Metadata
 
     # Relationships
     item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
@@ -353,7 +353,7 @@ class ClaimsReturnedDispute(Base):
     reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
-    # Metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Metadata
 
     # Relationships
     lost_item_record = relationship("LostItemRecord", backref="disputes")
@@ -424,7 +424,7 @@ class MendingQueue(Base):
     notes = Column(Text)
     completion_notes = Column(Text)
 
-    # Metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Metadata
 
     # Relationships
     damaged_item_record = relationship("DamagedItemRecord", backref="mending_entries")

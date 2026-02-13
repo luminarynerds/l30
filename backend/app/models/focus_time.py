@@ -15,7 +15,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class FocusTimeStatus(str, Enum, TimestampMixin):
+class FocusTimeStatus(str, Enum):
     """Status of focus time blocks"""
     PENDING_APPROVAL = "pending_approval"
     APPROVED = "approved"

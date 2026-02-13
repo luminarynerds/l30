@@ -24,7 +24,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class BoardAuditAction(str, Enum, TimestampMixin):
+class BoardAuditAction(str, Enum):
     """Types of board governance actions that can be logged in the audit trail."""
 
     # Meeting actions

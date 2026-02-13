@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class RFIDReaderType(str, enum.Enum, TimestampMixin):
+class RFIDReaderType(str, enum.Enum):
     """Type of RFID reader"""
     CIRCULATION_DESK = "circulation_desk"      # Fixed reader at circulation desk
     SELF_CHECKOUT = "self_checkout"            # Self-checkout kiosk
