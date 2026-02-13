@@ -27,7 +27,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class BookDropStatus(str, enum.Enum, TimestampMixin):
+class BookDropStatus(str, enum.Enum):
     """Status of a book drop location"""
     ACTIVE = "active"
     INACTIVE = "inactive"

@@ -5,7 +5,7 @@ from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, Foreig
 from sqlalchemy.orm import relationship
 from ..core.database import Base
 
-class TaskPriority(str, Enum, TimestampMixin):
+class TaskPriority(str, Enum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"

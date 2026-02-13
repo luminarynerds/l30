@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AchievementCategory(str, Enum, TimestampMixin):
+class AchievementCategory(str, Enum):
     COURSE = "course"
     EXPLORATION = "exploration"
     STREAK = "streak"

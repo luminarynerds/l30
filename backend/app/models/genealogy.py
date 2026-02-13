@@ -27,7 +27,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ResearchTopics(str, PyEnum, TimestampMixin):
+class ResearchTopics(str, PyEnum):
     """Research topics for genealogy inquiries."""
     GETTING_STARTED = "getting-started"
     VITAL_RECORDS = "vital-records"

@@ -20,7 +20,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class TagColor(str, Enum, TimestampMixin):
+class TagColor(str, Enum):
     """Pre-defined tag colors for visual distinction."""
     BLUE = "blue"
     GREEN = "green"
@@ -88,7 +88,7 @@ class PatronGroup(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(150), nullable=False, index=True)
     description = Column(Text, nullable=True)
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Group settings

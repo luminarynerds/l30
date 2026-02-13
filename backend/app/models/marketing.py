@@ -39,7 +39,7 @@ from ..core.database import Base
 # =============================================================================
 
 
-class NewsletterFrequency(str, Enum, TimestampMixin):
+class NewsletterFrequency(str, Enum):
     """Newsletter delivery frequency options"""
     WEEKLY = "weekly"
     BIWEEKLY = "biweekly"
@@ -229,7 +229,7 @@ class InterestCategory(Base):
 
     # Status
     is_active = Column(Boolean, default=True, nullable=False, index=True)
-    display_order = Column(Integer, default=0, nullable=False), server_default=func.now()), onupdate=func.now())
+    display_order = Column(Integer, default=0, nullable=False)
 
     # Relationships
     parent = relationship("InterestCategory", remote_side=[id])
@@ -321,7 +321,7 @@ class NewArrivalAlert(Base):
     items_alerted_ids = Column(JSON, nullable=True)  # Track which items already alerted
 
     # Unsubscribe token for this specific alert
-    unsubscribe_token = Column(String(64), nullable=False, unique=True, index=True), server_default=func.now()), onupdate=func.now())
+    unsubscribe_token = Column(String(64), nullable=False, unique=True, index=True)
 
     # Relationships
     user = relationship("User")
@@ -440,7 +440,7 @@ class MarketingCampaign(Base):
     bounces_count = Column(Integer, default=0)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     created_by = relationship("User")

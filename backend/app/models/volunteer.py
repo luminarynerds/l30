@@ -33,7 +33,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class VolunteerApplicationStatus(str, Enum, TimestampMixin):
+class VolunteerApplicationStatus(str, Enum):
     """Status of volunteer application."""
     draft = "draft"
     submitted = "submitted"
@@ -201,7 +201,7 @@ class Volunteer(Base):
     approved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
@@ -261,7 +261,7 @@ class VolunteerApplication(Base):
     )
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)
-    denial_reason = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    denial_reason = Column(Text, nullable=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="volunteer_applications")
@@ -346,7 +346,7 @@ class BackgroundCheck(Base):
         nullable=True
     )
     approved_at = Column(DateTime(timezone=True), nullable=True)
-    approval_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    approval_notes = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="background_checks")
@@ -415,7 +415,7 @@ class TrainingRecord(Base):
 
     # Renewal
     renewal_required = Column(Boolean, default=False)
-    last_renewal_date = Column(Date, nullable=True), server_default=func.now()), onupdate=func.now())
+    last_renewal_date = Column(Date, nullable=True)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="training_records")
@@ -466,7 +466,7 @@ class AvailabilityPreference(Base):
 
     # Preferences
     prefers_recurring_shifts = Column(Boolean, default=True)
-    prefers_flexible_shifts = Column(Boolean, default=False), server_default=func.now()), onupdate=func.now())
+    prefers_flexible_shifts = Column(Boolean, default=False)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="availability_preference")
@@ -517,7 +517,7 @@ class VolunteerShift(Base):
     )
 
     notes = Column(Text, nullable=True)
-    cancelled = Column(Boolean, default=False), server_default=func.now()), onupdate=func.now())
+    cancelled = Column(Boolean, default=False)
 
     # Relationships
     created_by = relationship("User")
@@ -563,7 +563,7 @@ class ShiftSignup(Base):
 
     # Notes
     cancellation_reason = Column(Text, nullable=True)
-    staff_notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    staff_notes = Column(Text, nullable=True)
 
     # Relationships
     shift = relationship("VolunteerShift", back_populates="signups")
@@ -626,7 +626,7 @@ class SkillOpportunity(Base):
     end_date = Column(Date, nullable=True)
     ideal_commitment_hours = Column(Integer, nullable=True)
 
-    active = Column(Boolean, default=True), server_default=func.now()), onupdate=func.now())
+    active = Column(Boolean, default=True)
 
     # Relationships
     skill_matches = relationship("SkillMatch", back_populates="opportunity")
@@ -705,7 +705,7 @@ class GeneralVolunteerHourLog(Base):
     )
     verified_at = Column(DateTime(timezone=True), nullable=True)
     verification_notes = Column(Text, nullable=True)
-    rejected_reason = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    rejected_reason = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="hour_logs")

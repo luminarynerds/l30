@@ -11,7 +11,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SharePlatform(str, Enum, TimestampMixin):
+class SharePlatform(str, Enum):
     """Social media platforms for sharing."""
     facebook = "facebook"
     twitter = "twitter"
@@ -91,4 +91,4 @@ class ShareStatistics(Base):
     telegram_shares = Column(Integer, default=0)
 
     # Timestamps
-    last_shared_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now()), onupdate=func.now())
+    last_shared_at = Column(DateTime(timezone=True), nullable=True)

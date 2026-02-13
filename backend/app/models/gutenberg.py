@@ -25,7 +25,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class GutenbergFormat(str, PyEnum, TimestampMixin):
+class GutenbergFormat(str, PyEnum):
     """Available ebook formats from Project Gutenberg."""
     EPUB = "epub"
     KINDLE = "kindle"

@@ -33,7 +33,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ProxyType(str, PyEnum, TimestampMixin):
+class ProxyType(str, PyEnum):
     """Supported proxy authentication types."""
     EZPROXY = "ezproxy"
     OPENATHENS = "openathens"
@@ -119,7 +119,7 @@ class ProxyConfiguration(Base):
     is_default = Column(Boolean, default=False, nullable=False)
 
     # Metadata
-    notes = Column(Text), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships

@@ -32,7 +32,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class OverrideCategory(str, Enum, TimestampMixin):
+class OverrideCategory(str, Enum):
     """Categories of policy overrides."""
     immediate = "immediate"          # Safety, accommodation, de-escalation
     documented = "documented"        # Fine adjustments, circulation exceptions

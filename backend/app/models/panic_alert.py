@@ -17,7 +17,7 @@ from ..core.database import Base
 from .mixins import TimestampMixin
 
 
-class PanicAlertStatus(str, Enum, TimestampMixin):
+class PanicAlertStatus(str, Enum):
     """Status of a panic alert"""
 
     ACTIVE = "active"  # Alert sent, awaiting response

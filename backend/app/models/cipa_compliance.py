@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PolicyType(str, Enum, TimestampMixin):
+class PolicyType(str, Enum):
     """Types of policies that can be acknowledged."""
     INTERNET_USE = "internet_use"
     COMPUTER_LAB = "computer_lab"

@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ItemType(str, Enum, TimestampMixin):
+class ItemType(str, Enum):
     book = "book"
     audiobook = "audiobook"
     ebook = "ebook"
@@ -188,8 +188,8 @@ class CatalogItem(Base):
     sensitivity_level = Column(
         SQLEnum(SensitivityLevel, name="sensitivitylevel", create_type=False),
         default=SensitivityLevel.PUBLIC,
-        nullable=False,
-    ), server_default=func.now()), onupdate=func.now())
+        nullable=False
+    )
 
     # Relationships with cascade delete for related records
     favorites = relationship(

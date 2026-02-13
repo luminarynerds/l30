@@ -40,7 +40,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class SeriesType(str, Enum, TimestampMixin):
+class SeriesType(str, Enum):
     """Type of book series."""
     main_series = "main_series"  # Primary book series
     subseries = "subseries"      # Part of a larger series

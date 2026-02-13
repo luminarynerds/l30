@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PlanStatus(str, enum.Enum, TimestampMixin):
+class PlanStatus(str, enum.Enum):
     """Strategic plan status."""
 
     DRAFT = "draft"
@@ -66,7 +66,7 @@ class StrategicPlan(Base):
     history_timeline = Column(JSONB, default=list)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id"))
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -216,7 +216,7 @@ class StrategicMilestone(Base):
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id")), server_default=func.now()), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id"))
 
     # Relationships
     plan = relationship("StrategicPlan", back_populates="milestones")

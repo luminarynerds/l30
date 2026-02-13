@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PrintNoticeType(str, Enum, TimestampMixin):
+class PrintNoticeType(str, Enum):
     """Types of print notices"""
     OVERDUE = "overdue"
     FINE = "fine"
@@ -151,7 +151,7 @@ class PrintNotice(Base):
     mailed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id])
@@ -236,7 +236,7 @@ class PrintNoticeBatch(Base):
     )
 
     # Notes
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     notices = relationship("PrintNotice", back_populates="batch")
@@ -276,7 +276,7 @@ class PrintNoticeCostConfig(Base):
     effective_from = Column(DateTime(timezone=True), server_default=func.now())
     effective_to = Column(DateTime(timezone=True), nullable=True)
 
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),

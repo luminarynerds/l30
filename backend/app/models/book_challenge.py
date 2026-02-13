@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ChallengeStatus(str, Enum, TimestampMixin):
+class ChallengeStatus(str, Enum):
     """Status of a book challenge."""
     RECEIVED = "RECEIVED"
     UNDER_REVIEW = "UNDER_REVIEW"
@@ -124,7 +124,7 @@ class BookChallenge(Base):
         nullable=True
     )
 
-    # Metadata, server_default=func.now()), onupdate=func.now())
+    # Metadata
 
     # Relationships
     catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
@@ -151,7 +151,6 @@ class BookChallengeNote(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), server_default=func.now())
 
     # Relationships
     challenge = relationship("BookChallenge", backref="notes")
@@ -175,4 +174,4 @@ class IntellectualFreedomResource(Base):
 
     resource_type = Column(String(50), nullable=False)  # 'article', 'video', 'external_link', 'policy'
     display_order = Column(Integer, default=0)
-    is_active = Column(Boolean, default=True, index=True), server_default=func.now()), onupdate=func.now())
+    is_active = Column(Boolean, default=True, index=True)

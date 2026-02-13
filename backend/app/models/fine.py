@@ -11,7 +11,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class FineStatus(str, Enum, TimestampMixin):
+class FineStatus(str, Enum):
     unpaid = "unpaid"
     paid = "paid"
     waived = "waived"
@@ -61,7 +61,7 @@ class Fine(Base):
     amount_paid = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
 
     description = Column(Text, nullable=True)
-    notes = Column(Text, nullable=True), server_default=func.now()), onupdate=func.now())
+    notes = Column(Text, nullable=True)
     paid_at = Column(DateTime(timezone=True), nullable=True)
     waived_at = Column(DateTime(timezone=True), nullable=True)
     waived_by_id = Column(
@@ -126,7 +126,7 @@ class FinePaymentHistory(Base):
     # Staff who processed the payment
     processed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now())
+    )
 
     # Relationships
     fine = relationship("Fine", backref="payment_history")
@@ -176,7 +176,7 @@ class PaymentPlan(Base):
     # Staff who created the plan
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now()), onupdate=func.now())
+    )
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="payment_plans")
@@ -249,11 +249,10 @@ class FinePolicy(Base):
     applies_on_weekends = Column(Boolean, default=True, nullable=False)
     applies_on_holidays = Column(Boolean, default=False, nullable=False)
 
-    # Tracking, server_default=func.now()), onupdate=func.now())
+    # Tracking
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
 
     # Relationships
->>>>>>> origin/main
     created_by = relationship("User", foreign_keys=[created_by_id])
