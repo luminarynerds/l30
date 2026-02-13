@@ -37,6 +37,8 @@ import {
   useReadingLists,
   useFinesSummary,
 } from '../hooks/useAccountData'
+import { EmptyState } from '../components/ui/EmptyState'
+import { EMPTY_STATE_MESSAGES } from '../constants/brandMessages'
 import {
   useSessions,
   usePasswordChange,
@@ -775,10 +777,15 @@ export default function AccountPage(): React.ReactElement {
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : checkouts.checkouts.length === 0 ? (
-                    <div className="text-center py-12">
-                      <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
-                    </div>
+                    <EmptyState
+                      icon={Book}
+                      title={EMPTY_STATE_MESSAGES.account.noCheckouts.message}
+                      description={EMPTY_STATE_MESSAGES.account.noCheckouts.suggestion}
+                      primaryAction={{
+                        label: EMPTY_STATE_MESSAGES.account.noCheckouts.ctaText || 'Browse catalog',
+                        href: EMPTY_STATE_MESSAGES.account.noCheckouts.ctaLink,
+                      }}
+                    />
                   ) : (
                     <div className="space-y-4">
                       {checkouts.checkouts.map(checkout => (
@@ -851,10 +858,15 @@ export default function AccountPage(): React.ReactElement {
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : holds.holds.length === 0 ? (
-                    <div className="text-center py-12">
-                      <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
-                    </div>
+                    <EmptyState
+                      icon={Clock}
+                      title={EMPTY_STATE_MESSAGES.account.noHolds.message}
+                      description={EMPTY_STATE_MESSAGES.account.noHolds.suggestion}
+                      primaryAction={{
+                        label: EMPTY_STATE_MESSAGES.account.noHolds.ctaText || 'Search catalog',
+                        href: EMPTY_STATE_MESSAGES.account.noHolds.ctaLink,
+                      }}
+                    />
                   ) : (
                     <div className="space-y-4">
                       {holds.holds.map(hold => (
@@ -932,10 +944,15 @@ export default function AccountPage(): React.ReactElement {
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : favorites.favorites.length === 0 ? (
-                    <div className="text-center py-12">
-                      <Heart className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No favorites yet</p>
-                    </div>
+                    <EmptyState
+                      icon={Heart}
+                      title={EMPTY_STATE_MESSAGES.account.noFavorites.message}
+                      description={EMPTY_STATE_MESSAGES.account.noFavorites.suggestion}
+                      primaryAction={{
+                        label: EMPTY_STATE_MESSAGES.account.noFavorites.ctaText || 'Explore catalog',
+                        href: EMPTY_STATE_MESSAGES.account.noFavorites.ctaLink,
+                      }}
+                    />
                   ) : (
                     <div className="space-y-4">
                       {favorites.favorites.map(favorite => (
@@ -1013,10 +1030,12 @@ export default function AccountPage(): React.ReactElement {
                       <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : history.history.length === 0 ? (
-                    <div className="text-center py-12">
-                      <History className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No checkout history</p>
-                    </div>
+                    <EmptyState
+                      icon={History}
+                      title={EMPTY_STATE_MESSAGES.account.noHistory.message}
+                      description={EMPTY_STATE_MESSAGES.account.noHistory.suggestion}
+                      size="md"
+                    />
                   ) : (
                     <div className="space-y-3">
                       {history.history.map(item => (
