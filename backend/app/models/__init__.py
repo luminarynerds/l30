@@ -11,6 +11,7 @@ from .favorite import Favorite
 from .reading_list import ReadingList, ListItem
 from .inventory import ItemCopy, ConditionChange, InventoryAudit
 from .acquisition import Vendor, Fund, PurchaseOrder, PurchaseOrderItem
+from .edi import VendorEDIProfile
 from .equipment import (
     Equipment, EquipmentType, EquipmentStatus, EquipmentCondition, EquipmentCheckout,
     EquipmentAgreement, AgreementStatus, EquipmentMaintenance, MaintenanceType,
@@ -38,7 +39,7 @@ __all__ = [
     # Inventory
     'ItemCopy', 'ConditionChange', 'InventoryAudit',
     # Acquisitions
-    'Vendor', 'Fund', 'PurchaseOrder', 'PurchaseOrderItem',
+    'Vendor', 'Fund', 'PurchaseOrder', 'PurchaseOrderItem', 'VendorEDIProfile',
     # Equipment
     'Equipment', 'EquipmentType', 'EquipmentStatus', 'EquipmentCondition',
     'EquipmentCheckout', 'EquipmentAgreement', 'AgreementStatus',
