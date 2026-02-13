@@ -61,6 +61,8 @@ All documentation is in the `/docs/` directory.
 
 Full documentation: [/docs/README.md](/docs/README.md)
 
+Historical notes archive: [/docs/archive/engineering-notes/](/docs/archive/engineering-notes/)
+
 ---
 
 ## Quick Start (Development)
