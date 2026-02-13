@@ -413,7 +413,7 @@ export async function getWorks(
 
   return fetchApi<PaginatedResponse<BibframeWork>>(
     `${BASE_PATH}/works?${searchParams}`,
-    { token }
+    ...(token ? { token } : {})
   )
 }
 
@@ -430,7 +430,7 @@ export async function getWork(
     params.set('include_authorities', String(options.includeAuthorities))
   }
 
-  return fetchApi<BibframeWork>(`${BASE_PATH}/works/${id}?${params}`, { token })
+  return fetchApi<BibframeWork>(`${BASE_PATH}/works/${id}?${params}`, ...(token ? { token } : {}))
 }
 
 export async function getWorkJsonLd(id: number): Promise<Record<string, unknown>> {
@@ -498,7 +498,7 @@ export async function getInstances(
 
   return fetchApi<PaginatedResponse<BibframeInstance>>(
     `${BASE_PATH}/instances?${searchParams}`,
-    { token }
+    ...(token ? { token } : {})
   )
 }
 
@@ -515,7 +515,7 @@ export async function getInstance(
     params.set('include_items', String(options.includeItems))
   }
 
-  return fetchApi<BibframeInstance>(`${BASE_PATH}/instances/${id}?${params}`, { token })
+  return fetchApi<BibframeInstance>(`${BASE_PATH}/instances/${id}?${params}`, ...(token ? { token } : {}))
 }
 
 export async function createInstance(
@@ -546,12 +546,12 @@ export async function getItems(
 
   return fetchApi<PaginatedResponse<BibframeItem>>(
     `${BASE_PATH}/items?${searchParams}`,
-    { token }
+    ...(token ? { token } : {})
   )
 }
 
 export async function getItem(id: number, token?: string): Promise<BibframeItem> {
-  return fetchApi<BibframeItem>(`${BASE_PATH}/items/${id}`, { token })
+  return fetchApi<BibframeItem>(`${BASE_PATH}/items/${id}`, ...(token ? { token } : {}))
 }
 
 export async function createItem(
@@ -571,7 +571,7 @@ export async function getContributor(
   id: number,
   token?: string
 ): Promise<BibframeContributor> {
-  return fetchApi<BibframeContributor>(`${BASE_PATH}/contributors/${id}`, { token })
+  return fetchApi<BibframeContributor>(`${BASE_PATH}/contributors/${id}`, ...(token ? { token } : {}))
 }
 
 export async function createContributor(
@@ -588,7 +588,7 @@ export async function createContributor(
 // --- Subjects ---
 
 export async function getSubject(id: number, token?: string): Promise<BibframeSubject> {
-  return fetchApi<BibframeSubject>(`${BASE_PATH}/subjects/${id}`, { token })
+  return fetchApi<BibframeSubject>(`${BASE_PATH}/subjects/${id}`, ...(token ? { token } : {}))
 }
 
 export async function createSubject(
@@ -613,7 +613,7 @@ export async function searchLoc(
   return fetchApi<LocSearchResponse>(`${BASE_PATH}/import/loc/search`, {
     method: 'POST',
     body: { query, search_type: searchType, max_results: maxResults },
-    token,
+    ...(token ? { token } : {}),
   })
 }
 
@@ -760,9 +760,9 @@ export async function lookupAuthority(
     verified: boolean
   }>
 }> {
-  return fetchApi(`${BASE_PATH}/authority-links/lookup/${source}/${authorityId}`, {
-    token,
-  })
+  return fetchApi(`${BASE_PATH}/authority-links/lookup/${source}/${authorityId}`,
+    ...(token ? { token } : {})
+  )
 }
 
 // --- RDF Export ---
