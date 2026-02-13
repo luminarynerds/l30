@@ -278,13 +278,14 @@ class User(Base):
     #     lazy="select"
     # )
     # Privacy monitoring alerts
-    privacy_alerts = relationship(
-        "PrivacyAlert",
-        back_populates="user",
-        foreign_keys="PrivacyAlert.user_id",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
+    # NOTE: Commented out - PrivacyAlert model doesn't exist
+    # privacy_alerts = relationship(
+    #     "PrivacyAlert",
+    #     back_populates="user",
+    #     foreign_keys="PrivacyAlert.user_id",
+    #     cascade="all, delete-orphan",
+    #     lazy="select"
+    # )
     # Threat response relationships
     threat_alerts_created = relationship(
         "ThreatAlert",
