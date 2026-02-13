@@ -240,7 +240,7 @@ curl -X POST http://localhost:8000/api/v1/auth/logout \
 
 ### Notes
 
-- Both access and refresh tokens are immediately revocationed
+- Both access and refresh tokens are immediately revoked
 - Refresh token cookie is cleared
 - Tokens cannot be used after logout
 - Logout invalidates the current session only (other sessions remain active)

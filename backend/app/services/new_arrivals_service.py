@@ -329,7 +329,7 @@ class NewArrivalsService:
         """
         alert = NewArrivalAlert(
             category_id=category_id,
-            user_id=0,  # Dummy for query
+            user_id=0,  # Placeholder for query
         )
 
         since_date = datetime.now(timezone.utc) - timedelta(days=days_back)

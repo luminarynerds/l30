@@ -52,7 +52,7 @@ def dollars_to_cents(dollars: Decimal) -> int:
 # Lost/damaged items still incur replacement costs (handled separately)
 # From time_config and financial_config
 _time_config = TimeConfig()
-FINE_FREE_MODE = True  # Master switch for fine-free operation
+FINE_FREE_MODE = True  # Primary switch for fine-free operation
 OVERDUE_FINE_PER_DAY = Decimal("0.00")  # No late fees - we're fine-free!
 
 # Accountability: Items overdue more than this many days will pause checkout privileges

@@ -557,10 +557,10 @@ class TestCacheWarmingPipeline:
 
         pipeline = CacheWarmingPipeline()
 
-        async def dummy():
+        async def stub_warmer():
             return CacheWarmingResult("x", True)
 
-        pipeline.register("x", dummy, WarmingPriority.NORMAL)
+        pipeline.register("x", stub_warmer, WarmingPriority.NORMAL)
         assert pipeline.unregister("x") is True
         assert pipeline.unregister("x") is False  # Already gone
         assert len(pipeline.list_tasks()) == 0
@@ -573,10 +573,10 @@ class TestCacheWarmingPipeline:
 
         pipeline = CacheWarmingPipeline()
 
-        async def dummy():
+        async def stub_warmer():
             return CacheWarmingResult("x", True)
 
-        pipeline.register("x", dummy, WarmingPriority.NORMAL)
+        pipeline.register("x", stub_warmer, WarmingPriority.NORMAL)
         pipeline.disable("x")
         assert pipeline.list_tasks()[0]["enabled"] is False
 
@@ -618,12 +618,12 @@ class TestCacheWarmingPipeline:
             CacheWarmingPipeline, CacheWarmingResult, WarmingPriority,
         )
 
-        async def dummy():
-            return CacheWarmingResult("dummy", True, 1, 1.0)
+        async def stub_warmer():
+            return CacheWarmingResult("stub", True, 1, 1.0)
 
         pipeline = CacheWarmingPipeline()
-        pipeline.register("enabled", dummy, WarmingPriority.NORMAL)
-        pipeline.register("disabled", dummy, WarmingPriority.NORMAL, enabled=False)
+        pipeline.register("enabled", stub_warmer, WarmingPriority.NORMAL)
+        pipeline.register("disabled", stub_warmer, WarmingPriority.NORMAL, enabled=False)
 
         results = await pipeline.execute()
 
