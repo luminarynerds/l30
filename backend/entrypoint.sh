@@ -9,8 +9,11 @@ echo "🗄️  Running database migrations..."
 MAX_RETRIES=10
 RETRY_COUNT=0
 
+# Export DATABASE_URL for alembic
+export DATABASE_URL="${DATABASE_URL:-postgresql+asyncpg://lsc:$(echo $DATABASE_URL | grep -oP '(?<=:)[^@]*(?=@)' || echo 'password')@$(echo $DATABASE_URL | grep -oP '(?<=@)[^/]*' || echo 'localhost:5432')/lsc_library}"
+
 while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    if DATABASE_URL="${DATABASE_URL}" alembic upgrade head 2>/dev/null; then
+    if cd /app && alembic upgrade head 2>/dev/null; then
         echo "✅ Database migrations completed successfully"
         break
     fi

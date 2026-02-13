@@ -17,7 +17,7 @@ Usage:
 import asyncio
 import logging
 import sys
-from argparse import ArgumentParser, Subparsers
+from argparse import ArgumentParser
 
 from app.core.database import AsyncSessionLocal
 from app.seeds.seeder import initialize_database
