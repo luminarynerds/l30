@@ -72,10 +72,10 @@ export default function StaffAuditLogPage(): React.ReactElement {
     setIsLoading(true)
     try {
       const response = await getStaffAuditLogs(token, {
-        admin_email: staffEmail || undefined,
-        action: action || undefined,
-        start_date: startDate || undefined,
-        end_date: endDate || undefined,
+        ...(staffEmail && { admin_email: staffEmail }),
+        ...(action && { action }),
+        ...(startDate && { start_date: startDate }),
+        ...(endDate && { end_date: endDate }),
         page,
         page_size: pageSize,
       })
@@ -292,12 +292,11 @@ export default function StaffAuditLogPage(): React.ReactElement {
               /* Virtualized table for large datasets */
               <div className="overflow-x-auto">
                 {/* Fixed header */}
-                <div className="grid grid-cols-6 bg-lsc-cream dark:bg-earth-700 sticky top-0 z-10">
+                <div className="grid grid-cols-5 bg-lsc-cream dark:bg-earth-700 sticky top-0 z-10">
                   <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Time</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">User</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Staff Member</div>
                   <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Action</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Resource</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Change</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Target User</div>
                   <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">IP Address</div>
                 </div>
                 {/* Virtualized rows */}
@@ -316,6 +315,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   >
                     {auditVirtualizer.getVirtualItems().map((virtualRow) => {
                       const log = logs[virtualRow.index]
+                      if (!log) return null
                       return (
                         <div
                           key={log.id}
@@ -329,7 +329,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                             height: `${virtualRow.size}px`,
                             transform: `translateY(${virtualRow.start}px)`,
                           }}
-                          className="grid grid-cols-6 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors border-b border-lsc-border dark:border-earth-700"
+                          className="grid grid-cols-5 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors border-b border-lsc-border dark:border-earth-700"
                         >
                           <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
                             <Clock className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
@@ -338,33 +338,17 @@ export default function StaffAuditLogPage(): React.ReactElement {
                           <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
                             <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                             <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
-                              {log.user_email || `User #${log.user_id}`}
+                              {log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}
                             </span>
                           </div>
                           <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
                             <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
-                              {getActionLabel(log.action)}
+                              {getStaffActionLabel(log.action)}
                             </span>
-                            {log.reverted_from_log_id && (
-                              <span className="flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
-                                <RotateCcw className="w-3 h-3" />
-                                #{log.reverted_from_log_id}
-                              </span>
-                            )}
                           </div>
                           <div className="px-4 py-3 whitespace-nowrap flex items-center">
                             <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
-                              {getResourceTypeLabel(log.resource_type)}
-                              {log.resource_id && ` #${log.resource_id}`}
-                            </span>
-                          </div>
-                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm">
-                            <span className="px-2 py-0.5 rounded bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
-                              {getPrivacyLabel(log.old_privacy)}
-                            </span>
-                            <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
-                            <span className="px-2 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
-                              {getPrivacyLabel(log.new_privacy)}
+                              {log.target_user_email || (log.target_user_id ? `User #${log.target_user_id}` : "N/A")}
                             </span>
                           </div>
                           <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

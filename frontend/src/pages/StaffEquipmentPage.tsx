@@ -1,32 +1,24 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
-  Laptop, Loader2, Search, Plus, Clock, Calendar, Users,
-  AlertTriangle, Wrench, Package, BarChart3, FileCheck,
-  Play, CheckCircle, XCircle, RefreshCw, Eye, Edit2, Trash2,
-  QrCode, ArrowLeftRight, ChevronRight, DollarSign, X, Bell,
+  Laptop, Loader2, Search, Plus, Calendar,
+  AlertTriangle, Wrench, BarChart3,
+  RefreshCw, Edit2, Trash2,
+  ArrowLeftRight, ChevronRight, X, Bell,
   AlertCircle, CheckCircle2, Wifi, Camera, Tablet, Gamepad2,
   Telescope, Microscope, Hammer, Box
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
   listEquipment,
-  getEquipment,
   createEquipment,
   updateEquipment,
   retireEquipment,
   checkoutEquipment,
-  returnEquipment,
-  getPatronEquipmentCheckouts,
-  getEquipmentReservations,
-  cancelReservation,
   scheduleMaintenance,
-  startMaintenance,
-  completeMaintenance,
-  getMaintenanceHistory,
   getEquipmentDueForMaintenance,
   getActiveAlerts,
   acknowledgeAlert,
@@ -42,16 +34,9 @@ import {
   type EquipmentType,
   type EquipmentStatus,
   type EquipmentCondition,
-  type EquipmentCheckout,
-  type EquipmentReservation,
-  type MaintenanceRecord,
-  type EquipmentAlert,
-  type EquipmentReportSummary,
   type EquipmentCreate,
   type EquipmentUpdate,
-  type CheckoutReturn,
   type MaintenanceType,
-  type MaintenanceComplete,
 } from "../api/equipment-api"
 
 type TabId = "equipment" | "checkouts" | "reservations" | "maintenance" | "alerts" | "reports"
@@ -106,22 +91,18 @@ export default function StaffEquipmentPage(): React.ReactElement {
   const [editingEquipment, setEditingEquipment] = useState<Equipment | null>(null)
   const [selectedEquipment, setSelectedEquipment] = useState<Equipment | null>(null)
   const [showCheckoutModal, setShowCheckoutModal] = useState(false)
-  const [showReturnModal, setShowReturnModal] = useState(false)
-  const [selectedCheckout, setSelectedCheckout] = useState<EquipmentCheckout | null>(null)
   const [showMaintenanceForm, setShowMaintenanceForm] = useState(false)
-  const [showMaintenanceCompleteForm, setShowMaintenanceCompleteForm] = useState(false)
-  const [selectedMaintenance, setSelectedMaintenance] = useState<MaintenanceRecord | null>(null)
 
   // Form state
-  const [equipmentForm, setEquipmentForm] = useState<EquipmentCreate>({
+  const [equipmentForm, setEquipmentForm] = useState({
     name: "",
-    equipment_type: "laptop",
+    equipment_type: "laptop" as EquipmentType,
     description: "",
     barcode: "",
     serial_number: "",
     manufacturer: "",
     model: "",
-    condition: "good",
+    condition: "good" as EquipmentCondition,
     location: "",
     loan_period_days: 14,
     max_renewals: 2,
@@ -130,30 +111,11 @@ export default function StaffEquipmentPage(): React.ReactElement {
     return_instructions: "",
     notes: "",
   })
-  const [returnForm, setReturnForm] = useState<CheckoutReturn>({
-    condition_at_return: "good",
-    return_notes: "",
-    refund_deposit: true,
-    deposit_deduction_amount: "",
-    deposit_deduction_reason: "",
-  })
   const [maintenanceForm, setMaintenanceForm] = useState({
     equipment_id: 0,
     maintenance_type: "routine" as MaintenanceType,
     scheduled_date: "",
     description: "",
-  })
-  const [maintenanceCompleteForm, setMaintenanceCompleteForm] = useState<MaintenanceComplete>({
-    work_performed: "",
-    condition_after: "good",
-    issues_found: "",
-    parts_cost: "",
-    labor_cost: "",
-    external_vendor: "",
-    vendor_invoice: "",
-    requires_followup: false,
-    followup_notes: "",
-    followup_date: "",
   })
   const [checkoutPatronId, setCheckoutPatronId] = useState("")
   const [checkoutNotes, setCheckoutNotes] = useState("")
@@ -185,17 +147,17 @@ export default function StaffEquipmentPage(): React.ReactElement {
       if (!token) return { items: [], total: 0, page: 1, per_page: 50, pages: 0 }
       return await listEquipment(token, {
         per_page: 50,
-        equipment_type: typeFilter || undefined,
-        status: statusFilter || undefined,
-        condition: conditionFilter || undefined,
-        search: searchQuery || undefined,
+        ...(typeFilter && { equipment_type: typeFilter }),
+        ...(statusFilter && { status: statusFilter }),
+        ...(conditionFilter && { condition: conditionFilter }),
+        ...(searchQuery && { search: searchQuery }),
       })
     },
     enabled: !!token && activeTab === "equipment",
   })
 
   // Summary report for dashboard
-  const { data: summaryData, isLoading: summaryLoading } = useQuery({
+  const { data: summaryData } = useQuery({
     queryKey: ["staff-equipment-summary"],
     queryFn: async () => {
       if (!token) return null
@@ -277,8 +239,8 @@ export default function StaffEquipmentPage(): React.ReactElement {
       return await checkoutEquipment(token, {
         equipment_id: equipmentId,
         patron_id: patronId,
-        checkout_notes: notes,
-        deposit_collected: deposit,
+        ...(notes && { checkout_notes: notes }),
+        ...(deposit !== undefined && { deposit_collected: deposit }),
       })
     },
     onSuccess: () => {
@@ -288,29 +250,6 @@ export default function StaffEquipmentPage(): React.ReactElement {
       setCheckoutPatronId("")
       setCheckoutNotes("")
       setDepositCollected(false)
-      queryClient.invalidateQueries({ queryKey: ["staff-equipment"] })
-      queryClient.invalidateQueries({ queryKey: ["staff-equipment-summary"] })
-    },
-    onError: (error: Error) => toast.error(error.message),
-  })
-
-  // Return equipment mutation
-  const returnMutation = useMutation({
-    mutationFn: async ({ checkoutId, data }: { checkoutId: number; data: CheckoutReturn }) => {
-      if (!token) throw new Error("Not authenticated")
-      return await returnEquipment(token, checkoutId, data)
-    },
-    onSuccess: () => {
-      toast.success("Equipment returned")
-      setShowReturnModal(false)
-      setSelectedCheckout(null)
-      setReturnForm({
-        condition_at_return: "good",
-        return_notes: "",
-        refund_deposit: true,
-        deposit_deduction_amount: "",
-        deposit_deduction_reason: "",
-      })
       queryClient.invalidateQueries({ queryKey: ["staff-equipment"] })
       queryClient.invalidateQueries({ queryKey: ["staff-equipment-summary"] })
     },
@@ -338,41 +277,11 @@ export default function StaffEquipmentPage(): React.ReactElement {
     onError: (error: Error) => toast.error(error.message),
   })
 
-  // Start maintenance mutation
-  const startMaintenanceMutation = useMutation({
-    mutationFn: async (maintenanceId: number) => {
-      if (!token) throw new Error("Not authenticated")
-      return await startMaintenance(token, maintenanceId)
-    },
-    onSuccess: () => {
-      toast.success("Maintenance started")
-      queryClient.invalidateQueries({ queryKey: ["equipment-maintenance-due"] })
-      queryClient.invalidateQueries({ queryKey: ["staff-equipment"] })
-    },
-    onError: (error: Error) => toast.error(error.message),
-  })
-
-  // Complete maintenance mutation
-  const completeMaintenanceMutation = useMutation({
-    mutationFn: async ({ maintenanceId, data }: { maintenanceId: number; data: MaintenanceComplete }) => {
-      if (!token) throw new Error("Not authenticated")
-      return await completeMaintenance(token, maintenanceId, data)
-    },
-    onSuccess: () => {
-      toast.success("Maintenance completed")
-      setShowMaintenanceCompleteForm(false)
-      setSelectedMaintenance(null)
-      queryClient.invalidateQueries({ queryKey: ["equipment-maintenance-due"] })
-      queryClient.invalidateQueries({ queryKey: ["staff-equipment"] })
-    },
-    onError: (error: Error) => toast.error(error.message),
-  })
-
   // Acknowledge alert mutation
   const acknowledgeAlertMutation = useMutation({
     mutationFn: async ({ alertId, notes }: { alertId: number; notes?: string }) => {
       if (!token) throw new Error("Not authenticated")
-      return await acknowledgeAlert(token, alertId, notes)
+      return await acknowledgeAlert(token, alertId, notes || undefined)
     },
     onSuccess: () => {
       toast.success("Alert acknowledged")
@@ -385,7 +294,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
   const resolveAlertMutation = useMutation({
     mutationFn: async ({ alertId, notes }: { alertId: number; notes?: string }) => {
       if (!token) throw new Error("Not authenticated")
-      return await resolveAlert(token, alertId, notes)
+      return await resolveAlert(token, alertId, notes || undefined)
     },
     onSuccess: () => {
       toast.success("Alert resolved")
@@ -480,7 +389,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="equipment" />
+        <StaffSidebar activeTab="dashboard" />
         <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -731,7 +640,10 @@ export default function StaffEquipmentPage(): React.ReactElement {
                                     onClick={() => {
                                       if (confirm("Are you sure you want to retire this equipment?")) {
                                         const notes = prompt("Retirement notes (optional):")
-                                        retireEquipmentMutation.mutate({ id: equipment.id, notes: notes || undefined })
+                                        retireEquipmentMutation.mutate({
+                                          id: equipment.id,
+                                          ...(notes && { notes })
+                                        })
                                       }
                                     }}
                                     className="p-1.5 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
@@ -933,7 +845,10 @@ export default function StaffEquipmentPage(): React.ReactElement {
                             <button
                               onClick={() => {
                                 const notes = prompt("Resolution notes (optional):")
-                                resolveAlertMutation.mutate({ alertId: alert.id, notes: notes || undefined })
+                                resolveAlertMutation.mutate({
+                                  alertId: alert.id,
+                                  ...(notes && { notes })
+                                })
                               }}
                               disabled={resolveAlertMutation.isPending}
                               className="px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-sm rounded-lg"
@@ -1245,8 +1160,8 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 checkoutMutation.mutate({
                   equipmentId: selectedEquipment.id,
                   patronId: parseInt(checkoutPatronId),
-                  notes: checkoutNotes || undefined,
-                  deposit: depositCollected,
+                  ...(checkoutNotes && { notes: checkoutNotes }),
+                  ...(depositCollected !== undefined && { deposit: depositCollected }),
                 })
               }}
               className="p-6 space-y-4"
