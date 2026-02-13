@@ -36,7 +36,6 @@ interface PatronListTableProps {
 }
 
 export function PatronListTable({
-  patrons,
   totalPatrons,
   filteredPatrons,
   selectedPatron,
@@ -124,7 +123,7 @@ export function PatronListTable({
               allItemIds={allPatronIds}
               pageItemIds={pagePatronIds}
               itemLabel="patrons"
-              lastResult={bulkOperationResult}
+              {...(bulkOperationResult && { lastResult: bulkOperationResult })}
               onResultDismiss={onBulkResultDismiss}
               compact
             />
@@ -164,6 +163,7 @@ export function PatronListTable({
             {patronVirtualizer.getVirtualItems().map((virtualRow) => {
               const patron = filteredPatrons[virtualRow.index]
               const index = virtualRow.index
+              if (!patron) return null
               return (
                 <div
                   key={patron.id}
