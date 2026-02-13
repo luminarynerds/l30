@@ -125,7 +125,6 @@ class NotificationPreferences(Base):
     sms_due_date_reminder_days = Column(Integer, default=1, nullable=False)  # Days before due
     sms_event_reminder_hours = Column(Integer, default=24, nullable=False)   # Hours before event
 
-<<<<<<< HEAD
     # Review response notification preferences
     email_review_response = Column(Boolean, default=True, nullable=False)
 
