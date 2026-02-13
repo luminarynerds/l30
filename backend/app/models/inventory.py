@@ -17,7 +17,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class ItemCondition(str, enum.Enum, TimestampMixin):
+class ItemCondition(str, enum.Enum):
     NEW = "new"
     GOOD = "good"
     FAIR = "fair"
@@ -99,8 +99,9 @@ class ItemCopy(Base):
         comment="Special instructions for handling (e.g., check binding, use care with pages)"
     )
 
-    # Metadata, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     catalog_item = relationship("CatalogItem")
@@ -151,8 +152,8 @@ class ConditionChange(Base):
     repaired_at = Column(DateTime(timezone=True))
 
     # Who and when
-    reported_by_id = Column(Integer, ForeignKey("users.id"), nullable=False), server_default=func.now(), nullable=False
-    )
+    reported_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     item_copy = relationship("ItemCopy", back_populates="condition_changes")

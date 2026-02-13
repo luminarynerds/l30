@@ -9,7 +9,7 @@ from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .fine import Fine, FineStatus, FineType
 from .favorite import Favorite
 from .reading_list import ReadingList, ListItem
-from .inventory import ItemCopy, ConditionChange
+from .inventory import ItemCopy, ConditionChange, InventoryAudit
 from .acquisition import Vendor, Fund, PurchaseOrder, PurchaseOrderItem
 from .equipment import (
     Equipment, EquipmentType, EquipmentStatus, EquipmentCondition, EquipmentCheckout,
@@ -19,6 +19,8 @@ from .equipment import (
 )
 from .permission import Permission, RolePermission, RoleSettings
 from .emergency_operations import OfflineMode, OfflineModeStatus
+from .weeding import WeedingCandidate
+from .lifecycle import ItemLifecycleEvent
 
 __all__ = [
     # User and Auth
@@ -34,7 +36,7 @@ __all__ = [
     # Favorites and Reading Lists
     'Favorite', 'ReadingList', 'ListItem',
     # Inventory
-    'ItemCopy', 'ConditionChange',
+    'ItemCopy', 'ConditionChange', 'InventoryAudit',
     # Acquisitions
     'Vendor', 'Fund', 'PurchaseOrder', 'PurchaseOrderItem',
     # Equipment
@@ -47,4 +49,8 @@ __all__ = [
     'Permission', 'RolePermission', 'RoleSettings',
     # Emergency Operations
     'OfflineMode', 'OfflineModeStatus',
+    # Weeding
+    'WeedingCandidate',
+    # Lifecycle
+    'ItemLifecycleEvent',
 ]
