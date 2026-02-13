@@ -32,12 +32,14 @@ Every computer has:
 
 | Category | Software |
 |----------|----------|
-| **Office Work** | Microsoft Word, Excel, PowerPoint (full Office 365) |
+| **Office Work** | LibreOffice (Writer, Calc, Impress) - open source alternatives fully compatible with Microsoft Office formats |
 | **Web Browsers** | Chrome, Firefox, Edge |
 | **PDF Tools** | Adobe Acrobat Reader |
 | **Media** | VLC Media Player |
 | **Accessibility** | Screen magnifier, high-contrast modes, on-screen keyboard |
 | **AI Writing Help** | Our local AI assistant (see below) |
+
+**About Our Office Software:** We've switched to LibreOffice, a free and open source office suite, due to rising licensing costs and concerns about proprietary AI practices. LibreOffice is fully compatible with Microsoft Office—you can open, edit, and save .docx, .xlsx, and .pptx files without any issues. All the features you need for writing, spreadsheets, and presentations are there.
 
 ### What You Can Do
 
@@ -197,7 +199,7 @@ We lend **WiFi hotspots** you can take home:
 ### Laptops
 
 - **Chromebooks:** 2-week checkout, great for internet and documents
-- **Windows laptops:** 2-week checkout, has Microsoft Office
+- **Windows laptops:** 2-week checkout, has LibreOffice (compatible with Microsoft Office formats)
 
 **Requirements:** Library card in good standing, valid ID
 

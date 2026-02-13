@@ -15,7 +15,7 @@ Complete guide to managing the library catalog: adding items, editing details, b
 5. [Bulk Operations](#bulk-operations)
 6. [Search and Filter](#search-and-filter)
 7. [Item Metadata](#item-metadata)
-8. [OverDrive Catalog Integration](#overdrive-catalog-integration)
+8. [Digital Collection Strategy](#digital-collection-strategy)
 9. [Inventory Management](#inventory-management)
 10. [Troubleshooting](#troubleshooting)
 
@@ -67,8 +67,8 @@ The system manages these item types:
 | Type | Description | Checkout Duration |
 |------|-------------|-------------------|
 | **Book** | Printed books, paperback, hardcover | 28 days |
-| **eBook** | Digital books via OverDrive, Hoopla, etc | Simultaneous users limited |
-| **Audiobook** | Audio format via Libby, Audiobooks.com | 28 days |
+| **eBook** | Digital books via Open Library, Project Gutenberg | Unlimited access |
+| **Audiobook** | Audio format via LibriVox | Unlimited access |
 | **DVD/Blu-ray** | Movies, documentary, educational videos | 7 days |
 | **CD/Album** | Music, podcasts, audiobooks | 14 days |
 | **Equipment** | Laptops, hotspots, projectors, cameras | 1-7 days |
@@ -572,10 +572,10 @@ Search across all item data:
 
 **Digital Information** (for eBooks/Media):
 - URL/access link
-- Platform (OverDrive, Hoopla, etc)
-- Simultaneous users allowed
-- License terms
-- DRM protection status
+- Platform (Open Library, LibriVox, Hoopla, Kanopy)
+- Access type (unlimited or limited)
+- License/source terms
+- DRM status (typically no DRM for open source resources)
 
 **Inventory Information**:
 - Call number
@@ -631,68 +631,66 @@ Call numbers organize items on shelf:
 
 ---
 
-## OverDrive Catalog Integration
+## Digital Collection Strategy
 
-### OverDrive in the Catalog
+### Our Transition to Open Source Digital Resources
 
-OverDrive is a digital content service that provides eBooks, audiobooks, and other digital media. These items are integrated into the library's catalog and function alongside physical materials.
+As of February 2026, we've transitioned away from proprietary digital content services like OverDrive. We now prioritize free, open source alternatives that offer unlimited access to our patrons at no cost to the library.
 
-### OverDrive Holdings and Synchronization
+### Current Digital Platforms
 
-**How OverDrive items appear in the catalog**:
+**Free, Open Source Services:**
+- **Open Library** (openlibrary.org) - Millions of free ebooks
+- **LibriVox** (librivox.org) - Free public domain audiobooks
+- **Project Gutenberg** (gutenberg.org) - 70,000+ classics and reference materials
 
-1. **Catalog Display**: OverDrive items appear in search results just like physical books
-   - Marked with a digital icon or "eBook/Audiobook" label
-   - Show availability status
-   - Display platform information
+These services have:
+- No simultaneous user limits
+- No hold queues or waiting periods
+- No licensing costs
+- Full compatibility with e-readers (EPUB format)
+- No DRM restrictions
 
-2. **Automatic Synchronization**: OverDrive holdings are automatically synchronized with the library catalog
-   - Happens on a scheduled basis (usually daily)
-   - Ensures availability data stays current
-   - Updates copy counts and hold queues
-   - No manual staff action required
+**Subscription Services (Still Active):**
+- **Hoopla** - Movies, TV shows, music, comics
+- **Kanopy** - Independent films and educational content
 
-3. **Patrons and Staff**: Can search for OverDrive items using the same search tools as physical materials
+These require an active library card but offer curated commercial content.
 
-### Patron Holds and Notifications on OverDrive Items
+### Adding Digital Items to the Catalog
 
-When patrons place holds on OverDrive items:
+When cataloging digital content:
 
-1. **Holds System**: Works similarly to physical item holds
-   - Patrons can view hold queue position
-   - Automatic notification when item becomes available
+1. **For free/open source items**:
+   - Create catalog records linking to Open Library, LibriVox, or Project Gutenberg
+   - Mark as "unlimited access" with no checkout period
+   - Note the source platform in item details
+   - No holdings tracking needed (always available)
 
-2. **Automatic Notifications**: Patrons will receive automatic notifications when items become available
-   - Sent to their email if notifications are enabled in preferences
-   - Notification includes checkout instructions and link to item
-   - Staff do not need to send these manually
+2. **For subscription services** (Hoopla/Kanopy):
+   - Link to the service if available
+   - Track with library card requirement
+   - Update availability based on service notifications
 
-3. **Hold Expiration**: If patrons don't act on available holds, they may expire according to system settings
-   - Patrons receive reminders before holds expire
-   - Automatic system notifications keep patrons informed
+3. **Search Integration**:
+   - Patrons can search all services through the unified catalog
+   - Display platform information clearly
+   - Include links to direct patrons to the right source
 
-### Due Date Reminders for OverDrive Checkouts
+### Linking to Free Digital Resources
 
-**Automatic reminder system**:
-
-1. **Before Due Date**: Patrons receive reminder emails automatically before checkouts expire
-   - Reminder timing follows system settings (typically 1-3 days before expiration)
-   - Includes due date and renewal instructions
-   - Applies to all OverDrive items (eBooks, audiobooks, etc.)
-
-2. **No Staff Involvement**: These reminders are automatic system-generated messages
-   - Staff don't need to send manual reminders
-   - Patrons see them as coming from the library system
-
-3. **Easy Renewal**: Reminders include instructions for renewing items if available
+**Best Practice**:
+- Include direct links to Open Library, LibriVox, and Project Gutenberg in your item records
+- Label clearly which resource hosts each title
+- Help patrons understand that these are always available with no waiting
 
 ### What Catalog Staff Should Know
 
-- OverDrive items sync automatically with the catalog
-- Hold notifications happen automatically without staff action
-- Patrons can access items immediately when holds are ready
-- The system handles all notification communication
-- Regular catalog maintenance (weeding, editing) doesn't affect OverDrive integration
+- Free resources (Open Library, LibriVox, Project Gutenberg) have no holds or waiting periods
+- These resources replace OverDrive for eBooks and audiobooks
+- Hoopla and Kanopy remain active for movies and specialized content
+- Catalog records should highlight "unlimited free access" for open source items
+- Regular catalog maintenance applies to all item types
 
 ---
 
