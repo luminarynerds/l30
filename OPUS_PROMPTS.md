@@ -363,7 +363,7 @@ developers and patrons. A standardized error_id alone saves hours of log hunting
 ```
 The system has structured JSON logging and Sentry for errors, but no distributed
 tracing. For a multi-service architecture with PostgreSQL, Redis, and external
-APIs (SendGrid, Stripe), this is a blind spot.
+APIs (SendGrid, Stripe), this is a gap in observability.
 
 1. Add opentelemetry-api, opentelemetry-sdk, and relevant instrumentors:
    - opentelemetry-instrumentation-fastapi
