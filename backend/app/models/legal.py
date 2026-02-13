@@ -202,7 +202,7 @@ class LegalTopic(Base):
     # Statistics
     view_count = Column(Integer, default=0)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -794,7 +794,7 @@ class LegalClinicRegistration(Base):
     feedback_comments = Column(Text)
     feedback_submitted_at = Column(DateTime(timezone=True))
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     clinic = relationship("LegalClinic", back_populates="registrations")
@@ -1059,7 +1059,7 @@ class FormFinderQuestion(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
 
 class FormFinderRule(Base):
@@ -1087,7 +1087,7 @@ class FormFinderRule(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
 
 # ============================================================================
@@ -1136,7 +1136,7 @@ class LegalGlossaryTerm(Base):
     # Statistics
     view_count = Column(Integer, default=0)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
 
 # ============================================================================
@@ -1191,7 +1191,7 @@ class DeadlineRule(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     topic = relationship("LegalTopic")
@@ -1310,7 +1310,7 @@ class KnowYourRightsGuide(Base):
     view_count = Column(Integer, default=0)
     download_count = Column(Integer, default=0)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
     last_reviewed_at = Column(DateTime(timezone=True))
 
 
@@ -1364,7 +1364,7 @@ class EmergencyResource(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     topic = relationship("LegalTopic")
@@ -1418,7 +1418,7 @@ class FeeWaiverEligibility(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
     # Relationships
     form = relationship("LegalForm")
@@ -1466,7 +1466,7 @@ class ExpungementEligibility(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
 
 # ============================================================================
@@ -1697,7 +1697,7 @@ class LegalStaffGuideline(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
 
 
 # ============================================================================
@@ -1813,7 +1813,7 @@ class LegalCollection(Base):
     is_featured = Column(Boolean, default=False, nullable=False)
     display_order = Column(Integer, default=0)
 
-    # Audit, server_default=func.now()), onupdate=func.now())
+    # Audit, server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     __table_args__ = (

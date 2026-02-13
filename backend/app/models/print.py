@@ -173,7 +173,7 @@ class PrintJob(Base):
     # Metadata
     ip_address = Column(String(45), nullable=True)  # IPv4 or IPv6
     user_agent = Column(String(500), nullable=True)
-    notes = Column(Text, nullable=True), onupdate=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     user = relationship("User", back_populates="print_jobs")
@@ -382,7 +382,7 @@ class PrintQuota(Base):
 
     # Enforcement
     enforce_quota = Column(Boolean, default=True, nullable=False)
-    allow_overage = Column(Boolean, default=False, nullable=False)  # Charge overage fees?, server_default=func.now()), onupdate=func.now())
+    allow_overage = Column(Boolean, default=False, nullable=False)  # Charge overage fees?, server_default=func.now())
 
     # Relationships
     user = relationship("User")
@@ -439,7 +439,7 @@ class PrintRefund(Base):
     completed_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
-    ), onupdate=func.now())
+    )
 
     # Relationships
     print_job = relationship("PrintJob")
@@ -483,7 +483,7 @@ class ScanToEmail(Base):
     email_subject = Column(String(255), nullable=True)
     email_sent_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Status tracking, server_default=func.now(), index=True), onupdate=func.now())
+    # Status tracking, server_default=func.now(), index=True)
     error_message = Column(Text, nullable=True)
 
     # Relationships

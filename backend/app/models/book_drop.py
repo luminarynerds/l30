@@ -155,7 +155,7 @@ class BookDrop(Base):
     # SIP2 integration
     sip2_device_id = Column(Integer, ForeignKey("sip2_devices.id", ondelete="SET NULL"), nullable=True)
 
-    # Audit (SET NULL: preserve book drop creation history), server_default=func.now(), nullable=False), onupdate=func.now())
+    # Audit (SET NULL: preserve book drop creation history), server_default=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -213,7 +213,7 @@ class SIP2Device(Base):
     # e.g., {"hold": "bin_1", "transit": "bin_2", "reshelve": "bin_3"}
     sort_bin_mapping = Column(JSONB, default={})
 
-    # Audit, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Audit, server_default=func.now(), nullable=False)
 
     # Relationships
     book_drops = relationship("BookDrop", back_populates="sip2_device")
@@ -453,7 +453,7 @@ class CheckInStatistic(Base):
             kwargs['avg_processing_time'] = 0
         super().__init__(**kwargs)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
     book_drop = relationship("BookDrop", back_populates="statistics")

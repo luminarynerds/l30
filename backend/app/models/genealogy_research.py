@@ -215,7 +215,7 @@ class GenealogyResearchProject(Base):
     document_count = Column(Integer, default=0)
     generation_count = Column(Integer, default=0)
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps, server_default=func.now(), index=True), server_default=func.now()
 
     # Relationships
     owner = relationship("User", foreign_keys=[owner_id])
@@ -247,7 +247,7 @@ class ProjectCollaborator(Base):
     accepted_at = Column(DateTime(timezone=True), nullable=True)
     is_active = Column(Boolean, default=True)
 
-    # Timestamps, server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    # Timestamps, server_default=func.now()), server_default=func.now()
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="collaborators")
@@ -318,7 +318,7 @@ class GenealogyPerson(Base):
     is_verified = Column(Boolean, default=False)
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps, server_default=func.now(), index=True), server_default=func.now()
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="persons")
@@ -433,7 +433,7 @@ class GenealogyDocument(Base):
     # Tags for organization
     tags = Column(Text, nullable=True)  # JSON array of tag strings
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps, server_default=func.now(), index=True), server_default=func.now()
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="documents")
@@ -567,7 +567,7 @@ class ResearchNote(Base):
     # Tags
     tags = Column(Text, nullable=True)  # JSON array
 
-    # Timestamps, server_default=func.now(), index=True), server_default=func.now(), onupdate=func.now())
+    # Timestamps, server_default=func.now(), index=True), server_default=func.now()
 
     # Relationships
     project = relationship("GenealogyResearchProject", back_populates="research_notes")
@@ -666,7 +666,7 @@ class DNAProfile(Base):
     consent_date = Column(DateTime(timezone=True), nullable=True)
     consent_scope = Column(String(255), nullable=True)  # What was consented to
 
-    # Timestamps, server_default=func.now()), server_default=func.now(), onupdate=func.now())
+    # Timestamps, server_default=func.now()), server_default=func.now()
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships

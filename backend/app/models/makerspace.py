@@ -698,7 +698,7 @@ class ConsumableUsage(Base):
 
     recorded_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now())
+    )
 
     # Relationships
     consumable = relationship("ConsumableItem", back_populates="usage_records")
@@ -852,7 +852,7 @@ class MakerspaceWaitlist(Base):
 
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="makerspace_waitlist_entries")

@@ -165,7 +165,7 @@ class AuditLog(Base):
     # User agent string for additional context
     user_agent = Column(String(500), nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True), onupdate=func.now())
+    # Timestamps, server_default=func.now(), index=True)
 
     # Relationships
     admin = relationship(

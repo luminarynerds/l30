@@ -58,7 +58,7 @@ class ShareEvent(Base):
     # Optional tracking details
     is_public_resource = Column(Boolean, default=True)  # Was the shared resource public?
     share_url = Column(String(500), nullable=True)  # URL that was shared
-    referrer = Column(String(500), nullable=True)  # Where the share originated, server_default=func.now(), index=True), onupdate=func.now())
+    referrer = Column(String(500), nullable=True)  # Where the share originated, server_default=func.now(), index=True)
 
     # Relationships
     user = relationship("User", backref="share_events")

@@ -319,9 +319,9 @@ class AnnualReport(Base):
 
     # Modification tracking
     last_modified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    last_modified_at = Column(DateTime(timezone=True), onupdate=func.now())
+    last_modified_at = Column(DateTime(timezone=True)
 
-    # Standard metadata, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Standard metadata, server_default=func.now(), nullable=False)
 
     # =======================
     # RELATIONSHIPS

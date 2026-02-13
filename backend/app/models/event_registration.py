@@ -28,6 +28,6 @@ class EventRegistration(Base):
     status = Column(String(20), default=RegistrationStatus.CONFIRMED.value, index=True)
     reminder_requested = Column(Boolean, default=False)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     event = relationship("Event", backref="registrations")

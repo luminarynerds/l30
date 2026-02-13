@@ -186,7 +186,7 @@ class SIP2Terminal(Base):
     last_seen_at = Column(DateTime(timezone=True), nullable=True)
     last_ip = Column(String(45), nullable=True)
 
-    # Timestamps, server_default=func.now()), onupdate=func.now())
+    # Timestamps, server_default=func.now())
 
     def __repr__(self) -> str:
         return f"<SIP2Terminal(id={self.id}, terminal_id={self.terminal_id}, active={self.is_active})>"

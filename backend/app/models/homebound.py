@@ -287,7 +287,7 @@ class ReadingPreferenceProfile(Base):
     notes = Column(Text, nullable=True)
 
     # Series tracking
-    current_series = Column(JSONB, default=[])  # [{series_name, last_read_book, next_book}], server_default=func.now()), onupdate=func.now())
+    current_series = Column(JSONB, default=[])  # [{series_name, last_read_book, next_book}], server_default=func.now())
 
     # Relationships
     enrollment = relationship("HomeboundEnrollment", back_populates="reading_preferences")
@@ -423,7 +423,7 @@ class VolunteerHourLog(Base):
     verified_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
     )
-    verified_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now())
+    verified_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     volunteer = relationship("DeliveryVolunteer", backref="hour_logs")
@@ -561,7 +561,7 @@ class Delivery(Base):
     # Notes
     staff_notes = Column(Text, nullable=True)
     patron_notes = Column(Text, nullable=True)  # Patron requests/comments
-    volunteer_notes = Column(Text, nullable=True)  # Notes from volunteer, server_default=func.now()), onupdate=func.now())
+    volunteer_notes = Column(Text, nullable=True)  # Notes from volunteer, server_default=func.now())
 
     # Relationships
     enrollment = relationship("HomeboundEnrollment", backref="deliveries")
@@ -627,7 +627,7 @@ class DeliveryItem(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
     )
     selection_reason = Column(Text, nullable=True)  # Why this item was selected
-    patron_requested = Column(Boolean, default=False)  # Patron specifically requested this item, server_default=func.now()), onupdate=func.now())
+    patron_requested = Column(Boolean, default=False)  # Patron specifically requested this item, server_default=func.now())
 
     # Relationships
     delivery = relationship("Delivery", back_populates="items")

@@ -69,7 +69,7 @@ class CatalogingQueue(Base):
     notes = Column(Text)
 
     # Timestamps, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    )
     started_at = Column(DateTime(timezone=True))  # When cataloging started
     completed_at = Column(DateTime(timezone=True))  # When cataloging completed
 

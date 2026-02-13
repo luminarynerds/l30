@@ -653,7 +653,7 @@ class SkillMatch(Base):
 
     # Interest
     interested = Column(Boolean, default=False)
-    interested_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now())
+    interested_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="skill_matches")
@@ -879,7 +879,7 @@ class ReferenceLetter(Base):
 
     # Delivery
     shared_with_volunteer_at = Column(DateTime(timezone=True), nullable=True)
-    sent_to_recipient_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now())
+    sent_to_recipient_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="reference_letters")
@@ -929,7 +929,7 @@ class AppreciationRecord(Base):
     # Details
     gift_description = Column(Text, nullable=True)
     certificate_title = Column(String(255), nullable=True)
-    badge_name = Column(String(255), nullable=True), server_default=func.now())
+    badge_name = Column(String(255), nullable=True)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="appreciation_records")

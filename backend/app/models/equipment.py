@@ -196,7 +196,7 @@ class Equipment(Base):
     total_checkouts = Column(Integer, default=0, nullable=False)
     is_high_demand = Column(Boolean, default=False, nullable=False)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
     retired_at = Column(DateTime(timezone=True), nullable=True)
 
     # Created by (SET NULL: preserve equipment audit trail if user deleted)
@@ -308,7 +308,7 @@ class EquipmentCheckout(Base):
     deposit_refund_amount = Column(Numeric(10, 2), nullable=True)  # May differ if damage deducted
     deposit_deduction_reason = Column(Text, nullable=True)  # Reason for partial/no refund
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
     equipment = relationship("Equipment", back_populates="checkouts")
@@ -367,7 +367,7 @@ class EquipmentAgreement(Base):
     # Notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="equipment_agreements")
@@ -447,7 +447,7 @@ class EquipmentMaintenance(Base):
     followup_notes = Column(Text, nullable=True)
     followup_date = Column(Date, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
     equipment = relationship("Equipment", back_populates="maintenance_records")
@@ -517,7 +517,7 @@ class EquipmentReservation(Base):
     # Notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
     equipment = relationship("Equipment", back_populates="reservations")
@@ -654,7 +654,7 @@ class EquipmentAlert(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolution_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
     equipment = relationship("Equipment")

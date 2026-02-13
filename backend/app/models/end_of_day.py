@@ -93,7 +93,7 @@ class EODTemplate(Base):
     # ]
     task_configs = Column(JSON, default=[])
 
-    # Audit, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Audit, server_default=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -238,7 +238,7 @@ class EODTask(Base):
     skip_reason = Column(String(255))
     error_message = Column(Text)
 
-    # Audit, server_default=func.now(), nullable=False), onupdate=func.now())
+    # Audit, server_default=func.now(), nullable=False)
 
     # Relationships
     session = relationship("EODSession", back_populates="tasks")
