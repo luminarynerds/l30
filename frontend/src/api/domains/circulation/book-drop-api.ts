@@ -297,6 +297,37 @@ export interface SessionDetailSummary {
   hourly_breakdown: { hour: number; count: number }[]
 }
 
+export interface FastScanResponse {
+  result: CheckInResult
+  destination_summary?: DestinationSummaryResponse
+  requires_damage_check?: boolean
+}
+
+export interface DestinationSummaryResponse {
+  destinations: Record<string, number>
+  total_items: number
+  holds_count: number
+  transit_count: number
+}
+
+export interface ResolveClaimsReturnedResponse {
+  result_id: number
+  barcode: string
+  resolved: boolean
+  resolution_notes: string
+  checkout_cleared: boolean
+  fine_waived: boolean
+}
+
+export interface DamageCheckRequirement {
+  required: boolean
+  check_in_result_id: number
+  barcode: string
+  item_title?: string | null
+  last_condition_status?: string | null
+  days_since_last_checkout?: number | null
+}
+
 // ==================== Book Drop Management ====================
 
 /**
@@ -639,9 +670,9 @@ export async function fastProcessingScan(
   barcode: string,
   checkDamage?: boolean,
   damageStatus?: string
-): Promise<any> {
+): Promise<FastScanResponse> {
   try {
-    return await fetchApi<any>(`/book-drop/sessions/${sessionId}/fast-scan`, {
+    return await fetchApi<FastScanResponse>(`/book-drop/sessions/${sessionId}/fast-scan`, {
       method: 'POST',
       token,
       body: {
@@ -662,9 +693,9 @@ export async function fastProcessingScan(
 /**
  * Get running count by destination for a session
  */
-export async function getDestinationSummary(token: string, sessionId: number): Promise<any> {
+export async function getDestinationSummary(token: string, sessionId: number): Promise<DestinationSummaryResponse> {
   try {
-    return await fetchApi<any>(`/book-drop/sessions/${sessionId}/destination-summary`, {
+    return await fetchApi<DestinationSummaryResponse>(`/book-drop/sessions/${sessionId}/destination-summary`, {
       token,
     })
   } catch (error: unknown) {
@@ -682,9 +713,9 @@ export async function resolveClaimsReturned(
   token: string,
   resultId: number,
   resolutionNotes: string
-): Promise<any> {
+): Promise<ResolveClaimsReturnedResponse> {
   try {
-    return await fetchApi<any>(`/book-drop/check-in-results/${resultId}/resolve-claims-returned`, {
+    return await fetchApi<ResolveClaimsReturnedResponse>(`/book-drop/check-in-results/${resultId}/resolve-claims-returned`, {
       method: 'POST',
       token,
       body: {
@@ -703,9 +734,9 @@ export async function resolveClaimsReturned(
 /**
  * Get damage check requirement for a result
  */
-export async function getDamageCheckRequirement(token: string, resultId: number): Promise<any> {
+export async function getDamageCheckRequirement(token: string, resultId: number): Promise<DamageCheckRequirement> {
   try {
-    return await fetchApi<any>(`/book-drop/check-in-results/${resultId}/damage-check-required`, {
+    return await fetchApi<DamageCheckRequirement>(`/book-drop/check-in-results/${resultId}/damage-check-required`, {
       token,
     })
   } catch (error: unknown) {

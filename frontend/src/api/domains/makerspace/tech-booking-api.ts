@@ -147,6 +147,43 @@ export interface BookingDetailResponse extends TechAssistanceBooking {
   impact_tracking?: TechSkillImpact
 }
 
+export interface CheckInResponse {
+  booking_id: number
+  checked_in_at: string
+  patron_id?: number
+  contact_name?: string
+  status: string
+}
+
+export interface SendResourcesResponse {
+  booking_id: number
+  resources_sent: number
+  sent_at: string
+  sent_method: string
+  recipient_email?: string
+}
+
+export interface ApproveVolunteerResponse {
+  tutor_id: number
+  volunteer_id: number
+  approval_status: string
+  approved_at: string
+  approved_by?: number
+  is_active: boolean
+}
+
+export interface StaffWorkloadStats {
+  staff_id?: number
+  total_bookings: number
+  completed_sessions: number
+  upcoming_sessions: number
+  cancelled_sessions: number
+  avg_session_duration_minutes?: number
+  topics_covered: Record<string, number>
+  satisfaction_avg?: number
+  workload_percentage?: number
+}
+
 // ==================== Topic & Availability ====================
 
 export async function getTechTopics(): Promise<TechTopic[]> {
@@ -201,7 +238,7 @@ export async function updateBooking(
   })
 }
 
-export async function checkInBooking(bookingId: number): Promise<any> {
+export async function checkInBooking(bookingId: number): Promise<CheckInResponse> {
   return fetchApi(`/tech-booking/${bookingId}/check-in`, {
     method: 'POST',
   })
@@ -303,7 +340,7 @@ export async function addResourceHandout(
   })
 }
 
-export async function sendResourcesToPatron(bookingId: number): Promise<any> {
+export async function sendResourcesToPatron(bookingId: number): Promise<SendResourcesResponse> {
   return fetchApi(`/staff/tech-booking/bookings/${bookingId}/send-resources`, {
     method: 'POST',
   })
@@ -330,7 +367,7 @@ export async function updateVolunteerTutor(
   })
 }
 
-export async function approveVolunteerTutor(tutorId: number): Promise<any> {
+export async function approveVolunteerTutor(tutorId: number): Promise<ApproveVolunteerResponse> {
   return fetchApi(`/staff/tech-booking/volunteer-tutors/${tutorId}/approve`, {
     method: 'POST',
   })
@@ -342,7 +379,7 @@ export async function getStaffWorkload(
   staffId?: number,
   startDate?: string,
   endDate?: string,
-): Promise<any> {
+): Promise<StaffWorkloadStats> {
   const params = new URLSearchParams()
   if (staffId) params.append('staff_id', staffId.toString())
   if (startDate) params.append('start_date', startDate)
