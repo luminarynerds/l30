@@ -93,7 +93,7 @@ export function ReadingMask({
     (e: MouseEvent | TouchEvent) => {
       if (!isDragging) return;
 
-      const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+      const clientY = 'touches' in e ? e.touches[0]!.clientY : e.clientY;
       const percentage = (clientY / window.innerHeight) * 100;
       setPosition(Math.max(5, Math.min(95, percentage)));
     },

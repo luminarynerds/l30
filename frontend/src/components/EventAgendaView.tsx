@@ -68,19 +68,19 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault()
-        items[(currentIndex + 1) % items.length].focus()
+        items[(currentIndex + 1) % items.length]!.focus()
         break
       case 'ArrowUp':
         e.preventDefault()
-        items[(currentIndex - 1 + items.length) % items.length].focus()
+        items[(currentIndex - 1 + items.length) % items.length]!.focus()
         break
       case 'Home':
         e.preventDefault()
-        items[0].focus()
+        items[0]!.focus()
         break
       case 'End':
         e.preventDefault()
-        items[items.length - 1].focus()
+        items[items.length - 1]!.focus()
         break
       case 'Escape':
         e.preventDefault()
