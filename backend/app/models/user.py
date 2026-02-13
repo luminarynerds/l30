@@ -237,13 +237,13 @@ class User(Base):
         lazy="select"
     )
     # NOTE: Commented out - ReadingList model doesn't exist
-    # reading_lists = relationship(
-    #     "ReadingList",
-    #     back_populates="user",
-    #     cascade="all, delete-orphan",
-    #     lazy="select"
-    # )
-    # NOTE: Commented out - PasswordHistory model doesn't exist
+    reading_lists = relationship(
+        "ReadingList",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
+    NOTE: Commented out - PasswordHistory model doesn't exist
     # password_history = relationship(
     #     "PasswordHistory",
     #     back_populates="user",
