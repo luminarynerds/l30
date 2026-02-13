@@ -226,24 +226,27 @@ class User(Base):
         cascade="all, delete-orphan",
         lazy="select"
     )
-    favorites = relationship(
-        "Favorite",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
-    reading_lists = relationship(
-        "ReadingList",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
-    password_history = relationship(
-        "PasswordHistory",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
+    # NOTE: Commented out - Favorite model doesn't exist
+    # favorites = relationship(
+    #     "Favorite",
+    #     back_populates="user",
+    #     cascade="all, delete-orphan",
+    #     lazy="select"
+    # )
+    # NOTE: Commented out - ReadingList model doesn't exist
+    # reading_lists = relationship(
+    #     "ReadingList",
+    #     back_populates="user",
+    #     cascade="all, delete-orphan",
+    #     lazy="select"
+    # )
+    # NOTE: Commented out - PasswordHistory model doesn't exist
+    # password_history = relationship(
+    #     "PasswordHistory",
+    #     back_populates="user",
+    #     cascade="all, delete-orphan",
+    #     lazy="select"
+    # )
     # COPPA - Parent/guardian relationship (self-referential with lazy loading)
     parent_guardian = relationship(
         "User",
@@ -266,13 +269,14 @@ class User(Base):
     checkouts = relationship("Checkout", back_populates="user", lazy="select")
     holds = relationship("Hold", back_populates="user", lazy="select")
     # Marketing/Newsletter relationship
-    newsletter_subscription = relationship(
-        "NewsletterSubscription",
-        back_populates="user",
-        uselist=False,
-        cascade="all, delete-orphan",
-        lazy="select"
-    )
+    # NOTE: Commented out - NewsletterSubscription model doesn't exist
+    # newsletter_subscription = relationship(
+    #     "NewsletterSubscription",
+    #     back_populates="user",
+    #     uselist=False,
+    #     cascade="all, delete-orphan",
+    #     lazy="select"
+    # )
     # Privacy monitoring alerts
     privacy_alerts = relationship(
         "PrivacyAlert",
