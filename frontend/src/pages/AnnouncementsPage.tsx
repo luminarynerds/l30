@@ -76,7 +76,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const { data: announcementsData, isLoading } = useQuery({
     queryKey: ['announcements', page, categoryFilter, isStaff],
     queryFn: () => getAnnouncements({
-      category: categoryFilter || undefined,
+      ...(categoryFilter ? { category: categoryFilter } : {}),
       status: isStaff ? undefined : 'published',
       page,
       per_page: 10,

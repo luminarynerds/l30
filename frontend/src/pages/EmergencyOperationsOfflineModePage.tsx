@@ -104,7 +104,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
         affected_services: activateForm.affected_services,
         affected_branches: activateForm.affected_branches.length > 0 ? activateForm.affected_branches : null,
         recovery_priority: activateForm.recovery_priority,
-        estimated_restoration: activateForm.estimated_restoration || undefined,
+        ...(activateForm.estimated_restoration ? { estimated_restoration: activateForm.estimated_restoration } : {}),
       })
 
       toast.success("Offline mode activated successfully")

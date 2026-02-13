@@ -50,8 +50,8 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
   const { data: vendorsData, isLoading } = useQuery({
     queryKey: ['acquisition', 'vendors', searchQuery, statusFilter],
     queryFn: () => getVendors({
-      q: searchQuery || undefined,
-      status: statusFilter || undefined,
+      ...(searchQuery ? { q: searchQuery } : {}),
+      ...(statusFilter ? { status: statusFilter } : {}),
     }),
   })
 

@@ -130,7 +130,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     if (!token) return
     try {
       const data = await getBrokenLinks(token, {
-        source: sourceFilter || undefined,
+        ...(sourceFilter ? { source: sourceFilter } : {}),
         limit: 100,
       })
       setBrokenLinks(data)
@@ -153,7 +153,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     if (!token) return
     try {
       const data = await getOpenAlerts(token, {
-        severity: severityFilter || undefined,
+        ...(severityFilter ? { severity: severityFilter } : {}),
         limit: 100,
       })
       setAlerts(data)

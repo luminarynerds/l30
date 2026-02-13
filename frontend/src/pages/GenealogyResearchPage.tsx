@@ -573,7 +573,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
       const { personsApi } = await import('@/api/genealogy-research-api')
       await personsApi.create(projectId, {
         ...formData,
-        gender: formData.gender || undefined,
+        ...(formData.gender ? { gender: formData.gender } : {}),
       } as any)
       toast.success('Person added')
       onCreated()
@@ -677,7 +677,7 @@ function DocumentsTab({ projectId }: { projectId: number }) {
     try {
       setLoading(true)
       const { documentsApi } = await import('@/api/genealogy-research-api')
-      const data = await documentsApi.list(projectId, { document_type: typeFilter || undefined, search: search || undefined })
+      const data = await documentsApi.list(projectId, { ...(typeFilter ? { document_type: typeFilter } : {}), ...(search ? { search: search } : {}),})
       setDocuments(data)
     } catch {
       toast.error('Failed to load documents')

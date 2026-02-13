@@ -114,10 +114,10 @@ export function TechBookingPage() {
       end_time: endTime.toISOString(),
       topic: selectedTopic,
       skill_level: skillLevel,
-      description: description || undefined,
+      ...(description ? { description: description } : {}),
       contact_name: contactName,
       contact_email: contactEmail,
-      contact_phone: contactPhone || undefined,
+      ...(contactPhone ? { contact_phone: contactPhone } : {}),
     })
   }
 

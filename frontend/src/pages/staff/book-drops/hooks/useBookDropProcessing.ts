@@ -69,8 +69,8 @@ export function useBookDropProcessing() {
         const session = await startCheckInSession(token, {
           branch_location: sessionForm.branch_location,
           book_drop_id: sessionForm.book_drop_id,
-          workstation_id: sessionForm.workstation_id || undefined,
-          backdate_to: sessionForm.backdate_to || undefined,
+          ...(sessionForm.workstation_id ? { workstation_id: sessionForm.workstation_id } : {}),
+          ...(sessionForm.backdate_to ? { backdate_to: sessionForm.backdate_to } : {}),
         })
         toast.success(`Session ${session.session_code} started`)
         setCurrentSession(session)

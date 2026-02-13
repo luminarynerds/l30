@@ -146,17 +146,17 @@ export * from './organization-features-api'
 
 // Database Subscriptions domain (proxy configs, vendors, subscriptions, usage stats)
 export {
-  getDashboard,
-  getSubscriptions,
-  getProxyConfigs,
+  getSubscriptionDashboard,
+  listSubscriptions,
+  listProxyConfigs,
   deleteSubscription,
-  getCategoryDisplayName,
+  getCategoryLabel,
   getStatusColor,
   listVendors,
   createDatabaseVendor,
   updateDatabaseVendor,
   deleteDatabaseVendor,
-  getUsageStats,
+  getSubscriptionUsage,
   type DatabaseSubscription,
   type SubscriptionDashboard,
   type SubscriptionStatus,
@@ -164,8 +164,8 @@ export {
   type DatabaseVendor,
   type DatabaseVendorCreate,
   type DatabaseVendorUpdate,
-  type ProxyConfig,
-  type UsageStats,
+  type ProxyConfiguration,
+  type DatabaseUsageStats,
 } from './database-subscriptions-api'
 
 // Public Reading Lists domain (discovery and browse)

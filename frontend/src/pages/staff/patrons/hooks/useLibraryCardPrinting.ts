@@ -65,7 +65,7 @@ export function useLibraryCardPrinting(): UseLibraryCardPrintingReturn {
         }
         await logCardPrinted(token, patronId, {
           card_type: selectedCardType,
-          reason: cardPrintReason || undefined,
+          ...(cardPrintReason ? { reason: cardPrintReason } : {}),
           is_replacement: isReplacementCard,
         })
         toast.success("Card printed successfully")

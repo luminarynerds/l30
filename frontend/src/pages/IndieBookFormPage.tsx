@@ -382,13 +382,13 @@ export default function IndieBookFormPage(): React.ReactElement {
           title: title.trim(),
           description: description.trim(),
           content_rating: contentRating,
-          genre: genre || undefined,
+          ...(genre ? { genre: genre } : {}),
           subjects: subjects.length ? subjects : undefined,
-          language: language || undefined,
-          isbn: isbn || undefined,
-          publication_year: publicationYear || undefined,
+          ...(language ? { language: language } : {}),
+          ...(isbn ? { isbn: isbn } : {}),
+          ...(publicationYear ? { publication_year: publicationYear } : {}),
           content_warnings: contentWarnings.length ? contentWarnings : undefined,
-          cover_url: coverUrl || undefined,
+          ...(coverUrl ? { cover_url: coverUrl } : {}),
         })
       }
     }, [isNew, ebook?.submission_status, title, description, contentRating, genre, subjects, language, isbn, publicationYear, contentWarnings, coverUrl]),

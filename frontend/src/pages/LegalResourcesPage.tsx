@@ -197,7 +197,7 @@ export default function LegalResourcesPage(): React.ReactElement {
   const { data: guidesData, isLoading: guidesLoading } = useQuery({
     queryKey: ['legal-guides', activeCategory],
     queryFn: () => getLegalGuides({
-      topic_id: activeCategory || undefined,
+      ...(activeCategory ? { topic_id: activeCategory } : {}),
       limit: 20
     }),
   })
@@ -206,7 +206,7 @@ export default function LegalResourcesPage(): React.ReactElement {
   const { data: formsData, isLoading: formsLoading } = useQuery({
     queryKey: ['legal-forms', searchQuery],
     queryFn: () => getLegalForms({
-      query: searchQuery || undefined,
+      ...(searchQuery ? { query: searchQuery } : {}),
       limit: 50
     }),
   })

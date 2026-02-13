@@ -56,7 +56,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
   // Queries
   const { data: cohortsData, isLoading } = useQuery({
     queryKey: ['cohorts', statusFilter],
-    queryFn: () => getCohorts({ status: statusFilter || undefined }),
+    queryFn: () => getCohorts({ ...(statusFilter ? { status: statusFilter } : {}),}),
   })
 
   const { data: cohortDetail, isLoading: loadingDetail } = useQuery({
@@ -151,7 +151,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
       description: cohort.description || '',
       start_date: cohort.start_date.split('T')[0],
       end_date: cohort.end_date?.split('T')[0] || '',
-      max_members: cohort.max_members || undefined,
+      ...(cohort.max_members ? { max_members: cohort.max_members } : {}),
     })
     setShowModal(true)
   }
