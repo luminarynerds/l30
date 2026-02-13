@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render } from '@testing-library/react'
+import { screen } from '@testing-library/dom'
 import { axe } from 'jest-axe'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router-dom'
@@ -180,7 +181,7 @@ describe('Breadcrumbs Accessibility', () => {
       const { container } = renderWithRouter(<Breadcrumbs items={nestedBreadcrumbs} />)
 
       const ariaHiddenElements = container.querySelectorAll('[aria-hidden="true"]')
-      ariaHiddenElements.forEach((element) => {
+      ariaHiddenElements.forEach((element: Element) => {
         // Verify these are the separator elements
         expect(element.textContent).toMatch(/[/›→]/)
       })

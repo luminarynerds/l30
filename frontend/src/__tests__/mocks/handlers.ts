@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse, PathParams, HttpRequestResolverExtras } from 'msw'
 
 /**
  * MSW Request Handlers for API Mocking
@@ -124,8 +124,8 @@ export const handlers = [
   }),
 
   // Bulk Operations
-  http.post('/api/v1/patrons/bulk/send-notice', async ({ request }) => {
-    const body = await request.json() as any
+  http.post('/api/v1/patrons/bulk/send-notice', async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+    const body = await request.json() as { patron_ids?: number[] }
     return HttpResponse.json({
       success: true,
       processed: body.patron_ids?.length || 0,
@@ -134,8 +134,8 @@ export const handlers = [
     })
   }),
 
-  http.post('/api/v1/fines/bulk/waive', async ({ request }) => {
-    const body = await request.json() as any
+  http.post('/api/v1/fines/bulk/waive', async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+    const body = await request.json() as { patron_ids?: number[] }
     const patronCount = body.patron_ids?.length || 0
     return HttpResponse.json({
       success: true,
@@ -151,7 +151,7 @@ export const handlers = [
     return HttpResponse.json(mockEvents)
   }),
 
-  http.get('/api/v1/events/:id', ({ params }) => {
+  http.get('/api/v1/events/:id', ({ params }: { params: PathParams }) => {
     const event = mockEvents.events.find(e => e.id === parseInt(String(params.id)))
     if (!event) {
       return HttpResponse.json({ error: 'Event not found' }, { status: 404 })
@@ -159,7 +159,7 @@ export const handlers = [
     return HttpResponse.json(event)
   }),
 
-  http.post('/api/v1/events/:id/register', async ({ params }) => {
+  http.post('/api/v1/events/:id/register', async ({ params }: { params: PathParams }) => {
     return HttpResponse.json({
       success: true,
       event_id: parseInt(String(params.id)),
@@ -172,8 +172,8 @@ export const handlers = [
     return HttpResponse.json(mockReviews)
   }),
 
-  http.post('/api/v1/reviews/:id/respond', async ({ request }) => {
-    const body = await request.json() as any
+  http.post('/api/v1/reviews/:id/respond', async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+    const body = await request.json() as { response: string }
     return HttpResponse.json({
       success: true,
       review_id: parseInt(String(request.url.split('/')[4])),
@@ -187,8 +187,8 @@ export const handlers = [
     return HttpResponse.json(mockFlaggedContent)
   }),
 
-  http.post('/api/v1/moderation/flagged-content/:id/action', async ({ request }) => {
-    const body = await request.json() as any
+  http.post('/api/v1/moderation/flagged-content/:id/action', async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+    const body = await request.json() as { action: string }
     return HttpResponse.json({
       success: true,
       action: body.action,

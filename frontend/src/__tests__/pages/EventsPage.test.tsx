@@ -9,7 +9,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '../utils/test-utils'
+import { render } from '../utils/test-utils'
+import { screen, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import EventsPage from '@/pages/EventsPage'
@@ -327,7 +328,7 @@ describe('EventsPage', () => {
 
       await waitFor(() => {
         const eventLinks = screen.getAllByRole('link')
-        eventLinks.forEach(link => {
+        eventLinks.forEach((link: HTMLElement) => {
           expect(link).toHaveAccessibleName()
         })
       })

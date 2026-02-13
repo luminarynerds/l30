@@ -5,7 +5,8 @@
  * Ensures all accessibility features meet WCAG 2.2 standards.
  */
 
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';
 
@@ -113,7 +114,7 @@ describe('Accessibility Components', () => {
       );
       const toggles = screen.getAllByRole('switch');
       expect(toggles.length).toBeGreaterThan(0);
-      toggles.forEach((toggle) => {
+      toggles.forEach((toggle: HTMLElement) => {
         expect(toggle).toHaveAttribute('aria-pressed');
       });
     });
@@ -271,7 +272,7 @@ describe('WCAG 2.2 Compliance', () => {
       );
 
       const buttons = screen.getAllByRole('button');
-      buttons.forEach((button) => {
+      buttons.forEach((button: HTMLElement) => {
         // Note: In real tests, you'd check computed styles via getBoundingClientRect()
         // This is a placeholder for the concept
         expect(button).toBeInTheDocument();
@@ -318,7 +319,7 @@ describe('WCAG 2.2 Compliance', () => {
 
       // All buttons should have accessible names
       const buttons = screen.getAllByRole('button');
-      buttons.forEach((button) => {
+      buttons.forEach((button: HTMLElement) => {
         const name =
           button.getAttribute('aria-label') ||
           button.textContent ||
