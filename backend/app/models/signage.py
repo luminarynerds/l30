@@ -387,7 +387,7 @@ class SignageAnalytics(Base):
     event_data = Column(JSON, nullable=True)
 
     # Time period
-    recorded_at = Column(DateTime(timezone=True), server_default=func.now())
+    recorded_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     date = Column(String(10), index=True)  # YYYY-MM-DD for aggregation, server_default=func.now())
 
     # Relationships

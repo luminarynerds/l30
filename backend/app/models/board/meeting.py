@@ -38,7 +38,7 @@ class BoardMeeting(Base):
     minutes_approved_date = Column(DateTime(timezone=True))
     minutes_approved_by_id = Column(Integer, ForeignKey("users.id"))
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 

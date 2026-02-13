@@ -298,7 +298,7 @@ class TrainingModuleAssignment(Base):
     )
 
     # Assignment details
-    assigned_at = Column(DateTime(timezone=True), server_default=func.now())
+    assigned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     due_date = Column(Date, nullable=False)
 
     # Completion tracking
@@ -383,7 +383,7 @@ class PolicyAcknowledgment(Base):
         nullable=False
     )
     ip_address = Column(String(45), nullable=True)  # IPv4 or IPv6
-    notes = Column(Text, nullable=True), server_default=func.now())
+    notes = Column(Text, nullable=True)
 
     # Relationships
     onboarding = relationship("StaffOnboarding", backref="policy_acknowledgments")
@@ -411,7 +411,7 @@ class SystemAccess(Base):
     description = Column(Text, nullable=True)
     access_type = Column(String(50), nullable=False)  # e.g., "email", "vpn", "database", "software"
     provisioning_instructions = Column(Text, nullable=True)
-    deprovisioning_instructions = Column(Text, nullable=True), server_default=func.now())
+    deprovisioning_instructions = Column(Text, nullable=True)
 
 
 class SystemAccessProvisioning(Base):
@@ -429,7 +429,7 @@ class SystemAccessProvisioning(Base):
     )
 
     # Provisioning details
-    requested_at = Column(DateTime(timezone=True), server_default=func.now())
+    requested_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     requested_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True

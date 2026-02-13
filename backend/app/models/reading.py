@@ -210,7 +210,7 @@ class ReadingRegistration(Base):
     )
 
     # Registration details
-    registered_at = Column(DateTime(timezone=True), server_default=func.now())
+    registered_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     goal_target = Column(
         Integer, nullable=True
     )  # Personal goal (can override program default)
@@ -237,7 +237,7 @@ class ReadingLogEntry(Base):
     )
 
     # Reading activity
-    logged_at = Column(DateTime(timezone=True), server_default=func.now())
+    logged_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     books_read = Column(Integer, default=0, nullable=False)
     minutes_read = Column(Integer, default=0, nullable=False)
     pages_read = Column(Integer, default=0, nullable=False)
@@ -277,7 +277,7 @@ class ReadingAchievement(Base):
     badge_description = Column(Text, nullable=True)  # What this badge is for
 
     # Unlock timestamp
-    unlocked_at = Column(DateTime(timezone=True), server_default=func.now())
+    unlocked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", backref="reading_achievements")
@@ -375,7 +375,7 @@ class SchoolBadge(Base):
     threshold_value = Column(Integer, nullable=False)  # e.g., 50 books
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     partner = relationship("OutreachPartner", backref="school_badges")
@@ -398,7 +398,7 @@ class SchoolBadgeEarned(Base):
     )
 
     # Timestamp
-    earned_at = Column(DateTime(timezone=True), server_default=func.now())
+    earned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     badge = relationship("SchoolBadge", back_populates="earned")
@@ -438,7 +438,7 @@ class FamilyReadingChallenge(Base):
     child_reward_description = Column(Text, nullable=True)
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     program = relationship("ReadingProgram")
@@ -473,7 +473,7 @@ class FamilyChallenggeRegistration(Base):
     combined_progress = Column(Integer, default=0, nullable=False)
 
     # Registration date
-    registered_at = Column(DateTime(timezone=True), server_default=func.now())
+    registered_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     challenge = relationship("FamilyReadingChallenge", back_populates="registrations")
@@ -507,7 +507,7 @@ class TakeHomeReadingBundle(Base):
     last_distributed_date = Column(Date, nullable=True)
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     partner = relationship("OutreachPartner", backref="take_home_bundles")
@@ -530,7 +530,7 @@ class BundleDistribution(Base):
     )
 
     # Distribution details
-    distributed_at = Column(DateTime(timezone=True), server_default=func.now())
+    distributed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     returned_at = Column(DateTime(timezone=True), nullable=True)
     status = Column(String(50), default="distributed")  # "distributed", "returned", "lost"
 
@@ -569,7 +569,7 @@ class TeacherTrainingModule(Base):
     level = Column(String(50), nullable=False)  # "beginner", "intermediate", "advanced"
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     partner = relationship("OutreachPartner", backref="training_modules")
@@ -632,7 +632,7 @@ class ReadingAmbassadorCertification(Base):
     renewal_eligible_at = Column(DateTime(timezone=True), nullable=True)
 
     # Status
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now())
+    is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
     user = relationship("User", backref="ambassador_certification")
@@ -669,7 +669,7 @@ class LibrarianConsultationSlot(Base):
 
     # Status
     is_booked = Column(Boolean, default=False, nullable=False)
-    is_completed = Column(Boolean, default=False, nullable=False), server_default=func.now())
+    is_completed = Column(Boolean, default=False, nullable=False)
 
     # Relationships
     partner = relationship("OutreachPartner", backref="consultation_slots")
@@ -693,7 +693,7 @@ class ConsultationAttendee(Base):
     )
 
     # Attendance
-    registered_at = Column(DateTime(timezone=True), server_default=func.now())
+    registered_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     attended = Column(Boolean, default=False, nullable=False)
 
     # Feedback

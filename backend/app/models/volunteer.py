@@ -297,7 +297,7 @@ class VolunteerReference(Base):
     # Status
     invited_at = Column(DateTime(timezone=True), nullable=True)
     responded_at = Column(DateTime(timezone=True), nullable=True)
-    response_content = Column(Text, nullable=True), server_default=func.now())
+    response_content = Column(Text, nullable=True)
 
     # Relationships
     application = relationship("VolunteerApplication", back_populates="volunteer_references")
@@ -399,7 +399,7 @@ class TrainingRecord(Base):
     )
 
     # Dates
-    assigned_at = Column(DateTime(timezone=True), server_default=func.now())
+    assigned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     started_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
     due_at = Column(DateTime(timezone=True), nullable=True)
@@ -551,7 +551,7 @@ class ShiftSignup(Base):
     )
 
     # Signup timing
-    signed_up_at = Column(DateTime(timezone=True), server_default=func.now())
+    signed_up_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     confirmed_at = Column(DateTime(timezone=True), nullable=True)
     cancelled_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -594,7 +594,7 @@ class VolunteerSkill(Base):
     proficiency_level = Column(String(50), default="intermediate", nullable=False)  # beginner, intermediate, advanced, expert
     years_of_experience = Column(Float, nullable=True)
     description = Column(Text, nullable=True)
-    verified = Column(Boolean, default=False), server_default=func.now())
+    verified = Column(Boolean, default=False)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="skills")
@@ -746,7 +746,7 @@ class VolunteerMilestone(Base):
     # Recognition
     staff_recognition = Column(Text, nullable=True)
     public_recognition = Column(Boolean, default=False)
-    featured_on_social_media = Column(Boolean, default=False), server_default=func.now())
+    featured_on_social_media = Column(Boolean, default=False)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="milestones")
@@ -782,7 +782,7 @@ class RecognitionAward(Base):
         nullable=True
     )
     presentation_details = Column(Text, nullable=True)
-    public_announcement = Column(Boolean, default=False), server_default=func.now())
+    public_announcement = Column(Boolean, default=False)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="recognition_awards")
@@ -816,7 +816,7 @@ class VolunteerCommunication(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
-    sent_at = Column(DateTime(timezone=True), server_default=func.now())
+    sent_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     read_at = Column(DateTime(timezone=True), nullable=True)
 
     # Category
@@ -825,7 +825,7 @@ class VolunteerCommunication(Base):
     # Tracking
     response_required = Column(Boolean, default=False)
     responded_at = Column(DateTime(timezone=True), nullable=True)
-    response_content = Column(Text, nullable=True), server_default=func.now())
+    response_content = Column(Text, nullable=True)
 
     # Relationships
     volunteer = relationship("Volunteer", backref="communications")
@@ -870,7 +870,7 @@ class ReferenceLetter(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
     )
-    generated_at = Column(DateTime(timezone=True), server_default=func.now())
+    generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     approved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
@@ -918,7 +918,7 @@ class AppreciationRecord(Base):
     occasion_date = Column(Date, nullable=True)
 
     # Recognition
-    given_at = Column(DateTime(timezone=True), server_default=func.now())
+    given_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     given_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True

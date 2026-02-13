@@ -61,8 +61,9 @@ class TrackerAuthor(Base):
     scan_frequency_days = Column(Integer, default=7)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Timestamps, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     books = relationship(
@@ -134,8 +135,9 @@ class TrackerBook(Base):
     cover_url = Column(Text)
     thumbnail_url = Column(Text)
 
-    # Timestamps, server_default=func.now(), nullable=False
-    ), onupdate=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     author = relationship("TrackerAuthor", back_populates="books")
@@ -176,8 +178,8 @@ class UserFollow(Base):
     notify_on_release = Column(Boolean, default=True)
     notify_days_before = Column(Integer, default=7)  # Days before release to notify
 
-    # Timestamps, server_default=func.now(), nullable=False
-    )
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User")

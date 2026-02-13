@@ -151,7 +151,7 @@ class RFIDTag(Base):
     manufacturer = Column(String(100))
 
     # Programming info
-    programmed_at = Column(DateTime(timezone=True), server_default=func.now())
+    programmed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     programmed_by_id = Column(Integer, ForeignKey("users.id"))
     programmed_by_reader_id = Column(Integer, ForeignKey("rfid_readers.id"))
     last_read_at = Column(DateTime(timezone=True))

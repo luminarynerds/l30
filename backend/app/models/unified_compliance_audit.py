@@ -420,7 +420,7 @@ class ComplianceViolation(Base):
     )
 
     # Detection
-    detected_at = Column(DateTime(timezone=True), server_default=func.now())
+    detected_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     detected_by = Column(String(100), nullable=False)
     detection_method = Column(String(100), nullable=True)
     scan_id = Column(String(100), nullable=True)
@@ -609,7 +609,7 @@ class ComplianceIncident(Base):
     )
 
     # Timeline
-    reported_at = Column(DateTime(timezone=True), server_default=func.now())
+    reported_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     triaged_at = Column(DateTime(timezone=True), nullable=True)
     contained_at = Column(DateTime(timezone=True), nullable=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
@@ -790,7 +790,7 @@ class ComplianceReport(Base):
     generated_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    generated_at = Column(DateTime(timezone=True), server_default=func.now())
+    generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Review / Approval
     reviewed_by_id = Column(

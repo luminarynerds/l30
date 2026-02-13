@@ -150,7 +150,7 @@ class CourseEnrollment(Base):
     completion_percentage = Column(Integer, default=0)
 
     # Timestamps
-    enrolled_at = Column(DateTime(timezone=True), server_default=func.now())
+    enrolled_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     attended_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
 

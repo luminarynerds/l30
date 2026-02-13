@@ -211,7 +211,7 @@ class Enrollment(Base):
     course_id = Column(
         Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    enrolled_at = Column(DateTime(timezone=True), server_default=func.now())
+    enrolled_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_at = Column(DateTime(timezone=True))
 
     # Relationships
@@ -310,7 +310,7 @@ class Certificate(Base):
         Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True
     )
     certificate_number = Column(String(50), nullable=False, unique=True)
-    issued_at = Column(DateTime(timezone=True), server_default=func.now())
+    issued_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     course = relationship("Course", back_populates="certificates")
@@ -331,7 +331,7 @@ class QuizAttempt(Base):
     answers = Column(
         JSONB, default=[]
     )  # [{question_id, selected_option_index, is_correct}]
-    started_at = Column(DateTime(timezone=True), server_default=func.now())
+    started_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_at = Column(DateTime(timezone=True))
 
     # Relationships
@@ -357,7 +357,7 @@ class Skill(Base):
     name = Column(String(100), nullable=False, unique=True)
     description = Column(Text)
     category = Column(String(50), nullable=False, index=True)
-    is_active = Column(Boolean, default=True), server_default=func.now())
+    is_active = Column(Boolean, default=True)
 
     # Relationships
     user_skills = relationship(
@@ -400,7 +400,7 @@ class RoleRequiredSkill(Base):
         Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False, index=True
     )
     required_level = Column(Integer, default=3)  # 1-5 proficiency required
-    is_mandatory = Column(Boolean, default=True), server_default=func.now())
+    is_mandatory = Column(Boolean, default=True)
 
     # Relationships
     skill = relationship("Skill", back_populates="role_requirements")

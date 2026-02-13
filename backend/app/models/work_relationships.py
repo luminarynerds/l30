@@ -225,7 +225,7 @@ class CrossFormatDiscovery(Base):
     is_trending = Column(Boolean, default=False, nullable=False)
 
     # Administrative
-    last_updated = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    last_updated = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     primary_work = relationship("BibframeWork", foreign_keys=[primary_work_id])

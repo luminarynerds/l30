@@ -68,7 +68,7 @@ class BoardMotion(Base):
 
     # Motion workflow
     moved_by_id = Column(Integer, ForeignKey("board_members.id"), nullable=False)
-    moved_at = Column(DateTime(timezone=True), server_default=func.now())
+    moved_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     seconded_by_id = Column(Integer, ForeignKey("board_members.id"))
     seconded_at = Column(DateTime(timezone=True))
@@ -100,7 +100,7 @@ class BoardMotion(Base):
     withdrawn_at = Column(DateTime(timezone=True))
     withdrawn_reason = Column(Text)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
@@ -179,7 +179,7 @@ class BoardResolution(Base):
     # Attachments - linked to board documents
     attachment_document_ids = Column(JSONB, default=list)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
