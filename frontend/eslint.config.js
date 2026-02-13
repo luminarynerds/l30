@@ -41,6 +41,16 @@ export default tseslint.config(
       'jsx-a11y/label-has-associated-control': 'warn',
       'jsx-a11y/no-autofocus': 'off', // Allow autofocus for modals
       'jsx-a11y/no-noninteractive-element-interactions': 'off',
+      // Guardrails against new page-level monoliths
+      complexity: ['warn', 20],
+      'max-lines': ['warn', { max: 800, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    files: ['src/pages/**/*.tsx'],
+    rules: {
+      complexity: ['warn', 15],
+      'max-lines': ['warn', { max: 500, skipBlankLines: true, skipComments: true }],
     },
   }
 );
