@@ -203,11 +203,11 @@ class TestLoginVerification:
 
 
 @pytest.mark.unit
-class TestLogoutTokenBlacklist:
-    """Tests for token revocationing during logout."""
+class TestLogoutTokenRevocation:
+    """Tests for token revocation during logout."""
 
     def test_revoke_token_without_redis(self):
-        """Blacklisting should handle missing Redis gracefully."""
+        """Revocation should handle missing Redis gracefully."""
         with patch("app.core.security.get_redis_client", return_value=None):
             try:
                 revoke_token("test-token", 3600)
@@ -224,7 +224,7 @@ class TestLogoutTokenBlacklist:
             assert result is False
 
     def test_revoke_token_with_mock_redis(self):
-        """Blacklisting should work with Redis available."""
+        """Revocation should work with Redis available."""
         mock_redis = MagicMock()
         mock_redis.setex = MagicMock(return_value=True)
 
@@ -242,10 +242,10 @@ class TestLogoutTokenBlacklist:
         mock_redis.exists = MagicMock(return_value=1)
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
-            result = is_token_revoked("revocationed-token")
+            result = is_token_revoked("revoked-token")
             assert result is True
             mock_redis.exists.assert_called_once_with(
-                "token_revocation:revocationed-token"
+                "token_revocation:revoked-token"
             )
 
     def test_is_token_revoked_returns_false_when_not_exists(self):
@@ -261,7 +261,7 @@ class TestLogoutTokenBlacklist:
         """verify_token should check revocation by default."""
         token = create_access_token("user-123")
 
-        # Mock Redis to return token as revocationed
+        # Mock Redis to return token as revoked
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(return_value=1)
 
@@ -274,7 +274,7 @@ class TestLogoutTokenBlacklist:
         """verify_token should skip revocation check when disabled."""
         token = create_access_token("user-123")
 
-        # Even if Redis says revocationed, check_revocation=False should skip
+        # Even if Redis says revoked, check_revocation=False should skip
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(return_value=1)
 
@@ -284,7 +284,7 @@ class TestLogoutTokenBlacklist:
             assert payload["sub"] == "user-123"
 
     def test_revocation_handles_redis_exception(self):
-        """Blacklisting should handle Redis exceptions by raising them."""
+        """Revocation should handle Redis exceptions by raising them."""
         mock_redis = MagicMock()
         mock_redis.setex = MagicMock(side_effect=Exception("Connection refused"))
 
@@ -293,9 +293,9 @@ class TestLogoutTokenBlacklist:
                 revoke_token("test-token", 3600)
                 assert False, "Expected exception when Redis fails"
             except Exception as e:
-                assert "revocationing failed" in str(e).lower()
+                assert "revocation failed" in str(e).lower()
 
-    def test_is_revocationed_handles_redis_exception(self):
+    def test_is_revoked_handles_redis_exception(self):
         """is_token_revoked should handle Redis exceptions gracefully."""
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(side_effect=Exception("Connection timeout"))
@@ -471,7 +471,7 @@ class TestJWTSecurityEdgeCases:
             verify_token(modified_token, check_revocation=False)
 
     def test_token_replay_after_revocation(self):
-        """Token should be rejected after revocationing."""
+        """Token should be rejected after revocation."""
         token = create_access_token("user-123")
 
         # Verify token works initially

@@ -71,7 +71,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
   const { data: modules = [] } = useQuery({
     queryKey: ['training-modules'],
     queryFn: () => onboardingApi.createTrainingModule({
-      title: 'Dummy',
+      title: 'Sample',
       category: 'safety',
       duration_minutes: 60,
       delivery_type: 'online',

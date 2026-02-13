@@ -25,13 +25,13 @@ from ...core.database import get_db
 from ...models.user import User, UserRole
 from ...services.cannabis import CannabisService as CannabisStrainService
 
-# Try to import from auth, fallback to dummy if it fails
+# Try to import from auth, fallback to stub if it fails
 try:
     from .auth import get_current_user, get_optional_user
 except ImportError:
     # Temporary bypass for broken auth module
     async def get_current_user(token: str = None) -> User:
-        # Return a dummy admin user for now
+        # Return a placeholder admin user for now
         user = User()
         user.id = 1
         user.email = "admin@library.test"

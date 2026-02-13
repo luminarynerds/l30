@@ -341,7 +341,7 @@ class TestEndpointBenchmarks:
             print("=" * 90)
             print(f"\nResults written to {RESULTS_FILE}")
 
-            # Sanity check: at least some endpoints responded
+            # Verification check: at least some endpoints responded
             successful = sum(
                 1 for r in results.values() if r["iterations"] > 0
             )
