@@ -1,5 +1,6 @@
 from enum import Enum
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
@@ -13,7 +14,7 @@ from ..core.database import Base
 COPPA_AGE_THRESHOLD = 13
 
 
-class UserRole(str, Enum):
+class UserRole(str, Enum, TimestampMixin):
     SUPER_ADMIN = "SUPER_ADMIN"
     ADMIN = "ADMIN"
     DIRECTOR = "DIRECTOR"  # Library Director - access to sensitive operations
@@ -212,9 +213,10 @@ class User(Base):
     )
     # For staff: which branch they primarily work at
     work_branch_id = Column(
-        Integer, nullable=True, index=True
+        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
+    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -445,8 +447,7 @@ class RefreshToken(Base):
     )
     token = Column(String(255), unique=True, nullable=False, index=True)
     device_info = Column(String(255), nullable=True)
-    ip_address = Column(String(45), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    ip_address = Column(String(45), nullable=True), server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=False)
     revoked_at = Column(DateTime(timezone=True), nullable=True)
     last_active_at = Column(DateTime(timezone=True), server_default=func.now())

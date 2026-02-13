@@ -1,5 +1,6 @@
 """
 Acquisition models for Little Schitt Creek Library.
+from app.models.mixins import TimestampMixin
 Fund, Vendor, SelectionListItem, PurchaseOrder, PurchaseOrderItem
 """
 
@@ -16,7 +17,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class FundStatus(str, enum.Enum):
+class FundStatus(str, enum.Enum, TimestampMixin):
     ACTIVE = "active"
     INACTIVE = "inactive"
     CLOSED = "closed"
@@ -68,11 +69,8 @@ class Fund(Base):
         nullable=False,
     )
 
-    # Metadata
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now(), nullable=False
+    ), onupdate=func.now())
 
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="fund")
@@ -102,11 +100,8 @@ class Vendor(Base):
     notes = Column(Text)
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Metadata
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now(), nullable=False
+    ), onupdate=func.now())
 
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="vendor")
@@ -143,9 +138,7 @@ class SelectionListItem(Base):
     requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     notes = Column(Text)
 
-    # Metadata
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+    # Metadata, server_default=func.now(), nullable=False
     )
 
     # Relationships
@@ -190,11 +183,8 @@ class PurchaseOrder(Base):
     rejection_notes = Column(Text)
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True), server_default=func.now(), nullable=False
+    ), onupdate=func.now())
 
     # Relationships
     vendor = relationship("Vendor", back_populates="purchase_orders")
@@ -253,9 +243,7 @@ class PurchaseOrderItem(Base):
     # Link to catalog on receipt
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True)
 
-    # Metadata
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+    # Metadata, server_default=func.now(), nullable=False
     )
 
     # Relationships
@@ -292,11 +280,8 @@ class OrderTemplate(Base):
     # Each item: {"title": str, "author": str|null, "isbn": str|null, "quantity": int, "unit_price": Decimal|null, "notes": str|null}
     template_items = Column(Text)  # JSON stored as text for SQLite compatibility
 
-    # Metadata
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Metadata, server_default=func.now(), nullable=False
+    ), onupdate=func.now())
 
     # Relationships
     vendor = relationship("Vendor")

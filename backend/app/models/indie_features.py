@@ -1,5 +1,6 @@
 """
 Indie Catalog Enhancement Models
+from app.models.mixins import TimestampMixin
 
 Models for indie author following, borrow history, and recommendations.
 """
@@ -16,7 +17,7 @@ from ..core.database import Base
 # Association Models
 # ============================================================================
 
-class IndieAuthorFollow(Base):
+class IndieAuthorFollow(Base, TimestampMixin):
     """
     Represents a patron following an indie author
     """
@@ -24,8 +25,7 @@ class IndieAuthorFollow(Base):
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
-    author_id = Column(Integer, ForeignKey('indie_authors.id', ondelete='CASCADE'), nullable=False, index=True)
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    author_id = Column(Integer, ForeignKey('indie_authors.id', ondelete='CASCADE'), nullable=False, index=True), nullable=False)
 
     # Relationships - using lazy="select" to prevent circular reference GC issues
     user = relationship('User', backref='indie_author_follows', lazy='select')

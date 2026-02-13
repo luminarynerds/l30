@@ -1,5 +1,6 @@
 """
 CIPA Compliance Models
+from app.models.mixins import TimestampMixin
 
 Models for Children's Internet Protection Act (CIPA) compliance:
 - Internet Policy Acceptance (AUP acknowledgment)
@@ -17,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PolicyType(str, Enum):
+class PolicyType(str, Enum, TimestampMixin):
     """Types of policies that can be acknowledged."""
     INTERNET_USE = "internet_use"
     COMPUTER_LAB = "computer_lab"
@@ -170,9 +171,7 @@ class FilterBypassRequest(Base):
     )
     revocation_reason = Column(String(255), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="bypass_requests")
@@ -272,9 +271,7 @@ class ComputerSession(Base):
     # Network info (hashed for privacy)
     ip_address = Column(String(45), nullable=True)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    # Timestamps, server_default=func.now()), onupdate=func.now())
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="computer_sessions")

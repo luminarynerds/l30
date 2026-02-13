@@ -1,5 +1,6 @@
 """
 Patron Boundary Management Models
+from app.models.mixins import TimestampMixin
 
 Comprehensive patron boundary management system to protect library staff from
 scope creep and patron manipulation with proper escalation procedures and appeal processes.
@@ -13,7 +14,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class BoundaryType(str, Enum):
+class BoundaryType(str, Enum, TimestampMixin):
     """Types of patron boundaries"""
     CIRCULATION_SUSPENSION = "circulation_suspension"
     LOCATION_RESTRICTION = "location_restriction"
@@ -98,9 +99,7 @@ class PatronBoundary(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Audit trail
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Audit trail, server_default=func.now(), nullable=False, index=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     deleted_at = Column(DateTime, nullable=True)  # Soft delete
     is_deleted = Column(Boolean, default=False, index=True)
 
@@ -178,8 +177,7 @@ class BoundaryTemplate(Base):
     tone_guidance = Column(String(100), nullable=True)  # firm, empathetic, formal
     follow_up_actions = Column(JSON, nullable=True)
 
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # Audit, server_default=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     usage_count = Column(Integer, default=0)
 
@@ -215,8 +213,7 @@ class BoundaryPolicy(Base):
 
     # Audit
     effective_date = Column(DateTime, nullable=False)
-    last_reviewed_date = Column(DateTime, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    last_reviewed_date = Column(DateTime, nullable=True), server_default=func.now(), nullable=False)
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet
@@ -282,8 +279,7 @@ class BoundaryEscalation(Base):
     is_resolved = Column(Boolean, default=False, index=True)
     requires_further_escalation = Column(Boolean, default=False)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # Timestamps, server_default=func.now(), nullable=False)
     resolved_at = Column(DateTime, nullable=True)
 
     # Relationships
