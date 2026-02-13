@@ -17,6 +17,9 @@ import {
   Library,
   FileText,
   Search,
+  Lightbulb,
+  BarChart3,
+  Globe,
 } from 'lucide-react';
 
 interface JobListing {
@@ -316,6 +319,114 @@ export default function CareersPage(): React.ReactElement {
                     Whether you're a seasoned library professional or someone passionate about AI and community service, we'd love to hear from you. We're growing our digital services team and looking for people who share our vision of accessible, innovative library services.
                   </p>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Thinking About Becoming A Librarian */}
+      <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
+        <div className="container mx-auto px-4 max-w-4xl">
+          <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-3">
+            Thinking About Becoming A Librarian?
+          </h2>
+          <p className="text-earth-600 dark:text-earth-400 text-center mb-10 max-w-2xl mx-auto">
+            Interested in a career in library science? Here's what you need to know about the pathway to becoming a professional librarian.
+          </p>
+
+          <div className="grid md:grid-cols-3 gap-6 mb-8">
+            {/* Education */}
+            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-600">
+              <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
+                <GraduationCap className="w-6 h-6 text-sage-600 dark:text-sage-400" />
+              </div>
+              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Education</h3>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+                Most librarian positions require a Master of Library Science (MLS) or Master of Library and Information Science (MLIS) degree from an ALA-accredited program.
+              </p>
+              <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-400">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-sage-500 flex-shrink-0 mt-0.5" />
+                  <span>Typically 2 years of full-time study</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-sage-500 flex-shrink-0 mt-0.5" />
+                  <span>Some programs offer online options</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Career Paths */}
+            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-600">
+              <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
+                <BarChart3 className="w-6 h-6 text-sage-600 dark:text-sage-400" />
+              </div>
+              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Career Paths</h3>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+                Librarians work in diverse settings and specializations, from public libraries to corporate research centers.
+              </p>
+              <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-400">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-sage-500 flex-shrink-0 mt-0.5" />
+                  <span>Public, academic, or special libraries</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-sage-500 flex-shrink-0 mt-0.5" />
+                  <span>Digital services and technology roles</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Professional Growth */}
+            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-600">
+              <div className="w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mb-4">
+                <Lightbulb className="w-6 h-6 text-sage-600 dark:text-sage-400" />
+              </div>
+              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Professional Growth</h3>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+                Librarians engage in continuous learning and professional development throughout their careers.
+              </p>
+              <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-400">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-sage-500 flex-shrink-0 mt-0.5" />
+                  <span>Specialized certifications available</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-sage-500 flex-shrink-0 mt-0.5" />
+                  <span>Leadership and management opportunities</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Resources */}
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-600">
+            <div className="flex items-start gap-4">
+              <Globe className="w-6 h-6 text-lsc-orange flex-shrink-0" />
+              <div>
+                <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3">Learn More</h3>
+                <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+                  Want to explore library science further? Here are some resources to get started:
+                </p>
+                <ul className="space-y-2 text-sm">
+                  <li className="flex items-start gap-2 text-earth-600 dark:text-earth-400">
+                    <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
+                    <span>American Library Association (ALA) - <a href="https://www.ala.org" target="_blank" rel="noopener noreferrer" className="text-lsc-orange hover:underline">www.ala.org</a></span>
+                  </li>
+                  <li className="flex items-start gap-2 text-earth-600 dark:text-earth-400">
+                    <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
+                    <span>ALA-Accredited Programs - Search for MLIS programs near you</span>
+                  </li>
+                  <li className="flex items-start gap-2 text-earth-600 dark:text-earth-400">
+                    <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
+                    <span>Library Job Boards - Explore opportunities on professional job boards</span>
+                  </li>
+                  <li className="flex items-start gap-2 text-earth-600 dark:text-earth-400">
+                    <ArrowRight className="w-4 h-4 text-lsc-orange flex-shrink-0 mt-0.5" />
+                    <span>Informational Interviews - Connect with librarians in your community!</span>
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
