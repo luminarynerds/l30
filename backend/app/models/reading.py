@@ -84,8 +84,9 @@ class ReadingStats(Base):
     notes_written = Column(Integer, default=0, nullable=False)
 
     # XP (1 per approved minute)
-    xp = Column(Integer, default=0, nullable=False), server_default=func.now(), onupdate=func.now()
-    )
+    xp = Column(Integer, default=0, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     @property
     def level(self) -> int:

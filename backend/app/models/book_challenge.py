@@ -151,6 +151,7 @@ class BookChallengeNote(Base):
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True
+    )
 
     # Relationships
     challenge = relationship("BookChallenge", backref="notes")

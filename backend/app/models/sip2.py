@@ -114,7 +114,9 @@ class SIP2Transaction(Base):
     client_ip = Column(String(45), nullable=True)
     client_port = Column(Integer, nullable=True)
 
-    # Timestamps,
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         nullable=False,
     )

@@ -242,7 +242,8 @@ class NoteTemplate(Base):
     # Audit
     created_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now(), nullable=False)
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     created_by = relationship("User")
@@ -288,7 +289,8 @@ class PatronPreference(Base):
     # Metadata
     set_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    ), server_default=func.now(), nullable=False)
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="preferences")

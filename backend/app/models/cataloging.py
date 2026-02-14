@@ -68,8 +68,8 @@ class CatalogingQueue(Base):
     # Notes for cataloger
     notes = Column(Text)
 
-    # Timestamps, server_default=func.now(), nullable=False
-    )
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     started_at = Column(DateTime(timezone=True))  # When cataloging started
     completed_at = Column(DateTime(timezone=True))  # When cataloging completed
 

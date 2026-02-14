@@ -93,7 +93,7 @@ class PanicAlert(Base, TimestampMixin):
     # Relationships
     triggered_by = relationship("User", foreign_keys=[triggered_by_user_id])
     acknowledged_by = relationship("User", foreign_keys=[acknowledged_by_user_id])
-    branch = relationship("Branch")
+    # DISABLED: # DISABLED: branch relationship
 
 
 class PanicAlertNotificationPreferences(Base):
