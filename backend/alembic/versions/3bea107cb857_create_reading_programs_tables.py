@@ -29,7 +29,7 @@ import sqlalchemy as sa
 
 
 revision: str = '3bea107cb857'
-down_revision: Union[str, None] = '002_create_critical_tables'
+down_revision: Union[str, None] = '80be02cb8dab'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
