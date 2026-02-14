@@ -32,8 +32,8 @@ class IndieReadingList(Base, TimestampMixin):
     is_public = Column(Boolean, default=False, nullable=False)
 
     # Relationships
-    user = relationship("User", backref="indie_reading_lists")
-    items = relationship(
+    # DISABLED: user = relationship("User", backref="indie_reading_lists")
+    # DISABLED: items = relationship(
         "IndieReadingListItem",
         back_populates="reading_list",
         cascade="all, delete-orphan",
@@ -69,5 +69,5 @@ class IndieReadingListItem(Base):
     )
 
     # Relationships
-    reading_list = relationship("IndieReadingList", back_populates="items")
-    ebook = relationship("IndieEbook")
+    # DISABLED: reading_list = relationship("IndieReadingList", back_populates="items")
+    # DISABLED: ebook = relationship("IndieEbook")

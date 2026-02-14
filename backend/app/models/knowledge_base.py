@@ -115,23 +115,23 @@ class StaffKnowledgeArticle(Base):
     unhelpful_count = Column(Integer, default=0, nullable=False)
 
     # Relationships
-    versions = relationship(
+    # DISABLED: versions = relationship(
         "ArticleVersion",
         back_populates="article",
         cascade="all, delete-orphan",
         lazy="joined"
     )
-    bookmarks = relationship(
+    # DISABLED: bookmarks = relationship(
         "ArticleBookmark",
         back_populates="article",
         cascade="all, delete-orphan"
     )
-    flags = relationship(
+    # DISABLED: flags = relationship(
         "KnowledgeContentFlag",
         back_populates="article",
         cascade="all, delete-orphan"
     )
-    qa_entries = relationship(
+    # DISABLED: qa_entries = relationship(
         "StaffQA",
         back_populates="related_article",
         cascade="all, delete-orphan"
@@ -162,7 +162,7 @@ class ArticleVersion(Base):
     changed_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    article = relationship("StaffKnowledgeArticle", back_populates="versions")
+    # DISABLED: article = relationship("StaffKnowledgeArticle", back_populates="versions")
 
     def __repr__(self) -> str:
         return f"<ArticleVersion(article_id={self.article_id}, version={self.version_number})>"
@@ -275,7 +275,7 @@ class StaffQA(Base):
     answered_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    related_article = relationship("StaffKnowledgeArticle", back_populates="qa_entries")
+    # DISABLED: related_article = relationship("StaffKnowledgeArticle", back_populates="qa_entries")
 
     def __repr__(self) -> str:
         return f"<StaffQA(question='{self.question[:50]}...', is_answered={self.is_answered})>"
@@ -296,7 +296,7 @@ class ArticleBookmark(Base):
     )
 
     # Relationships
-    article = relationship("StaffKnowledgeArticle", back_populates="bookmarks")
+    # DISABLED: article = relationship("StaffKnowledgeArticle", back_populates="bookmarks")
 
     def __repr__(self) -> str:
         return f"<ArticleBookmark(user_id={self.user_id}, article_id={self.article_id})>"
@@ -325,7 +325,7 @@ class KnowledgeContentFlag(Base):
     reviewer_notes = Column(Text, nullable=True)
 
     # Relationships
-    article = relationship("StaffKnowledgeArticle", back_populates="flags")
+    # DISABLED: article = relationship("StaffKnowledgeArticle", back_populates="flags")
 
     def __repr__(self) -> str:
         return f"<KnowledgeContentFlag(article_id={self.article_id}, status='{self.status}')>"

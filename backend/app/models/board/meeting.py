@@ -43,10 +43,10 @@ class BoardMeeting(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships - specify foreign_keys to avoid ambiguity
-    documents = relationship("BoardDocument", back_populates="meeting", cascade="all, delete-orphan")
-    agenda_items = relationship("AgendaItem", back_populates="meeting", cascade="all, delete-orphan")
-    minutes = relationship("BoardMinutes", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
-    action_items = relationship("MeetingActionItem", foreign_keys="[MeetingActionItem.meeting_id]", back_populates="meeting", cascade="all, delete-orphan")
-    attendance_records = relationship("MeetingAttendance", back_populates="meeting", cascade="all, delete-orphan")
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    minutes_approved_by = relationship("User", foreign_keys=[minutes_approved_by_id])
+    # DISABLED: documents = relationship("BoardDocument", back_populates="meeting", cascade="all, delete-orphan")
+    # DISABLED: agenda_items = relationship("AgendaItem", back_populates="meeting", cascade="all, delete-orphan")
+    # DISABLED: minutes = relationship("BoardMinutes", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
+    # DISABLED: action_items = relationship("MeetingActionItem", foreign_keys="[MeetingActionItem.meeting_id]", back_populates="meeting", cascade="all, delete-orphan")
+    # DISABLED: attendance_records = relationship("MeetingAttendance", back_populates="meeting", cascade="all, delete-orphan")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: minutes_approved_by = relationship("User", foreign_keys=[minutes_approved_by_id])

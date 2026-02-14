@@ -98,7 +98,7 @@ class BuildingStatusLog(Base):
 
     # Who changed it
     changed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    changed_by = relationship("User", foreign_keys=[changed_by_id])
+    # DISABLED: changed_by = relationship("User", foreign_keys=[changed_by_id])
 
     # Reason for status change
     reason = Column(Text)
@@ -161,7 +161,7 @@ class EmergencyIncident(Base):
 
     # Reporter information
     reported_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    reported_by = relationship("User", foreign_keys=[reported_by_id])
+    # DISABLED: reported_by = relationship("User", foreign_keys=[reported_by_id])
     reporter_name = Column(String(255))
     reporter_contact = Column(String(255))
 
@@ -188,7 +188,7 @@ class EmergencyIncident(Base):
     resolution_notes = Column(Text)
     resolved_at = Column(DateTime(timezone=True))
     resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
     # Timeline tracking
     created_at = Column(
@@ -203,8 +203,8 @@ class EmergencyIncident(Base):
     )
 
     # Relationships
-    notifications = relationship("EmergencyNotification", back_populates="incident")
-    follow_ups = relationship("IncidentFollowUp", back_populates="incident")
+    # DISABLED: notifications = relationship("EmergencyNotification", back_populates="incident")
+    # DISABLED: follow_ups = relationship("IncidentFollowUp", back_populates="incident")
 
     # Index for efficient lookups
     __table_args__ = (
@@ -241,7 +241,7 @@ class EmergencyContact(Base):
 
     # Linked user if applicable
     user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    user = relationship("User")
+    # DISABLED: user = relationship("User")
 
     # Availability
     is_active = Column(Boolean, default=True, index=True)
@@ -280,7 +280,7 @@ class OnCallSchedule(Base):
         nullable=False,
         index=True
     )
-    manager = relationship("User", foreign_keys=[manager_id])
+    # DISABLED: manager = relationship("User", foreign_keys=[manager_id])
 
     # Schedule dates
     start_date = Column(DateTime(timezone=True), nullable=False, index=True)
@@ -324,13 +324,13 @@ class EmergencyNotification(Base):
         nullable=False,
         index=True
     )
-    incident = relationship("EmergencyIncident", back_populates="notifications")
+    # DISABLED: incident = relationship("EmergencyIncident", back_populates="notifications")
 
     # Recipient information
     contact_id = Column(
         Integer, ForeignKey("emergency_contacts.id", ondelete="SET NULL")
     )
-    contact = relationship("EmergencyContact")
+    # DISABLED: contact = relationship("EmergencyContact")
 
     recipient_name = Column(String(255), nullable=False)
     recipient_phone = Column(String(20))
@@ -385,7 +385,7 @@ class IncidentFollowUp(Base):
         nullable=False,
         index=True
     )
-    incident = relationship("EmergencyIncident", back_populates="follow_ups")
+    # DISABLED: incident = relationship("EmergencyIncident", back_populates="follow_ups")
 
     # Task details
     task_description = Column(Text, nullable=False)
@@ -393,7 +393,7 @@ class IncidentFollowUp(Base):
 
     # Assignment
     assigned_to_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    assigned_to = relationship("User", foreign_keys=[assigned_to_id])
+    # DISABLED: assigned_to = relationship("User", foreign_keys=[assigned_to_id])
 
     # Status
     status = Column(

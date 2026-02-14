@@ -258,13 +258,13 @@ class ComplianceRequirement(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    implementation_owner = relationship(
+    # DISABLED: implementation_owner = relationship(
         "User", foreign_keys=[implementation_owner_id]
     )
-    last_verified_by = relationship(
+    # DISABLED: last_verified_by = relationship(
         "User", foreign_keys=[last_verified_by_id]
     )
-    violations = relationship(
+    # DISABLED: violations = relationship(
         "ComplianceViolation", back_populates="requirement",
         cascade="all, delete-orphan"
     )
@@ -354,7 +354,7 @@ class ImmutableAuditEntry(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    actor = relationship("User", foreign_keys=[actor_id])
+    # DISABLED: actor = relationship("User", foreign_keys=[actor_id])
 
     __table_args__ = (
         Index("ix_immutable_audit_org_time", "organization_id", "created_at"),
@@ -454,10 +454,10 @@ class ComplianceViolation(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    requirement = relationship(
+    # DISABLED: requirement = relationship(
         "ComplianceRequirement", back_populates="violations"
     )
-    assigned_to = relationship("User", foreign_keys=[assigned_to_id])
+    # DISABLED: assigned_to = relationship("User", foreign_keys=[assigned_to_id])
 
     __table_args__ = (
         Index("ix_violation_org_sev", "organization_id", "severity"),
@@ -532,7 +532,7 @@ class RetentionPolicyRule(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
         Index("ix_retention_org_cat", "organization_id", "data_category"),
@@ -645,9 +645,9 @@ class ComplianceIncident(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    reported_by = relationship("User", foreign_keys=[reported_by_id])
-    assigned_to = relationship("User", foreign_keys=[assigned_to_id])
-    incident_commander = relationship("User", foreign_keys=[incident_commander_id])
+    # DISABLED: reported_by = relationship("User", foreign_keys=[reported_by_id])
+    # DISABLED: assigned_to = relationship("User", foreign_keys=[assigned_to_id])
+    # DISABLED: incident_commander = relationship("User", foreign_keys=[incident_commander_id])
 
     __table_args__ = (
         Index("ix_incident_org_status", "organization_id", "status"),
@@ -726,8 +726,8 @@ class StaffAccessLog(Base):
     )
 
     # Relationships
-    staff = relationship("User", foreign_keys=[staff_id])
-    target_patron = relationship("User", foreign_keys=[target_patron_id])
+    # DISABLED: staff = relationship("User", foreign_keys=[staff_id])
+    # DISABLED: target_patron = relationship("User", foreign_keys=[target_patron_id])
 
     __table_args__ = (
         Index("ix_staff_access_staff_time", "staff_id", "accessed_at"),
@@ -814,9 +814,9 @@ class ComplianceReport(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    generated_by = relationship("User", foreign_keys=[generated_by_id])
-    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
+    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
         Index("ix_report_org_type", "organization_id", "report_type"),

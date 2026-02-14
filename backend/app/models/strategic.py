@@ -69,11 +69,11 @@ class StrategicPlan(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"))
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    goals = relationship(
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: goals = relationship(
         "StrategicGoal", back_populates="plan", cascade="all, delete-orphan"
     )
-    milestones = relationship(
+    # DISABLED: milestones = relationship(
         "StrategicMilestone", back_populates="plan", cascade="all, delete-orphan"
     )
 
@@ -145,29 +145,29 @@ class StrategicGoal(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    plan = relationship("StrategicPlan", back_populates="goals")
-    owner_user = relationship("User", foreign_keys=[owner_id])
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
-    milestones = relationship("StrategicMilestone", back_populates="goal")
+    # DISABLED: plan = relationship("StrategicPlan", back_populates="goals")
+    # DISABLED: owner_user = relationship("User", foreign_keys=[owner_id])
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: milestones = relationship("StrategicMilestone", back_populates="goal")
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
-    parent_goal = relationship(
+    # DISABLED: parent_goal = relationship(
         "StrategicGoal",
         remote_side="StrategicGoal.id",
         back_populates="sub_goals",
         lazy="select"
     )
-    sub_goals = relationship(
+    # DISABLED: sub_goals = relationship(
         "StrategicGoal",
         back_populates="parent_goal",
         lazy="select"
     )
-    comments = relationship(
+    # DISABLED: comments = relationship(
         "StrategicComment", back_populates="goal", cascade="all, delete-orphan"
     )
-    attachments = relationship(
+    # DISABLED: attachments = relationship(
         "StrategicAttachment", back_populates="goal", cascade="all, delete-orphan"
     )
-    strategic_metrics = relationship(
+    # DISABLED: strategic_metrics = relationship(
         "StrategicMetric", back_populates="goal", cascade="all, delete-orphan"
     )
 
@@ -219,11 +219,11 @@ class StrategicMilestone(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"))
 
     # Relationships
-    plan = relationship("StrategicPlan", back_populates="milestones")
-    goal = relationship("StrategicGoal", back_populates="milestones")
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
-    attachments = relationship(
+    # DISABLED: plan = relationship("StrategicPlan", back_populates="milestones")
+    # DISABLED: goal = relationship("StrategicGoal", back_populates="milestones")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: attachments = relationship(
         "StrategicAttachment", back_populates="milestone", cascade="all, delete-orphan"
     )
 
@@ -251,16 +251,16 @@ class StrategicComment(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    goal = relationship("StrategicGoal", back_populates="comments")
-    user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: goal = relationship("StrategicGoal", back_populates="comments")
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
-    parent = relationship(
+    # DISABLED: parent = relationship(
         "StrategicComment",
         remote_side="StrategicComment.id",
         back_populates="replies",
         lazy="select"
     )
-    replies = relationship(
+    # DISABLED: replies = relationship(
         "StrategicComment",
         back_populates="parent",
         cascade="all, delete-orphan",
@@ -303,9 +303,9 @@ class StrategicNotification(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id])
-    related_goal = relationship("StrategicGoal", foreign_keys=[related_goal_id])
-    related_milestone = relationship("StrategicMilestone", foreign_keys=[related_milestone_id])
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: related_goal = relationship("StrategicGoal", foreign_keys=[related_goal_id])
+    # DISABLED: related_milestone = relationship("StrategicMilestone", foreign_keys=[related_milestone_id])
 
     def __repr__(self):
         return f"<StrategicNotification {self.id} for user {self.user_id}>"
@@ -336,9 +336,9 @@ class StrategicAttachment(Base):
     )
 
     # Relationships
-    goal = relationship("StrategicGoal", back_populates="attachments")
-    milestone = relationship("StrategicMilestone", back_populates="attachments")
-    uploaded_by = relationship("User", foreign_keys=[uploaded_by_id])
+    # DISABLED: goal = relationship("StrategicGoal", back_populates="attachments")
+    # DISABLED: milestone = relationship("StrategicMilestone", back_populates="attachments")
+    # DISABLED: uploaded_by = relationship("User", foreign_keys=[uploaded_by_id])
 
     def __repr__(self):
         return f"<StrategicAttachment {self.filename}>"
@@ -370,8 +370,8 @@ class StrategicMetric(Base):
     last_updated = Column(DateTime(timezone=True))
 
     # Relationships
-    goal = relationship("StrategicGoal", back_populates="strategic_metrics")
-    history = relationship(
+    # DISABLED: goal = relationship("StrategicGoal", back_populates="strategic_metrics")
+    # DISABLED: history = relationship(
         "StrategicMetricHistory", back_populates="metric", cascade="all, delete-orphan"
     )
 
@@ -397,8 +397,8 @@ class StrategicMetricHistory(Base):
     )
 
     # Relationships
-    metric = relationship("StrategicMetric", back_populates="history")
-    recorded_by = relationship("User", foreign_keys=[recorded_by_id])
+    # DISABLED: metric = relationship("StrategicMetric", back_populates="history")
+    # DISABLED: recorded_by = relationship("User", foreign_keys=[recorded_by_id])
 
     def __repr__(self):
         return f"<StrategicMetricHistory {self.metric_id} at {self.recorded_at}>"
@@ -451,7 +451,7 @@ class StrategicAuditLog(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])
 
     def __repr__(self):
         return f"<StrategicAuditLog {self.action} on {self.entity_type} {self.entity_id}>"

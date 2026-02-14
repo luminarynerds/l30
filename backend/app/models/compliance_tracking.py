@@ -634,8 +634,8 @@ class StaffCertification(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="certifications")
-    verified_by = relationship("User", foreign_keys=[verified_by_id])
+    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="certifications")
+    # DISABLED: verified_by = relationship("User", foreign_keys=[verified_by_id])
 
     __table_args__ = (
         Index("ix_cert_user", "user_id"),
@@ -700,8 +700,8 @@ class PolicyReview(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
-    owner = relationship("User", foreign_keys=[owner_id])
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: owner = relationship("User", foreign_keys=[owner_id])
 
     __table_args__ = (
         Index("ix_policy_org", "organization_id"),

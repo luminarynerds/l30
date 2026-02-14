@@ -158,15 +158,15 @@ class LostItemRecord(Base):
     # Metadata
 
     # Relationships
-    item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
-    checkout = relationship("Checkout", foreign_keys=[checkout_id])
-    catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
-    patron = relationship("User", foreign_keys=[patron_id])
-    fine = relationship("Fine", foreign_keys=[fine_id])
-    credit_fine = relationship("Fine", foreign_keys=[credit_fine_id])
-    reported_by = relationship("User", foreign_keys=[reported_by_id])
-    confirmed_by = relationship("User", foreign_keys=[confirmed_by_id])
-    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    # DISABLED: item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
+    # DISABLED: checkout = relationship("Checkout", foreign_keys=[checkout_id])
+    # DISABLED: catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
+    # DISABLED: fine = relationship("Fine", foreign_keys=[fine_id])
+    # DISABLED: credit_fine = relationship("Fine", foreign_keys=[credit_fine_id])
+    # DISABLED: reported_by = relationship("User", foreign_keys=[reported_by_id])
+    # DISABLED: confirmed_by = relationship("User", foreign_keys=[confirmed_by_id])
+    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
     # Indexes for common queries
     __table_args__ = (
@@ -263,14 +263,14 @@ class DamagedItemRecord(Base):
     # Metadata
 
     # Relationships
-    item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
-    checkout = relationship("Checkout", foreign_keys=[checkout_id])
-    catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
-    patron = relationship("User", foreign_keys=[patron_id])
-    fine = relationship("Fine", foreign_keys=[fine_id])
-    reported_by = relationship("User", foreign_keys=[reported_by_id])
-    assessed_by = relationship("User", foreign_keys=[assessed_by_id])
-    repaired_by = relationship("User", foreign_keys=[repaired_by_id])
+    # DISABLED: item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
+    # DISABLED: checkout = relationship("Checkout", foreign_keys=[checkout_id])
+    # DISABLED: catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
+    # DISABLED: fine = relationship("Fine", foreign_keys=[fine_id])
+    # DISABLED: reported_by = relationship("User", foreign_keys=[reported_by_id])
+    # DISABLED: assessed_by = relationship("User", foreign_keys=[assessed_by_id])
+    # DISABLED: repaired_by = relationship("User", foreign_keys=[repaired_by_id])
 
     # Indexes for common queries
     __table_args__ = (
@@ -356,14 +356,14 @@ class ClaimsReturnedDispute(Base):
     # Metadata
 
     # Relationships
-    lost_item_record = relationship("LostItemRecord", backref="disputes")
-    item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
-    checkout = relationship("Checkout", foreign_keys=[checkout_id])
-    patron = relationship("User", foreign_keys=[patron_id])
-    credit_fine = relationship("Fine", foreign_keys=[credit_fine_id])
-    filed_by = relationship("User", foreign_keys=[filed_by_id])
-    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
-    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    # DISABLED: lost_item_record = relationship("LostItemRecord", backref="disputes")
+    # DISABLED: item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
+    # DISABLED: checkout = relationship("Checkout", foreign_keys=[checkout_id])
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
+    # DISABLED: credit_fine = relationship("Fine", foreign_keys=[credit_fine_id])
+    # DISABLED: filed_by = relationship("User", foreign_keys=[filed_by_id])
+    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
     # Indexes for common queries
     __table_args__ = (
@@ -427,11 +427,11 @@ class MendingQueue(Base):
     # Metadata
 
     # Relationships
-    damaged_item_record = relationship("DamagedItemRecord", backref="mending_entries")
-    item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
-    added_by = relationship("User", foreign_keys=[added_by_id])
-    assigned_to = relationship("User", foreign_keys=[assigned_to_id])
-    completed_by = relationship("User", foreign_keys=[completed_by_id])
+    # DISABLED: damaged_item_record = relationship("DamagedItemRecord", backref="mending_entries")
+    # DISABLED: item_copy = relationship("ItemCopy", foreign_keys=[item_copy_id])
+    # DISABLED: added_by = relationship("User", foreign_keys=[added_by_id])
+    # DISABLED: assigned_to = relationship("User", foreign_keys=[assigned_to_id])
+    # DISABLED: completed_by = relationship("User", foreign_keys=[completed_by_id])
 
     # Indexes
     __table_args__ = (
@@ -489,4 +489,4 @@ class LostDamagedSettings(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    created_by = relationship("User")
+    # DISABLED: created_by = relationship("User")

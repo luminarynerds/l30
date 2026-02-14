@@ -74,7 +74,7 @@ class Fund(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    purchase_orders = relationship("PurchaseOrder", back_populates="fund")
+    # DISABLED: purchase_orders = relationship("PurchaseOrder", back_populates="fund")
 
     @property
     def available_amount(self) -> Decimal:
@@ -106,11 +106,11 @@ class Vendor(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    purchase_orders = relationship("PurchaseOrder", back_populates="vendor")
-    edi_profile = relationship("VendorEDIProfile", back_populates="vendor", uselist=False, cascade="all, delete-orphan")
-    edi_invoices = relationship("EDIInvoice", back_populates="vendor", cascade="all, delete-orphan")
-    edi_shipment_notices = relationship("EDIShipmentNotice", back_populates="vendor", cascade="all, delete-orphan")
-    edi_order_responses = relationship("EDIOrderResponse", back_populates="vendor", cascade="all, delete-orphan")
+    # DISABLED: purchase_orders = relationship("PurchaseOrder", back_populates="vendor")
+    # DISABLED: edi_profile = relationship("VendorEDIProfile", back_populates="vendor", uselist=False, cascade="all, delete-orphan")
+    # DISABLED: edi_invoices = relationship("EDIInvoice", back_populates="vendor", cascade="all, delete-orphan")
+    # DISABLED: edi_shipment_notices = relationship("EDIShipmentNotice", back_populates="vendor", cascade="all, delete-orphan")
+    # DISABLED: edi_order_responses = relationship("EDIOrderResponse", back_populates="vendor", cascade="all, delete-orphan")
 
 
 class SelectionListItem(Base):
@@ -145,7 +145,7 @@ class SelectionListItem(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    requested_by = relationship("User")
+    # DISABLED: requested_by = relationship("User")
 
 
 class PurchaseOrder(Base):
@@ -191,19 +191,19 @@ class PurchaseOrder(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    vendor = relationship("Vendor", back_populates="purchase_orders")
-    fund = relationship("Fund", back_populates="purchase_orders")
-    items = relationship(
+    # DISABLED: vendor = relationship("Vendor", back_populates="purchase_orders")
+    # DISABLED: fund = relationship("Fund", back_populates="purchase_orders")
+    # DISABLED: items = relationship(
         "PurchaseOrderItem",
         back_populates="purchase_order",
         cascade="all, delete-orphan",
     )
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
-    edi_transactions = relationship("EDITransaction", back_populates="purchase_order", cascade="all, delete-orphan")
-    edi_invoices = relationship("EDIInvoice", back_populates="purchase_order", cascade="all, delete-orphan")
-    edi_shipment_notices = relationship("EDIShipmentNotice", back_populates="purchase_order", cascade="all, delete-orphan")
-    edi_order_responses = relationship("EDIOrderResponse", back_populates="purchase_order", cascade="all, delete-orphan")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: edi_transactions = relationship("EDITransaction", back_populates="purchase_order", cascade="all, delete-orphan")
+    # DISABLED: edi_invoices = relationship("EDIInvoice", back_populates="purchase_order", cascade="all, delete-orphan")
+    # DISABLED: edi_shipment_notices = relationship("EDIShipmentNotice", back_populates="purchase_order", cascade="all, delete-orphan")
+    # DISABLED: edi_order_responses = relationship("EDIOrderResponse", back_populates="purchase_order", cascade="all, delete-orphan")
 
     @property
     def vendor_name(self) -> str | None:
@@ -252,8 +252,8 @@ class PurchaseOrderItem(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    purchase_order = relationship("PurchaseOrder", back_populates="items")
-    catalog_item = relationship("CatalogItem")
+    # DISABLED: purchase_order = relationship("PurchaseOrder", back_populates="items")
+    # DISABLED: catalog_item = relationship("CatalogItem")
 
     @property
     def line_total(self) -> Decimal:
@@ -290,6 +290,6 @@ class OrderTemplate(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    vendor = relationship("Vendor")
-    fund = relationship("Fund")
-    created_by = relationship("User")
+    # DISABLED: vendor = relationship("Vendor")
+    # DISABLED: fund = relationship("Fund")
+    # DISABLED: created_by = relationship("User")

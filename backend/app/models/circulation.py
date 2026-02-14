@@ -67,11 +67,11 @@ class Checkout(Base):
     # Timestamps, onupdate=func.now())
 
     # Relationships
-    user = relationship("User", back_populates="checkouts")
-    item = relationship(
+    # DISABLED: user = relationship("User", back_populates="checkouts")
+    # DISABLED: item = relationship(
         "CatalogItem", back_populates="checkouts"
     )  # Legacy, kept for migration
-    item_copy = relationship("ItemCopy", back_populates="checkouts")
+    # DISABLED: item_copy = relationship("ItemCopy", back_populates="checkouts")
 
     # Partial unique index: prevent multiple active checkouts of the same item
     # This enforces at the database level that an item can only be checked out once
@@ -121,8 +121,8 @@ class Hold(Base):
     reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    user = relationship("User", back_populates="holds")
-    item = relationship("CatalogItem", back_populates="holds")
+    # DISABLED: user = relationship("User", back_populates="holds")
+    # DISABLED: item = relationship("CatalogItem", back_populates="holds")
     # pickup_location relationship commented out - branches table doesn't exist yet
     # pickup_location = relationship("Branch", foreign_keys=[pickup_location_id])
 

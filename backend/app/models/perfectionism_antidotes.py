@@ -29,7 +29,7 @@ class PerfectionismTask(Base):
     completed_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
-    user = relationship("User")
+    # DISABLED: user = relationship("User")
 
 class TaskReflection(Base):
     __tablename__ = "task_reflections"
@@ -39,4 +39,4 @@ class TaskReflection(Base):
     reflection_text = Column(Text, nullable=False)
     learning_points = Column(JSON, nullable=True)
     would_do_differently = Column(Text, nullable=True)
-    user = relationship("User")
+    # DISABLED: user = relationship("User")

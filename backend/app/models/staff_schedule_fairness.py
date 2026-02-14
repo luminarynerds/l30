@@ -120,7 +120,7 @@ class StaffShift(Base):
 
     # Relationships
     # DISABLED: # DISABLED: branch relationship
-    staff = relationship("User", backref="staff_shifts")
+    # DISABLED: staff = relationship("User", backref="staff_shifts")
 
     # Indexes for common queries
     __table_args__ = (
@@ -159,7 +159,7 @@ class ShiftPreference(Base):
     end_date = Column(Date, nullable=True)  # Null = ongoing, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    staff = relationship("User", backref="shift_preferences")
+    # DISABLED: staff = relationship("User", backref="shift_preferences")
     # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (
@@ -244,11 +244,11 @@ class PolicyException(Base):
     # Tracking, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    policy = relationship("FairnessPolicy", backref="exceptions")
-    staff = relationship("User", foreign_keys=[staff_id], backref="policy_exceptions")
-    created_by = relationship("User", foreign_keys=[created_by_id], backref="exceptions_created")
-    approved_by = relationship("User", foreign_keys=[approved_by_id], backref="exceptions_approved")
-    affected_shift = relationship("StaffShift", backref="policy_exceptions")
+    # DISABLED: policy = relationship("FairnessPolicy", backref="exceptions")
+    # DISABLED: staff = relationship("User", foreign_keys=[staff_id], backref="policy_exceptions")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id], backref="exceptions_created")
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id], backref="exceptions_approved")
+    # DISABLED: affected_shift = relationship("StaffShift", backref="policy_exceptions")
 
     __table_args__ = (
         Index("ix_policy_exceptions_staff_date", "staff_id", "affected_date"),
@@ -290,9 +290,9 @@ class ShiftConstraintViolation(Base):
 
     # Relationships
     # DISABLED: # DISABLED: branch relationship
-    staff = relationship("User", backref="constraint_violations")
-    policy = relationship("FairnessPolicy", backref="violations")
-    affected_shift = relationship("StaffShift", backref="constraint_violations")
+    # DISABLED: staff = relationship("User", backref="constraint_violations")
+    # DISABLED: policy = relationship("FairnessPolicy", backref="violations")
+    # DISABLED: affected_shift = relationship("StaffShift", backref="constraint_violations")
 
     __table_args__ = (
         Index("ix_violations_staff_date", "staff_id", "affected_date"),
@@ -353,7 +353,7 @@ class ScheduleBalanceMetrics(Base):
     calculated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    staff = relationship("User", backref="schedule_metrics")
+    # DISABLED: staff = relationship("User", backref="schedule_metrics")
     # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (

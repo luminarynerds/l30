@@ -112,10 +112,10 @@ class PatronNote(Base):
     )
 
     # Relationships
-    patron = relationship("User", foreign_keys=[patron_id], backref="patron_notes")
-    author = relationship("User", foreign_keys=[author_id])
-    deleted_by = relationship("User", foreign_keys=[deleted_by_id])
-    note_audits = relationship(
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="patron_notes")
+    # DISABLED: author = relationship("User", foreign_keys=[author_id])
+    # DISABLED: deleted_by = relationship("User", foreign_keys=[deleted_by_id])
+    # DISABLED: note_audits = relationship(
         "NoteAudit",
         back_populates="note",
         cascade="all, delete-orphan",
@@ -168,8 +168,8 @@ class PatronMessage(Base):
     delivery_error = Column(Text, nullable=True)
 
     # Relationships
-    patron = relationship("User", foreign_keys=[patron_id], backref="patron_messages")
-    sender = relationship("User", foreign_keys=[sender_id])
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="patron_messages")
+    # DISABLED: sender = relationship("User", foreign_keys=[sender_id])
 
 
 class NoteAudit(Base):
@@ -202,8 +202,8 @@ class NoteAudit(Base):
     change_reason = Column(Text, nullable=True)  # Why the change was made, server_default=func.now(), nullable=False)
 
     # Relationships
-    note = relationship("PatronNote", back_populates="note_audits")
-    changed_by = relationship("User")
+    # DISABLED: note = relationship("PatronNote", back_populates="note_audits")
+    # DISABLED: changed_by = relationship("User")
 
 
 class NoteTemplate(Base):
@@ -246,7 +246,7 @@ class NoteTemplate(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    created_by = relationship("User")
+    # DISABLED: created_by = relationship("User")
 
 
 class PatronPreference(Base):
@@ -293,5 +293,5 @@ class PatronPreference(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    patron = relationship("User", foreign_keys=[patron_id], backref="preferences")
-    set_by = relationship("User", foreign_keys=[set_by_id])
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="preferences")
+    # DISABLED: set_by = relationship("User", foreign_keys=[set_by_id])

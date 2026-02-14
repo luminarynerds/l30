@@ -173,13 +173,13 @@ class BoardAuditLog(Base):
     # Timestamps, server_default=func.now(), index=True)
 
     # Relationships
-    user = relationship(
+    # DISABLED: user = relationship(
         "User",
         foreign_keys=[user_id],
         backref="board_audit_logs"
     )
 
-    meeting = relationship(
+    # DISABLED: meeting = relationship(
         "BoardMeeting",
         foreign_keys=[meeting_id],
         backref="audit_logs"

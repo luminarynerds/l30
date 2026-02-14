@@ -50,7 +50,7 @@ class EventReview(Base):
     removed_at = Column(DateTime(timezone=True), nullable=True)  # When removal action was taken, server_default=func.now())
 
     # Relationships
-    responses = relationship(
+    # DISABLED: responses = relationship(
         "EventReviewResponse",
         back_populates="review",
         cascade="all, delete-orphan"
