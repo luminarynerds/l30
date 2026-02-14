@@ -599,8 +599,11 @@ async def _send_hold_notification(
             pickup_location=item.location,
             expires_at=expires_at_formatted,
         )
-    except Exception as e:
-        logger.error(f"Failed to send hold notification: {e}")
+    except (ValueError, TypeError, AttributeError, OSError) as e:
+        logger.error(
+            f"Failed to send hold notification: {e}",
+            extra={"error_type": type(e).__name__, "user_id": user.id},
+        )
         return False
 
 

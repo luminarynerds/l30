@@ -513,6 +513,10 @@ class CheckoutFacadeService:
                 pickup_location=item.location,
                 expires_at=expires_at_formatted,
             )
-        except Exception as e:
-            logger.error(f"Failed to send hold ready notification: {e}", exc_info=True)
+        except (ValueError, TypeError, AttributeError, OSError) as e:
+            logger.error(
+                f"Failed to send hold ready notification: {e}",
+                exc_info=True,
+                extra={"error_type": type(e).__name__, "patron_id": patron.id, "hold_id": hold.id},
+            )
             return False
