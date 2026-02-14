@@ -1,12 +1,12 @@
 """
 Staff Picks Lists Model
-from app.models.mixins import TimestampMixin
 Allows staff to curate featured reading lists for patrons
 """
 from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
+from app.models.mixins import TimestampMixin
 
 
 class StaffPicksList(Base, TimestampMixin):
