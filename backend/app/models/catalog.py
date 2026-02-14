@@ -191,6 +191,9 @@ class CatalogItem(Base, TimestampMixin):
         nullable=False
     )
 
+    # Circulation statistics
+    total_checkouts = Column(Integer, default=0, nullable=False, index=True)
+
     # Relationships with cascade delete for related records
     favorites = relationship(
         "Favorite", back_populates="catalog_item", cascade="all, delete-orphan"
