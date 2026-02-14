@@ -45,7 +45,8 @@ from .room_jobs import (
 from .patron_lifecycle_jobs import (
     process_expired_suspensions,
     process_child_to_adult_transitions,
-    # process_expired_institutional_cards_job,  # TODO: Function does not exist yet
+    process_expired_institutional_cards_job,
+    send_database_renewal_notifications,
 )
 from .outreach_jobs import (
     process_outreach_overdue_checkouts,
@@ -71,7 +72,6 @@ from .misc_jobs import (
 # NOTE: patron_lifecycle_jobs also contains:
 # - send_homebound_delivery_reminders
 # - send_homebound_feedback_requests
-# - process_expired_institutional_cards_job
 from .patron_lifecycle_jobs import (
     send_homebound_delivery_reminders,
     send_homebound_feedback_requests,
@@ -307,15 +307,14 @@ def init_scheduler() -> None:
     # === NOTIFICATION JOBS ===
 
     # Database subscription renewal notifications at 8 AM
-    # TODO: Implement send_database_renewal_notifications function
-    # scheduler.add_job(
-    #     send_database_renewal_notifications,
-    #     CronTrigger(hour=8, minute=0),
-    #     id="database_renewal_notifications",
-    #     name="Database Subscription Renewal Notifications",
-    #     replace_existing=True,
-    #     misfire_grace_time=3600,
-    # )
+    scheduler.add_job(
+        send_database_renewal_notifications,
+        CronTrigger(hour=8, minute=0),
+        id="database_renewal_notifications",
+        name="Database Subscription Renewal Notifications",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
 
     #     # Homebound delivery reminders at 8 AM (day before deliveries)
     #     scheduler.add_job(
@@ -400,15 +399,14 @@ def init_scheduler() -> None:
     )
 
     # Outreach: Process expired institutional cards daily at 5:30 AM
-    # TODO: Implement process_expired_institutional_cards_job in patron_lifecycle_jobs.py
-    # scheduler.add_job(
-    #     process_expired_institutional_cards_job,
-    #     CronTrigger(hour=5, minute=30),
-    #     id="outreach_expired_cards",
-    #     name="Outreach Expired Institutional Cards Processing",
-    #     replace_existing=True,
-    #     misfire_grace_time=3600,
-    # )
+    scheduler.add_job(
+        process_expired_institutional_cards_job,
+        CronTrigger(hour=5, minute=30),
+        id="outreach_expired_cards",
+        name="Outreach Expired Institutional Cards Processing",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
 
     # === MAINTENANCE JOBS ===
 
