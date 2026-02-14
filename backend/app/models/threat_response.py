@@ -116,10 +116,14 @@ class ThreatAlert(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     created_by = relationship("User", foreign_keys=[created_by_id], back_populates="threat_alerts_created")
 
-    # Timestamps,
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -164,7 +168,9 @@ class StaffCheckIn(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -200,10 +206,9 @@ class EvacuationRoute(Base):
 
     # Status
     is_active = Column(Boolean, default=True, index=True)
-    last_tested = Column(DateTime(timezone=True)),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    last_tested = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     def __repr__(self) -> str:
         return f"<EvacuationRoute(id={self.id}, name={self.route_name})>"
@@ -234,11 +239,12 @@ class RallyPoint(Base):
     is_primary = Column(Boolean, default=False)  # Primary assembly point
     is_active = Column(Boolean, default=True, index=True)
 
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
     # Relationships
-    evacuation_routes = relationship("EvacuationRoute", back_populates="rally_point")),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    evacuation_routes = relationship("EvacuationRoute", back_populates="rally_point")
 
     def __repr__(self) -> str:
         return f"<RallyPoint(id={self.id}, name={self.name}, primary={self.is_primary})>"
@@ -313,10 +319,9 @@ class ReunificationEvent(Base):
     id_verified = Column(Boolean, default=False)
     authorization_verified = Column(Boolean, default=False)
 
-    # Timestamps, server_default=func.now()),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     def __repr__(self) -> str:
         return (
@@ -354,10 +359,7 @@ class MediaResponseProtocol(Base):
 
     # Status
     is_active = Column(Boolean, default=True, index=True)
-    last_reviewed = Column(DateTime(timezone=True)),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    last_reviewed = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     def __repr__(self) -> str:
         return f"<MediaResponseProtocol(id={self.id}, name={self.name})>"
@@ -446,10 +448,9 @@ class ThreatResponsePlan(Base):
     # Configuration
     is_active = Column(Boolean, default=True, index=True)
     last_reviewed = Column(DateTime(timezone=True))
-    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
     def __repr__(self) -> str:
         return f"<ThreatResponsePlan(branch_id={self.branch_id})>"

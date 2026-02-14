@@ -54,7 +54,7 @@ interface PaperSubmissionCreate {
   form_id: number;
   transaction_date: string;
   staff_initials: string;
-  form_data: Record<string, any>;
+  form_data: Record<string, unknown>;
   patron_id?: number | null;
   item_barcode?: string | null;
   patron_name?: string | null;
@@ -78,7 +78,7 @@ interface PaperSubmissionResponse {
 interface DataSyncItemCreate {
   sync_source: string;
   entity_type: string;
-  entity_data: Record<string, any>;
+  entity_data: Record<string, unknown>;
   priority?: number;
   entity_id?: string | null;
 }
@@ -279,6 +279,51 @@ interface HubResponse {
   created_at: string;
 }
 
+export interface PaperFormResponse {
+  id: number
+  form_type: string
+  form_name: string
+  form_template: string
+  pages_required: number
+  barcode_required: boolean
+  signature_required: boolean
+  is_active: boolean
+  created_at: string
+  updated_at?: string | null
+}
+
+export interface CascadeContactResponse {
+  id: number
+  cascade_id: number
+  level: number
+  contact_role: string
+  contact_name: string
+  contact_email?: string | null
+  contact_phone?: string | null
+  contact_method: string
+  wait_time_seconds: number
+  retry_attempts: number
+  is_active: boolean
+  created_at: string
+}
+
+export interface DamagedItemResponse {
+  id: number
+  project_id: number
+  item_barcode: string
+  damage_type: string
+  damage_severity: string
+  damage_description: string
+  title?: string | null
+  author?: string | null
+  assessment_status: string
+  salvage_decision?: string | null
+  repair_cost_estimate?: number | null
+  replacement_cost_estimate?: number | null
+  assessed_at?: string | null
+  created_at: string
+}
+
 // ============ OFFLINE MODE API ============
 
 export const offlineModeAPI = {
@@ -315,7 +360,7 @@ export const paperBackupAPI = {
   /**
    * Create a paper backup form template
    */
-  async createPaperForm(data: PaperFormCreate): Promise<any> {
+  async createPaperForm(data: PaperFormCreate): Promise<PaperFormResponse> {
     return api.post("/emergency-operations/paper-forms", data);
   },
 
@@ -401,7 +446,7 @@ export const emergencyContactAPI = {
   async addCascadeContact(
     cascadeId: number,
     data: CascadeContactCreate
-  ): Promise<any> {
+  ): Promise<CascadeContactResponse> {
     return api.post(
       `/emergency-operations/cascades/${cascadeId}/contacts`,
       data
@@ -500,7 +545,7 @@ export const collectionRecoveryAPI = {
   async addDamagedItem(
     projectId: number,
     data: DamagedItemCreate
-  ): Promise<any> {
+  ): Promise<DamagedItemResponse> {
     return api.post(
       `/emergency-operations/recovery-projects/${projectId}/damaged-items`,
       data

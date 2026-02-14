@@ -5,7 +5,7 @@
  * Supports content negotiation for JSON-LD and Turtle formats.
  */
 
-import { fetchApi, isApiError } from '@/lib/api-client'
+import { fetchApi } from '@/lib/api-client'
 
 // ==================== BIBFRAME Types ====================
 

@@ -321,8 +321,6 @@ class AnnualReport(Base):
     last_modified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     last_modified_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
-    # Standard metadata, server_default=func.now(), nullable=False)
-
     # =======================
     # RELATIONSHIPS
     # =======================
@@ -333,7 +331,6 @@ class AnnualReport(Base):
     __table_args__ = (
         Index("ix_annual_reports_fiscal_year_state", "fiscal_year", "state_code"),
         Index("ix_annual_reports_status", "status"),
-        Index("ix_annual_reports_created_at", "created_at"),
     )
 
 

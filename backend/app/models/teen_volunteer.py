@@ -340,7 +340,7 @@ class TeenVolunteerHourLog(Base):
 
     # Location
     branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"),
+        Integer,
         nullable=True
     )
     location_notes = Column(Text, nullable=True)
@@ -375,7 +375,7 @@ class TeenVolunteerHourLog(Base):
     task = relationship("TeenVolunteerTask", back_populates="hour_logs")
     verified_by = relationship("User", foreign_keys=[verified_by_id])
     supervised_by = relationship("User", foreign_keys=[supervised_by_id])
-    branch = relationship("Branch")
+    # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (
         Index("ix_teen_volunteer_hours_volunteer_date", "volunteer_id", "service_date"),

@@ -114,10 +114,12 @@ class StaffShift(Base):
     is_weekend = Column(Boolean, default=False, nullable=False)
 
     # Notes and tracking
-    notes = Column(Text, nullable=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    branch = relationship("Branch", backref="staff_shifts")
+    # DISABLED: # DISABLED: branch relationship
     staff = relationship("User", backref="staff_shifts")
 
     # Indexes for common queries
@@ -158,7 +160,7 @@ class ShiftPreference(Base):
 
     # Relationships
     staff = relationship("User", backref="shift_preferences")
-    branch = relationship("Branch", backref="shift_preferences")
+    # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (
         Index("ix_shift_preferences_staff_date", "staff_id", "effective_date"),
@@ -198,7 +200,7 @@ class FairnessPolicy(Base):
     end_date = Column(Date, nullable=True)  # Null = ongoing, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    branch = relationship("Branch", backref="fairness_policies")
+    # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (
         Index("ix_fairness_policies_type_branch", "policy_type", "branch_id"),
@@ -287,7 +289,7 @@ class ShiftConstraintViolation(Base):
     detected_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    branch = relationship("Branch", backref="constraint_violations")
+    # DISABLED: # DISABLED: branch relationship
     staff = relationship("User", backref="constraint_violations")
     policy = relationship("FairnessPolicy", backref="violations")
     affected_shift = relationship("StaffShift", backref="constraint_violations")
@@ -352,7 +354,7 @@ class ScheduleBalanceMetrics(Base):
 
     # Relationships
     staff = relationship("User", backref="schedule_metrics")
-    branch = relationship("Branch", backref="schedule_metrics")
+    # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (
         Index("ix_metrics_staff_period", "staff_id", "period_start", "period_end"),

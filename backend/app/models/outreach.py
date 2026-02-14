@@ -912,6 +912,9 @@ class OutreachNotificationLog(Base):
     # External tracking
     external_message_id = Column(String(255))  # ID from email/SMS provider
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
     # Audit
     triggered_by = Column(String(50))  # scheduler, manual, api
     triggered_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))

@@ -68,6 +68,16 @@ export interface BudgetVsActual {
   variance_percentage: number
 }
 
+export interface MonthlyReportGeneration {
+  report_id: string
+  year: number
+  month: number
+  generated_at: string
+  status: string
+  file_path?: string
+  file_size?: number
+}
+
 // ==================== API Functions ====================
 
 /**
@@ -501,7 +511,7 @@ export async function generateMonthlyReport(
   token: string,
   year: number,
   month: number
-): Promise<any> {
+): Promise<MonthlyReportGeneration> {
   const params = new URLSearchParams()
   params.append('year', year.toString())
   params.append('month', month.toString())

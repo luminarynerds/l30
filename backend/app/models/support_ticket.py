@@ -61,7 +61,8 @@ class SupportTicket(Base):
     status = Column(SQLEnum(SupportTicketStatus), default=SupportTicketStatus.OPEN, index=True)
 
     # Timestamps
-    submitted_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True), default=lambda: datetime.now(timezone.utc)), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    submitted_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
+    updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     resolved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Optional staff assignment and notes

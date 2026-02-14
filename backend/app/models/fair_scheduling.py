@@ -152,10 +152,12 @@ class ScheduleGeneration(Base):
     # Approval workflow
     is_published = Column(Boolean, default=False, nullable=False)
     published_at = Column(DateTime(timezone=True), nullable=True)
-    published_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    published_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    branch = relationship("Branch", backref="schedule_generations")
+    # DISABLED: # DISABLED: branch relationship
     generated_by = relationship("User", foreign_keys=[generated_by_id], backref="schedule_generations")
     published_by = relationship("User", foreign_keys=[published_by_id])
 
@@ -362,10 +364,12 @@ class CalloutCoverageRequest(Base):
     resolution_notes = Column(Text, nullable=True)
 
     # Manager handling
-    handled_by_id = Column(Integer, ForeignKey("users.id"), nullable=True), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    handled_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    branch = relationship("Branch", backref="callout_requests")
+    # DISABLED: # DISABLED: branch relationship
     original_shift = relationship("StaffShift", foreign_keys=[original_shift_id], backref="callout_request")
     callout_staff = relationship("User", foreign_keys=[callout_staff_id], backref="callouts_made")
     covering_staff = relationship("User", foreign_keys=[covering_staff_id], backref="callouts_covered")
@@ -423,7 +427,9 @@ class PayrollRecord(Base):
     discrepancy_notes = Column(Text, nullable=True)
     is_approved = Column(Boolean, default=False, nullable=False)
     approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    approved_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id], backref="payroll_records")
@@ -461,7 +467,7 @@ class PayrollExportBatch(Base):
     error_message = Column(Text, nullable=True)
 
     # Relationships
-    branch = relationship("Branch", backref="payroll_batches")
+    # DISABLED: # DISABLED: branch relationship
     exported_by = relationship("User", foreign_keys=[exported_by_id])
 
     __table_args__ = (
@@ -511,11 +517,13 @@ class StaffSchedulingProfile(Base):
     # Desirable shift allocation tracking
     desirable_shift_score = Column(Float, default=50.0, nullable=False)  # 0-100, equity score
 
-    is_active = Column(Boolean, default=True, nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     staff = relationship("User", backref="scheduling_profile", uselist=False)
-    branch = relationship("Branch", backref="scheduling_profiles")
+    # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (
         Index("ix_scheduling_profile_employment", "employment_type"),

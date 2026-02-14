@@ -113,7 +113,7 @@ class MedicalEmergencyAlert(Base):
     caller = relationship("User", foreign_keys=[caller_id])
     created_by = relationship("User", foreign_keys=[created_by_id])
     resolved_by = relationship("User", foreign_keys=[resolved_by_id])
-    branch = relationship("Branch")
+    # DISABLED: # DISABLED: branch relationship
     aed_location = relationship("AEDLocation")
     first_aid_kit_location = relationship("FirstAidKitLocation")
 
@@ -218,7 +218,7 @@ class AEDLocation(Base):
     in_service = Column(Boolean, default=True, index=True)
 
     # Relationships
-    branch = relationship("Branch", backref="aed_locations")
+    # DISABLED: # DISABLED: branch relationship
 
 
 class FirstAidKitLocation(Base):
@@ -247,4 +247,4 @@ class FirstAidKitLocation(Base):
     in_service = Column(Boolean, default=True, index=True)
 
     # Relationships
-    branch = relationship("Branch", backref="first_aid_kit_locations")
+    # DISABLED: # DISABLED: branch relationship
