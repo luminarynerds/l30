@@ -149,7 +149,7 @@ class IndieEbookReviewResponse(Base):
 
     # Timestamps, server_default=func.now())
 
-    # Relationships
-    borrow = relationship("IndieEbookBorrow", backref="responses")
-    author = relationship("User", foreign_keys=[author_id])
-    moderated_by = relationship("User", foreign_keys=[moderated_by_id])
+    # Relationships - Use lazy='select' to avoid circular imports
+    borrow = relationship("IndieEbookBorrow", backref="responses", lazy="select")
+    author = relationship("User", foreign_keys=[author_id], lazy="select")
+    moderated_by = relationship("User", foreign_keys=[moderated_by_id], lazy="select")
