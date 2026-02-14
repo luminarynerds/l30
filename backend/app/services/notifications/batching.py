@@ -119,10 +119,17 @@ class BatchNotificationService:
                     else:
                         notification.scheduled_for = now + timedelta(hours=1)
 
-            except Exception as e:
+            except (AttributeError, KeyError, ValueError, TypeError) as e:
+                # Catch data access errors during notification processing
+                # send_email() handles its own network errors and returns bool
                 logger.error(
                     f"Failed to send notification {notification.id}: {e}",
                     exc_info=True,
+                    extra={
+                        "error_type": type(e).__name__,
+                        "notification_id": notification.id,
+                        "user_id": notification.user_id,
+                    },
                 )
                 notification.retry_count += 1
                 if notification.retry_count >= 3:

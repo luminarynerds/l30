@@ -147,8 +147,11 @@ class StripeConnectService:
             await db.commit()
             return False, "Invalid authorization code"
 
-        except Exception as e:
-            logger.error(f"Stripe OAuth error for author {author_id}: {e}")
+        except (stripe.error.StripeError, ValueError, KeyError) as e:
+            logger.error(
+                f"Stripe OAuth error for author {author_id}: {e}",
+                extra={"error_type": type(e).__name__, "author_id": author_id},
+            )
             return False, f"Failed to connect Stripe account: {str(e)}"
 
     @staticmethod
@@ -180,8 +183,11 @@ class StripeConnectService:
                 "business_url": account.get("business_url"),
             }
 
-        except Exception as e:
-            logger.error(f"Error retrieving Stripe account status for author {author_id}: {e}")
+        except stripe.error.StripeError as e:
+            logger.error(
+                f"Error retrieving Stripe account status for author {author_id}: {e}",
+                extra={"error_type": type(e).__name__, "author_id": author_id},
+            )
             return {
                 "connected": True,
                 "stripe_account_id": author.stripe_account_id,
@@ -311,8 +317,12 @@ class StripeConnectService:
             await db.commit()
             return False, "Connection error - please try again", None
 
-        except Exception as e:
-            logger.error(f"Unexpected error during transfer to author {author_id}: {e}")
+        except (stripe.error.StripeError, ValueError, KeyError) as e:
+            logger.error(
+                f"Unexpected error during transfer to author {author_id}: {e}",
+                exc_info=True,
+                extra={"error_type": type(e).__name__, "author_id": author_id},
+            )
             payout = AuthorPayoutHistory(
                 author_id=author_id,
                 amount=amount_cents / 100.0,
@@ -471,8 +481,11 @@ class StripeConnectService:
             logger.info(f"Author {author_id} disconnected from Stripe account {stripe_account_id}")
             return True, "Stripe account disconnected successfully"
 
-        except Exception as e:
-            logger.error(f"Error disconnecting Stripe account for author {author_id}: {e}")
+        except stripe.error.StripeError as e:
+            logger.error(
+                f"Error disconnecting Stripe account for author {author_id}: {e}",
+                extra={"error_type": type(e).__name__, "author_id": author_id},
+            )
             return False, f"Failed to disconnect: {str(e)}"
 
 
