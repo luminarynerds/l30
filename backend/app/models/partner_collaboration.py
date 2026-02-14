@@ -581,7 +581,7 @@ class PartnershipAgreement(Base):
     document_filename = Column(String(300))
 
     # Approval workflow
-    draft_)
+    draft_status = Column(String(50), default="draft")
     submitted_at = Column(DateTime(timezone=True))
     signed_at = Column(DateTime(timezone=True))
 

@@ -59,8 +59,10 @@ class Announcement(Base):
     # Targeting (optional)
     target_audience = Column(String(50), nullable=True)  # all, staff, patrons, students
 
-    # Audit fields, server_default=func.now(), nullable=False
-    ),
+    # Audit fields
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,

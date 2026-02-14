@@ -140,7 +140,7 @@ class ShiftSwapListing(Base):
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="shift_swap_listings")
-    branch = relationship("Branch", backref="shift_swap_listings")
+    # DISABLED: # DISABLED: branch relationship
     withdrawn_by = relationship("User", foreign_keys=[withdrawn_by_id])
     claims = relationship(
         "ShiftSwapClaim",
@@ -295,7 +295,7 @@ class SwapperReliabilityScore(Base):
     # Dates
     last_swap_date = Column(Date, nullable=True)
     score_calculated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    score_, onupdate=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Notes from admin
     flags = Column(Text, nullable=True)  # e.g., "Pattern of cancellations" or "Reliable swapper"
