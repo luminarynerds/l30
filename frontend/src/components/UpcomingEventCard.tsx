@@ -9,7 +9,7 @@ export default function UpcomingEventCard(): React.ReactElement | null {
     queryFn: () => getEvents({ per_page: 1 }),
   })
 
-  const nextEvent = data?.items?.[0]
+  const nextEvent = data?.data?.[0]
 
   if (!nextEvent) {
     return null
