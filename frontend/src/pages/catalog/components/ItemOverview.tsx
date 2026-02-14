@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BookOpen,
@@ -14,6 +15,7 @@ import {
   BookText,
   Eye,
   AlertTriangle,
+  BookMarked,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { CatalogItem } from '@/api/api'
@@ -32,6 +34,37 @@ const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
   equipment: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Equipment' },
   kit: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Kit' },
   other: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Other' },
+}
+
+// Description component with show more/less toggle
+function DescriptionWithToggle({ description }: { description: string }): React.ReactElement {
+  const [isExpanded, setIsExpanded] = useState(false)
+  const CHAR_LIMIT = 400
+
+  const needsTruncation = description.length > CHAR_LIMIT
+  const displayText = needsTruncation && !isExpanded
+    ? description.slice(0, CHAR_LIMIT) + '...'
+    : description
+
+  return (
+    <div className="mb-6">
+      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+        <Eye className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        Description
+      </h2>
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+        {displayText}
+      </p>
+      {needsTruncation && (
+        <button
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="mt-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline focus:outline-none focus:underline"
+        >
+          {isExpanded ? 'Show less' : 'Show more'}
+        </button>
+      )}
+    </div>
+  )
 }
 
 // Sensory warnings for different media types
@@ -324,18 +357,30 @@ export function ItemOverview({
           </p>
         )}
 
-        {/* Description */}
-        {item.description && (
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-              <Eye className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-              Description
-            </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
-              {item.description}
-            </p>
+        {/* Series context callout */}
+        {item.series_name && (
+          <div className="mb-6 p-4 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-xl">
+            <div className="flex items-start gap-3">
+              <BookMarked className="w-5 h-5 text-indigo-600 dark:text-indigo-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="font-medium text-indigo-900 dark:text-indigo-200 text-sm mb-1">Part of a Series</p>
+                <Link
+                  to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
+                  className="text-indigo-700 dark:text-indigo-300 hover:underline font-medium"
+                >
+                  {item.series_name}
+                  {item.series_number && <span className="ml-2 text-indigo-600 dark:text-indigo-400">• {item.series_number}</span>}
+                </Link>
+                <p className="text-xs text-indigo-700/80 dark:text-indigo-300/80 mt-1">
+                  Click to see other books in this series
+                </p>
+              </div>
+            </div>
           </div>
         )}
+
+        {/* Description */}
+        {item.description && <DescriptionWithToggle description={item.description} />}
 
         {/* Subjects/Genres */}
         {subjects.length > 0 && (
