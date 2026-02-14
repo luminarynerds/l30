@@ -230,8 +230,15 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                         body = json.dumps(body_data).encode()
                     except (json.JSONDecodeError, UnicodeDecodeError):
                         body = b"[binary data]"
-            except Exception as e:
-                logger.warning(f"Failed to read request body: {e}")
+            except (IOError, OSError, ValueError) as e:
+                logger.warning(
+                    f"Failed to read request body: {e}",
+                    extra={
+                        "error_type": type(e).__name__,
+                        "method": method,
+                        "path": path,
+                    },
+                )
                 body = b"[unable to read body]"
 
             # Re-attach original body for actual processing
@@ -262,7 +269,8 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         try:
             response = await call_next(request)
         except Exception as exc:
-            # Log the exception
+            # Log the exception - catches all exceptions for comprehensive logging
+            # This is intentionally broad since logging middleware must capture all errors
             duration = time.time() - start_time
             logger.error(
                 f"request.failed",
@@ -273,6 +281,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                     "path": path,
                     "duration_ms": round(duration * 1000, 2),
                     "error": str(exc),
+                    "error_type": type(exc).__name__,
                 },
             )
             raise

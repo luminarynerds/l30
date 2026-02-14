@@ -53,7 +53,8 @@ class PerformanceMiddleware(BaseHTTPMiddleware):
             error = status_code >= 400
 
         except Exception as exc:
-            # Record as error
+            # Record as error - catches all exceptions for performance tracking
+            # This is intentionally broad to track metrics for all request failures
             duration_ms = (time.perf_counter() - start_time) * 1000
             monitor = get_monitor()
             monitor.record_endpoint_call(
@@ -62,6 +63,11 @@ class PerformanceMiddleware(BaseHTTPMiddleware):
                 duration_ms=duration_ms,
                 status_code=500,
                 error=True,
+            )
+            # Log the error type for better debugging
+            logger.debug(
+                f"Request error in performance tracking: {type(exc).__name__}",
+                extra={"endpoint": endpoint, "method": method, "error_type": type(exc).__name__},
             )
             raise
 
