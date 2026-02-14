@@ -42,3 +42,4 @@ test-results/
 .lighthouseci/
 coverage/
 linkinator-report.json
+test-results.json
