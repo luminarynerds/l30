@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
-import { render fireEvent } from "@testing-library/react"
+import { render, fireEvent } from "@testing-library/react"
 import { screen, waitFor } from "@testing-library/react"
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from '../../contexts/AuthContext'

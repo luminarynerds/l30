@@ -237,12 +237,12 @@ class User(Base):
         lazy="select"
     )
     # NOTE: Commented out - ReadingList model doesn't exist
-    # reading_lists = relationship(
-    #     "ReadingList",
-    #     back_populates="user",
-    #     cascade="all, delete-orphan",
-    #     lazy="select"
-    # )
+    reading_lists = relationship(
+        "ReadingList",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
     # NOTE: Commented out - PasswordHistory model doesn't exist
     # password_history = relationship(
     #     "PasswordHistory",
@@ -266,7 +266,7 @@ class User(Base):
     )
     # Multi-branch relationships
     # NOTE: Commented out - Branch and LibrarySystem models don't exist
-    # home_branch = relationship("Branch", foreign_keys=[home_branch_id])
+    # # DISABLED: # DISABLED: home_branch relationship
     # home_library_system = relationship("LibrarySystem", foreign_keys=[home_library_system_id])
     # work_branch = relationship("Branch", foreign_keys=[work_branch_id])
     # Circulation relationships

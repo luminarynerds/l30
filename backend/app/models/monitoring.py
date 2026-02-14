@@ -84,7 +84,9 @@ class PrivacyAlert(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -136,7 +138,9 @@ class ModerationAlert(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -168,10 +172,9 @@ class AlertThreshold(Base):
     time_window_minutes = Column(Integer, default=60)  # Period for counting
     enabled = Column(Boolean, default=True)
 
-    # Metadata, server_default=func.now()),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     def __repr__(self) -> str:
         return (

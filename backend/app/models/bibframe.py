@@ -663,9 +663,10 @@ class AuthorityLink(Base):
 
     # Cached data from authority source
     cached_data = Column(JSONB, nullable=True)
-    cache_, nullable=True)
+    cache_expires_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     work = relationship("BibframeWork", back_populates="authority_links", foreign_keys=[work_id])

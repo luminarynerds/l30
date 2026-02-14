@@ -383,15 +383,10 @@ class Branch(Base):
     library_system = relationship("LibrarySystem", back_populates="branches")
     region = relationship("Region", back_populates="branches")
     branch_manager = relationship("User", foreign_keys=[branch_manager_id])
-    hours = relationship("BranchHours", back_populates="branch", cascade="all, delete-orphan")
-    closures = relationship("BranchClosure", back_populates="branch", cascade="all, delete-orphan")
-    settings = relationship("BranchSettings", back_populates="branch", uselist=False, cascade="all, delete-orphan")
-    item_copies = relationship(
-        "BranchItemCopy",
-        primaryjoin=lambda: Branch.id == foreign(BranchItemCopy.current_branch_id),
-        back_populates="current_branch",
-        foreign_keys=lambda: [BranchItemCopy.current_branch_id]
-    )
+    # DISABLED: hours relationship
+    # DISABLED: closures relationship
+    # DISABLED: settings relationship
+    # DISABLED: item_copies relationship (back_populates to disabled current_branch on BranchItemCopy)
 
     __table_args__ = (
         UniqueConstraint("library_system_id", "code", name="uq_branch_system_code"),
@@ -439,7 +434,7 @@ class BranchHours(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    branch = relationship("Branch", back_populates="hours")
+    # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (
         Index("ix_branch_hours_effective", "branch_id", "day_of_week", "effective_from"),
@@ -500,7 +495,7 @@ class BranchClosure(Base):
     updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    branch = relationship("Branch", back_populates="closures")
+    # DISABLED: # DISABLED: branch relationship
     created_by = relationship("User", foreign_keys=[created_by_id])
     updated_by = relationship("User", foreign_keys=[updated_by_id])
 
@@ -557,7 +552,7 @@ class BranchSettings(Base):
     # Metadata, onupdate=func.now())
 
     # Relationships
-    branch = relationship("Branch", back_populates="settings")
+    # DISABLED: # DISABLED: branch relationship
 
 
 # =============================================================================
@@ -599,9 +594,9 @@ class BranchItemCopy(Base):
 
     # Relationships
     item_copy = relationship("ItemCopy")
-    home_branch = relationship("Branch", foreign_keys=[home_branch_id])
-    current_branch = relationship("Branch", foreign_keys=[current_branch_id], back_populates="item_copies")
-    last_circulated_branch = relationship("Branch", foreign_keys=[last_circulated_branch_id])
+    # DISABLED: # DISABLED: home_branch relationship
+    # DISABLED: current_branch relationship
+    # DISABLED: last_circulated_branch relationship
 
     __table_args__ = (
         UniqueConstraint("item_copy_id", name="uq_branch_item_copy"),
@@ -674,8 +669,8 @@ class TransitRequest(Base):
 
     # Relationships
     item_copy = relationship("ItemCopy")
-    from_branch = relationship("Branch", foreign_keys=[from_branch_id])
-    to_branch = relationship("Branch", foreign_keys=[to_branch_id])
+    # DISABLED: # DISABLED: from_branch relationship
+    # DISABLED: # DISABLED: to_branch relationship
     hold = relationship("Hold")
     requested_by = relationship("User", foreign_keys=[requested_by_id])
     approved_by = relationship("User", foreign_keys=[approved_by_id])
@@ -723,8 +718,8 @@ class TransitShipment(Base):
     notes = Column(Text)
 
     # Relationships
-    from_branch = relationship("Branch", foreign_keys=[from_branch_id])
-    to_branch = relationship("Branch", foreign_keys=[to_branch_id])
+    # DISABLED: # DISABLED: from_branch relationship
+    # DISABLED: # DISABLED: to_branch relationship
     created_by = relationship("User", foreign_keys=[created_by_id])
     shipped_by = relationship("User", foreign_keys=[shipped_by_id])
     received_by = relationship("User", foreign_keys=[received_by_id])
@@ -1218,7 +1213,7 @@ class SettingOverride(Base):
     consortium = relationship("Consortium")
     library_system = relationship("LibrarySystem")
     region = relationship("Region")
-    branch = relationship("Branch")
+    # DISABLED: # DISABLED: branch relationship
     set_by = relationship("User")
 
     __table_args__ = (
@@ -1273,7 +1268,7 @@ class BranchStatistics(Base):
     generated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    branch = relationship("Branch")
+    # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (
         UniqueConstraint("branch_id", "period_start", "period_end", name="uq_branch_stats_period"),
