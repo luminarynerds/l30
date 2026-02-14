@@ -229,8 +229,11 @@ class CacheWarmingPipeline:
             result = await task.func()
             result.priority = task.priority
             return result
-        except Exception as e:
-            logger.warning(f"Warming task '{task.name}' failed: {e}")
+        except (ValueError, TypeError, AttributeError, OSError, RuntimeError) as e:
+            logger.warning(
+                f"Warming task '{task.name}' failed: {e}",
+                extra={"error_type": type(e).__name__, "task": task.name},
+            )
             return CacheWarmingResult(
                 cache_name=task.name,
                 success=False,
