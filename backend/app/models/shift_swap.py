@@ -139,15 +139,15 @@ class ShiftSwapListing(Base):
     withdrawn_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="shift_swap_listings")
+    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="shift_swap_listings")
     # DISABLED: # DISABLED: branch relationship
-    withdrawn_by = relationship("User", foreign_keys=[withdrawn_by_id])
-    claims = relationship(
+    # DISABLED: withdrawn_by = relationship("User", foreign_keys=[withdrawn_by_id])
+    # DISABLED: claims = relationship(
         "ShiftSwapClaim",
         back_populates="listing",
         cascade="all, delete-orphan"
     )
-    matches = relationship(
+    # DISABLED: matches = relationship(
         "ShiftSwapMatch",
         foreign_keys="[ShiftSwapMatch.giver_listing_id]",
         back_populates="listing"
@@ -208,9 +208,9 @@ class ShiftSwapClaim(Base):
     # Metadata, server_default=func.now(), index=True)
 
     # Relationships
-    listing = relationship("ShiftSwapListing", back_populates="claims")
-    claimer = relationship("User", foreign_keys=[claimer_id], backref="shift_swap_claims")
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: listing = relationship("ShiftSwapListing", back_populates="claims")
+    # DISABLED: claimer = relationship("User", foreign_keys=[claimer_id], backref="shift_swap_claims")
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
         Index("ix_shift_swap_claims_listing_claimer", "listing_id", "claimer_id"),
@@ -258,7 +258,7 @@ class StaffPreferenceProfile(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="shift_preference_profile", uselist=False)
+    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="shift_preference_profile", uselist=False)
 
     __table_args__ = (
         Index("ix_staff_preference_profiles_wants_extra", "wants_extra_hours"),
@@ -301,7 +301,7 @@ class SwapperReliabilityScore(Base):
     flags = Column(Text, nullable=True)  # e.g., "Pattern of cancellations" or "Reliable swapper"
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="reliability_score", uselist=False)
+    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="reliability_score", uselist=False)
 
     __table_args__ = (
         Index("ix_swapper_reliability_scores_score", "reliability_score"),
@@ -348,17 +348,17 @@ class ShiftSwapMatch(Base):
     # Metadata, server_default=func.now(), index=True)
 
     # Relationships
-    listing = relationship(
+    # DISABLED: listing = relationship(
         "ShiftSwapListing",
         foreign_keys=[giver_listing_id],
         back_populates="matches"
     )
-    giver_listing = relationship(
+    # DISABLED: giver_listing = relationship(
         "ShiftSwapListing",
         foreign_keys=[giver_listing_id],
         viewonly=True
     )
-    taker_listing = relationship(
+    # DISABLED: taker_listing = relationship(
         "ShiftSwapListing",
         foreign_keys=[taker_listing_id],
         viewonly=True
@@ -415,10 +415,10 @@ class ShiftSwapNotification(Base):
     # Metadata, server_default=func.now(), index=True)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="shift_swap_notifications")
-    match = relationship("ShiftSwapMatch")
-    listing = relationship("ShiftSwapListing")
-    claim = relationship("ShiftSwapClaim")
+    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="shift_swap_notifications")
+    # DISABLED: match = relationship("ShiftSwapMatch")
+    # DISABLED: listing = relationship("ShiftSwapListing")
+    # DISABLED: claim = relationship("ShiftSwapClaim")
 
     __table_args__ = (
         Index("ix_shift_swap_notifications_user_read", "user_id", "is_read"),
@@ -447,7 +447,7 @@ class ShiftSwapAudit(Base):
     # Timestamp, server_default=func.now(), index=True)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])
 
     __table_args__ = (
         Index("ix_shift_swap_audits_user_action", "user_id", "action"),

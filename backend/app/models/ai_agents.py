@@ -75,7 +75,7 @@ class LibraryAgent(Base):
     email = Column(String(255))
 
     # Relationships
-    conversations = relationship("AgentConversation", back_populates="agent", cascade="all, delete-orphan")
+    # DISABLED: conversations = relationship("AgentConversation", back_populates="agent", cascade="all, delete-orphan")
 
 
 class AgentConversation(Base):
@@ -106,8 +106,8 @@ class AgentConversation(Base):
     response_time_ms = Column(Integer)  # How long did it take to respond, server_default=func.now())
 
     # Relationships
-    agent = relationship("LibraryAgent", back_populates="conversations")
-    user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: agent = relationship("LibraryAgent", back_populates="conversations")
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])
 
 
 class AgentKnowledgeBase(Base):
@@ -138,7 +138,7 @@ class AgentKnowledgeBase(Base):
     # Metadata, server_default=func.now())
     created_by_id = Column(Integer, ForeignKey("users.id"))
 
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
 
 
 class AgentAnalytics(Base):
@@ -163,4 +163,4 @@ class AgentAnalytics(Base):
     # Popular intents
     top_intents = Column(JSONB, default=dict)  # {"book_rec": 15, "hours": 10, etc.}, server_default=func.now())
 
-    agent = relationship("LibraryAgent", foreign_keys=[agent_id])
+    # DISABLED: agent = relationship("LibraryAgent", foreign_keys=[agent_id])

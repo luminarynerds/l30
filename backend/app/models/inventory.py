@@ -104,12 +104,12 @@ class ItemCopy(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    catalog_item = relationship("CatalogItem")
-    purchase_order_item = relationship("PurchaseOrderItem")
-    condition_changes = relationship(
+    # DISABLED: catalog_item = relationship("CatalogItem")
+    # DISABLED: purchase_order_item = relationship("PurchaseOrderItem")
+    # DISABLED: condition_changes = relationship(
         "ConditionChange", back_populates="item_copy", cascade="all, delete-orphan"
     )
-    checkouts = relationship("Checkout", back_populates="item_copy")
+    # DISABLED: checkouts = relationship("Checkout", back_populates="item_copy")
 
     @property
     def is_available(self) -> bool:
@@ -156,8 +156,8 @@ class ConditionChange(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    item_copy = relationship("ItemCopy", back_populates="condition_changes")
-    reported_by = relationship("User")
+    # DISABLED: item_copy = relationship("ItemCopy", back_populates="condition_changes")
+    # DISABLED: reported_by = relationship("User")
 
 
 class InventoryAudit(Base):
@@ -188,8 +188,8 @@ class InventoryAudit(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    created_by = relationship("User")
-    scanned_items = relationship(
+    # DISABLED: created_by = relationship("User")
+    # DISABLED: scanned_items = relationship(
         "AuditScan", back_populates="audit", cascade="all, delete-orphan"
     )
 
@@ -219,6 +219,6 @@ class AuditScan(Base):
     scanned_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    audit = relationship("InventoryAudit", back_populates="scanned_items")
-    item_copy = relationship("ItemCopy")
-    scanned_by = relationship("User")
+    # DISABLED: audit = relationship("InventoryAudit", back_populates="scanned_items")
+    # DISABLED: item_copy = relationship("ItemCopy")
+    # DISABLED: scanned_by = relationship("User")

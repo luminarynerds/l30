@@ -120,13 +120,13 @@ class ImportJob(Base, TimestampMixin):
     rollback_reason = Column(String(500), nullable=True)
 
     # Relationships
-    created_by = relationship(
+    # DISABLED: created_by = relationship(
         "User", foreign_keys=[created_by_id], backref="import_jobs"
     )
-    rolled_back_by = relationship(
+    # DISABLED: rolled_back_by = relationship(
         "User", foreign_keys=[rolled_back_by_id]
     )
-    records = relationship(
+    # DISABLED: records = relationship(
         "ImportRecord", back_populates="import_job", cascade="all, delete-orphan"
     )
 
@@ -199,4 +199,4 @@ class ImportRecord(Base, TimestampMixin):
     duplicate_score = Column(Float, nullable=True)
 
     # Relationships
-    import_job = relationship("ImportJob", back_populates="records")
+    # DISABLED: import_job = relationship("ImportJob", back_populates="records")

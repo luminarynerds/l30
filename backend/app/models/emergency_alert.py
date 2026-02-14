@@ -109,13 +109,13 @@ class MedicalEmergencyAlert(Base):
     resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    patron = relationship("User", foreign_keys=[patron_id])
-    caller = relationship("User", foreign_keys=[caller_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
+    # DISABLED: caller = relationship("User", foreign_keys=[caller_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
     # DISABLED: # DISABLED: branch relationship
-    aed_location = relationship("AEDLocation")
-    first_aid_kit_location = relationship("FirstAidKitLocation")
+    # DISABLED: aed_location = relationship("AEDLocation")
+    # DISABLED: first_aid_kit_location = relationship("FirstAidKitLocation")
 
 
 class StaffMedicalTraining(Base):
@@ -146,7 +146,7 @@ class StaffMedicalTraining(Base):
     # Timestamps, server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    staff = relationship("User", backref="medical_training")
+    # DISABLED: staff = relationship("User", backref="medical_training")
 
 
 class PatronMedicalInfo(Base):
@@ -184,7 +184,7 @@ class PatronMedicalInfo(Base):
     visible_to_staff = Column(Boolean, default=False)  # Patron must opt-in to share with staff, server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    patron = relationship("User", backref="medical_info")
+    # DISABLED: patron = relationship("User", backref="medical_info")
 
 
 class AEDLocation(Base):

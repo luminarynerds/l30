@@ -38,4 +38,4 @@ class BoardMember(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])

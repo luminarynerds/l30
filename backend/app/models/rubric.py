@@ -68,13 +68,13 @@ class Rubric(Base, TimestampMixin):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    criteria = relationship(
+    # DISABLED: criteria = relationship(
         "RubricCriterion",
         back_populates="rubric",
         cascade="all, delete-orphan",
         order_by="RubricCriterion.sort_order"
     )
-    assessments = relationship(
+    # DISABLED: assessments = relationship(
         "RubricAssessment",
         back_populates="rubric",
         cascade="all, delete-orphan"
@@ -113,7 +113,7 @@ class RubricCriterion(Base):
     sort_order = Column(Integer, default=0)
 
     # Relationships
-    rubric = relationship("Rubric", back_populates="criteria")
+    # DISABLED: rubric = relationship("Rubric", back_populates="criteria")
 
 
 class RubricAssessment(Base):
@@ -165,4 +165,4 @@ class RubricAssessment(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    rubric = relationship("Rubric", back_populates="assessments")
+    # DISABLED: rubric = relationship("Rubric", back_populates="assessments")

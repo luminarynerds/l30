@@ -123,8 +123,8 @@ class SystemStatusLog(Base):
     resolution_notes = Column(Text, nullable=True)
 
     # Relationships
-    reported_by = relationship("User", foreign_keys=[reported_by_id])
-    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    # DISABLED: reported_by = relationship("User", foreign_keys=[reported_by_id])
+    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
 
 class SystemHealthMetrics(Base):
@@ -203,7 +203,7 @@ class StaffStatusNotification(Base):
     acknowledged_by = Column(JSON, nullable=True)  # List of staff user IDs who acknowledged
 
     # Relationships
-    issue = relationship("SystemStatusLog", foreign_keys=[issue_id])
+    # DISABLED: issue = relationship("SystemStatusLog", foreign_keys=[issue_id])
 
 
 class PaperBackupProcedure(Base):
@@ -240,7 +240,7 @@ class PaperBackupProcedure(Base):
     # Version control
     version = Column(Integer, default=1)
     # Relationships
-    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
 
 
 class OfflineModeSession(Base):
@@ -272,8 +272,8 @@ class OfflineModeSession(Base):
     sync_errors = Column(JSON, nullable=True)
 
     # Relationships
-    started_by = relationship("User", foreign_keys=[started_by_id])
-    trigger_issue = relationship("SystemStatusLog", foreign_keys=[trigger_issue_id])
+    # DISABLED: started_by = relationship("User", foreign_keys=[started_by_id])
+    # DISABLED: trigger_issue = relationship("SystemStatusLog", foreign_keys=[trigger_issue_id])
 
 
 class AutoSaveEntry(Base):
@@ -302,4 +302,4 @@ class AutoSaveEntry(Base):
     expired = Column(Boolean, default=False)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])

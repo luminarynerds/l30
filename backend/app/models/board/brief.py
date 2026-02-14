@@ -45,5 +45,5 @@ class BoardMeetingBrief(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    meeting = relationship("BoardMeeting", backref="brief")
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: meeting = relationship("BoardMeeting", backref="brief")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])

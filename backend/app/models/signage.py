@@ -159,21 +159,21 @@ class SignageDisplay(Base):
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    content_items = relationship(
+    # DISABLED: content_items = relationship(
         "SignageContent",
         secondary=signage_content_display,
         back_populates="displays",
     )
-    schedules = relationship(
+    # DISABLED: schedules = relationship(
         "SignageSchedule", back_populates="display", cascade="all, delete-orphan"
     )
-    analytics = relationship(
+    # DISABLED: analytics = relationship(
         "SignageAnalytics", back_populates="display", cascade="all, delete-orphan"
     )
-    emergency_message = relationship(
+    # DISABLED: emergency_message = relationship(
         "SignageEmergencyMessage", back_populates="display", uselist=False
     )
-    created_by = relationship("User", foreign_keys=[created_by_user_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_user_id])
 
 
 class SignageTemplate(Base):
@@ -206,8 +206,8 @@ class SignageTemplate(Base):
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_user_id])
-    content_items = relationship(
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_user_id])
+    # DISABLED: content_items = relationship(
         "SignageContent", back_populates="template", cascade="all, delete-orphan"
     )
 
@@ -260,18 +260,18 @@ class SignageContent(Base):
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    displays = relationship(
+    # DISABLED: displays = relationship(
         "SignageDisplay",
         secondary=signage_content_display,
         back_populates="content_items",
     )
-    schedules = relationship(
+    # DISABLED: schedules = relationship(
         "SignageSchedule", back_populates="content", cascade="all, delete-orphan"
     )
-    template = relationship("SignageTemplate", back_populates="content_items")
-    created_by = relationship("User", foreign_keys=[created_by_user_id])
-    reviewed_by = relationship("User", foreign_keys=[reviewed_by_user_id])
-    analytics = relationship(
+    # DISABLED: template = relationship("SignageTemplate", back_populates="content_items")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_user_id])
+    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_user_id])
+    # DISABLED: analytics = relationship(
         "SignageAnalytics", back_populates="content", cascade="all, delete-orphan"
     )
 
@@ -319,9 +319,9 @@ class SignageSchedule(Base):
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    display = relationship("SignageDisplay", back_populates="schedules")
-    content = relationship("SignageContent", back_populates="schedules")
-    created_by = relationship("User", foreign_keys=[created_by_user_id])
+    # DISABLED: display = relationship("SignageDisplay", back_populates="schedules")
+    # DISABLED: content = relationship("SignageContent", back_populates="schedules")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_user_id])
 
 
 class SignageEmergencyMessage(Base):
@@ -360,8 +360,8 @@ class SignageEmergencyMessage(Base):
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    display = relationship("SignageDisplay", back_populates="emergency_message")
-    created_by = relationship("User", foreign_keys=[created_by_user_id])
+    # DISABLED: display = relationship("SignageDisplay", back_populates="emergency_message")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_user_id])
 
 
 class SignageAnalytics(Base):
@@ -391,8 +391,8 @@ class SignageAnalytics(Base):
     date = Column(String(10), index=True)  # YYYY-MM-DD for aggregation, server_default=func.now())
 
     # Relationships
-    display = relationship("SignageDisplay", back_populates="analytics")
-    content = relationship("SignageContent", back_populates="analytics")
+    # DISABLED: display = relationship("SignageDisplay", back_populates="analytics")
+    # DISABLED: content = relationship("SignageContent", back_populates="analytics")
 
 
 class SignageEventPromotion(Base):
@@ -428,8 +428,8 @@ class SignageEventPromotion(Base):
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_user_id])
-    template = relationship("SignageTemplate", foreign_keys=[display_template_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_user_id])
+    # DISABLED: template = relationship("SignageTemplate", foreign_keys=[display_template_id])
 
 
 class SignageBranchContent(Base):
@@ -461,7 +461,7 @@ class SignageBranchContent(Base):
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_user_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_user_id])
 
 
 class SignageWayfinderNode(Base):
@@ -498,4 +498,4 @@ class SignageWayfinderNode(Base):
     created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_user_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_user_id])
