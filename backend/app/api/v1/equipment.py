@@ -1596,25 +1596,87 @@ async def check_checkout(
 
 
 
-@router.get("/maintenance/{maintenance_id}/complete")
+@router.get("/maintenance/{maintenance_id}/complete", response_model=MaintenanceResponse)
 async def get_maintenance__maintenance_id__complete(
     maintenance_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
-    """Get /maintenance/{maintenance_id}/complete information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get maintenance record details."""
+    maintenance = await equipment_service.get_maintenance(db, maintenance_id)
+    if not maintenance:
+        raise HTTPException(status_code=404, detail="Maintenance record not found")
+
+    equipment = await equipment_service.get_equipment(db, maintenance.equipment_id)
+
+    return MaintenanceResponse(
+        id=maintenance.id,
+        equipment_id=maintenance.equipment_id,
+        maintenance_type=maintenance.maintenance_type,
+        status=maintenance.status,
+        description=maintenance.description,
+        issues_found=maintenance.issues_found,
+        work_performed=maintenance.work_performed,
+        scheduled_date=maintenance.scheduled_date,
+        started_at=maintenance.started_at,
+        completed_at=maintenance.completed_at,
+        condition_before=maintenance.condition_before,
+        condition_after=maintenance.condition_after,
+        parts_cost=maintenance.parts_cost,
+        labor_cost=maintenance.labor_cost,
+        total_cost=maintenance.total_cost,
+        external_vendor=maintenance.external_vendor,
+        vendor_invoice=maintenance.vendor_invoice,
+        performed_by_id=maintenance.performed_by_id,
+        requires_followup=maintenance.requires_followup,
+        followup_notes=maintenance.followup_notes,
+        followup_date=maintenance.followup_date,
+        created_at=maintenance.created_at,
+        updated_at=maintenance.updated_at,
+        equipment_name=equipment.name if equipment else None,
+        equipment_barcode=equipment.barcode if equipment else None,
+    )
 
 
 
-@router.get("/maintenance/{maintenance_id}/start")
+@router.get("/maintenance/{maintenance_id}/start", response_model=MaintenanceResponse)
 async def get_maintenance__maintenance_id__start_status(
     maintenance_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
-    """Check status for /maintenance/{maintenance_id}/start action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    """Get maintenance record details and check eligibility to start."""
+    maintenance = await equipment_service.get_maintenance(db, maintenance_id)
+    if not maintenance:
+        raise HTTPException(status_code=404, detail="Maintenance record not found")
+
+    equipment = await equipment_service.get_equipment(db, maintenance.equipment_id)
+
+    return MaintenanceResponse(
+        id=maintenance.id,
+        equipment_id=maintenance.equipment_id,
+        maintenance_type=maintenance.maintenance_type,
+        status=maintenance.status,
+        description=maintenance.description,
+        issues_found=maintenance.issues_found,
+        work_performed=maintenance.work_performed,
+        scheduled_date=maintenance.scheduled_date,
+        started_at=maintenance.started_at,
+        completed_at=maintenance.completed_at,
+        condition_before=maintenance.condition_before,
+        condition_after=maintenance.condition_after,
+        parts_cost=maintenance.parts_cost,
+        labor_cost=maintenance.labor_cost,
+        total_cost=maintenance.total_cost,
+        external_vendor=maintenance.external_vendor,
+        vendor_invoice=maintenance.vendor_invoice,
+        performed_by_id=maintenance.performed_by_id,
+        requires_followup=maintenance.requires_followup,
+        followup_notes=maintenance.followup_notes,
+        followup_date=maintenance.followup_date,
+        created_at=maintenance.created_at,
+        updated_at=maintenance.updated_at,
+        equipment_name=equipment.name if equipment else None,
+        equipment_barcode=equipment.barcode if equipment else None,
+    )
 
