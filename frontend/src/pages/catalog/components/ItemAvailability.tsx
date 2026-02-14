@@ -116,34 +116,6 @@ export function ItemAvailability({
           </li>
         </ol>
       </div>
-
-      {/* Availability table */}
-      <div className="mb-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-          Availability
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm text-left">
-            <caption className="sr-only">
-              Availability details for this item
-            </caption>
-            <thead className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70">
-              <tr>
-                <th scope="col" className="px-3 py-2">Location</th>
-                <th scope="col" className="px-3 py-2">Status</th>
-                <th scope="col" className="px-3 py-2">Format</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-t border-lsc-border dark:border-earth-700">
-                <td className="px-3 py-2">{item.location || 'Main Library'}</td>
-                <td className="px-3 py-2">{item.status.replace('_', ' ')}</td>
-                <td className="px-3 py-2">{formatItemType(item.item_type)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </>
   )
 }

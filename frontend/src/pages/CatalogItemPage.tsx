@@ -448,6 +448,37 @@ function PlaceHoldModal({
   )
 }
 
+// Description Section Component with Show More/Less
+function DescriptionSection({ description }: { description: string }): React.ReactElement {
+  const [isExpanded, setIsExpanded] = useState(false)
+  const CHAR_LIMIT = 400
+
+  const needsTruncation = description.length > CHAR_LIMIT
+  const displayText = needsTruncation && !isExpanded
+    ? description.slice(0, CHAR_LIMIT) + '...'
+    : description
+
+  return (
+    <div className="mb-6">
+      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+        <Eye className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        Description
+      </h2>
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+        {displayText}
+      </p>
+      {needsTruncation && (
+        <button
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="mt-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline focus:outline-none focus:underline"
+        >
+          {isExpanded ? 'Show less' : 'Show more'}
+        </button>
+      )}
+    </div>
+  )
+}
+
 // Similar Items Component
 function SimilarItems({ item }: { item: CatalogItem }): React.ReactElement {
   const [preferences, setPreferences] = useState<SimilarItemsPreferences>(getSimilarItemsPreferences)
@@ -1186,6 +1217,52 @@ export default function CatalogItemPage(): React.ReactElement {
                 </p>
               )}
 
+              {/* Series context callout */}
+              {item.series_name && (
+                <div className="mb-6 p-4 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-xl">
+                  <div className="flex items-start gap-3">
+                    <BookMarked className="w-5 h-5 text-indigo-600 dark:text-indigo-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="font-medium text-indigo-900 dark:text-indigo-200 text-sm mb-1">Part of a Series</p>
+                      <Link
+                        to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
+                        className="text-indigo-700 dark:text-indigo-300 hover:underline font-medium"
+                      >
+                        {item.series_name}
+                        {item.series_number && <span className="ml-2 text-indigo-600 dark:text-indigo-400">• {item.series_number}</span>}
+                      </Link>
+                      <p className="text-xs text-indigo-700/80 dark:text-indigo-300/80 mt-1">
+                        Click to see other books in this series
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Description */}
+              {item.description && (
+                <DescriptionSection description={item.description} />
+              )}
+
+              {/* Subjects/Genres */}
+              {subjects.length > 0 && (
+                <div className="mb-6">
+                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                    Subjects
+                  </h2>
+                  <div className="flex flex-wrap gap-2">
+                    {subjects.map((subject, index) => (
+                      <Link
+                        key={index}
+                        to={`/catalog?q=${encodeURIComponent(subject)}`}
+                        className="text-sm px-3 py-1 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-dark transition-colors"
+                      >
+                        {subject}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Real-time shelf status */}
               <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
@@ -1246,34 +1323,6 @@ export default function CatalogItemPage(): React.ReactElement {
                     <span>Ask at the Service Desk if you need help locating it</span>
                   </li>
                 </ol>
-              </div>
-
-              {/* Availability table */}
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                  Availability
-                </h2>
-                <div className="overflow-x-auto">
-                  <table className="min-w-full text-sm text-left">
-                    <caption className="sr-only">
-                      Availability details for this item
-                    </caption>
-                    <thead className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70">
-                      <tr>
-                        <th scope="col" className="px-3 py-2">Location</th>
-                        <th scope="col" className="px-3 py-2">Status</th>
-                        <th scope="col" className="px-3 py-2">Format</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="border-t border-lsc-border dark:border-earth-700">
-                        <td className="px-3 py-2">{item.location || 'Main Library'}</td>
-                        <td className="px-3 py-2">{statusConfig.label}</td>
-                        <td className="px-3 py-2">{formatItemType(item.item_type)}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
               </div>
 
               {/* Action buttons */}
@@ -1475,39 +1524,6 @@ export default function CatalogItemPage(): React.ReactElement {
                   </div>
                 )}
               </div>
-
-              {/* Description */}
-              {item.description && (
-                <div className="mb-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-                    <Eye className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-                    Description
-                  </h2>
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              )}
-
-              {/* Subjects/Genres */}
-              {subjects.length > 0 && (
-                <div className="mb-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                    Subjects
-                  </h2>
-                  <div className="flex flex-wrap gap-2">
-                    {subjects.map((subject, index) => (
-                      <Link
-                        key={index}
-                        to={`/catalog?q=${encodeURIComponent(subject)}`}
-                        className="text-sm px-3 py-1 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-dark transition-colors"
-                      >
-                        {subject}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -1701,18 +1717,48 @@ export default function CatalogItemPage(): React.ReactElement {
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Similar available now
           </h2>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {similarAvailableNow.map((candidate: CatalogItem) => (
               <Link
                 key={candidate.id}
                 to={`/catalog/${candidate.id}`}
-                className="p-3 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors"
+                className="flex gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange hover:shadow-md transition-all"
               >
-                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream line-clamp-2">{candidate.title}</p>
-                {candidate.author && (
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{candidate.author}</p>
-                )}
-                <p className="text-xs text-green-700 dark:text-green-300 mt-2">Available now</p>
+                {/* Cover image or icon */}
+                <div className="flex-shrink-0 w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center overflow-hidden">
+                  {candidate.cover_url ? (
+                    <img
+                      src={candidate.cover_url}
+                      alt={`${candidate.title} cover`}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-lsc-orange scale-[0.5]">
+                      {getItemIcon(candidate.item_type)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start gap-2 mb-1">
+                    <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded-full font-medium flex-shrink-0">
+                      {formatItemType(candidate.item_type)}
+                    </span>
+                  </div>
+                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream line-clamp-2 mb-1">
+                    {candidate.title}
+                  </p>
+                  {candidate.author && (
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate mb-2">
+                      {candidate.author}
+                    </p>
+                  )}
+                  <p className="text-xs font-medium text-green-700 dark:text-green-300 flex items-center gap-1">
+                    <Check className="w-3 h-3" aria-hidden="true" />
+                    Available now
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
