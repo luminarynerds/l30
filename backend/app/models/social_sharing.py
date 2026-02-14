@@ -61,7 +61,7 @@ class ShareEvent(Base):
     referrer = Column(String(500), nullable=True)  # Where the share originated, server_default=func.now(), index=True)
 
     # Relationships
-    user = relationship("User", backref="share_events")
+    # DISABLED: user = relationship("User", backref="share_events")
 
 
 class ShareStatistics(Base):

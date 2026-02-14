@@ -54,9 +54,9 @@ class MeetingActionItem(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    meeting = relationship("BoardMeeting", foreign_keys=[meeting_id], back_populates="action_items")
-    agenda_item = relationship("AgendaItem")
-    assigned_to = relationship("User", foreign_keys=[assigned_to_id])
-    assigned_by = relationship("User", foreign_keys=[assigned_by_id])
-    board_update_meeting = relationship("BoardMeeting", foreign_keys=[board_update_meeting_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: meeting = relationship("BoardMeeting", foreign_keys=[meeting_id], back_populates="action_items")
+    # DISABLED: agenda_item = relationship("AgendaItem")
+    # DISABLED: assigned_to = relationship("User", foreign_keys=[assigned_to_id])
+    # DISABLED: assigned_by = relationship("User", foreign_keys=[assigned_by_id])
+    # DISABLED: board_update_meeting = relationship("BoardMeeting", foreign_keys=[board_update_meeting_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])

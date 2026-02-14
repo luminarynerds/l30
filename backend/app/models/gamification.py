@@ -46,7 +46,7 @@ class Achievement(Base):
     )  # course, exploration, streak, lab, secret, server_default=func.now())
 
     # Relationships
-    user_achievements = relationship(
+    # DISABLED: user_achievements = relationship(
         "UserAchievement", back_populates="achievement", cascade="all, delete-orphan"
     )
 
@@ -67,7 +67,7 @@ class UserAchievement(Base):
     earned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    achievement = relationship("Achievement", back_populates="user_achievements")
+    # DISABLED: achievement = relationship("Achievement", back_populates="user_achievements")
 
 
 class UserStats(Base):
@@ -103,7 +103,7 @@ class LearningLab(Base):
     sort_order = Column(Integer, default=0)
 
     # Relationships
-    completions = relationship(
+    # DISABLED: completions = relationship(
         "LabCompletion", back_populates="lab", cascade="all, delete-orphan"
     )
 
@@ -123,4 +123,4 @@ class LabCompletion(Base):
     results = Column(JSONB)  # store user's experiment results
 
     # Relationships
-    lab = relationship("LearningLab", back_populates="completions")
+    # DISABLED: lab = relationship("LearningLab", back_populates="completions")

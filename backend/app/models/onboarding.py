@@ -151,9 +151,9 @@ class StaffOnboarding(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="onboarding_profile")
-    manager = relationship("User", foreign_keys=[manager_id], backref="staff_managed")
-    buddy_mentor = relationship("User", foreign_keys=[buddy_mentor_id], backref="mentees_onboarding")
+    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="onboarding_profile")
+    # DISABLED: manager = relationship("User", foreign_keys=[manager_id], backref="staff_managed")
+    # DISABLED: buddy_mentor = relationship("User", foreign_keys=[buddy_mentor_id], backref="mentees_onboarding")
 
     __table_args__ = (
         Index("ix_onboarding_status", "status"),
@@ -202,9 +202,9 @@ class PreArrivalChecklistItem(Base):
     evidence_url = Column(String(500), nullable=True)  # Link to photo or documentation, server_default=func.now())
 
     # Relationships
-    onboarding = relationship("StaffOnboarding", backref="pre_arrival_checklist")
-    assigned_to = relationship("User", foreign_keys=[assigned_to_id], backref="pre_arrival_assignments")
-    completed_by = relationship("User", foreign_keys=[completed_by_id])
+    # DISABLED: onboarding = relationship("StaffOnboarding", backref="pre_arrival_checklist")
+    # DISABLED: assigned_to = relationship("User", foreign_keys=[assigned_to_id], backref="pre_arrival_assignments")
+    # DISABLED: completed_by = relationship("User", foreign_keys=[completed_by_id])
 
     __table_args__ = (
         Index("ix_pre_arrival_status", "status"),
@@ -249,8 +249,8 @@ class OrientationSchedule(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    onboarding = relationship("StaffOnboarding", backref="orientation_schedule")
-    facilitator = relationship("User", foreign_keys=[facilitator_id], backref="orientations_facilitated")
+    # DISABLED: onboarding = relationship("StaffOnboarding", backref="orientation_schedule")
+    # DISABLED: facilitator = relationship("User", foreign_keys=[facilitator_id], backref="orientations_facilitated")
 
 
 # ============================================================================
@@ -321,9 +321,9 @@ class TrainingModuleAssignment(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    onboarding = relationship("StaffOnboarding", backref="training_assignments")
-    training_module = relationship("TrainingModule")
-    verified_by = relationship("User", foreign_keys=[verified_by_id])
+    # DISABLED: onboarding = relationship("StaffOnboarding", backref="training_assignments")
+    # DISABLED: training_module = relationship("TrainingModule")
+    # DISABLED: verified_by = relationship("User", foreign_keys=[verified_by_id])
 
     __table_args__ = (
         UniqueConstraint("onboarding_id", "training_module_id", name="uq_onboarding_training"),
@@ -386,9 +386,9 @@ class PolicyAcknowledgment(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    onboarding = relationship("StaffOnboarding", backref="policy_acknowledgments")
-    policy = relationship("Policy")
-    acknowledged_by = relationship("User", foreign_keys=[acknowledged_by_id])
+    # DISABLED: onboarding = relationship("StaffOnboarding", backref="policy_acknowledgments")
+    # DISABLED: policy = relationship("Policy")
+    # DISABLED: acknowledged_by = relationship("User", foreign_keys=[acknowledged_by_id])
 
     __table_args__ = (
         UniqueConstraint("onboarding_id", "policy_id", name="uq_onboarding_policy"),
@@ -460,11 +460,11 @@ class SystemAccessProvisioning(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    onboarding = relationship("StaffOnboarding", backref="system_access_provisioning")
-    system_access = relationship("SystemAccess")
-    requested_by = relationship("User", foreign_keys=[requested_by_id])
-    provisioned_by = relationship("User", foreign_keys=[provisioned_by_id])
-    revoked_by = relationship("User", foreign_keys=[revoked_by_id])
+    # DISABLED: onboarding = relationship("StaffOnboarding", backref="system_access_provisioning")
+    # DISABLED: system_access = relationship("SystemAccess")
+    # DISABLED: requested_by = relationship("User", foreign_keys=[requested_by_id])
+    # DISABLED: provisioned_by = relationship("User", foreign_keys=[provisioned_by_id])
+    # DISABLED: revoked_by = relationship("User", foreign_keys=[revoked_by_id])
 
     __table_args__ = (
         UniqueConstraint("onboarding_id", "system_access_id", name="uq_onboarding_system"),
@@ -516,8 +516,8 @@ class CheckInMeeting(Base):
     next_steps = Column(Text, nullable=True)
 
     # Relationships
-    onboarding = relationship("StaffOnboarding", backref="check_in_meetings")
-    scheduled_with = relationship("User", foreign_keys=[scheduled_with_id])
+    # DISABLED: onboarding = relationship("StaffOnboarding", backref="check_in_meetings")
+    # DISABLED: scheduled_with = relationship("User", foreign_keys=[scheduled_with_id])
 
     __table_args__ = (
         Index("ix_checkin_period", "period"),
@@ -560,9 +560,9 @@ class IntroductionAnnouncement(Base):
     )
 
     # Relationships
-    onboarding = relationship("StaffOnboarding", backref="introduction_announcements")
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    published_by = relationship("User", foreign_keys=[published_by_id])
+    # DISABLED: onboarding = relationship("StaffOnboarding", backref="introduction_announcements")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: published_by = relationship("User", foreign_keys=[published_by_id])
 
     __table_args__ = (
         Index("ix_announcement_date", "scheduled_date"),
@@ -601,8 +601,8 @@ class OnboardingFeedback(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    onboarding = relationship("StaffOnboarding", backref="feedback")
-    provided_by = relationship("User", foreign_keys=[provided_by_id])
+    # DISABLED: onboarding = relationship("StaffOnboarding", backref="feedback")
+    # DISABLED: provided_by = relationship("User", foreign_keys=[provided_by_id])
 
     __table_args__ = (
         Index("ix_feedback_type", "feedback_type"),

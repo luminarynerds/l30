@@ -201,9 +201,9 @@ class SharedEvent(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    organizing_partner = relationship("OutreachPartner")
-    lead_organizer = relationship("User", foreign_keys=[lead_organizer_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: organizing_partner = relationship("OutreachPartner")
+    # DISABLED: lead_organizer = relationship("User", foreign_keys=[lead_organizer_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
 
     __table_args__ = (
         Index("ix_shared_events_date", "event_date"),
@@ -280,14 +280,14 @@ class ResourceSharingRequest(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    requesting_partner = relationship(
+    # DISABLED: requesting_partner = relationship(
         "OutreachPartner", foreign_keys=[requesting_partner_id]
     )
-    providing_partner = relationship(
+    # DISABLED: providing_partner = relationship(
         "OutreachPartner", foreign_keys=[providing_partner_id]
     )
-    requester_user = relationship("User", foreign_keys=[requester_user_id])
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: requester_user = relationship("User", foreign_keys=[requester_user_id])
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
         Index("ix_resource_requests_requesting_partner", "requesting_partner_id"),
@@ -353,10 +353,10 @@ class CoSponsoredProgram(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    lead_partner = relationship("OutreachPartner", foreign_keys=[lead_partner_id])
-    program_manager = relationship("User", foreign_keys=[program_manager_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    sessions = relationship(
+    # DISABLED: lead_partner = relationship("OutreachPartner", foreign_keys=[lead_partner_id])
+    # DISABLED: program_manager = relationship("User", foreign_keys=[program_manager_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: sessions = relationship(
         "ProgramSession", back_populates="program",
         cascade="all, delete-orphan"
     )
@@ -404,8 +404,8 @@ class ProgramSession(Base):
     outcomes = Column(Text)
 
     # Relationships
-    program = relationship("CoSponsoredProgram", back_populates="sessions")
-    lead_facilitator = relationship("User", foreign_keys=[lead_facilitator_id])
+    # DISABLED: program = relationship("CoSponsoredProgram", back_populates="sessions")
+    # DISABLED: lead_facilitator = relationship("User", foreign_keys=[lead_facilitator_id])
 
     __table_args__ = (
         Index("ix_program_sessions_program_date", "program_id", "session_date"),
@@ -463,7 +463,7 @@ class PartnerContactDirectory(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    partner = relationship("OutreachPartner")
+    # DISABLED: partner = relationship("OutreachPartner")
 
     __table_args__ = (
         Index("ix_partner_directory_partner_name", "partner_id", "last_name", "first_name"),
@@ -527,8 +527,8 @@ class PartnershipMeeting(Base):
     recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    partner = relationship("OutreachPartner")
-    recorded_by = relationship("User", foreign_keys=[recorded_by_id])
+    # DISABLED: partner = relationship("OutreachPartner")
+    # DISABLED: recorded_by = relationship("User", foreign_keys=[recorded_by_id])
 
     __table_args__ = (
         Index("ix_partnership_meetings_partner_date", "partner_id", "meeting_date"),
@@ -594,10 +594,10 @@ class PartnershipAgreement(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    partner = relationship("OutreachPartner")
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
-    amendments = relationship(
+    # DISABLED: partner = relationship("OutreachPartner")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: amendments = relationship(
         "AgreementAmendment", back_populates="agreement",
         cascade="all, delete-orphan"
     )
@@ -636,8 +636,8 @@ class AgreementAmendment(Base):
     approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    agreement = relationship("PartnershipAgreement", back_populates="amendments")
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: agreement = relationship("PartnershipAgreement", back_populates="amendments")
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
 
 
 # ============================================================================
@@ -698,8 +698,8 @@ class JointGrantOpportunity(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    grant_lead = relationship("User", foreign_keys=[grant_lead_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: grant_lead = relationship("User", foreign_keys=[grant_lead_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
 
     __table_args__ = (
         Index("ix_joint_grant_opportunities_status", "status"),
@@ -757,10 +757,10 @@ class PartnerImpactReport(Base):
     reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    partner = relationship("OutreachPartner")
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
-    metrics = relationship(
+    # DISABLED: partner = relationship("OutreachPartner")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    # DISABLED: metrics = relationship(
         "ImpactMetric", back_populates="report",
         cascade="all, delete-orphan"
     )
@@ -803,7 +803,7 @@ class ImpactMetric(Base):
     data_source = Column(String(200))
 
     # Relationships
-    report = relationship("PartnerImpactReport", back_populates="metrics")
+    # DISABLED: report = relationship("PartnerImpactReport", back_populates="metrics")
 
 
 # ============================================================================
@@ -860,9 +860,9 @@ class PartnerRecognition(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    partner = relationship("OutreachPartner")
-    presented_by_user = relationship("User", foreign_keys=[presented_by_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: partner = relationship("OutreachPartner")
+    # DISABLED: presented_by_user = relationship("User", foreign_keys=[presented_by_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
 
     __table_args__ = (
         Index("ix_partner_recognition_partner", "partner_id"),
@@ -912,9 +912,9 @@ class ThankYouMessage(Base):
     follow_up_date = Column(Date)
 
     # Relationships
-    partner = relationship("OutreachPartner")
-    contact = relationship("PartnerContactDirectory")
-    sent_by = relationship("User", foreign_keys=[sent_by_id])
+    # DISABLED: partner = relationship("OutreachPartner")
+    # DISABLED: contact = relationship("PartnerContactDirectory")
+    # DISABLED: sent_by = relationship("User", foreign_keys=[sent_by_id])
 
     __table_args__ = (
         Index("ix_thank_you_messages_partner", "partner_id"),

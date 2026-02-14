@@ -21,8 +21,8 @@ class StaffPicksList(Base, TimestampMixin):
     display_order = Column(Integer, default=0, nullable=False)
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    items = relationship(
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: items = relationship(
         "StaffPicksItem",
         back_populates="staff_picks_list",
         cascade="all, delete-orphan",
@@ -43,9 +43,9 @@ class StaffPicksItem(Base):
     added_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    staff_picks_list = relationship("StaffPicksList", back_populates="items")
-    catalog_item = relationship("CatalogItem")
-    added_by = relationship("User", foreign_keys=[added_by_id])
+    # DISABLED: staff_picks_list = relationship("StaffPicksList", back_populates="items")
+    # DISABLED: catalog_item = relationship("CatalogItem")
+    # DISABLED: added_by = relationship("User", foreign_keys=[added_by_id])
 
     __table_args__ = (
         UniqueConstraint("list_id", "catalog_item_id", name="uq_staff_picks_item"),

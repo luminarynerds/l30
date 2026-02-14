@@ -122,12 +122,12 @@ class FoundItem(Base):
     storage_moved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    found_by = relationship("User", foreign_keys=[found_by_id])
-    logged_by = relationship("User", foreign_keys=[logged_by_id])
-    storage_location = relationship("FoundItemStorageLocation", back_populates="items")
-    photos = relationship("FoundItemPhoto", back_populates="found_item", cascade="all, delete-orphan")
-    matches = relationship("FoundItemMatch", back_populates="found_item", cascade="all, delete-orphan")
-    claim = relationship(
+    # DISABLED: found_by = relationship("User", foreign_keys=[found_by_id])
+    # DISABLED: logged_by = relationship("User", foreign_keys=[logged_by_id])
+    # DISABLED: storage_location = relationship("FoundItemStorageLocation", back_populates="items")
+    # DISABLED: photos = relationship("FoundItemPhoto", back_populates="found_item", cascade="all, delete-orphan")
+    # DISABLED: matches = relationship("FoundItemMatch", back_populates="found_item", cascade="all, delete-orphan")
+    # DISABLED: claim = relationship(
         "FoundItemClaimVerification",
         back_populates="found_item",
         uselist=False,
@@ -176,8 +176,8 @@ class FoundItemPhoto(Base):
     uploaded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    found_item = relationship("FoundItem", back_populates="photos")
-    uploaded_by = relationship("User", foreign_keys=[uploaded_by_id])
+    # DISABLED: found_item = relationship("FoundItem", back_populates="photos")
+    # DISABLED: uploaded_by = relationship("User", foreign_keys=[uploaded_by_id])
 
     __table_args__ = (
         Index("ix_found_item_photos_found_item", "found_item_id"),
@@ -216,7 +216,7 @@ class FoundItemStorageLocation(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    items = relationship("FoundItem", back_populates="storage_location")
+    # DISABLED: items = relationship("FoundItem", back_populates="storage_location")
 
     __table_args__ = (
         Index("ix_storage_locations_code", "location_code"),
@@ -276,9 +276,9 @@ class FoundItemMatch(Base):
     confirmed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    found_item = relationship("FoundItem", back_populates="matches")
-    lost_item_record = relationship("LostItemRecord")
-    confirmed_by = relationship("User", foreign_keys=[confirmed_by_id])
+    # DISABLED: found_item = relationship("FoundItem", back_populates="matches")
+    # DISABLED: lost_item_record = relationship("LostItemRecord")
+    # DISABLED: confirmed_by = relationship("User", foreign_keys=[confirmed_by_id])
 
     __table_args__ = (
         Index("ix_found_item_matches_found_item", "found_item_id"),
@@ -348,10 +348,10 @@ class FoundItemClaimVerification(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    found_item = relationship("FoundItem", back_populates="claim")
-    patron = relationship("User", foreign_keys=[patron_id])
-    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
-    picked_up_by = relationship("User", foreign_keys=[picked_up_by_id])
+    # DISABLED: found_item = relationship("FoundItem", back_populates="claim")
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
+    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    # DISABLED: picked_up_by = relationship("User", foreign_keys=[picked_up_by_id])
 
     __table_args__ = (
         Index("ix_claim_verifications_found_item", "found_item_id"),

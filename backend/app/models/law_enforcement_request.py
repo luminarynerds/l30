@@ -195,18 +195,18 @@ class LawEnforcementRequest(Base):
     )
 
     # Relationships
-    patron = relationship("User", foreign_keys=[patron_id], backref="law_enforcement_requests")
-    legal_reviewer = relationship("User", foreign_keys=[legal_reviewer_id])
-    responding_staff = relationship("User", foreign_keys=[responding_staff_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="law_enforcement_requests")
+    # DISABLED: legal_reviewer = relationship("User", foreign_keys=[legal_reviewer_id])
+    # DISABLED: responding_staff = relationship("User", foreign_keys=[responding_staff_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
 
-    audit_logs = relationship(
+    # DISABLED: audit_logs = relationship(
         "LawEnforcementAuditLog",
         back_populates="request",
         cascade="all, delete-orphan",
         order_by="LawEnforcementAuditLog.created_at"
     )
-    checklist_items = relationship(
+    # DISABLED: checklist_items = relationship(
         "LawEnforcementChecklist",
         back_populates="request",
         cascade="all, delete-orphan"
@@ -272,8 +272,8 @@ class LawEnforcementAuditLog(Base):
     )
 
     # Relationships
-    request = relationship("LawEnforcementRequest", back_populates="audit_logs")
-    performed_by = relationship("User", foreign_keys=[performed_by_id])
+    # DISABLED: request = relationship("LawEnforcementRequest", back_populates="audit_logs")
+    # DISABLED: performed_by = relationship("User", foreign_keys=[performed_by_id])
 
     __table_args__ = (
         Index('ix_le_audit_request_action', 'request_id', 'action'),
@@ -328,8 +328,8 @@ class LawEnforcementChecklist(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    request = relationship("LawEnforcementRequest", back_populates="checklist_items")
-    completed_by = relationship("User", foreign_keys=[completed_by_id])
+    # DISABLED: request = relationship("LawEnforcementRequest", back_populates="checklist_items")
+    # DISABLED: completed_by = relationship("User", foreign_keys=[completed_by_id])
 
     __table_args__ = (
         UniqueConstraint('request_id', 'item_type', name='uq_le_checklist_request_item'),
@@ -381,7 +381,7 @@ class LawEnforcementResponseTemplate(Base):
     )
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
 
     def __repr__(self) -> str:
         return f"<LawEnforcementResponseTemplate(id={self.id}, name={self.name})>"

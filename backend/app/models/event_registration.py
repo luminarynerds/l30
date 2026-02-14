@@ -30,4 +30,4 @@ class EventRegistration(Base):
 
     # Timestamps, server_default=func.now())
 
-    event = relationship("Event", backref="registrations")
+    # DISABLED: event = relationship("Event", backref="registrations")

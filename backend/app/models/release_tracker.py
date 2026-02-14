@@ -66,10 +66,10 @@ class TrackerAuthor(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    books = relationship(
+    # DISABLED: books = relationship(
         "TrackerBook", back_populates="author", cascade="all, delete-orphan"
     )
-    followers = relationship(
+    # DISABLED: followers = relationship(
         "UserFollow", back_populates="author", cascade="all, delete-orphan"
     )
 
@@ -140,7 +140,7 @@ class TrackerBook(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    author = relationship("TrackerAuthor", back_populates="books")
+    # DISABLED: author = relationship("TrackerAuthor", back_populates="books")
 
     @property
     def author_name(self) -> str | None:
@@ -182,8 +182,8 @@ class UserFollow(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    user = relationship("User")
-    author = relationship("TrackerAuthor", back_populates="followers")
+    # DISABLED: user = relationship("User")
+    # DISABLED: author = relationship("TrackerAuthor", back_populates="followers")
 
     __table_args__ = (
         UniqueConstraint("user_id", "author_id", name="uq_user_author_follow"),

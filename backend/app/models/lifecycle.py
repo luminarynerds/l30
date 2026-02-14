@@ -111,10 +111,10 @@ class ItemLifecycleEvent(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    item_copy = relationship("ItemCopy")
-    performed_by = relationship("User")
-    related_checkout = relationship("Checkout")
-    related_purchase_order = relationship("PurchaseOrder")
+    # DISABLED: item_copy = relationship("ItemCopy")
+    # DISABLED: performed_by = relationship("User")
+    # DISABLED: related_checkout = relationship("Checkout")
+    # DISABLED: related_purchase_order = relationship("PurchaseOrder")
     # Commented out until weeding and audit models are fixed
     # related_audit = relationship("InventoryAudit")
     # related_weeding = relationship("WeedingCandidate")

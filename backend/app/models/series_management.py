@@ -134,8 +134,8 @@ class SeriesReadingOrder(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    work = relationship("BibframeWork")
-    subseries = relationship("SeriesReadingOrder", remote_side=[id])
+    # DISABLED: work = relationship("BibframeWork")
+    # DISABLED: subseries = relationship("SeriesReadingOrder", remote_side=[id])
 
     __table_args__ = (
         UniqueConstraint("series_title", "sequence_number", name="uq_series_sequence"),
@@ -190,8 +190,8 @@ class PatronReadingHistory(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    user = relationship("User")
-    work = relationship("BibframeWork")
+    # DISABLED: user = relationship("User")
+    # DISABLED: work = relationship("BibframeWork")
 
     __table_args__ = (
         UniqueConstraint("user_id", "bibframe_work_id", name="uq_patron_work_history"),
@@ -246,7 +246,7 @@ class SeriesCompletion(Base):
     completed_date = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    user = relationship("User")
+    # DISABLED: user = relationship("User")
 
     __table_args__ = (
         UniqueConstraint("user_id", "series_title", name="uq_patron_series_completion"),
@@ -306,8 +306,8 @@ class SeriesWaitlist(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    user = relationship("User")
-    fulfilled_by_work = relationship("BibframeWork")
+    # DISABLED: user = relationship("User")
+    # DISABLED: fulfilled_by_work = relationship("BibframeWork")
 
     __table_args__ = (
         Index("ix_series_waitlist_user_status", "user_id", "status"),
@@ -366,8 +366,8 @@ class SeriesRecommendation(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    user = relationship("User")
-    first_book = relationship("BibframeWork")
+    # DISABLED: user = relationship("User")
+    # DISABLED: first_book = relationship("BibframeWork")
 
     __table_args__ = (
         Index("ix_recommendations_user_created", "user_id", "created_at"),
@@ -421,8 +421,8 @@ class SeriesNotificationRule(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
 
     __table_args__ = (
         UniqueConstraint("user_id", "series_title", "trigger_type", name="uq_notification_rule"),

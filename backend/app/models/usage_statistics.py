@@ -129,7 +129,7 @@ class CirculationStatistics(Base):
     notes = Column(Text)
 
     # Relationships
-    generated_by = relationship("User", foreign_keys=[generated_by_id])
+    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
 
     __table_args__ = (
         Index("ix_circulation_statistics_period", "period_start", "period_end"),
@@ -190,7 +190,7 @@ class CollectionStatistics(Base):
     notes = Column(Text)
 
     # Relationships
-    generated_by = relationship("User", foreign_keys=[generated_by_id])
+    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
 
     __table_args__ = (
         Index("ix_collection_statistics_date_branch", "snapshot_date", "branch_location"),
@@ -243,7 +243,7 @@ class PatronStatistics(Base):
     notes = Column(Text)
 
     # Relationships
-    generated_by = relationship("User", foreign_keys=[generated_by_id])
+    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
 
     __table_args__ = (
         Index("ix_patron_statistics_period", "period_start", "period_end"),
@@ -306,7 +306,7 @@ class ProgramStatistics(Base):
     notes = Column(Text)
 
     # Relationships
-    generated_by = relationship("User", foreign_keys=[generated_by_id])
+    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
 
     __table_args__ = (
         Index("ix_program_statistics_period", "period_start", "period_end"),
@@ -359,7 +359,7 @@ class ComputerUsageStatistics(Base):
     notes = Column(Text)
 
     # Relationships
-    generated_by = relationship("User", foreign_keys=[generated_by_id])
+    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
 
     __table_args__ = (
         Index("ix_computer_usage_statistics_period", "period_start", "period_end"),
@@ -413,7 +413,7 @@ class ReferenceQuestion(Base):
     # Metadata, server_default=func.now(), nullable=False)
 
     # Relationships
-    answered_by = relationship("User", foreign_keys=[answered_by_id])
+    # DISABLED: answered_by = relationship("User", foreign_keys=[answered_by_id])
 
     __table_args__ = (
         Index("ix_reference_questions_type_method", "question_type", "contact_method"),
@@ -459,7 +459,7 @@ class ReferenceStatistics(Base):
     notes = Column(Text)
 
     # Relationships
-    generated_by = relationship("User", foreign_keys=[generated_by_id])
+    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
 
     __table_args__ = (
         Index("ix_reference_statistics_period", "period_start", "period_end"),
@@ -506,7 +506,7 @@ class VisitCount(Base):
     # Metadata, server_default=func.now(), nullable=False)
 
     # Relationships
-    recorded_by = relationship("User", foreign_keys=[recorded_by_id])
+    # DISABLED: recorded_by = relationship("User", foreign_keys=[recorded_by_id])
 
     __table_args__ = (
         Index("ix_visit_counts_date_branch", "count_date", "branch_location", unique=True),
@@ -552,7 +552,7 @@ class VisitStatistics(Base):
     notes = Column(Text)
 
     # Relationships
-    generated_by = relationship("User", foreign_keys=[generated_by_id])
+    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
 
     __table_args__ = (
         Index("ix_visit_statistics_period", "period_start", "period_end"),
@@ -594,8 +594,8 @@ class PeerComparisonLibrary(Base):
     notes = Column(Text)
 
     # Relationships
-    added_by = relationship("User", foreign_keys=[added_by_id])
-    comparison_data = relationship("PeerComparisonData", back_populates="peer_library", cascade="all, delete-orphan")
+    # DISABLED: added_by = relationship("User", foreign_keys=[added_by_id])
+    # DISABLED: comparison_data = relationship("PeerComparisonData", back_populates="peer_library", cascade="all, delete-orphan")
 
 
 class PeerComparisonData(Base):
@@ -656,8 +656,8 @@ class PeerComparisonData(Base):
     notes = Column(Text)
 
     # Relationships
-    peer_library = relationship("PeerComparisonLibrary", back_populates="comparison_data")
-    imported_by = relationship("User", foreign_keys=[imported_by_id])
+    # DISABLED: peer_library = relationship("PeerComparisonLibrary", back_populates="comparison_data")
+    # DISABLED: imported_by = relationship("User", foreign_keys=[imported_by_id])
 
     __table_args__ = (
         Index("ix_peer_comparison_data_library_year", "peer_library_id", "data_year", unique=True),
@@ -719,7 +719,7 @@ class StatisticalReport(Base):
     notes = Column(Text)
 
     # Relationships
-    generated_by = relationship("User", foreign_keys=[generated_by_id])
+    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
 
     __table_args__ = (
         Index("ix_statistical_reports_period", "period_start", "period_end"),
@@ -771,4 +771,4 @@ class UsageStatisticsSettings(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])

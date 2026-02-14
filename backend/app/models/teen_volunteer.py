@@ -196,53 +196,53 @@ class TeenVolunteer(Base):
     last_active_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="teen_volunteer")
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
-    service_hours = relationship(
+    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="teen_volunteer")
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: service_hours = relationship(
         "TeenVolunteerHourLog",
         back_populates="volunteer",
         cascade="all, delete-orphan"
     )
-    task_assignments = relationship(
+    # DISABLED: task_assignments = relationship(
         "TeenVolunteerTask",
         back_populates="volunteer",
         cascade="all, delete-orphan"
     )
-    parent_consent = relationship(
+    # DISABLED: parent_consent = relationship(
         "ParentGuardianConsent",
         back_populates="volunteer",
         uselist=False,
         cascade="all, delete-orphan"
     )
-    mentorship_mentee = relationship(
+    # DISABLED: mentorship_mentee = relationship(
         "MentorshipPairing",
         foreign_keys="MentorshipPairing.mentee_id",
         back_populates="mentee",
         cascade="all, delete-orphan"
     )
-    mentorship_mentor = relationship(
+    # DISABLED: mentorship_mentor = relationship(
         "MentorshipPairing",
         foreign_keys="MentorshipPairing.mentor_id",
         back_populates="mentor",
         cascade="all, delete-orphan"
     )
-    achievements = relationship(
+    # DISABLED: achievements = relationship(
         "TeenAchievement",
         back_populates="volunteer",
         cascade="all, delete-orphan"
     )
-    college_support = relationship(
+    # DISABLED: college_support = relationship(
         "CollegeApplicationSupport",
         back_populates="volunteer",
         uselist=False,
         cascade="all, delete-orphan"
     )
-    verification_letters = relationship(
+    # DISABLED: verification_letters = relationship(
         "SchoolVerificationLetter",
         back_populates="volunteer",
         cascade="all, delete-orphan"
     )
-    summer_reading_assignments = relationship(
+    # DISABLED: summer_reading_assignments = relationship(
         "SummerReadingHelperAssignment",
         back_populates="volunteer",
         cascade="all, delete-orphan"
@@ -305,7 +305,7 @@ class ParentGuardianConsent(Base):
     preferred_contact_method = Column(String(50), default="email")  # email, phone, mail, server_default=func.now())
 
     # Relationships
-    volunteer = relationship("TeenVolunteer", back_populates="parent_consent")
+    # DISABLED: volunteer = relationship("TeenVolunteer", back_populates="parent_consent")
 
 
 # ============================================================================
@@ -371,10 +371,10 @@ class TeenVolunteerHourLog(Base):
     staff_notes = Column(Text, nullable=True)
 
     # Relationships
-    volunteer = relationship("TeenVolunteer", back_populates="service_hours")
-    task = relationship("TeenVolunteerTask", back_populates="hour_logs")
-    verified_by = relationship("User", foreign_keys=[verified_by_id])
-    supervised_by = relationship("User", foreign_keys=[supervised_by_id])
+    # DISABLED: volunteer = relationship("TeenVolunteer", back_populates="service_hours")
+    # DISABLED: task = relationship("TeenVolunteerTask", back_populates="hour_logs")
+    # DISABLED: verified_by = relationship("User", foreign_keys=[verified_by_id])
+    # DISABLED: supervised_by = relationship("User", foreign_keys=[supervised_by_id])
     # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (
@@ -443,9 +443,9 @@ class TeenVolunteerTask(Base):
     difficulty_rating = Column(Integer, nullable=True)  # 1-5 scale from volunteer, server_default=func.now())
 
     # Relationships
-    volunteer = relationship("TeenVolunteer", back_populates="task_assignments")
-    assigned_by = relationship("User")
-    hour_logs = relationship("TeenVolunteerHourLog", back_populates="task")
+    # DISABLED: volunteer = relationship("TeenVolunteer", back_populates="task_assignments")
+    # DISABLED: assigned_by = relationship("User")
+    # DISABLED: hour_logs = relationship("TeenVolunteerHourLog", back_populates="task")
 
     __table_args__ = (
         Index("ix_teen_volunteer_tasks_status", "status", "assigned_date"),
@@ -516,10 +516,10 @@ class SchoolVerificationLetter(Base):
     special_notes = Column(Text, nullable=True)  # Achievements to highlight, etc., server_default=func.now())
 
     # Relationships
-    volunteer = relationship("TeenVolunteer", back_populates="verification_letters")
-    requested_by = relationship("User", foreign_keys=[requested_by_id])
-    picked_up_by = relationship("User", foreign_keys=[picked_up_by_id])
-    signed_by = relationship("User", foreign_keys=[signed_by_id])
+    # DISABLED: volunteer = relationship("TeenVolunteer", back_populates="verification_letters")
+    # DISABLED: requested_by = relationship("User", foreign_keys=[requested_by_id])
+    # DISABLED: picked_up_by = relationship("User", foreign_keys=[picked_up_by_id])
+    # DISABLED: signed_by = relationship("User", foreign_keys=[signed_by_id])
 
     __table_args__ = (
         Index("ix_school_verification_letters_status", "status", "request_date"),
@@ -580,17 +580,17 @@ class MentorshipPairing(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    mentor = relationship(
+    # DISABLED: mentor = relationship(
         "TeenVolunteer",
         foreign_keys=[mentor_id],
         back_populates="mentorship_mentor"
     )
-    mentee = relationship(
+    # DISABLED: mentee = relationship(
         "TeenVolunteer",
         foreign_keys=[mentee_id],
         back_populates="mentorship_mentee"
     )
-    paired_by = relationship("User")
+    # DISABLED: paired_by = relationship("User")
 
     __table_args__ = (
         Index("ix_mentorship_pairings_status", "status", "paired_date"),
@@ -651,8 +651,8 @@ class CollegeApplicationSupport(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    volunteer = relationship("TeenVolunteer", back_populates="college_support")
-    letter_writer = relationship("User", foreign_keys=[letter_of_recommendation_written_by_id])
+    # DISABLED: volunteer = relationship("TeenVolunteer", back_populates="college_support")
+    # DISABLED: letter_writer = relationship("User", foreign_keys=[letter_of_recommendation_written_by_id])
 
     __table_args__ = (
         Index("ix_college_application_support_updated", "updated_at"),
@@ -704,7 +704,7 @@ class TeenAdvisoryBoardMember(Base):
     contribution_impact = Column(Text, nullable=True)
 
     # Relationships
-    volunteer = relationship("TeenVolunteer")
+    # DISABLED: volunteer = relationship("TeenVolunteer")
 
     __table_args__ = (
         Index("ix_teen_advisory_board_members_active", "is_active", "joined_date"),
@@ -755,7 +755,7 @@ class TeenAchievement(Base):
     featured_in_newsletter = Column(Boolean, default=False)
 
     # Relationships
-    volunteer = relationship("TeenVolunteer", back_populates="achievements")
+    # DISABLED: volunteer = relationship("TeenVolunteer", back_populates="achievements")
 
     __table_args__ = (
         Index("ix_teen_achievements_volunteer_type", "volunteer_id", "achievement_type"),
@@ -810,8 +810,8 @@ class SummerReadingHelperAssignment(Base):
     completion_date = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    volunteer = relationship("TeenVolunteer", back_populates="summer_reading_assignments")
-    assigned_by = relationship("User")
+    # DISABLED: volunteer = relationship("TeenVolunteer", back_populates="summer_reading_assignments")
+    # DISABLED: assigned_by = relationship("User")
 
     __table_args__ = (
         Index("ix_summer_reading_assignments_year", "summer_year", "status"),

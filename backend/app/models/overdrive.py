@@ -108,7 +108,7 @@ class OverDriveCheckout(Base):
     synced_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    user = relationship("User", backref="overdrive_checkouts")
+    # DISABLED: user = relationship("User", backref="overdrive_checkouts")
 
     __table_args__ = (
         # Index for active checkouts per user
@@ -170,7 +170,7 @@ class OverDriveHold(Base):
     synced_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    user = relationship("User", backref="overdrive_holds")
+    # DISABLED: user = relationship("User", backref="overdrive_holds")
 
     __table_args__ = (
         # Index for active holds per user
@@ -229,7 +229,7 @@ class OverDrivePatronToken(Base):
     refreshed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    user = relationship("User", backref="overdrive_token")
+    # DISABLED: user = relationship("User", backref="overdrive_token")
 
 
 class OverDriveCirculationStat(Base):
@@ -309,7 +309,7 @@ class OverDriveCatalogLink(Base):
     synced_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    catalog_item = relationship("CatalogItem", backref="overdrive_link")
+    # DISABLED: catalog_item = relationship("CatalogItem", backref="overdrive_link")
 
     __table_args__ = (
         # Index for ISBN matching

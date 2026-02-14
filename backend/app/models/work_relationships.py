@@ -157,18 +157,18 @@ class WorkRelationship(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    source_work = relationship(
+    # DISABLED: source_work = relationship(
         "BibframeWork",
         foreign_keys=[source_work_id],
         backref="related_works_as_source"
     )
-    target_work = relationship(
+    # DISABLED: target_work = relationship(
         "BibframeWork",
         foreign_keys=[target_work_id],
         backref="related_works_as_target"
     )
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    verified_by = relationship("User", foreign_keys=[verified_by_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: verified_by = relationship("User", foreign_keys=[verified_by_id])
 
     # Indexes and constraints
     __table_args__ = (
@@ -228,7 +228,7 @@ class CrossFormatDiscovery(Base):
     last_updated = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    primary_work = relationship("BibframeWork", foreign_keys=[primary_work_id])
+    # DISABLED: primary_work = relationship("BibframeWork", foreign_keys=[primary_work_id])
 
     __table_args__ = (
         Index("ix_cross_format_discovery_series_name", "series_name"),
@@ -289,9 +289,9 @@ class FormatSuggestion(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    source_work = relationship("BibframeWork", foreign_keys=[source_work_id])
-    target_work = relationship("BibframeWork", foreign_keys=[target_work_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: source_work = relationship("BibframeWork", foreign_keys=[source_work_id])
+    # DISABLED: target_work = relationship("BibframeWork", foreign_keys=[target_work_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
 
     # Indexes and constraints
     __table_args__ = (

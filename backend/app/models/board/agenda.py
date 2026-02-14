@@ -29,6 +29,6 @@ class AgendaItem(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    meeting = relationship("BoardMeeting", back_populates="agenda_items")
-    parent_item = relationship("AgendaItem", remote_side=[id], backref="sub_items")
-    created_by = relationship("User")
+    # DISABLED: meeting = relationship("BoardMeeting", back_populates="agenda_items")
+    # DISABLED: parent_item = relationship("AgendaItem", remote_side=[id], backref="sub_items")
+    # DISABLED: created_by = relationship("User")

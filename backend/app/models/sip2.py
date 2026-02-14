@@ -126,9 +126,9 @@ class SIP2Transaction(Base):
     processing_time_ms = Column(Integer, nullable=True)
 
     # Relationships
-    user = relationship("User", backref="sip2_transactions")
-    catalog_item = relationship("CatalogItem", backref="sip2_transactions")
-    checkout = relationship("Checkout", backref="sip2_transactions")
+    # DISABLED: user = relationship("User", backref="sip2_transactions")
+    # DISABLED: catalog_item = relationship("CatalogItem", backref="sip2_transactions")
+    # DISABLED: checkout = relationship("Checkout", backref="sip2_transactions")
 
     # Indexes for common query patterns
     __table_args__ = (

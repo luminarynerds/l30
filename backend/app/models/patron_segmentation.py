@@ -51,7 +51,7 @@ class Tag(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    patron_tags = relationship("PatronTag", back_populates="tag", cascade="all, delete-orphan")
+    # DISABLED: patron_tags = relationship("PatronTag", back_populates="tag", cascade="all, delete-orphan")
 
 
 class PatronTag(Base):
@@ -73,9 +73,9 @@ class PatronTag(Base):
     )
 
     # Relationships
-    tag = relationship("Tag", back_populates="patron_tags")
-    patron = relationship("User", foreign_keys=[patron_id])
-    assigned_by = relationship("User", foreign_keys=[assigned_by_id])
+    # DISABLED: tag = relationship("Tag", back_populates="patron_tags")
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
+    # DISABLED: assigned_by = relationship("User", foreign_keys=[assigned_by_id])
 
 
 class PatronGroup(Base):
@@ -96,8 +96,8 @@ class PatronGroup(Base):
     max_members = Column(Integer, nullable=True)  # NULL = unlimited
 
     # Relationships
-    members = relationship("PatronGroupMember", back_populates="group", cascade="all, delete-orphan")
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: members = relationship("PatronGroupMember", back_populates="group", cascade="all, delete-orphan")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
 
 
 class PatronGroupMember(Base):
@@ -120,9 +120,9 @@ class PatronGroupMember(Base):
     )
 
     # Relationships
-    group = relationship("PatronGroup", back_populates="members")
-    patron = relationship("User", foreign_keys=[patron_id])
-    added_by = relationship("User", foreign_keys=[added_by_id])
+    # DISABLED: group = relationship("PatronGroup", back_populates="members")
+    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
+    # DISABLED: added_by = relationship("User", foreign_keys=[added_by_id])
 
 
 # Pre-defined system tags that should be seeded

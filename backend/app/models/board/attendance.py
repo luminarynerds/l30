@@ -53,7 +53,7 @@ class MeetingAttendance(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    meeting = relationship("BoardMeeting", back_populates="attendance_records")
-    user = relationship("User", foreign_keys=[user_id])
-    excused_by = relationship("User", foreign_keys=[excused_by_id])
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: meeting = relationship("BoardMeeting", back_populates="attendance_records")
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: excused_by = relationship("User", foreign_keys=[excused_by_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])

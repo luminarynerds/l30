@@ -22,7 +22,7 @@ class Permission(Base, TimestampMixin):
 
     # Timestamps, server_default=func.now())
 
-    role_permissions = relationship("RolePermission", back_populates="permission")
+    # DISABLED: role_permissions = relationship("RolePermission", back_populates="permission")
 
 
 class RolePermission(Base):
@@ -38,7 +38,7 @@ class RolePermission(Base):
 
     # Timestamps, server_default=func.now())
 
-    permission = relationship("Permission", back_populates="role_permissions")
+    # DISABLED: permission = relationship("Permission", back_populates="role_permissions")
 
 
 class RoleSettings(Base):
