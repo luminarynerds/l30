@@ -879,7 +879,7 @@ class POFacadeService:
             await self.db.commit()
             await self.db.refresh(po)
             return PurchaseOrderResponse.model_validate(po)
-        except Exception as e:
+        except (ValueError, TypeError, KeyError, AttributeError) as e:
             await self.db.rollback()
             raise InternalServerError(
                 code=ErrorCode.INTERNAL_ERROR,
@@ -969,7 +969,7 @@ class POFacadeService:
                 approved_count += 1
                 total_amount_approved += po.total_amount or Decimal("0.00")
 
-            except Exception as e:
+            except (ValueError, TypeError, KeyError, AttributeError) as e:
                 results.append(BatchApproveResult(
                     po_id=po_id,
                     po_number=f"PO-{po_id}",
@@ -1068,7 +1068,7 @@ class POFacadeService:
 
         except (ResourceNotFoundError, ValidationError, BusinessLogicError, InternalServerError):
             raise
-        except Exception as e:
+        except (ValueError, TypeError, KeyError, AttributeError) as e:
             await self.db.rollback()
             raise InternalServerError(
                 code=ErrorCode.INTERNAL_ERROR,
