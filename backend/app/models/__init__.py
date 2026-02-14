@@ -5,6 +5,8 @@ from .user import User, UserRole, RefreshToken
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .event import Event
 from .event_registration import EventRegistration, RegistrationStatus
+from .event_review import EventReview, ReviewModerationStatus
+from .review_response import EventReviewResponse
 from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .fine import Fine, FineStatus, FineType
 from .favorite import Favorite
@@ -29,7 +31,7 @@ __all__ = [
     # Catalog
     'CatalogItem', 'ItemType', 'ItemStatus', 'CatalogingStatus',
     # Events
-    'Event', 'EventRegistration', 'RegistrationStatus',
+    'Event', 'EventRegistration', 'RegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
     # Circulation
     'Checkout', 'Hold', 'CheckoutStatus', 'HoldStatus',
     # Fines
