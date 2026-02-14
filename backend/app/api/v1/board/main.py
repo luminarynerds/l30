@@ -2004,109 +2004,249 @@ async def export_board_packet_pdf(
     )
 
 
-@router.get("/documents/{document_id}")
+@router.get("/documents/{document_id}", response_model=BoardDocumentResponse)
 async def get_documents__document_id_(
     document_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /documents/{document_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get a specific board document."""
+    document = await get_or_404(db, BoardDocument, document_id, "Document not found")
+
+    # Check if user can view this document (public documents or staff)
+    if not document.is_public and current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Access denied to this document")
+
+    return document
 
 
 
-@router.get("/documents/{document_id}/archive")
+@router.get("/documents/{document_id}/archive", response_model=BoardDocumentResponse)
+@router.post("/documents/{document_id}/archive", response_model=BoardDocumentResponse)
 async def get_documents__document_id__archive(
     document_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /documents/{document_id}/archive information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Archive a board document (staff only)."""
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    document = await get_or_404(db, BoardDocument, document_id, "Document not found")
+
+    document.status = "archived"
+    await db.commit()
+    await db.refresh(document)
+
+    return document
 
 
 
-@router.get("/documents/{document_id}/publish")
+@router.get("/documents/{document_id}/publish", response_model=BoardDocumentResponse)
+@router.post("/documents/{document_id}/publish", response_model=BoardDocumentResponse)
 async def get_documents__document_id__publish(
     document_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /documents/{document_id}/publish information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Publish a board document (staff only)."""
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    document = await get_or_404(db, BoardDocument, document_id, "Document not found")
+
+    document.status = "published"
+    document.is_public = True
+    document.published_date = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(document)
+
+    return document
 
 
 
-@router.get("/meetings/{meeting_id}/attendance/{attendance_id}/absent")
+@router.get("/meetings/{meeting_id}/attendance/{attendance_id}/absent", response_model=AttendanceResponse)
+@router.post("/meetings/{meeting_id}/attendance/{attendance_id}/absent", response_model=AttendanceResponse)
 async def get_meetings__meeting_id__attendance__attendance_id__absent(
     meeting_id: int,
+    attendance_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /meetings/{meeting_id}/attendance/{attendance_id}/absent information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Mark attendance as absent (staff only)."""
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    # Verify meeting exists
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+
+    # Get attendance record
+    result = await db.execute(
+        select(MeetingAttendance).where(
+            MeetingAttendance.id == attendance_id,
+            MeetingAttendance.meeting_id == meeting_id
+        )
+    )
+    attendance = result.scalar_one_or_none()
+
+    if not attendance:
+        raise HTTPException(status_code=404, detail="Attendance record not found")
+
+    attendance.status = "absent"
+    await db.commit()
+    await db.refresh(attendance)
+
+    return attendance
 
 
 
-@router.get("/meetings/{meeting_id}/attendance/{attendance_id}/checkin")
+@router.get("/meetings/{meeting_id}/attendance/{attendance_id}/checkin", response_model=AttendanceResponse)
+@router.post("/meetings/{meeting_id}/attendance/{attendance_id}/checkin", response_model=AttendanceResponse)
 async def get_meetings__meeting_id__attendance__attendance_id__checkin(
     meeting_id: int,
+    attendance_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /meetings/{meeting_id}/attendance/{attendance_id}/checkin information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Check in attendance (staff only)."""
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    # Verify meeting exists
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+
+    # Get attendance record
+    result = await db.execute(
+        select(MeetingAttendance).where(
+            MeetingAttendance.id == attendance_id,
+            MeetingAttendance.meeting_id == meeting_id
+        )
+    )
+    attendance = result.scalar_one_or_none()
+
+    if not attendance:
+        raise HTTPException(status_code=404, detail="Attendance record not found")
+
+    attendance.status = "present"
+    attendance.checked_in_at = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(attendance)
+
+    return attendance
 
 
 
-@router.get("/meetings/{meeting_id}/attendance/{attendance_id}/checkout")
+@router.get("/meetings/{meeting_id}/attendance/{attendance_id}/checkout", response_model=AttendanceResponse)
+@router.post("/meetings/{meeting_id}/attendance/{attendance_id}/checkout", response_model=AttendanceResponse)
 async def get_meetings__meeting_id__attendance__attendance_id__checkout(
     meeting_id: int,
+    attendance_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /meetings/{meeting_id}/attendance/{attendance_id}/checkout information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Check out attendance (staff only)."""
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    # Verify meeting exists
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+
+    # Get attendance record
+    result = await db.execute(
+        select(MeetingAttendance).where(
+            MeetingAttendance.id == attendance_id,
+            MeetingAttendance.meeting_id == meeting_id
+        )
+    )
+    attendance = result.scalar_one_or_none()
+
+    if not attendance:
+        raise HTTPException(status_code=404, detail="Attendance record not found")
+
+    attendance.checked_out_at = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(attendance)
+
+    return attendance
 
 
 
-@router.get("/meetings/{meeting_id}/cancel")
+@router.get("/meetings/{meeting_id}/cancel", response_model=BoardMeetingResponse)
+@router.post("/meetings/{meeting_id}/cancel", response_model=BoardMeetingResponse)
 async def get_meetings__meeting_id__cancel(
     meeting_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /meetings/{meeting_id}/cancel information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Cancel a board meeting (staff only)."""
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+
+    meeting.status = "cancelled"
+    await db.commit()
+    await db.refresh(meeting)
+
+    return meeting
 
 
 
-@router.get("/meetings/{meeting_id}/minutes")
+@router.get("/meetings/{meeting_id}/minutes", response_model=BoardMinutesResponse)
 async def get_meetings__meeting_id__minutes(
     meeting_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /meetings/{meeting_id}/minutes information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get meeting minutes."""
+    # Verify meeting exists
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+
+    # Get minutes for this meeting
+    result = await db.execute(
+        select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
+    )
+    minutes = result.scalar_one_or_none()
+
+    if not minutes:
+        raise HTTPException(status_code=404, detail="Minutes not found for this meeting")
+
+    # Check if user can view (public if approved, staff otherwise)
+    if not minutes.approved and current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Access denied to these minutes")
+
+    return minutes
 
 
 
-@router.get("/meetings/{meeting_id}/minutes/approve")
+@router.get("/meetings/{meeting_id}/minutes/approve", response_model=BoardMinutesResponse)
+@router.post("/meetings/{meeting_id}/minutes/approve", response_model=BoardMinutesResponse)
 async def get_meetings__meeting_id__minutes_approve(
     meeting_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /meetings/{meeting_id}/minutes/approve information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Approve meeting minutes (staff only)."""
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    # Verify meeting exists
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+
+    # Get minutes for this meeting
+    result = await db.execute(
+        select(BoardMinutes).where(BoardMinutes.meeting_id == meeting_id)
+    )
+    minutes = result.scalar_one_or_none()
+
+    if not minutes:
+        raise HTTPException(status_code=404, detail="Minutes not found for this meeting")
+
+    minutes.approved = True
+    minutes.approved_at = datetime.now(timezone.utc)
+    minutes.approved_by_id = current_user.id
+    await db.commit()
+    await db.refresh(minutes)
+
+    return minutes
 
