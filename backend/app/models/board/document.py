@@ -29,6 +29,7 @@ class BoardDocument(Base):
     __tablename__ = "board_documents"
 
     id = Column(Integer, primary_key=True, index=True)
+    committee_id = Column(Integer, ForeignKey("board_committees.id", ondelete="SET NULL"), nullable=True, index=True)
     meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="SET NULL"), nullable=True, index=True)
     document_type = Column(String(30), nullable=False, index=True)
 
@@ -61,6 +62,7 @@ class BoardDocument(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
+    committee = relationship("Committee", back_populates="documents")
     meeting = relationship("BoardMeeting", back_populates="documents")
     previous_version = relationship("BoardDocument", remote_side=[id])
     created_by = relationship("User", foreign_keys=[created_by_id])

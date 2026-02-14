@@ -29,6 +29,9 @@ class BoardMeeting(Base):
     is_virtual = Column(Boolean, default=False)
     virtual_meeting_url = Column(String(1000))
 
+    # Committee relationship
+    committee_id = Column(Integer, ForeignKey("board_committees.id", ondelete="SET NULL"), nullable=True, index=True)
+
     is_cancelled = Column(Boolean, default=False)
     cancellation_reason = Column(Text)
 
@@ -43,6 +46,7 @@ class BoardMeeting(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships - specify foreign_keys to avoid ambiguity
+    committee = relationship("Committee", back_populates="meetings")
     documents = relationship("BoardDocument", back_populates="meeting", cascade="all, delete-orphan")
     agenda_items = relationship("AgendaItem", back_populates="meeting", cascade="all, delete-orphan")
     minutes = relationship("BoardMinutes", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
