@@ -1423,51 +1423,136 @@ async def check_checkout(
     return {"status": "ok"}
 
 
-@router.get("/holds/process-expired")
-async def get_holds_process_expired(
+@router.get("/holds/process-expired", response_model=JobResponse)
+@router.post("/holds/process-expired", response_model=JobResponse)
+async def process_expired_holds_endpoint(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
-    """Get /holds/process-expired information."""
-    raise HTTPException(
-        status_code=501,
-        detail="Not implemented: process expired holds"
-    )
+    """Process expired holds for the current user or staff operation."""
+    try:
+        holds_processed = await process_expired_holds(db)
+        await db.commit()
+
+        return JobResponse(
+            job_id="process-expired-holds",
+            status="completed",
+            result={
+                "holds_processed": holds_processed,
+                "message": f"Successfully processed {holds_processed} expired holds"
+            }
+        )
+    except Exception as e:
+        logger.error(f"Error processing expired holds: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to process expired holds"
+        )
 
 
-@router.get("/holds/{hold_id}")
+@router.get("/holds/{hold_id}", response_model=HoldResponse)
 async def get_holds__hold_id_(
     hold_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /holds/{hold_id} information."""
-    raise HTTPException(
-        status_code=501,
-        detail="Not implemented: retrieve hold details by ID"
+    """Get hold details by ID."""
+    result = await db.execute(
+        select(Hold, CatalogItem)
+        .join(CatalogItem, Hold.item_id == CatalogItem.id)
+        .where(Hold.id == hold_id, Hold.user_id == current_user.id)
+    )
+    row = result.one_or_none()
+
+    if not row:
+        raise HTTPException(status_code=404, detail="Hold not found")
+
+    hold, item = row
+
+    # Check if hold has expired and update if needed
+    if await check_and_expire_hold(hold, db):
+        await db.commit()
+        await db.refresh(hold)
+
+    return HoldResponse(
+        id=hold.id,
+        user_id=hold.user_id,
+        item_id=hold.item_id,
+        status=hold.status,
+        position=hold.position,
+        created_at=hold.created_at,
+        notified_at=hold.notified_at,
+        expires_at=hold.expires_at,
+        item_title=item.title,
+        item_author=item.author,
     )
 
 
-@router.get("/jobs/process-expired-holds")
-async def get_jobs_process_expired_holds(
+@router.get("/jobs/process-expired-holds", response_model=JobResponse)
+@router.post("/jobs/process-expired-holds", response_model=JobResponse)
+async def job_process_expired_holds(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin_for_jobs),
 ):
-    """Get /jobs/process-expired-holds information."""
-    raise HTTPException(
-        status_code=501,
-        detail="Not implemented: process expired holds job"
-    )
+    """Background job to process expired holds."""
+    try:
+        holds_processed = await process_expired_holds(db)
+        await db.commit()
+
+        return JobResponse(
+            job_id="process-expired-holds",
+            status="completed",
+            result={
+                "holds_processed": holds_processed,
+                "message": f"Job completed: {holds_processed} expired holds processed"
+            }
+        )
+    except Exception as e:
+        logger.error(f"Error in process-expired-holds job: {e}")
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to process expired holds job"
+        )
 
 
-@router.get("/jobs/process-overdue-fines")
-async def get_jobs_process_overdue_fines(
+@router.get("/jobs/process-overdue-fines", response_model=JobResponse)
+@router.post("/jobs/process-overdue-fines", response_model=JobResponse)
+async def job_process_overdue_fines(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin_for_jobs),
 ):
-    """Get /jobs/process-overdue-fines information."""
-    raise HTTPException(
-        status_code=501,
-        detail="Not implemented: process overdue fines job"
-    )
+    """Background job to process and create fines for overdue checkouts."""
+    try:
+        # Get all active and overdue checkouts
+        result = await db.execute(
+            select(Checkout).where(
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+            )
+        )
+        checkouts = result.scalars().all()
+
+        fines_created = 0
+        for checkout in checkouts:
+            if await check_and_create_overdue_fine(checkout, db):
+                fines_created += 1
+
+        await db.commit()
+
+        return JobResponse(
+            job_id="process-overdue-fines",
+            status="completed",
+            result={
+                "fines_created": fines_created,
+                "checkouts_processed": len(checkouts),
+                "message": f"Job completed: {fines_created} overdue fines created for {len(checkouts)} checkouts"
+            }
+        )
+    except Exception as e:
+        logger.error(f"Error in process-overdue-fines job: {e}")
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to process overdue fines job"
+        )
 

@@ -2175,26 +2175,83 @@ async def get_board_report(
     )
 
 
-@router.get("/comments/{comment_id}")
+@router.get("/comments/{comment_id}", response_model=CommentResponse)
 async def get_comments__comment_id_(
     comment_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /comments/{comment_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get a specific comment with replies."""
+    result = await db.execute(
+        select(StrategicComment)
+        .where(StrategicComment.id == comment_id)
+        .options(selectinload(StrategicComment.user))
+    )
+    comment = result.scalar_one_or_none()
+
+    if not comment:
+        raise HTTPException(status_code=404, detail="Comment not found")
+
+    # Get all replies for this comment
+    replies_result = await db.execute(
+        select(StrategicComment)
+        .where(StrategicComment.parent_id == comment_id)
+        .options(selectinload(StrategicComment.user))
+        .order_by(StrategicComment.created_at)
+    )
+    replies = replies_result.scalars().all()
+
+    return CommentResponse(
+        id=comment.id,
+        goal_id=comment.goal_id,
+        user_id=comment.user_id,
+        content=comment.content,
+        parent_id=comment.parent_id,
+        created_at=comment.created_at,
+        updated_at=comment.updated_at,
+        user=CommentUserInfo(id=comment.user.id, email=comment.user.email, name=getattr(comment.user, 'name', None)) if comment.user else None,
+        replies=[
+            CommentResponse(
+                id=r.id,
+                goal_id=r.goal_id,
+                user_id=r.user_id,
+                content=r.content,
+                parent_id=r.parent_id,
+                created_at=r.created_at,
+                updated_at=r.updated_at,
+                user=CommentUserInfo(id=r.user.id, email=r.user.email, name=getattr(r.user, 'name', None)) if r.user else None,
+                replies=[]
+            )
+            for r in replies
+        ]
+    )
 
 
-@router.get("/goals/{goal_id}")
+@router.get("/goals/{goal_id}", response_model=GoalResponse)
 async def get_goals__goal_id_(
     goal_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /goals/{goal_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get a specific strategic goal."""
+    goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
+
+    return GoalResponse(
+        id=goal.id,
+        plan_id=goal.plan_id,
+        title=goal.title,
+        description=goal.description,
+        category=goal.category,
+        target_date=goal.target_date,
+        progress=goal.progress,
+        status=goal.status,
+        metrics=goal.metrics or [],
+        owner=goal.owner,
+        priority=goal.priority,
+        completed_date=goal.completed_date,
+        updates=goal.updates or [],
+        created_at=goal.created_at
+    )
 
 
 @router.get("/goals/{goal_id}/progress")
@@ -2203,9 +2260,37 @@ async def get_goals__goal_id__progress(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /goals/{goal_id}/progress information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get progress information for a goal."""
+    goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
+
+    # Get all milestones for this goal
+    milestones_result = await db.execute(
+        select(StrategicMilestone)
+        .where(StrategicMilestone.goal_id == goal_id)
+        .order_by(StrategicMilestone.target_date)
+    )
+    milestones = milestones_result.scalars().all()
+
+    # Calculate milestone progress
+    completed_milestones = sum(1 for m in milestones if m.completed)
+    total_milestones = len(milestones)
+    milestone_progress = (completed_milestones / total_milestones * 100) if total_milestones > 0 else 0
+
+    return {
+        "goal_id": goal.id,
+        "title": goal.title,
+        "overall_progress": goal.progress,
+        "status": goal.status,
+        "target_date": goal.target_date,
+        "completed_date": goal.completed_date,
+        "milestones": {
+            "total": total_milestones,
+            "completed": completed_milestones,
+            "progress_percent": int(milestone_progress)
+        },
+        "metrics": goal.metrics or [],
+        "updates": goal.updates or []
+    }
 
 
 @router.get("/import")
@@ -2213,7 +2298,29 @@ async def get_import(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /import information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get information about available data for import."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    # Return information about importable resources
+    return {
+        "import_types": [
+            {
+                "type": "goals",
+                "description": "Import strategic goals from templates",
+                "available": True
+            },
+            {
+                "type": "milestones",
+                "description": "Import milestones for existing goals",
+                "available": True
+            },
+            {
+                "type": "templates",
+                "description": "Import goal templates",
+                "available": True
+            }
+        ],
+        "message": "Use POST /strategic/import to import data"
+    }
 

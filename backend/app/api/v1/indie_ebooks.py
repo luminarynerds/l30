@@ -821,72 +821,114 @@ async def delete_my_ebook(
     )
 
 
-@router.get("/ebooks")
+@router.get("/ebooks", response_model=list[AuthorEbookSummary])
 async def get_ebooks(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /ebooks information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get list of publicly available ebooks (published/approved ebooks)."""
+    result = await db.execute(
+        select(IndieEbook).where(
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED
+        ).order_by(IndieEbook.created_at.desc())
+    )
+    ebooks = result.scalars().all()
+
+    return [AuthorEbookSummary.model_validate(e) for e in ebooks]
 
 
 
-@router.get("/ebooks/mine/{ebook_id}/lending")
+@router.get("/ebooks/mine/{ebook_id}/lending", response_model=IndieEbookResponse)
 async def get_ebooks_mine__ebook_id__lending(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /ebooks/mine/{ebook_id}/lending information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get lending configuration for an ebook."""
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    return ebook
 
 
 
-@router.get("/ebooks/mine/{ebook_id}/submit")
+@router.get("/ebooks/mine/{ebook_id}/submit", response_model=IndieEbookResponse)
 async def get_ebooks_mine__ebook_id__submit(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /ebooks/mine/{ebook_id}/submit information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get submission status and details for an ebook."""
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    return ebook
 
 
 
-@router.get("/ebooks/mine/{ebook_id}/unpublish")
+@router.get("/ebooks/mine/{ebook_id}/unpublish", response_model=IndieEbookResponse)
 async def get_ebooks_mine__ebook_id__unpublish(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /ebooks/mine/{ebook_id}/unpublish information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get unpublish status and information for an ebook."""
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    return ebook
 
 
 
-@router.get("/ebooks/mine/{ebook_id}/upload")
+@router.get("/ebooks/mine/{ebook_id}/upload", response_model=IndieEbookResponse)
 async def get_ebooks_mine__ebook_id__upload(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /ebooks/mine/{ebook_id}/upload information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get upload status and file information for an ebook."""
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    return ebook
 
 
 
-@router.get("/ebooks/mine/{ebook_id}/versions/revert")
+@router.get("/ebooks/mine/{ebook_id}/versions/revert", response_model=IndieEbookVersionListResponse)
 async def get_ebooks_mine__ebook_id__versions_revert(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /ebooks/mine/{ebook_id}/versions/revert information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get version history for reverting an ebook."""
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    # Only allow viewing revert options in certain states
+    if ebook.submission_status not in [
+        EbookSubmissionStatus.DRAFT,
+        EbookSubmissionStatus.REVISION_REQUESTED
+    ]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot revert ebook in current status"
+        )
+
+    # Get all versions for this ebook
+    result = await db.execute(
+        select(IndieEbookVersion)
+        .where(IndieEbookVersion.ebook_id == ebook_id)
+        .order_by(IndieEbookVersion.version_number.desc())
+    )
+    versions = result.scalars().all()
+
+    # Get the current version number
+    current_version = await get_latest_version_number(ebook_id, db)
+
+    return IndieEbookVersionListResponse(
+        items=[IndieEbookVersionResponse.model_validate(v) for v in versions],
+        total=len(versions),
+        ebook_id=ebook_id,
+        current_version=current_version
+    )
 
