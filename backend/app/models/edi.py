@@ -185,8 +185,7 @@ class EDITransaction(Base):
     next_retry_at = Column(DateTime(timezone=True))
     last_error = Column(Text)
 
-    # Timestamps, server_default=func.now(), nullable=False
-    )
+    # Timestamps
     sent_at = Column(DateTime(timezone=True))
     received_at = Column(DateTime(timezone=True))
     processed_at = Column(DateTime(timezone=True))
