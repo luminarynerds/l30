@@ -242,9 +242,11 @@ async def get_recent_recoveries(
     Shows patrons and staff what was fixed recently so they know
     things are working again.
     """
-    cutoff = utc_now()
     from datetime import timedelta
-    cutoff = cutoff - timedelta(hours=hours)
+    cutoff = utc_now() - timedelta(hours=hours)
+    # Convert to naive datetime for database comparison with TIMESTAMP WITHOUT TIME ZONE
+    if cutoff.tzinfo is not None:
+        cutoff = cutoff.replace(tzinfo=None)
 
     result = await db.execute(
         select(SystemStatusLog).where(
