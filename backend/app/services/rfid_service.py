@@ -88,8 +88,11 @@ class SIP2Client:
             )
             logger.info(f"SIP2 connected to {self.host}:{self.port}")
             return True
-        except Exception as e:
-            logger.error(f"SIP2 connection failed: {e}")
+        except (socket.error, ConnectionError, OSError, TimeoutError) as e:
+            logger.error(
+                f"SIP2 connection failed: {e}",
+                extra={"error_type": type(e).__name__, "host": self.host, "port": self.port},
+            )
             return False
 
     async def disconnect(self):
@@ -97,7 +100,8 @@ class SIP2Client:
         if self._socket:
             try:
                 self._socket.close()
-            except Exception:
+            except (socket.error, OSError):
+                # Socket cleanup errors are non-critical
                 pass
             self._socket = None
 
