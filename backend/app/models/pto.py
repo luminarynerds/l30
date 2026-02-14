@@ -70,9 +70,9 @@ class PTORequest(Base):
     # Track created/updated, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="pto_requests")
-    # DISABLED: coverage_manager = relationship("User", foreign_keys=[coverage_manager_assigned])
-    # DISABLED: approver = relationship("User", foreign_keys=[approved_by])
+    user = relationship("User", foreign_keys=[user_id], backref="pto_requests")
+    coverage_manager = relationship("User", foreign_keys=[coverage_manager_assigned])
+    approver = relationship("User", foreign_keys=[approved_by])
 
     # Number of days (calculated)
     @property
@@ -99,8 +99,8 @@ class PTOApproval(Base):
     coverage_assessment = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: pto_request = relationship("PTORequest", backref="approvals")
-    # DISABLED: approver = relationship("User", foreign_keys=[approver_id])
+    pto_request = relationship("PTORequest", backref="approvals")
+    approver = relationship("User", foreign_keys=[approver_id])
 
 
 class PTOBalance(Base):
@@ -128,7 +128,7 @@ class PTOBalance(Base):
     last_updated = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="pto_balance")
+    user = relationship("User", backref="pto_balance")
 
 
 class PTOReminder(Base):
@@ -153,7 +153,7 @@ class PTOReminder(Base):
     dismissed_at = Column(DateTime, nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="pto_reminders")
+    user = relationship("User", backref="pto_reminders")
 
 
 class PTOVacationCelebration(Base):
@@ -178,4 +178,4 @@ class PTOVacationCelebration(Base):
     welcome_back_sent_at = Column(DateTime, nullable=True)
 
     # Relationships
-    # DISABLED: pto_request = relationship("PTORequest", backref="celebration")
+    pto_request = relationship("PTORequest", backref="celebration")

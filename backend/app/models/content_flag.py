@@ -94,7 +94,7 @@ class ContentFlag(Base):
     # Audit trail, server_default=func.now())
 
     # Relationships
-    # DISABLED: analysis_results = relationship(
+    analysis_results = relationship(
         "FlagAnalysisResult",
         back_populates="content_flag",
         cascade="all, delete-orphan"
@@ -148,7 +148,7 @@ class FlagAnalysisResult(Base):
     # Audit trail, server_default=func.now())
 
     # Relationships
-    # DISABLED: content_flag = relationship(
+    content_flag = relationship(
         "ContentFlag",
         back_populates="analysis_results"
     )

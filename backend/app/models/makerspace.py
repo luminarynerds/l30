@@ -232,17 +232,17 @@ class MakerspaceResource(Base):
     )
 
     # Relationships
-    # DISABLED: certification_type = relationship(
+    certification_type = relationship(
         "MakerspaceCertificationType",
         back_populates="resources",
         foreign_keys=[certification_type_id]
     )
-    # DISABLED: reservations = relationship("MakerspaceReservation", back_populates="resource", foreign_keys="MakerspaceReservation.resource_id")
-    # DISABLED: jobs = relationship("MakerspaceJob", back_populates="resource", foreign_keys="MakerspaceJob.resource_id")
-    # DISABLED: maintenance_records = relationship("MakerspaceEquipmentMaintenance", back_populates="resource", foreign_keys="MakerspaceEquipmentMaintenance.resource_id")
-    # DISABLED: incidents = relationship("SafetyIncident", back_populates="resource", foreign_keys="SafetyIncident.resource_id")
-    # DISABLED: consumable_usage = relationship("ConsumableUsage", back_populates="resource", foreign_keys="ConsumableUsage.resource_id")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    reservations = relationship("MakerspaceReservation", back_populates="resource", foreign_keys="MakerspaceReservation.resource_id")
+    jobs = relationship("MakerspaceJob", back_populates="resource", foreign_keys="MakerspaceJob.resource_id")
+    maintenance_records = relationship("MakerspaceEquipmentMaintenance", back_populates="resource", foreign_keys="MakerspaceEquipmentMaintenance.resource_id")
+    incidents = relationship("SafetyIncident", back_populates="resource", foreign_keys="SafetyIncident.resource_id")
+    consumable_usage = relationship("ConsumableUsage", back_populates="resource", foreign_keys="ConsumableUsage.resource_id")
+    created_by = relationship("User", foreign_keys=[created_by_id])
 
     __table_args__ = (
         Index("ix_makerspace_resources_status_type", "status", "resource_type"),
@@ -280,7 +280,7 @@ class MakerspaceCertificationType(Base):
     prerequisites = Column(Text, nullable=True)
 
     # Resources this certification applies to
-    # DISABLED: resources = relationship("MakerspaceResource", back_populates="certification_type")
+    resources = relationship("MakerspaceResource", back_populates="certification_type")
 
     # Training materials
     training_materials_url = Column(String(500), nullable=True)
@@ -289,7 +289,7 @@ class MakerspaceCertificationType(Base):
     is_active = Column(Boolean, default=True, nullable=False, index=True)
 
     # Patron certifications
-    # DISABLED: patron_certifications = relationship("MakerspaceCertification", back_populates="certification_type")
+    patron_certifications = relationship("MakerspaceCertification", back_populates="certification_type")
 
 
 class MakerspaceCertification(Base):
@@ -341,10 +341,10 @@ class MakerspaceCertification(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="makerspace_certifications")
-    # DISABLED: certification_type = relationship("MakerspaceCertificationType", back_populates="patron_certifications")
-    # DISABLED: certified_by = relationship("User", foreign_keys=[certified_by_id])
-    # DISABLED: suspended_by = relationship("User", foreign_keys=[suspended_by_id])
+    user = relationship("User", foreign_keys=[user_id], backref="makerspace_certifications")
+    certification_type = relationship("MakerspaceCertificationType", back_populates="patron_certifications")
+    certified_by = relationship("User", foreign_keys=[certified_by_id])
+    suspended_by = relationship("User", foreign_keys=[suspended_by_id])
 
     __table_args__ = (
         Index(
@@ -427,12 +427,12 @@ class MakerspaceReservation(Base):
     reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="makerspace_reservations")
-    # DISABLED: resource = relationship("MakerspaceResource", back_populates="reservations")
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
-    # DISABLED: cancelled_by = relationship("User", foreign_keys=[cancelled_by_id])
-    # DISABLED: payment = relationship("MakerspacePayment", back_populates="reservation")
-    # DISABLED: consumable_usage = relationship("ConsumableUsage", back_populates="reservation")
+    user = relationship("User", foreign_keys=[user_id], backref="makerspace_reservations")
+    resource = relationship("MakerspaceResource", back_populates="reservations")
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    cancelled_by = relationship("User", foreign_keys=[cancelled_by_id])
+    payment = relationship("MakerspacePayment", back_populates="reservation")
+    consumable_usage = relationship("ConsumableUsage", back_populates="reservation")
 
     __table_args__ = (
         # Prevent overlapping reservations for the same resource
@@ -547,12 +547,12 @@ class MakerspaceJob(Base):
     staff_notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="makerspace_jobs")
-    # DISABLED: resource = relationship("MakerspaceResource", back_populates="jobs")
-    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
-    # DISABLED: picked_up_by = relationship("User", foreign_keys=[picked_up_by_id])
-    # DISABLED: payment = relationship("MakerspacePayment", back_populates="job")
-    # DISABLED: consumable_usage = relationship("ConsumableUsage", back_populates="job")
+    user = relationship("User", foreign_keys=[user_id], backref="makerspace_jobs")
+    resource = relationship("MakerspaceResource", back_populates="jobs")
+    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    picked_up_by = relationship("User", foreign_keys=[picked_up_by_id])
+    payment = relationship("MakerspacePayment", back_populates="job")
+    consumable_usage = relationship("ConsumableUsage", back_populates="job")
 
     __table_args__ = (
         Index("ix_job_status_queue", "status", "queue_position"),
@@ -608,10 +608,10 @@ class MakerspacePayment(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="makerspace_payments")
-    # DISABLED: processed_by = relationship("User", foreign_keys=[processed_by_id])
-    # DISABLED: reservation = relationship("MakerspaceReservation", back_populates="payment", uselist=False)
-    # DISABLED: job = relationship("MakerspaceJob", back_populates="payment", uselist=False)
+    user = relationship("User", foreign_keys=[user_id], backref="makerspace_payments")
+    processed_by = relationship("User", foreign_keys=[processed_by_id])
+    reservation = relationship("MakerspaceReservation", back_populates="payment", uselist=False)
+    job = relationship("MakerspaceJob", back_populates="payment", uselist=False)
 
 
 # =============================================================================
@@ -661,7 +661,7 @@ class ConsumableItem(Base):
     is_active = Column(Boolean, default=True, nullable=False, index=True)
 
     # Relationships
-    # DISABLED: usage_records = relationship("ConsumableUsage", back_populates="consumable")
+    usage_records = relationship("ConsumableUsage", back_populates="consumable")
 
     __table_args__ = (
         Index("ix_consumable_category_type", "category", "material_type"),
@@ -701,11 +701,11 @@ class ConsumableUsage(Base):
     )
 
     # Relationships
-    # DISABLED: consumable = relationship("ConsumableItem", back_populates="usage_records")
-    # DISABLED: job = relationship("MakerspaceJob", back_populates="consumable_usage")
-    # DISABLED: reservation = relationship("MakerspaceReservation", back_populates="consumable_usage")
-    # DISABLED: resource = relationship("MakerspaceResource", back_populates="consumable_usage")
-    # DISABLED: recorded_by = relationship("User", foreign_keys=[recorded_by_id])
+    consumable = relationship("ConsumableItem", back_populates="usage_records")
+    job = relationship("MakerspaceJob", back_populates="consumable_usage")
+    reservation = relationship("MakerspaceReservation", back_populates="consumable_usage")
+    resource = relationship("MakerspaceResource", back_populates="consumable_usage")
+    recorded_by = relationship("User", foreign_keys=[recorded_by_id])
 
 
 # =============================================================================
@@ -783,11 +783,11 @@ class SafetyIncident(Base):
     )
 
     # Relationships
-    # DISABLED: resource = relationship("MakerspaceResource", back_populates="incidents")
-    # DISABLED: reported_by = relationship("User", foreign_keys=[reported_by_id])
-    # DISABLED: involved_user = relationship("User", foreign_keys=[involved_user_id])
-    # DISABLED: investigated_by = relationship("User", foreign_keys=[investigated_by_id])
-    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    resource = relationship("MakerspaceResource", back_populates="incidents")
+    reported_by = relationship("User", foreign_keys=[reported_by_id])
+    involved_user = relationship("User", foreign_keys=[involved_user_id])
+    investigated_by = relationship("User", foreign_keys=[investigated_by_id])
+    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
     __table_args__ = (
         Index("ix_incident_date_severity", "incident_date", "severity"),
@@ -855,8 +855,8 @@ class MakerspaceWaitlist(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="makerspace_waitlist_entries")
-    # DISABLED: resource = relationship("MakerspaceResource", backref="waitlist_entries")
+    user = relationship("User", foreign_keys=[user_id], backref="makerspace_waitlist_entries")
+    resource = relationship("MakerspaceResource", backref="waitlist_entries")
 
     __table_args__ = (
         Index("ix_waitlist_resource_date", "resource_id", "preferred_date"),
@@ -981,19 +981,19 @@ class MakerspaceWorkshop(Base):
     )
 
     # Relationships
-    # DISABLED: certification_type = relationship("MakerspaceCertificationType", backref="workshops")
-    # DISABLED: instructor = relationship("User", foreign_keys=[instructor_id])
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: registrations = relationship("WorkshopRegistration", back_populates="workshop")
-    # DISABLED: room = relationship("Room")
+    certification_type = relationship("MakerspaceCertificationType", backref="workshops")
+    instructor = relationship("User", foreign_keys=[instructor_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    registrations = relationship("WorkshopRegistration", back_populates="workshop")
+    room = relationship("Room")
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
-    # DISABLED: parent_workshop = relationship(
+    parent_workshop = relationship(
         "MakerspaceWorkshop",
         remote_side=[id],
         back_populates="child_workshops",
         lazy="select"
     )
-    # DISABLED: child_workshops = relationship(
+    child_workshops = relationship(
         "MakerspaceWorkshop",
         back_populates="parent_workshop",
         lazy="select"
@@ -1076,11 +1076,11 @@ class WorkshopRegistration(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: workshop = relationship("MakerspaceWorkshop", back_populates="registrations")
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="workshop_registrations")
-    # DISABLED: checked_in_by = relationship("User", foreign_keys=[checked_in_by_id])
-    # DISABLED: payment = relationship("MakerspacePayment")
-    # DISABLED: certification_awarded = relationship("MakerspaceCertification")
+    workshop = relationship("MakerspaceWorkshop", back_populates="registrations")
+    user = relationship("User", foreign_keys=[user_id], backref="workshop_registrations")
+    checked_in_by = relationship("User", foreign_keys=[checked_in_by_id])
+    payment = relationship("MakerspacePayment")
+    certification_awarded = relationship("MakerspaceCertification")
 
     __table_args__ = (
         Index(
@@ -1148,9 +1148,9 @@ class MakerspaceEquipmentMaintenance(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: resource = relationship("MakerspaceResource", back_populates="maintenance_records")
-    # DISABLED: scheduled_by = relationship("User", foreign_keys=[scheduled_by_id])
-    # DISABLED: performed_by = relationship("User", foreign_keys=[performed_by_id])
+    resource = relationship("MakerspaceResource", back_populates="maintenance_records")
+    scheduled_by = relationship("User", foreign_keys=[scheduled_by_id])
+    performed_by = relationship("User", foreign_keys=[performed_by_id])
 
     __table_args__ = (
         Index("ix_maintenance_resource_date", "resource_id", "scheduled_date"),

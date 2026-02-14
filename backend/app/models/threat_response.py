@@ -114,7 +114,7 @@ class ThreatAlert(Base):
 
     # Created by
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id], back_populates="threat_alerts_created")
+    created_by = relationship("User", foreign_keys=[created_by_id], back_populates="threat_alerts_created")
 
     # Timestamps
     created_at = Column(
@@ -129,9 +129,9 @@ class ThreatAlert(Base):
     )
 
     # Relationships
-    # DISABLED: staff_checkins = relationship("StaffCheckIn", back_populates="threat_alert", cascade="all, delete-orphan")
-    # DISABLED: evacuations = relationship("EvacuationEvent", back_populates="threat_alert", cascade="all, delete-orphan")
-    # DISABLED: reunifications = relationship("ReunificationEvent", back_populates="threat_alert", cascade="all, delete-orphan")
+    staff_checkins = relationship("StaffCheckIn", back_populates="threat_alert", cascade="all, delete-orphan")
+    evacuations = relationship("EvacuationEvent", back_populates="threat_alert", cascade="all, delete-orphan")
+    reunifications = relationship("ReunificationEvent", back_populates="threat_alert", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return (
@@ -153,10 +153,10 @@ class StaffCheckIn(Base):
         index=True,
         nullable=False
     )
-    # DISABLED: threat_alert = relationship("ThreatAlert", back_populates="staff_checkins")
+    threat_alert = relationship("ThreatAlert", back_populates="staff_checkins")
 
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], back_populates="threat_checkins")
+    user = relationship("User", foreign_keys=[user_id], back_populates="threat_checkins")
 
     # Status
     is_safe = Column(Boolean, nullable=False, default=False, index=True)
@@ -197,7 +197,7 @@ class EvacuationRoute(Base):
     starting_point = Column(String(255), nullable=False)  # e.g., "Front entrance area"
     exit_point = Column(String(255), nullable=False)  # e.g., "South parking lot"
     rally_point_id = Column(Integer, ForeignKey("rally_points.id", ondelete="SET NULL"))
-    # DISABLED: rally_point = relationship("RallyPoint", back_populates="evacuation_routes")
+    rally_point = relationship("RallyPoint", back_populates="evacuation_routes")
 
     # Route mapping
     waypoints = Column(JSON, default=list)  # List of checkpoints/turns
@@ -244,7 +244,7 @@ class RallyPoint(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
-    # DISABLED: evacuation_routes = relationship("EvacuationRoute", back_populates="rally_point")
+    evacuation_routes = relationship("EvacuationRoute", back_populates="rally_point")
 
     def __repr__(self) -> str:
         return f"<RallyPoint(id={self.id}, name={self.name}, primary={self.is_primary})>"
@@ -263,7 +263,7 @@ class EvacuationEvent(Base):
         index=True,
         nullable=False
     )
-    # DISABLED: threat_alert = relationship("ThreatAlert", back_populates="evacuations")
+    threat_alert = relationship("ThreatAlert", back_populates="evacuations")
 
     evacuation_route_id = Column(Integer, ForeignKey("evacuation_routes.id", ondelete="SET NULL"))
     rally_point_id = Column(Integer, ForeignKey("rally_points.id", ondelete="SET NULL"))
@@ -296,15 +296,15 @@ class ReunificationEvent(Base):
         index=True,
         nullable=False
     )
-    # DISABLED: threat_alert = relationship("ThreatAlert", back_populates="reunifications")
+    threat_alert = relationship("ThreatAlert", back_populates="reunifications")
 
     # Child information
     child_patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
-    # DISABLED: child_patron = relationship("User", foreign_keys=[child_patron_id])
+    child_patron = relationship("User", foreign_keys=[child_patron_id])
 
     # Parent/Guardian
     parent_patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True)
-    # DISABLED: parent_patron = relationship("User", foreign_keys=[parent_patron_id])
+    parent_patron = relationship("User", foreign_keys=[parent_patron_id])
     parent_contact_name = Column(String(255))
     parent_contact_phone = Column(String(20))
 
@@ -378,7 +378,7 @@ class AllClearAnnouncement(Base):
         index=True,
         nullable=False
     )
-    # DISABLED: threat_alert = relationship("ThreatAlert")
+    threat_alert = relationship("ThreatAlert")
 
     # Details
     announcement_text = Column(Text, nullable=False)

@@ -114,8 +114,8 @@ class SMSQueue(Base):
     )
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id])
-    # DISABLED: initiated_by = relationship("User", foreign_keys=[initiated_by_user_id])
+    user = relationship("User", foreign_keys=[user_id])
+    initiated_by = relationship("User", foreign_keys=[initiated_by_user_id])
 
     # Indexes for common queries
     __table_args__ = (
@@ -149,7 +149,7 @@ class SMSDeliveryLog(Base):
     raw_callback_data = Column(JSON, nullable=True)
 
     # Relationships
-    # DISABLED: sms_queue = relationship("SMSQueue")
+    sms_queue = relationship("SMSQueue")
 
 
 class SMSCostRecord(Base):
@@ -182,7 +182,7 @@ class SMSCostRecord(Base):
     total_cost_cents = Column(Integer, default=0, nullable=False)
 
     # Relationships
-    # DISABLED: user = relationship("User")
+    user = relationship("User")
 
     __table_args__ = (
         UniqueConstraint('user_id', 'year', 'month', 'notification_type',
@@ -229,8 +229,8 @@ class SMSTemplate(Base):
     )
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_user_id])
-    # DISABLED: updated_by = relationship("User", foreign_keys=[updated_by_user_id])
+    created_by = relationship("User", foreign_keys=[created_by_user_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_user_id])
 
 
 class SMSOptOut(Base):
@@ -259,7 +259,7 @@ class SMSOptOut(Base):
     is_active = Column(Boolean, default=True, nullable=False)  # False if opted back in, server_default=func.now())
 
     # Relationships
-    # DISABLED: user = relationship("User")
+    user = relationship("User")
 
 
 class DoNotDisturbHours(Base):
@@ -289,7 +289,7 @@ class DoNotDisturbHours(Base):
     is_enabled = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    # DISABLED: user = relationship("User")
+    user = relationship("User")
 
     __table_args__ = (
         # Only one global config (user_id = null) allowed
@@ -330,7 +330,7 @@ class PhoneVerification(Base):
     twilio_sid = Column(String(50), nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User")
+    user = relationship("User")
 
     __table_args__ = (
         Index('ix_phone_verification_user_phone', 'user_id', 'phone_number'),

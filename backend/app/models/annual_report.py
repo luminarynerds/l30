@@ -324,9 +324,9 @@ class AnnualReport(Base):
     # =======================
     # RELATIONSHIPS
     # =======================
-    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id], backref="generated_annual_reports")
-    # DISABLED: last_modified_by = relationship("User", foreign_keys=[last_modified_by_id])
-    # DISABLED: validated_by = relationship("User", foreign_keys=[validated_by_id])
+    generated_by = relationship("User", foreign_keys=[generated_by_id], backref="generated_annual_reports")
+    last_modified_by = relationship("User", foreign_keys=[last_modified_by_id])
+    validated_by = relationship("User", foreign_keys=[validated_by_id])
 
     __table_args__ = (
         Index("ix_annual_reports_fiscal_year_state", "fiscal_year", "state_code"),
@@ -393,7 +393,7 @@ class AnnualReportHistory(Base):
     changed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: changed_by = relationship("User", foreign_keys=[changed_by_id])
+    changed_by = relationship("User", foreign_keys=[changed_by_id])
 
     __table_args__ = (
         Index("ix_annual_report_history_report_id", "annual_report_id"),

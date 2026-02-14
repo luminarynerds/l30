@@ -110,14 +110,14 @@ class Workflow(Base, TimestampMixin):
     run_count = Column(Integer, default=0, nullable=False)
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: steps = relationship(
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    steps = relationship(
         "WorkflowStep",
         back_populates="workflow",
         cascade="all, delete-orphan",
         order_by="WorkflowStep.order",
     )
-    # DISABLED: executions = relationship(
+    executions = relationship(
         "WorkflowExecution",
         back_populates="workflow",
         cascade="all, delete-orphan",
@@ -169,7 +169,7 @@ class WorkflowStep(Base, TimestampMixin):
     on_failure = Column(String(50), nullable=True, default="stop")
 
     # Relationships
-    # DISABLED: workflow = relationship("Workflow", back_populates="steps")
+    workflow = relationship("Workflow", back_populates="steps")
 
     def __repr__(self) -> str:
         return (
@@ -225,8 +225,8 @@ class WorkflowExecution(Base):
     error_message = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: workflow = relationship("Workflow", back_populates="executions")
-    # DISABLED: triggered_by = relationship("User", foreign_keys=[triggered_by_id])
+    workflow = relationship("Workflow", back_populates="executions")
+    triggered_by = relationship("User", foreign_keys=[triggered_by_id])
 
     def __repr__(self) -> str:
         return (

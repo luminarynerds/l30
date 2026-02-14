@@ -28,8 +28,8 @@ class IndieAuthorFollow(Base, TimestampMixin):
     author_id = Column(Integer, ForeignKey('indie_authors.id', ondelete='CASCADE'), nullable=False, index=True)
 
     # Relationships - using lazy="select" to prevent circular reference GC issues
-    # DISABLED: user = relationship('User', backref='indie_author_follows', lazy='select')
-    # DISABLED: author = relationship('IndieAuthor', backref='followers', lazy='select')
+    user = relationship('User', backref='indie_author_follows', lazy='select')
+    author = relationship('IndieAuthor', backref='followers', lazy='select')
 
     __table_args__ = (
         UniqueConstraint('user_id', 'author_id', name='uq_user_author_follow'),
@@ -67,9 +67,9 @@ class IndieBorrowHistory(Base):
     review_text = Column(Text, nullable=True)
 
     # Relationships - using lazy="select" to prevent circular reference GC issues
-    # DISABLED: user = relationship('User', backref='indie_borrow_history', lazy='select')
-    # DISABLED: ebook = relationship('IndieEbook', backref='borrow_history', lazy='select')
-    # DISABLED: author = relationship('IndieAuthor', backref='borrow_history', lazy='select')
+    user = relationship('User', backref='indie_borrow_history', lazy='select')
+    ebook = relationship('IndieEbook', backref='borrow_history', lazy='select')
+    author = relationship('IndieAuthor', backref='borrow_history', lazy='select')
 
     def __repr__(self):
         return f'<IndieBorrowHistory user_id={self.user_id} ebook_id={self.ebook_id}>'

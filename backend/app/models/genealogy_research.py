@@ -218,11 +218,11 @@ class GenealogyResearchProject(Base):
     # Timestamps
 
     # Relationships
-    # DISABLED: owner = relationship("User", foreign_keys=[owner_id])
-    # DISABLED: collaborators = relationship("ProjectCollaborator", back_populates="project", cascade="all, delete-orphan")
-    # DISABLED: persons = relationship("GenealogyPerson", back_populates="project", cascade="all, delete-orphan")
-    # DISABLED: documents = relationship("GenealogyDocument", back_populates="project", cascade="all, delete-orphan")
-    # DISABLED: research_notes = relationship("ResearchNote", back_populates="project", cascade="all, delete-orphan")
+    owner = relationship("User", foreign_keys=[owner_id])
+    collaborators = relationship("ProjectCollaborator", back_populates="project", cascade="all, delete-orphan")
+    persons = relationship("GenealogyPerson", back_populates="project", cascade="all, delete-orphan")
+    documents = relationship("GenealogyDocument", back_populates="project", cascade="all, delete-orphan")
+    research_notes = relationship("ResearchNote", back_populates="project", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<GenealogyResearchProject(id={self.id}, name={self.name})>"
@@ -250,9 +250,9 @@ class ProjectCollaborator(Base):
     # Timestamps
 
     # Relationships
-    # DISABLED: project = relationship("GenealogyResearchProject", back_populates="collaborators")
-    # DISABLED: user = relationship("User", foreign_keys=[user_id])
-    # DISABLED: inviter = relationship("User", foreign_keys=[invited_by])
+    project = relationship("GenealogyResearchProject", back_populates="collaborators")
+    user = relationship("User", foreign_keys=[user_id])
+    inviter = relationship("User", foreign_keys=[invited_by])
 
     def __repr__(self) -> str:
         return f"<ProjectCollaborator(project_id={self.project_id}, user_id={self.user_id}, role={self.role})>"
@@ -321,11 +321,11 @@ class GenealogyPerson(Base):
     # Timestamps
 
     # Relationships
-    # DISABLED: project = relationship("GenealogyResearchProject", back_populates="persons")
-    # DISABLED: creator = relationship("User", foreign_keys=[created_by])
-    # DISABLED: timeline_events = relationship("TimelineEvent", back_populates="person", cascade="all, delete-orphan")
-    # DISABLED: document_links = relationship("PersonDocumentLink", back_populates="person", cascade="all, delete-orphan")
-    # DISABLED: dna_profiles = relationship("DNAProfile", back_populates="person", cascade="all, delete-orphan")
+    project = relationship("GenealogyResearchProject", back_populates="persons")
+    creator = relationship("User", foreign_keys=[created_by])
+    timeline_events = relationship("TimelineEvent", back_populates="person", cascade="all, delete-orphan")
+    document_links = relationship("PersonDocumentLink", back_populates="person", cascade="all, delete-orphan")
+    dna_profiles = relationship("DNAProfile", back_populates="person", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<GenealogyPerson(id={self.id}, name={self.given_names} {self.surname})>"
@@ -372,10 +372,10 @@ class FamilyRelationship(Base):
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: project = relationship("GenealogyResearchProject")
-    # DISABLED: person1 = relationship("GenealogyPerson", foreign_keys=[person1_id])
-    # DISABLED: person2 = relationship("GenealogyPerson", foreign_keys=[person2_id])
-    # DISABLED: creator = relationship("User", foreign_keys=[created_by])
+    project = relationship("GenealogyResearchProject")
+    person1 = relationship("GenealogyPerson", foreign_keys=[person1_id])
+    person2 = relationship("GenealogyPerson", foreign_keys=[person2_id])
+    creator = relationship("User", foreign_keys=[created_by])
 
     def __repr__(self) -> str:
         return f"<FamilyRelationship(id={self.id}, type={self.relationship_type}, p1={self.person1_id}, p2={self.person2_id})>"
@@ -436,9 +436,9 @@ class GenealogyDocument(Base):
     # Timestamps
 
     # Relationships
-    # DISABLED: project = relationship("GenealogyResearchProject", back_populates="documents")
-    # DISABLED: uploader = relationship("User", foreign_keys=[uploaded_by])
-    # DISABLED: person_links = relationship("PersonDocumentLink", back_populates="document", cascade="all, delete-orphan")
+    project = relationship("GenealogyResearchProject", back_populates="documents")
+    uploader = relationship("User", foreign_keys=[uploaded_by])
+    person_links = relationship("PersonDocumentLink", back_populates="document", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<GenealogyDocument(id={self.id}, title={self.title}, type={self.document_type})>"
@@ -465,9 +465,9 @@ class PersonDocumentLink(Base):
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: person = relationship("GenealogyPerson", back_populates="document_links")
-    # DISABLED: document = relationship("GenealogyDocument", back_populates="person_links")
-    # DISABLED: creator = relationship("User", foreign_keys=[created_by])
+    person = relationship("GenealogyPerson", back_populates="document_links")
+    document = relationship("GenealogyDocument", back_populates="person_links")
+    creator = relationship("User", foreign_keys=[created_by])
 
     def __repr__(self) -> str:
         return f"<PersonDocumentLink(person_id={self.person_id}, document_id={self.document_id})>"
@@ -520,10 +520,10 @@ class TimelineEvent(Base):
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: project = relationship("GenealogyResearchProject")
-    # DISABLED: person = relationship("GenealogyPerson", back_populates="timeline_events")
-    # DISABLED: source_document = relationship("GenealogyDocument")
-    # DISABLED: creator = relationship("User", foreign_keys=[created_by])
+    project = relationship("GenealogyResearchProject")
+    person = relationship("GenealogyPerson", back_populates="timeline_events")
+    source_document = relationship("GenealogyDocument")
+    creator = relationship("User", foreign_keys=[created_by])
 
     def __repr__(self) -> str:
         return f"<TimelineEvent(id={self.id}, person={self.person_id}, type={self.event_type})>"
@@ -570,10 +570,10 @@ class ResearchNote(Base):
     # Timestamps, server_default=func.now(), index=True), server_default=func.now()
 
     # Relationships
-    # DISABLED: project = relationship("GenealogyResearchProject", back_populates="research_notes")
-    # DISABLED: author = relationship("User", foreign_keys=[author_id])
-    # DISABLED: person = relationship("GenealogyPerson")
-    # DISABLED: document = relationship("GenealogyDocument")
+    project = relationship("GenealogyResearchProject", back_populates="research_notes")
+    author = relationship("User", foreign_keys=[author_id])
+    person = relationship("GenealogyPerson")
+    document = relationship("GenealogyDocument")
 
     def __repr__(self) -> str:
         return f"<ResearchNote(id={self.id}, title={self.title}, type={self.note_type})>"
@@ -617,12 +617,12 @@ class RecordLink(Base):
     # Timestamps, server_default=func.now(), index=True)
 
     # Relationships
-    # DISABLED: project = relationship("GenealogyResearchProject")
-    # DISABLED: source_document = relationship("GenealogyDocument", foreign_keys=[source_document_id])
-    # DISABLED: target_document = relationship("GenealogyDocument", foreign_keys=[target_document_id])
-    # DISABLED: source_person = relationship("GenealogyPerson", foreign_keys=[source_person_id])
-    # DISABLED: target_person = relationship("GenealogyPerson", foreign_keys=[target_person_id])
-    # DISABLED: reviewer = relationship("User", foreign_keys=[reviewed_by])
+    project = relationship("GenealogyResearchProject")
+    source_document = relationship("GenealogyDocument", foreign_keys=[source_document_id])
+    target_document = relationship("GenealogyDocument", foreign_keys=[target_document_id])
+    source_person = relationship("GenealogyPerson", foreign_keys=[source_person_id])
+    target_person = relationship("GenealogyPerson", foreign_keys=[target_person_id])
+    reviewer = relationship("User", foreign_keys=[reviewed_by])
 
     def __repr__(self) -> str:
         return f"<RecordLink(id={self.id}, score={self.similarity_score}, status={self.status})>"
@@ -670,10 +670,10 @@ class DNAProfile(Base):
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: person = relationship("GenealogyPerson", back_populates="dna_profiles")
-    # DISABLED: project = relationship("GenealogyResearchProject")
-    # DISABLED: creator = relationship("User", foreign_keys=[created_by])
-    # DISABLED: matches = relationship("DNAMatch", foreign_keys="DNAMatch.profile1_id", back_populates="profile1", cascade="all, delete-orphan")
+    person = relationship("GenealogyPerson", back_populates="dna_profiles")
+    project = relationship("GenealogyResearchProject")
+    creator = relationship("User", foreign_keys=[created_by])
+    matches = relationship("DNAMatch", foreign_keys="DNAMatch.profile1_id", back_populates="profile1", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<DNAProfile(id={self.id}, person={self.person_id}, test={self.test_type})>"
@@ -709,8 +709,8 @@ class DNAMatch(Base):
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: profile1 = relationship("DNAProfile", foreign_keys=[profile1_id], back_populates="matches")
-    # DISABLED: profile2 = relationship("DNAProfile", foreign_keys=[profile2_id])
+    profile1 = relationship("DNAProfile", foreign_keys=[profile1_id], back_populates="matches")
+    profile2 = relationship("DNAProfile", foreign_keys=[profile2_id])
 
     def __repr__(self) -> str:
         return f"<DNAMatch(id={self.id}, cm={self.shared_centimorgans}, predicted={self.predicted_relationship})>"
@@ -755,9 +755,9 @@ class ResearchGuidanceSuggestion(Base):
     # Timestamps, server_default=func.now(), index=True)
 
     # Relationships
-    # DISABLED: project = relationship("GenealogyResearchProject")
-    # DISABLED: person = relationship("GenealogyPerson")
-    # DISABLED: completer = relationship("User", foreign_keys=[completed_by])
+    project = relationship("GenealogyResearchProject")
+    person = relationship("GenealogyPerson")
+    completer = relationship("User", foreign_keys=[completed_by])
 
     def __repr__(self) -> str:
         return f"<ResearchGuidanceSuggestion(id={self.id}, type={self.suggestion_type}, title={self.title})>"
@@ -799,10 +799,10 @@ class ExternalRecordReference(Base):
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: project = relationship("GenealogyResearchProject")
-    # DISABLED: person = relationship("GenealogyPerson")
-    # DISABLED: document = relationship("GenealogyDocument")
-    # DISABLED: creator = relationship("User", foreign_keys=[created_by])
+    project = relationship("GenealogyResearchProject")
+    person = relationship("GenealogyPerson")
+    document = relationship("GenealogyDocument")
+    creator = relationship("User", foreign_keys=[created_by])
 
     def __repr__(self) -> str:
         return f"<ExternalRecordReference(id={self.id}, source={self.source}, ext_id={self.external_id})>"

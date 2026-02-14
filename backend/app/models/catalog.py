@@ -192,11 +192,11 @@ class CatalogItem(Base):
     )
 
     # Relationships with cascade delete for related records
-    # DISABLED: favorites = relationship(
+    favorites = relationship(
         "Favorite", back_populates="catalog_item", cascade="all, delete-orphan"
     )
-    # DISABLED: list_items = relationship(
+    list_items = relationship(
         "ListItem", back_populates="catalog_item", cascade="all, delete-orphan"
     )
-    # DISABLED: checkouts = relationship("Checkout", back_populates="item")
-    # DISABLED: holds = relationship("Hold", back_populates="item")
+    checkouts = relationship("Checkout", back_populates="item")
+    holds = relationship("Hold", back_populates="item")

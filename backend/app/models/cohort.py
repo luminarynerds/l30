@@ -35,11 +35,11 @@ class Cohort(Base):
     )
 
     # Relationships
-    # DISABLED: creator = relationship("User", foreign_keys=[created_by])
-    # DISABLED: members = relationship(
+    creator = relationship("User", foreign_keys=[created_by])
+    members = relationship(
         "CohortMember", back_populates="cohort", cascade="all, delete-orphan"
     )
-    # DISABLED: trainings = relationship(
+    trainings = relationship(
         "CohortTraining", back_populates="cohort", cascade="all, delete-orphan"
     )
 
@@ -63,8 +63,8 @@ class CohortMember(Base):
     joined_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: cohort = relationship("Cohort", back_populates="members")
-    # DISABLED: user = relationship("User")
+    cohort = relationship("Cohort", back_populates="members")
+    user = relationship("User")
 
 
 class CohortTraining(Base):
@@ -81,5 +81,5 @@ class CohortTraining(Base):
     assigned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: cohort = relationship("Cohort", back_populates="trainings")
-    # DISABLED: course = relationship("Course")
+    cohort = relationship("Cohort", back_populates="trainings")
+    course = relationship("Course")

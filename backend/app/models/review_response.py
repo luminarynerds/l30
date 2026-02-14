@@ -64,9 +64,9 @@ class EventReviewResponse(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: review = relationship("EventReview", back_populates="responses")
-    # DISABLED: author = relationship("User", foreign_keys=[author_id])
-    # DISABLED: moderated_by = relationship("User", foreign_keys=[moderated_by_id])
+    review = relationship("EventReview", back_populates="responses")
+    author = relationship("User", foreign_keys=[author_id])
+    moderated_by = relationship("User", foreign_keys=[moderated_by_id])
 
 
 class StrainReviewResponse(Base):
@@ -107,9 +107,9 @@ class StrainReviewResponse(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: review = relationship("StrainReview", backref="responses")
-    # DISABLED: author = relationship("User", foreign_keys=[author_id])
-    # DISABLED: moderated_by = relationship("User", foreign_keys=[moderated_by_id])
+    review = relationship("StrainReview", backref="responses")
+    author = relationship("User", foreign_keys=[author_id])
+    moderated_by = relationship("User", foreign_keys=[moderated_by_id])
 
 
 class IndieEbookReviewResponse(Base):
@@ -150,6 +150,6 @@ class IndieEbookReviewResponse(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: borrow = relationship("IndieEbookBorrow", backref="responses")
-    # DISABLED: author = relationship("User", foreign_keys=[author_id])
-    # DISABLED: moderated_by = relationship("User", foreign_keys=[moderated_by_id])
+    borrow = relationship("IndieEbookBorrow", backref="responses")
+    author = relationship("User", foreign_keys=[author_id])
+    moderated_by = relationship("User", foreign_keys=[moderated_by_id])

@@ -158,8 +158,8 @@ class ScheduleGeneration(Base):
 
     # Relationships
     # DISABLED: # DISABLED: branch relationship
-    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id], backref="schedule_generations")
-    # DISABLED: published_by = relationship("User", foreign_keys=[published_by_id])
+    generated_by = relationship("User", foreign_keys=[generated_by_id], backref="schedule_generations")
+    published_by = relationship("User", foreign_keys=[published_by_id])
 
     __table_args__ = (
         Index("ix_schedule_generations_branch_period", "branch_id", "period_start", "period_end"),
@@ -202,9 +202,9 @@ class ScheduleExplanation(Base):
     fairness_impact = Column(Float, default=0.0, nullable=False)
 
     # Relationships
-    # DISABLED: generation = relationship("ScheduleGeneration", backref="explanations")
-    # DISABLED: shift = relationship("StaffShift", backref="schedule_explanations")
-    # DISABLED: staff = relationship("User", backref="schedule_explanations")
+    generation = relationship("ScheduleGeneration", backref="explanations")
+    shift = relationship("StaffShift", backref="schedule_explanations")
+    staff = relationship("User", backref="schedule_explanations")
 
     __table_args__ = (
         Index("ix_schedule_explanations_staff", "staff_id", "generation_id"),
@@ -258,7 +258,7 @@ class LearnedPreference(Base):
     calculated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: staff = relationship("User", backref="learned_preferences")
+    staff = relationship("User", backref="learned_preferences")
 
     __table_args__ = (
         Index("ix_learned_preferences_staff_cat", "staff_id", "preference_category"),
@@ -314,7 +314,7 @@ class StaffFatigueRecord(Base):
     calculated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: staff = relationship("User", backref="fatigue_records")
+    staff = relationship("User", backref="fatigue_records")
 
     __table_args__ = (
         Index("ix_staff_fatigue_staff_date", "staff_id", "record_date"),
@@ -370,11 +370,11 @@ class CalloutCoverageRequest(Base):
 
     # Relationships
     # DISABLED: # DISABLED: branch relationship
-    # DISABLED: original_shift = relationship("StaffShift", foreign_keys=[original_shift_id], backref="callout_request")
-    # DISABLED: callout_staff = relationship("User", foreign_keys=[callout_staff_id], backref="callouts_made")
-    # DISABLED: covering_staff = relationship("User", foreign_keys=[covering_staff_id], backref="callouts_covered")
-    # DISABLED: covering_shift = relationship("StaffShift", foreign_keys=[covering_shift_id])
-    # DISABLED: handled_by = relationship("User", foreign_keys=[handled_by_id])
+    original_shift = relationship("StaffShift", foreign_keys=[original_shift_id], backref="callout_request")
+    callout_staff = relationship("User", foreign_keys=[callout_staff_id], backref="callouts_made")
+    covering_staff = relationship("User", foreign_keys=[covering_staff_id], backref="callouts_covered")
+    covering_shift = relationship("StaffShift", foreign_keys=[covering_shift_id])
+    handled_by = relationship("User", foreign_keys=[handled_by_id])
 
     __table_args__ = (
         Index("ix_callout_coverage_branch_date", "branch_id", "shift_date"),
@@ -432,9 +432,9 @@ class PayrollRecord(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id], backref="payroll_records")
-    # DISABLED: shift = relationship("StaffShift", backref="payroll_record")
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    staff = relationship("User", foreign_keys=[staff_id], backref="payroll_records")
+    shift = relationship("StaffShift", backref="payroll_record")
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
         Index("ix_payroll_staff_period", "staff_id", "pay_period_start"),
@@ -468,7 +468,7 @@ class PayrollExportBatch(Base):
 
     # Relationships
     # DISABLED: # DISABLED: branch relationship
-    # DISABLED: exported_by = relationship("User", foreign_keys=[exported_by_id])
+    exported_by = relationship("User", foreign_keys=[exported_by_id])
 
     __table_args__ = (
         Index("ix_payroll_batch_period", "pay_period_start", "pay_period_end"),
@@ -522,7 +522,7 @@ class StaffSchedulingProfile(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: staff = relationship("User", backref="scheduling_profile", uselist=False)
+    staff = relationship("User", backref="scheduling_profile", uselist=False)
     # DISABLED: # DISABLED: branch relationship
 
     __table_args__ = (

@@ -20,7 +20,7 @@ class AIConfiguration(Base, TimestampMixin):
     description = Column(Text, nullable=True)
     updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
-    # DISABLED: updated_by = relationship("User", foreign_keys=[updated_by_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
 
     def __repr__(self):
         return f"<AIConfiguration {self.config_key}>"

@@ -97,8 +97,8 @@ class EODTemplate(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: sessions = relationship("EODSession", back_populates="template")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    sessions = relationship("EODSession", back_populates="template")
 
     __table_args__ = (
         UniqueConstraint("name", "branch_location", name="uq_eod_templates_name_branch"),
@@ -169,9 +169,9 @@ class EODSession(Base):
     auto_logout_performed = Column(Boolean, default=False)
 
     # Relationships
-    # DISABLED: template = relationship("EODTemplate", back_populates="sessions")
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id])
-    # DISABLED: tasks = relationship("EODTask", back_populates="session", cascade="all, delete-orphan")
+    template = relationship("EODTemplate", back_populates="sessions")
+    staff = relationship("User", foreign_keys=[staff_id])
+    tasks = relationship("EODTask", back_populates="session", cascade="all, delete-orphan")
 
     __table_args__ = (
         UniqueConstraint("session_code", name="uq_eod_sessions_session_code"),
@@ -241,9 +241,9 @@ class EODTask(Base):
     # Audit, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: session = relationship("EODSession", back_populates="tasks")
-    # DISABLED: assigned_to = relationship("User", foreign_keys=[assigned_to_id])
-    # DISABLED: completed_by = relationship("User", foreign_keys=[completed_by_id])
+    session = relationship("EODSession", back_populates="tasks")
+    assigned_to = relationship("User", foreign_keys=[assigned_to_id])
+    completed_by = relationship("User", foreign_keys=[completed_by_id])
 
     __table_args__ = (
         Index("ix_eod_tasks_session_type", "session_id", "task_type"),
@@ -290,8 +290,8 @@ class EODSecurityCheck(Base):
     checked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: session = relationship("EODSession")
-    # DISABLED: checked_by = relationship("User", foreign_keys=[checked_by_id])
+    session = relationship("EODSession")
+    checked_by = relationship("User", foreign_keys=[checked_by_id])
 
 
 class EODStatistics(Base):
