@@ -793,6 +793,6 @@ class CommunityResourceHub(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    branch = relationship("Branch")
+    # DISABLED: # DISABLED: branch relationship
     volunteer_coordinator = relationship("User", foreign_keys=[volunteer_coordinator_id])
     activated_by = relationship("User", foreign_keys=[activated_by_id])

@@ -333,7 +333,6 @@ class AnnualReport(Base):
     __table_args__ = (
         Index("ix_annual_reports_fiscal_year_state", "fiscal_year", "state_code"),
         Index("ix_annual_reports_status", "status"),
-        Index("ix_annual_reports_created_at", "created_at"),
     )
 
 
