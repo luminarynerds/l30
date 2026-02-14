@@ -223,7 +223,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
         searchableText: `${order.fund_name ?? ''} ${order.total_amount}`,
       }))
 
-      const eventResults: StaffSearchResult[] = events.items.map((event) => ({
+      const eventResults: StaffSearchResult[] = events.data.map((event) => ({
         id: `event-${event.id}`,
         type: 'event',
         title: event.title,
