@@ -91,14 +91,14 @@ const FORMAT_LABELS: Record<string, string> = {
   other: 'Other',
 }
 
-// Sensory warnings for different media types - written clearly for neurodivergent users
+// Sensory information for different media types - respectful and informative
 const SENSORY_WARNINGS: Record<string, string[]> = {
-  dvd: ['Visual: May contain flashing lights or rapid scene changes', 'Audio: May contain loud or sudden sounds'],
-  bluray: ['Visual: May contain flashing lights or rapid scene changes', 'Audio: May contain loud or sudden sounds'],
-  game: ['Visual: May contain flashing lights or rapid visual changes', 'Interaction: May require quick reactions or have time pressure'],
-  cd: ['Audio content: Headphones recommended for best experience'],
-  vinyl: ['Audio content: Requires record player to enjoy'],
-  audiobook: ['Audio content: Duration and pacing vary by narrator'],
+  dvd: ['This video may have quick scene changes or bright flashes', 'Some audio moments may be loud or sudden'],
+  bluray: ['This video may have quick scene changes or bright flashes', 'Some audio moments may be loud or sudden'],
+  game: ['This game has visual movement and changes', 'You may need to react quickly or work within time limits'],
+  cd: ['Best enjoyed with headphones for full experience'],
+  vinyl: ['You\'ll need a record player to listen'],
+  audiobook: ['Narrated experience—different narrators have different pacing and styles'],
 }
 
 // Calculate reading time estimate
@@ -137,23 +137,23 @@ function getComplexityRating(pageCount: number | null, itemType: string): { labe
   }
 }
 
-// Gentle results messages
+// Gentle results messages - warm and affirming language
 function getGentleResultsMessage(total: number, hasFilters: boolean): string {
   if (total === 0) {
     return hasFilters
-      ? "No matches with those filters. Try adjusting your search."
-      : "No results found. Try different search terms."
+      ? "Nothing matched those filters this time. Want to try something different?"
+      : "We didn't find anything yet. Take your time—try a different search."
   }
   if (total === 1) {
-    return "Found exactly what you might be looking for!"
+    return "Perfect! We found exactly one for you. Take your time."
   }
   if (total <= 5) {
-    return `Found ${total} items that might interest you.`
+    return `We found ${total} ${total === 1 ? 'item' : 'items'} for you to explore.`
   }
   if (total <= 20) {
-    return `Found some great options for you (${total} items).`
+    return `Great! We found ${total} options. Browse at whatever pace feels good.`
   }
-  return `Lots of options available! Browse at your own pace.`
+  return `Lots of wonderful options to discover. No rush—take your time.`
 }
 
 // Text-to-Speech utility
@@ -227,7 +227,7 @@ function ItemCard({
   return (
     <Link
       to={`/catalog/${item.id}`}
-      className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+      className="block bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-5 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50"
       aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}, ${item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}`}
     >
       <div className="flex gap-4">
@@ -320,10 +320,10 @@ function ItemCard({
             <StreamingBadge catalogItemId={item.id} />
           </div>
 
-          {/* Sensory warnings */}
+          {/* Sensory information */}
           {sensoryWarnings && !simplifiedView && (
-            <div className="mt-2 flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
-              <AlertTriangle className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
+            <div className="mt-2 flex items-start gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-lsc-orange flex-shrink-0 mt-0.5">ℹ</span>
               <span>{sensoryWarnings[0]}</span>
             </div>
           )}
@@ -725,24 +725,24 @@ export default function CatalogPage(): React.ReactElement {
   }
 
   return (
-    <div className={clsx('space-y-8', focusMode && 'focus-deep-dive')}>
-      <div className="text-center">
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          {t('catalog.pageTitle')}
+    <div className={clsx('space-y-10 px-4 py-8', focusMode && 'focus-deep-dive')}>
+      <div className="text-center space-y-4 max-w-3xl mx-auto">
+        <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
+          Let's Find Something Together
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-          {t('catalog.pageSubtitle')}
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-2xl mx-auto">
+          Browse books, audiobooks, movies, and more at your own pace. Take your time—we're here for you.
         </p>
 
-        {/* Keyboard shortcuts hint */}
-        <div className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center justify-center gap-2">
+        {/* Keyboard shortcuts hint - subtle and optional */}
+        <div className="mt-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center justify-center gap-2">
           <Keyboard className="w-3 h-3" aria-hidden="true" />
-          <span>Press <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded text-xs">/</kbd> to search, <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded text-xs">f</kbd> for filters, <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded text-xs">s</kbd> for simplified view</span>
+          <span>Tip: Press <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded text-xs">/</kbd> to search, <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded text-xs">f</kbd> for filters</span>
         </div>
       </div>
 
       {/* Search Bar */}
-      <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
+      <form onSubmit={handleSearch} className="max-w-2xl mx-auto w-full">
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
@@ -752,8 +752,8 @@ export default function CatalogPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               maxLength={1000}
-              placeholder={t('catalog.searchPlaceholderShort')}
-              aria-label={t('catalog.searchButton')}
+              placeholder="What sounds good? Try a title, author, or topic..."
+              aria-label="Search for books, audiobooks, and more"
               className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {searchQuery && (
@@ -803,7 +803,7 @@ export default function CatalogPage(): React.ReactElement {
       </form>
 
       {/* Sort and View Controls */}
-      <div className="max-w-2xl mx-auto flex items-center justify-between gap-4">
+      <div className="max-w-2xl mx-auto flex items-center justify-between gap-4 py-2">
         {/* Sort Dropdown */}
         <div className="flex items-center gap-2">
           <label
@@ -886,21 +886,21 @@ export default function CatalogPage(): React.ReactElement {
         <div
           id="filter-panel"
           className={clsx(
-            'max-w-4xl mx-auto bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-6 space-y-4',
+            'max-w-4xl mx-auto bg-lsc-cream/60 dark:bg-lsc-dark/40 rounded-lg p-7 space-y-5 border border-lsc-orange/20 dark:border-lsc-orange/15',
             focusMode && 'opacity-90 hover:opacity-100 focus-within:opacity-100'
           )}
           role="region"
           aria-label="Search filters"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('catalog.refineResults')}</h2>
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Narrow it down (if you want to)</h2>
             {hasActiveFilters && (
               <button
                 onClick={handleClearFilters}
                 className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
-                {t('catalog.clearAll')}
+                Start over
               </button>
             )}
           </div>
@@ -909,14 +909,14 @@ export default function CatalogPage(): React.ReactElement {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Format Filter */}
             <div>
-              <label htmlFor="filter-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+              <label htmlFor="filter-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
                 {t('catalog.format')}
               </label>
               <select
                 id="filter-format"
                 value={filters.item_type || ''}
                 onChange={(e) => setFilters({ ...filters, item_type: e.target.value || null })}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
               >
                 <option value="">Any Format</option>
                 <optgroup label="Books & Reading">
@@ -944,14 +944,14 @@ export default function CatalogPage(): React.ReactElement {
 
             {/* Status Filter */}
             <div>
-              <label htmlFor="filter-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+              <label htmlFor="filter-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
                 {t('catalog.availability')}
               </label>
               <select
                 id="filter-status"
                 value={filters.status || ''}
                 onChange={(e) => setFilters({ ...filters, status: e.target.value || null })}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
               >
                 <option value="">Any Status</option>
                 <option value="available">Available Now</option>
@@ -993,7 +993,7 @@ export default function CatalogPage(): React.ReactElement {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
               {/* Publication Year */}
               <div>
-                <label htmlFor="filter-year-min" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                <label htmlFor="filter-year-min" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
                   Year From
                 </label>
                 <input
@@ -1004,12 +1004,12 @@ export default function CatalogPage(): React.ReactElement {
                   min={MIN_YEAR}
                   max={MAX_YEAR}
                   placeholder="e.g., 2020"
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
                 />
               </div>
 
               <div>
-                <label htmlFor="filter-year-max" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                <label htmlFor="filter-year-max" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
                   Year To
                 </label>
                 <input
@@ -1020,7 +1020,7 @@ export default function CatalogPage(): React.ReactElement {
                   min={MIN_YEAR}
                   max={MAX_YEAR}
                   placeholder="e.g., 2025"
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
                 />
               </div>
 
@@ -1034,7 +1034,7 @@ export default function CatalogPage(): React.ReactElement {
 
               {/* Location Filter */}
               <div className="sm:col-span-2">
-                <label htmlFor="filter-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                <label htmlFor="filter-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
                   Location
                 </label>
                 <input
@@ -1044,7 +1044,7 @@ export default function CatalogPage(): React.ReactElement {
                   onChange={(e) => setFilters({ ...filters, location: e.target.value.slice(0, 50) })}
                   maxLength={50}
                   placeholder="e.g., Main Library, Branch..."
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
                 />
               </div>
 
@@ -1108,14 +1108,14 @@ export default function CatalogPage(): React.ReactElement {
         )}
 
         {!isLoading && data && data.items.length > 0 && (
-          <div className="space-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
+          <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
             {/* Gentle results message */}
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="flex items-center justify-between bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-4">
+              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 font-medium">
                 {getGentleResultsMessage(data.total, hasActiveFilters)}
               </p>
               {data.total > 20 && !effectiveQuietMode && (
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                   Showing {data.items.length} of {data.total}
                 </p>
               )}
@@ -1167,7 +1167,7 @@ export default function CatalogPage(): React.ReactElement {
                 </div>
               </div>
             ) : (
-              <div className="grid gap-4">
+              <div className="grid gap-5">
                 {items.map((item: CatalogItem) => (
                   <ItemCard
                     key={item.id}
@@ -1213,33 +1213,34 @@ export default function CatalogPage(): React.ReactElement {
         {data && data.items.length === 0 && (submittedQuery || hasActiveFilters) && (
           <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
             <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-            <p className="mb-2">{getGentleResultsMessage(0, hasActiveFilters)}</p>
-            <p className="text-sm">
-              {t('catalog.tryDifferent')}{' '}
-              <button onClick={handleClearFilters} className="text-lsc-orange hover:underline">
-                {t('catalog.clearYourFilters')}
-              </button>
-            </p>
+            <p className="mb-4 text-lg">{getGentleResultsMessage(0, hasActiveFilters)}</p>
 
             {submittedQuery && (
-              <p className="text-sm mt-3">
-                Double-check your spelling, or try fewer or different keywords.
+              <p className="text-sm mb-4">
+                Try checking your spelling, or search with fewer or different words.
               </p>
             )}
 
-            <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-sm mb-3">Or browse by format:</p>
-              <div className="flex flex-wrap justify-center gap-2">
+            <button
+              onClick={handleClearFilters}
+              className="mb-6 px-4 py-2 text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+            >
+              Clear filters and start fresh
+            </button>
+
+            <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
+              <p className="text-sm mb-4 font-medium">You can also explore by type:</p>
+              <div className="flex flex-wrap justify-center gap-3">
                 {[
                   { type: 'book', icon: <BookOpen className="w-4 h-4" aria-hidden="true" /> },
-                  { type: 'dvd', icon: <Film className="w-4 h-4" aria-hidden="true" /> },
                   { type: 'audiobook', icon: <Headphones className="w-4 h-4" aria-hidden="true" /> },
                   { type: 'ebook', icon: <Smartphone className="w-4 h-4" aria-hidden="true" /> },
+                  { type: 'dvd', icon: <Film className="w-4 h-4" aria-hidden="true" /> },
                 ].map(({ type, icon }) => (
                   <button
                     key={type}
                     onClick={() => handleBrowseFormat(type)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:text-lsc-orange transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-orange/30 hover:border-lsc-orange hover:bg-lsc-orange/10 text-lsc-dark dark:text-lsc-cream transition-colors"
                   >
                     {icon}
                     <span>{FORMAT_LABELS[type]}</span>
@@ -1254,8 +1255,8 @@ export default function CatalogPage(): React.ReactElement {
       {!submittedQuery && !hasActiveFilters && !isLoading && (!data || data.items.length === 0) && (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="mb-2">{t('catalog.readyToExplore')}</p>
-          <p className="text-sm">{t('catalog.enterSearchTerm')}</p>
+          <p className="mb-2 text-lg">Ready when you are</p>
+          <p className="text-sm">Start by searching for a title or author, or use the filters to explore by type. No pressure—take your time.</p>
         </div>
       )}
     </div>

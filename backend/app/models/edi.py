@@ -125,8 +125,7 @@ class VendorEDIProfile(Base):
     # Test mode
     is_test_mode = Column(Boolean, default=True, nullable=False)
 
-    # Metadata, server_default=func.now(), nullable=False
-    )
+    # Metadata
     last_transmission_at = Column(DateTime(timezone=True))
     last_successful_transmission_at = Column(DateTime(timezone=True))
 
@@ -186,8 +185,7 @@ class EDITransaction(Base):
     next_retry_at = Column(DateTime(timezone=True))
     last_error = Column(Text)
 
-    # Timestamps, server_default=func.now(), nullable=False
-    )
+    # Timestamps
     sent_at = Column(DateTime(timezone=True))
     received_at = Column(DateTime(timezone=True))
     processed_at = Column(DateTime(timezone=True))
@@ -273,9 +271,7 @@ class EDIInvoice(Base):
     # Raw line items (JSON)
     line_items = Column(Text)
 
-    # Timestamps, server_default=func.now(), nullable=False
-    )
-
+    # Timestamps
     # Relationships
     edi_transaction = relationship("EDITransaction", back_populates="invoices")
     purchase_order = relationship("PurchaseOrder", back_populates="edi_invoices")
@@ -334,9 +330,7 @@ class EDIShipmentNotice(Base):
     is_processed = Column(Boolean, default=False, nullable=False)
     processed_at = Column(DateTime(timezone=True))
 
-    # Timestamps, server_default=func.now(), nullable=False
-    )
-
+    # Timestamps
     # Relationships
     edi_transaction = relationship("EDITransaction", back_populates="shipment_notices")
     purchase_order = relationship("PurchaseOrder", back_populates="edi_shipment_notices")
@@ -396,9 +390,7 @@ class EDIOrderResponse(Base):
     is_processed = Column(Boolean, default=False, nullable=False)
     processed_at = Column(DateTime(timezone=True))
 
-    # Timestamps, server_default=func.now(), nullable=False
-    )
-
+    # Timestamps
     # Relationships
     edi_transaction = relationship("EDITransaction", back_populates="order_responses")
     purchase_order = relationship("PurchaseOrder", back_populates="edi_order_responses")

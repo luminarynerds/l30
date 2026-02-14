@@ -2,9 +2,6 @@ import { fetchApi } from '@/lib/api-client'
 import type {
   ResourceType,
   ResourceStatus,
-  CertificationStatus,
-  ReservationStatus,
-  JobStatus,
   PaymentStatus,
   MakerspaceResource,
   CertificationType,
