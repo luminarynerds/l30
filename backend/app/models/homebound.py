@@ -159,8 +159,8 @@ class HomeboundApplication(Base):
     denial_reason = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="homebound_applications")
-    # DISABLED: reviewer = relationship("User", foreign_keys=[reviewed_by_id])
+    patron = relationship("User", foreign_keys=[patron_id], backref="homebound_applications")
+    reviewer = relationship("User", foreign_keys=[reviewed_by_id])
 
     __table_args__ = (
         Index("ix_homebound_applications_status_submitted", "status", "submitted_at"),
@@ -225,11 +225,11 @@ class HomeboundEnrollment(Base):
     last_delivery_date = Column(Date, nullable=True)
 
     # Relationships
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="homebound_enrollment")
-    # DISABLED: application = relationship("HomeboundApplication", backref="enrollment")
-    # DISABLED: enrolled_by = relationship("User", foreign_keys=[enrolled_by_id])
-    # DISABLED: assigned_volunteer = relationship("DeliveryVolunteer", backref="assigned_patrons")
-    # DISABLED: reading_preferences = relationship(
+    patron = relationship("User", foreign_keys=[patron_id], backref="homebound_enrollment")
+    application = relationship("HomeboundApplication", backref="enrollment")
+    enrolled_by = relationship("User", foreign_keys=[enrolled_by_id])
+    assigned_volunteer = relationship("DeliveryVolunteer", backref="assigned_patrons")
+    reading_preferences = relationship(
         "ReadingPreferenceProfile",
         back_populates="enrollment",
         uselist=False,
@@ -290,7 +290,7 @@ class ReadingPreferenceProfile(Base):
     current_series = Column(JSONB, default=[])  # [{series_name, last_read_book, next_book}], server_default=func.now())
 
     # Relationships
-    # DISABLED: enrollment = relationship("HomeboundEnrollment", back_populates="reading_preferences")
+    enrollment = relationship("HomeboundEnrollment", back_populates="reading_preferences")
 
 
 # ============================================================================
@@ -359,8 +359,8 @@ class DeliveryVolunteer(Base):
     last_active_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
         Index("ix_delivery_volunteers_status_active", "status", "last_active_at"),
@@ -386,7 +386,7 @@ class VolunteerSchedule(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: volunteer = relationship("DeliveryVolunteer", backref="schedules")
+    volunteer = relationship("DeliveryVolunteer", backref="schedules")
 
     __table_args__ = (
         UniqueConstraint("volunteer_id", "date", name="uq_volunteer_schedule_date"),
@@ -426,9 +426,9 @@ class VolunteerHourLog(Base):
     verified_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: volunteer = relationship("DeliveryVolunteer", backref="hour_logs")
-    # DISABLED: delivery_route = relationship("DeliveryRoute")
-    # DISABLED: verified_by = relationship("User")
+    volunteer = relationship("DeliveryVolunteer", backref="hour_logs")
+    delivery_route = relationship("DeliveryRoute")
+    verified_by = relationship("User")
 
     __table_args__ = (
         Index("ix_volunteer_hour_logs_volunteer_date", "volunteer_id", "date"),
@@ -488,9 +488,9 @@ class DeliveryRoute(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: volunteer = relationship("DeliveryVolunteer", backref="routes")
-    # DISABLED: created_by = relationship("User")
-    # DISABLED: deliveries = relationship("Delivery", back_populates="route", order_by="Delivery.route_order")
+    volunteer = relationship("DeliveryVolunteer", backref="routes")
+    created_by = relationship("User")
+    deliveries = relationship("Delivery", back_populates="route", order_by="Delivery.route_order")
 
     __table_args__ = (
         Index("ix_delivery_routes_date_status", "date", "status"),
@@ -564,11 +564,11 @@ class Delivery(Base):
     volunteer_notes = Column(Text, nullable=True)  # Notes from volunteer, server_default=func.now())
 
     # Relationships
-    # DISABLED: enrollment = relationship("HomeboundEnrollment", backref="deliveries")
-    # DISABLED: route = relationship("DeliveryRoute", back_populates="deliveries")
-    # DISABLED: packed_by = relationship("User", foreign_keys=[packed_by_id])
-    # DISABLED: items = relationship("DeliveryItem", back_populates="delivery", cascade="all, delete-orphan")
-    # DISABLED: feedback = relationship(
+    enrollment = relationship("HomeboundEnrollment", backref="deliveries")
+    route = relationship("DeliveryRoute", back_populates="deliveries")
+    packed_by = relationship("User", foreign_keys=[packed_by_id])
+    items = relationship("DeliveryItem", back_populates="delivery", cascade="all, delete-orphan")
+    feedback = relationship(
         "DeliveryFeedback",
         back_populates="delivery",
         uselist=False,
@@ -630,11 +630,11 @@ class DeliveryItem(Base):
     patron_requested = Column(Boolean, default=False)  # Patron specifically requested this item, server_default=func.now())
 
     # Relationships
-    # DISABLED: delivery = relationship("Delivery", back_populates="items")
-    # DISABLED: item = relationship("CatalogItem")
-    # DISABLED: item_copy = relationship("ItemCopy")
-    # DISABLED: checkout = relationship("Checkout")
-    # DISABLED: selected_by = relationship("User")
+    delivery = relationship("Delivery", back_populates="items")
+    item = relationship("CatalogItem")
+    item_copy = relationship("ItemCopy")
+    checkout = relationship("Checkout")
+    selected_by = relationship("User")
 
     __table_args__ = (
         Index("ix_delivery_items_delivery_status", "delivery_id", "status"),
@@ -684,8 +684,8 @@ class DeliveryFeedback(Base):
     submitted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: delivery = relationship("Delivery", back_populates="feedback")
-    # DISABLED: follow_up_by = relationship("User")
+    delivery = relationship("Delivery", back_populates="feedback")
+    follow_up_by = relationship("User")
 
 
 # ============================================================================
@@ -722,9 +722,9 @@ class HomeboundItemRequest(Base):
     staff_notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: enrollment = relationship("HomeboundEnrollment", backref="item_requests")
-    # DISABLED: item = relationship("CatalogItem")
-    # DISABLED: fulfilled_in_delivery = relationship("Delivery")
+    enrollment = relationship("HomeboundEnrollment", backref="item_requests")
+    item = relationship("CatalogItem")
+    fulfilled_in_delivery = relationship("Delivery")
 
     __table_args__ = (
         Index("ix_homebound_item_requests_enrollment_fulfilled", "enrollment_id", "fulfilled"),

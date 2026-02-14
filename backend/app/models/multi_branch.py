@@ -203,10 +203,10 @@ class LibrarySystem(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: regions = relationship("Region", back_populates="library_system", cascade="all, delete-orphan")
-    # DISABLED: branches = relationship("Branch", back_populates="library_system", cascade="all, delete-orphan")
-    # DISABLED: consortium_membership = relationship("ConsortiumMember", back_populates="library_system", uselist=False)
-    # DISABLED: system_settings = relationship("SystemSettings", back_populates="library_system", uselist=False, cascade="all, delete-orphan")
+    regions = relationship("Region", back_populates="library_system", cascade="all, delete-orphan")
+    branches = relationship("Branch", back_populates="library_system", cascade="all, delete-orphan")
+    consortium_membership = relationship("ConsortiumMember", back_populates="library_system", uselist=False)
+    system_settings = relationship("SystemSettings", back_populates="library_system", uselist=False, cascade="all, delete-orphan")
 
 
 class SystemSettings(Base):
@@ -263,7 +263,7 @@ class SystemSettings(Base):
     # Metadata, onupdate=func.now())
 
     # Relationships
-    # DISABLED: library_system = relationship("LibrarySystem", back_populates="system_settings")
+    library_system = relationship("LibrarySystem", back_populates="system_settings")
 
 
 # =============================================================================
@@ -293,9 +293,9 @@ class Region(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: library_system = relationship("LibrarySystem", back_populates="regions")
-    # DISABLED: branches = relationship("Branch", back_populates="region")
-    # DISABLED: manager = relationship("User", foreign_keys=[manager_user_id])
+    library_system = relationship("LibrarySystem", back_populates="regions")
+    branches = relationship("Branch", back_populates="region")
+    manager = relationship("User", foreign_keys=[manager_user_id])
 
     __table_args__ = (
         UniqueConstraint("library_system_id", "code", name="uq_region_system_code"),
@@ -380,9 +380,9 @@ class Branch(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: library_system = relationship("LibrarySystem", back_populates="branches")
-    # DISABLED: region = relationship("Region", back_populates="branches")
-    # DISABLED: branch_manager = relationship("User", foreign_keys=[branch_manager_id])
+    library_system = relationship("LibrarySystem", back_populates="branches")
+    region = relationship("Region", back_populates="branches")
+    branch_manager = relationship("User", foreign_keys=[branch_manager_id])
     # DISABLED: hours relationship
     # DISABLED: closures relationship
     # DISABLED: settings relationship
@@ -496,8 +496,8 @@ class BranchClosure(Base):
 
     # Relationships
     # DISABLED: # DISABLED: branch relationship
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: updated_by = relationship("User", foreign_keys=[updated_by_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
 
     __table_args__ = (
         Index("ix_branch_closure_dates", "branch_id", "start_date", "end_date"),
@@ -593,7 +593,7 @@ class BranchItemCopy(Base):
     assigned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: item_copy = relationship("ItemCopy")
+    item_copy = relationship("ItemCopy")
     # DISABLED: # DISABLED: home_branch relationship
     # DISABLED: current_branch relationship
     # DISABLED: last_circulated_branch relationship
@@ -668,15 +668,15 @@ class TransitRequest(Base):
     # Metadata, onupdate=func.now())
 
     # Relationships
-    # DISABLED: item_copy = relationship("ItemCopy")
+    item_copy = relationship("ItemCopy")
     # DISABLED: # DISABLED: from_branch relationship
     # DISABLED: # DISABLED: to_branch relationship
-    # DISABLED: hold = relationship("Hold")
-    # DISABLED: requested_by = relationship("User", foreign_keys=[requested_by_id])
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
-    # DISABLED: picked_up_by = relationship("User", foreign_keys=[picked_up_by_id])
-    # DISABLED: received_by = relationship("User", foreign_keys=[received_by_id])
-    # DISABLED: cancelled_by = relationship("User", foreign_keys=[cancelled_by_id])
+    hold = relationship("Hold")
+    requested_by = relationship("User", foreign_keys=[requested_by_id])
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    picked_up_by = relationship("User", foreign_keys=[picked_up_by_id])
+    received_by = relationship("User", foreign_keys=[received_by_id])
+    cancelled_by = relationship("User", foreign_keys=[cancelled_by_id])
 
     __table_args__ = (
         Index("ix_transit_request_status", "status", "from_branch_id"),
@@ -720,10 +720,10 @@ class TransitShipment(Base):
     # Relationships
     # DISABLED: # DISABLED: from_branch relationship
     # DISABLED: # DISABLED: to_branch relationship
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: shipped_by = relationship("User", foreign_keys=[shipped_by_id])
-    # DISABLED: received_by = relationship("User", foreign_keys=[received_by_id])
-    # DISABLED: items = relationship("TransitShipmentItem", back_populates="shipment", cascade="all, delete-orphan")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    shipped_by = relationship("User", foreign_keys=[shipped_by_id])
+    received_by = relationship("User", foreign_keys=[received_by_id])
+    items = relationship("TransitShipmentItem", back_populates="shipment", cascade="all, delete-orphan")
 
 
 class TransitShipmentItem(Base):
@@ -745,10 +745,10 @@ class TransitShipmentItem(Base):
     notes = Column(Text)
 
     # Relationships
-    # DISABLED: shipment = relationship("TransitShipment", back_populates="items")
-    # DISABLED: transit_request = relationship("TransitRequest")
-    # DISABLED: scanned_in_by = relationship("User", foreign_keys=[scanned_in_by_id])
-    # DISABLED: received_by = relationship("User", foreign_keys=[received_by_id])
+    shipment = relationship("TransitShipment", back_populates="items")
+    transit_request = relationship("TransitRequest")
+    scanned_in_by = relationship("User", foreign_keys=[scanned_in_by_id])
+    received_by = relationship("User", foreign_keys=[received_by_id])
 
 
 # =============================================================================
@@ -791,9 +791,9 @@ class Consortium(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: members = relationship("ConsortiumMember", back_populates="consortium", cascade="all, delete-orphan")
-    # DISABLED: settings = relationship("ConsortiumSettings", back_populates="consortium", uselist=False, cascade="all, delete-orphan")
-    # DISABLED: billing_records = relationship("ConsortiumBilling", back_populates="consortium", cascade="all, delete-orphan")
+    members = relationship("ConsortiumMember", back_populates="consortium", cascade="all, delete-orphan")
+    settings = relationship("ConsortiumSettings", back_populates="consortium", uselist=False, cascade="all, delete-orphan")
+    billing_records = relationship("ConsortiumBilling", back_populates="consortium", cascade="all, delete-orphan")
 
 
 class ConsortiumMember(Base):
@@ -836,11 +836,11 @@ class ConsortiumMember(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: consortium = relationship("Consortium", back_populates="members")
-    # DISABLED: library_system = relationship("LibrarySystem", back_populates="consortium_membership")
-    # DISABLED: liaison = relationship("User")
-    # DISABLED: reciprocal_settings = relationship("ReciprocalBorrowingSettings", back_populates="member", uselist=False, cascade="all, delete-orphan")
-    # DISABLED: white_label = relationship("ConsortiumWhiteLabel", back_populates="member", uselist=False, cascade="all, delete-orphan")
+    consortium = relationship("Consortium", back_populates="members")
+    library_system = relationship("LibrarySystem", back_populates="consortium_membership")
+    liaison = relationship("User")
+    reciprocal_settings = relationship("ReciprocalBorrowingSettings", back_populates="member", uselist=False, cascade="all, delete-orphan")
+    white_label = relationship("ConsortiumWhiteLabel", back_populates="member", uselist=False, cascade="all, delete-orphan")
 
     __table_args__ = (
         UniqueConstraint("consortium_id", "library_system_id", name="uq_consortium_member"),
@@ -894,7 +894,7 @@ class ConsortiumSettings(Base):
     # Metadata, onupdate=func.now())
 
     # Relationships
-    # DISABLED: consortium = relationship("Consortium", back_populates="settings")
+    consortium = relationship("Consortium", back_populates="settings")
 
 
 class ReciprocalBorrowingSettings(Base):
@@ -923,7 +923,7 @@ class ReciprocalBorrowingSettings(Base):
     # Metadata, onupdate=func.now())
 
     # Relationships
-    # DISABLED: member = relationship("ConsortiumMember", back_populates="reciprocal_settings")
+    member = relationship("ConsortiumMember", back_populates="reciprocal_settings")
 
 
 # =============================================================================
@@ -981,9 +981,9 @@ class ConsortiumBilling(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: consortium = relationship("Consortium", back_populates="billing_records")
-    # DISABLED: billing_member = relationship("ConsortiumMember", foreign_keys=[billing_member_id])
-    # DISABLED: billed_member = relationship("ConsortiumMember", foreign_keys=[billed_member_id])
+    consortium = relationship("Consortium", back_populates="billing_records")
+    billing_member = relationship("ConsortiumMember", foreign_keys=[billing_member_id])
+    billed_member = relationship("ConsortiumMember", foreign_keys=[billed_member_id])
 
     __table_args__ = (
         Index("ix_billing_period", "consortium_id", "billing_period_start", "billing_period_end"),
@@ -1025,12 +1025,12 @@ class ConsortiumTransaction(Base):
     notes = Column(Text)
 
     # Relationships
-    # DISABLED: consortium = relationship("Consortium")
-    # DISABLED: lending_member = relationship("ConsortiumMember", foreign_keys=[lending_member_id])
-    # DISABLED: borrowing_member = relationship("ConsortiumMember", foreign_keys=[borrowing_member_id])
-    # DISABLED: item_copy = relationship("ItemCopy")
-    # DISABLED: patron = relationship("User")
-    # DISABLED: billing_record = relationship("ConsortiumBilling")
+    consortium = relationship("Consortium")
+    lending_member = relationship("ConsortiumMember", foreign_keys=[lending_member_id])
+    borrowing_member = relationship("ConsortiumMember", foreign_keys=[borrowing_member_id])
+    item_copy = relationship("ItemCopy")
+    patron = relationship("User")
+    billing_record = relationship("ConsortiumBilling")
 
     __table_args__ = (
         Index("ix_consortium_tx_date", "consortium_id", "transaction_date"),
@@ -1072,9 +1072,9 @@ class ConsortiumPatronLink(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: home_user = relationship("User")
-    # DISABLED: home_member = relationship("ConsortiumMember", foreign_keys=[home_member_id])
-    # DISABLED: linked_member = relationship("ConsortiumMember", foreign_keys=[linked_member_id])
+    home_user = relationship("User")
+    home_member = relationship("ConsortiumMember", foreign_keys=[home_member_id])
+    linked_member = relationship("ConsortiumMember", foreign_keys=[linked_member_id])
 
     __table_args__ = (
         UniqueConstraint("home_user_id", "linked_member_id", name="uq_patron_link"),
@@ -1135,7 +1135,7 @@ class ConsortiumWhiteLabel(Base):
     # Metadata, onupdate=func.now())
 
     # Relationships
-    # DISABLED: member = relationship("ConsortiumMember", back_populates="white_label")
+    member = relationship("ConsortiumMember", back_populates="white_label")
 
 
 # =============================================================================
@@ -1209,12 +1209,12 @@ class SettingOverride(Base):
     effective_until = Column(DateTime(timezone=True))
 
     # Relationships
-    # DISABLED: setting_definition = relationship("SettingDefinition")
-    # DISABLED: consortium = relationship("Consortium")
-    # DISABLED: library_system = relationship("LibrarySystem")
-    # DISABLED: region = relationship("Region")
+    setting_definition = relationship("SettingDefinition")
+    consortium = relationship("Consortium")
+    library_system = relationship("LibrarySystem")
+    region = relationship("Region")
     # DISABLED: # DISABLED: branch relationship
-    # DISABLED: set_by = relationship("User")
+    set_by = relationship("User")
 
     __table_args__ = (
         Index("ix_setting_override_key", "setting_definition_id", "scope_level"),

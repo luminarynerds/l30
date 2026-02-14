@@ -29,5 +29,5 @@ class Favorite(Base, TimestampMixin):
     )
 
     # Relationships
-    # DISABLED: user = relationship("User", back_populates="favorites")
-    # DISABLED: catalog_item = relationship("CatalogItem", back_populates="favorites")
+    user = relationship("User", back_populates="favorites")
+    catalog_item = relationship("CatalogItem", back_populates="favorites")

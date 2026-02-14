@@ -154,9 +154,9 @@ class IndieAuthor(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="indie_author_profile")
-    # DISABLED: verified_by = relationship("User", foreign_keys=[verified_by_id])
-    # DISABLED: ebooks = relationship("IndieEbook", back_populates="author", cascade="all, delete-orphan")
+    user = relationship("User", foreign_keys=[user_id], backref="indie_author_profile")
+    verified_by = relationship("User", foreign_keys=[verified_by_id])
+    ebooks = relationship("IndieEbook", back_populates="author", cascade="all, delete-orphan")
 
 
 class IndieEbook(Base):
@@ -261,12 +261,12 @@ class IndieEbook(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: author = relationship("IndieAuthor", back_populates="ebooks")
-    # DISABLED: staff_reviewer = relationship("User", foreign_keys=[staff_reviewer_id])
-    # DISABLED: cataloged_by = relationship("User", foreign_keys=[cataloged_by_id])
-    # DISABLED: reviews = relationship("EbookSubmissionReview", back_populates="ebook", cascade="all, delete-orphan")
-    # DISABLED: borrows = relationship("IndieEbookBorrow", back_populates="ebook", cascade="all, delete-orphan")
-    # DISABLED: versions = relationship("IndieEbookVersion", back_populates="ebook", cascade="all, delete-orphan", order_by="IndieEbookVersion.version_number.desc()")
+    author = relationship("IndieAuthor", back_populates="ebooks")
+    staff_reviewer = relationship("User", foreign_keys=[staff_reviewer_id])
+    cataloged_by = relationship("User", foreign_keys=[cataloged_by_id])
+    reviews = relationship("EbookSubmissionReview", back_populates="ebook", cascade="all, delete-orphan")
+    borrows = relationship("IndieEbookBorrow", back_populates="ebook", cascade="all, delete-orphan")
+    versions = relationship("IndieEbookVersion", back_populates="ebook", cascade="all, delete-orphan", order_by="IndieEbookVersion.version_number.desc()")
 
     @property
     def available_copies(self) -> int:
@@ -314,8 +314,8 @@ class EbookSubmissionReview(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: ebook = relationship("IndieEbook", back_populates="reviews")
-    # DISABLED: reviewer = relationship("User", foreign_keys=[reviewer_id])
+    ebook = relationship("IndieEbook", back_populates="reviews")
+    reviewer = relationship("User", foreign_keys=[reviewer_id])
 
 
 class IndieEbookBorrow(Base):
@@ -364,9 +364,9 @@ class IndieEbookBorrow(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: ebook = relationship("IndieEbook", back_populates="borrows")
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="indie_ebook_borrows")
-    # DISABLED: review_deleted_by = relationship("User", foreign_keys=[review_deleted_by_id])
+    ebook = relationship("IndieEbook", back_populates="borrows")
+    user = relationship("User", foreign_keys=[user_id], backref="indie_ebook_borrows")
+    review_deleted_by = relationship("User", foreign_keys=[review_deleted_by_id])
 
     def is_active(self) -> bool:
         """Check if borrow is currently active"""
@@ -410,8 +410,8 @@ class IndieEbookWaitlist(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: ebook = relationship("IndieEbook")
-    # DISABLED: user = relationship("User")
+    ebook = relationship("IndieEbook")
+    user = relationship("User")
 
 
 class IndieEbookVersion(Base):
@@ -444,8 +444,8 @@ class IndieEbookVersion(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: ebook = relationship("IndieEbook", back_populates="versions")
-    # DISABLED: changed_by = relationship("User", foreign_keys=[changed_by_id])
+    ebook = relationship("IndieEbook", back_populates="versions")
+    changed_by = relationship("User", foreign_keys=[changed_by_id])
 
     # Fields that are tracked in version history
     VERSIONED_FIELDS = [
@@ -513,9 +513,9 @@ class RoyaltyTransaction(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: author = relationship("IndieAuthor")
-    # DISABLED: ebook = relationship("IndieEbook")
-    # DISABLED: borrow = relationship("IndieEbookBorrow")
+    author = relationship("IndieAuthor")
+    ebook = relationship("IndieEbook")
+    borrow = relationship("IndieEbookBorrow")
 
 
 class AuthorBalance(Base):
@@ -542,7 +542,7 @@ class AuthorBalance(Base):
     last_payout_date = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: author = relationship("IndieAuthor")
+    author = relationship("IndieAuthor")
 
 
 class AuthorPayoutHistory(Base):
@@ -574,7 +574,7 @@ class AuthorPayoutHistory(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: author = relationship("IndieAuthor")
+    author = relationship("IndieAuthor")
 
 
 class PayoutFrequency(str, Enum):
@@ -615,4 +615,4 @@ class AuthorPayoutSettings(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: author = relationship("IndieAuthor")
+    author = relationship("IndieAuthor")

@@ -105,11 +105,11 @@ class PatronBoundary(Base):
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
-    # DISABLED: out_of_scope_requests = relationship("OutOfScopeRequest", back_populates="boundary", cascade="all, delete-orphan")
-    # DISABLED: escalations = relationship("BoundaryEscalation", back_populates="boundary", cascade="all, delete-orphan")
+    patron = relationship("User", foreign_keys=[patron_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    out_of_scope_requests = relationship("OutOfScopeRequest", back_populates="boundary", cascade="all, delete-orphan")
+    escalations = relationship("BoundaryEscalation", back_populates="boundary", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("idx_patron_boundary_patron_status", "patron_id", "status"),
@@ -151,9 +151,9 @@ class OutOfScopeRequest(Base):
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
-    # DISABLED: staff_member = relationship("User", foreign_keys=[staff_member_id])
-    # DISABLED: boundary = relationship("PatronBoundary", back_populates="out_of_scope_requests")
+    patron = relationship("User", foreign_keys=[patron_id])
+    staff_member = relationship("User", foreign_keys=[staff_member_id])
+    boundary = relationship("PatronBoundary", back_populates="out_of_scope_requests")
 
 
 class BoundaryTemplate(Base):
@@ -183,7 +183,7 @@ class BoundaryTemplate(Base):
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet
-    # DISABLED: created_by = relationship("User")
+    created_by = relationship("User")
 
 
 class BoundaryPolicy(Base):
@@ -248,8 +248,8 @@ class UnreasonableDemandLog(Base):
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
-    # DISABLED: staff_member = relationship("User", foreign_keys=[staff_member_id])
+    patron = relationship("User", foreign_keys=[patron_id])
+    staff_member = relationship("User", foreign_keys=[staff_member_id])
 
 
 class BoundaryEscalation(Base):
@@ -283,7 +283,7 @@ class BoundaryEscalation(Base):
     resolved_at = Column(DateTime, nullable=True)
 
     # Relationships
-    # DISABLED: boundary = relationship("PatronBoundary", back_populates="escalations")
+    boundary = relationship("PatronBoundary", back_populates="escalations")
     # Note: organization_id FK exists but no Organization model defined yet
-    # DISABLED: escalated_by = relationship("User", foreign_keys=[escalated_by_id])
-    # DISABLED: escalated_to = relationship("User", foreign_keys=[escalated_to_id])
+    escalated_by = relationship("User", foreign_keys=[escalated_by_id])
+    escalated_to = relationship("User", foreign_keys=[escalated_to_id])

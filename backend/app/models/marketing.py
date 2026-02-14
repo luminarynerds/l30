@@ -162,8 +162,8 @@ class NewsletterSubscription(Base):
     # Tracking, server_default=func.now())
 
     # Relationships
-    # DISABLED: user = relationship("User", back_populates="newsletter_subscription")
-    # DISABLED: interests = relationship(
+    user = relationship("User", back_populates="newsletter_subscription")
+    interests = relationship(
         "SubscriberInterest",
         back_populates="subscription",
         cascade="all, delete-orphan",
@@ -232,8 +232,8 @@ class InterestCategory(Base):
     display_order = Column(Integer, default=0, nullable=False)
 
     # Relationships
-    # DISABLED: parent = relationship("InterestCategory", remote_side=[id])
-    # DISABLED: subscribers = relationship("SubscriberInterest", back_populates="category")
+    parent = relationship("InterestCategory", remote_side=[id])
+    subscribers = relationship("SubscriberInterest", back_populates="category")
 
 
 class SubscriberInterest(Base):
@@ -261,8 +261,8 @@ class SubscriberInterest(Base):
     subscribed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: subscription = relationship("NewsletterSubscription", back_populates="interests")
-    # DISABLED: category = relationship("InterestCategory", back_populates="subscribers")
+    subscription = relationship("NewsletterSubscription", back_populates="interests")
+    category = relationship("InterestCategory", back_populates="subscribers")
 
     __table_args__ = (
         UniqueConstraint("subscription_id", "category_id", name="uq_subscriber_interest"),
@@ -324,8 +324,8 @@ class NewArrivalAlert(Base):
     unsubscribe_token = Column(String(64), nullable=False, unique=True, index=True)
 
     # Relationships
-    # DISABLED: user = relationship("User")
-    # DISABLED: category = relationship("InterestCategory")
+    user = relationship("User")
+    category = relationship("InterestCategory")
 
     __table_args__ = (
         Index("ix_arrival_alerts_user_active", "user_id", "is_active"),
@@ -443,7 +443,7 @@ class MarketingCampaign(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    # DISABLED: created_by = relationship("User")
+    created_by = relationship("User")
 
 
 class CampaignRecipient(Base):

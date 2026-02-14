@@ -98,11 +98,11 @@ class PublicComment(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: meeting = relationship("BoardMeeting", backref="public_comments")
-    # DISABLED: agenda_item = relationship("AgendaItem", backref="public_comments")
-    # DISABLED: moderated_by = relationship("User", foreign_keys=[moderated_by_id])
-    # DISABLED: read_by = relationship("User", foreign_keys=[read_by_id])
-    # DISABLED: staff_response_by = relationship("User", foreign_keys=[staff_response_by_id])
+    meeting = relationship("BoardMeeting", backref="public_comments")
+    agenda_item = relationship("AgendaItem", backref="public_comments")
+    moderated_by = relationship("User", foreign_keys=[moderated_by_id])
+    read_by = relationship("User", foreign_keys=[read_by_id])
+    staff_response_by = relationship("User", foreign_keys=[staff_response_by_id])
 
 
 class PublicCommentPeriod(Base):
@@ -152,6 +152,6 @@ class PublicCommentPeriod(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: meeting = relationship("BoardMeeting", backref="comment_periods")
-    # DISABLED: agenda_item = relationship("AgendaItem")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    meeting = relationship("BoardMeeting", backref="comment_periods")
+    agenda_item = relationship("AgendaItem")
+    created_by = relationship("User", foreign_keys=[created_by_id])

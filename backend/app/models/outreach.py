@@ -188,24 +188,24 @@ class OutreachPartner(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: contacts = relationship(
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    contacts = relationship(
         "OutreachPartnerContact", back_populates="partner",
         cascade="all, delete-orphan"
     )
-    # DISABLED: deposits = relationship(
+    deposits = relationship(
         "OutreachDeposit", back_populates="partner",
         cascade="all, delete-orphan"
     )
-    # DISABLED: visits = relationship(
+    visits = relationship(
         "OutreachVisit", back_populates="partner",
         cascade="all, delete-orphan"
     )
-    # DISABLED: institutional_cards = relationship(
+    institutional_cards = relationship(
         "InstitutionalCard", back_populates="partner",
         cascade="all, delete-orphan"
     )
-    # DISABLED: bulk_checkouts = relationship(
+    bulk_checkouts = relationship(
         "BulkCheckout", back_populates="partner",
         cascade="all, delete-orphan"
     )
@@ -247,7 +247,7 @@ class OutreachPartnerContact(Base):
     notes = Column(Text)
 
     # Relationships
-    # DISABLED: partner = relationship("OutreachPartner", back_populates="contacts")
+    partner = relationship("OutreachPartner", back_populates="contacts")
 
     def __repr__(self):
         return f"<OutreachPartnerContact {self.name}>"
@@ -304,12 +304,12 @@ class OutreachDeposit(Base):
     refunded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    # DISABLED: partner = relationship("OutreachPartner", back_populates="deposits")
-    # DISABLED: collected_by = relationship("User", foreign_keys=[collected_by_id])
-    # DISABLED: refunded_by = relationship("User", foreign_keys=[refunded_by_id])
-    # DISABLED: institutional_card = relationship("InstitutionalCard", foreign_keys=[institutional_card_id], back_populates="deposits")
-    # DISABLED: bulk_checkout = relationship("BulkCheckout", back_populates="deposit")
-    # DISABLED: applications = relationship(
+    partner = relationship("OutreachPartner", back_populates="deposits")
+    collected_by = relationship("User", foreign_keys=[collected_by_id])
+    refunded_by = relationship("User", foreign_keys=[refunded_by_id])
+    institutional_card = relationship("InstitutionalCard", foreign_keys=[institutional_card_id], back_populates="deposits")
+    bulk_checkout = relationship("BulkCheckout", back_populates="deposit")
+    applications = relationship(
         "DepositApplication", back_populates="deposit",
         cascade="all, delete-orphan"
     )
@@ -349,8 +349,8 @@ class DepositApplication(Base):
     notes = Column(Text)
 
     # Relationships
-    # DISABLED: deposit = relationship("OutreachDeposit", back_populates="applications")
-    # DISABLED: applied_by = relationship("User", foreign_keys=[applied_by_id])
+    deposit = relationship("OutreachDeposit", back_populates="applications")
+    applied_by = relationship("User", foreign_keys=[applied_by_id])
 
     def __repr__(self):
         return f"<DepositApplication ${self.amount}>"
@@ -435,11 +435,11 @@ class OutreachVisit(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    # DISABLED: partner = relationship("OutreachPartner", back_populates="visits")
-    # DISABLED: lead_staff = relationship("User", foreign_keys=[lead_staff_id])
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: cancelled_by = relationship("User", foreign_keys=[cancelled_by_id])
-    # DISABLED: parent_visit = relationship("OutreachVisit", remote_side=[id])
+    partner = relationship("OutreachPartner", back_populates="visits")
+    lead_staff = relationship("User", foreign_keys=[lead_staff_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    cancelled_by = relationship("User", foreign_keys=[cancelled_by_id])
+    parent_visit = relationship("OutreachVisit", remote_side=[id])
 
     __table_args__ = (
         Index("ix_outreach_visits_partner_date", "partner_id", "scheduled_date"),
@@ -512,13 +512,13 @@ class InstitutionalCard(Base):
     issued_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    # DISABLED: partner = relationship("OutreachPartner", back_populates="institutional_cards")
-    # DISABLED: issued_by = relationship("User", foreign_keys=[issued_by_id])
-    # DISABLED: deposits = relationship(
+    partner = relationship("OutreachPartner", back_populates="institutional_cards")
+    issued_by = relationship("User", foreign_keys=[issued_by_id])
+    deposits = relationship(
         "OutreachDeposit", back_populates="institutional_card",
         foreign_keys="OutreachDeposit.institutional_card_id"
     )
-    # DISABLED: checkouts = relationship(
+    checkouts = relationship(
         "InstitutionalCheckout", back_populates="card",
         cascade="all, delete-orphan"
     )
@@ -568,8 +568,8 @@ class InstitutionalCheckout(Base):
     status = Column(String(50), default="active")  # active, returned, lost, damaged, server_default=func.now())
 
     # Relationships
-    # DISABLED: card = relationship("InstitutionalCard", back_populates="checkouts")
-    # DISABLED: checked_out_by = relationship("User", foreign_keys=[checked_out_by_id])
+    card = relationship("InstitutionalCard", back_populates="checkouts")
+    checked_out_by = relationship("User", foreign_keys=[checked_out_by_id])
 
     __table_args__ = (
         Index("ix_institutional_checkouts_card_status", "card_id", "status"),
@@ -644,14 +644,14 @@ class BulkCheckout(Base):
     processed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    # DISABLED: partner = relationship("OutreachPartner", back_populates="bulk_checkouts")
-    # DISABLED: processed_by = relationship("User", foreign_keys=[processed_by_id])
-    # DISABLED: outreach_visit = relationship("OutreachVisit")
-    # DISABLED: deposit = relationship(
+    partner = relationship("OutreachPartner", back_populates="bulk_checkouts")
+    processed_by = relationship("User", foreign_keys=[processed_by_id])
+    outreach_visit = relationship("OutreachVisit")
+    deposit = relationship(
         "OutreachDeposit", back_populates="bulk_checkout",
         uselist=False, foreign_keys="OutreachDeposit.bulk_checkout_id"
     )
-    # DISABLED: items = relationship(
+    items = relationship(
         "BulkCheckoutItem", back_populates="bulk_checkout",
         cascade="all, delete-orphan"
     )
@@ -701,7 +701,7 @@ class BulkCheckoutItem(Base):
     fine_amount = Column(Float, default=0.0)
 
     # Relationships
-    # DISABLED: bulk_checkout = relationship("BulkCheckout", back_populates="items")
+    bulk_checkout = relationship("BulkCheckout", back_populates="items")
 
     __table_args__ = (
         Index("ix_bulk_checkout_items_bulk_status", "bulk_checkout_id", "status"),
@@ -769,7 +769,7 @@ class OutreachStatistics(Base):
     generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
+    generated_by = relationship("User", foreign_keys=[generated_by_id])
 
     __table_args__ = (
         UniqueConstraint("period_start", "period_end", "branch_id", name="uq_outreach_stats_period_branch"),
@@ -851,8 +851,8 @@ class OutreachNotificationTemplate(Base):
     updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: updated_by = relationship("User", foreign_keys=[updated_by_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
 
     __table_args__ = (
         Index("ix_notification_templates_type_channel", "notification_type", "channel"),
@@ -920,13 +920,13 @@ class OutreachNotificationLog(Base):
     triggered_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    # DISABLED: template = relationship("OutreachNotificationTemplate")
-    # DISABLED: partner = relationship("OutreachPartner")
-    # DISABLED: visit = relationship("OutreachVisit")
-    # DISABLED: bulk_checkout = relationship("BulkCheckout")
-    # DISABLED: deposit = relationship("OutreachDeposit")
-    # DISABLED: institutional_card = relationship("InstitutionalCard")
-    # DISABLED: triggered_by_user = relationship("User", foreign_keys=[triggered_by_user_id])
+    template = relationship("OutreachNotificationTemplate")
+    partner = relationship("OutreachPartner")
+    visit = relationship("OutreachVisit")
+    bulk_checkout = relationship("BulkCheckout")
+    deposit = relationship("OutreachDeposit")
+    institutional_card = relationship("InstitutionalCard")
+    triggered_by_user = relationship("User", foreign_keys=[triggered_by_user_id])
 
     __table_args__ = (
         Index("ix_notification_logs_partner", "partner_id"),

@@ -210,8 +210,8 @@ class PolicyOverride(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id])
-    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    staff = relationship("User", foreign_keys=[staff_id])
+    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
 
     __table_args__ = (
         Index("ix_override_org_area", "organization_id", "policy_area"),
@@ -259,8 +259,8 @@ class StaffCommittee(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: proposed_by = relationship("User", foreign_keys=[proposed_by_id])
-    # DISABLED: members = relationship("StaffCommitteeMember", back_populates="committee", cascade="all, delete-orphan")
+    proposed_by = relationship("User", foreign_keys=[proposed_by_id])
+    members = relationship("StaffCommitteeMember", back_populates="committee", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("ix_committee_org", "organization_id"),
@@ -302,8 +302,8 @@ class StaffCommitteeMember(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: committee = relationship("StaffCommittee", back_populates="members")
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id])
+    committee = relationship("StaffCommittee", back_populates="members")
+    staff = relationship("User", foreign_keys=[staff_id])
 
     __table_args__ = (
         Index("ix_committee_member_staff", "staff_id"),
@@ -370,8 +370,8 @@ class StaffProject(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: lead = relationship("User", foreign_keys=[lead_id])
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    lead = relationship("User", foreign_keys=[lead_id])
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
         Index("ix_project_org", "organization_id"),
@@ -432,8 +432,8 @@ class PolicyFeedback(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: submitted_by = relationship("User", foreign_keys=[submitted_by_id])
-    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    submitted_by = relationship("User", foreign_keys=[submitted_by_id])
+    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
 
     __table_args__ = (
         Index("ix_feedback_org", "organization_id"),
@@ -482,7 +482,7 @@ class StaffExpertise(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id])
+    staff = relationship("User", foreign_keys=[staff_id])
 
     __table_args__ = (
         Index("ix_expertise_staff", "staff_id"),
@@ -529,8 +529,8 @@ class ExpertiseRecognition(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id])
-    # DISABLED: recognized_by = relationship("User", foreign_keys=[recognized_by_id])
+    staff = relationship("User", foreign_keys=[staff_id])
+    recognized_by = relationship("User", foreign_keys=[recognized_by_id])
 
     __table_args__ = (
         Index("ix_recognition_staff", "staff_id"),
@@ -577,8 +577,8 @@ class ProfessionalDevelopmentPlan(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id])
-    # DISABLED: activities = relationship("ProfessionalDevelopmentActivity", back_populates="plan", cascade="all, delete-orphan")
+    staff = relationship("User", foreign_keys=[staff_id])
+    activities = relationship("ProfessionalDevelopmentActivity", back_populates="plan", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("ix_dev_plan_staff", "staff_id"),
@@ -634,8 +634,8 @@ class ProfessionalDevelopmentActivity(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: plan = relationship("ProfessionalDevelopmentPlan", back_populates="activities")
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id])
+    plan = relationship("ProfessionalDevelopmentPlan", back_populates="activities")
+    staff = relationship("User", foreign_keys=[staff_id])
 
     __table_args__ = (
         Index("ix_dev_activity_plan", "plan_id"),

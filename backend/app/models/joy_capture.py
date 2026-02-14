@@ -28,7 +28,7 @@ class BrightSpot(Base):
     is_featured = Column(Boolean, default=False, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
-    # DISABLED: user = relationship("User")
+    user = relationship("User")
 
 class PatronThankYou(Base):
     __tablename__ = "patron_thank_yous"
@@ -40,7 +40,7 @@ class PatronThankYou(Base):
     can_share = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
-    # DISABLED: staff = relationship("User")
+    staff = relationship("User")
 
 class JoyJarEntry(Base):
     __tablename__ = "joy_jar_entries"
@@ -52,4 +52,4 @@ class JoyJarEntry(Base):
     mood = Column(SQLEnum(MoodType), default=MoodType.GRATEFUL)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     # Note: organization_id FK exists but no Organization model defined yet
-    # DISABLED: user = relationship("User")
+    user = relationship("User")

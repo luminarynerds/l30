@@ -101,8 +101,8 @@ class TechAssistanceStaff(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: staff_user = relationship("User", foreign_keys=[staff_id], backref="tech_expertise")
-    # DISABLED: bookings = relationship("TechAssistanceBooking", back_populates="assigned_staff")
+    staff_user = relationship("User", foreign_keys=[staff_id], backref="tech_expertise")
+    bookings = relationship("TechAssistanceBooking", back_populates="assigned_staff")
 
     __table_args__ = (
         Index("ix_tech_staff_active_topics", "is_active"),
@@ -177,13 +177,13 @@ class TechAssistanceBooking(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="tech_bookings")
-    # DISABLED: assigned_staff = relationship("TechAssistanceStaff", back_populates="bookings")
-    # DISABLED: canceller = relationship("User", foreign_keys=[cancelled_by])
-    # DISABLED: session_notes = relationship("TechSessionNote", back_populates="booking", cascade="all, delete-orphan")
-    # DISABLED: resources = relationship("TechResourceHandout", back_populates="booking")
-    # DISABLED: follow_ups = relationship("TechFollowUpBooking", foreign_keys="[TechFollowUpBooking.original_booking_id]", back_populates="original_booking")
-    # DISABLED: impact_tracking = relationship("TechSkillImpact", back_populates="booking", uselist=False, cascade="all, delete-orphan")
+    patron = relationship("User", foreign_keys=[patron_id], backref="tech_bookings")
+    assigned_staff = relationship("TechAssistanceStaff", back_populates="bookings")
+    canceller = relationship("User", foreign_keys=[cancelled_by])
+    session_notes = relationship("TechSessionNote", back_populates="booking", cascade="all, delete-orphan")
+    resources = relationship("TechResourceHandout", back_populates="booking")
+    follow_ups = relationship("TechFollowUpBooking", foreign_keys="[TechFollowUpBooking.original_booking_id]", back_populates="original_booking")
+    impact_tracking = relationship("TechSkillImpact", back_populates="booking", uselist=False, cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("ix_tech_bookings_patron_status", "patron_id", "status"),
@@ -234,8 +234,8 @@ class TechSessionNote(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: booking = relationship("TechAssistanceBooking", back_populates="session_notes")
-    # DISABLED: creator = relationship("User", foreign_keys=[created_by])
+    booking = relationship("TechAssistanceBooking", back_populates="session_notes")
+    creator = relationship("User", foreign_keys=[created_by])
 
 
 class TechFollowUpBooking(Base):
@@ -281,12 +281,12 @@ class TechFollowUpBooking(Base):
     # Created/updated timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: original_booking = relationship(
+    original_booking = relationship(
         "TechAssistanceBooking",
         foreign_keys=[original_booking_id],
         back_populates="follow_ups"
     )
-    # DISABLED: follow_up_booking = relationship(
+    follow_up_booking = relationship(
         "TechAssistanceBooking",
         foreign_keys=[follow_up_booking_id]
     )
@@ -327,7 +327,7 @@ class TechResourceHandout(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: booking = relationship("TechAssistanceBooking", back_populates="resources")
+    booking = relationship("TechAssistanceBooking", back_populates="resources")
 
 
 class TechSkillImpact(Base):
@@ -372,7 +372,7 @@ class TechSkillImpact(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: booking = relationship("TechAssistanceBooking", back_populates="impact_tracking")
+    booking = relationship("TechAssistanceBooking", back_populates="impact_tracking")
 
 
 class TechVolunteerTutor(Base):
@@ -426,6 +426,6 @@ class TechVolunteerTutor(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: volunteer_user = relationship("User", foreign_keys=[volunteer_id], backref="tech_volunteer_profile")
-    # DISABLED: coordinator = relationship("TechAssistanceStaff", foreign_keys=[assigned_coordinator_id])
-    # DISABLED: approver = relationship("User", foreign_keys=[approved_by])
+    volunteer_user = relationship("User", foreign_keys=[volunteer_id], backref="tech_volunteer_profile")
+    coordinator = relationship("TechAssistanceStaff", foreign_keys=[assigned_coordinator_id])
+    approver = relationship("User", foreign_keys=[approved_by])

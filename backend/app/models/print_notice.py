@@ -154,11 +154,11 @@ class PrintNotice(Base):
     )
 
     # Relationships
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
-    # DISABLED: batch = relationship("PrintNoticeBatch", back_populates="notices")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: printed_by = relationship("User", foreign_keys=[printed_by_id])
-    # DISABLED: mailed_by = relationship("User", foreign_keys=[mailed_by_id])
+    patron = relationship("User", foreign_keys=[patron_id])
+    batch = relationship("PrintNoticeBatch", back_populates="notices")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    printed_by = relationship("User", foreign_keys=[printed_by_id])
+    mailed_by = relationship("User", foreign_keys=[mailed_by_id])
 
     @property
     def total_cost(self) -> Decimal:
@@ -239,11 +239,11 @@ class PrintNoticeBatch(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: notices = relationship("PrintNotice", back_populates="batch")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: closed_by = relationship("User", foreign_keys=[closed_by_id])
-    # DISABLED: printed_by = relationship("User", foreign_keys=[printed_by_id])
-    # DISABLED: mailed_by = relationship("User", foreign_keys=[mailed_by_id])
+    notices = relationship("PrintNotice", back_populates="batch")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    closed_by = relationship("User", foreign_keys=[closed_by_id])
+    printed_by = relationship("User", foreign_keys=[printed_by_id])
+    mailed_by = relationship("User", foreign_keys=[mailed_by_id])
 
     @property
     def total_cost(self) -> Decimal:
@@ -283,7 +283,7 @@ class PrintNoticeCostConfig(Base):
         nullable=True
     )
 
-    # DISABLED: created_by = relationship("User")
+    created_by = relationship("User")
 
 
 class PrintNoticeHistory(Base):
@@ -328,4 +328,4 @@ class PrintNoticeHistory(Base):
     context_summary = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: patron = relationship("User")
+    patron = relationship("User")

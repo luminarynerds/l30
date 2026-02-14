@@ -176,9 +176,9 @@ class StorytimeSeries(Base):
     image_url = Column(String(500), nullable=True)
 
     # Relationships
-    # DISABLED: primary_leader = relationship("User", foreign_keys=[primary_leader_id], backref="led_storytime_series")
-    # DISABLED: sessions = relationship("StorytimeSession", backref="series", cascade="all, delete-orphan")
-    # DISABLED: themes = relationship("StorytimeTheme", backref="series", cascade="all, delete-orphan")
+    primary_leader = relationship("User", foreign_keys=[primary_leader_id], backref="led_storytime_series")
+    sessions = relationship("StorytimeSession", backref="series", cascade="all, delete-orphan")
+    themes = relationship("StorytimeTheme", backref="series", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("ix_storytime_series_active", "is_active"),
@@ -245,10 +245,10 @@ class StorytimeSession(Base):
     cancellation_notification_sent_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: theme = relationship("StorytimeTheme", backref="sessions")
-    # DISABLED: assigned_leader = relationship("User", foreign_keys=[assigned_leader_id])
-    # DISABLED: sub_leader = relationship("StorytimeSubLeader", backref="assigned_sessions")
-    # DISABLED: attendances = relationship("StorytimeAttendance", backref="session", cascade="all, delete-orphan")
+    theme = relationship("StorytimeTheme", backref="sessions")
+    assigned_leader = relationship("User", foreign_keys=[assigned_leader_id])
+    sub_leader = relationship("StorytimeSubLeader", backref="assigned_sessions")
+    attendances = relationship("StorytimeAttendance", backref="session", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("ix_storytime_sessions_date", "session_date"),
@@ -304,7 +304,7 @@ class StorytimeAttendance(Base):
     checked_in_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="storytime_attendances")
+    user = relationship("User", backref="storytime_attendances")
 
     __table_args__ = (
         Index("ix_storytime_attendance_session", "session_id"),
@@ -679,8 +679,8 @@ class CaregiverCommunication(Base):
     response_text = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: caregiver_contact = relationship("CaregiverContact", backref="communications")
-    # DISABLED: session = relationship("StorytimeSession")
+    caregiver_contact = relationship("CaregiverContact", backref="communications")
+    session = relationship("StorytimeSession")
 
     __table_args__ = (
         Index("ix_caregiver_communications_type", "communication_type"),
@@ -772,8 +772,8 @@ class SubLeaderAssignment(Base):
     special_instructions = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: session = relationship("StorytimeSession")
-    # DISABLED: sub_leader = relationship("StorytimeSubLeader")
+    session = relationship("StorytimeSession")
+    sub_leader = relationship("StorytimeSubLeader")
 
     __table_args__ = (
         Index("ix_sub_assignments_confirmed", "confirmed"),

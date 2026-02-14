@@ -143,8 +143,8 @@ class ComicSeries(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: issues = relationship("ComicIssue", back_populates="series", cascade="all, delete-orphan")
-    # DISABLED: story_arcs = relationship("StoryArc", back_populates="series", cascade="all, delete-orphan")
+    issues = relationship("ComicIssue", back_populates="series", cascade="all, delete-orphan")
+    story_arcs = relationship("StoryArc", back_populates="series", cascade="all, delete-orphan")
 
 
 class ComicIssue(Base):
@@ -217,11 +217,11 @@ class ComicIssue(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: series = relationship("ComicSeries", back_populates="issues")
-    # DISABLED: catalog_item = relationship("CatalogItem")
-    # DISABLED: variant_covers = relationship("VariantCover", back_populates="issue", cascade="all, delete-orphan")
-    # DISABLED: creators = relationship("ComicIssueCreator", back_populates="issue", cascade="all, delete-orphan")
-    # DISABLED: story_arcs = relationship(
+    series = relationship("ComicSeries", back_populates="issues")
+    catalog_item = relationship("CatalogItem")
+    variant_covers = relationship("VariantCover", back_populates="issue", cascade="all, delete-orphan")
+    creators = relationship("ComicIssueCreator", back_populates="issue", cascade="all, delete-orphan")
+    story_arcs = relationship(
         "StoryArc",
         secondary="story_arc_issues",
         back_populates="issues",
@@ -262,7 +262,7 @@ class VariantCover(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: issue = relationship("ComicIssue", back_populates="variant_covers")
+    issue = relationship("ComicIssue", back_populates="variant_covers")
 
 
 class ComicIssueCreator(Base):
@@ -296,7 +296,7 @@ class ComicIssueCreator(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: issue = relationship("ComicIssue", back_populates="creators")
+    issue = relationship("ComicIssue", back_populates="creators")
 
 
 class StoryArc(Base):
@@ -352,13 +352,13 @@ class StoryArc(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: series = relationship("ComicSeries", back_populates="story_arcs")
-    # DISABLED: issues = relationship(
+    series = relationship("ComicSeries", back_populates="story_arcs")
+    issues = relationship(
         "ComicIssue",
         secondary="story_arc_issues",
         back_populates="story_arcs",
     )
-    # DISABLED: sequel_from = relationship(
+    sequel_from = relationship(
         "StoryArc",
         remote_side=[id],
         foreign_keys=[sequel_to_arc_id],
@@ -426,7 +426,7 @@ class ComicContentAdvisory(Base):
     added_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    # DISABLED: added_by = relationship("User")
+    added_by = relationship("User")
 
 
 class ReadingOrderEvent(Base):
@@ -484,4 +484,4 @@ class ReadingOrderEventIssue(Base):
     reading_notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: issue = relationship("ComicIssue")
+    issue = relationship("ComicIssue")

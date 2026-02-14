@@ -123,8 +123,8 @@ class ProxyConfiguration(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: databases = relationship("DatabaseSubscription", back_populates="proxy_config")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    databases = relationship("DatabaseSubscription", back_populates="proxy_config")
 
     def generate_proxy_url(self, target_url: str) -> str:
         """
@@ -188,7 +188,7 @@ class DatabaseVendor(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: subscriptions = relationship("DatabaseSubscription", back_populates="vendor")
+    subscriptions = relationship("DatabaseSubscription", back_populates="vendor")
 
 
 class DatabaseSubscription(Base):
@@ -277,11 +277,11 @@ class DatabaseSubscription(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
-    # DISABLED: vendor = relationship("DatabaseVendor", back_populates="subscriptions")
-    # DISABLED: proxy_config = relationship("ProxyConfiguration", back_populates="databases")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: usage_stats = relationship("DatabaseUsageStats", back_populates="subscription", cascade="all, delete-orphan")
-    # DISABLED: access_logs = relationship("DatabaseAccessLog", back_populates="subscription", cascade="all, delete-orphan")
+    vendor = relationship("DatabaseVendor", back_populates="subscriptions")
+    proxy_config = relationship("ProxyConfiguration", back_populates="databases")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    usage_stats = relationship("DatabaseUsageStats", back_populates="subscription", cascade="all, delete-orphan")
+    access_logs = relationship("DatabaseAccessLog", back_populates="subscription", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("ix_database_subscriptions_dates", "subscription_start", "subscription_end"),
@@ -374,7 +374,7 @@ class DatabaseUsageStats(Base):
     imported_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: subscription = relationship("DatabaseSubscription", back_populates="usage_stats")
+    subscription = relationship("DatabaseSubscription", back_populates="usage_stats")
 
     __table_args__ = (
         UniqueConstraint("subscription_id", "stat_year", "stat_month", name="uq_database_usage_period"),
@@ -429,8 +429,8 @@ class DatabaseAccessLog(Base):
     error_type = Column(String(50))  # "auth_failed", "license_limit", "expired"
 
     # Relationships
-    # DISABLED: subscription = relationship("DatabaseSubscription", back_populates="access_logs")
-    # DISABLED: user = relationship("User", foreign_keys=[user_id])
+    subscription = relationship("DatabaseSubscription", back_populates="access_logs")
+    user = relationship("User", foreign_keys=[user_id])
 
     __table_args__ = (
         Index("ix_database_access_logs_time", "accessed_at"),
@@ -469,7 +469,7 @@ class DatabaseRenewalNotification(Base):
     response_action = Column(String(50))  # "renewed", "cancelled", "negotiating"
 
     # Relationships
-    # DISABLED: subscription = relationship("DatabaseSubscription")
+    subscription = relationship("DatabaseSubscription")
 
     __table_args__ = (
         Index("ix_renewal_notifications_subscription", "subscription_id", "sent_at"),
